@@ -4,11 +4,6 @@
 #include "game/sound.h"
 
 /* the stream state Movie_ReadLoop reads: bytes remaining (x4) and the file offset (x8) */
-typedef struct {
-    s32 x0;
-    s32 x4;
-    s32 x8;
-} MovieRead;
 
 #include "sdk/ctype.h"
 #include "sdk/string.h"
@@ -26,108 +21,14 @@ typedef struct {
 } R;
 
 typedef struct {
-    u64 FBP : 9;
-    u64 FBW : 6;
-    u64 PSM : 5;
-    u64 p0 : 12;
-    u64 DBX : 11;
-    u64 DBY : 11;
-    u64 p1 : 10;
-} DispFb;
-
-typedef struct {
-    u64 pmode;
-    u64 smode2;
-    DispFb dispfb;
-    u64 display;
-    u64 bgcolor;
-    u32 f28;
-    s32 f2C;
-    s32 f30;
-    s32 f34;
-    s32 f38;
-    s32 f3C;
-    s32 f40;
-    s32 f44;
-} Env;
-
-typedef struct {
     u64 a, b;
     u64 pad[2];
 } T_MovieCb_Image;
-
-typedef struct {
-    u8 pad[0xA8];
-    s32 xA8;
-} M;
 
 typedef union {
     u32 w;
     f32 f;
 } T_MovieVideo_PutData;
-
-typedef struct {
-    s32 x0;
-    s32 p4;
-    s32 x8;
-    u8 pC[0x2C];
-    s32 x38;
-    s32 p3C;
-    s32 x40;
-    u8 p44[0xC];
-    E_MovieVideo_GetFrame *x50;
-    s32 x54;
-    s32 x58;
-    s32 x5C;
-} P_MovieVideo_GetFrame;
-
-typedef struct {
-    s64 a;
-    s64 b;
-    s32 pos;
-    s32 len;
-} E_MovieVideo_FindTimestamp;
-
-typedef struct {
-    char p0[8];
-    s32 x8;
-    char pc[0x44];
-    E_MovieVideo_FindTimestamp *ents;
-    s32 n;
-    s32 cnt;
-    s32 head;
-} O_MovieVideo_FindTimestamp;
-
-typedef struct {
-    s32 a, b, c, d, x10, x14;
-} E_MovieVideo_CheckTs;
-
-typedef struct {
-    s32 x0, x4, x8;
-    u8 p[0x44];
-    E_MovieVideo_CheckTs *x50;
-    s32 x54;
-    s32 x58;
-    s32 x5C;
-} S_MovieVideo_CheckTs;
-
-typedef struct {
-    u32 x0;
-    u32 x4;
-    s32 x8;
-    s32 xC;
-    s32 x10;
-    s32 x14;
-    s32 x18;
-    u8 pad[0x24];
-    s32 x40;
-    s32 x44;
-    s64 x48;
-    E_MovieVideo_GetFrame *x50;
-    s32 x54;
-    s32 x58;
-    s32 x5C;
-} O_MovieVideo_Create;
 
 typedef struct {
     s32 src;
@@ -143,43 +44,11 @@ typedef struct {
     s32 attr;
 } Dma_MovieAudio_Create;
 
-typedef struct {
-    s32 x0;
-    u8 pad[0x28];
-    s32 x2C;
-    s32 x30;
-    s32 x34;
-    s32 x38;
-    s32 x3C;
-    s32 x40;
-} S_MovieCb_AudioStream;
-
-typedef struct {
-    s32 x0;
-    s32 x4;
-    u8 *x8;
-    s32 xC;
-} H;
-
-typedef struct {
-    s32 x0;
-    u8 p4[0x10];
-    s32 x14;
-    u8 p18[0x28];
-    s32 sema;
-    u8 p44[4];
-    s64 tot;
-    E_MovieVideo_FindTimestamp *ents;
-    s32 n;
-    s32 cnt;
-    s32 head;
-} O_MovieCb_VideoStream;
-
 typedef ThreadParam TP;
 
 extern s16 movie_bss_004BE0D4[];
 extern s16 D_004BE0D6[];
-extern O_MovieCb_VideoStream D_004BDF88;
+extern MovieViBuf D_004BDF88;
 extern u8 *D_004BDEC4[];
 extern volatile s32 D_004BDEC8[];
 extern s32 D_004BDECC[];
@@ -210,14 +79,14 @@ extern volatile u32 movie_bss_004BE004[];
 extern volatile u32 movie_bss_004BE008[];
 extern s32 movie_bss_004BE034[];
 
-static s32 MovieVideo_GetFrame(P_MovieVideo_GetFrame *p, O_MovieVideo_GetFrame *out);
-static s32 MovieVideo_CheckTs(S_MovieVideo_CheckTs *a0, s32 a1);
-static s32 MovieVideo_DmaHandler(S_MovieVideo_DmaHandler *s);
-static s32 MovieVideo_Reset(S_MovieVideo_Reset *s);
-static s32 MovieVideo_IpuHandler(S_MovieVideo_IpuHandler *f);
-static void MovieVideo_GetSpace(S_MovieVideo_GetSpace *s, s32 *a1, s32 *a2, s32 *a3, s32 *a4);
-static s32 MovieVideo_Clear(S_MovieVideo_Clear *p);
-static s32 MovieAudio_Send(S_MovieAudio_Send *s);
+static s32 MovieVideo_GetFrame(MovieViBuf *p, MovieTimeStamp *out);
+static s32 MovieVideo_CheckTs(MovieViBuf *a0, s32 a1);
+static s32 MovieVideo_DmaHandler(MovieViBuf *s);
+static s32 MovieVideo_Reset(MovieViBuf *s);
+static s32 MovieVideo_IpuHandler(MovieViBuf *f);
+static void MovieVideo_GetSpace(MovieViBuf *s, s32 *a1, s32 *a2, s32 *a3, s32 *a4);
+static s32 MovieVideo_Clear(MovieViBuf *p);
+static s32 MovieAudio_Send(MovieAudioDec *s);
 
 /* .bss from 0x004BD380, defined from the top down (CodeWarrior writes
    uninitialised objects in reverse order) */
@@ -269,7 +138,7 @@ extern s32 D_004BDF14[];
 s32 movie_sdata_00201E70 = 1;
 T_MovieVideo_PutData movie_sdata_00201E74 = { 0xB7010000 };
 
-s32 MovieFile_Open(s32 *a0, const char *name) {
+s32 MovieFile_Open(MovieStrFile *f, const char *name) {
     sceCdRMode mode;
     char path[0x10C];
     char dev[0x40];
@@ -285,7 +154,7 @@ s32 MovieFile_Open(s32 *a0, const char *name) {
         dev[len] = 0;
         if (strcmp(dev, str_cdrom0_00201950) == 0) {
             n = strlen(colon + 1);
-            a0[0] = 1;
+            f->is_on_cd = 1;
             for (i = 0; i < n; i++) {
                 char *p = colon + i + 1;
 
@@ -297,58 +166,58 @@ s32 MovieFile_Open(s32 *a0, const char *name) {
             sprintf(path, str_ss_00201968, colon + 1,
                     index(name, ';') ? movie_rodata_00201958 : str1_00201960);
         } else {
-            a0[0] = 0;
+            f->is_on_cd = 0;
             sprintf(path, movie_rodata_00201970, dev, colon + 1);
         }
     } else {
         strcpy(dev, str_host0_00201978);
-        a0[0] = 0;
+        f->is_on_cd = 0;
         sprintf(path, movie_rodata_00201970, dev, name);
     }
-    if (a0[0] != 0) {
+    if (f->is_on_cd != 0) {
         sceCdDiskReady(0);
-        a0[11] = sceSifAllocIopHeap(0x28010);
-        if (a0[11] == 0) {
+        f->iop_buf = sceSifAllocIopHeap(0x28010);
+        if (f->iop_buf == 0) {
             printf("SifAllocIopHeap Error\n");
             return 0;
         }
-        if (sceCdStInit(0x50, 5, (void *)((a0[11] + 0xF) & ~0xF)) != 1) {
+        if (sceCdStInit(0x50, 5, (void *)((f->iop_buf + 0xF) & ~0xF)) != 1) {
             printf("sceCdStInit Error \n");
-            if (sceSifFreeSysMemory(a0[11]) < 0) {
+            if (sceSifFreeSysMemory(f->iop_buf) < 0) {
                 printf(movie_rodata_00201920, movie_rodata_00201940, 0xF1A);
             }
             return 0;
         }
-        if (sceCdSearchFile(&a0[2], path) == 0) {
+        if (sceCdSearchFile(&f->fp, path) == 0) {
             printf("Cannot open '%s'(sceCdSearchFile)\n", path);
             while (!sceCdStStop() != 0) {
             }
-            if (sceSifFreeSysMemory(a0[11]) < 0) {
+            if (sceSifFreeSysMemory(f->iop_buf) < 0) {
                 printf(movie_rodata_00201920, movie_rodata_00201940, 0xF22);
             }
             return 0;
         }
-        a0[1] = a0[3];
+        f->size = f->fp.size;
         mode.trycount = 0;
         mode.spindlctrl = 0;
         mode.datapattern = 0;
-        while (!sceCdStStart(a0[2], &mode) != 0) {
+        while (!sceCdStStart(f->fp.lsn, &mode) != 0) {
         }
     } else {
-        a0[12] = sceOpen(path, 1);
-        if (a0[12] < 0) {
+        f->fd = sceOpen(path, 1);
+        if (f->fd < 0) {
             printf("Cannot open '%s'(sceOpen)\n", path);
             return 0;
         }
-        a0[1] = sceLseek(a0[12], 0, 2);
-        if (a0[1] < 0) {
-            printf("sceLseek() fails (%s): %d\n", path, a0[1]);
-            sceClose(a0[12]);
+        f->size = sceLseek(f->fd, 0, 2);
+        if (f->size < 0) {
+            printf("sceLseek() fails (%s): %d\n", path, f->size);
+            sceClose(f->fd);
             return 0;
         }
-        if (sceLseek(a0[12], 0, 0) < 0) {
+        if (sceLseek(f->fd, 0, 0) < 0) {
             printf("sceLseek() fails (%s)\n", path);
-            sceClose(a0[12]);
+            sceClose(f->fd);
             return 0;
         }
     }
@@ -445,13 +314,15 @@ s32 Movie_DisplayHandler(void) {
                 return 0;
             }
             if (movie_sbss_002023F8 == 0 && t->status == 2) {
-                ((Env *)movie_bss_004BE080)->dispfb.FBP = ((Env *)movie_bss_004BE080)->f2C;
-                sceGsPutDispEnv((Env *)movie_bss_004BE080);
+                ((MovieDisplay *)movie_bss_004BE080)->disp.dispfb.FBP =
+                        ((MovieDisplay *)movie_bss_004BE080)->fbp[1];
+                sceGsPutDispEnv(&((MovieDisplay *)movie_bss_004BE080)->disp);
                 VoTag_StartDma(t->v0);
                 t->status = 1;
             } else if (movie_sbss_002023F8 != 0 && t->status == 1) {
-                ((Env *)movie_bss_004BE080)->dispfb.FBP = ((Env *)movie_bss_004BE080)->f28;
-                sceGsPutDispEnv((Env *)movie_bss_004BE080);
+                ((MovieDisplay *)movie_bss_004BE080)->disp.dispfb.FBP =
+                        ((MovieDisplay *)movie_bss_004BE080)->fbp[0];
+                sceGsPutDispEnv(&((MovieDisplay *)movie_bss_004BE080)->disp);
                 VoTag_StartDma(t->v1);
                 t->status = 0;
                 movie_sbss_002023F4 = 1;
@@ -568,7 +439,7 @@ static inline u32 *tag_Movie_ClearScreen(u32 *p) {
     return p + 4;
 }
 
-void Movie_ClearScreen(O_Movie_ClearScreen *o, s32 n) {
+void Movie_ClearScreen(MovieDisplay *o, s32 n) {
     Rec10D s;
     u32 a;
     u32 *p;
@@ -580,7 +451,7 @@ void Movie_ClearScreen(O_Movie_ClearScreen *o, s32 n) {
     a = (u32)D_004BD380 & 0x0FFFFFFF;
     p = (u32 *)(a | 0x20000000);
     p = tag_Movie_ClearScreen(p);
-    p = setreg_Movie_ClearScreen(p, ((u64)(u32)(o->h << 1) << 48) | ((u64)o->w << 16), 0x40);
+    p = setreg_Movie_ClearScreen(p, ((u64)(u32)(o->h << 1) << 48) | ((u64)(u32)o->w << 16), 0x40);
     p = (u32 *)Movie_BuildClearPacket((void *)p, (void *)&s, n);
     setreg_Movie_ClearScreen(p, ((u64)(u32)(o->h - 1) << 48) | ((u64)(u32)(o->w - 1) << 16), 0x40);
     *(volatile u32 *)0x1000A010 = a;
@@ -618,7 +489,7 @@ static inline Q_Movie_BuildUploadPacket *set_Movie_SetupDisplayPackets(
     return p + 1;
 }
 
-void Movie_SetupDisplayPackets(O_Movie_SetupDisplayPackets *o, u32 buf, u32 src, s32 i, s32 j) {
+void Movie_SetupDisplayPackets(MovieDisplay *o, u32 buf, u32 src, s32 i, s32 j) {
     R a;
     R b;
     Q_Movie_BuildUploadPacket *p;
@@ -633,29 +504,29 @@ void Movie_SetupDisplayPackets(O_Movie_SetupDisplayPackets *o, u32 buf, u32 src,
     u64 v;
 
     p = (Q_Movie_BuildUploadPacket *)((buf & 0x0FFFFFFF) | 0x20000000);
-    ny = o->x40 >> 4;
-    nx = o->x44 >> 4;
-    w = (o->x38 + 63) / 64 * 64;
-    tbp = w * ((o->x3C / 2 + 31) / 32 * 32) * 2 / 64;
+    ny = o->img_w >> 4;
+    nx = o->img_h >> 4;
+    w = (o->w + 63) / 64 * 64;
+    tbp = w * ((o->h / 2 + 31) / 32 * 32) * 2 / 64;
     tbw = w / 64;
     if (i == 0) {
-        a.x = o->x30 * 16;
-        a.y = o->x34 * 16;
-        a.w = o->x38 * 16;
-        a.h = o->x3C / 2 * 16;
+        a.x = o->x * 16;
+        a.y = o->y * 16;
+        a.w = o->w * 16;
+        a.h = o->h / 2 * 16;
         b.x = 8;
         b.y = 0x18;
-        b.w = o->x40 * 16;
-        b.h = o->x44 * 16;
+        b.w = o->img_w * 16;
+        b.h = o->img_h * 16;
     } else {
-        a.x = o->x30 * 16;
-        a.y = (o->x34 + (o->x3C / 2 + 31) / 32 * 32) * 16;
-        a.w = o->x38 * 16;
-        a.h = o->x3C / 2 * 16;
+        a.x = o->x * 16;
+        a.y = (o->y + (o->h / 2 + 31) / 32 * 32) * 16;
+        a.w = o->w * 16;
+        a.h = o->h / 2 * 16;
         b.x = 8;
         b.y = 8;
-        b.w = o->x40 * 16;
-        b.h = o->x44 * 16;
+        b.w = o->img_w * 16;
+        b.h = o->img_h * 16;
     }
     if (i == 0) {
         p = dma_Movie_SetupDisplayPackets(p, 0x10000003);
@@ -705,7 +576,7 @@ static inline u32 *tag_Movie_InitDisplay(u32 *p) {
     return p + 4;
 }
 
-void Movie_InitDisplay(Env *o, s32 a1, s32 a2, s32 w, s32 h, s32 a5, s32 a6) {
+void Movie_InitDisplay(MovieDisplay *o, s32 a1, s32 a2, s32 w, s32 h, s32 a5, s32 a6) {
     s32 h2;
     s32 w64;
     u32 a;
@@ -716,34 +587,34 @@ void Movie_InitDisplay(Env *o, s32 a1, s32 a2, s32 w, s32 h, s32 a5, s32 a6) {
     movie_sbss_002023F4 = 0;
     movie_sbss_002023F8 = 0;
     movie_sbss_002023FC = 0;
-    o->f28 = 0;
+    o->fbp[0] = 0;
     h2 = h / 2;
     w64 = (w + 63) / 64 * 64;
-    o->f2C = (w64 * ((h2 + 31) / 32 * 32)) >> 11;
-    o->f30 = a1;
-    o->f34 = a2;
-    o->f38 = w;
-    o->f3C = h;
-    o->f40 = a5;
-    o->f44 = a6;
+    o->fbp[1] = (w64 * ((h2 + 31) / 32 * 32)) >> 11;
+    o->x = a1;
+    o->y = a2;
+    o->w = w;
+    o->h = h;
+    o->img_w = a5;
+    o->img_h = a6;
     sceGsSyncV(0);
     sceGsResetGraph(0, 1, movie_bss_004BE0D4[0], 1);
-    sceGsSetDefDispEnv(o, 0, w, h2, D_004BE0D6[0], movie_bss_004BE0D8[0]);
-    o->dispfb.FBW = w64 / 64;
+    sceGsSetDefDispEnv(&o->disp, 0, w, h2, D_004BE0D6[0], movie_bss_004BE0D8[0]);
+    o->disp.dispfb.FBW = w64 / 64;
     FlushCache(0);
     sceGsSyncV(0);
-    sceGsPutDispEnv(o);
+    sceGsPutDispEnv(&o->disp);
     a = (u32)D_004BD540 & 0x0FFFFFFF;
     p = (u32 *)(((u32)D_004BD540 & 0x0FFFFFFF) | 0x20000000);
     p = tag_Movie_InitDisplay(p);
     p = setreg_Movie_InitDisplay(p, 1, 0x1A);
     p = setreg_Movie_InitDisplay(
-            p, (u64)o->f28 | ((u64)(u32)((o->f38 + 63) / 64 * 64 / 64) << 16), 0x4C);
-    p = setreg_Movie_InitDisplay(p, (u64)o->f28 | ((u64)0x3A << 24) | ((u64)1 << 32), 0x4E);
+            p, (u64)o->fbp[0] | ((u64)(u32)((o->w + 63) / 64 * 64 / 64) << 16), 0x4C);
+    p = setreg_Movie_InitDisplay(p, (u64)o->fbp[0] | ((u64)0x3A << 24) | ((u64)1 << 32), 0x4E);
     p = setreg_Movie_InitDisplay(p, 0x30000, 0x47);
     p = setreg_Movie_InitDisplay(p, 0, 0x18);
     p = setreg_Movie_InitDisplay(
-            p, ((u64)(u32)(o->f3C - 1) << 48) | ((u64)(u32)(o->f38 - 1) << 16), 0x40);
+            p, ((u64)(u32)(o->h - 1) << 48) | ((u64)(u32)(o->w - 1) << 16), 0x40);
     setreg_Movie_InitDisplay(p, 5, 8);
     *(volatile u32 *)0x1000A010 = a;
     *(volatile u32 *)0x1000A020 = 8;
@@ -751,12 +622,12 @@ void Movie_InitDisplay(Env *o, s32 a1, s32 a2, s32 w, s32 h, s32 a5, s32 a6) {
     sceGsSyncPath(0, 0);
 }
 
-s32 MovieCb_Image(void *unused, Obj_MovieCb_Image *o) {
+s32 MovieCb_Image(void *unused, sceMpegCbDataTimeStamp *o) {
     T_MovieCb_Image t;
 
     MovieVideo_GetFrame((void *)&D_004BDF88, (void *)&t);
-    o->a = t.a;
-    o->b = t.b;
+    o->pts = t.a;
+    o->dts = t.b;
     return 1;
 }
 
@@ -793,12 +664,12 @@ static inline u8 *getbuf(void) {
     return 0;
 }
 
-s32 Movie_DecodeFrame(M *mp) {
+s32 Movie_DecodeFrame(MovieVideoDec *mp) {
     s32 r = 1;
     u8 *p;
 
     while (!sceMpegIsEnd(mp)) {
-        if (mp->xA8 == 1) {
+        if (mp->state == 1) {
             r = -1;
             break;
         }
@@ -817,14 +688,14 @@ s32 Movie_DecodeFrame(M *mp) {
     return r;
 }
 
-void Movie_DecodeWrap(Obj_Movie_DecodeWrap *o) {
-    MovieVideo_Clear((void *)o->sub);
+void Movie_DecodeWrap(MovieVideoDec *o) {
+    MovieVideo_Clear(&o->vibuf);
     ((volatile s32 *)D_004BDECC)[0] = 0;
     D_004BDEC8[0] = 0;
     Movie_DecodeFrame((void *)o);
     while (((volatile s32 *)D_004BDECC)[0]) {
     }
-    o->xa8 = 3;
+    o->state = 3;
 }
 
 static inline s32 put_MovieVideo_PutData(
@@ -847,7 +718,7 @@ static inline s32 put_MovieVideo_PutData(
     return l1 + l2;
 }
 
-s32 MovieVideo_PutData(P_MovieVideo_PutData *p) {
+s32 MovieVideo_PutData(MovieVideoDec *p) {
     s32 a1;
     s32 a2;
     T_MovieVideo_PutData v;
@@ -858,7 +729,7 @@ s32 MovieVideo_PutData(P_MovieVideo_PutData *p) {
     u8 *p2;
 
     v = movie_sdata_00201E74;
-    MovieVideo_GetSpace((void *)p->x48, &a1, &n1, &a2, &n2);
+    MovieVideo_GetSpace(&p->vibuf, &a1, &n1, &a2, &n2);
     if (n1 + n2 < 4) {
         return 0;
     }
@@ -869,16 +740,16 @@ s32 MovieVideo_PutData(P_MovieVideo_PutData *p) {
     *D_004BDF9C += r;
     *movie_bss_004BDFD0 += r;
     SignalSema(*movie_bss_004BDFC8);
-    WaitSema(p->x88);
-    p->x5C = (p->x5C + 0x7FF) / 0x800 * 0x800;
-    SignalSema(p->x88);
-    if (p->xA8 == 0) {
-        p->xA8 = 2;
+    WaitSema(p->vibuf.sema);
+    p->vibuf.read_bytes = (p->vibuf.read_bytes + 0x7FF) / 0x800 * 0x800;
+    SignalSema(p->vibuf.sema);
+    if (p->state == 0) {
+        p->state = 2;
     }
     return 1;
 }
 
-static s32 MovieVideo_GetFrame(P_MovieVideo_GetFrame *p, O_MovieVideo_GetFrame *out) {
+static s32 MovieVideo_GetFrame(MovieViBuf *p, MovieTimeStamp *out) {
     s32 madr;
     s32 a;
     u32 ctrl;
@@ -898,69 +769,69 @@ static s32 MovieVideo_GetFrame(P_MovieVideo_GetFrame *p, O_MovieVideo_GetFrame *
     madr = *(volatile s32 *)0x1000B410;
     cnt = 0;
     ctrl = *(volatile u32 *)0x10002020;
-    a = p->x38 & 0x7F;
-    size = p->x8 << 11;
-    WaitSema(p->x40);
-    out->x0 = -1;
-    out->x8 = -1;
-    n = p->x58;
+    a = p->env.ipubp & 0x7F;
+    size = p->n << 11;
+    WaitSema(p->sema);
+    out->pts = -1;
+    out->dts = -1;
+    n = p->count_ts;
     t = ((ctrl >> 16) & 3);
     t += ((ctrl >> 8) & 0xF);
     madr = madr - t * 16;
-    pos = (size + (madr + (a >> 3)) - p->x0) % size;
-    last = p->x5C;
+    pos = (size + (madr + (a >> 3)) - p->data) % size;
+    last = p->wt_ts;
     if (n > 0) {
         base = last - n;
         pos += size;
         for (i = 0; i < n && found == 0; i++) {
-            idx = (i + (p->x54 + base)) % p->x54;
-            if ((s32)(pos - p->x50[idx].x10) % (s32)size < p->x50[idx].x14) {
-                if (p->x50[idx].x0 >= 0) {
-                    out->x0 = p->x50[idx].x0;
-                    out->x8 = p->x50[idx].x8;
-                    p->x50[idx].x0 = -1;
-                    p->x50[idx].x8 = -1;
+            idx = (i + (p->n_ts + base)) % p->n_ts;
+            if ((s32)(pos - p->ts[idx].pos) % (s32)size < p->ts[idx].len) {
+                if (p->ts[idx].pts >= 0) {
+                    out->pts = p->ts[idx].pts;
+                    out->dts = p->ts[idx].dts;
+                    p->ts[idx].pts = -1;
+                    p->ts[idx].dts = -1;
                 }
                 found = 1;
             } else {
                 cnt++;
             }
         }
-        m = p->x58;
+        m = p->count_ts;
         m = (m < cnt) ? m : cnt;
-        p->x58 -= m;
+        p->count_ts -= m;
     }
-    SignalSema(p->x40);
+    SignalSema(p->sema);
     return 1;
 }
 
-static inline void rel(E_MovieVideo_FindTimestamp *e) {
-    if (e->a >= 0) {
-        e->a = -1;
-        e->b = -1;
+static inline void rel(MovieTimeStamp *e) {
+    if (e->pts >= 0) {
+        e->pts = -1;
+        e->dts = -1;
         e->pos = 0;
         e->len = 0;
     }
 }
 
-static inline void dec(O_MovieVideo_FindTimestamp *o) {
-    s32 c = o->cnt - 1;
+static inline void dec(MovieViBuf *o) {
+    s32 c = o->count_ts - 1;
 
-    o->cnt = c < 0 ? 0 : c;
+    o->count_ts = c < 0 ? 0 : c;
 }
 
-s32 MovieVideo_FindTimestamp(O_MovieVideo_FindTimestamp *o, B_MovieVideo_FindTimestamp *b) {
-    E_MovieVideo_FindTimestamp *e;
+s32 MovieVideo_FindTimestamp(MovieViBuf *o, MovieTimeStamp *b) {
+    MovieTimeStamp *e;
     s32 i;
     s32 sz;
     s32 go = 1;
     s32 d;
 
-    i = (o->n + (o->head - o->cnt)) % o->n;
-    sz = o->x8 << 11;
-    if (o->cnt > 0) {
+    i = (o->n_ts + (o->wt_ts - o->count_ts)) % o->n_ts;
+    sz = o->n << 11;
+    if (o->count_ts > 0) {
         do {
-            e = &o->ents[i];
+            e = &o->ts[i];
             if (e->len == 0 || b->len == 0) {
                 break;
             }
@@ -978,30 +849,30 @@ s32 MovieVideo_FindTimestamp(O_MovieVideo_FindTimestamp *o, B_MovieVideo_FindTim
             } else {
                 go = 0;
             }
-            i = (i + 1) % o->n;
+            i = (i + 1) % o->n_ts;
         } while (go);
     }
     return 0;
 }
 
-static s32 MovieVideo_CheckTs(S_MovieVideo_CheckTs *a0, s32 a1) {
+static s32 MovieVideo_CheckTs(MovieViBuf *a0, s32 a1) {
     s32 n;
     s32 r;
     s32 sz;
     s32 found;
     s32 last;
     s32 i;
-    E_MovieVideo_CheckTs *e;
+    MovieTimeStamp *e;
 
     found = 0;
-    n = a0->x58;
+    n = a0->count_ts;
     r = 0;
-    last = a0->x5C;
-    sz = a0->x8 << 11;
+    last = a0->wt_ts;
+    sz = a0->n << 11;
     if (n > 0) {
         for (i = 0; i < n && found == 0; i++) {
-            e = &a0->x50[(i + (a0->x54 + (last - n))) % a0->x54];
-            if ((a1 + sz - e->x10) % sz < e->x14) {
+            e = &a0->ts[(i + (a0->n_ts + (last - n))) % a0->n_ts];
+            if ((a1 + sz - e->pos) % sz < e->len) {
                 found = 1;
                 r = 1;
             }
@@ -1013,7 +884,7 @@ static s32 MovieVideo_CheckTs(S_MovieVideo_CheckTs *a0, s32 a1) {
 #define R(a) (*(volatile u32 *)(a))
 #define OR(a, b) ((a) | (b))
 
-static s32 MovieVideo_DmaHandler(S_MovieVideo_DmaHandler *s) {
+static s32 MovieVideo_DmaHandler(MovieViBuf *s) {
     s32 v;
     u32 cmd;
     u32 madr;
@@ -1033,64 +904,64 @@ static s32 MovieVideo_DmaHandler(S_MovieVideo_DmaHandler *s) {
     u32 j;
     u32 a;
 
-    ctrl = s->x38;
+    ctrl = s->env.ipubp;
     a = (ctrl >> 16) & 3;
     cmd = ctrl & 0x7F;
     fifo = a + ((ctrl >> 8) & 0xF);
-    madr = s->x1C - fifo * 16;
-    qwc = s->x24 + fifo;
-    tadr = s->x20;
-    chcr = OR(s->x28, 0x100);
+    madr = s->env.d4madr - fifo * 16;
+    qwc = s->env.d4qwc + fifo;
+    tadr = s->env.d4tadr;
+    chcr = OR(s->env.d4chcr, 0x100);
     WaitSema(s->sema);
-    if (madr < s->x0) {
-        qwc = (s->x0 - madr) >> 4;
+    if (madr < s->data) {
+        qwc = (s->data - madr) >> 4;
         same = 1;
-        n = s->x8;
-        tadr = s->x4 & 0x0FFFFFFF;
+        n = s->n;
+        tadr = s->tag & 0x0FFFFFFF;
         sz = n << 11;
         madr += sz;
-        if (s->x1C != s->x0 && s->x1C != s->x0 + sz) {
+        if (s->env.d4madr != s->data && s->env.d4madr != s->data + sz) {
             same = 0;
         }
-        chcr = (s->x28 & 0x0FFFFFFF) | ((same ? 0 : 3) << 28) | 0x100;
-        d = (n - s->xC) % n;
-        if (0 > d || d >= s->x10) {
-            s->xC = n - 1;
-            s->x10++;
+        chcr = (s->env.d4chcr & 0x0FFFFFFF) | ((same ? 0 : 3) << 28) | 0x100;
+        d = (n - s->dma_start) % n;
+        if (0 > d || d >= s->dma_n) {
+            s->dma_start = n - 1;
+            s->dma_n++;
         }
     } else {
-        n = (*s).x8;
-        base = s->x4;
-        cur = s->x1C;
+        n = (*s).n;
+        base = s->tag;
+        cur = s->env.d4madr;
         end = (base + (n + 1) * 16) & 0x0FFFFFFF;
-        i = (cur == end) ? 0 : (cur - s->x0) >> 11;
-        j = (madr == end) ? 0 : (madr - s->x0) >> 11;
+        i = (cur == end) ? 0 : (cur - s->data) >> 11;
+        j = (madr == end) ? 0 : (madr - s->data) >> 11;
         if (i != j) {
             tadr = (base + i * 16) & 0x0FFFFFFF;
-            qwc = (s->x0 + (i << 11) - madr) >> 4;
-            same = (s->x0 + (cur - s->x0) % (u32)(n << 11) ==
-                           s->x0 + (((s->xC + s->x10) % n) << 11))
+            qwc = (s->data + (i << 11) - madr) >> 4;
+            same = (s->data + (cur - s->data) % (u32)(n << 11) ==
+                           s->data + (((s->dma_start + s->dma_n) % n) << 11))
                            ? 0
                            : 3;
-            chcr = (s->x28 & 0x0FFFFFFF) | (same << 28) | 0x100;
-            d = (s32)(j + n - s->xC) % n;
-            if (0 > d || d >= s->x10) {
-                s->xC = j;
-                s->x10++;
+            chcr = (s->env.d4chcr & 0x0FFFFFFF) | (same << 28) | 0x100;
+            d = (s32)(j + n - s->dma_start) % n;
+            if (0 > d || d >= s->dma_n) {
+                s->dma_start = j;
+                s->dma_n++;
             }
         }
     }
-    if (s->x2C && s->x30) {
-        R(0x1000B010) = s->x2C;
-        R(0x1000B020) = s->x30;
-        v = s->x34 | 0x100;
+    if (s->env.d3madr && s->env.d3qwc) {
+        R(0x1000B010) = s->env.d3madr;
+        R(0x1000B020) = s->env.d3qwc;
+        v = s->env.d3chcr | 0x100;
         DIntr();
         R(0x1000F590) = R(0x1000F520) | 0x10000;
         R(0x1000B000) = v;
         R(0x1000F590) = R(0x1000F520) & ~0x10000;
         EIntr();
     }
-    if (s->x10) {
+    if (s->dma_n) {
         while ((s32)R(0x10002010) < 0)
             ;
         R(0x10002000) = cmd;
@@ -1100,33 +971,33 @@ static s32 MovieVideo_DmaHandler(S_MovieVideo_DmaHandler *s) {
     R(0x1000B410) = madr;
     R(0x1000B430) = tadr;
     R(0x1000B420) = qwc;
-    if (s->x10) {
+    if (s->dma_n) {
         DIntr();
         R(0x1000F590) = R(0x1000F520) | 0x10000;
         R(0x1000B400) = chcr;
         R(0x1000F590) = R(0x1000F520) & ~0x10000;
         EIntr();
     }
-    R(0x10002010) = s->x3C;
-    s->x44 = 1;
+    R(0x10002010) = s->env.ipuctrl;
+    s->is_active = 1;
     SignalSema(s->sema);
     return 1;
 }
 
 #define R(a) (*(volatile u32 *)(a))
 
-static s32 MovieVideo_Reset(S_MovieVideo_Reset *s) {
+static s32 MovieVideo_Reset(MovieViBuf *s) {
     WaitSema(s->sema);
-    s->x44 = 0;
+    s->is_active = 0;
     DIntr();
     R(0x1000F590) = R(0x1000F520) | 0x10000;
     R(0x1000B400) = 5;
     R(0x1000F590) = R(0x1000F520) & ~0x10000;
     EIntr();
-    s->r[0] = R(0x1000B410);
-    s->r[1] = R(0x1000B430);
-    s->r[2] = R(0x1000B420);
-    s->r[3] = R(0x1000B400);
+    s->env.d4madr = R(0x1000B410);
+    s->env.d4tadr = R(0x1000B430);
+    s->env.d4qwc = R(0x1000B420);
+    s->env.d4chcr = R(0x1000B400);
     while (R(0x10002010) & 0xF0)
         ;
     DIntr();
@@ -1134,18 +1005,18 @@ static s32 MovieVideo_Reset(S_MovieVideo_Reset *s) {
     R(0x1000B000) = 0;
     R(0x1000F590) = R(0x1000F520) & ~0x10000;
     EIntr();
-    s->r[4] = R(0x1000B010);
-    s->r[5] = R(0x1000B020);
-    s->r[6] = R(0x1000B000);
-    s->r[7] = R(0x10002020);
-    s->a = R(0x10002010);
+    s->env.d3madr = R(0x1000B010);
+    s->env.d3qwc = R(0x1000B020);
+    s->env.d3chcr = R(0x1000B000);
+    s->env.ipubp = R(0x10002020);
+    s->env.ipuctrl = R(0x10002010);
     SignalSema(s->sema);
     return 1;
 }
 
 #define R(a) (*(volatile u32 *)(a))
 
-static s32 MovieVideo_IpuHandler(S_MovieVideo_IpuHandler *f) {
+static s32 MovieVideo_IpuHandler(MovieViBuf *f) {
     u32 chcr, madr;
     s32 isNew = 0;
     u64 hi;
@@ -1153,7 +1024,7 @@ static s32 MovieVideo_IpuHandler(S_MovieVideo_IpuHandler *f) {
     s32 id, consume, rs, rn, i, last;
 
     WaitSema(f->sema);
-    if (f->x44 == 0) {
+    if (f->is_active == 0) {
         return 0;
     }
     DIntr();
@@ -1163,34 +1034,34 @@ static s32 MovieVideo_IpuHandler(S_MovieVideo_IpuHandler *f) {
     EIntr();
     chcr = R(0x1000B400);
     madr = R(0x1000B410);
-    if (madr == ((f->tags + (f->n + 1) * 16) & 0x0FFFFFFF)) {
+    if (madr == ((f->tag + (f->n + 1) * 16) & 0x0FFFFFFF)) {
         id = 0;
     } else {
-        id = (madr - f->base) >> 11;
+        id = (madr - f->data) >> 11;
     }
-    consume = (id + f->n - f->xC) % f->n;
-    f->xC = (f->xC + consume) % f->n;
-    f->x10 -= consume;
-    rs = (f->xC + f->x10) % f->n;
-    rn = f->x14 / 2048;
-    f->x14 = f->x14 % 2048;
+    consume = (id + f->n - f->dma_start) % f->n;
+    f->dma_start = (f->dma_start + consume) % f->n;
+    f->dma_n -= consume;
+    rs = (f->dma_start + f->dma_n) % f->n;
+    rn = f->read_bytes / 2048;
+    f->read_bytes = f->read_bytes % 2048;
     if (rn > 0) {
         isNew = 1;
-        last = (f->n + (f->xC + f->x10 - 1)) % f->n;
-        ((u64 *)f->tags)[last * 2] = ((u64)(f->base + last * 0x800) << 32) | 0x30000080;
+        last = (f->n + (f->dma_start + f->dma_n - 1)) % f->n;
+        ((u64 *)f->tag)[last * 2] = ((u64)(f->data + last * 0x800) << 32) | 0x30000080;
     }
     for (i = 0; i < rn; i++) {
-        hi = (u64)(f->base + rs * 0x800) << 32;
+        hi = (u64)(f->data + rs * 0x800) << 32;
         if (i == rn - 1) {
             e = 0;
         } else {
             e = 3;
         }
-        ((u64 *)f->tags)[rs * 2] = hi | ((u64)e << 28) | 0x80;
+        ((u64 *)f->tag)[rs * 2] = hi | ((u64)e << 28) | 0x80;
         rs = (rs + 1) % f->n;
     }
-    f->x10 += rn;
-    if (f->x10 != 0) {
+    f->dma_n += rn;
+    if (f->dma_n != 0) {
         if (isNew) {
             chcr = (chcr & 0x0FFFFFFF) | 0x30000000;
         }
@@ -1204,47 +1075,47 @@ static s32 MovieVideo_IpuHandler(S_MovieVideo_IpuHandler *f) {
     return 1;
 }
 
-static void MovieVideo_GetSpace(S_MovieVideo_GetSpace *s, s32 *a1, s32 *a2, s32 *a3, s32 *a4) {
+static void MovieVideo_GetSpace(MovieViBuf *s, s32 *a1, s32 *a2, s32 *a3, s32 *a4) {
     s32 b, a, r, n;
 
-    WaitSema(s->x40);
-    a = s->x10;
-    b = s->x14;
-    r = (s32)((u8 *)((s->xC + a) * 0x800) + b) % s->x18;
-    n = (s->x8 - 2 - a) * 0x800 - b;
-    if (s->x18 - r >= n) {
-        *a1 = s->x0 + r;
+    WaitSema(s->sema);
+    a = s->dma_n;
+    b = s->read_bytes;
+    r = (s32)((u8 *)((s->dma_start + a) * 0x800) + b) % s->buff_size;
+    n = (s->n - 2 - a) * 0x800 - b;
+    if (s->buff_size - r >= n) {
+        *a1 = s->data + r;
         *a2 = n;
         *a3 = 0;
         *a4 = 0;
     } else {
-        *a1 = s->x0 + r;
-        *a2 = s->x18 - r;
-        *a3 = s->x0;
-        *a4 = n - (s->x18 - r);
+        *a1 = s->data + r;
+        *a2 = s->buff_size - r;
+        *a3 = s->data;
+        *a4 = n - (s->buff_size - r);
     }
-    SignalSema(s->x40);
+    SignalSema(s->sema);
 }
 
-static s32 MovieVideo_Clear(S_MovieVideo_Clear *p) {
+static s32 MovieVideo_Clear(MovieViBuf *p) {
     s32 i;
 
-    p->xC = 0;
-    p->x10 = 0;
-    p->x14 = 0;
-    p->x44 = 1;
-    p->x48 = 0;
-    p->x1C = 0;
-    p->x20 = 0;
-    p->x24 = 0;
-    p->x28 = 0;
+    p->dma_start = 0;
+    p->dma_n = 0;
+    p->read_bytes = 0;
+    p->is_active = 1;
+    p->total_bytes = 0;
+    p->env.d4madr = 0;
+    p->env.d4tadr = 0;
+    p->env.d4qwc = 0;
+    p->env.d4chcr = 0;
     for (i = 0; i < p->n; i++) {
-        ((u64 *)p->tags)[i * 2] = ((u64)(p->base + i * 0x800) << 32) | 0x30000080;
+        ((u64 *)p->tag)[i * 2] = ((u64)(p->data + i * 0x800) << 32) | 0x30000080;
     }
-    ((u64 *)p->tags)[i * 2] = ((u64)(p->tags & 0x0FFFFFFF) << 32) | 0x20000000;
+    ((u64 *)p->tag)[i * 2] = ((u64)(p->tag & 0x0FFFFFFF) << 32) | 0x20000000;
     *(volatile s32 *)0x1000B420 = 0;
-    *(volatile s32 *)0x1000B410 = p->base & 0x0FFFFFFF;
-    *(volatile s32 *)0x1000B430 = p->tags & 0x0FFFFFFF;
+    *(volatile s32 *)0x1000B410 = p->data & 0x0FFFFFFF;
+    *(volatile s32 *)0x1000B430 = p->tag & 0x0FFFFFFF;
     DIntr();
     *(volatile s32 *)0x1000F590 = *(volatile s32 *)0x1000F520 | 0x10000;
     *(volatile s32 *)0x1000B400 = 5;
@@ -1253,9 +1124,9 @@ static s32 MovieVideo_Clear(S_MovieVideo_Clear *p) {
     return 1;
 }
 
-s32 MovieVideo_Create(void *o0, u32 addr0, void *tags0, s32 n, E_MovieVideo_GetFrame *e, s32 cnt) {
+s32 MovieVideo_Create(void *o0, u32 addr0, void *tags0, s32 n, MovieTimeStamp *e, s32 cnt) {
     u32 t;
-    O_MovieVideo_Create *o;
+    MovieViBuf *o;
     s32 addr;
     Dword2 *tags;
     s32 i;
@@ -1267,36 +1138,36 @@ s32 MovieVideo_Create(void *o0, u32 addr0, void *tags0, s32 n, E_MovieVideo_GetF
     tags = tags0;
     t = (u32)tags0 & 0x0FFFFFFF;
     addr = addr0;
-    o->x0 = addr;
-    o->x4 = t | 0x20000000;
-    o->x8 = n;
-    o->xC = 0;
-    o->x10 = 0;
-    o->x14 = 0;
-    o->x18 = n << 11;
-    o->x44 = 1;
-    o->x48 = 0;
-    o->x50 = e;
-    o->x54 = cnt;
-    o->x58 = 0;
-    o->x5C = 0;
+    o->data = addr;
+    o->tag = t | 0x20000000;
+    o->n = n;
+    o->dma_start = 0;
+    o->dma_n = 0;
+    o->read_bytes = 0;
+    o->buff_size = n << 11;
+    o->is_active = 1;
+    o->total_bytes = 0;
+    o->ts = e;
+    o->n_ts = cnt;
+    o->count_ts = 0;
+    o->wt_ts = 0;
     for (i = 0; i < cnt; i++) {
-        o->x50[i].x0 = -1;
-        o->x50[i].x8 = -1;
-        o->x50[i].x10 = 0;
-        o->x50[i].x14 = 0;
+        o->ts[i].pts = -1;
+        o->ts[i].dts = -1;
+        o->ts[i].pos = 0;
+        o->ts[i].len = 0;
     }
     sp.initCount = 1;
     sp.maxCount = 1;
-    o->x40 = CreateSema(&sp);
-    for (i = 0; i < o->x8; i++) {
+    o->sema = CreateSema(&sp);
+    for (i = 0; i < o->n; i++) {
         tags[i].a = ((u64)(u32)addr << 32) | 0x30000080;
         addr += 0x800;
     }
     tags[i].a = ((u64)t << 32) | 0x20000000;
     *(volatile s32 *)0x1000B420 = 0;
-    *(volatile s32 *)0x1000B410 = o->x0 & 0x0FFFFFFF;
-    *(volatile s32 *)0x1000B430 = o->x4 & 0x0FFFFFFF;
+    *(volatile s32 *)0x1000B410 = o->data & 0x0FFFFFFF;
+    *(volatile s32 *)0x1000B430 = o->tag & 0x0FFFFFFF;
     DIntr();
     b = *(s32 *)0x1000F520;
     a = b | 0x10000;
@@ -1364,7 +1235,7 @@ s32 MovieAudio_Transfer(s32 p1, s32 n1, s32 p2, s32 n2, s32 s1, s32 l1, s32 s2, 
     return l1 + l2;
 }
 
-static s32 MovieAudio_Send(S_MovieAudio_Send *s) {
+static s32 MovieAudio_Send(MovieAudioDec *s) {
     s32 r;
     s32 src, n1, src2, n2;
     s32 b, t, d, m1, m2, q;
@@ -1374,70 +1245,70 @@ static s32 MovieAudio_Send(S_MovieAudio_Send *s) {
     case 0:
         return 0;
     case 1:
-        src = s->buf + s->x54 % s->size;
-        n1 = s->size - s->x54;
+        src = s->iop_buf + s->total_sent % s->iop_buf_size;
+        n1 = s->iop_buf_size - s->total_sent;
         src2 = 0;
         n2 = 0;
         break;
     case 2:
-        b = s->buf;
+        b = s->iop_buf;
         t = sceSdRemote(1, 0x8100, 0, 0) & 0xFFFFFF;
-        src = s->size;
+        src = s->iop_buf_size;
         t -= b;
-        t = (t + src - s->pos - 0x400) % src;
+        t = (t + src - s->iop_pos - 0x400) % src;
         t = t / 1024 * 1024;
-        n1 = src - s->pos;
+        n1 = src - s->iop_pos;
         if (!(n1 < t)) {
-            src = b + s->pos;
+            src = b + s->iop_pos;
             n1 = t;
             src2 = 0;
             n2 = 0;
         } else {
-            src2 = s->buf;
+            src2 = s->iop_buf;
             n2 = t - n1;
-            src = src2 + s->pos;
+            src = src2 + s->iop_pos;
         }
         break;
     case 3:
         return 0;
     }
-    d = s->x30 + (s->x3c + (s->x34 - s->x38)) % s->x3c;
-    q = s->x38 / 1024 * 1024;
-    m1 = s->x30 + s->x3c - d;
+    d = s->data + (s->size + (s->put - s->count)) % s->size;
+    q = s->count / 1024 * 1024;
+    m1 = s->data + s->size - d;
     if (q < m1) {
         m1 = q;
     }
     m2 = q - m1;
     if (n1 + n2 >= 0x400 && m1 + m2 >= 0x400) {
-        r = MovieAudio_Transfer(src, n1, src2, n2, d, m1, s->x30, m2);
+        r = MovieAudio_Transfer(src, n1, src2, n2, d, m1, s->data, m2);
     }
-    s->x38 -= r;
-    s->x54 += r;
-    s->pos = (s->pos + r) % s->size;
+    s->count -= r;
+    s->total_sent += r;
+    s->iop_pos = (s->iop_pos + r) % s->iop_buf_size;
     return r;
 }
 
-void MovieAudio_GetSpace(S_MovieAudio_GetSpace *s, s32 *a1, s32 *a2, s32 *a3, s32 *a4) {
+void MovieAudio_GetSpace(MovieAudioDec *s, s32 *a1, s32 *a2, s32 *a3, s32 *a4) {
     s32 n;
 
-    if (s->x0 == 0) {
-        *a1 = s->x2C + (s32)s + 4;
-        *a2 = 0x28 - s->x2C;
-        *a3 = s->x30;
-        *a4 = s->x3C;
+    if (s->state == 0) {
+        *a1 = s->hdr_count + (s32)s + 4;
+        *a2 = 0x28 - s->hdr_count;
+        *a3 = s->data;
+        *a4 = s->size;
         return;
     }
-    n = s->x3C - s->x38;
-    if (s->x3C - s->x34 >= n) {
-        *a1 = s->x30 + s->x34;
+    n = s->size - s->count;
+    if (s->size - s->put >= n) {
+        *a1 = s->data + s->put;
         *a2 = n;
         *a3 = 0;
         *a4 = 0;
     } else {
-        *a1 = s->x30 + s->x34;
-        *a2 = s->x3C - s->x34;
-        *a3 = s->x30;
-        *a4 = n - (s->x3C - s->x34);
+        *a1 = s->data + s->put;
+        *a2 = s->size - s->put;
+        *a3 = s->data;
+        *a4 = n - (s->size - s->put);
     }
 }
 
@@ -1467,32 +1338,32 @@ s32 MovieAudio_Reset(s32 *p) {
 
 /* .bss, from the top down (CodeWarrior writes it in reverse) */
 
-s32 MovieAudio_Create(S_MovieAudio_Create *a, s32 a1, s32 a2, s32 a3) {
+s32 MovieAudio_Create(MovieAudioDec *a, s32 a1, s32 a2, s32 a3) {
     Dma_MovieAudio_Create d;
     s32 id;
     s32 v;
 
-    a->x0 = 0;
-    a->x2C = 0;
-    a->x30 = a1;
-    a->x34 = 0;
-    a->x38 = 0;
-    a->x3C = a2;
-    a->x40 = 0;
-    a->x54 = 0;
-    a->x48 = a3;
-    a->x4C = 0;
-    a->x50 = 0;
-    a->x44 = sceSifAllocIopHeap(a3);
-    if (a->x44 < 0) {
+    a->state = 0;
+    a->hdr_count = 0;
+    a->data = a1;
+    a->put = 0;
+    a->count = 0;
+    a->size = a2;
+    a->total_bytes = 0;
+    a->total_sent = 0;
+    a->iop_buf_size = a3;
+    a->iop_pos = 0;
+    a->iop_pause_pos = 0;
+    a->iop_buf = sceSifAllocIopHeap(a3);
+    if (a->iop_buf < 0) {
         return 0;
     }
-    a->x58 = sceSifAllocIopHeap(0x800);
-    if (a->x58 < 0) {
+    a->iop_zero = sceSifAllocIopHeap(0x800);
+    if (a->iop_zero < 0) {
         return 0;
     }
     memset(D_004BD6C0, 0, 0x800);
-    v = a->x58;
+    v = a->iop_zero;
     d.src = D_004BD6C0;
     d.dst = v;
     d.size = 0x800;
@@ -1509,7 +1380,7 @@ s32 MovieAudio_Create(S_MovieAudio_Create *a, s32 a1, s32 a2, s32 a3) {
     return 1;
 }
 
-s32 MovieCb_AudioStream(s32 a0, H *h, u8 *buf0) {
+s32 MovieCb_AudioStream(s32 a0, sceMpegCbDataStr *h, u8 *buf0) {
     u8 *D2;
     s32 t;
     u8 *buf;
@@ -1530,18 +1401,18 @@ s32 MovieCb_AudioStream(s32 a0, H *h, u8 *buf0) {
     s32 left;
 
     buf = buf0;
-    src = h->x8 + 4;
+    src = h->data + 4;
     size = *(s32 *)(buf + 0x50008);
     end = buf + size;
     if (src >= end) {
         src -= size;
     }
     n = end - src;
-    m = h->xC - 4;
+    m = h->len - 4;
     n = (m < n) ? m : n;
     rest = m - n;
-    MovieAudio_GetSpace((void *)&(*(volatile S_MovieCb_AudioStream *)D_004BDEE0), (void *)&d1, &n1,
-            (void *)&d2, &n2);
+    MovieAudio_GetSpace(
+            (void *)&(*(volatile MovieAudioDec *)D_004BDEE0), (void *)&d1, &n1, (void *)&d2, &n2);
     total = n + rest;
     D2 = d2;
     N1 = n1;
@@ -1564,12 +1435,12 @@ s32 MovieCb_AudioStream(s32 a0, H *h, u8 *buf0) {
         }
     }
     left = total;
-    if (((volatile S_MovieCb_AudioStream *)D_004BDEE0)->x0 == 0) {
+    if (((volatile MovieAudioDec *)D_004BDEE0)->state == 0) {
         k = 0x28 - D_004BDF0C[0];
         k = (k < (u32)total) ? k : total;
         D_004BDF0C[0] += k;
         if ((u32)D_004BDF0C[0] >= 0x28U) {
-            ((volatile S_MovieCb_AudioStream *)D_004BDEE0)->x0 = 1;
+            ((volatile MovieAudioDec *)D_004BDEE0)->state = 1;
         }
         left -= k;
     }
@@ -1579,7 +1450,7 @@ s32 MovieCb_AudioStream(s32 a0, H *h, u8 *buf0) {
     return total > 0;
 }
 
-s32 MovieCb_VideoStream(s32 a0, P_MovieCb_VideoStream *p, u8 *buf) {
+s32 MovieCb_VideoStream(s32 a0, sceMpegCbDataStr *p, u8 *buf) {
     s32 pb;
     s32 r;
     u8 *bb;
@@ -1594,9 +1465,9 @@ s32 MovieCb_VideoStream(s32 a0, P_MovieCb_VideoStream *p, u8 *buf) {
     s32 b;
     s32 an;
     s32 bn;
-    E_MovieVideo_FindTimestamp e;
+    MovieTimeStamp e;
 
-    src = p->src;
+    src = p->data;
     len = p->len;
     bb = buf;
     n1 = bb + *(s32 *)(bb + 0x50008) - src;
@@ -1626,29 +1497,29 @@ s32 MovieCb_VideoStream(s32 a0, P_MovieCb_VideoStream *p, u8 *buf) {
     }
     if (total > 0) {
         {
-            s64 ta = p->a;
-            s64 tb = p->b;
+            s64 ta = p->pts;
+            s64 tb = p->dts;
 
-            e.a = ta;
-            e.b = tb;
+            e.pts = ta;
+            e.dts = tb;
         }
-        e.pos = a - D_004BDF88.x0;
+        e.pos = a - D_004BDF88.data;
         e.len = total;
         WaitSema(D_004BDF88.sema);
-        if (D_004BDF88.cnt < D_004BDF88.n) {
+        if (D_004BDF88.count_ts < D_004BDF88.n_ts) {
             MovieVideo_FindTimestamp((void *)&D_004BDF88, (void *)&e);
-            D_004BDF88.ents[D_004BDF88.head].a = e.a;
-            D_004BDF88.ents[D_004BDF88.head].b = e.b;
-            D_004BDF88.ents[D_004BDF88.head].pos = e.pos;
-            D_004BDF88.ents[D_004BDF88.head].len = e.len;
-            D_004BDF88.cnt++;
-            D_004BDF88.head = (D_004BDF88.head + 1) % D_004BDF88.n;
+            D_004BDF88.ts[D_004BDF88.wt_ts].pts = e.pts;
+            D_004BDF88.ts[D_004BDF88.wt_ts].dts = e.dts;
+            D_004BDF88.ts[D_004BDF88.wt_ts].pos = e.pos;
+            D_004BDF88.ts[D_004BDF88.wt_ts].len = e.len;
+            D_004BDF88.count_ts++;
+            D_004BDF88.wt_ts = (D_004BDF88.wt_ts + 1) % D_004BDF88.n_ts;
         }
         SignalSema(D_004BDF88.sema);
     }
     WaitSema(D_004BDF88.sema);
-    D_004BDF88.x14 += total;
-    D_004BDF88.tot += total;
+    D_004BDF88.read_bytes += total;
+    D_004BDF88.total_bytes += total;
     SignalSema(D_004BDF88.sema);
     return total > 0;
 }
@@ -1788,7 +1659,7 @@ static inline s32 imin(s32 a, s32 b) {
     return b;
 }
 
-s32 Movie_ReadLoop(P_Movie_ReadLoop *p, B_Movie_ReadLoop *buf, MovieRead *q, s32 (*cb)(void)) {
+s32 Movie_ReadLoop(MovieVideoDec *p, MovieReadBuf *buf, MovieStrFile *q, s32 (*cb)(void)) {
     u8 *src;
     s32 started;
     s32 rem2;
@@ -1805,15 +1676,15 @@ s32 Movie_ReadLoop(P_Movie_ReadLoop *p, B_Movie_ReadLoop *buf, MovieRead *q, s32
 
     started = 0;
     trig = 0;
-    rem = q->x4;
+    rem = q->size;
     rem2 = rem;
-    while (rem2 > 4 && p->xA8 != 3) {
-        if (cb != NULL && trig == 0 && p->x8 > 10 && cb() != 0) {
+    while (rem2 > 4 && p->state != 3) {
+        if (cb != NULL && trig == 0 && p->mpeg.frameCount > 10 && cb() != 0) {
             trig = 1;
-            movie_fade.start_frame = p->x8;
+            movie_fade.start_frame = p->mpeg.frameCount;
         }
-        if (trig != 0 && p->x8 > 10) {
-            d = p->x8 - movie_fade.start_frame;
+        if (trig != 0 && p->mpeg.frameCount > 10) {
+            d = p->mpeg.frameCount - movie_fade.start_frame;
             if (movie_fade.frames == 0 || d >= movie_fade.frames) {
                 *movie_bss_004BDFE8 = 1;
             } else {
@@ -1829,28 +1700,28 @@ s32 Movie_ReadLoop(P_Movie_ReadLoop *p, B_Movie_ReadLoop *buf, MovieRead *q, s32
                 }
             }
         }
-        c = buf->size - buf->cnt;
+        c = buf->size - buf->count;
         if (c != 0) {
-            src = buf->data + buf->rd;
+            src = buf->data + buf->put;
         }
         if (rem > 0 && c >= 0x10000) {
             n = MovieFile_Read(
-                    (s32 *)(q), (void *)(src), (s32)(0x10000), q->x8 + (q->x4 - rem) / 0x800);
-            m = imin(n, buf->size - buf->cnt);
+                    q, (void *)(src), (s32)(0x10000), q->fp.lsn + (q->size - rem) / 0x800);
+            m = imin(n, buf->size - buf->count);
             rem -= n;
-            buf->rd = (buf->rd + m) % buf->size;
-            buf->cnt += m;
+            buf->put = (buf->put + m) % buf->size;
+            buf->count += m;
         }
         RotateThreadReadyQueue(1);
-        c = buf->cnt;
+        c = buf->count;
         if (c != 0) {
-            dst = buf->data + (buf->size + (buf->rd - c)) % buf->size;
+            dst = buf->data + (buf->size + (buf->put - c)) % buf->size;
         }
         if (c > 0) {
             n = sceMpegDemuxPssRing(p, dst, c, buf, buf->size);
-            m = imin(n, buf->cnt);
+            m = imin(n, buf->count);
             rem2 -= n;
-            buf->cnt -= m;
+            buf->count -= m;
         }
         if (started == 0 && *D_004BDECC == *D_004BDED0) {
             if (movie_sdata_00201E70 != 0) {
@@ -1892,13 +1763,13 @@ s32 Movie_ReadLoop(P_Movie_ReadLoop *p, B_Movie_ReadLoop *buf, MovieRead *q, s32
         RotateThreadReadyQueue(1);
 check:
         v = 0;
-        WaitSema(p->x88);
-        rem = p->x5C + (p->x58 << 11);
-        SignalSema(p->x88);
+        WaitSema(p->vibuf.sema);
+        rem = p->vibuf.read_bytes + (p->vibuf.dma_n << 11);
+        SignalSema(p->vibuf.sema);
         if (rem == 0 && sceMpegIsRefBuffEmpty(p) != 0) {
             v = 1;
         }
-    } while (v == 0 && p->xA8 != 3);
+    } while (v == 0 && p->state != 3);
     movie_sbss_002023EC = 0;
     movie_sbss_00202400 = 0;
     if (movie_sdata_00201E70 != 0) {

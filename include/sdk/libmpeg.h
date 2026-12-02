@@ -14,6 +14,21 @@ typedef struct {
     struct MpegSys *sys;
 } sceMpeg;
 
+typedef struct {
+    int type;
+    unsigned char *header;
+    unsigned char *data;
+    unsigned int len;
+    long long pts;
+    long long dts;
+} sceMpegCbDataStr;
+
+typedef struct {
+    int type;
+    long long pts;
+    long long dts;
+} sceMpegCbDataTimeStamp;
+
 typedef int (*sceMpegCallback)(sceMpeg *mp, void *cbdata, void *anyData);
 
 void sceMpegInit(void);

@@ -13,12 +13,12 @@ const char D_002018E8[0x18] __attribute__((aligned(8))) =
         "retry...\012\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000";
 const char D_00201900[0x15] = "read error retry %d\012\000";
 
-s32 MovieFile_Read(s32 *a0, void *buf, s32 size, u32 lsn) {
+s32 MovieFile_Read(MovieStrFile *f, void *buf, s32 size, u32 lsn) {
     u32 err;
     sceCdRMode mode;
     s32 r;
 
-    if (a0[0] != 0) {
+    if (f->is_on_cd != 0) {
         do {
             r = sceCdStRead(size >> 11, buf, 1, &err);
             if (err != 0) {
@@ -45,7 +45,7 @@ s32 MovieFile_Read(s32 *a0, void *buf, s32 size, u32 lsn) {
         r <<= 11;
     } else {
         do {
-            r = sceRead(a0[12], buf, size);
+            r = sceRead(f->fd, buf, size);
             if (r < 0) {
                 printf(D_00201900, r);
             }

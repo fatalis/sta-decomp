@@ -3,6 +3,10 @@
 #define GAME_CORE_H
 
 #include "common.h"
+#include "sdk/libipu.h"
+#include "sdk/libmpeg.h"
+#include "sdk/libgraph.h"
+#include "sdk/libcdvd.h"
 
 /* The list words of a pool block (MemPoolBlock.list). A block used as a list head (MdlPool's
    lists) is either an array of elem_size records kept in its own data, grown by Pool_Realloc
@@ -90,185 +94,100 @@ typedef struct {
     s32 lo, hi, reg, pad;
 } Q_Movie_BuildCopyPacket;
 
+/* A picture's time stamps and where its data sits in the video ring (the SDK's ezmpeg sample
+   calls it TimeStamp); -1 / 0 while the slot is free. */
 typedef struct {
-    char pad[0x38];
-    u32 w;
-    s32 h;
-} O_Movie_ClearScreen;
-
-typedef struct {
-    u8 pad[0x30];
-    s32 x30, x34, x38, x3C, x40, x44;
-} O_Movie_SetupDisplayPackets;
-
-typedef struct {
-    char pad[8];
-    u64 a;
-    u64 b;
-} Obj_MovieCb_Image;
-
-typedef struct {
-    char pad[0x48];
-    char sub[0x60];
-    s32 xa8;
-} Obj_Movie_DecodeWrap;
-
-typedef struct {
-    u8 pad[0x48];
-    u8 x48[0x14];
-    s32 x5C;
-    u8 p60[0x28];
-    s32 x88;
-    u8 p8C[0x1C];
-    s32 xA8;
-} P_MovieVideo_PutData;
-
-typedef struct {
-    s64 x0;
-    s64 x8;
-    s32 x10;
-    s32 x14;
-} E_MovieVideo_GetFrame;
-
-typedef struct {
-    s64 x0;
-    s64 x8;
-} O_MovieVideo_GetFrame;
-
-typedef struct {
-    char p0[0x10];
+    s64 pts;
+    s64 dts;
     s32 pos;
     s32 len;
-} B_MovieVideo_FindTimestamp;
+} MovieTimeStamp;
 
+/* The video stream ring the IPU decodes from (ezmpeg's ViBuf): n blocks of 0x800 bytes at data,
+   fed by a DMA tag chain at tag; env is the IPU DMA state MovieVideo_Reset saves, ts the time
+   stamps of the pictures in the ring. */
 typedef struct {
-    u32 x0;
-    u32 x4;
-    s32 x8;
-    s32 xC;
-    s32 x10;
-    s32 p14[2];
-    u32 x1C;
-    u32 x20;
-    u32 x24;
-    u32 x28;
-    s32 x2C;
-    s32 x30;
-    s32 x34;
-    u32 x38;
-    s32 x3C;
-    s32 sema;
-    s32 x44;
-} S_MovieVideo_DmaHandler;
-
-typedef struct {
-    u8 pad[0x1C];
-    s32 r[8];
-    s32 a;
-    s32 sema;
-    s32 x44;
-} S_MovieVideo_Reset;
-
-typedef struct {
-    u32 base;
-    u32 tags;
+    u32 data;
+    u32 tag;
     s32 n;
-    s32 xC, x10, x14;
-    s32 pad[10];
+    s32 dma_start;
+    s32 dma_n;
+    s32 read_bytes;
+    s32 buff_size;
+    sceIpuDmaEnv env;
     s32 sema;
-    s32 x44;
-} S_MovieVideo_IpuHandler;
+    s32 is_active;
+    s64 total_bytes;
+    MovieTimeStamp *ts;
+    s32 n_ts;
+    s32 count_ts;
+    s32 wt_ts;
+} MovieViBuf;
 
+/* The movie's video decoder (ezmpeg's VideoDec): the libmpeg decoder, its stream ring, the
+   decode state (0 idle, 1 decoding, 2 stream ended, 3 stop) and the ids of the end-of-image DMA
+   handler and the vblank handler Movie_Init installs. */
 typedef struct {
-    s32 x0;
-    s32 x4;
-    s32 x8;
-    s32 xC;
-    s32 x10;
-    s32 x14;
-    s32 x18;
-    u8 pad[0x24];
-    s32 x40;
-} S_MovieVideo_GetSpace;
+    sceMpeg mpeg;
+    MovieViBuf vibuf;
+    s32 state;
+    s32 unk_AC;
+    s32 hid_endimage;
+    s32 hid_vblank;
+} MovieVideoDec;
 
-typedef struct {
-    u32 base;
-    u32 tags;
-    s32 n;
-    s32 xC, x10, x14, x18, x1C, x20, x24, x28;
-    s32 pad[6];
-    s32 x44;
-    u64 x48;
-} S_MovieVideo_Clear;
-
+/* The movie's audio decoder (ezmpeg's AudioDec): the stream header is gathered into hdr first
+   (hdr_count bytes so far, state 0), then the ADPCM data goes to the ring at data (put, count,
+   size) and from there to the IOP ring at iop_buf (iop_buf_size bytes, iop_pos the next byte
+   sent), from which the SPU2 plays; iop_zero is a 0x800-byte block of silence. */
 typedef struct {
     s32 state;
-    char pad[0x2C];
-    s32 x30;
-    s32 x34;
-    s32 x38;
-    s32 x3c;
-    s32 x40;
-    s32 buf;
+    u8 hdr[0x28];
+    s32 hdr_count;
+    s32 data;
+    s32 put;
+    s32 count;
     s32 size;
-    s32 pos;
-    s32 x50;
-    s32 x54;
-} S_MovieAudio_Send;
+    s32 total_bytes;
+    s32 iop_buf;
+    s32 iop_buf_size;
+    s32 iop_pos;
+    s32 iop_pause_pos;
+    s32 total_sent;
+    s32 iop_zero;
+} MovieAudioDec;
 
+/* The movie's display: the display environment, the frame buffer page of each half of the double
+   buffer (fbp[0] / fbp[1], swapped by the vblank handler), the displayed rectangle and the size
+   of the decoded picture (Movie_InitDisplay). */
 typedef struct {
-    s32 x0;
-    u8 pad[0x28];
-    s32 x2C;
-    s32 x30;
-    s32 x34;
-    s32 x38;
-    s32 x3C;
-} S_MovieAudio_GetSpace;
+    sceGsDispEnv disp;
+    u32 fbp[2];
+    s32 x;
+    s32 y;
+    s32 w;
+    s32 h;
+    s32 img_w;
+    s32 img_h;
+} MovieDisplay;
 
-typedef struct {
-    s32 x0;
-    u8 p4[0x28];
-    s32 x2C;
-    s32 x30;
-    s32 x34;
-    s32 x38;
-    s32 x3C;
-    s32 x40;
-    s32 x44;
-    s32 x48;
-    s32 x4C;
-    s32 x50;
-    s32 x54;
-    s32 x58;
-} S_MovieAudio_Create;
-
-typedef struct {
-    u8 p0[8];
-    u8 *src;
-    u32 len;
-    s64 a;
-    s64 b;
-} P_MovieCb_VideoStream;
-
-typedef struct {
-    u8 pad[8];
-    s32 x8;
-    u8 pC[0x4C];
-    s32 x58;
-    s32 x5C;
-    u8 p60[0x28];
-    s32 x88;
-    u8 p8C[0x1C];
-    s32 xA8;
-} P_Movie_ReadLoop;
-
+/* The ring the movie file is read into and demultiplexed from (ezmpeg's ReadBuf). */
 typedef struct {
     u8 data[0x50000];
-    s32 rd;
-    s32 cnt;
+    s32 put;
+    s32 count;
     s32 size;
-} B_Movie_ReadLoop;
+} MovieReadBuf;
+
+/* The movie file (ezmpeg's StrFile): on the disc it is streamed (sceCdSt*) into iop_buf from
+   fp.lsn, from the host it is read through fd; size is its length in bytes. */
+typedef struct {
+    s32 is_on_cd;
+    s32 size;
+    sceCdlFILE fp;
+    s32 iop_buf;
+    s32 fd;
+} MovieStrFile;
 
 /* An entry of the archive directory (ArcDir). The file is stored packed_size bytes long at sector
    (2048-byte sectors from the archive start); tag[3] is its compression as a digit ('0' none, '1'
@@ -608,7 +527,7 @@ extern MemRegions mem_regions;
 extern void *
         mem_heap; /* the game heap Mem_Init allocates; Mem_LayoutRegions lays the regions out from it */
 
-s32 MovieFile_Read(s32 *a0, void *buf, s32 size, u32 lsn);
+s32 MovieFile_Read(MovieStrFile *f, void *buf, s32 size, u32 lsn);
 void Movie_SetParams(s8 arg0, s8 arg1, s8 arg2, s32 arg3);
 s32 Movie_Start(const char *path, s32 buf, s32 size, s32 (*cancel)(void), s32 volume, s16 arg5,
         s16 arg6, s16 arg7);

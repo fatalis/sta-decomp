@@ -8,7 +8,13 @@ typedef struct {
     unsigned char pad;
 } sceCdRMode;
 
-typedef struct sceCdlFILE sceCdlFILE;
+typedef struct sceCdlFILE {
+    unsigned int lsn;
+    unsigned int size;
+    char name[16];
+    unsigned char date[8];
+    unsigned int flag;
+} sceCdlFILE;
 
 typedef struct {
     unsigned char stat;
