@@ -20,28 +20,9 @@
 
 typedef void (*Fn)(ScriptCmd *);
 
-typedef struct {
-    s32 i;
-    s32 pad;
-} W_MapCmd_SetLight;
-
-typedef struct {
-    f32 f;
-    s32 pad;
-} F;
-
-/* a view of ScriptCmd, not merged */
-typedef struct {
-    W_MapCmd_SetLight x0;
-    W_MapCmd_SetLight x8;
-    W_MapCmd_SetLight x10;
-    F v[15];
-} Arg_MapCmd_SetLight;
-
 s32 Event_IsPlayerFacing(Actor *a0, f32 *a1, f32 *a2);
 s32 MapCmd_SetObjectTexture(s32 arg0, s32 id, s32 v);
 void Inventory_ChangeCount(s32 id, s32 n, s32 durability);
-void *Script_GetArgPtr(void *, s32);
 
 s32 map_command_sbss_00202038;
 u8 map_command_sbss_00202034;
@@ -128,9 +109,9 @@ static inline s32 chk(s32 b, s32 a, s32 bit, s32 off) {
     return r;
 }
 
-static inline s32 h5(Q_Event_FindEnemyByMotion *q, s32 d) {
-    s32 a = q->x4;
-    MapObjArea *p = MapObj_Find(q->x8);
+static inline s32 h5(MapObjMsg *q, s32 d) {
+    s32 a = q->a;
+    MapObjArea *p = MapObj_Find(q->b);
 
     if (a == 0) {
         return d;
@@ -139,42 +120,42 @@ static inline s32 h5(Q_Event_FindEnemyByMotion *q, s32 d) {
     return d;
 }
 
-s32 Event_CheckTrigger(Q_Event_FindEnemyByMotion *q) {
+s32 Event_CheckTrigger(MapObjMsg *q) {
     s32 r = -1;
     f32 f;
 
-    switch (q->x0) {
+    switch (q->type) {
     case 0:
-        f = q->x1C;
-        if (lt(f, MapObj_FindNode(q->x8, q->x4)->unk_0E)) {
-            r = chk(q->x8, q->x4, 2, 0xC8);
+        f = q->w;
+        if (lt(f, MapObj_FindNode(q->b, q->a)->unk_0E)) {
+            r = chk(q->b, q->a, 2, 0xC8);
         }
         break;
     case 7:
-        if (chk(q->x8, q->x4, 4, 0x190) != -1) {
+        if (chk(q->b, q->a, 4, 0x190) != -1) {
             r = 1;
         }
         break;
     case 8:
-        if (chk(q->x8, q->x4, 8, 0x320) != -1) {
+        if (chk(q->b, q->a, 8, 0x320) != -1) {
             r = 1;
         }
         break;
     case 1:
-        if (chk(q->x8, q->x4, 1, 0x64) != -1) {
+        if (chk(q->b, q->a, 1, 0x64) != -1) {
             r = 1;
         }
         break;
     case 2:
-        if (chk(q->x8, q->x4, 0x10, 0x640) != -1) {
+        if (chk(q->b, q->a, 0x10, 0x640) != -1) {
             r = 1;
         }
         break;
     case 3: {
         s32 c = door_sbss_00202030[0];
 
-        if ((c >= 31 && c <= 49) || (q->x4 == 99 && c == 1)) {
-            if (chk(q->x8, q->x4, 0x20, 0xC80) != -1) {
+        if ((c >= 31 && c <= 49) || (q->a == 99 && c == 1)) {
+            if (chk(q->b, q->a, 0x20, 0xC80) != -1) {
                 r = 1;
             }
         }
@@ -188,7 +169,7 @@ s32 Event_CheckTrigger(Q_Event_FindEnemyByMotion *q) {
 
         for (a = ActorList_Next(&it); a; a = ActorList_Next(&it)) {
             ActorList_SetCount(a);
-            if (Event_IsPlayerFacing(a, &d, &e) && Enemy_Get5B1b1(a) && q->x2C &&
+            if (Event_IsPlayerFacing(a, &d, &e) && Enemy_Get5B1b1(a) && q->f &&
                     EnemyScr_Event2014(a) == 1) {
                 r = 1;
             }
@@ -434,23 +415,23 @@ void MapCmd_GetLight(ScriptCmd *a) {
     }
 }
 
-void MapCmd_SetLight(Arg_MapCmd_SetLight *a) {
-    f32 v3 = a->v[3].f;
-    f32 v7 = a->v[7].f;
-    f32 v8 = a->v[8].f;
-    f32 v9 = a->v[9].f;
-    f32 v10 = a->v[10].f;
-    f32 v11 = a->v[11].f;
-    f32 v12 = a->v[12].f;
-    f32 v13 = a->v[13].f;
-    f32 v0 = a->v[0].f;
-    f32 v1 = a->v[1].f;
-    f32 v2 = a->v[2].f;
-    f32 v4 = a->v[4].f / 255.0f;
-    f32 v5 = a->v[5].f / 255.0f;
-    f32 v6 = a->v[6].f / 255.0f;
-    s32 o = ((volatile Arg_MapCmd_SetLight *)a)->x8.i;
-    s32 b = ((volatile Arg_MapCmd_SetLight *)a)->x10.i;
+void MapCmd_SetLight(ScriptCmd *a) {
+    f32 v3 = a->args[5].v.f;
+    f32 v7 = a->args[9].v.f;
+    f32 v8 = a->args[10].v.f;
+    f32 v9 = a->args[11].v.f;
+    f32 v10 = a->args[12].v.f;
+    f32 v11 = a->args[13].v.f;
+    f32 v12 = a->args[14].v.f;
+    f32 v13 = a->args[15].v.f;
+    f32 v0 = a->args[2].v.f;
+    f32 v1 = a->args[3].v.f;
+    f32 v2 = a->args[4].v.f;
+    f32 v4 = a->args[6].v.f / 255.0f;
+    f32 v5 = a->args[7].v.f / 255.0f;
+    f32 v6 = a->args[8].v.f / 255.0f;
+    s32 o = ((volatile ScriptCmd *)a)->args[0].v.i;
+    s32 b = ((volatile ScriptCmd *)a)->args[1].v.i;
     Light *d = LightGroup_Get(Map_GetLightIndex(o, b));
 
     if (d) {

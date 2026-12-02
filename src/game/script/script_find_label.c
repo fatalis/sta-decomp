@@ -1,4 +1,5 @@
 #include "common.h"
+#include "game/core.h"
 #include "game/script.h"
 
 enum {
@@ -63,7 +64,7 @@ s32 Script_FindLabel(ScriptMgr *s, u16 key) {
             return cacheFront(s, key, off);
         }
     }
-    p = (u32 *)((u8 *)*s->file + s->start);
+    p = (u32 *)(s->file->addr + s->start);
     w = *p;
     if ((w & 0xFFFF0000) == 0xFFFF0000) {
         n = w & 0xFFFF;
@@ -93,7 +94,7 @@ s32 Script_FindLabel(ScriptMgr *s, u16 key) {
             p = skipCommand(p, op, arg);
         }
     }
-    off = (u8 *)p - (u8 *)*s->file - s->start;
+    off = (u8 *)p - s->file->addr - s->start;
     for (i = LABEL_CACHE_SIZE - 1; i > 0; i--) {
         if (s->label_cache[i - 1].key) {
             s->label_cache[i] = s->label_cache[i - 1];

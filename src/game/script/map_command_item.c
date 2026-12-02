@@ -1,10 +1,9 @@
+#include "game/script.h"
 #include "game/ui.h"
 
-char *Script_GetArgPtr(char *, int);
-
-void MapCmd_GetItemName(char *a0) {
+void MapCmd_GetItemName(ScriptCmd *a0) {
     char *p = Script_GetArgPtr(a0, 1);
-    const char *q = Msg_GetText(*(int *)(a0 + 8));
+    const char *q = Msg_GetText(a0->args[0].v.i);
     int v = 3;
 
     if (q) {

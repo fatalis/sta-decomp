@@ -5,16 +5,6 @@
 #include "common.h"
 
 typedef struct {
-    s32 x0;
-    s32 x4;
-    s32 x8;
-    u8 padC[0x10];
-    f32 x1C;
-    u8 pad20[0xC];
-    s32 x2C;
-} Q_Event_FindEnemyByMotion;
-
-typedef struct {
     u8 pad[8];
     s32 x8;
     u8 padC[4];
@@ -111,7 +101,8 @@ typedef struct {
 typedef struct ScriptMgr {
     s32 id;
     u32 count; /* of slots */
-    s32 *file; /* handle of the loaded script file; labels and pcs are offsets from it */
+    struct MemPoolBlock
+            *file; /* the loaded script file; labels and pcs are offsets from its address */
     s32 start; /* offset of this script in the file */
     s32 unk_10;
     u8 globals[0x200];
@@ -135,7 +126,7 @@ void MapCmd_GetEnemyRotation(ScriptCmd *);
 void MapCmd_GetEquip(ScriptCmd *);
 void MapCmd_GetFlagWord(ScriptCmd *);
 void MapCmd_GetGlobal(ScriptCmd *);
-void MapCmd_GetItemName(char *a0);
+void MapCmd_GetItemName(ScriptCmd *a0);
 void MapCmd_GetLight(ScriptCmd *);
 void MapCmd_GetNodePos(ScriptCmd *);
 void MapCmd_GetObjectAnim(ScriptCmd *);
@@ -179,6 +170,7 @@ void MapCmd_ResetObjects(ScriptCmd *);
 void MapCmd_RotateNodeRel(ScriptCmd *);
 void MapCmd_RotateNode(ScriptCmd *);
 void MapCmd_SetLightDefB(ScriptCmd *);
+void *Script_GetArgPtr(ScriptCmd *cmd, s32 i);
 void MapCmd_SetCameraPath(ScriptCmd *);
 void MapCmd_SetCameraTarget(ScriptCmd *);
 void MapCmd_SetDoor(ScriptCmd *);
@@ -229,7 +221,7 @@ void ScrCmd_Nop(void);
 void ScrCmd_ResetAllSlots(void);
 void ScrCmd_SendEvent(ScriptCmd *);
 s32 Script_FindLabel(ScriptMgr *s, u16 key);
-void Script_InitContext(ScriptMgr **mgr, s32 *file, s32 start, u32 count);
+void Script_InitContext(ScriptMgr **mgr, struct MemPoolBlock *file, s32 start, u32 count);
 void Script_ResetSlot(ScriptSlot *a);
 /* Declared here by their owner, for the units that call them (the definition's spelling). */
 s8 Script_Exec(void *o_in, void *s_in);
@@ -251,7 +243,7 @@ u32 Script_SendEventImpl(ScriptMgr *mgr, s32 event, void *owner);
 u32 Script_SendEvent(ScriptMgr *mgr, s32 event, void *owner);
 void MapCmd_GetGlow(s32 *a0);
 void MapCmd_SetFog(O_MapCmd_PlaySeAtXYZ *o);
-s32 Event_CheckTrigger(Q_Event_FindEnemyByMotion *q);
+s32 Event_CheckTrigger(MapObjMsg *q);
 
 extern ScriptSlot *enemy_script_sbss_00201FA8;
 extern u8 door_sbss_00202030[4];

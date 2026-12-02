@@ -3,38 +3,16 @@
 
 typedef ScrVal Val;
 
-/* a view of ScrVar, not merged */
-
-/* a view of ScriptCmd, not merged */
-typedef struct {
-    char p0[8];
-    u8 idx;
-    char p9[7];
-    s32 type;
-    char p14[4];
-    union {
-        s8 c;
-        u8 uc;
-        s16 h;
-        u16 uh;
-        s32 i;
-        u32 u;
-        f32 f;
-    } v;
-} A;
-
 extern ScriptMgr *script_event_sbss_00201FA4;
 
-void *Script_GetArgPtr(void *, u8);
-
 void ScrCmd_GetArg0(ScriptCmd *arg0) {
-    Script_GetArgPtr((void *)arg0, 0);
+    Script_GetArgPtr(arg0, 0);
 }
 
 void ScrCmd_Nop(void) {}
 
 void ScrCmd_GetVar(ScriptCmd *a0) {
-    ScrVar *e = (ScrVar *)(((s8 *)enemy_script_sbss_00201FA8) + a0->args[0].v.i * 8 + 0xD8);
+    ScrVar *e = &enemy_script_sbss_00201FA8->vars[a0->args[0].v.i];
     s32 t = e->type;
     Val *d = Script_GetArgPtr(a0, 2);
 
@@ -63,31 +41,31 @@ void ScrCmd_GetVar(ScriptCmd *a0) {
     }
 }
 
-void ScrCmd_SetVar(A *a) {
-    ScrVar *e = &enemy_script_sbss_00201FA8->vars[a->idx];
+void ScrCmd_SetVar(ScriptCmd *a) {
+    ScrVar *e = &enemy_script_sbss_00201FA8->vars[a->args[0].v.uc];
 
-    e->type = a->type;
+    e->type = a->args[1].v.i;
     switch (e->type) {
     case 0:
-        e->v.i = a->v.c;
+        e->v.i = a->args[2].v.c;
         break;
     case 1:
-        e->v.i = a->v.uc;
+        e->v.i = a->args[2].v.uc;
         break;
     case 2:
-        e->v.i = a->v.h;
+        e->v.i = a->args[2].v.s;
         break;
     case 3:
-        e->v.i = a->v.uh;
+        e->v.i = a->args[2].v.us;
         break;
     case 4:
-        e->v.i = a->v.i;
+        e->v.i = a->args[2].v.i;
         break;
     case 5:
-        e->v.i = a->v.u;
+        e->v.i = a->args[2].v.u;
         break;
     case 6:
-        e->v.f = a->v.f;
+        e->v.f = a->args[2].v.f;
         break;
     }
 }

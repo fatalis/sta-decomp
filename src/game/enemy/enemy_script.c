@@ -26,7 +26,6 @@ extern Float2 enemy_script_sdata_00201C50;
 s32 Script_GetResultU8(void *, u8, s32);
 void Enemy_Kill(Actor *, u8);
 u8 Ent_GetTypeByte(u16 *);
-void *Script_GetArgPtr(void *, s32);
 s32 Enemy_GetCollider(Actor *, u8, Vec **, Vec **);
 
 Vec *Enemy_Ptr700(Actor *arg0) {

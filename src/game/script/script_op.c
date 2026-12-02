@@ -1,13 +1,6 @@
+#include "game/core.h"
 #include "game/script.h"
 #include "sdk/string.h"
-/* a view of ScrVar, not merged */
-/* a view of ScriptCmd, not merged */
-typedef struct {
-    s32 op;
-    ScrVar args[16];
-    u8 m[16];
-    u8 pad[0x1C];
-} Cmd;
 
 typedef void (*Fn)(ScriptCmd *);
 
@@ -113,7 +106,7 @@ static inline s8 pop(ScriptMgr *o, ScriptSlot *s) {
         return -1;
     }
     s->depth--;
-    s->pc = *o->file + s->frames[s->depth].pc;
+    s->pc = (s32)o->file->addr + s->frames[s->depth].pc;
     s->label = s->frames[s->depth].label;
     s->stack_base = s->frames[s->depth].stack_base;
     s->stack_top = s->frames[s->depth].stack_top;
@@ -122,7 +115,7 @@ static inline s8 pop(ScriptMgr *o, ScriptSlot *s) {
 
 static inline void push(ScriptMgr *o, ScriptSlot *s) {
     if (s->depth != 16) {
-        s->frames[s->depth].pc = s->pc - *o->file;
+        s->frames[s->depth].pc = s->pc - (s32)o->file->addr;
         s->frames[s->depth].label = s->label;
         s->frames[s->depth].stack_base = s->stack_base;
         s->frames[s->depth].stack_top = s->stack_top;
@@ -136,7 +129,7 @@ static inline void jmp(ScriptSlot *s, u16 n) {
     s->pc += (s16)n * 4;
 }
 
-static inline void getArgs(ScriptMgr *o, ScriptSlot *s, Cmd *c, u16 op, u16 n) {
+static inline void getArgs(ScriptMgr *o, ScriptSlot *s, ScriptCmd *c, u16 op, u16 n) {
     u16 i;
 
     c->op = op;
@@ -145,7 +138,7 @@ static inline void getArgs(ScriptMgr *o, ScriptSlot *s, Cmd *c, u16 op, u16 n) {
         Script_FetchOperand(o, s, (void *)s->pc, &c->args[i]);
         s->pc += 8;
     }
-    memset(c->m, 0, 0x10);
+    memset(c->x84, 0, 0x10);
 }
 
 s8 Script_Exec(void *o_in, void *s_in) {
@@ -207,7 +200,7 @@ s8 Script_Exec(void *o_in, void *s_in) {
             s->pc = p;
             break;
         case 1: {
-            Cmd c;
+            ScriptCmd c;
 
             getArgs(o, s, &c, op, arg);
             s->wait = c.args[0].v.i;
@@ -217,15 +210,15 @@ s8 Script_Exec(void *o_in, void *s_in) {
             break;
         }
         case 2: {
-            Cmd c;
+            ScriptCmd c;
 
             getArgs(o, s, &c, op, arg);
             push(o, s);
-            s->label = Script_FindLabel(o, *(u16 *)&c.args[0].v);
+            s->label = Script_FindLabel(o, c.args[0].v.us);
             if (s->label == -1) {
                 return 0;
             }
-            s->pc = *o->file + s->label;
+            s->pc = (s32)o->file->addr + s->label;
             s->stack_base += s->stack_top;
             s->stack_top = 0;
             break;
@@ -235,7 +228,7 @@ s8 Script_Exec(void *o_in, void *s_in) {
             run = 0;
             break;
         default: {
-            Cmd c;
+            ScriptCmd c;
 
             getArgs(o, s, &c, op, arg);
             if (c.op != 0 && !(c.op & 0x8000)) {

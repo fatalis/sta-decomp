@@ -1,11 +1,5 @@
 #include "game/script.h"
 
-typedef struct {
-    u8 type;
-    u8 pad[3];
-    s32 val;
-} Ent;
-
 typedef ScrVal Val;
 
 extern s8 *script_data_001F1C50[];
@@ -20,7 +14,7 @@ s8 *D_0033F500[0x10];
 ScriptSlot *enemy_script_sbss_00201FA8;
 s32 script_event_sbss_00201FA4;
 
-s8 *Script_ResolveOperand(s32 arg0, ScriptSlot *arg1, Ent *arg2);
+s8 *Script_ResolveOperand(s32 arg0, ScriptSlot *arg1, ScrVar *arg2);
 
 void Script_ResetSlot(ScriptSlot *a) {
     u8 i;
@@ -101,9 +95,9 @@ void Script_SetArgU16(ScriptMgr *o, u8 i, s32 j_in, u16 v) {
     p->v.i = v;
 }
 
-void Script_GetArgPtr(s32 arg0, s32 arg1) {
-    Script_ResolveOperand(script_event_sbss_00201FA4, enemy_script_sbss_00201FA8,
-            (void *)(arg0 + ((arg1 & 0xFF) * 8) + 4));
+void *Script_GetArgPtr(ScriptCmd *cmd, s32 i) {
+    return Script_ResolveOperand(
+            script_event_sbss_00201FA4, enemy_script_sbss_00201FA8, &cmd->args[i & 0xFF]);
 }
 
 static inline s8 *get(u8 i, s32 v) {
@@ -121,16 +115,16 @@ static inline s8 *get(u8 i, s32 v) {
     return r;
 }
 
-s8 *Script_ResolveOperand(s32 arg0, ScriptSlot *arg1, Ent *arg2) {
-    s32 t = arg2->type;
+s8 *Script_ResolveOperand(s32 arg0, ScriptSlot *arg1, ScrVar *arg2) {
+    s32 t = (u8)arg2->type;
     s8 *ret = NULL;
 
     switch ((s64)t) {
     case 0x11:
-        ret = get(t, arg2->val);
+        ret = get(t, arg2->v.i);
         break;
     case 0x12: {
-        s32 v = arg2->val;
+        s32 v = arg2->v.i;
         u32 sz = ((s32)v + 7) & ~3;
 
         if ((u32)arg1->stack_top < sz) {
@@ -140,7 +134,7 @@ s8 *Script_ResolveOperand(s32 arg0, ScriptSlot *arg1, Ent *arg2) {
         break;
     }
     case 0x13:
-        ret = (s8 *)(arg2->val + arg0 + 0x14);
+        ret = (s8 *)(arg2->v.i + arg0 + 0x14);
         break;
     }
     return ret;

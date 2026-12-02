@@ -1,3 +1,4 @@
+#include "game/core.h"
 #include "game/script.h"
 #include "sdk/string.h"
 /* a view of ScriptSlot, not merged */
@@ -84,13 +85,13 @@ u32 Script_SendEventImpl(ScriptMgr *arg0, s32 arg1, void *owner) {
     s->event = arg1;
     s->owner = owner;
     s->label = Script_FindLabel(arg0, arg1 & 0xFFFF);
-    s->pc = *arg0->file + s->label;
+    s->pc = (s32)arg0->file->addr + s->label;
     s->stack_base = 0;
     s->stack_top = 0;
     s->wait = 0;
     s->depth = 0;
     if (s->depth != 16) {
-        s->frames[s->depth].pc = s->pc - *arg0->file;
+        s->frames[s->depth].pc = s->pc - (s32)arg0->file->addr;
         s->frames[s->depth].label = s->label;
         s->frames[s->depth].stack_base = s->stack_base;
         s->frames[s->depth].stack_top = s->stack_top;
@@ -104,7 +105,7 @@ u32 Script_SendEvent(ScriptMgr *mgr, s32 event, void *owner) {
     return Script_SendEventImpl(mgr, event, owner);
 }
 
-void Script_InitContext(ScriptMgr **arg0, s32 *arg1, s32 arg2, u32 arg3) {
+void Script_InitContext(ScriptMgr **arg0, MemPoolBlock *arg1, s32 arg2, u32 arg3) {
     u32 i;
     ScriptMgr *p = *arg0;
 
