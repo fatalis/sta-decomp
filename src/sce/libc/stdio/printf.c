@@ -16,5 +16,5 @@ int printf(const char *fmt, ...) {
 
     *(int *)(*(int *)(s + 8) + 0x54) = s;
 
-    return vfprintf(*(int *)(s + 8), fmt, args);
+    return vfprintf((FILE *)*(int *)(s + 8), fmt, args);
 }

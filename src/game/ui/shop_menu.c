@@ -95,7 +95,7 @@ void ShopMenu_DrawItemInfoRing(s32 item, s32 page, f32 ang) {
             dx = elem.x - 735.0f;
             dy = elem.y - 129.0f;
             dist = sqrtf(dx * dx + dy * dy);
-            dir = Vec2_Angle(&pos, &center);
+            dir = Vec2_Angle((f32 *)&pos, (f32 *)&center);
             rot = dir + ang / 2.0f;
             elem.x = 735.0f + dist * sinf(rot);
             elem.y = 129.0f + dist * cosf(rot);
@@ -309,7 +309,7 @@ void ShopMenu_DrawItemStatsRing(s32 item, f32 ang) {
             dx = elem.x - 735.0f;
             dy = elem.y - 129.0f;
             dist = sqrtf(dx * dx + dy * dy);
-            dir = Vec2_Angle(&pos, &center);
+            dir = Vec2_Angle((f32 *)&pos, (f32 *)&center);
             rot = dir + ang;
             elem.x = 735.0f + dist * sinf(rot);
             elem.y = 129.0f + dist * cosf(rot);
@@ -569,7 +569,7 @@ void ShopMenu_DrawCategoryRing(s32 category, s32 page, f32 ang) {
             dx = elem.x - 108.0f;
             dy = elem.y - 72.0f;
             dist = sqrtf(dx * dx + dy * dy);
-            dir = Vec2_Angle(&pos, &center);
+            dir = Vec2_Angle((f32 *)&pos, (f32 *)&center);
             rot = dir + ang;
             alpha = (s32)(256.0f * (ang / -2.99f)) + 0x80;
             if (alpha < 0) {
@@ -584,7 +584,8 @@ void ShopMenu_DrawCategoryRing(s32 category, s32 page, f32 ang) {
             elem.x = 108.0f + dist * sinf(rot);
             elem.y = 72.0f + dist * cosf(rot);
         }
-        Ui_DrawList(&elem, &groups[list->elems[i].group], ShopProc_DrawCategory, category);
+        Ui_DrawList(&elem, &groups[list->elems[i].group], (UiDrawProc *)ShopProc_DrawCategory,
+                category);
     }
 }
 
@@ -797,7 +798,7 @@ void Menu_DrawSlotLabel(f32 slide, s32 slot) {
     for (i = 0; i < list->count; i++) {
         elem = list->elems[i];
         elem.x -= 80.0f * slide;
-        Ui_DrawList(&elem, &groups[list->elems[i].group], MenuProc_DrawLabel, slot);
+        Ui_DrawList(&elem, &groups[list->elems[i].group], (UiDrawProc *)MenuProc_DrawLabel, slot);
     }
 }
 

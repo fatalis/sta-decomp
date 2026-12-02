@@ -585,7 +585,7 @@ void ScreenFx_ProjectPoint(s32 *out_dx, s32 *out_dy) {
     point.f[2] = screen_effects.shift_depth;
     sceVu0InversMatrix(inv_view, screen_effects.prev_view);
     sceVu0ApplyMatrix(world, inv_view, point.f);
-    sceVu0ApplyMatrix(clip, frame_world_screen, world);
+    sceVu0ApplyMatrix(clip, (Mtx *)frame_world_screen, world);
     inv_w = 1.0f / clip[3];
     clip[0] = clip[0] * inv_w - 2048.0f;
     clip[1] = clip[1] * inv_w - 2048.0f;
@@ -742,7 +742,7 @@ void ScreenFx_DrawAll(void) {
         screen_effects.unk_98 = 2;
         screen_effects.unk_28 = 0;
         if (screen_effects.flags.color_filter) {
-            ScreenFx_DrawColorFilter(&screen_effects.filter);
+            ScreenFx_DrawColorFilter((f32 *)&screen_effects.filter);
         }
 
         ScreenFx_DrawLetterbox();
@@ -788,7 +788,7 @@ void ScreenFx_DrawAll(void) {
 
     ScreenFx_DrawDistort();
     if (screen_effects.flags.color_filter) {
-        ScreenFx_DrawColorFilter(&screen_effects.filter);
+        ScreenFx_DrawColorFilter((f32 *)&screen_effects.filter);
     }
 
     ScreenFx_DrawLetterbox();

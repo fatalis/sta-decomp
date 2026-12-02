@@ -1,4 +1,5 @@
 #include "game/gfx.h"
+#include "sdk/ee_builtins.h"
 #include "game/model.h"
 #include "sdk/math.h"
 #include "sdk/string.h"
@@ -219,7 +220,7 @@ s32 Mdl_SetLayerByDepth(void *pos, MdlDrawMode mode, s32 base) {
     sceVu0CopyVector(&v, pos);
     depth = &v.w;
     *depth = 1.0f;
-    sceVu0ApplyMatrix(&v, frame_world_screen, &v);
+    sceVu0ApplyMatrix(&v, (Mtx *)frame_world_screen, &v);
     if (*depth < 0.0f) {
         *depth = 0.0f;
     }
@@ -1431,7 +1432,7 @@ static void Mdl_EmitBatchesPerMaterial(MdlMeshHeader *geom, MdlBoundedBatch *bat
                 } else {
                     sceVu0CopyVector(&bounds, &batches[i].bounds);
                     bounds.w = 1.0f;
-                    sceVu0ApplyMatrix(&bounds, bone, &bounds);
+                    sceVu0ApplyMatrix(&bounds, (Mtx *)bone, &bounds);
                     bounds.w = ((MdlBoundedBatch *)batch)->bounds.w * bone->scale;
                     cur_vis = Gfx_SphereInFrustum(&bounds);
                 }
@@ -1527,7 +1528,7 @@ static void Mdl_EmitBatchesCulled(MdlMeshHeader *geom, MdlBoundedBatch *batches,
                 } else {
                     sceVu0CopyVector(&bounds, &batches[i].bounds);
                     bounds.w = 1.0f;
-                    sceVu0ApplyMatrix(&bounds, bone, &bounds);
+                    sceVu0ApplyMatrix(&bounds, (Mtx *)bone, &bounds);
                     radius = batches[i].bounds.w;
                     bounds.w = radius * bone->scale;
                     cur_vis = Gfx_SphereInFrustum(&bounds);
@@ -2455,8 +2456,8 @@ void Mdl_CopyOtherFrame(MdlInst **handle) {
     }
 
     for (i = 0; i < (*res)->mesh_count + 1; i++) {
-        sceVu0CopyMatrix(dst + 0x140, src + 0x140);
-        sceVu0CopyMatrix(dst + 0xC0, src + 0xC0);
+        sceVu0CopyMatrix((Mtx *)(dst + 0x140), (Mtx *)(src + 0x140));
+        sceVu0CopyMatrix((Mtx *)(dst + 0xC0), (Mtx *)(src + 0xC0));
         src += 0x140;
         dst += 0x140;
     }
@@ -2531,8 +2532,8 @@ void Mdl_BlendMotion(MdlInst *inst, u16 motion, s32 start, s32 count, f32 t, f32
     memcpy(buf, frame, MDL_FRAME_SIZE(inst->bone_count));
     Mdl_Animate(buf, inst, start, count, motion, t);
     for (i = start; i < start + count; i++) {
-        Mtx_Lerp(&frame->bones[i].base, &frame->bones[i].base, &((MdlFrame *)buf)->bones[i].base,
-                weight);
+        Mtx_Lerp((f32(*)[4]) & frame->bones[i].base, (f32(*)[4]) & frame->bones[i].base,
+                (f32(*)[4])(&((MdlFrame *)buf)->bones[i].base), weight);
     }
 }
 
@@ -2880,11 +2881,12 @@ static void Mdl_Animate(void *out, MdlInst *inst, u8 start, u8 count, u16 motion
                 }
 
                 if (i == 0) {
-                    Mtx_LerpNormalize(&m, &m, &BONE(i)->blend_pose, blend);
+                    Mtx_LerpNormalize((f32(*)[4]) & m, (f32(*)[4]) & m,
+                            (f32(*)[4]) & BONE(i)->blend_pose, blend);
                 } else if (inst->blend_normalize) {
                     Mtx_LerpNormalizeB(&m, &m, &BONE(i)->blend_pose, blend);
                 } else {
-                    Mtx_LerpScaledB(&m, &m, &BONE(i)->blend_pose, blend);
+                    Mtx_LerpScaledB((Vec *)&m, (Vec *)&m, (Vec *)&BONE(i)->blend_pose, blend);
                 }
             }
 

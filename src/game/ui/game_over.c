@@ -56,7 +56,8 @@ void GameOver_DrawFrame(MenuEvent *ev) {
     col.w = 0x80505050;
     col.b[3] = game_over_text_alpha;
     for (i = 0; i < list->count; i++) {
-        Ui_DrawList(&list->elems[i], &groups[list->elems[i].group], GameOverProc_DrawText, col.w);
+        Ui_DrawList(&list->elems[i], &groups[list->elems[i].group],
+                (UiDrawProc *)GameOverProc_DrawText, col.w);
     }
 
     Text_DrawGlyphs(0);

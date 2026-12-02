@@ -36,7 +36,7 @@ s32 MapObj_CheckFacing(MapObjArea *area, s32 idx) {
         return 0;
     }
 
-    Player_GetFootPos(player_pos);
+    Player_GetFootPos((Vec *)player_pos);
     sceVu0SubVector(delta, player_pos, &frame->bones[1].m.m[3]);
     if (!node->unk_13.f.b3) {
         delta[1] = 0.0f;
@@ -72,8 +72,8 @@ s32 MapObj_CheckFacing(MapObjArea *area, s32 idx) {
         local[2] = u2f(node->reach);
         local[3] = 1.0f;
         sceVu0ApplyMatrix(local, &mtx, local);
-        sceVu0CopyVector(&ray[0], ctl->body);
-        sceVu0AddVector(&ray[1], ctl->body, local);
+        sceVu0CopyVector(&ray[0], (Vec *)ctl->body);
+        sceVu0AddVector(&ray[1], (Vec *)ctl->body, local);
         memset(&hit, 0, sizeof(hit));
         if (MapColl_CapsuleCast(area, &hit, ray, idx, 6, 1)) {
             return 1;

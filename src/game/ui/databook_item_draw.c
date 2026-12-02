@@ -154,7 +154,7 @@ void DbItem_DrawRing(s32 item, f32 angle) {
                 dx = elem.x - -70.0f;
                 dy = elem.y - 276.0f;
                 dist = sqrtf(dx * dx + dy * dy);
-                dir = Vec2_Angle(&pos, &center);
+                dir = Vec2_Angle((f32 *)&pos, (f32 *)&center);
                 rot = dir + angle;
                 elem.x = -70.0f + dist * sinf(rot);
                 elem.y = 276.0f + dist * cosf(rot);
@@ -166,7 +166,7 @@ void DbItem_DrawRing(s32 item, f32 angle) {
                 dx = elem.x - 735.0f;
                 dy = elem.y - 129.0f;
                 dist = sqrtf(dx * dx + dy * dy);
-                dir = Vec2_Angle(&pos, &center);
+                dir = Vec2_Angle((f32 *)&pos, (f32 *)&center);
                 rot = dir + angle;
                 elem.x = 735.0f + dist * sinf(rot);
                 elem.y = 129.0f + dist * cosf(rot);
@@ -314,7 +314,7 @@ void DbItem_Update(MenuEvent *ev) {
             dbitem_category = dbitem_page.next_list;
             DbItem_BuildList(dbitem_category);
             draw = dbitem_list_draw;
-            list.lookup = DbItem_GetListName;
+            list.lookup = (void *(*)(s32))DbItem_GetListName;
             list.pos = -3.0f;
             list.place = DbItemProc_Place;
             list.elem_of = 0;

@@ -1,9 +1,7 @@
 #ifndef LIBVU0_H
 #define LIBVU0_H
 
-typedef float sceVu0FVECTOR[4] __attribute__((aligned(16)));
-typedef float sceVu0FMATRIX[4][4] __attribute__((aligned(16)));
-typedef int sceVu0IVECTOR[4] __attribute__((aligned(16)));
+#include "libvu0_types.h"
 
 void sceVu0ApplyMatrix(sceVu0FVECTOR v0, sceVu0FMATRIX m0, sceVu0FVECTOR v1);
 void sceVu0MulMatrix(sceVu0FMATRIX m0, sceVu0FMATRIX m1, sceVu0FMATRIX m2);

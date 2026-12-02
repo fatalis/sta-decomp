@@ -465,14 +465,14 @@ void MapCmd_SetLight(ScriptCmd *cmd) {
 void MapCmd_GetGlow(s32 *cmd) {
     s32 area_id = cmd[2];
     s32 glow_id = cmd[4];
-    f32 *out_x = Script_GetArgPtr(cmd, 2);
-    f32 *out_y = Script_GetArgPtr(cmd, 3);
-    f32 *out_z = Script_GetArgPtr(cmd, 4);
-    f32 *out_r = Script_GetArgPtr(cmd, 5);
-    f32 *out_g = Script_GetArgPtr(cmd, 6);
-    f32 *out_b = Script_GetArgPtr(cmd, 7);
-    f32 *out_radius = Script_GetArgPtr(cmd, 8);
-    f32 *out_height = Script_GetArgPtr(cmd, 9);
+    f32 *out_x = Script_GetArgPtr((ScriptCmd *)cmd, 2);
+    f32 *out_y = Script_GetArgPtr((ScriptCmd *)cmd, 3);
+    f32 *out_z = Script_GetArgPtr((ScriptCmd *)cmd, 4);
+    f32 *out_r = Script_GetArgPtr((ScriptCmd *)cmd, 5);
+    f32 *out_g = Script_GetArgPtr((ScriptCmd *)cmd, 6);
+    f32 *out_b = Script_GetArgPtr((ScriptCmd *)cmd, 7);
+    f32 *out_radius = Script_GetArgPtr((ScriptCmd *)cmd, 8);
+    f32 *out_height = Script_GetArgPtr((ScriptCmd *)cmd, 9);
     Vec pos;
     Vec color;
 
@@ -851,7 +851,7 @@ void MapCmd_PlaySeOnObject(ScriptCmd *cmd) {
                     radius.x = cmd->args[5].v.f;
                     radius.z = cmd->args[6].v.f;
                     if (cmd->args[5].v.f != -1.0f) {
-                        SndCh_SetRadius(channel, &radius);
+                        SndCh_SetRadius(channel, (f32 *)&radius);
                     }
                 }
             }
@@ -914,7 +914,7 @@ void MapCmd_PlaySeOnObjectB(ScriptCmd *cmd) {
     radius.a = cmd->args[4].v.f;
     radius.b = cmd->args[5].v.f;
     if (cmd->args[4].v.f != -1.0f) {
-        SndCh_SetRadius(channel, &radius);
+        SndCh_SetRadius(channel, (f32 *)&radius);
     }
 }
 
@@ -1581,7 +1581,7 @@ void MapCmd_GetPlayerPos(ScriptCmd *cmd) {
     f32 *out_z = Script_GetArgPtr(cmd, 2);
     f32 pos[4];
 
-    Player_GetHeadPos(pos);
+    Player_GetHeadPos((Vec *)pos);
     *out_x = pos[0];
     *out_y = pos[1];
     *out_z = pos[2];
@@ -1666,7 +1666,7 @@ void MapCmd_RotateObject(ScriptCmd *cmd) {
     axis[1] = y;
     axis[2] = z;
     axis[3] = 1.0f;
-    MapObj_GetTransform(area_id, id, transform);
+    MapObj_GetTransform(area_id, id, (Mtx *)transform);
     i = 0;
     src = transform[0];
     dst = mtx[0];
@@ -1680,7 +1680,7 @@ void MapCmd_RotateObject(ScriptCmd *cmd) {
         dst += 4;
     } while (i < 4);
 
-    Mtx_AxisAngle(rot, axis, angle);
+    Mtx_AxisAngle((f32 *)rot, (Vec *)axis, angle);
     rot[3][0] = mtx[3][0];
     rot[3][1] = mtx[3][1];
     rot[3][2] = mtx[3][2];
@@ -1698,7 +1698,7 @@ void MapCmd_RotateObject(ScriptCmd *cmd) {
         dst += 4;
     } while (i < 4);
 
-    MapObj_SetTransform(area_id, id, out_mtx);
+    MapObj_SetTransform(area_id, id, (Mtx *)out_mtx);
 }
 
 void MapCmd_RotateObjectRel(ScriptCmd *cmd) {
@@ -1727,7 +1727,7 @@ void MapCmd_RotateObjectRel(ScriptCmd *cmd) {
     axis[1] = y;
     axis[2] = z;
     axis[3] = 1.0f;
-    MapObj_GetTransform(area_id, id, transform);
+    MapObj_GetTransform(area_id, id, (Mtx *)transform);
     row = mtx[0];
     i = 0;
     src = transform[0];
@@ -1742,7 +1742,7 @@ void MapCmd_RotateObjectRel(ScriptCmd *cmd) {
         dst += 4;
     } while (i < 4);
 
-    Mtx_AxisAngle(rot, axis, angle);
+    Mtx_AxisAngle((f32 *)rot, (Vec *)axis, angle);
     sceVu0MulMatrix(mtx, mtx, rot);
     j = 0;
     dst = out_mtx[0];
@@ -1756,7 +1756,7 @@ void MapCmd_RotateObjectRel(ScriptCmd *cmd) {
         dst += 4;
     } while (j < 4);
 
-    MapObj_SetTransform(area_id, id, out_mtx);
+    MapObj_SetTransform(area_id, id, (Mtx *)out_mtx);
 }
 
 void MapCmd_MoveObject(ScriptCmd *cmd) {
@@ -1773,7 +1773,7 @@ void MapCmd_MoveObject(ScriptCmd *cmd) {
     s32 area_id = cmd->args[0].v.i;
     f32 z = cmd->args[4].v.f;
 
-    MapObj_GetTransform(area_id, id, transform);
+    MapObj_GetTransform(area_id, id, (Mtx *)transform);
     for (i = 0; i < 4; i++) {
         for (j = 0; j < 4; j++) {
             mtx[i][j] = transform[i][j];
@@ -1789,7 +1789,7 @@ void MapCmd_MoveObject(ScriptCmd *cmd) {
         }
     }
 
-    MapObj_SetTransform(area_id, id, out_mtx);
+    MapObj_SetTransform(area_id, id, (Mtx *)out_mtx);
 }
 
 void MapCmd_GetNewGamePlus(ScriptCmd *cmd) {
@@ -1812,7 +1812,7 @@ void MapCmd_SetObjectPos(ScriptCmd *cmd) {
     s32 area_id = cmd->args[0].v.i;
     f32 z = cmd->args[4].v.f;
 
-    MapObj_GetTransform(area_id, id, transform);
+    MapObj_GetTransform(area_id, id, (Mtx *)transform);
     for (i = 0; i < 4; i++) {
         for (j = 0; j < 4; j++) {
             mtx[i][j] = transform[i][j];
@@ -1828,7 +1828,7 @@ void MapCmd_SetObjectPos(ScriptCmd *cmd) {
         }
     }
 
-    MapObj_SetTransform(area_id, id, out_mtx);
+    MapObj_SetTransform(area_id, id, (Mtx *)out_mtx);
 }
 
 void MapCmd_GetObjectPos(ScriptCmd *cmd) {
@@ -1848,7 +1848,7 @@ void MapCmd_GetObjectPos(ScriptCmd *cmd) {
     out_x = Script_GetArgPtr(cmd, 2);
     out_y = Script_GetArgPtr(cmd, 3);
     out_z = Script_GetArgPtr(cmd, 4);
-    MapObj_GetTransform(area_id, id, transform);
+    MapObj_GetTransform(area_id, id, (Mtx *)transform);
     i = 0;
     src = transform[0];
     dst = mtx[0];
@@ -2321,10 +2321,10 @@ ScriptOpFn map_cmd_table[0x64] = { MapCmd_ShowMapMessage, MapCmd_ShowMessage, Ma
     MapCmd_LerpLight, MapCmd_SetPartLight, MapCmd_GetEnemyPosition, MapCmd_GetEnemyRotation,
     MapCmd_GetBgColor, MapCmd_SetBgColor, MapCmd_AdjustBusy, MapCmd_GetTimer, MapCmd_SetFog,
     MapCmd_GetFog, MapCmd_LerpFog, MapCmd_PlaySeOnObjectB, MapCmd_PlaySeAtXYZ,
-    MapCmd_PlaySeOnObject, MapCmd_PlaySeAt, MapCmd_StopSe, MapCmd_RequestMapBgmBank,
+    MapCmd_PlaySeOnObject, MapCmd_PlaySeAt, MapCmd_StopSe, (ScriptOpFn)MapCmd_RequestMapBgmBank,
     MapCmd_SetPartFlag, MapCmd_SetObjectIdleAnim, MapCmd_SetObjectAnimLoop, MapCmd_GetPlayerAreaId,
     MapCmd_SetObjectLight, MapCmd_GetObjectLight, MapCmd_SetLightDefB, MapCmd_LerpLightDef,
-    MapCmd_SetGlow, MapCmd_GetGlow, MapCmd_SetLight, MapCmd_GetLight, MapCmd_NopB, MapCmd_NopA,
-    MapCmd_GetLightDef, MapCmd_SetLightDef, MapCmd_GetButtonPressed, MapCmd_TestOrMoveItem,
-    MapCmd_SetFlagByte, MapCmd_GetFlagByte, MapCmd_SetGroupOverride, MapCmd_NotifyEnemies,
-    MapCmd_FadeTo, MapCmd_SetUnusedByte };
+    MapCmd_SetGlow, (ScriptOpFn)MapCmd_GetGlow, MapCmd_SetLight, MapCmd_GetLight, MapCmd_NopB,
+    MapCmd_NopA, MapCmd_GetLightDef, MapCmd_SetLightDef, MapCmd_GetButtonPressed,
+    MapCmd_TestOrMoveItem, MapCmd_SetFlagByte, MapCmd_GetFlagByte, MapCmd_SetGroupOverride,
+    MapCmd_NotifyEnemies, MapCmd_FadeTo, MapCmd_SetUnusedByte };

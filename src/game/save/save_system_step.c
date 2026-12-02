@@ -124,8 +124,8 @@ void SaveSys_StepSave(s32 result) {
         save_step++;
         break;
     case 2:
-        if (SaveSys_Advance(Mc_StartGetDir(
-                    save_port, save_mc_slot, "BISLPS-25217", 0, 0xE, save_dir_probe)) == 2) {
+        if (SaveSys_Advance(Mc_StartGetDir(save_port, save_mc_slot, "BISLPS-25217", 0, 0xE,
+                    (sceMcTblGetDir *)save_dir_probe)) == 2) {
             FAIL();
 
             return;
@@ -385,8 +385,8 @@ void SaveSys_StepLoad(s32 result) {
 
         break;
     case 2:
-        if (SaveSys_AdvanceB(Mc_StartGetDir(
-                    save_port, save_mc_slot, "BISLPS-25217", 0, 0xE, save_dir_probe)) == 2) {
+        if (SaveSys_AdvanceB(Mc_StartGetDir(save_port, save_mc_slot, "BISLPS-25217", 0, 0xE,
+                    (sceMcTblGetDir *)save_dir_probe)) == 2) {
             save_step = -1;
             save_cards[save_port].status = 1;
         }
@@ -496,7 +496,8 @@ void SaveSys_StepScan(s32 result) {
             break;
         }
 
-        Mc_StartGetDir(save_port, save_mc_slot, "BISLPS-25217", 0, 0xE, save_dir_probe);
+        Mc_StartGetDir(
+                save_port, save_mc_slot, "BISLPS-25217", 0, 0xE, (sceMcTblGetDir *)save_dir_probe);
         save_step++;
         break;
     case 2:

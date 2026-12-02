@@ -56,7 +56,7 @@ void LoadMenu_DrawCardSelect(MenuEvent *ev) {
 
     Ui_SetAlphaClamped(load_card_menu.alpha);
     for (i = 0; i < list->count; i++) {
-        Ui_DrawList(&list->elems[i], &groups[list->elems[i].group], LoadMenu_DrawPort,
+        Ui_DrawList(&list->elems[i], &groups[list->elems[i].group], (UiDrawProc *)LoadMenu_DrawPort,
                 load_card_menu.port);
     }
 

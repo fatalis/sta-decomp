@@ -78,7 +78,7 @@ void Font_DrawDebugText(void) {
 
             char_no++;
             Font_EmitGlyph(debug_text_pos[i].x, debug_text_pos[i].y, debug_text_chars[i],
-                    debug_text_color->color, &out);
+                    debug_text_color->color, (s32 **)&out);
         }
 
         q.q = 0;

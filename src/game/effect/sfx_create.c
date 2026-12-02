@@ -134,7 +134,7 @@ FxInstance *Sfx_Create(MemPoolBlock *file, s32 offset, MdlRes ***models, s32 dis
         inst->unk_E78 = model_list - (s32)inst->file;
     }
 
-    sceVu0CopyMatrix(inst, &mtx_identity);
+    sceVu0CopyMatrix((Mtx *)inst, &mtx_identity);
     memset(&inst->attack, 0, sizeof(inst->attack));
     inst->alpha = 1.0f;
     inst->scale = 1.0f;

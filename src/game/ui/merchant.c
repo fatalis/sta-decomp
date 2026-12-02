@@ -46,7 +46,7 @@ static void Merchant_DrawStatus(MenuEvent *ev, f32 slide) {
     }
 
     Menu_DrawStatRing(slide, stats, attack, 0, 0);
-    Menu_DrawHpMpRing(slide, pd);
+    Menu_DrawHpMpRing(slide, (s16 *)pd);
     Menu_SetHpMpDiff(0, 0);
     Menu_DrawWeightRing(slide, ctl);
     UiAnim_UpdateAll();
@@ -63,7 +63,7 @@ void Merchant_Update(MenuEvent *ev) {
         draw = merchant_anim_draw;
         list.keys = merchant_list_keys;
         list.count = 4;
-        list.lookup = Merchant_GetLabel;
+        list.lookup = (void *(*)(s32))Merchant_GetLabel;
         list.pos = -3.0f;
         list.place = MerchantProc_Place;
         list.elem_of = 0;

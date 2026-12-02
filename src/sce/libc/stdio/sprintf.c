@@ -14,7 +14,7 @@ int _sprintf_r(void *ptr, int str, int fmt, ...) {
     *(int *)(buf + 0x10) = str;
     *(int *)(buf + 0x14) = 0x7FFFFFFF;
     *(int *)(buf + 0x54) = (int)ptr;
-    n = vfprintf(buf, fmt, va);
+    n = vfprintf((FILE *)buf, (const char *)fmt, va);
     *(char *)(*(int *)(buf + 0x0)) = 0;
 
     return n;
@@ -31,7 +31,7 @@ int sprintf(char *str, const char *fmt, ...) {
     *(int *)(buf + 0x10) = (int)str;
     *(int *)(buf + 0x14) = 0x7FFFFFFF;
     *(int *)(buf + 0x54) = (int)_impure_ptr;
-    n = vfprintf(buf, fmt, va);
+    n = vfprintf((FILE *)buf, (const char *)fmt, va);
     *(char *)(*(int *)(buf + 0x0)) = 0;
 
     return n;

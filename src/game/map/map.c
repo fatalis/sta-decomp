@@ -227,7 +227,7 @@ void Map_StreamInit(void) {
     map_stream.origin.y = 0.0f;
     map_stream.origin.z = 0.0f;
     map_stream.origin.w = 0.0f;
-    Res_RegisterPoller(Map_StreamUpdate);
+    Res_RegisterPoller((void (*)(s32))Map_StreamUpdate);
     memset(&map_stream, 0, sizeof(MapStream));
     map_stream.id = -1;
     map_stream.request = -1;

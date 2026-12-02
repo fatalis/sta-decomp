@@ -711,7 +711,7 @@ static void MapObj_Reset(s32 area_id, u32 idx) {
             }
 
             sceVu0CopyVector(&(*handle)->root_offset, &area->offset);
-            Mdl_UpdateBoneMatricesCur(*handle, state);
+            Mdl_UpdateBoneMatricesCur(*handle, (Mtx *)state);
             state->refresh_frames = 2;
             if (state->sfx != NULL) {
                 frame = Mdl_GetFrameData(handle);

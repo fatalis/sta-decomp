@@ -96,7 +96,7 @@ s32 Map_RaycastSegment(Vec *start_in, Vec *end, u8 mask, s32 first_hit, CollHit 
             if (0 < area->entry_count) {
                 do {
                     if (MapColl_CapsuleCast(area, &cur, seg, j, mask, first_hit)) {
-                        Map_DistInline(&delta, start, cur.contact[0]);
+                        Map_DistInline(&delta, start, (Vec *)cur.contact[0]);
                         if (delta.x < min) {
                             min = delta.x;
                             count++;

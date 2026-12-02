@@ -81,7 +81,7 @@ void MapObj_DrawAll(MapObjArea *area, s32 (*filter)(MdlInst **, MdlDrawMode), u3
             Player_GetHeadPos(&player_pos);
             sceVu0AddVector(&mtx.m[3], &mtx.m[3], &player_pos);
             mtx.m[3].w = 1.0f;
-            sceVu0CopyMatrix(state, &mtx);
+            sceVu0CopyMatrix((Mtx *)state, &mtx);
         }
 
         fog = NULL;

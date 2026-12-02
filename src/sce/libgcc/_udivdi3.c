@@ -274,10 +274,20 @@ static const unsigned char __clz_tab[256] = {
         }                                                                                     \
         (count) = SI_TYPE_SIZE - (__clz_tab[__xr >> __a] + __a);                              \
     } while (0)
+#if defined(__clang__) || (defined(__GNUC__) && __GNUC__ >= 4)
+/* modern compilers have no "h" (HI register) constraint: the C form newer longlong.h uses */
+#define umul_ppmm(w1, w0, u, v)                                                   \
+    do {                                                                          \
+        unsigned long long __x = (unsigned long long)(USItype)(u) * (USItype)(v); \
+        (w1) = (USItype)(__x >> 32);                                              \
+        (w0) = (USItype)__x;                                                      \
+    } while (0)
+#else
 #define umul_ppmm(w1, w0, u, v)                        \
     __asm__("multu %2,%3"                              \
             : "=l"((USItype)(w0)), "=h"((USItype)(w1)) \
             : "d"((USItype)(u)), "d"((USItype)(v)))
+#endif
 #define sub_ddmmss(sh, sl, ah, al, bh, bl) \
     do {                                   \
         USItype __x;                       \

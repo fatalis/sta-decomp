@@ -2,7 +2,7 @@
 #define GAME_GFX_TYPES_H
 
 #include "common.h"
-#include "sdk/libvu0.h"
+#include "game/libvu0.h"
 
 /* A glow that fades out over a time (GlowFx_Start / GlowFx_Stop): its Glow_Add handle and the
  * values GlowFx_Update scales down by the time left. */

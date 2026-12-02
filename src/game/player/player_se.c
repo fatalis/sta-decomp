@@ -15,6 +15,7 @@ struct Obj3D *player_held_item;
 /* item.h is not included: its ItemObj_SpawnAt takes s16, this unit passes an s32 untouched. */
 void Inventory_ChangeCount(s32 id, s32 n, s32 durability);
 Obj3D *ItemObj_SpawnAt(s32 id, Vec *pos, Vec *rot);
+void Inventory_Give(s32 item_id_in);
 void ItemObj_GetScale(Obj3D *n, Vec *out);
 void ItemObj_Free(Obj3D *o);
 void ItemObj_GetMatrix(Obj3D *n, Mtx *out);
@@ -267,7 +268,7 @@ s8 Player_StepGiveItem(void) {
         break;
     case 2:
         Player_GetHandMatrix((f32 *)mtx, player_held_item, 0, frame_counter);
-        Mtx_Lerp(player_held_item, player_held_item, mtx,
+        Mtx_Lerp((f32(*)[4])player_held_item, (f32(*)[4])player_held_item, (f32(*)[4])mtx,
                 1.0f - (f32)player_held_item_frames / 15.0f);
         if (player_held_item_frames < 0xF) {
             player_held_item_frames++;
@@ -278,9 +279,10 @@ s8 Player_StepGiveItem(void) {
 
         break;
     case 3:
-        ItemObj_GetScale(player_held_item, scale);
-        Mtx_Compose(mtx, player_held_item_pos, player_held_item_rot, scale);
-        Mtx_Lerp(player_held_item, player_held_item, mtx,
+        ItemObj_GetScale(player_held_item, (Vec *)scale);
+        Mtx_Compose(
+                (Mtx *)mtx, (Vec *)player_held_item_pos, (Vec *)player_held_item_rot, (Vec *)scale);
+        Mtx_Lerp((f32(*)[4])player_held_item, (f32(*)[4])player_held_item, (f32(*)[4])mtx,
                 1.0f - (f32)player_held_item_frames / 15.0f);
         player_held_item_frames++;
         if (player_held_item_frames >= 0xF) {
@@ -311,8 +313,8 @@ s32 Player_StartGiveItem(s32 item_id, s32 count, Vec *pos, Vec *rot) {
     player_held_item = ItemObj_SpawnAt(item_id, pos, rot);
     if (player_held_item != NULL) {
         Player_GetHandMatrix((f32 *)hand_mtx, player_held_item, 1, frame_counter);
-        sceVu0CopyVector(&player_held_item->pos, tmp_pos);
-        ItemObj_GetMatrix(player_held_item, player_held_item);
+        sceVu0CopyVector(&player_held_item->pos, (Vec *)tmp_pos);
+        ItemObj_GetMatrix(player_held_item, (Mtx *)player_held_item);
         sceVu0CopyVector(player_held_item_pos, pos);
         sceVu0CopyVector(player_held_item_rot, rot);
         {
@@ -354,7 +356,7 @@ s32 Player_StepReceiveItem(void) {
         }
 
         Player_GetHandMatrix((f32 *)hand_mtx, player_held_item, 0, frame_counter);
-        Mtx_Lerp(player_held_item, player_held_item, hand_mtx,
+        Mtx_Lerp((f32(*)[4])player_held_item, (f32(*)[4])player_held_item, (f32(*)[4])hand_mtx,
                 1.0f - (f32)player_held_item_frames / 15.0f);
         if (input_ports[0].pressed & PAD_CIRCLE) {
             Inventory_Give(player_held_item->item_id);
@@ -365,7 +367,7 @@ s32 Player_StepReceiveItem(void) {
         break;
     case 3:
         Player_GetHandMatrix((f32 *)hand_mtx, player_held_item, 1, frame_counter);
-        Mtx_Lerp(player_held_item, player_held_item, hand_mtx,
+        Mtx_Lerp((f32(*)[4])player_held_item, (f32(*)[4])player_held_item, (f32(*)[4])hand_mtx,
                 1.0f - (f32)player_held_item_frames / 15.0f);
         player_held_item_frames++;
         if (player_held_item_frames >= 0xF) {

@@ -2,7 +2,7 @@
 #define GAME_GFX_H
 
 #include "common.h"
-#include "sdk/libvu0.h"
+#include "game/libvu0.h"
 #include "sdk/libgraph.h"
 #include "game/mdl.h"
 

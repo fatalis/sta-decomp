@@ -62,7 +62,7 @@ Obj3D *ItemObj_SpawnAt(s16 id, Vec *pos, Vec *rot) {
     o->scale.y = 1.0f;
     o->scale.x = 1.0f;
     o->scale.w = 0.0f;
-    Mtx_Compose(o, pos, rot, &defs[id].model_scale);
+    Mtx_Compose((Mtx *)o, pos, rot, (Vec *)&defs[id].model_scale);
     if (item_mdl_pending == 0) {
         item_mdl_pending = o;
     }
@@ -95,7 +95,7 @@ Obj3D *ItemObj_Spawn(s16 id) {
     o->unk_A8.f.b2 = 1;
     o->draw_mode.w = defs[id].draw_mode.w;
     o->alpha = 1.0f;
-    sceVu0CopyMatrix(o, &mtx_identity);
+    sceVu0CopyMatrix((Mtx *)o, &mtx_identity);
     if (item_mdl_pending == 0) {
         item_mdl_pending = o;
     }
@@ -108,14 +108,15 @@ static inline void ItemObj_UpdateMatrixB(Obj3D *o) {
 
     if (o != NULL && o->item_id != -1) {
         if (((u64)((s64)o->unk_A9.b << 0x3E) >> 0x3F) != 0) {
-            Mtx_Compose(o, &o->pos, &o->rot, &o->scale);
+            Mtx_Compose((Mtx *)o, &o->pos, &o->rot, &o->scale);
         } else {
             Mtx local;
             ItemDefinition *def = &defs[o->item_id];
 
-            Mtx_Compose(&local, &def->model_pos, &def->model_rot, &def->model_scale);
-            Mtx_Compose(o, &o->pos, &o->rot, &o->scale);
-            sceVu0MulMatrix(o, o, &local);
+            Mtx_Compose(&local, (Vec *)&def->model_pos, (Vec *)&def->model_rot,
+                    (Vec *)&def->model_scale);
+            Mtx_Compose((Mtx *)o, &o->pos, &o->rot, &o->scale);
+            sceVu0MulMatrix((Mtx *)o, (Mtx *)o, &local);
         }
 
         sceVu0AddVector(&o->m.m[3], &o->m.m[3], &o->offset);
@@ -205,12 +206,13 @@ static inline void ItemObj_UpdateMatrix(Obj3D *o) {
     }
 
     if (o->unk_A9.f.b1) {
-        Mtx_Compose(o, &o->pos, &o->rot, &o->scale);
+        Mtx_Compose((Mtx *)o, &o->pos, &o->rot, &o->scale);
     } else {
         def = &defs[o->item_id];
-        Mtx_Compose(&local, &def->model_pos, &def->model_rot, &def->model_scale);
-        Mtx_Compose(o, &o->pos, &o->rot, &o->scale);
-        sceVu0MulMatrix(o, o, &local);
+        Mtx_Compose(
+                &local, (Vec *)&def->model_pos, (Vec *)&def->model_rot, (Vec *)&def->model_scale);
+        Mtx_Compose((Mtx *)o, &o->pos, &o->rot, &o->scale);
+        sceVu0MulMatrix((Mtx *)o, (Mtx *)o, &local);
     }
 
     sceVu0AddVector(&o->m.m[3], &o->m.m[3], &o->offset);
@@ -379,7 +381,7 @@ Obj3D *ItemObj_SpawnFromSource(MapObjArea **area, MapItem *item, u16 slot, Vec *
 
 void ItemObj_PickUp(Obj3D *o) {
     if (o->pool == 0) {
-        s32 *area = *o->area;
+        s32 *area = (s32 *)*o->area;
 
         if (o->unk_A9.f.b2) {
             MapState_SetField(*area, o->slot, MapState_GetField(*area, o->slot) | 2);
@@ -551,7 +553,7 @@ void ItemObj_SetPools(MemPool *pool, struct MdlPool *models) {
 void ItemObj_Init(void) {
     ItemObj_ClearTables();
     memset(&item_mdl_load, 0, 0x1C);
-    Res_RegisterPoller(ItemMdl_Update);
+    Res_RegisterPoller((void (*)(s32))ItemMdl_Update);
     if (item_mdl_load.buf != 0) {
         Pool_Free(item_mem_pool, item_mdl_load.buf);
     }

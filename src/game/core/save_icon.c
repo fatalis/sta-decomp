@@ -1,4 +1,4 @@
-#include "sdk/libvu0.h"
+#include "game/libvu0.h"
 #include "sdk/string.h"
 #include "game/core.h"
 #include "game/save.h"

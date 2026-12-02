@@ -12,8 +12,8 @@ s32 Actor_GetBoneWorldMatrix(Actor *actor, u8 idx, Mtx *out) {
                     ->bones[0];
     if (bone != 0) {
         sceVu0CopyVector(&pos, &bone->m.m[3]);
-        Mtx_AxisAngle(&flip, &bone->m.m[1], PI);
-        sceVu0MulMatrix(out, &flip, bone);
+        Mtx_AxisAngle((f32 *)&flip, &bone->m.m[1], PI);
+        sceVu0MulMatrix(out, &flip, (Mtx *)bone);
         sceVu0CopyVector(&out->m[3], &pos);
 
         return 1;
@@ -45,7 +45,7 @@ void Actor_BuildRotMatrix(Actor *actor, Mtx *out) {
         ctl = &actor->body->ctl;
         sceVu0RotMatrixX(out, &mtx_identity, WRAP(WRAP(ctl->body->rot.x)));
         sceVu0RotMatrixY(out, out, WRAP(WRAP(PI + ctl->body->rot.y)));
-        sceVu0CopyVector(&out->m[3], ctl->body);
+        sceVu0CopyVector(&out->m[3], (Vec *)ctl->body);
         out->m[3].w = 1.0f;
     } else {
         sceVu0CopyMatrix(out, &mtx_identity);

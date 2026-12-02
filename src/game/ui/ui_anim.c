@@ -68,7 +68,7 @@ void Ui_DrawScrollFrameEx(s32 shown, s32 show_arrows, s32 first, s32 last, s32 r
     track = ui_scroll_track_ex[0];
     track.f[0] -= 80.0f * (1.0f - ui_scroll_frame_ex_slide);
     track.f[2] -= 80.0f * (1.0f - ui_scroll_frame_ex_slide);
-    Ui_DrawScrollBar(&track, first, last, row);
+    Ui_DrawScrollBar((f32 *)&track, first, last, row);
     ui_scroll_frame_ex_slide += step;
     if (ui_scroll_frame_ex_slide > 1.0f) {
         ui_scroll_frame_ex_slide = 1.0f;
@@ -114,7 +114,7 @@ void Ui_DrawScrollFrame(s32 shown, s32 first, s32 last, s32 row) {
     track = ui_scroll_track[0];
     track.f[0] -= 80.0f * (1.0f - ui_scroll_frame_slide);
     track.f[2] -= 80.0f * (1.0f - ui_scroll_frame_slide);
-    Ui_DrawScrollBar(&track, first, last, row);
+    Ui_DrawScrollBar((f32 *)&track, first, last, row);
     ui_scroll_frame_slide += step;
     if (ui_scroll_frame_slide > 1.0f) {
         ui_scroll_frame_slide = 1.0f;
@@ -199,7 +199,7 @@ static void UiAnim_Bind(UiAnimDraw *draw, UiAnimList *list) {
     i = 0;
     if (i < list->count) {
         off = 0;
-        data_p = &entry.data;
+        data_p = (UiAnimEntry **)&entry.data;
         entry_p = &entry;
         do {
             if (list->lookup != NULL) {
@@ -363,7 +363,7 @@ static void UiAnim_Draw(UiAnimDraw *draw) {
 
     elem.color = col;
     if (draw->proc == 0) {
-        Ui_DrawList(&elem, &groups[elem.group], UiProc_DrawText, (s32)draw->entry);
+        Ui_DrawList(&elem, &groups[elem.group], (UiDrawProc *)UiProc_DrawText, (s32)draw->entry);
     } else {
         Ui_DrawList(&elem, &groups[elem.group], draw->proc, (s32)draw->entry);
     }

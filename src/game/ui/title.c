@@ -462,7 +462,7 @@ static void TitleMenu_Open(MenuEvent *ev) {
         draw = title_menu_draw;
         list.keys = title_menu_ids;
         list.count = 2;
-        list.lookup = TitleMenu_GetLabel;
+        list.lookup = (void *(*)(s32))TitleMenu_GetLabel;
         list.pos = -3.0f;
         list.elem_of = 0;
         list.step = 0;

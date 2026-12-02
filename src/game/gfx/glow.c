@@ -148,7 +148,7 @@ s32 Glow_FindNear(s64 kinds, s32 max, s32 *ids, Vec *pos, s32 unused) {
                 id = entry[1];
                 glow = &glows[id];
                 reach = glow->radius + pos->w;
-                if (Vec_DistSq(glow->regs[gs_dbuff_index].pos, pos) < reach * reach) {
+                if (Vec_DistSq((Vec *)glow->regs[gs_dbuff_index].pos, pos) < reach * reach) {
                     ids[n++] = id;
                     if (n == max) {
                         return n;

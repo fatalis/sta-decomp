@@ -7,6 +7,8 @@
 
 #include "game/sound_types.h"
 
+struct MapObjArea;
+
 extern SndSeDef snd_se_defs[0x2800];
 
 /* Sound effect ids, the index into snd_se_defs (0 to 0x27FF). A bank registers its ids when it

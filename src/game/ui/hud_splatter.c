@@ -179,7 +179,7 @@ void Hud_AddSplatter(f32 *pos, s32 kind) {
         rel.y = 0.0f;
         ang = atan2f(-y, sqrtf(sceVu0InnerProduct(&rel, &rel))) - ctl->body->rot.x;
         if (fabsf(WRAP(ang)) <= 0.69813174f) {
-            Hud_StartSplatter(&hud_splatter_colors[kind]);
+            Hud_StartSplatter((u8 *)&hud_splatter_colors[kind]);
         }
     }
 }

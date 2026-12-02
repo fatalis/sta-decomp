@@ -210,7 +210,7 @@ static void ItemMdl_Spawn(Obj3D *o, MdlRes **tex) {
     saved_frame = gs_dbuff_index;
     for (i = 0; i < 2; i++) {
         gs_dbuff_index = i;
-        Mdl_UpdateBoneMatricesCur(*o->mdl, o);
+        Mdl_UpdateBoneMatricesCur(*o->mdl, (Mtx *)o);
     }
 
     gs_dbuff_index = saved_frame;
@@ -221,19 +221,19 @@ static void ItemMdl_Spawn(Obj3D *o, MdlRes **tex) {
     if (def->sfx && Sfx_IsLoaded(def->sfx)) {
         fx = (s8 *)Sfx_Spawn(def->sfx, 0, 0, 0);
         if (fx) {
-            Sfx_SetTransform(fx, o);
+            Sfx_SetTransform((FxInstance *)fx, (Mtx *)o);
         }
 
-        o->sfx = fx;
+        o->sfx = (FxInstance *)fx;
     }
 
     if (def->category == 2 && def->weapon_ex.sfx && Sfx_IsLoaded(def->weapon_ex.sfx)) {
         fx = (s8 *)Sfx_Spawn(def->weapon_ex.sfx, 1, 0, 0);
         if (fx) {
-            Sfx_SetTransform(fx, o);
+            Sfx_SetTransform((FxInstance *)fx, (Mtx *)o);
         }
 
-        o->sfx_weapon = fx;
+        o->sfx_weapon = (FxInstance *)fx;
     }
 
     if (def->category == 1) {
@@ -244,10 +244,10 @@ static void ItemMdl_Spawn(Obj3D *o, MdlRes **tex) {
                             Sfx_IsLoaded(def->armour_ex.sfx[piece])) {
                         fx = (s8 *)Sfx_Spawn(def->armour_ex.sfx[piece], 1, 0, 0);
                         if (fx) {
-                            Sfx_SetTransform(fx, o);
+                            Sfx_SetTransform((FxInstance *)fx, (Mtx *)o);
                         }
 
-                        o->sfx_armour[piece][side] = fx;
+                        o->sfx_armour[piece][side] = (FxInstance *)fx;
                     }
                 }
             }
@@ -261,13 +261,14 @@ static inline void ItemObj_UpdateMatrix(Obj3D *o) {
 
     if (o != NULL && o->item_id != -1) {
         if (o->unk_A9.f.b1) {
-            Mtx_Compose(o, &o->pos, &o->rot, &o->scale);
+            Mtx_Compose((Mtx *)o, &o->pos, &o->rot, &o->scale);
         } else {
             ItemDefinition *def = &defs[o->item_id];
 
-            Mtx_Compose(local, &def->model_pos, &def->model_rot, &def->model_scale);
-            Mtx_Compose(o, &o->pos, &o->rot, &o->scale);
-            sceVu0MulMatrix(o, o, local);
+            Mtx_Compose((Mtx *)local, (Vec *)&def->model_pos, (Vec *)&def->model_rot,
+                    (Vec *)&def->model_scale);
+            Mtx_Compose((Mtx *)o, &o->pos, &o->rot, &o->scale);
+            sceVu0MulMatrix((Mtx *)o, (Mtx *)o, local);
         }
 
         sceVu0AddVector(&o->m.m[3], &o->m.m[3], &o->offset);
@@ -338,7 +339,7 @@ static void ItemObj_TestPickRay(Obj3D *o, Obj3D **best, f32 *dist) {
             memcpy((void *)((s32)cap_b), o->caps + 0x40, 0x10);
             sceVu0InterVector(center, cap_a, cap_b, 0.5f);
             center[3] = 1.0f;
-            sceVu0ApplyMatrix(center, o, center);
+            sceVu0ApplyMatrix(center, (Mtx *)o, center);
         } else {
             sceVu0CopyVector(center, &o->m.m[3]);
         }
@@ -390,14 +391,15 @@ static inline void ItemObj_MoveBy(Obj3D *o, Vec *delta) {
 
             if (o != NULL && o->item_id != -1) {
                 if (((u64)((s64)o->unk_A9.b << 0x3E) >> 0x3F) != 0) {
-                    Mtx_Compose(o, &o->pos, &o->rot, &o->scale);
+                    Mtx_Compose((Mtx *)o, &o->pos, &o->rot, &o->scale);
                 } else {
                     Mtx local;
                     ItemDefinition *def = &defs[o->item_id];
 
-                    Mtx_Compose(&local, &def->model_pos, &def->model_rot, &def->model_scale);
-                    Mtx_Compose(o, &o->pos, &o->rot, &o->scale);
-                    sceVu0MulMatrix(o, o, &local);
+                    Mtx_Compose(&local, (Vec *)&def->model_pos, (Vec *)&def->model_rot,
+                            (Vec *)&def->model_scale);
+                    Mtx_Compose((Mtx *)o, &o->pos, &o->rot, &o->scale);
+                    sceVu0MulMatrix((Mtx *)o, (Mtx *)o, &local);
                 }
 
                 sceVu0AddVector(&o->m.m[3], &o->m.m[3], &o->offset);
@@ -483,11 +485,11 @@ static void ItemObj_DrawAll(Obj3D *o, s32 (*filter)(MdlInst **, MdlDrawMode), s3
             }
 
             for (i = 0; i < 4; i++) {
-                fx = &o->sfx_armour[i / 2][i % 2];
+                fx = (s8 **)&o->sfx_armour[i / 2][i % 2];
                 if (*fx != NULL) {
-                    Sfx_SetEnabled(*fx, 1);
+                    Sfx_SetEnabled((FxInstance *)*fx, 1);
                     if (o->unk_A8.f.b2) {
-                        Sfx_SetDrawLayer(*fx, 1);
+                        Sfx_SetDrawLayer((FxInstance *)*fx, 1);
                     }
                 }
             }
@@ -753,14 +755,15 @@ static inline void ItemObj_UpdateMatrixB(Obj3D *o) {
 
     if (o != NULL && o->item_id != -1) {
         if (o->unk_A9.f.b1) {
-            Mtx_Compose(o, &o->pos, &o->rot, &o->scale);
+            Mtx_Compose((Mtx *)o, &o->pos, &o->rot, &o->scale);
         } else {
             Mtx local;
             ItemDefinition *def = &defs[o->item_id];
 
-            Mtx_Compose(&local, &def->model_pos, &def->model_rot, &def->model_scale);
-            Mtx_Compose(o, &o->pos, &o->rot, &o->scale);
-            sceVu0MulMatrix(o, o, &local);
+            Mtx_Compose(&local, (Vec *)&def->model_pos, (Vec *)&def->model_rot,
+                    (Vec *)&def->model_scale);
+            Mtx_Compose((Mtx *)o, &o->pos, &o->rot, &o->scale);
+            sceVu0MulMatrix((Mtx *)o, (Mtx *)o, &local);
         }
 
         sceVu0AddVector(&o->m.m[3], &o->m.m[3], &o->offset);
@@ -844,24 +847,24 @@ static void ItemObj_Animate(Obj3D *obj, f32 dt) {
     }
 
     if (!o->unk_A9.f.b0) {
-        Mdl_UpdateBoneMatricesCur(*o->mdl, o);
+        Mdl_UpdateBoneMatricesCur(*o->mdl, (Mtx *)o);
     }
 
     if (played && o->unk_A8.f.b7) {
         item_event_obj = o;
-        Mdl_RunMotionEvents(
-                inst, inst->motion, inst->frame, inst->prev_frame, ItemObj_SpawnProjectile);
+        Mdl_RunMotionEvents(inst, inst->motion, inst->frame, inst->prev_frame,
+                (MdlMotionEventFn)ItemObj_SpawnProjectile);
     }
 
     if (o->sfx) {
         if (o->caps) {
-            sceVu0CopyVector(&line_start, o->caps + 0x60);
-            sceVu0CopyVector(&line_end, o->caps + 0x70);
+            sceVu0CopyVector(&line_start, (Vec *)(o->caps + 0x60));
+            sceVu0CopyVector(&line_end, (Vec *)(o->caps + 0x70));
             Seg_Init(&line, &line_start, &line_end, line_start.w);
             Sfx_SetLine(o->sfx, &line);
         }
 
-        Sfx_SetTransform((void *)o->sfx, o);
+        Sfx_SetTransform((void *)o->sfx, (Mtx *)o);
     }
 
     if (o->sfx_weapon) {
@@ -869,7 +872,7 @@ static void ItemObj_Animate(Obj3D *obj, f32 dt) {
             frame = Mdl_GetFrameData(o->mdl);
             Sfx_SetTransform((void *)o->sfx_weapon, &frame->bones[def->weapon_ex.sfx_mesh + 1].m);
         } else {
-            Sfx_SetTransform((void *)o->sfx_weapon, o);
+            Sfx_SetTransform((void *)o->sfx_weapon, (Mtx *)o);
         }
     }
 
@@ -877,7 +880,7 @@ static void ItemObj_Animate(Obj3D *obj, f32 dt) {
         s8 *mesh;
         s32 piece = i / 2;
         s32 side = i % 2;
-        s32 *fx = &o->sfx_armour[piece][side];
+        s32 *fx = (s32 *)&o->sfx_armour[piece][side];
 
         if (*fx) {
             mesh = &def->armour_ex.sfx_mesh[piece][side];
@@ -885,7 +888,7 @@ static void ItemObj_Animate(Obj3D *obj, f32 dt) {
                 frame = Mdl_GetFrameData(o->mdl);
                 Sfx_SetTransform((void *)(*fx), &frame->bones[*mesh + 1].m);
             } else {
-                Sfx_SetTransform((void *)(*fx), o);
+                Sfx_SetTransform((void *)(*fx), (Mtx *)o);
             }
         }
     }
@@ -950,7 +953,8 @@ void ItemObj_GetMatrix(Obj3D *o, Mtx *out) {
             Mtx local;
             ItemDefinition *def = &defs[o->item_id];
 
-            Mtx_Compose(&local, &def->model_pos, &def->model_rot, &def->model_scale);
+            Mtx_Compose(&local, (Vec *)&def->model_pos, (Vec *)&def->model_rot,
+                    (Vec *)&def->model_scale);
             Mtx_Compose(out, &o->pos, &o->rot, &o->scale);
             sceVu0MulMatrix(out, out, &local);
         }

@@ -93,7 +93,7 @@ static void Gfx_InitDisplay(void) {
     gs_dbuff.draw0.zbuf1.ZBP = 0x118;
     gs_dbuff.draw1.zbuf1.ZBP = 0x118;
     sceVu0CopyMatrix(&view_matrix, &mtx_identity);
-    Display_BuildProjection(&display_projection, 640.0f, 1.0f, 65536.0f);
+    Display_BuildProjection((f32(*)[4]) & display_projection, 640.0f, 1.0f, 65536.0f);
     gs_dbuff.clear1.rgbaq = gs_dbuff.clear0.rgbaq =
             (u64)1 | ((u64)0xFF << 8) | ((u64)0xFF << 16) | ((u64)0 << 24) | ((u64)1 << 32);
     gs_dbuff_index = 0;
@@ -255,7 +255,7 @@ static void Camera_UpdateView(void) {
     sceVu0CopyMatrix(&frame_view_screen, &proj_view_screen);
     sceVu0CopyMatrix(&frame_view_clip, &proj_view_clip);
     sceVu0CopyMatrix(&frame_view, &view_matrix);
-    sceVu0MulMatrix(&frame_world_screen, &frame_view_screen, &frame_view);
+    sceVu0MulMatrix((Mtx *)&frame_world_screen, &frame_view_screen, &frame_view);
     sceVu0MulMatrix(&frame_world_clip, &frame_view_clip, &frame_view);
     sceVu0CopyMatrix(&vu1_clip_screen, &proj_vu1_clip_screen);
     sceVu0CopyMatrix(&vu1_proj_view_screen, &proj_vu1_view_screen);

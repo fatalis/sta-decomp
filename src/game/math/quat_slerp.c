@@ -1,5 +1,5 @@
 #include "common.h"
-#include "sdk/libvu0.h"
+#include "game/libvu0.h"
 #include "sdk/math.h"
 
 /* FLT_EPSILON (2^-23) as a double constant: the test below is a double compare */

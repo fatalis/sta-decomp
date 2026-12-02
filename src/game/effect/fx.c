@@ -73,7 +73,7 @@ void Fx_GetWorldMatrix(FxParticle *part, Mtx *out) {
     if (part->angle != 0.0f) {
         sceVu0CopyVector(&axis, part->spin);
         axis.w = 0.0f;
-        Mtx_AxisAngle(&spin, &axis, part->angle);
+        Mtx_AxisAngle((f32 *)&spin, &axis, part->angle);
         sceVu0MulMatrix(out, out, &spin);
     }
 

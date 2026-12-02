@@ -125,7 +125,7 @@ static void ItemMenu_DrawSoulPot(MenuEvent *ev, f32 x) {
         gauge_elem = gauge_list->elems[i];
         gauge_elem.x = x;
         Ui_DrawList(&gauge_elem, &gauge_groups[gauge_list->elems[i].group],
-                ItemMenuProc_DrawSoulPot, (s32)(0));
+                (UiDrawProc *)ItemMenuProc_DrawSoulPot, (s32)(0));
     }
 
     value_list = MenuLayout_Get(LAYOUT_RES)->lists[11];
@@ -135,7 +135,8 @@ static void ItemMenu_DrawSoulPot(MenuEvent *ev, f32 x) {
     for (i = 0; i < value_list->count; i++) {
         value_elem = value_list->elems[i];
         value_elem.ofs_x = x;
-        Ui_DrawList(&value_elem, &value_groups[value_list->elems[i].group], MenuProc_DrawStatValue,
+        Ui_DrawList(&value_elem, &value_groups[value_list->elems[i].group],
+                (UiDrawProc *)MenuProc_DrawStatValue,
                 (s32)Menu_PackStatValue(
                         value_elem.id, player->stats, (u16 *)(0), soul_pot_points, (u16 *)(0)));
     }
@@ -189,7 +190,7 @@ static void ItemMenu_DrawRing(f32 angle, s32 item) {
             dx = elem.x - -70.0f;
             dy = elem.y - 276.0f;
             dist = sqrtf(dx * dx + dy * dy);
-            dir = Vec2_Angle(&pos, &center);
+            dir = Vec2_Angle((f32 *)&pos, (f32 *)&center);
             rot = dir + angle;
             elem.x = -70.0f + dist * sinf(rot);
             elem.y = 276.0f + dist * cosf(rot);
@@ -280,7 +281,7 @@ void ItemMenu_Update(MenuEvent *ev) {
         item_menu.cursor = 0;
         ItemMenu_BuildList();
         draw = item_menu_list_draw;
-        list.lookup = DbItem_GetName;
+        list.lookup = (void *(*)(s32))DbItem_GetName;
         list.pos = -3.0f;
         list.place = ItemMenuProc_Place;
         list.elem_of = 0;

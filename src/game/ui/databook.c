@@ -153,7 +153,7 @@ static void Databook_Update(MenuEvent *ev) {
             draw = databook_tab_draw;
             list.keys = databook_tab_ids;
             list.count = 3;
-            list.lookup = Databook_GetTab;
+            list.lookup = (void *(*)(s32))Databook_GetTab;
             list.pos = -3.0f;
             list.place = DatabookProc_PlaceTab;
             list.elem_of = 0;

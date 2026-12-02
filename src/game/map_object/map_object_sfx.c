@@ -68,7 +68,7 @@ void MapObj_GetSfxMatrix(s32 area_id, s32 id, Mtx *matrix) {
     area = MapObj_FindAreaInline(area_id);
     idx = MapObj_FindSfxIndexInline(MapObj_FindAreaInline(area_id), id);
     if (area != NULL && idx != -1) {
-        Sfx_GetMatrix(area->sfx_slots[idx].effect, (f32(*)[4])matrix);
+        Sfx_GetMatrix(area->sfx_slots[idx].effect, (Mtx *)((f32(*)[4])matrix));
     }
 }
 

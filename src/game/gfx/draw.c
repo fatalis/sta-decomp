@@ -457,6 +457,6 @@ void Draw_DebugCapsule(DrawCapsule *cap) {
     sceVu0CopyVector(scale_mtx[3], &cap->pos);
     scale_mtx[3][3] = 1.0f;
     sceVu0MulMatrix(world, &cap->m, scale_mtx);
-    sceVu0MulMatrix(clip, frame_world_screen, world);
+    sceVu0MulMatrix(clip, (Mtx *)frame_world_screen, world);
     Draw_CapsuleWire(clip, cap->col, cap->dir.w / cap->pos.w);
 }

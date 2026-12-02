@@ -2,7 +2,7 @@
 #define GAME_COLLISION_H
 
 #include "common.h"
-#include "sdk/libvu0.h"
+#include "game/libvu0.h"
 
 /* An axis-aligned box: a collision mesh's, a strip group's or a strip's bounds. */
 typedef struct {

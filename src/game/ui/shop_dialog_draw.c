@@ -53,7 +53,7 @@ void ShopDialog_DrawRepair(MenuEvent *ev) {
     id = shop_deal.item;
     repair_cost = 0;
     items = Item_GetTable();
-    entry = Inventory_GetEntry(id);
+    entry = (u8 *)Inventory_GetEntry(id);
     if (id == -1) {
         cost = -1;
     } else {

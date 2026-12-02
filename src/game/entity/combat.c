@@ -801,7 +801,7 @@ void Enemy_ExecMoveCmd(Actor *actor, s32 cmd) {
         Player_GetForwardVector(&v);
         actor->enemy.goal_pos.x += v.x * x;
         actor->enemy.goal_pos.z += v.z * x;
-        Player_GetRightVector(&v);
+        Player_GetRightVector((f32 *)&v);
         actor->enemy.goal_pos.x += v.x * y;
         actor->enemy.goal_pos.z += v.z * y;
         break;
@@ -873,9 +873,9 @@ void Enemy_ExecMoveCmd(Actor *actor, s32 cmd) {
         break;
     case 3: {
         Vec v;
-        s8 *p = Player_GetPosition();
+        s8 *p = (s8 *)Player_GetPosition();
 
-        sceVu0SubVector(&v, p, Enemy_GetPositionPtr(actor));
+        sceVu0SubVector(&v, (Vec *)p, Enemy_GetPositionPtr(actor));
         v.y = 0.0f;
         actor->enemy.goal_rot.y = Vec_YawAngle(&v);
         break;
@@ -950,9 +950,9 @@ void Enemy_ExecMoveCmdInt(Actor *actor, s32 cmd) {
         break;
     case 3: {
         Vec v;
-        s8 *p = Player_GetPosition();
+        s8 *p = (s8 *)Player_GetPosition();
 
-        sceVu0SubVector(&v, p, Enemy_GetPositionPtr(actor));
+        sceVu0SubVector(&v, (Vec *)p, Enemy_GetPositionPtr(actor));
         v.y = 0.0f;
         actor->enemy.goal_rot.y = Vec_YawAngle(&v);
         break;
@@ -1061,7 +1061,7 @@ u8 Enemy_SelectTarget(Actor *actor, f32 *out_dist, f32 *out_cos, f32 *out_dy) {
         it2 = 0;
         for (other_b = ActorList_Next(&it2); other_b != NULL; other_b = ActorList_Next(&it2)) {
             if (!Actor_IsPlayer(other_b) && !Enemy_IsDead(other_b)) {
-                type = Ent_GetTypeByte(other_b);
+                type = Ent_GetTypeByte((u16 *)other_b);
                 if (type >= ENEMY_MI_GRUNDAM && type < ENEMY_MI_GRUNDAMIS + 1 &&
                         Enemy_GetFloorType(other_b) == 0xF) {
                     sceVu0SubVector(
@@ -1352,7 +1352,7 @@ s32 Combat_ApplyDamage(Actor *target, s32 part, Attack *attack, u8 attacker_type
             }
 
             if ((u32)(s32)Rand_Range(0x63) < chance) {
-                splatter_pos = Enemy_GetBodyPosPtr(target);
+                splatter_pos = (f32 *)Enemy_GetBodyPosPtr(target);
                 Hud_AddSplatter(splatter_pos, Enemy_GetSplatterKind(target));
             }
         } else {

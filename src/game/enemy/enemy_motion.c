@@ -381,12 +381,12 @@ s32 Enemy_RaycastMapA(MapObjArea *area, CollHit *hit, CollSegment *seg, u8 mask,
 
     seg_copy = *seg;
     if (flags & 1) {
-        MapColl_SphereCastAll(area, hit, seg_copy.p, mask, 0);
+        MapColl_SphereCastAll(area, hit, (Vec *)seg_copy.p, mask, 0);
     }
 
     if ((flags & 2) && area != 0) {
         for (i = 0; i < area->entry_count; i++) {
-            MapColl_SphereCast(area, hit, seg_copy.p, i, mask, 0);
+            MapColl_SphereCast(area, hit, (Vec *)seg_copy.p, i, mask, 0);
         }
     }
 
@@ -399,7 +399,7 @@ s32 Enemy_RaycastMapB(MapObjArea *area, CollHit *hit, CollLine *ray, u8 mask, u8
 
     line = *ray;
     if (flags & 1) {
-        MapColl_CapsuleCastAll(area, hit, line.start, mask, 1);
+        MapColl_CapsuleCastAll(area, hit, (Vec *)line.start, mask, 1);
         if (hit->group_counts) {
             return (s32)hit->group_counts;
         }
@@ -407,7 +407,7 @@ s32 Enemy_RaycastMapB(MapObjArea *area, CollHit *hit, CollLine *ray, u8 mask, u8
 
     if ((flags & 2) && area) {
         for (j = 0; j < area->entry_count; j++) {
-            MapColl_CapsuleCast(area, hit, line.start, j, mask, 1);
+            MapColl_CapsuleCast(area, hit, (Vec *)line.start, j, mask, 1);
             if (!(hit->group_counts != 0) == 0) {
                 return (s32)hit->group_counts;
             }
@@ -423,12 +423,12 @@ s32 Enemy_RaycastMapC(MapObjArea *area, CollHit *hit, CollLine *src, u8 mask, u8
 
     line = *src;
     if (flags & 1) {
-        MapColl_CapsuleCastAll(area, hit, line.start, mask, 0);
+        MapColl_CapsuleCastAll(area, hit, (Vec *)line.start, mask, 0);
     }
 
     if ((flags & 2) && area != NULL) {
         for (i = 0; i < area->entry_count; i++) {
-            MapColl_CapsuleCast(area, hit, line.start, i, mask, 0);
+            MapColl_CapsuleCast(area, hit, (Vec *)line.start, i, mask, 0);
         }
     }
 

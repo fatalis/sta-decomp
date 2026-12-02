@@ -48,7 +48,7 @@ void DbItem_SetupList(void) {
 
         dbitem_found_percent = (u32)(found * 100) / total;
         draw = dbitem_list_draw;
-        list.lookup = DbItem_GetListName;
+        list.lookup = (void *(*)(s32))DbItem_GetListName;
         list.pos = -3.0f;
         list.place = DbItemProc_Place;
         list.elem_of = 0;
@@ -166,7 +166,7 @@ static void DbMap_DrawRing(s32 area, f32 angle) {
                 dx = elem.x - -70.0f;
                 dy = elem.y - 276.0f;
                 dist = sqrtf(dx * dx + dy * dy);
-                dir = Vec2_Angle(&pos, &center);
+                dir = Vec2_Angle((f32 *)&pos, (f32 *)&center);
                 rot = dir + angle;
                 elem.x = -70.0f + dist * sinf(rot);
                 elem.y = 276.0f + dist * cosf(rot);
@@ -178,13 +178,13 @@ static void DbMap_DrawRing(s32 area, f32 angle) {
                 dx = elem.x - 735.0f;
                 dy = elem.y - 129.0f;
                 dist = sqrtf(dx * dx + dy * dy);
-                dir = Vec2_Angle(&pos, &center);
+                dir = Vec2_Angle((f32 *)&pos, (f32 *)&center);
                 rot = dir + angle;
                 elem.x = 735.0f + dist * sinf(rot);
                 elem.y = 129.0f + dist * cosf(rot);
             }
         }
-        Ui_DrawList(&elem, &groups[list->elems[i].group], DbMapProc_DrawInfo, area);
+        Ui_DrawList(&elem, &groups[list->elems[i].group], (UiDrawProc *)DbMapProc_DrawInfo, area);
     }
 }
 
@@ -402,7 +402,7 @@ static void DbMap_SetupList(void) {
         dbmap_visited_percent = (u32)(visited * 100) / table->hdr.count;
         draw = dbmap_list_draw;
         list.keys = dbmap_areas;
-        list.lookup = DbMap_GetListName;
+        list.lookup = (void *(*)(s32))DbMap_GetListName;
         list.pos = -3.0f;
         list.place = DbMapProc_Place;
         list.elem_of = 0;

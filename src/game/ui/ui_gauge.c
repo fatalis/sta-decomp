@@ -823,7 +823,8 @@ void Menu_DrawItemImageRing(s8 *arg_in, f32 angle) {
             elem.x = 108.0f + dist * sinf(turned);
             elem.y = 72.0f + dist * cosf(turned);
         }
-        Ui_DrawList(&elem, &groups[list->elems[i].group], MenuProc_DrawItemImage, arg);
+        Ui_DrawList(
+                &elem, &groups[list->elems[i].group], (UiDrawProc *)MenuProc_DrawItemImage, arg);
     }
 
     Ui_FlushSprites();
@@ -924,7 +925,8 @@ void Menu_DrawSlotCursorRing(s32 slot, f32 angle) {
             elem.x = 108.0f + dist * sinf(turned);
             elem.y = 72.0f + dist * cosf(turned);
         }
-        Ui_DrawList(&elem, &groups[list->elems[i].group], MenuProc_DrawSlotCursor, slot);
+        Ui_DrawList(
+                &elem, &groups[list->elems[i].group], (UiDrawProc *)MenuProc_DrawSlotCursor, slot);
     }
 }
 
@@ -1021,7 +1023,7 @@ void Menu_DrawFrame(f32 slide, s32 first, s32 last, s32 row) {
     track = menu_frame_track[0];
     track.f[0] -= 40.0f * slide;
     track.f[2] -= 40.0f * slide;
-    Ui_DrawScrollBarB(&track, first, last, row);
+    Ui_DrawScrollBarB((f32 *)&track, first, last, row);
 }
 
 static inline f32 Menu_Distance(f32 x, f32 y, f32 cx, f32 cy) {
@@ -1071,7 +1073,8 @@ void Menu_DrawHpMpRing(f32 angle, s16 *hp_mp) {
             elem.x = -70.0f + dist * sinf(dy);
             elem.y = 276.0f + dist * cosf(dy);
         }
-        Ui_DrawList(&elem, &groups[list->elems[i].group], MenuProc_DrawHpMp, (s32)hp_mp);
+        Ui_DrawList(
+                &elem, &groups[list->elems[i].group], (UiDrawProc *)MenuProc_DrawHpMp, (s32)hp_mp);
     }
 }
 
@@ -1206,7 +1209,8 @@ void Menu_DrawWeightRing(f32 angle, ActorCtl *ctl) {
             elem.x = -70.0f + dist * sinf(dy);
             elem.y = 276.0f + dist * cosf(dy);
         }
-        Ui_DrawList(&elem, &groups[list->elems[i].group], MenuProc_DrawWeight, (s32)ctl);
+        Ui_DrawList(
+                &elem, &groups[list->elems[i].group], (UiDrawProc *)MenuProc_DrawWeight, (s32)ctl);
     }
 }
 
@@ -1395,7 +1399,7 @@ void Menu_DrawStatRing(f32 angle, u16 *stats, u16 *damage, u16 *stats_diff, u16 
             elem.x = -70.0f + dist * sinf(dy);
             elem.y = 276.0f + dist * cosf(dy);
         }
-        Ui_DrawList(&elem, &groups[list->elems[i].group], MenuProc_DrawStatValue,
+        Ui_DrawList(&elem, &groups[list->elems[i].group], (UiDrawProc *)MenuProc_DrawStatValue,
                 Menu_PackStatValue(elem.id, stats, damage, stats_diff, damage_diff));
     }
 }

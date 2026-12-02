@@ -147,7 +147,7 @@ static void Map_GetNodeTransform(MdlRes *res, MdlFrame *frame, s32 i, Vec *pivot
         /* read as a byte: the has_bounds bit-field test fills the branch delay slot differently */
         if (*(u8 *)(geom + 0xF) & 1) {
             sceVu0CopyVector(pivot, (void *)(geom + 0x10));
-            sceVu0CopyMatrix(m, bone);
+            sceVu0CopyMatrix(m, (Mtx *)bone);
         } else {
             sceVu0CopyVector(pivot, &vec_zero);
             sceVu0CopyMatrix(m, &mtx_identity);
@@ -170,7 +170,7 @@ static inline void Map_BuildPartMatrixInline(MapPart *part, Mtx *m) {
     pos[3] = 1.0f;
     rot[3] = 0.0f;
     scl[3] = 1.0f;
-    Mtx_Compose(m, pos, rot, scl);
+    Mtx_Compose(m, (Vec *)pos, (Vec *)rot, (Vec *)scl);
 }
 
 static inline void Map_BuildPartMatrixInlineB(MapPart *part, Mtx *m) {
@@ -188,7 +188,7 @@ static inline void Map_BuildPartMatrixInlineB(MapPart *part, Mtx *m) {
     pos[3] = 1.0f;
     rot[3] = 0.0f;
     scl[3] = 1.0f;
-    Mtx_Compose(m, pos, rot, scl);
+    Mtx_Compose(m, (Vec *)pos, (Vec *)rot, (Vec *)scl);
 }
 
 static void Map_DrawArea(MapObjArea *area, s32 (*filter)(MdlInst **, MdlDrawMode)) {
@@ -531,7 +531,7 @@ static void Map_UpdateEnemySpawns(MapObjArea *area) {
         bit = 1 << (spawn_id & 31);
         if (MapState_GetCounter(area->id, spawn_id) < spawn->max_count) {
             spawned = &area->spawned[word];
-            if (!(*spawned & bit) && Map_IsSpawnInRange(spawn, area, &spawn->spawn_range)) {
+            if (!(*spawned & bit) && Map_IsSpawnInRange(spawn, area, (u16 *)&spawn->spawn_range)) {
                 state->frame = Frame_IncCounter();
                 state->enemy = EnemyData_Alloc(spawn->enemy_id);
                 Enemy_SetSpawn(*state->enemy, map_areas[slot], i);
@@ -568,7 +568,7 @@ static void Map_UpdateEnemySpawns(MapObjArea *area) {
 
                 area->respawn_held[re_word] |= re_bit;
             } else if (!re_spawn->flags.uncounted &&
-                       !Map_IsSpawnInRange(re_spawn, area, &re_spawn->spawn_range)) {
+                       !Map_IsSpawnInRange(re_spawn, area, (u16 *)&re_spawn->spawn_range)) {
                 Enemy_Despawn(enemy);
                 if (area->enemies_active) {
                     area->enemies_active--;
@@ -578,7 +578,7 @@ static void Map_UpdateEnemySpawns(MapObjArea *area) {
             }
         } else if (MapState_GetCounter(area->id, spawn_id) < re_spawn->max_count) {
             if (re_spawn->flags.mode != 2 || (area->respawn_enabled[re_word] & re_bit)) {
-                if (Map_IsSpawnInRange(re_spawn, area, &re_spawn->respawn_range)) {
+                if (Map_IsSpawnInRange(re_spawn, area, (u16 *)&re_spawn->respawn_range)) {
                     if (!re_spawn->flags.uncounted &&
                             !(area->enemies_active < area->sys->enemy_limit)) {
                         if (!re_spawn->flags.b4) {

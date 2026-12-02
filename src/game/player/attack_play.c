@@ -54,8 +54,8 @@ s8 *Attack_SpawnSfx(MdlInst *inst, MdlRes **list, s32 motion, f32 t, u8 bone, Md
     if (Sfx_IsLoaded(id)) {
         obj = (s8 *)Sfx_Spawn(id, spawn_flags.f.b0, spawn_flags.f.b1, spawn_flags.f.b2);
     } else {
-        obj = (s8 *)Sfx_SpawnFromStam(
-                id, (*inst->res)->file, list, spawn_flags.f.b0, spawn_flags.f.b1, spawn_flags.f.b2);
+        obj = (s8 *)Sfx_SpawnFromStam(id, (*inst->res)->file, (MdlRes ***)list, spawn_flags.f.b0,
+                spawn_flags.f.b1, spawn_flags.f.b2);
     }
 
     if (obj != 0) {
@@ -68,9 +68,9 @@ s8 *Attack_SpawnSfx(MdlInst *inst, MdlRes **list, s32 motion, f32 t, u8 bone, Md
         scl[0] = xform[6];
         scl[1] = xform[7];
         scl[2] = xform[8];
-        Mtx_Compose(mtx, pos, rot, scl);
+        Mtx_Compose((Mtx *)mtx, (Vec *)pos, (Vec *)rot, (Vec *)scl);
         sceVu0MulMatrix(mtx, &frame->bones[bone + 1].m, mtx);
-        Sfx_SetTransform(obj, mtx);
+        Sfx_SetTransform((FxInstance *)obj, (Mtx *)mtx);
         if ((type_id = ev->id) != 0) {
             type = EnemyType_Get((u16)type_id);
             if (type != 0) {
