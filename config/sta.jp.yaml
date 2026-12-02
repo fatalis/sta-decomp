@@ -491,8 +491,7 @@ segments:
       - [0x0BBCC0, c, game/ui/hud_draw_compass]
       - [0x0BC0E0, c, game/ui/hud_marker]
       - [0x0BC610, c, game/ui/hud_draw_quad]
-      - [0x0BC7A0, c, game/ui/hud_warning]
-      - [0x0BCFF0, c, game/player/player]
+      - [0x0BC7A0, c, game/player/player]
       - [0x0C9FB0, c, game/player/player_level_up]
       - [0x0C9FF0, c, game/player/player_status]
       - [0x0CA1C0, c, game/player/player_se]
@@ -820,8 +819,7 @@ segments:
       - [0x0FDA60, .rodata, game/map/map_find_chunk]
       - [0x0FDA80, .rodata, game/map_object/map_object]
       - [0x0FDAA0, .rodata, game/map_object/map_object_all]
-      - [0x0FDAE0, .rodata, game/ui/hud_warning]
-      - [0x0FDB00, .rodata, game/player/player]
+      - [0x0FDAE0, .rodata, game/player/player]
       - [0x0FDC30, .rodata, game/player/player_se]
       - [0x0FDCF0, .rodata, game/item/inventory_item]
       - [0x0FDD30, .rodata, game/player/equip_slot]
@@ -878,7 +876,7 @@ segments:
       - [0x101DA8, .sdata, game/enemy/enemy_list]
       - [0x101DC0, .sdata, game/save/map_state]
       - [0x101E00, .sdata, game/save/save_options]
-      - [0x101E20, .sdata, game/data/option_image_ptrs]
+      - [0x101E20, .sdata, game/player/player]
       - [0x101E30, .sdata, game/player/player_status]
       - [0x101E38, .sdata, game/sound/sound_driver_call]
       - [0x101E3C, .sdata, game/sound/se_update_status]
@@ -946,7 +944,7 @@ segments:
       - { start: 0x101E80, type: .sbss, vram: 0x002022B8, name: game/map/map_free }
       - { start: 0x101E80, type: .sbss, vram: 0x002022C0, name: game/map_object/map_object }
       - { start: 0x101E80, type: .sbss, vram: 0x002022D4, name: game/map_object/map_object_all }
-      - { start: 0x101E80, type: .sbss, vram: 0x002022D8, name: game/data/player_sbss }
+      - { start: 0x101E80, type: .sbss, vram: 0x002022D8, name: game/player/player }
       - { start: 0x101E80, type: .sbss, vram: 0x002022F0, name: game/player/player_se }
       - { start: 0x101E80, type: .sbss, vram: 0x002022FC, name: game/sound/sound_driver_call }
       - { start: 0x101E80, type: .sbss, vram: 0x00202308, name: game/sound/sound_driver_flush }

@@ -81,6 +81,9 @@ void Hud_ClearTimers(void);
 void Hud_DrawCompass(void);
 void Hud_DrawMain(MenuEvent *ev);
 void Hud_DrawOverlay(void);
+
+extern s32 hud_warning_sbss_002022E0;
+
 void Hud_Draw(MenuEvent *ev);
 s32 Hud_IsHidden(void);
 void Hud_ResetMarkers(void);
