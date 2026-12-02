@@ -223,7 +223,7 @@ static s32 Event_IsPlayerFacing(Actor *actor, f32 *out_dist, f32 *out_facing) {
     }
 
     if (dist < range) {
-        cos_limit = cosf(1.0471976f);
+        cos_limit = cosf(PI_OVER_3);
         Player_GetForwardVector(&player_fwd);
         if (!(dist <= 0.0f)) {
             to_enemy.x /= dist;
@@ -237,7 +237,7 @@ static s32 Event_IsPlayerFacing(Actor *actor, f32 *out_dist, f32 *out_facing) {
         }
 
         if (!(facing <= cos_limit)) {
-            cos_limit = cosf(1.0471976f);
+            cos_limit = cosf(PI_OVER_3);
             to_enemy.x = -to_enemy.x;
             to_enemy.y = -to_enemy.y;
             to_enemy.z = -to_enemy.z;

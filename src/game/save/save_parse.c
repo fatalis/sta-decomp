@@ -63,8 +63,8 @@ void Save_ApplyLoaded(void) {
     pos.y = save_data->player.pos[1];
     pos.z = save_data->player.pos[2];
     pos.w = 0.0f;
-    rot.x = 0.00024414062f * save_data->player.rot[0];
-    rot.y = 0.00024414062f * save_data->player.rot[1];
+    rot.x = FIX12_SCALE * save_data->player.rot[0];
+    rot.y = FIX12_SCALE * save_data->player.rot[1];
     rot.w = 0.0f;
     rot.z = 0.0f;
     if (save_data->player.summary.new_game_plus != 1) {

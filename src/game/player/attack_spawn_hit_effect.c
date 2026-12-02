@@ -128,7 +128,7 @@ s32 Attack_SpawnHitEffect(FxParticle *o, Actor *target, s32 part, AttackHit *hit
                  * its local `bc1t .+2`. Two statements (res = a; if (res)
                  * break; res = b;) send the second bc1t to the exit. */
                 result = 100.0f <= chosen->chance ||
-                         100.0f * (1.5259022e-05f * (f32)((u32)Rand_Next() & 0xFFFF)) <
+                         100.0f * (RAND16_UNIT * (f32)((u32)Rand_Next() & 0xFFFF)) <
                                  chosen->chance;
                 break;
             }

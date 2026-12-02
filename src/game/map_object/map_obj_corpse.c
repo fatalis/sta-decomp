@@ -67,9 +67,9 @@ Obj3D *MapObj_SearchFacingCorpse(void) {
                 return NULL;
             }
 
-            rot.x = 0.00024414062f * entry->rot_x;
-            rot.y = 0.00024414062f * entry->rot_y;
-            rot.z = 0.00024414062f * entry->rot_z;
+            rot.x = FIX12_SCALE * entry->rot_x;
+            rot.y = FIX12_SCALE * entry->rot_y;
+            rot.z = FIX12_SCALE * entry->rot_z;
             rot.w = 0.0f;
             item = ItemObj_SpawnAt(entry->item_id, &frame->bones[1].m.m[3], &rot);
             if (item == NULL) {

@@ -63,14 +63,25 @@ typedef struct {
     u8 b7 : 1;
 } Bits8;
 
-/* Angles in float: PI, a full turn, 1/TWO_PI. WRAP(x) folds x into [-PI, PI). */
+/* Angles in float: PI, a full turn, 1/TWO_PI, and the few angle values the game repeats: a right
+   angle, 60 degrees, and the degree-to-radian factor retail uses (short of PI / 180).
+   WRAP(x) folds x into [-PI, PI). */
 #define PI 3.1415927f
 #define TWO_PI 6.2831855f
 #define INV_TWO_PI 0.15915494f
+#define HALF_PI 1.5707964f
+#define PI_OVER_3 1.0471976f
+#define DEG_TO_RAD 0.01745f
 #define WRAP(x)                                                \
     ((((PI + (x)) - TWO_PI * (s32)(INV_TWO_PI * (PI + (x)))) + \
              ((PI + (x)) < 0.0f ? TWO_PI : 0.0f)) -            \
             PI)
+
+/* Scales from integers. FIX12_SCALE: 4.12 fixed point (1.0 is 0x1000) to float. FIX7_SCALE: a
+   byte of 1.7 fixed point to float. RAND16_UNIT: 1/65535, a 16-bit random value to [0, 1]. */
+#define FIX12_SCALE 0.000244140625f
+#define FIX7_SCALE 0.0078125f
+#define RAND16_UNIT 0.000015259022f
 
 static inline f32 u2f(u32 x) {
     return x;

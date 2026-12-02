@@ -119,7 +119,7 @@ void Enemy_CopyHomePos(Actor *actor, Vec *out) {
 void Enemy_GetRightVector(Actor *actor, Vec *out) {
     f32 yaw = actor->body->ctl.body->rot.y;
 
-    yaw += 1.5707964f;
+    yaw += HALF_PI;
     out->x = -sinf(yaw);
     out->y = 0.0f;
     out->z = -cosf(yaw);

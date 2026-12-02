@@ -123,9 +123,9 @@ void Enemy_ScatterPart(Actor *actor, u8 idx) {
         velocity.y += -350.0f;
         sceVu0CopyVector(&part->detach_velocity, &velocity);
         sceVu0ScaleVector(&spin_axis, &axis_x, 0.0625f * (f32)(rand() % 256 - 128));
-        sceVu0ScaleVector(&rand_y, &axis_y, 0.0078125f * (f32)(rand() % 256 - 128));
+        sceVu0ScaleVector(&rand_y, &axis_y, FIX7_SCALE * (f32)(rand() % 256 - 128));
         sceVu0AddVector(&spin_axis, &rand_y, &spin_axis);
-        sceVu0ScaleVector(&rand_z, &axis_z, 0.0078125f * (f32)(rand() % 256 - 128));
+        sceVu0ScaleVector(&rand_z, &axis_z, FIX7_SCALE * (f32)(rand() % 256 - 128));
         sceVu0AddVector(&spin_axis, &rand_z, &spin_axis);
         sceVu0Normalize(&spin_axis, &spin_axis);
         Quat_FromAxisAngle(&part->detach_spin, &spin_axis, 0.09424778f);

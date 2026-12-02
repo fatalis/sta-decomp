@@ -8,7 +8,7 @@ u64 Player_IsRunning(void) {
 void Player_GetRightVector(f32 *v) {
     f32 yaw = player_actor->body->rot.y;
 
-    yaw += 1.5707964f;
+    yaw += HALF_PI;
     v[0] = -sinf(yaw);
     v[1] = 0.0f;
     v[2] = -cosf(yaw);

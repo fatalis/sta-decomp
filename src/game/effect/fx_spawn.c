@@ -4,7 +4,7 @@
 #include "game/player.h"
 
 static inline f32 Fx_DegToRad(f32 x) {
-    return x ? 0.01745f * x : 0.0f;
+    return x ? DEG_TO_RAD * x : 0.0f;
 }
 
 static inline f32 Fx_DegToRadB(f32 x) {
@@ -12,7 +12,7 @@ static inline f32 Fx_DegToRadB(f32 x) {
 
     if (x == r) {
     } else {
-        r = 0.01745f * x;
+        r = DEG_TO_RAD * x;
 
         return r;
     }
@@ -44,7 +44,7 @@ static inline f32 Fx_DegToRadB(f32 x) {
         }                                                                                      \
         if (inst->use_line) {                                                                  \
             CollSegment *l = &inst->line;                                                      \
-            line_t = 1.5259022e-05f * (f32)(u32)(Rand_Next() & 0xFFFF);                        \
+            line_t = RAND16_UNIT * (f32)(u32)(Rand_Next() & 0xFFFF);                        \
             sceVu0ScaleVector(&line_pos, l->d, l->d[3] * line_t);                              \
             sceVu0AddVector(&line_pos, &line_pos, l->p);                                       \
             Fx_RandomInSphere(OUT, l->p[3], 1.0f);                                             \
@@ -59,7 +59,7 @@ static inline f32 Fx_DegToRadB(f32 x) {
                 OUT->z += shape->p0.z;                                                         \
                 break;                                                                         \
             case 1:                                                                            \
-                T = 1.5259022e-05f * (f32)(u32)(Rand_Next() & 0xFFFF);                         \
+                T = RAND16_UNIT * (f32)(u32)(Rand_Next() & 0xFFFF);                         \
                 on_line.x = shape->p0.x + T * (shape->p1.x - shape->p0.x);                     \
                 on_line.y = shape->p0.y + T * (shape->p1.y - shape->p0.y);                     \
                 on_line.z = shape->p0.z + T * (shape->p1.z - shape->p0.z);                     \
@@ -68,9 +68,9 @@ static inline f32 Fx_DegToRadB(f32 x) {
                 sceVu0AddVector(OUT, OUT, &on_line);                                           \
                 break;                                                                         \
             case 2:                                                                            \
-                rand_x = -1.0f + 2.0f * (1.5259022e-05f * (f32)(u32)(Rand_Next() & 0xFFFF));   \
-                rand_y = -1.0f + 2.0f * (1.5259022e-05f * (f32)(u32)(Rand_Next() & 0xFFFF));   \
-                rand_z = -1.0f + 2.0f * (1.5259022e-05f * (f32)(u32)(Rand_Next() & 0xFFFF));   \
+                rand_x = -1.0f + 2.0f * (RAND16_UNIT * (f32)(u32)(Rand_Next() & 0xFFFF));   \
+                rand_y = -1.0f + 2.0f * (RAND16_UNIT * (f32)(u32)(Rand_Next() & 0xFFFF));   \
+                rand_z = -1.0f + 2.0f * (RAND16_UNIT * (f32)(u32)(Rand_Next() & 0xFFFF));   \
                 sceVu0CopyVector(&box_x, &shape->r[0]);                                        \
                 sceVu0CopyVector(&box_y, &shape->r[1]);                                        \
                 sceVu0CopyVector(&box_z, &shape->r[2]);                                        \
@@ -208,13 +208,13 @@ s32 Fx_SpawnParticle(s32 part_id, s32 node_idx, FxParticle *parent, FxInstance *
     part->life = sample->values[0];
     spread_exp = sample->values[1];
     spread_angle = sample->v[1].w;
-    spread_axis.x = 1.5259022e-05f * (f32)(u32)(Rand_Next() & 0xFFFF) - 0.5f;
-    spread_axis.y = 1.5259022e-05f * (f32)(u32)(Rand_Next() & 0xFFFF) - 0.5f;
-    spread_axis.z = 1.5259022e-05f * (f32)(u32)(Rand_Next() & 0xFFFF) - 0.5f;
+    spread_axis.x = RAND16_UNIT * (f32)(u32)(Rand_Next() & 0xFFFF) - 0.5f;
+    spread_axis.y = RAND16_UNIT * (f32)(u32)(Rand_Next() & 0xFFFF) - 0.5f;
+    spread_axis.z = RAND16_UNIT * (f32)(u32)(Rand_Next() & 0xFFFF) - 0.5f;
     spread_axis.w = 0.0f;
     sceVu0Normalize(&spread_axis, &spread_axis);
     sceVu0OuterProduct(&spread_axis, &spread_axis, &sample->v[1]);
-    spread = 1.5259022e-05f * (f32)(u32)(Rand_Next() & 0xFFFF);
+    spread = RAND16_UNIT * (f32)(u32)(Rand_Next() & 0xFFFF);
     if (1.0f != spread_exp && !(spread <= 0.01f)) {
         spread = powf(spread, spread_exp);
     }
@@ -235,7 +235,7 @@ s32 Fx_SpawnParticle(s32 part_id, s32 node_idx, FxParticle *parent, FxInstance *
         x = 0.0f;
         if (x < part->spin[1]) {
             x = Fx_DegToRad(part->spin[1]);
-            part->angle = part->angle + x * (1.5259022e-05f * (f32)(u32)(Rand_Next() & 0xFFFF));
+            part->angle = part->angle + x * (RAND16_UNIT * (f32)(u32)(Rand_Next() & 0xFFFF));
         }
     } else {
         part->angle = 0.0f;

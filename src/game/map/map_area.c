@@ -163,8 +163,8 @@ static inline void Map_BuildPartMatrixInline(MapPart *part, Mtx *m) {
 
     for (k = 0; k < 3; k++) {
         pos[k] = part->pos[k];
-        rot[k] = 0.00024414062f * part->rot[k];
-        scl[k] = 0.00024414062f * u2f(part->scale[k]);
+        rot[k] = FIX12_SCALE * part->rot[k];
+        scl[k] = FIX12_SCALE * u2f(part->scale[k]);
     }
 
     pos[3] = 1.0f;
@@ -181,8 +181,8 @@ static inline void Map_BuildPartMatrixInlineB(MapPart *part, Mtx *m) {
 
     for (k = 0; k < 3; k++) {
         pos[k] = part->pos[k];
-        rot[k] = 0.00024414062f * part->rot[k];
-        scl[k] = 0.00024414062f * u2f(part->scale[k]);
+        rot[k] = FIX12_SCALE * part->rot[k];
+        scl[k] = FIX12_SCALE * u2f(part->scale[k]);
     }
 
     pos[3] = 1.0f;

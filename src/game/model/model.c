@@ -273,9 +273,9 @@ static void Mdl_DecodeMorphKey(
                 out->z = vf->z;
             } else if (format == 3) {
                 vs = &((S3 *)values)[value_idx];
-                out->x = 0.00024414062f * vs->x;
-                out->y = 0.00024414062f * vs->y;
-                out->z = 0.00024414062f * vs->z;
+                out->x = FIX12_SCALE * vs->x;
+                out->y = FIX12_SCALE * vs->y;
+                out->z = FIX12_SCALE * vs->z;
             }
 
             break;
@@ -332,9 +332,9 @@ void Mdl_DecodeBoneKey(Vec *out, s32 format, MotKeyH *key, u16 *indices, void *v
             } else {
                 S3 *src = (S3 *)values + value_idx;
 
-                dst->x = (1.0f / 4096.0f) * src->x;
-                dst->y = (1.0f / 4096.0f) * src->y;
-                dst->z = (1.0f / 4096.0f) * src->z;
+                dst->x = FIX12_SCALE * src->x;
+                dst->y = FIX12_SCALE * src->y;
+                dst->z = FIX12_SCALE * src->z;
             }
 
             break;
@@ -1803,9 +1803,9 @@ static void Mdl_BindMaterial(
                 name.d = mat->light_tex_name;
                 if (name.w[0] == (tex_prefix_txfn[0] | (tex_prefix_txfn[1] << 8) |
                                          (tex_prefix_txfn[2] << 16) | (tex_prefix_txfn[3] << 24))) {
-                    light_tex_color.x = 0.000244140625f * mat->light_tex_r;
-                    light_tex_color.y = 0.000244140625f * mat->light_tex_g;
-                    light_tex_color.z = 0.000244140625f * mat->light_tex_b;
+                    light_tex_color.x = FIX12_SCALE * mat->light_tex_r;
+                    light_tex_color.y = FIX12_SCALE * mat->light_tex_g;
+                    light_tex_color.z = FIX12_SCALE * mat->light_tex_b;
                     light_tex_color.w = 0.0f;
                     light_tex_params.b[3] = name.b[4] - '0';
                     light_tex_params.b[2] = name.b[5] - '0';
@@ -3009,9 +3009,9 @@ static void Mdl_Animate(void *out, MdlInst *inst, u8 start, u8 count, u16 motion
                         u32 v;
 
                         for (v = 0; v < morph_count; v++) {
-                            morph_keys[0][v].x = 0.00024414062f * src[0];
-                            morph_keys[0][v].y = 0.00024414062f * src[1];
-                            morph_keys[0][v].z = 0.00024414062f * src[2];
+                            morph_keys[0][v].x = FIX12_SCALE * src[0];
+                            morph_keys[0][v].y = FIX12_SCALE * src[1];
+                            morph_keys[0][v].z = FIX12_SCALE * src[2];
                             src += 3;
                         }
                     }
@@ -3022,9 +3022,9 @@ static void Mdl_Animate(void *out, MdlInst *inst, u8 start, u8 count, u16 motion
                         u32 v;
 
                         for (v = 0; v < morph_count; v++) {
-                            morph_keys[1][v].x = 0.00024414062f * src[0];
-                            morph_keys[1][v].y = 0.00024414062f * src[1];
-                            morph_keys[1][v].z = 0.00024414062f * src[2];
+                            morph_keys[1][v].x = FIX12_SCALE * src[0];
+                            morph_keys[1][v].y = FIX12_SCALE * src[1];
+                            morph_keys[1][v].z = FIX12_SCALE * src[2];
                             src += 3;
                         }
                     }

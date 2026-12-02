@@ -225,7 +225,7 @@ void Proj_UpdateHoming(FxParticle *fx, f32 dt) {
     }
 
     yaw -= fx->work.y;
-    max_turn = dt * (fx->param_vec.x ? 0.0174499992f * fx->param_vec.x : 0.0f);
+    max_turn = dt * (fx->param_vec.x ? DEG_TO_RAD * fx->param_vec.x : 0.0f);
     if (max_turn < fabsf(yaw)) {
         yaw = max_turn * (f32)(yaw < 0.0f ? -1 : 1);
     }
