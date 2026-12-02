@@ -1169,12 +1169,12 @@ static u8 Enemy_CanSensePlayer(Actor *actor, f32 *out_dist, f32 *out_cos, f32 *o
     if (sensed == 0 && Enemy_IsSightTick(actor)) {
         if (len < u2fScale(senses->sight_range, sight_scale) && dy < u2f(senses->sight_height) &&
                 !(cos_angle <= cosf(PI * u2f(senses->sight_angle) / 180.0f))) {
-            sceVu0CopyVector(seg.start, Enemy_GetPositionPtr(actor));
-            seg.start[1] -= 100.0f;
-            seg.start[3] = 1.0f;
-            sceVu0CopyVector(seg.end, Player_GetPosition());
-            seg.end[1] -= 100.0f;
-            seg.end[3] = 1.0f;
+            sceVu0CopyVector(&seg.start, Enemy_GetPositionPtr(actor));
+            seg.start.y -= 100.0f;
+            seg.start.w = 1.0f;
+            sceVu0CopyVector(&seg.end, Player_GetPosition());
+            seg.end.y -= 100.0f;
+            seg.end.w = 1.0f;
             memset(&hit, 0, sizeof(hit));
             if (map_areas[0]) {
                 Enemy_RaycastMapB(*map_areas[0], &hit, &seg, 6, 7);
@@ -1239,7 +1239,7 @@ s32 Combat_ApplyDamage(Actor *target, s32 part, Attack *attack, u8 attacker_type
     u16 hp;
     s32 chance;
     u8 show_splatter;
-    f32 *splatter_pos;
+    Vec *splatter_pos;
 
     part_idx = Enemy_GetDamagePart(target, part);
     attack_kind = attack->kind;
@@ -1352,7 +1352,7 @@ s32 Combat_ApplyDamage(Actor *target, s32 part, Attack *attack, u8 attacker_type
             }
 
             if ((u32)(s32)Rand_Range(0x63) < chance) {
-                splatter_pos = (f32 *)Enemy_GetBodyPosPtr(target);
+                splatter_pos = Enemy_GetBodyPosPtr(target);
                 Hud_AddSplatter(splatter_pos, Enemy_GetSplatterKind(target));
             }
         } else {
@@ -1362,7 +1362,7 @@ s32 Combat_ApplyDamage(Actor *target, s32 part, Attack *attack, u8 attacker_type
             }
 
             if ((u32)(s32)Rand_Range(0x63) < chance) {
-                splatter_pos = Enemy_GetBoneMatrix(target, part_idx);
+                splatter_pos = (Vec *)Enemy_GetBoneMatrix(target, part_idx);
                 Hud_AddSplatter(splatter_pos, Enemy_GetSplatterKind(target));
             }
         }

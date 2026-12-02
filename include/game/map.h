@@ -18,7 +18,7 @@ typedef struct {
 /* The area being streamed in, as Map_StreamGetResult reports it: state is the request state
    (Res_GetState). */
 typedef struct {
-    sceVu0FVECTOR origin;
+    Vec origin;
     s32 area_id;
     u8 state;
     MapObjArea **area;
@@ -84,7 +84,7 @@ void Map_DecodeTransform(MapTransform *t, Vec *pos, Vec *rot, Vec *scale);
 void Map_Draw(MapObjArea *area);
 StamChunk *Map_FindChunk(MapObjArea *area, s32 root_in, s32 base);
 MapObjArea **Map_FindLoaded(MapObjArea *area);
-void Map_GetFile(s32 area_id, u8 *out_name, s32 *out_size);
+void Map_GetFile(s32 area_id, char *out_name, s32 *out_size);
 void Map_InitObjects(MapObjArea *area_in);
 void Map_FreeArea(MapObjArea **handle);
 void Map_SetupLights(MapObjArea *area, s32 group);

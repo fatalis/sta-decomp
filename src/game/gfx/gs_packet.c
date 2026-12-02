@@ -203,29 +203,29 @@ void GsPkt_DrawClearRect(void) {
 }
 
 s32 Gfx_SphereInFrustum(Vec *sphere) {
-    f32 pos[4];
+    Vec pos;
     f32 *pw;
     f32 radius;
     f32 x_pos, x_neg, y_pos, y_neg, gx_pos, gx_neg, gy_pos, gy_neg;
 
     radius = sphere->w;
-    sceVu0CopyVector(pos, sphere);
-    pw = &pos[3];
+    sceVu0CopyVector(&pos, sphere);
+    pw = &pos.w;
     *pw = 1.0f;
     if (gs_alt_view != 0) {
-        sceVu0ApplyMatrix(pos, &frustum_mtx_alt, pos);
+        sceVu0ApplyMatrix(&pos, &frustum_mtx_alt, &pos);
     } else {
-        sceVu0ApplyMatrix(pos, &frustum_mtx, pos);
+        sceVu0ApplyMatrix(&pos, &frustum_mtx, &pos);
     }
 
-    x_pos = pos[0] * frustum_x + *pw * frustum_xw;
-    x_neg = pos[0] * -frustum_x + *pw * frustum_xw;
-    y_pos = pos[1] * frustum_y + *pw * frustum_yw;
-    y_neg = pos[1] * -frustum_y + *pw * frustum_yw;
-    gx_pos = pos[0] * guard_x + *pw * guard_xw;
-    gx_neg = pos[0] * -guard_x + *pw * guard_xw;
-    gy_pos = pos[1] * guard_y + *pw * guard_yw;
-    gy_neg = pos[1] * -guard_y + *pw * guard_yw;
+    x_pos = pos.x * frustum_x + *pw * frustum_xw;
+    x_neg = pos.x * -frustum_x + *pw * frustum_xw;
+    y_pos = pos.y * frustum_y + *pw * frustum_yw;
+    y_neg = pos.y * -frustum_y + *pw * frustum_yw;
+    gx_pos = pos.x * guard_x + *pw * guard_xw;
+    gx_neg = pos.x * -guard_x + *pw * guard_xw;
+    gy_pos = pos.y * guard_y + *pw * guard_yw;
+    gy_neg = pos.y * -guard_y + *pw * guard_yw;
     if (x_pos + radius < 0.0f) {
         return -1;
     }

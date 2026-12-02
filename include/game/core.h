@@ -576,7 +576,7 @@ s32 MovieFile_Read(MovieStrFile *f, void *buf, s32 size, u32 lsn);
 void Movie_SetParams(s8 r, s8 g, s8 b, s32 frames);
 s32 Movie_Start(const char *path, u8 *buf, s32 size, s32 (*cancel)(void), s32 volume, s16 omode,
         s16 dx, s16 dy);
-void Arc_Mount(s8 *arc_path, s32 mode, s32 entry_count);
+void Arc_Mount(const char *arc_path, s32 mode, s32 entry_count);
 void Iop_LoadModulesFromArc(s32 hash);
 void Iop_Reboot(void);
 void Game_RequestTitle(void);

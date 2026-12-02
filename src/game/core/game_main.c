@@ -93,7 +93,7 @@ static void Gfx_InitDisplay(void) {
     gs_dbuff.draw0.zbuf1.ZBP = 0x118;
     gs_dbuff.draw1.zbuf1.ZBP = 0x118;
     sceVu0CopyMatrix(&view_matrix, &mtx_identity);
-    Display_BuildProjection((f32(*)[4]) & display_projection, 640.0f, 1.0f, 65536.0f);
+    Display_BuildProjection(&display_projection, 640.0f, 1.0f, 65536.0f);
     gs_dbuff.clear1.rgbaq = gs_dbuff.clear0.rgbaq =
             (u64)1 | ((u64)0xFF << 8) | ((u64)0xFF << 16) | ((u64)0 << 24) | ((u64)1 << 32);
     gs_dbuff_index = 0;
@@ -127,7 +127,7 @@ static void Gfx_InitDisplay(void) {
     Vram_Clear(0, 0x4000);
 }
 
-static void Sys_InitHardware(s8 *path, s32 mode, s32 entry_count) {
+static void Sys_InitHardware(const char *path, s32 mode, s32 entry_count) {
     s32 ctrl;
 
     sceDevVif0Reset();

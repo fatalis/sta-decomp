@@ -26,8 +26,8 @@ MemPool *item_mem_pool;
 s32 item_mdl_cancel;
 Obj3D *item_mdl_pending;
 Vec item_spawn_from_map_ones = { 1.0f, 1.0f, 1.0f, 1.0f };
-Float4 item_thrown_scale = { { 1.0f, 1.0f, 1.0f, 1.0f } };
-Float4 item_drop_scale = { { 1.0f, 1.0f, 1.0f, 1.0f } };
+Vec item_thrown_scale = { 1.0f, 1.0f, 1.0f, 1.0f };
+Vec item_drop_scale = { 1.0f, 1.0f, 1.0f, 1.0f };
 
 static void ItemObj_ClearTables(void);
 
@@ -124,7 +124,7 @@ static inline void ItemObj_UpdateMatrixB(Obj3D *o) {
 }
 
 Obj3D *ItemObj_Drop(MapObjArea **owner, s16 id, Vec *pos, Vec *rot, s32 ground, s32 rel) {
-    Float4 scale;
+    Vec scale;
     ItemDefinition *defs;
     Obj3D *o;
     s32 side;
@@ -223,7 +223,7 @@ Obj3D *ItemObj_SpawnThrown(MapObjArea **area, s16 id, Vec *pos, Vec *rot, Vec *o
     s32 side;
     Obj3D *o;
     s32 bank;
-    Float4 scale;
+    Vec scale;
 
     defs = item_defs;
     scale = item_thrown_scale;
@@ -480,7 +480,7 @@ cond:
     o->fog_id = -1;
 }
 
-void ItemObj_FreeOwned(s32 *area) {
+void ItemObj_FreeOwned(MapObjArea **area) {
     s32 bank;
     s32 i;
     Obj3D *o;

@@ -11,8 +11,8 @@ void Glow_OffsetAll(Vec *offset) {
         if (glow->used) {
             f32 radius = glow->radius;
 
-            sceVu0AddVector(glow->pos, glow->pos, offset);
-            glow->pos[3] = -1.0 / (radius * radius);
+            sceVu0AddVector(&glow->pos, &glow->pos, offset);
+            glow->pos.w = -1.0 / (radius * radius);
         }
     }
 }
@@ -46,7 +46,7 @@ void Glow_Reset(void) {
     for (i = 0; i < 0x100; i++) {
         glow = &glows[i];
         if (glow->used) {
-            sceVu0CopyVector(glow->regs[gs_dbuff_index].pos, glow->pos);
+            sceVu0CopyVector(&glow->regs[gs_dbuff_index].pos, &glow->pos);
         }
     }
 }
@@ -55,8 +55,8 @@ void Glow_GetParams(s32 id, Vec *pos, Vec *color, f32 *radius, f32 *height) {
     Glow *glow;
 
     glow = &glows[id];
-    sceVu0CopyVector(pos, glow->pos);
-    sceVu0CopyVector(color, glow->regs[gs_dbuff_index].color);
+    sceVu0CopyVector(pos, &glow->pos);
+    sceVu0CopyVector(color, &glow->regs[gs_dbuff_index].color);
     if (radius != NULL) {
         *radius = glow->radius;
     }
@@ -81,15 +81,15 @@ void Glow_SetParams(s32 id, Vec *pos, Vec *color, f32 radius, f32 height) {
     i = 0;
     regs = glow->regs;
     do {
-        sceVu0CopyVector(regs->pos, pos);
-        sceVu0CopyVector(regs->color, color);
-        regs->pos[3] = -1.0f / (radius * radius);
+        sceVu0CopyVector(&regs->pos, pos);
+        sceVu0CopyVector(&regs->color, color);
+        regs->pos.w = -1.0f / (radius * radius);
         i += 1;
-        regs->color[3] = h;
+        regs->color.w = h;
         regs++;
     } while (i < 2);
 
-    sceVu0CopyVector(glow->pos, glow->regs[0].pos);
+    sceVu0CopyVector(&glow->pos, &glow->regs[0].pos);
     glow->radius = radius;
     glow->height = h;
 }
@@ -148,7 +148,7 @@ s32 Glow_FindNear(s64 kinds, s32 max, s32 *ids, Vec *pos, s32 unused) {
                 id = entry[1];
                 glow = &glows[id];
                 reach = glow->radius + pos->w;
-                if (Vec_DistSq((Vec *)glow->regs[gs_dbuff_index].pos, pos) < reach * reach) {
+                if (Vec_DistSq(&glow->regs[gs_dbuff_index].pos, pos) < reach * reach) {
                     ids[n++] = id;
                     if (n == max) {
                         return n;
@@ -171,8 +171,8 @@ void Glow_Release(s32 id) {
 }
 
 s32 Glow_Add(s32 kind, Vec *pos, Vec *color, f32 radius, f32 height) {
-    f32 pos_reg[4];
-    f32 color_reg[4];
+    Vec pos_reg;
+    Vec color_reg;
     Glow *glow;
     s32 i;
     s32 idx;
@@ -180,10 +180,10 @@ s32 Glow_Add(s32 kind, Vec *pos, Vec *color, f32 radius, f32 height) {
     idx = glow_pool.free[--glow_pool.free_count];
     glow = &glows[idx];
     memset(glow, 0, sizeof(*glow));
-    sceVu0CopyVector(pos_reg, pos);
-    sceVu0CopyVector(color_reg, color);
-    color_reg[3] = height;
-    pos_reg[3] = -1.0f / (radius * radius);
+    sceVu0CopyVector(&pos_reg, pos);
+    sceVu0CopyVector(&color_reg, color);
+    color_reg.w = height;
+    pos_reg.w = -1.0f / (radius * radius);
     glow->radius = radius;
     glow->height = height;
     glow->flags = 0;
@@ -191,11 +191,11 @@ s32 Glow_Add(s32 kind, Vec *pos, Vec *color, f32 radius, f32 height) {
     glow->kind = kind;
     glow_pool.lists[kind].idx[glow_pool.lists[kind].n++] = idx;
     for (i = 0; i < 2; i++) {
-        sceVu0CopyVector(glow->regs[i].pos, pos_reg);
-        sceVu0CopyVector(glow->regs[i].color, color_reg);
+        sceVu0CopyVector(&glow->regs[i].pos, &pos_reg);
+        sceVu0CopyVector(&glow->regs[i].color, &color_reg);
     }
 
-    sceVu0CopyVector(glow->pos, pos_reg);
+    sceVu0CopyVector(&glow->pos, &pos_reg);
 
     return idx;
 }

@@ -9,7 +9,7 @@ void Vec_GetYawPitchBetween(Vec *from, Vec *dir, Vec *to, f32 *out_yaw, f32 *out
     Vec delta;
     f32 dir_yaw, dir_pitch, yaw, pitch, diff, wrapped;
 
-    sceVu0SubVector(&delta, to_f, from_f);
+    sceVu0SubVector(&delta, (Vec *)to_f, (Vec *)from_f);
     sceVu0Normalize(&delta, &delta);
     dir_yaw = atan2f(dir_f[0], dir_f[2]);
     dir_pitch = -asinf(dir_f[1]);

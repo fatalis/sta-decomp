@@ -568,29 +568,29 @@ void ScreenFx_DrawColorFilter(f32 *color) {
 
 void ScreenFx_ProjectPoint(s32 *out_dx, s32 *out_dy) {
     Qword point;
-    f32 inv_view[16];
-    f32 world[4];
-    f32 clip[4];
+    Mtx inv_view;
+    Vec world;
+    Vec clip;
     f32 inv_w;
 
-    if (screen_effects.prev_view[3][3] == 0.0f) {
+    if (screen_effects.prev_view.m[3].w == 0.0f) {
         *out_dx = 0;
         *out_dy = 0;
-        sceVu0CopyMatrix(screen_effects.prev_view, &frame_view);
+        sceVu0CopyMatrix(&screen_effects.prev_view, &frame_view);
 
         return;
     }
 
     point = screen_fx_origin[0];
     point.f[2] = screen_effects.shift_depth;
-    sceVu0InversMatrix(inv_view, screen_effects.prev_view);
-    sceVu0ApplyMatrix(world, inv_view, point.f);
-    sceVu0ApplyMatrix(clip, (Mtx *)frame_world_screen, world);
-    inv_w = 1.0f / clip[3];
-    clip[0] = clip[0] * inv_w - 2048.0f;
-    clip[1] = clip[1] * inv_w - 2048.0f;
-    *out_dx = 8.0f * clip[0];
-    *out_dy = 8.0f * clip[1];
+    sceVu0InversMatrix(&inv_view, &screen_effects.prev_view);
+    sceVu0ApplyMatrix(&world, &inv_view, &point.v);
+    sceVu0ApplyMatrix(&clip, (Mtx *)frame_world_screen, &world);
+    inv_w = 1.0f / clip.w;
+    clip.x = clip.x * inv_w - 2048.0f;
+    clip.y = clip.y * inv_w - 2048.0f;
+    *out_dx = 8.0f * clip.x;
+    *out_dy = 8.0f * clip.y;
     if (*out_dx < -0x80) {
         *out_dx = -0x80;
     }
@@ -607,7 +607,7 @@ void ScreenFx_ProjectPoint(s32 *out_dx, s32 *out_dy) {
         *out_dy = 0x80;
     }
 
-    sceVu0CopyMatrix(screen_effects.prev_view, &frame_view);
+    sceVu0CopyMatrix(&screen_effects.prev_view, &frame_view);
 }
 
 void ScreenFx_SetEnabled(int on) {

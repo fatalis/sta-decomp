@@ -713,7 +713,7 @@ void EnemyScr_EventInit(Actor *actor) {
     }
 }
 
-void EnemyScr_GetScriptPath(u8 type, u8 *path) {
+void EnemyScr_GetScriptPath(u8 type, char *path) {
     s32 id;
 
     sprintf(path, "scr/chrtest_.bin");
@@ -1446,11 +1446,11 @@ void Enemy_PlaceOtherInFront(
                 pos.x -= fwd.z * side;
                 pos.z += fwd.x * side;
                 pos.y -= drop;
-                sceVu0CopyVector(line.start, Enemy_GetPositionPtr(actor));
-                line.start[1] -= 100.0f;
-                line.start[3] = 1.0f;
-                sceVu0CopyVector(line.end, &pos);
-                line.end[3] = 1.0f;
+                sceVu0CopyVector(&line.start, Enemy_GetPositionPtr(actor));
+                line.start.y -= 100.0f;
+                line.start.w = 1.0f;
+                sceVu0CopyVector(&line.end, &pos);
+                line.end.w = 1.0f;
                 memset(&hit, 0, sizeof(hit));
                 if (map_areas[0] != NULL) {
                     Enemy_RaycastMapC(*map_areas[0], &hit, &line, 6, 3);
@@ -1461,9 +1461,9 @@ void Enemy_PlaceOtherInFront(
                 }
 
                 if (hit.group_counts != 0) {
-                    sceVu0SubVector(&pos, hit.contact[0], line.start);
+                    sceVu0SubVector(&pos, &hit.contact[0], &line.start);
                     sceVu0ScaleVector(&pos, &pos, 0.9f);
-                    sceVu0AddVector(&pos, &pos, line.start);
+                    sceVu0AddVector(&pos, &pos, &line.start);
                 }
 
                 count = Enemy_GetColliderCount(other);
@@ -1708,11 +1708,11 @@ void EnemyCmd_ChooseAttack(ScriptCmd *cmd) {
         return;
     }
 
-    sceVu0CopyVector(seg.start, Enemy_GetPositionPtr(actor));
-    seg.start[1] -= 100.0f;
-    seg.start[3] = 1.0f;
-    sceVu0CopyVector(seg.end, &Player_GetBody()->pos);
-    seg.end[3] = 1.0f;
+    sceVu0CopyVector(&seg.start, Enemy_GetPositionPtr(actor));
+    seg.start.y -= 100.0f;
+    seg.start.w = 1.0f;
+    sceVu0CopyVector(&seg.end, &Player_GetBody()->pos);
+    seg.end.w = 1.0f;
     memset(&hit, 0, sizeof(hit));
     if (map_areas[0]) {
         Enemy_RaycastMapB(*map_areas[0], &hit, &seg, 6, 7);

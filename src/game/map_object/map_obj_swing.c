@@ -73,7 +73,7 @@ void MapObj_TriggerBySwing(sceVu0FVECTOR pos, sceVu0FVECTOR rot, f32 reach, f32 
             }
 
             range = reach * scale;
-            sceVu0SubVector(&delta, pos, &frame->bones[1].m.m[3]);
+            sceVu0SubVector(&delta, (Vec *)pos, &frame->bones[1].m.m[3]);
             if (!(fabsf(delta.y) <= max_height)) {
                 continue;
             }

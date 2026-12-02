@@ -25,9 +25,9 @@ s32 Map_RaycastNearest(CollSegment *ray, u8 mask, s32 first_hit, CollHit *out) {
         count = 0;
         for (j = 0; j < (**handle)->entry_count; j++) {
             if (MapColl_RayCast(**handle, &cur, ray, j, mask, first_hit) != 0 &&
-                    cur.contact[0][3] < min) {
+                    cur.contact[0].w < min) {
                 count++;
-                min = cur.contact[0][3];
+                min = cur.contact[0].w;
                 *best_p = cur;
             }
         }
@@ -37,7 +37,7 @@ s32 Map_RaycastNearest(CollSegment *ray, u8 mask, s32 first_hit, CollHit *out) {
 
     if (found[0] != 0 && found[1] != 0) {
         nearest = &best[0];
-        if (best[1].contact[0][3] < best[0].contact[0][3]) {
+        if (best[1].contact[0].w < best[0].contact[0].w) {
             nearest = &best[1];
         }
 
@@ -96,7 +96,7 @@ s32 Map_RaycastSegment(Vec *start_in, Vec *end, u8 mask, s32 first_hit, CollHit 
             if (0 < area->entry_count) {
                 do {
                     if (MapColl_CapsuleCast(area, &cur, seg, j, mask, first_hit)) {
-                        Map_DistInline(&delta, start, (Vec *)cur.contact[0]);
+                        Map_DistInline(&delta, start, (Vec *)&cur.contact[0]);
                         if (delta.x < min) {
                             min = delta.x;
                             count++;
@@ -158,7 +158,7 @@ s32 Map_RaycastCapsule(Vec *start, Vec *end, u8 mask, s32 first_hit, CollHit *ou
 
     if (found[0] && found[1]) {
         nearest = &hits[0];
-        if (hits[1].contact[0][3] < hits[0].contact[0][3]) {
+        if (hits[1].contact[0].w < hits[0].contact[0].w) {
             nearest = &hits[1];
         }
 

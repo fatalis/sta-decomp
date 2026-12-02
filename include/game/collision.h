@@ -19,8 +19,8 @@ typedef struct {
 
 /* A segment or ray: its start (w: a radius around it) and unit direction (w: length). */
 typedef struct {
-    sceVu0FVECTOR p;
-    sceVu0FVECTOR d;
+    Vec p;
+    Vec d;
 } CollSegment;
 
 typedef struct {
@@ -29,11 +29,10 @@ typedef struct {
 
 /* A line between two points (a capsule cast's end points). */
 typedef struct {
-    sceVu0FVECTOR start;
-    sceVu0FVECTOR end;
+    Vec start;
+    Vec end;
 } CollLine;
 
-/* Retail puts this local in a 16-byte aligned stack slot. */
 typedef struct {
     Vec a;
     Vec b;
@@ -41,15 +40,15 @@ typedef struct {
     s32 hit;
     f32 t1;
     f32 t2;
-} __attribute__((aligned(16))) CollClosestPoints;
+} CollClosestPoints;
 /* The pair occupies two pointer words in a quadword-aligned stack slot. */
 typedef struct {
     CollClosestPoints *a;
     CollClosestPoints *b;
 } CollClosestPair __attribute__((aligned(16)));
 typedef struct {
-    sceVu0FVECTOR point; /* w: the distance */
-    sceVu0FVECTOR separation;
+    Vec point; /* w: the distance */
+    Vec separation;
     f32 t1;
     f32 t2;
     s32 hit;

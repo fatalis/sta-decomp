@@ -76,9 +76,9 @@ typedef struct ItemDefinition {
             s8 sfx_mesh[2][2];
         } armour_ex;
     };
-    sceVu0FVECTOR model_pos;
-    sceVu0FVECTOR model_rot;
-    sceVu0FVECTOR model_scale;
+    Vec model_pos;
+    Vec model_rot;
+    Vec model_scale;
 } ItemDefinition;
 
 /* A record of the item overlay file, copied over the matching ItemDefinition (Item_LoadTables). */
@@ -130,7 +130,7 @@ void Item_LoadTables(struct MemPool *pool);
 s32 Inventory_CanObtain(s32 item_id, s32 with_found);
 s32 Inventory_GetCount(s16 item_id);
 s32 ItemMdl_SetTransform(s32 area_id, u16 map_item_id_in, Vec *pos);
-void ItemObj_FreeOwned(s32 *area);
+void ItemObj_FreeOwned(MapObjArea **area);
 s32 ItemObj_OffsetAll(s32 area_id, u16 map_item_id, Vec *out);
 void ItemObj_SetPools(struct MemPool *pool, struct MdlPool *models);
 Obj3D *ItemObj_SpawnAt(s16 id, Vec *pos, Vec *rot);

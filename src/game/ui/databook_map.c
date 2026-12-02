@@ -11,13 +11,13 @@ static void DbMap_DrawRing(s32 area, f32 angle);
 static void DbMapProc_DrawInfo(UiSpriteDraw *spr, s32 elem_id, u32 mode);
 static void DbMap_Update(MenuEvent *ev);
 static void DbMap_SetupList(void);
-static s8 *DbMap_GetListName(s32 area);
+static char *DbMap_GetListName(s32 area);
 static void DbMap_BuildList(void);
 static void DbMapProc_Place(s32 row, UiAnimDraw *draw, UiAnimList *list);
 
 DbMapPage dbmap_page;
 UiElem dbmap_window;
-s8 dbmap_name_buf[0x100];
+char dbmap_name_buf[0x100];
 s32 dbmap_areas[0xc8];
 s32 dbmap_count;
 u32 dbmap_visited_percent;
@@ -212,7 +212,7 @@ static void DbMapProc_DrawInfo(UiSpriteDraw *spr, s32 elem_id, u32 mode) {
     xform = dbmap_info_identity;
     map_id = dbmap_areas[dbmap_page.cursor] * 10;
     {
-        s8 buf[0x100] = { 0 };
+        char buf[0x100] = { 0 };
 
         if (mode < 300) {
             if (PlayerData_Get()->summary.new_game_plus == 0 && elem_id == 200) {
@@ -414,7 +414,7 @@ static void DbMap_SetupList(void) {
     }
 }
 
-static s8 *DbMap_GetListName(s32 area) {
+static char *DbMap_GetListName(s32 area) {
     s32 i;
     s32 found;
     s32 map_id;

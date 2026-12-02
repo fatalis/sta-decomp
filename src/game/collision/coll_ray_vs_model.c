@@ -57,9 +57,9 @@ s32 Coll_RayVsModel(
         return 0;
     }
 
-    sceVu0CopyVector(&start, ray->start);
+    sceVu0CopyVector(&start, &ray->start);
     start.w = 1.0f;
-    sceVu0CopyVector(&end, ray->end);
+    sceVu0CopyVector(&end, &ray->end);
     end.w = 1.0f;
     for (layer = 0; layer < 8; layer++) {
         if (!((1 << layer) & mask)) {
@@ -131,15 +131,15 @@ s32 Coll_RayVsModel(
                     two_sided = 1;
                 }
 
-                sceVu0CopyVector(&tri[0], &strip_data->corners[0].x);
+                sceVu0CopyVector(&tri[0], (Vec *)&strip_data->corners[0].x);
                 tri[0].w = 1.0f;
-                sceVu0CopyVector(&tri[1], &strip_data->corners[1].x);
+                sceVu0CopyVector(&tri[1], (Vec *)&strip_data->corners[1].x);
                 tri[1].w = 1.0f;
                 sceVu0ApplyMatrix(&tri[0], &mtx, &tri[0]);
                 sceVu0ApplyMatrix(&tri[1], &mtx, &tri[1]);
                 for (tri_index = 0; tri_index < strip->vertex_count - 2; tri_index++, vertex++) {
                     corner = &tri[(tri_index + 2) % 3];
-                    sceVu0CopyVector(corner, &vertex->x);
+                    sceVu0CopyVector(corner, (Vec *)&vertex->x);
                     corner->w = 1.0f;
                     sceVu0ApplyMatrix(corner, &mtx, corner);
                     sceVu0ApplyMatrix(&normal, &rot, &vertex->normal);
@@ -152,10 +152,10 @@ s32 Coll_RayVsModel(
 
                     if (Coll_SweptVsTriangle(&tri_hit, &start, &end, tri, &normal, tri_index,
                                 two_sided, &dist)) {
-                        sceVu0CopyVector(&end, tri_hit.contact[0]);
+                        sceVu0CopyVector(&end, &tri_hit.contact[0]);
                         end.w = 1.0f;
-                        sceVu0CopyVector(out->contact[0], tri_hit.contact[0]);
-                        sceVu0CopyVector(out->contact[1], tri_hit.contact[1]);
+                        sceVu0CopyVector(&out->contact[0], &tri_hit.contact[0]);
+                        sceVu0CopyVector(&out->contact[1], &tri_hit.contact[1]);
                         out->model = model;
                         hit = 1;
                         out->group_counts = strip_counts;

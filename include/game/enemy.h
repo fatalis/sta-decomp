@@ -342,7 +342,7 @@ s32 Enemy_IsBusy(Actor *actor);
 u8 Enemy_SelectTarget(Actor *actor, f32 *out_dist, f32 *out_cos, f32 *out_dy);
 void EnemyScr_Event200F(Actor *actor, s32 has_target, f32 dist, f32 cos_angle, f32 dy, f32 dt);
 s32 Enemy_IsDead(Actor *actor);
-void EnemyScr_GetScriptPath(u8 type, u8 *path);
+void EnemyScr_GetScriptPath(u8 type, char *path);
 u8 Enemy_PickWaypointToward(MapRoute *route, Vec *origin, Vec *pos);
 u8 Enemy_PickRandomWaypoint(MapRoute *route, Vec *pos);
 s32 Enemy_PickWaypointDir(MapRoute *route, Vec *origin, Vec *pos, u8 from, u8 to);

@@ -126,7 +126,7 @@ static void LoadMenu_DrawPort(UiSpriteDraw *spr, s32 port, u32 kind) {
         color.w = (port == load_card_menu.port) ? 0x40808000 : 0x30808080;
         Ui_DrawSprite(sprite->tex, sprite->rect, sprite->uv.v, &color, &xform, kind);
         {
-            s8 buf[16] = { 0 };
+            char buf[16] = { 0 };
 
             color.w = 0x80808080;
             if (load_card_menu.alpha < 0.0f) {

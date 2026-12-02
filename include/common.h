@@ -6,7 +6,7 @@
 /* Types shared across the game code. */
 typedef struct {
     f32 x, y, z, w;
-} Vec;
+} __attribute__((aligned(16))) Vec;
 
 typedef struct {
     Vec m[4];
@@ -15,6 +15,11 @@ typedef struct {
 /* A vector parameter the callee reads with quadword loads. */
 typedef Vec CollisionVector[1] __attribute__((aligned(16)));
 
+/* Four floats with no 16-byte alignment (Vec has it). */
+typedef struct {
+    f32 v[4];
+} Float4;
+
 /* A quadword in pieces: GS packets, VU data. */
 typedef union {
     u128 q;
@@ -22,15 +27,12 @@ typedef union {
     u32 w[4];
     f32 f[4];
     Vec v;
+    Float4 f4;
 } Qword;
 
 typedef struct {
     f32 x, y;
 } Vec2;
-
-typedef struct {
-    f32 v[4];
-} Float4;
 
 typedef struct {
     u8 r, g, b, a;

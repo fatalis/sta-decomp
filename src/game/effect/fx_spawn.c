@@ -45,9 +45,9 @@ static inline f32 Fx_DegToRadB(f32 x) {
         if (inst->use_line) {                                                                  \
             CollSegment *l = &inst->line;                                                      \
             line_t = RAND16_UNIT * (f32)(u32)(Rand_Next() & 0xFFFF);                        \
-            sceVu0ScaleVector(&line_pos, l->d, l->d[3] * line_t);                              \
-            sceVu0AddVector(&line_pos, &line_pos, l->p);                                       \
-            Fx_RandomInSphere(OUT, l->p[3], 1.0f);                                             \
+            sceVu0ScaleVector(&line_pos, &l->d, l->d.w * line_t);                            \
+            sceVu0AddVector(&line_pos, &line_pos, &l->p);                                \
+            Fx_RandomInSphere(OUT, l->p.w, 1.0f);                                                \
             sceVu0AddVector(OUT, OUT, &line_pos);                                              \
             OUT->w = 1.0f;                                                                     \
         } else {                                                                               \
@@ -220,7 +220,7 @@ s32 Fx_SpawnParticle(s32 part_id, s32 node_idx, FxParticle *parent, FxInstance *
     }
 
     spread *= Fx_DegToRadB(spread_angle);
-    Mtx_AxisAngle((f32 *)&spread_mtx, &spread_axis, spread);
+    Mtx_AxisAngle(&spread_mtx, &spread_axis, spread);
     sceVu0ApplyMatrix(&part->vel, &spread_mtx, &sample->v[1]);
     part->vel.w = 0.0f;
     sceVu0ApplyMatrix(&part->vel, &part->m, &part->vel);
@@ -260,9 +260,9 @@ s32 Fx_SpawnParticle(s32 part_id, s32 node_idx, FxParticle *parent, FxInstance *
             prim->x = part->pos.x;
             prim->y = part->pos.y;
             prim->z = part->pos.z;
-            prim->uv[2] = 0;
-            prim->uv[1] = 0;
-            prim->uv[0] = 0;
+            prim->uv.z = 0;
+            prim->uv.y = 0;
+            prim->uv.x = 0;
             prim->scale[0] = part->scale.x;
             prim->scale[1] = part->scale.y;
             prim->scale[2] = part->scale.z;

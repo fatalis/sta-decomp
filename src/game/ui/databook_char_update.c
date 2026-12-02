@@ -21,7 +21,7 @@ u32 dbchar_killed_percent;
 
 void DbCharProc_DrawInfo(UiSpriteDraw *spr, s32 pane, u32 mode, s32 arg) {
     Mtx2 xform = dbchar_info_identity;
-    s8 buf[0x100] = { 0 };
+    char buf[0x100] = { 0 };
     UiColor color;
     UiSprite *sprite;
     ItemDefinition *def;

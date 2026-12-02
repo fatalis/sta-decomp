@@ -21,31 +21,31 @@ void Light_BuildModelLights(MdlLights *out, Vec *dir0, Vec *dir1, Vec *dir2, Vec
 
     sceVu0RotMatrixZ(&rot0, &mtx_identity, WRAP(DEG(dir0->y)));
     sceVu0RotMatrixY(&rot0, &rot0, WRAP(DEG(dir0->x)));
-    out->dir[0][0] = rot0.m[0].x;
-    out->dir[0][1] = rot0.m[0].y;
-    out->dir[0][2] = rot0.m[0].z;
-    out->dir[0][3] = dir0->w;
+    out->dir[0].x = rot0.m[0].x;
+    out->dir[0].y = rot0.m[0].y;
+    out->dir[0].z = rot0.m[0].z;
+    out->dir[0].w = dir0->w;
     sceVu0CopyVector(&out->col[0], col0);
     sceVu0RotMatrixZ(&rot1, &mtx_identity, WRAP(DEG(dir1->y)));
     sceVu0RotMatrixY(&rot1, &rot1, WRAP(DEG(dir1->x)));
-    out->dir[1][0] = rot1.m[0].x;
-    out->dir[1][1] = rot1.m[0].y;
-    out->dir[1][2] = rot1.m[0].z;
-    out->dir[1][3] = dir1->w;
+    out->dir[1].x = rot1.m[0].x;
+    out->dir[1].y = rot1.m[0].y;
+    out->dir[1].z = rot1.m[0].z;
+    out->dir[1].w = dir1->w;
     sceVu0CopyVector(&out->col[1], col1);
     sceVu0RotMatrixZ(&rot2, &mtx_identity, WRAP(DEG(dir2->y)));
     sceVu0RotMatrixY(&rot2, &rot2, WRAP(DEG(dir2->x)));
-    out->dir[2][0] = rot2.m[0].x;
-    out->dir[2][1] = rot2.m[0].y;
-    out->dir[2][2] = rot2.m[0].z;
-    out->dir[2][3] = dir2->w;
+    out->dir[2].x = rot2.m[0].x;
+    out->dir[2].y = rot2.m[0].y;
+    out->dir[2].z = rot2.m[0].z;
+    out->dir[2].w = dir2->w;
     sceVu0CopyVector(&out->col[2], col2);
     sceVu0RotMatrixZ(&rot3, &mtx_identity, WRAP(DEG(dir3->y)));
     sceVu0RotMatrixY(&rot3, &rot3, WRAP(DEG(dir3->x)));
-    out->dir[3][0] = rot3.m[0].x;
-    out->dir[3][1] = rot3.m[0].y;
-    out->dir[3][2] = rot3.m[0].z;
-    out->dir[3][3] = dir3->w;
+    out->dir[3].x = rot3.m[0].x;
+    out->dir[3].y = rot3.m[0].y;
+    out->dir[3].z = rot3.m[0].z;
+    out->dir[3].w = dir3->w;
     sceVu0CopyVector(&out->col[3], col3);
     sceVu0CopyVector(&out->amb, ambient);
     sceVu0CopyVector(&out->extra_col, extra);
@@ -58,23 +58,23 @@ void Light_UpdateDefaultLights(void) {
     for (i = 0; i < 4; i++) {
         sceVu0RotMatrixZ(&rot, &mtx_identity, WRAP(DEG(default_light_dirs[i].y)));
         sceVu0RotMatrixY(&rot, &rot, WRAP(DEG(default_light_dirs[i].x)));
-        default_lights.dir[i][0] = rot.m[0].x;
-        default_lights.dir[i][1] = rot.m[0].y;
-        default_lights.dir[i][2] = rot.m[0].z;
-        default_lights.dir[i][3] = default_light_dirs[i].w;
-        default_lights.col[i][0] = default_light_colors[i].x;
-        default_lights.col[i][1] = default_light_colors[i].y;
-        default_lights.col[i][2] = default_light_colors[i].z;
+        default_lights.dir[i].x = rot.m[0].x;
+        default_lights.dir[i].y = rot.m[0].y;
+        default_lights.dir[i].z = rot.m[0].z;
+        default_lights.dir[i].w = default_light_dirs[i].w;
+        default_lights.col[i].x = default_light_colors[i].x;
+        default_lights.col[i].y = default_light_colors[i].y;
+        default_lights.col[i].z = default_light_colors[i].z;
     }
 
     default_light_bone.x = default_light_bone_init.x;
     default_light_bone.y = default_light_bone_init.y;
     default_light_bone.z = default_light_bone_init.z;
     default_light_bone.w = default_light_bone_init.w;
-    default_lights.amb[0] = default_light_ambient[0].x;
-    default_lights.amb[1] = default_light_ambient[0].y;
-    default_lights.amb[2] = default_light_ambient[0].z;
-    default_lights.amb[3] = default_light_ambient[0].w;
+    default_lights.amb.x = default_light_ambient[0].x;
+    default_lights.amb.y = default_light_ambient[0].y;
+    default_lights.amb.z = default_light_ambient[0].z;
+    default_lights.amb.w = default_light_ambient[0].w;
     sceVu0CopyVector(&default_lights.extra_col, &default_light_param);
 }
 

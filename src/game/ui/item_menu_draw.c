@@ -28,7 +28,7 @@ s16 Player_UseItem(s16);
 u16 soul_pot_points[8];
 ItemMenuState item_menu;
 UiElem item_menu_window;
-s8 item_menu_text_buf[0x100];
+char item_menu_text_buf[0x100];
 s32 item_menu_dim_alpha;
 s32 soul_pot_scroll;
 s32 item_menu_count;

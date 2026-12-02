@@ -90,8 +90,8 @@ void Sfx_DrawAll(void) {
 }
 
 s32 Fx_EndParticle(u16 id, FxParticle *part, FxPrim *prim) {
-    f32 pos[4];
-    f32 mtx[16];
+    Vec pos;
+    Mtx mtx;
     FxEmitter *emitter;
     FxNode *node;
     FxPrim *prims;
@@ -121,13 +121,13 @@ s32 Fx_EndParticle(u16 id, FxParticle *part, FxPrim *prim) {
     FxTable_CallEnd(emitter->proc, part);
     if (part->sound != -1) {
         if (part->local) {
-            Fx_GetWorldMatrix(part, (Mtx *)mtx);
-            sceVu0CopyVector(pos, &mtx[12]);
+            Fx_GetWorldMatrix(part, &mtx);
+            sceVu0CopyVector(&pos, &mtx.m[3]);
         } else {
-            sceVu0CopyVector(pos, (Vec *)part);
+            sceVu0CopyVector(&pos, (Vec *)part);
         }
 
-        SndCh_SetPositionStatic(part->sound, pos);
+        SndCh_SetPositionStatic(part->sound, &pos);
         SndCh_Stop(part->sound);
     }
 
@@ -412,7 +412,7 @@ FxInstance *Sfx_SpawnFromStam(
     StamChunk *list;
     StamChunk *chunk;
     u32 i;
-    s8 msg[256];
+    char msg[256];
 
     list = Stam_FindChunk((StamChunk *)file->addr, sfx_tag_list);
     if (id == 0) {

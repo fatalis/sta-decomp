@@ -155,22 +155,22 @@ body: {
             level = 1.0f;
         }
 
-        lights.amb[0] = 0.0f;
-        lights.amb[1] = 0.0f;
-        lights.amb[2] = level;
-        lights.amb[3] = 0.0f;
-        sceVu0CopyVector(lights.dir[0], &axis_x);
-        sceVu0CopyVector(lights.dir[1], &axis_y);
-        sceVu0CopyVector(lights.dir[2], &axis_z);
-        sceVu0CopyVector(lights.dir[3], &vec_zero);
-        sceVu0CopyVector(lights.col[0], &vec_zero);
-        sceVu0CopyVector(lights.col[1], &vec_zero);
-        sceVu0CopyVector(lights.col[2], &vec_zero);
-        sceVu0CopyVector(lights.col[3], &vec_zero);
-        lights.extra_col[0] = 1.0f;
-        lights.extra_col[1] = 1.0f;
-        lights.extra_col[2] = 1.0f;
-        lights.extra_col[3] = 1.0f;
+        lights.amb.x = 0.0f;
+        lights.amb.y = 0.0f;
+        lights.amb.z = level;
+        lights.amb.w = 0.0f;
+        sceVu0CopyVector(&lights.dir[0], &axis_x);
+        sceVu0CopyVector(&lights.dir[1], &axis_y);
+        sceVu0CopyVector(&lights.dir[2], &axis_z);
+        sceVu0CopyVector(&lights.dir[3], &vec_zero);
+        sceVu0CopyVector(&lights.col[0], &vec_zero);
+        sceVu0CopyVector(&lights.col[1], &vec_zero);
+        sceVu0CopyVector(&lights.col[2], &vec_zero);
+        sceVu0CopyVector(&lights.col[3], &vec_zero);
+        lights.extra_col.x = 1.0f;
+        lights.extra_col.y = 1.0f;
+        lights.extra_col.z = 1.0f;
+        lights.extra_col.w = 1.0f;
         frame->lights = lights;
         pkt = GsPkt_Alloc(2);
         tag.q = 0;

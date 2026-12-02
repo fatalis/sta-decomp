@@ -46,12 +46,11 @@ typedef struct {
 
 /* Set of curve results, one per bit of FxEmitter.curveMask. */
 /* Set of curve results, one per bit of FxEmitter.curveMask. */
-/* 16-aligned: retail copies it with quadword moves (lq/sq). */
 typedef struct {
     Vec v[2];
     f32 rate;
     f32 values[3];
-} __attribute__((aligned(16))) FxSample;
+} FxSample;
 /* The first record of an effect's file data. */
 typedef struct {
     u16 period; /* in frames */
@@ -78,7 +77,6 @@ typedef struct {
     FxMod mods[1];
 } FxHeader;
 /* Where particles start. */
-/* 16-aligned: retail copies it with quadword moves (lq/sq). */
 typedef struct {
     union {
         Vec v[6];
@@ -90,7 +88,7 @@ typedef struct {
     };
     f32 radius0, radius1, exp0, exp1, x70, x74;
     u8 x78[8];
-} __attribute__((aligned(16))) FxShape;
+} FxShape;
 /* How an emitter's particles are drawn (FxEmitter.draw, handed to the drawers on its own): what
  * they are, a billboard's GS alpha blend and texture size, and the draw mode of a model's (its
  * depth_sort also sorts billboards, its depth bits set a billboard's TEST and ZBUF). */
@@ -224,7 +222,7 @@ typedef struct {
         f32 angle; /* a sprite's rotation */
         MdlInst **inst; /* a model's instance */
     };
-    sceVu0FVECTOR uv; /* the texture rectangle: u0, v0, u1, v1 */
+    Vec uv; /* the texture rectangle: u0, v0, u1, v1 */
     union {
         f32 size[2]; /* a sprite's width and height */
         u16 scale[3]; /* a model's */

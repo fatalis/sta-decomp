@@ -18,7 +18,7 @@ typedef struct {
     s8 state;
     s8 looped;
     Vec pos;
-    f32 *attach_pos;
+    Vec *attach_pos;
     f32 inner_radius;
     f32 falloff;
     f32 prev_dist;
@@ -57,8 +57,8 @@ typedef union {
 
 /* A sound source in a map area's se chunk (MapObjArea.se, se_count of them). */
 typedef struct {
-    f32 pos[4]; /* w: the emitter's radius */
-    f32 dir[4]; /* xyz: the sound's direction; w: the channel falloff (SndEmitter.ch_falloff) */
+    Vec pos; /* w: the emitter's radius */
+    Vec dir; /* xyz: the sound's direction; w: the channel falloff (SndEmitter.ch_falloff) */
     u16 sound_id;
     u16 type;
     f32 falloff;
@@ -90,8 +90,8 @@ typedef struct {
     s8 volume;
     s8 active;
     s16 type;
-    f32 pos[4];
-    f32 dir[4]; /* type 0: SndCh_SetDir; type 1: where it last played */
+    Vec pos;
+    Vec dir; /* type 0: SndCh_SetDir; type 1: where it last played */
     f32 box[3];
     u8 pad_4C[4];
 } SndEmitter;

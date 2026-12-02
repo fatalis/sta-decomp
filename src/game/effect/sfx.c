@@ -116,8 +116,8 @@ void Sfx_AimMatrix(s8 *mtx, f32 max_yaw, f32 max_pitch) {
     f32 *rows;
     f32 yaw_to;
     f32 pitch_to;
-    f32 rot_only[4][4];
-    f32 rot[4][4];
+    Mtx rot_only;
+    Mtx rot;
     f32 yaw;
     f32 pitch;
     s32 unused;
@@ -131,14 +131,14 @@ void Sfx_AimMatrix(s8 *mtx, f32 max_yaw, f32 max_pitch) {
         yaw = fabsf(yaw) < max_yaw ? yaw : max_yaw * (f32)(yaw < 0.0f ? -1 : 1);
         pitch = pitch_to;
         pitch = fabsf(pitch) < max_pitch ? pitch : max_pitch * (f32)(pitch < 0.0f ? -1 : 1);
-        sceVu0RotMatrixX(rot, &mtx_identity, WRAP(pitch));
-        sceVu0RotMatrixY(rot, rot, WRAP(yaw));
-        sceVu0CopyMatrix(rot_only, rows);
-        sceVu0CopyVector(rot_only[3], &vec_origin);
-        sceVu0MulMatrix(rot_only, rot_only, rot);
-        sceVu0CopyVector(rows, rot_only[0]);
-        sceVu0CopyVector(rows + 4, rot_only[1]);
-        sceVu0CopyVector(rows + 8, rot_only[2]);
+        sceVu0RotMatrixX(&rot, &mtx_identity, WRAP(pitch));
+        sceVu0RotMatrixY(&rot, &rot, WRAP(yaw));
+        sceVu0CopyMatrix(&rot_only, (Mtx *)rows);
+        sceVu0CopyVector(&rot_only.m[3], &vec_origin);
+        sceVu0MulMatrix(&rot_only, &rot_only, &rot);
+        sceVu0CopyVector((Vec *)rows, &rot_only.m[0]);
+        sceVu0CopyVector((Vec *)(rows + 4), &rot_only.m[1]);
+        sceVu0CopyVector((Vec *)(rows + 8), &rot_only.m[2]);
     }
 }
 

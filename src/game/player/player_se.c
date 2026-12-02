@@ -6,8 +6,8 @@
 #include "game/sound.h"
 
 /* Declared top down: CodeWarrior emits .bss in reverse. */
-f32 player_held_item_rot[0x4];
-f32 player_held_item_pos[0x4];
+Vec player_held_item_rot;
+Vec player_held_item_pos;
 s32 player_held_item_frames;
 s32 player_held_item_step;
 struct Obj3D *player_held_item;
@@ -251,8 +251,8 @@ void Player_PlayNullSe(void) {
 }
 
 s8 Player_StepGiveItem(void) {
-    f32 mtx[16];
-    f32 scale[4];
+    Mtx mtx;
+    Vec scale;
 
     if (player_held_item == NULL) {
         return -1;
@@ -267,8 +267,8 @@ s8 Player_StepGiveItem(void) {
         player_held_item_frames = 0;
         break;
     case 2:
-        Player_GetHandMatrix((f32 *)mtx, player_held_item, 0, frame_counter);
-        Mtx_Lerp((f32(*)[4])player_held_item, (f32(*)[4])player_held_item, (f32(*)[4])mtx,
+        Player_GetHandMatrix(&mtx, player_held_item, 0, frame_counter);
+        Mtx_Lerp((Mtx *)player_held_item, (Mtx *)player_held_item, &mtx,
                 1.0f - (f32)player_held_item_frames / 15.0f);
         if (player_held_item_frames < 0xF) {
             player_held_item_frames++;
@@ -279,10 +279,10 @@ s8 Player_StepGiveItem(void) {
 
         break;
     case 3:
-        ItemObj_GetScale(player_held_item, (Vec *)scale);
+        ItemObj_GetScale(player_held_item, &scale);
         Mtx_Compose(
-                (Mtx *)mtx, (Vec *)player_held_item_pos, (Vec *)player_held_item_rot, (Vec *)scale);
-        Mtx_Lerp((f32(*)[4])player_held_item, (f32(*)[4])player_held_item, (f32(*)[4])mtx,
+                &mtx, &player_held_item_pos, &player_held_item_rot, &scale);
+        Mtx_Lerp((Mtx *)player_held_item, (Mtx *)player_held_item, &mtx,
                 1.0f - (f32)player_held_item_frames / 15.0f);
         player_held_item_frames++;
         if (player_held_item_frames >= 0xF) {
@@ -312,11 +312,11 @@ s32 Player_StartGiveItem(s32 item_id, s32 count, Vec *pos, Vec *rot) {
 
     player_held_item = ItemObj_SpawnAt(item_id, pos, rot);
     if (player_held_item != NULL) {
-        Player_GetHandMatrix((f32 *)hand_mtx, player_held_item, 1, frame_counter);
+        Player_GetHandMatrix((Mtx *)hand_mtx, player_held_item, 1, frame_counter);
         sceVu0CopyVector(&player_held_item->pos, (Vec *)tmp_pos);
         ItemObj_GetMatrix(player_held_item, (Mtx *)player_held_item);
-        sceVu0CopyVector(player_held_item_pos, pos);
-        sceVu0CopyVector(player_held_item_rot, rot);
+        sceVu0CopyVector(&player_held_item_pos, pos);
+        sceVu0CopyVector(&player_held_item_rot, rot);
         {
             MapObjArea **area = player_map_area;
 
@@ -355,8 +355,8 @@ s32 Player_StepReceiveItem(void) {
             player_held_item_frames++;
         }
 
-        Player_GetHandMatrix((f32 *)hand_mtx, player_held_item, 0, frame_counter);
-        Mtx_Lerp((f32(*)[4])player_held_item, (f32(*)[4])player_held_item, (f32(*)[4])hand_mtx,
+        Player_GetHandMatrix((Mtx *)hand_mtx, player_held_item, 0, frame_counter);
+        Mtx_Lerp((Mtx *)player_held_item, (Mtx *)player_held_item, (Mtx *)hand_mtx,
                 1.0f - (f32)player_held_item_frames / 15.0f);
         if (input_ports[0].pressed & PAD_CIRCLE) {
             Inventory_Give(player_held_item->item_id);
@@ -366,8 +366,8 @@ s32 Player_StepReceiveItem(void) {
 
         break;
     case 3:
-        Player_GetHandMatrix((f32 *)hand_mtx, player_held_item, 1, frame_counter);
-        Mtx_Lerp((f32(*)[4])player_held_item, (f32(*)[4])player_held_item, (f32(*)[4])hand_mtx,
+        Player_GetHandMatrix((Mtx *)hand_mtx, player_held_item, 1, frame_counter);
+        Mtx_Lerp((Mtx *)player_held_item, (Mtx *)player_held_item, (Mtx *)hand_mtx,
                 1.0f - (f32)player_held_item_frames / 15.0f);
         player_held_item_frames++;
         if (player_held_item_frames >= 0xF) {
@@ -415,6 +415,6 @@ void Player_ReleaseHeldItem(void) {
     player_held_item = NULL;
     player_held_item_step = 0;
     player_held_item_frames = 0;
-    sceVu0CopyVector(player_held_item_pos, &vec_zero);
-    sceVu0CopyVector(player_held_item_rot, &vec_zero);
+    sceVu0CopyVector(&player_held_item_pos, &vec_zero);
+    sceVu0CopyVector(&player_held_item_rot, &vec_zero);
 }

@@ -288,11 +288,11 @@ typedef struct {
     f32 x, y, w, h;
 } __attribute__((aligned(8))) RectF;
 void Credits_EvalRect(u32 time, CreditsKey *key, CreditsVertex *verts, u8 align) {
-    Vec value;
+    Float4 value;
     RectF rect;
 
     value = Credits_InterpRect(time, key);
-    rect = (RectF){ value.x, value.y, value.z, value.w };
+    rect = (RectF){ value.v[0], value.v[1], value.v[2], value.v[3] };
     switch (align & 0xF) {
     case 0:
     default:
@@ -325,16 +325,16 @@ void Credits_EvalRect(u32 time, CreditsKey *key, CreditsVertex *verts, u8 align)
     verts[2].pos.y = verts[3].pos.y = rect.y + rect.h + -0.5f;
 }
 
-Vec Credits_InterpRect(u32 time, CreditsKey *key) {
-    Vec rect;
+Float4 Credits_InterpRect(u32 time, CreditsKey *key) {
+    Float4 rect;
 
     if (credits_ease_funcs[key->ease]) {
         f32 t = credits_ease_funcs[key->ease](key, time);
 
-        rect.x = key[0].value.rect.x + t * (key[1].value.rect.x - key[0].value.rect.x);
-        rect.y = key[0].value.rect.y + t * (key[1].value.rect.y - key[0].value.rect.y);
-        rect.z = key[0].value.rect.z + t * (key[1].value.rect.z - key[0].value.rect.z);
-        rect.w = key[0].value.rect.w + t * (key[1].value.rect.w - key[0].value.rect.w);
+        rect.v[0] = key[0].value.rect.x + t * (key[1].value.rect.x - key[0].value.rect.x);
+        rect.v[1] = key[0].value.rect.y + t * (key[1].value.rect.y - key[0].value.rect.y);
+        rect.v[2] = key[0].value.rect.z + t * (key[1].value.rect.z - key[0].value.rect.z);
+        rect.v[3] = key[0].value.rect.w + t * (key[1].value.rect.w - key[0].value.rect.w);
     }
 
     return rect;

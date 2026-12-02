@@ -107,7 +107,7 @@ void Player_CalcStatsFor(u16 *stats, u32 *resist, u16 *attack, u32 *inflict, s16
 void Player_CalcStats(u16 *stats, u16 *attack, s32 *weight, s32 *hp_max, s32 *mp_max, s32 slot,
         s32 item_id, s32 from_stock);
 void Equip_CalcStatBars(u16 *bonus, u16 *damage, u16 *bonus_diff, u16 *damage_diff, s32 item_id);
-void Player_GetHandMatrix(f32 *out, struct Obj3D *obj, s32 flag, u32 frame);
+void Player_GetHandMatrix(Mtx *out, struct Obj3D *obj, s32 flag, u32 frame);
 u8 Player_IsHitTarget(u16 *actor);
 void Player_Nop(s8 *unused0, s32 unused1, s32 unused2, u8 unused3);
 s32 Player_TraceAttack(ActorPart *part, Attack *attack);

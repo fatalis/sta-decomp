@@ -10,7 +10,7 @@
 MapStream map_stream;
 
 static void Map_StreamUpdate(void) {
-    u8 path[0x100];
+    char path[0x100];
     s32 chunk;
     s32 qwords;
     s32 bulk;
@@ -186,7 +186,7 @@ s32 Map_StreamGetResult(MapStreamResult *out) {
     }
 
     if (out) {
-        sceVu0CopyVector(out->origin, &map_stream.origin);
+        sceVu0CopyVector(&out->origin, &map_stream.origin);
         out->area_id = map_stream.id;
         out->state = state;
         out->area = map_stream.area;

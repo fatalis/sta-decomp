@@ -3,7 +3,7 @@
 #include "sdk/sifdev.h"
 
 s32 MovieFile_Read(MovieStrFile *f, void *buf, s32 size, u32 lsn) {
-    u32 err;
+    s32 err;
     sceCdRMode mode;
     s32 len;
 

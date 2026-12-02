@@ -41,7 +41,7 @@ s32 item_desc_alpha;
 void Menu_DrawHelpText(s32 menu, s32 help) {
     UiColor color;
     TextParam text;
-    s8 *str;
+    const char *str;
 
     color.w = 0x80808080;
     menu += help;
@@ -107,7 +107,7 @@ void ShopMenu_DrawItemInfoRing(s32 item, s32 page, f32 ang) {
 /* Needs mwcps2-3.0b38 (config/game_cflags.txt): b52 emits addiu at the switch range check. */
 
 static void ShopProc_DrawItemInfo(UiSpriteDraw *spr, s32 pane, u32 mode, s32 arg) {
-    s8 buf[256];
+    char buf[256];
     Mtx2 xform;
     UiColor color;
     s32 item = (s16)arg;

@@ -246,7 +246,7 @@ void Enemy_DropItems(Actor *actor) {
 u8 Enemy_GetAttachMatrix(Actor *actor, ActorCtl *ctl, Mtx *out) {
     sceVu0FMATRIX prev_m;
     sceVu0FMATRIX cur_m;
-    sceVu0FMATRIX inv_prev;
+    Mtx inv_prev;
     MdlFrame *frame;
     u8 i;
     u8 j;
@@ -255,9 +255,9 @@ u8 Enemy_GetAttachMatrix(Actor *actor, ActorCtl *ctl, Mtx *out) {
     sceVu0CopyMatrix(out, &mtx_identity);
     if (ctl->base->floor_entry != NULL) {
         frame = Mdl_GetFrameData(ctl->base->floor_state->model);
-        sceVu0CopyMatrix(prev_m, &ctl->base->floor_matrix);
-        sceVu0CopyMatrix(cur_m, &frame->bones[1].m);
-        sceVu0CopyMatrix(&ctl->base->floor_matrix, cur_m);
+        sceVu0CopyMatrix((Mtx *)prev_m, &ctl->base->floor_matrix);
+        sceVu0CopyMatrix((Mtx *)cur_m, &frame->bones[1].m);
+        sceVu0CopyMatrix(&ctl->base->floor_matrix, (Mtx *)cur_m);
         if (ctl->base->unk_114 == ctl->base->unk_110) {
             for (i = 0; i < 4; i++) {
                 for (j = 0; j < 4; j++) {
@@ -268,21 +268,21 @@ u8 Enemy_GetAttachMatrix(Actor *actor, ActorCtl *ctl, Mtx *out) {
             }
 
             if (changed) {
-                sceVu0CopyMatrix(inv_prev, &mtx_identity);
-                inv_prev[0][0] = prev_m[0][0];
-                inv_prev[0][1] = prev_m[1][0];
-                inv_prev[0][2] = prev_m[2][0];
-                inv_prev[0][3] = 0.0f;
-                inv_prev[1][0] = prev_m[0][1];
-                inv_prev[1][1] = prev_m[1][1];
-                inv_prev[1][2] = prev_m[2][1];
-                inv_prev[1][3] = 0.0f;
-                inv_prev[2][0] = prev_m[0][2];
-                inv_prev[2][1] = prev_m[1][2];
-                inv_prev[2][2] = prev_m[2][2];
-                inv_prev[2][3] = 0.0f;
-                inv_prev[3][3] = 0.0f;
-                sceVu0MulMatrix(out, cur_m, inv_prev);
+                sceVu0CopyMatrix(&inv_prev, &mtx_identity);
+                inv_prev.m[0].x = prev_m[0][0];
+                inv_prev.m[0].y = prev_m[1][0];
+                inv_prev.m[0].z = prev_m[2][0];
+                inv_prev.m[0].w = 0.0f;
+                inv_prev.m[1].x = prev_m[0][1];
+                inv_prev.m[1].y = prev_m[1][1];
+                inv_prev.m[1].z = prev_m[2][1];
+                inv_prev.m[1].w = 0.0f;
+                inv_prev.m[2].x = prev_m[0][2];
+                inv_prev.m[2].y = prev_m[1][2];
+                inv_prev.m[2].z = prev_m[2][2];
+                inv_prev.m[2].w = 0.0f;
+                inv_prev.m[3].w = 0.0f;
+                sceVu0MulMatrix(out, (Mtx *)cur_m, &inv_prev);
                 out->m[3].x = cur_m[3][0] - prev_m[3][0];
                 out->m[3].y = cur_m[3][1] - prev_m[3][1];
                 out->m[3].z = cur_m[3][2] - prev_m[3][2];
@@ -355,7 +355,7 @@ void Enemy_Draw(Actor *actor) {
     MapObjEntry *floor_entry;
     MapObjArea **player_area_ref;
     MapObjArea *player_area;
-    s32 *group_masks;
+    u32 *group_masks;
     s32 group_mask;
     s32 player_group_mask;
     s16 group;
@@ -927,7 +927,7 @@ void Enemy_LoadSfx(Actor *actor) {
 void Enemy_Spawn(Actor **handle) {
     Vec body_bone_pos;
     Vec base_bone_pos;
-    u8 path[0x100];
+    char path[0x100];
     Actor *actor;
     ActorBody *body;
     MdlFrame *frame;

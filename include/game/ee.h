@@ -333,7 +333,7 @@ void Credits_InitImageNode(CreditsNode *);
 s32 Credits_EvalAnim(u32 time, CreditsEntry *entry, CreditsVertex *v);
 void Credits_EvalColor(u32 time, CreditsKey *key, CreditsVertex *verts);
 Color Credits_InterpColor(u32 time, CreditsKey *key);
-Vec Credits_InterpRect(u32 time, CreditsKey *key);
+Float4 Credits_InterpRect(u32 time, CreditsKey *key);
 void Credits_Nop(void);
 extern s32 AlignUpB(s32 value, s32 align);
 s32 AlignUp(s32 value, u32 align);
