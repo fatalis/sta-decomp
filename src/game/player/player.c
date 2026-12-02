@@ -876,7 +876,7 @@ void PlayerProc_Update(Actor *actor, f32 dt) {
         ctl2->body->rot.x = Lerpf(ctl2->body->rot.x, 1.5707964f,
                 (u2f(ctl2->death_time) / 90.0f) * (u2f(ctl2->death_time) / 90.0f));
         if (ctl2->death_time > 0x2D) {
-            Game_TryRequestEvent(0x28);
+            Game_TryRequestEvent(MENU_GAME_OVER);
         } else {
             ctl2->death_time++;
         }
@@ -1471,7 +1471,7 @@ static void Player_HandleAction(Actor *actor, PlayerInput *input) {
     ActorCtl *ctl2;
 
     if (pressed & PAD_SELECT) {
-        Game_TryRequestEvent(0x13);
+        Game_TryRequestEvent(MENU_PAUSE);
 
         return;
     }
@@ -1488,7 +1488,7 @@ static void Player_HandleAction(Actor *actor, PlayerInput *input) {
 
     if (!Player_AttackingInline() && !Player_ReloadingInlineB()) {
         if ((pressed & PAD_CROSS) && player_sbss_00201EB0 != 1) {
-            Game_TryRequestEvent(0x14);
+            Game_TryRequestEvent(MENU_STATUS);
 
             return;
         }

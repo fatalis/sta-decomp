@@ -368,10 +368,10 @@ static void TitleMenu_Select(MenuEvent *ev) {
             }
 
             SaveSys_SetPort(0);
-            UiAnim_SetTarget(0, 1, 0.0f);
+            UiAnim_SetTarget(UI_ANIM_LIST, 1, 0.0f);
         } else {
             title_menu.state = 1;
-            UiAnim_SetTarget(0, 1, 0.0f);
+            UiAnim_SetTarget(UI_ANIM_LIST, 1, 0.0f);
         }
     }
 
@@ -380,7 +380,7 @@ static void TitleMenu_Select(MenuEvent *ev) {
         if (!(title_menu.time <= 30.0f) && (ev->buttons & (PAD_CIRCLE | PAD_START))) {
             switch (cur) {
             case 0:
-                if (UiAnim_SetTarget(0, 1, -3.0f)) {
+                if (UiAnim_SetTarget(UI_ANIM_LIST, 1, -3.0f)) {
                     title_exit.flags.f.b1 = 1;
                     Snd_PlaySe(SE_MENU_SWITCH, ev->se_volume);
                     title_exit.next_menu = 7;
@@ -389,7 +389,7 @@ static void TitleMenu_Select(MenuEvent *ev) {
 
                 break;
             case 1:
-                if (UiAnim_SetTarget(0, 1, -3.0f)) {
+                if (UiAnim_SetTarget(UI_ANIM_LIST, 1, -3.0f)) {
                     Snd_PlaySe(SE_MENU_SWITCH, ev->se_volume);
                     title_exit.next_menu = 9;
                     title_menu.state = 2;
@@ -412,7 +412,7 @@ static void TitleMenu_Select(MenuEvent *ev) {
             ev->buttons &= ~PAD_DOWN;
         }
 
-        if (!UiAnim_SetTarget(0, 0, title_menu.cursor)) {
+        if (!UiAnim_SetTarget(UI_ANIM_LIST, 0, title_menu.cursor)) {
             title_menu.cursor = old;
         } else {
             if (cur != title_menu.cursor) {
@@ -467,8 +467,8 @@ static void TitleMenu_Open(MenuEvent *ev) {
         list.elem_of = 0;
         list.step = 0;
         list.place = 0;
-        UiAnim_Set(0, &draw, &list);
-        UiAnim_SetVisible(0, 1, 1);
+        UiAnim_Set(UI_ANIM_LIST, &draw, &list);
+        UiAnim_SetVisible(UI_ANIM_LIST, 1, 1);
         Strm_PlayFile("\\TARGET\\STA_TI.ADX", 0, 1);
         break;
     case MENU_EV_ENTERING:

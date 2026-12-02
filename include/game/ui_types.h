@@ -75,6 +75,17 @@ typedef enum MenuId {
     MENU_REQ_REPAIR = 0x81 /* request only: the shop on its repair page */
 } MenuId;
 
+/* A slot of ui_anims (24): the animated list a menu draws with UiAnim_Set / SetTarget / Get. The
+   shop and the equipment menu index slots by their page and equipment slot. */
+typedef enum UiAnimSlot {
+    UI_ANIM_LIST = 0, /* the list of the title, pause, merchant and databook pages */
+    UI_ANIM_ITEM_MENU = 1,
+    UI_ANIM_DATABOOK = 3, /* the databook's tabs */
+    UI_ANIM_OPTION_ROWS = 11, /* the rows of an option page (sound, screen, controller) */
+    UI_ANIM_OPTION_VALUES = 12, /* moves with the rows of the screen and controller pages [guess] */
+    UI_ANIM_OPTION_MAIN = 13 /* the option main menu */
+} UiAnimSlot;
+
 /* A message: an id in help.txm, which Msg_GetText looks up (Msg_ShowById, MenuDialog.msg). The
    names translate the retail text. The _HELP ids are the first of a list a menu indexes by its
    cursor. */

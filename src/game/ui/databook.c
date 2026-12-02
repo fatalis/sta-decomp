@@ -158,9 +158,9 @@ static void Databook_Update(MenuEvent *ev) {
             list.place = DatabookProc_PlaceTab;
             list.elem_of = 0;
             list.step = 0;
-            UiAnim_Set(3, &draw, &list);
-            UiAnim_SetVisible(3, 1, 1);
-            UiAnim_SetTarget(3, 1, databook_tab);
+            UiAnim_Set(UI_ANIM_DATABOOK, &draw, &list);
+            UiAnim_SetVisible(UI_ANIM_DATABOOK, 1, 1);
+            UiAnim_SetTarget(UI_ANIM_DATABOOK, 1, databook_tab);
         }
     }
 
@@ -168,14 +168,14 @@ static void Databook_Update(MenuEvent *ev) {
         cur = databook_tab;
         next = cur;
         if (ev->buttons & PAD_CIRCLE) {
-            UiAnim_SetVisible(3, 0, 1);
+            UiAnim_SetVisible(UI_ANIM_DATABOOK, 0, 1);
             ev->buttons &= ~PAD_CIRCLE;
             ev->menu = databook_tab_menus[cur];
             ev->buttons = 0;
             ev->event = MENU_EV_SWITCH;
             Snd_PlaySe(SE_MENU_SWITCH, ev->se_volume);
         } else if (ev->buttons & PAD_CROSS) {
-            UiAnim_SetVisible(3, 0, 1);
+            UiAnim_SetVisible(UI_ANIM_DATABOOK, 0, 1);
             ev->menu = MENU_STATUS;
             ev->buttons = 0;
             ev->event = MENU_EV_SWITCH;
@@ -188,7 +188,7 @@ static void Databook_Update(MenuEvent *ev) {
             }
 
             next = (next + 3) % 3;
-            if (UiAnim_SetTarget(3, 0, cur)) {
+            if (UiAnim_SetTarget(UI_ANIM_DATABOOK, 0, cur)) {
                 if (next != databook_tab) {
                     Snd_PlaySe(SE_MENU_CURSOR, ev->se_volume);
                 }
@@ -340,7 +340,7 @@ static void DatabookProc_PlaceTab(s32 row, UiAnimDraw *draw, UiAnimList *list) {
     UiAnim *anim;
     f32 t;
 
-    UiAnim_Get(3, &anim);
+    UiAnim_Get(UI_ANIM_DATABOOK, &anim);
     if (row >= databook_tab - 3 && row <= databook_tab + 3) {
         t = list->pos - (f32)row;
         databook_tab_pos[row] = t;
