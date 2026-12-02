@@ -7,7 +7,7 @@
 #include "game/model.h"
 #include "game/entity.h"
 
-extern Actor *player_sbss_002022E4;
+extern Actor *player_actor;
 
 static inline MdlFrame *Sfx_PrimFrameInline(FxPrim *prim) {
     if (prim) {
@@ -72,8 +72,8 @@ body: {
             fog_far = r->range.y;
             fade_near = r->range.z;
             fade_far = r->range.w;
-            dist = Vec_Distance((player_sbss_002022E4 != 0 && player_sbss_002022E4->body != 0)
-                                        ? &player_sbss_002022E4->body->ctl.pos
+            dist = Vec_Distance((player_actor != 0 && player_actor->body != 0)
+                                        ? &player_actor->body->ctl.pos
                                         : &vec_origin,
                     &pos);
             fog_t = (dist - fog_near) / (fog_far - fog_near);

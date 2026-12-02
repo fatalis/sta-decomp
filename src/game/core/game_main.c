@@ -383,7 +383,7 @@ static void Frame_RenderGame(void) {
             }
         }
         Enemies_DrawAll();
-        Player_DrawWeapon(player_sbss_002022E4);
+        Player_DrawArms(player_actor);
         ItemObj_Draw();
         Gfx_SetCullFar(20000.0f);
         GsPkt_SetLayerTop(4);
@@ -464,11 +464,11 @@ static void Frame_UpdateGame(f32 dt) {
         }
         frame_times.map = Timer_GetTicks() - start;
         Glow_Reset();
-        if (player_sbss_002022E4) {
-            Light_SetAmbient(&player_sbss_002022E4->fog_range, &player_sbss_002022E4->fog_color,
-                    player_sbss_002022E4->fog_intensity);
+        if (player_actor) {
+            Light_SetAmbient(&player_actor->fog_range, &player_actor->fog_color,
+                    player_actor->fog_intensity);
         }
-        Light_UpdateFog(&frame_view, 1 << Player_GetCameraMode());
+        Light_UpdateFog(&frame_view, 1 << Player_GetAreaSlot());
         Map_SetupAmbient();
         PointLight_Update(&frame_view);
         start = Timer_GetTicks();
@@ -609,8 +609,8 @@ static void Loading_Loop(s32 area_id) {
             step++;
             break;
         case 2:
-            if (player_sbss_002022E4 != NULL && player_sbss_002022E4->spawned &&
-                    !(player_sbss_002022E4->spawned && player_sbss_002022E4->active)) {
+            if (player_actor != NULL && player_actor->spawned &&
+                    !(player_actor->spawned && player_actor->active)) {
                 Player_Respawn();
                 if (game_from_save == 1) {
                     Save_ApplyLoaded();
@@ -765,7 +765,7 @@ static s32 Game_MainLoop(s32 area_id) {
         Camera_UpdateView();
         Gfx_SendPacket();
         Frame_UpdateGame(0.033333335f);
-        Player_UpdateFrame();
+        Player_StorePosition();
         if (Game_IsAreaActiveInline(map_areas[0])) {
             Map_UpdateFog(*map_areas[0]);
         }

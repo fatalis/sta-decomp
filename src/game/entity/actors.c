@@ -46,7 +46,7 @@ void Actors_UpdateAll(f32 dt) {
         Enemy_SetCameraFocused(1);
         busy = 1;
         Game_SetBusy(1);
-        Camera_SetPosition(Enemy_GetCameraTargetPtr(focus), 0.9f);
+        Camera_SetLookAt(Enemy_GetCameraTargetPtr(focus), 0.9f);
     } else if (Enemy_IsCameraFocused()) {
         busy = 0;
         Game_SetBusy(0);

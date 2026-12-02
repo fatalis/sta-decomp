@@ -610,7 +610,7 @@ void MapObj_CheckProximity(MapObjEntry *entry, MapObjState *state, s32 area_id, 
     }
     node = &area->nodes[entry->node_index];
     frame = Mdl_GetFrameData(state->model);
-    Player_GetPos(&delta);
+    Player_GetFootPos(&delta);
     sceVu0SubVector(&delta, &delta, &frame->bones[1].m.m[3]);
     if (!node->unk_13.f.b3) {
         delta.y = 0.0f;

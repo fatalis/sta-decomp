@@ -72,7 +72,7 @@ void MapObj_UpdateAll(MapObjArea *area, f32 dt) {
             }
             if (auto_entry->flags.b6 == 2) {
                 frame = Mdl_GetFrameData(auto_state->model);
-                Player_GetPos(&player_pos);
+                Player_GetFootPos(&player_pos);
                 if (Vec_DistB(&player_pos, &frame->bones[1].m.m[3]) <= (f32)auto_entry->unk_2A) {
                     MapObj_SetAnimFrame(area, i, 0xB, 0, 0.0f, 1.0f);
                     auto_state->b22 = 1;

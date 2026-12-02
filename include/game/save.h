@@ -41,7 +41,7 @@ typedef struct PlayerSummary {
  * player. GAME.md: Stats, Status effects, Equipment and items. */
 typedef struct PlayerData {
     PlayerSummary summary;
-    s16 pos[3]; /* 0x010 the position Player_UpdateFrame keeps, from the area origin */
+    s16 pos[3]; /* 0x010 the position Player_StorePosition keeps, from the area origin */
     s16 rot[2]; /* 0x016 4096 * the body's rot.x and rot.y */
     u8 pad_1A[0x6];
     u16 stats[8]; /* 0x020 the base stats */

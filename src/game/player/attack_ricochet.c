@@ -5,145 +5,150 @@
 #include "game/effect.h"
 #include "game/player.h"
 
-static inline FxEmitter *getH(FxInstance **pb, u16 *pi) {
-    return (*pb)->emitters[*pi];
+static inline FxEmitter *Attack_EmitterInline(FxInstance **inst, u16 *node) {
+    return (*inst)->emitters[*node];
 }
 
 /* Same entry, fetched base first and updated in place: inside the loop retail
  * adds base + index (addu base,idx), outside it index + base. */
-static inline FxEmitter *getHBase(FxInstance **pb, u16 *pi) {
-    FxEmitter *h = (FxEmitter *)*pb;
+static inline FxEmitter *Attack_EmitterInlineB(FxInstance **inst, u16 *node) {
+    FxEmitter *emitter = (FxEmitter *)*inst;
 
-    h = *(FxEmitter **)((s32)h + (*pi << 2) + 0x210);
-    return h;
+    emitter = *(FxEmitter **)((s32)emitter + (*node << 2) + 0x210);
+    return emitter;
 }
 
-static inline FxHitRule *getB(FxEmitter *h) {
-    return (FxHitRule *)(h->x6 * 12 + (h->x5 * 4 + (u32)((u8 *)(h->mod_count * 20) + (s32)h)) +
+static inline FxHitRule *Attack_HitRulesInline(FxEmitter *emitter) {
+    return (FxHitRule *)(emitter->x6 * 12 +
+                         (emitter->x5 * 4 + (u32)((u8 *)(emitter->mod_count * 20) + (s32)emitter)) +
                          0x108);
 }
 
-static inline FxEvent *getE(FxEmitter *h) {
-    return (FxEvent *)((h->b1 ? 4 : 0) * 16 +
-                       (h->x6 * 12 + (h->x5 * 4 + (u32)((u8 *)(h->mod_count * 20) + (s32)h))) +
+static inline FxEvent *Attack_EventsInline(FxEmitter *emitter) {
+    return (FxEvent *)((emitter->b1 ? 4 : 0) * 16 +
+                       (emitter->x6 * 12 +
+                               (emitter->x5 * 4 +
+                                       (u32)((u8 *)(emitter->mod_count * 20) + (s32)emitter))) +
                        0x108);
 }
 
-static inline void run(FxParticle *a0, CollHit *a1, FxInstance **pb, u16 *pi, s32 id, s32 i) {
+static inline void Attack_RunRuleEvents(
+        FxParticle *o, CollHit *hit, FxInstance **inst, u16 *node, s32 id, s32 rule) {
     s32 j;
-    FxEvent *e;
-    Mtx M;
-    FxEmitter *h;
-    s32 n;
+    FxEvent *ev;
+    Mtx mtx;
+    FxEmitter *emitter;
+    s32 offset;
 
     /* The event address is accumulated in n (flag term first, shifted in
      * place): that is what loads f7 first and builds the 4 after the entry
      * load. The single-expression getE() gives the in-loop order instead. */
-    h = getH(pb, pi);
-    n = h->b1 ? 4 : 0;
-    n <<= 4;
-    n += h->x6 * 12 + (h->x5 * 4 + (u32)((u8 *)(h->mod_count * 20) + (s32)h));
-    e = (FxEvent *)(n + 0x108);
-    for (j = 0; j < 4; j++, e++) {
-        if (e->rule == i) {
-            Fx_GetWorldMatrix(a0, &M);
-            sceVu0CopyVector(&M.m[3], a1->contact[0]);
-            M.m[3].w = 1.0f;
-            Attack_HandleSfxEvent(a0, id, e, &M, 0, a1, 0);
+    emitter = Attack_EmitterInline(inst, node);
+    offset = emitter->b1 ? 4 : 0;
+    offset <<= 4;
+    offset += emitter->x6 * 12 +
+              (emitter->x5 * 4 + (u32)((u8 *)(emitter->mod_count * 20) + (s32)emitter));
+    ev = (FxEvent *)(offset + 0x108);
+    for (j = 0; j < 4; j++, ev++) {
+        if (ev->rule == rule) {
+            Fx_GetWorldMatrix(o, &mtx);
+            sceVu0CopyVector(&mtx.m[3], hit->contact[0]);
+            mtx.m[3].w = 1.0f;
+            Attack_HandleSfxEvent(o, id, ev, &mtx, 0, hit, 0);
         }
     }
 }
 
-s32 Attack_Ricochet(FxParticle *a0, CollHit *a1) {
-    Vec U;
-    Vec X;
-    Vec W;
-    Vec Y;
-    Mtx M1;
+s32 Attack_Ricochet(FxParticle *o, CollHit *hit) {
+    Vec push;
+    Vec normal;
+    Vec back;
+    Vec reflected;
+    Mtx mtx;
     s32 i;
-    s32 r;
-    FxHitRule *b;
+    s32 stopped;
+    FxHitRule *rule;
     s32 j;
-    FxEvent *e;
-    u8 m;
-    f32 k;
-    f32 d;
-    FxInstance **pb;
-    u16 *pi;
+    FxEvent *ev;
+    u8 kinds;
+    f32 bounce;
+    f32 speed;
+    FxInstance **inst;
+    u16 *node;
 
-    pi = &a0->node;
-    pb = &a0->inst;
-    r = 0;
-    b = getB(getH(pb, pi));
-    for (i = 0; i < 4; i++, b++) {
-        if (b->flags == 0) {
+    node = &o->node;
+    inst = &o->inst;
+    stopped = 0;
+    rule = Attack_HitRulesInline(Attack_EmitterInline(inst, node));
+    for (i = 0; i < 4; i++, rule++) {
+        if (rule->flags == 0) {
             continue;
         }
-        m = 0;
-        if (b->kind_1) {
-            m |= 2;
+        kinds = 0;
+        if (rule->kind_1) {
+            kinds |= 2;
         }
-        if (b->kind_2) {
-            m |= 4;
+        if (rule->kind_2) {
+            kinds |= 4;
         }
-        if (b->kind_3) {
-            m |= 8;
+        if (rule->kind_3) {
+            kinds |= 8;
         }
-        if (b->kind_4) {
-            m |= 0x10;
+        if (rule->kind_4) {
+            kinds |= 0x10;
         }
-        if (b->kind_5) {
-            m |= 0x20;
+        if (rule->kind_5) {
+            kinds |= 0x20;
         }
-        if (b->kind_6) {
-            m |= 0x40;
+        if (rule->kind_6) {
+            kinds |= 0x40;
         }
-        if (b->kind_7) {
-            m |= 0x80;
+        if (rule->kind_7) {
+            kinds |= 0x80;
         }
-        if (!((1 << a1->vertex->unk_0D_0) & m)) {
+        if (!((1 << hit->vertex->unk_0D_0) & kinds)) {
             continue;
         }
-        e = getE(getHBase(pb, pi));
-        for (j = 0; j < 4; j++, e++) {
-            if (e->rule == i) {
-                Fx_GetWorldMatrix(a0, &M1);
-                sceVu0CopyVector(&M1.m[3], a1->contact[0]);
-                M1.m[3].w = 1.0f;
-                Attack_HandleSfxEvent(a0, 4, e, &M1, 0, a1, 0);
+        ev = Attack_EventsInline(Attack_EmitterInlineB(inst, node));
+        for (j = 0; j < 4; j++, ev++) {
+            if (ev->rule == i) {
+                Fx_GetWorldMatrix(o, &mtx);
+                sceVu0CopyVector(&mtx.m[3], hit->contact[0]);
+                mtx.m[3].w = 1.0f;
+                Attack_HandleSfxEvent(o, 4, ev, &mtx, 0, hit, 0);
             }
         }
-        if (b->chance != 0.0f) {
-            if (!(b->chance < 100.0f)) {
-                r = 1;
-            } else if (!(b->chance <= 100.0f * (1.5259022e-05f * (f32)(u32)(u16)Rand_Next()))) {
-                r = 1;
+        if (rule->chance != 0.0f) {
+            if (!(rule->chance < 100.0f)) {
+                stopped = 1;
+            } else if (!(rule->chance <= 100.0f * (1.5259022e-05f * (f32)(u32)(u16)Rand_Next()))) {
+                stopped = 1;
             }
-            if (r) {
+            if (stopped) {
                 break;
             }
         }
-        if (0.0f < b->bounce) {
-            k = 0.01f * b->bounce;
-            sceVu0ScaleVector(&U, a1->contact[1], a1->contact[1][3] * (1.0f + k));
-            U.w = 0.0f;
-            sceVu0AddVector(&a0->pos, &U, &a0->pos);
-            a0->pos.w = 1.0f;
-            d = sqrtf(sceVu0InnerProduct(&a0->vel, &a0->vel));
-            sceVu0ScaleVector(&W, &a0->vel, -1.0f);
-            sceVu0Normalize(&W, &W);
-            X.x = a1->vertex->normal.x;
-            X.y = a1->vertex->normal.y;
-            X.z = a1->vertex->normal.z;
-            X.w = 0.0f;
-            Vec_Reflect(&X, &W, &Y);
-            sceVu0ScaleVector(&a0->vel, &Y, d * k);
+        if (0.0f < rule->bounce) {
+            bounce = 0.01f * rule->bounce;
+            sceVu0ScaleVector(&push, hit->contact[1], hit->contact[1][3] * (1.0f + bounce));
+            push.w = 0.0f;
+            sceVu0AddVector(&o->pos, &push, &o->pos);
+            o->pos.w = 1.0f;
+            speed = sqrtf(sceVu0InnerProduct(&o->vel, &o->vel));
+            sceVu0ScaleVector(&back, &o->vel, -1.0f);
+            sceVu0Normalize(&back, &back);
+            normal.x = hit->vertex->normal.x;
+            normal.y = hit->vertex->normal.y;
+            normal.z = hit->vertex->normal.z;
+            normal.w = 0.0f;
+            Vec_Reflect(&normal, &back, &reflected);
+            sceVu0ScaleVector(&o->vel, &reflected, speed * bounce);
         }
     }
-    if (r) {
-        run(a0, a1, pb, pi, 5, i);
+    if (stopped) {
+        Attack_RunRuleEvents(o, hit, inst, node, 5, i);
     } else {
-        run(a0, a1, pb, pi, 6, i);
+        Attack_RunRuleEvents(o, hit, inst, node, 6, i);
     }
-    return r;
+    return stopped;
 }

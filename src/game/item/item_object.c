@@ -433,7 +433,7 @@ static void ItemObj_DrawAll(Obj3D *o, s32 (*filter)(MdlInst **, MdlDrawMode), s3
                     Sfx_SetDrawLayer(o->sfx, 1);
                 }
             }
-            if (o->sfx_weapon != NULL && Player_IsCrouching()) {
+            if (o->sfx_weapon != NULL && Player_IsAttacking()) {
                 Sfx_SetEnabled(o->sfx_weapon, 1);
                 Sfx_SetDrawLayer(o->sfx_weapon, 1);
             }
@@ -638,7 +638,7 @@ static void ItemObj_SpawnProjectile(MdlInst *inst, s32 motion, u8 bone, MdlMotio
         case 1:
             fx = Attack_SpawnSfx(inst, NULL, motion, t, bone, ev, params, starting);
             if (fx) {
-                Sfx_SetOwner(fx, player_sbss_002022E4);
+                Sfx_SetOwner(fx, player_actor);
                 if (ev->id == 0xFFFF) {
                     Player_InitAttack(&attack);
                     Sfx_SetAttack((void *)(fx), &attack);

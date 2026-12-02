@@ -5,46 +5,54 @@
 #include "game/ui.h"
 #include "game/sound.h"
 
-s32 Player_GetEquipEffect(s32 a0, u8 *out, s32 a2, s32 a3) {
-    PlayerData *p = PlayerData_Get();
-    ItemDefinition *base = Item_GetTable();
-    s16 idx;
+s32 Player_GetEquipEffect(s32 effect, u8 *out, s32 hand_only, s32 want_max) {
+    PlayerData *pd = PlayerData_Get();
+    ItemDefinition *items = Item_GetTable();
+    s16 item_id;
     s16 *slots;
     s32 found;
-    u8 val;
+    u8 value;
     s32 i, j;
 
     found = 0;
-    val = a3 ? 0 : 0xFF;
-    slots = p->equip;
-    if (a2) {
-        idx = slots[p->flags.b & 1];
-        if (idx > 0) {
+    value = want_max ? 0 : 0xFF;
+    slots = pd->equip;
+    if (hand_only) {
+        item_id = slots[pd->flags.b & 1];
+        if (item_id > 0) {
             for (j = 0; j < 2; j++) {
-                if ((u8)a0 == base[idx].effect_id[j]) {
-                    if (a3) {
-                        val = (base[idx].effect_value[j] < val) ? val : base[idx].effect_value[j];
+                if ((u8)effect == items[item_id].effect_id[j]) {
+                    if (want_max) {
+                        value = (items[item_id].effect_value[j] < value)
+                                        ? value
+                                        : items[item_id].effect_value[j];
                     } else {
-                        val = (val < base[idx].effect_value[j]) ? val : base[idx].effect_value[j];
+                        value = (value < items[item_id].effect_value[j])
+                                        ? value
+                                        : items[item_id].effect_value[j];
                     }
                     found = 1;
                 }
             }
         }
         if (out) {
-            *out = val;
+            *out = value;
         }
         return found;
     }
     for (i = 0; i < 2; i++) {
-        idx = slots[i];
-        if (idx > 0) {
+        item_id = slots[i];
+        if (item_id > 0) {
             for (j = 0; j < 2; j++) {
-                if ((u8)a0 == base[idx].effect_id[j]) {
-                    if (a3) {
-                        val = (base[idx].effect_value[j] < val) ? val : base[idx].effect_value[j];
+                if ((u8)effect == items[item_id].effect_id[j]) {
+                    if (want_max) {
+                        value = (items[item_id].effect_value[j] < value)
+                                        ? value
+                                        : items[item_id].effect_value[j];
                     } else {
-                        val = (val < base[idx].effect_value[j]) ? val : base[idx].effect_value[j];
+                        value = (value < items[item_id].effect_value[j])
+                                        ? value
+                                        : items[item_id].effect_value[j];
                     }
                     found = 1;
                 }
@@ -52,14 +60,18 @@ s32 Player_GetEquipEffect(s32 a0, u8 *out, s32 a2, s32 a3) {
         }
     }
     for (i = 2; i < 9; i++) {
-        idx = slots[i];
-        if (idx > 0) {
+        item_id = slots[i];
+        if (item_id > 0) {
             for (j = 0; j < 2; j++) {
-                if ((u8)a0 == base[idx].effect_id[j]) {
-                    if (a3) {
-                        val = (base[idx].effect_value[j] < val) ? val : base[idx].effect_value[j];
+                if ((u8)effect == items[item_id].effect_id[j]) {
+                    if (want_max) {
+                        value = (items[item_id].effect_value[j] < value)
+                                        ? value
+                                        : items[item_id].effect_value[j];
                     } else {
-                        val = (val < base[idx].effect_value[j]) ? val : base[idx].effect_value[j];
+                        value = (value < items[item_id].effect_value[j])
+                                        ? value
+                                        : items[item_id].effect_value[j];
                     }
                     found = 1;
                 }
@@ -67,39 +79,39 @@ s32 Player_GetEquipEffect(s32 a0, u8 *out, s32 a2, s32 a3) {
         }
     }
     if (out) {
-        *out = val;
+        *out = value;
     }
     return found;
 }
 
 void Player_UpdateEquipEffects(void) {
-    u8 c;
-    PlayerData *p;
+    u8 value;
+    PlayerData *pd;
 
-    if (Player_GetEquipEffect(8, &c, 0, 0) && c && frame_counter % c == 0) {
+    if (Player_GetEquipEffect(8, &value, 0, 0) && value && frame_counter % value == 0) {
         Player_AddHp(1);
     }
-    if (Player_GetEquipEffect(9, &c, 0, 0) && c && frame_counter % c == 0) {
+    if (Player_GetEquipEffect(9, &value, 0, 0) && value && frame_counter % value == 0) {
         Player_AddHp(-1);
     }
-    if (Player_GetEquipEffect(0xB, &c, 0, 0) && c && frame_counter % c == 0) {
-        p = PlayerData_Get();
-        p->summary.mp++;
-        if (p->summary.mp < 0) {
-            p->summary.mp = 0;
+    if (Player_GetEquipEffect(0xB, &value, 0, 0) && value && frame_counter % value == 0) {
+        pd = PlayerData_Get();
+        pd->summary.mp++;
+        if (pd->summary.mp < 0) {
+            pd->summary.mp = 0;
         }
-        if (p->summary.mp_max < p->summary.mp) {
-            p->summary.mp = p->summary.mp_max;
+        if (pd->summary.mp_max < pd->summary.mp) {
+            pd->summary.mp = pd->summary.mp_max;
         }
     }
-    if (Player_GetEquipEffect(0xC, &c, 0, 0) && c && frame_counter % c == 0) {
-        p = PlayerData_Get();
-        p->summary.mp--;
-        if (p->summary.mp < 0) {
-            p->summary.mp = 0;
+    if (Player_GetEquipEffect(0xC, &value, 0, 0) && value && frame_counter % value == 0) {
+        pd = PlayerData_Get();
+        pd->summary.mp--;
+        if (pd->summary.mp < 0) {
+            pd->summary.mp = 0;
         }
-        if (p->summary.mp_max < p->summary.mp) {
-            p->summary.mp = p->summary.mp_max;
+        if (pd->summary.mp_max < pd->summary.mp) {
+            pd->summary.mp = pd->summary.mp_max;
         }
     }
     if (Player_GetEquipEffect(1, NULL, 0, 1)) {
@@ -122,27 +134,27 @@ void Player_UpdateEquipEffects(void) {
     }
 }
 
-static inline u32 lvl(s32 k) {
-    PlayerData *b = PlayerData_Get();
+static inline u32 Player_StatusLevelInline(s32 status) {
+    PlayerData *pd = PlayerData_Get();
 
-    if (b->immunity[k] == 0 && b->status[k] != 0) {
-        return b->status[k] >> 24;
+    if (pd->immunity[status] == 0 && pd->status[status] != 0) {
+        return pd->status[status] >> 24;
     }
     return 0;
 }
 
-static inline s32 hpState_Player_GetWorstStatus(void) {
-    ActorCtl *c = Player_GetBodyState();
-    u16 hp;
-    u16 max;
+static inline s32 Player_OverweightStageInline(void) {
+    ActorCtl *ctl = Player_GetBodyState();
+    u16 limit;
+    u16 carried;
 
-    if (c == NULL) {
+    if (ctl == NULL) {
         return 0;
     }
-    hp = c->weight_limit;
-    max = c->weight;
-    if (hp < max) {
-        if (!(100.0f * (f32)(max - hp) / (f32)(u32)hp < 10.0f)) {
+    limit = ctl->weight_limit;
+    carried = ctl->weight;
+    if (limit < carried) {
+        if (!(100.0f * (f32)(carried - limit) / (f32)(u32)limit < 10.0f)) {
             return 2;
         }
         return 1;
@@ -150,71 +162,71 @@ static inline s32 hpState_Player_GetWorstStatus(void) {
     return 0;
 }
 
-s32 Player_GetWorstStatus(s8 *out, s8 *lv) {
-    if (out == NULL || lv == NULL) {
+s32 Player_GetWorstStatus(s8 *status, s8 *level) {
+    if (status == NULL || level == NULL) {
         return 0;
     }
-    *lv = lvl(1);
-    if (*lv >= 2) {
-        *out = 1;
+    *level = Player_StatusLevelInline(1);
+    if (*level >= 2) {
+        *status = 1;
         return 1;
     }
-    *lv = lvl(0);
-    if (*lv >= 2) {
-        *out = 0;
+    *level = Player_StatusLevelInline(0);
+    if (*level >= 2) {
+        *status = 0;
         return 1;
     }
-    *lv = lvl(4);
-    if (*lv >= 2) {
-        *out = 4;
+    *level = Player_StatusLevelInline(4);
+    if (*level >= 2) {
+        *status = 4;
         return 1;
     }
-    *lv = lvl(5);
-    if (*lv >= 2) {
-        *out = 5;
+    *level = Player_StatusLevelInline(5);
+    if (*level >= 2) {
+        *status = 5;
         return 1;
     }
-    *lv = lvl(3);
-    if (*lv >= 2) {
-        *out = 3;
+    *level = Player_StatusLevelInline(3);
+    if (*level >= 2) {
+        *status = 3;
         return 1;
     }
     if (!game_settings.unk_44_0) {
-        *lv = hpState_Player_GetWorstStatus();
-        if (*lv >= 2) {
-            *out = 7;
+        *level = Player_OverweightStageInline();
+        if (*level >= 2) {
+            *status = 7;
             return 1;
         }
     }
-    *lv = lvl(1);
-    if (*lv > 0) {
-        *out = 1;
+    *level = Player_StatusLevelInline(1);
+    if (*level > 0) {
+        *status = 1;
         return 1;
     }
-    *lv = lvl(0);
-    if (*lv > 0) {
-        *out = 0;
+    *level = Player_StatusLevelInline(0);
+    if (*level > 0) {
+        *status = 0;
         return 1;
     }
-    *lv = lvl(4);
-    if (*lv > 0) {
-        *out = 4;
+    *level = Player_StatusLevelInline(4);
+    if (*level > 0) {
+        *status = 4;
         return 1;
     }
-    *lv = lvl(5);
-    if (*lv > 0) {
-        *out = 5;
+    *level = Player_StatusLevelInline(5);
+    if (*level > 0) {
+        *status = 5;
         return 1;
     }
-    *lv = lvl(3);
-    if (*lv > 0) {
-        *out = 3;
+    *level = Player_StatusLevelInline(3);
+    if (*level > 0) {
+        *status = 3;
         return 1;
     }
     if (!game_settings.unk_44_0) {
-        *lv = hpState_Player_GetWorstStatus();
-        if (*lv > 0) {
-            *out = 7;
+        *level = Player_OverweightStageInline();
+        if (*level > 0) {
+            *status = 7;
             return 1;
         }
     }
@@ -222,16 +234,16 @@ s32 Player_GetWorstStatus(s8 *out, s8 *lv) {
 }
 
 s32 Player_GetOverweightStage(void) {
-    ActorCtl *p = Player_GetBodyState();
-    u16 a, b;
+    ActorCtl *ctl = Player_GetBodyState();
+    u16 limit, carried;
 
-    if (p == NULL) {
+    if (ctl == NULL) {
         return 0;
     }
-    a = p->weight_limit;
-    b = p->weight;
-    if (a < b) {
-        if (100.0f * (s32)(b - a) / u2f(a) >= 10.0f) {
+    limit = ctl->weight_limit;
+    carried = ctl->weight;
+    if (limit < carried) {
+        if (100.0f * (s32)(carried - limit) / u2f(limit) >= 10.0f) {
             return 2;
         }
         return 1;
@@ -239,176 +251,157 @@ s32 Player_GetOverweightStage(void) {
     return 0;
 }
 
-static inline u32 lvlA(void) {
-    PlayerData *b = PlayerData_Get();
+static inline u32 Player_PoisonLevelInline(void) {
+    PlayerData *pd = PlayerData_Get();
 
-    if (b->immunity[0] == 0 && b->status[0] != 0) {
-        return b->status[0] >> 24;
+    if (pd->immunity[0] == 0 && pd->status[0] != 0) {
+        return pd->status[0] >> 24;
     }
     return 0;
 }
 
-static inline u32 lvlB(void) {
-    PlayerData *b = PlayerData_Get();
+static inline u32 Player_CurseLevelInline(void) {
+    PlayerData *pd = PlayerData_Get();
 
-    if (b->immunity[4] == 0 && b->status[4] != 0) {
-        return b->status[4] >> 24;
-    }
-    return 0;
-}
-
-static inline s32 hpState_Player_UpdateStatusDamage(void) {
-    ActorCtl *c = Player_GetBodyState();
-    u16 hp;
-    u16 max;
-
-    if (c == NULL) {
-        return 0;
-    }
-    hp = c->weight_limit;
-    max = c->weight;
-    if (hp < max) {
-        if (!(100.0f * (f32)(max - hp) / (f32)(u32)hp < 10.0f)) {
-            return 2;
-        }
-        return 1;
+    if (pd->immunity[4] == 0 && pd->status[4] != 0) {
+        return pd->status[4] >> 24;
     }
     return 0;
 }
 
 void Player_UpdateStatusDamage(void) {
-    ActorCtl *r;
-    s16 n;
-    s16 d;
-    PlayerData *b;
+    ActorCtl *ctl;
+    s16 hp_loss;
+    s16 mp_loss;
+    PlayerData *pd;
 
-    r = Player_GetBodyState();
-    n = 0;
-    d = 0;
-    if (frame_counter % 30 == 0 && r != NULL) {
-        switch (lvlA()) {
+    ctl = Player_GetBodyState();
+    hp_loss = 0;
+    mp_loss = 0;
+    if (frame_counter % 30 == 0 && ctl != NULL) {
+        switch (Player_PoisonLevelInline()) {
         case 1:
-            n = 3;
+            hp_loss = 3;
             break;
         case 2:
-            n = 6;
+            hp_loss = 6;
             break;
         }
-        if ((s32)lvlB() >= 2) {
-            n = (n <= 0) ? 1 : n;
-            d = 1;
+        if ((s32)Player_CurseLevelInline() >= 2) {
+            hp_loss = (hp_loss <= 0) ? 1 : hp_loss;
+            mp_loss = 1;
         }
         if (!game_settings.unk_44_0) {
-            switch (hpState_Player_UpdateStatusDamage()) {
+            switch (Player_OverweightStageInline()) {
             case 2:
-                n = (n < 5) ? 5 : n;
+                hp_loss = (hp_loss < 5) ? 5 : hp_loss;
                 break;
             }
         }
-        Player_AddHp(-n);
-        b = PlayerData_Get();
-        b->summary.mp += (s16)-d;
-        if (b->summary.mp < 0) {
-            b->summary.mp = 0;
+        Player_AddHp(-hp_loss);
+        pd = PlayerData_Get();
+        pd->summary.mp += (s16)-mp_loss;
+        if (pd->summary.mp < 0) {
+            pd->summary.mp = 0;
         }
-        if (b->summary.mp_max < b->summary.mp) {
-            b->summary.mp = b->summary.mp_max;
+        if (pd->summary.mp_max < pd->summary.mp) {
+            pd->summary.mp = pd->summary.mp_max;
         }
     }
 }
 
-s32 PlayerData_GetStatusLevel(s32 x) {
-    PlayerData *p = PlayerData_Get();
+s32 PlayerData_GetStatusLevel(s32 status) {
+    PlayerData *pd = PlayerData_Get();
 
-    if (x < 0 || x >= 7) {
+    if (status < 0 || status >= 7) {
         return 0;
     }
-    if (p->immunity[x] == 0 && p->status[x] != 0) {
-        return p->status[x] >> 24;
+    if (pd->immunity[status] == 0 && pd->status[status] != 0) {
+        return pd->status[status] >> 24;
     }
     return 0;
 }
 
-void PlayerData_ClearStatus(s32 i) {
-    PlayerData *t = PlayerData_Get();
+void PlayerData_ClearStatus(s32 status) {
+    PlayerData *pd = PlayerData_Get();
 
-    if (i < 0 || i >= 7) {
+    if (status < 0 || status >= 7) {
         return;
     }
-    t->immunity[i] = 150;
-    t->status[i] = 0;
+    pd->immunity[status] = 150;
+    pd->status[status] = 0;
 }
 
 void PlayerData_TickStatus(void) {
-    PlayerData *b = PlayerData_Get();
-    u32 *t;
-    s32 *c;
+    PlayerData *pd = PlayerData_Get();
+    u32 *status;
+    s32 *immunity;
     u32 i;
-    s32 *p;
+    s32 *imm;
     u32 j;
-    u32 n;
-    u32 w;
+    u32 frames;
+    u32 level;
 
-    c = b->immunity;
-    t = b->status;
+    immunity = pd->immunity;
+    status = pd->status;
     i = 0;
-    p = c;
+    imm = immunity;
     do {
-        if (*p != 0) {
-            *p = *p - 1;
+        if (*imm != 0) {
+            *imm = *imm - 1;
         }
         i++;
-        p++;
+        imm++;
     } while (i < 7);
     j = 0;
     do {
-        n = *t & 0xFFFFFF;
-        w = *t >> 24;
-        if (n != 0) {
-            n--;
-            *t = n | (w << 24);
-            if (n == 0) {
-                *c = 150;
-                *t = 0;
+        frames = *status & 0xFFFFFF;
+        level = *status >> 24;
+        if (frames != 0) {
+            frames--;
+            *status = frames | (level << 24);
+            if (frames == 0) {
+                *immunity = 150;
+                *status = 0;
             }
         }
         j++;
-        t++;
-        c++;
+        status++;
+        immunity++;
     } while (j < 7);
 }
 
-void Player_ApplyEquipVisualA(ActorCtl *arg0) {
-    u16 *q;
-    PlayerData *a;
-    ItemDefinition *b;
-    ItemDefinition *e;
-    s16 idx;
-    s16 t;
-    u16 v;
+void Player_FillMagicGauge(ActorCtl *ctl) {
+    u16 *stats;
+    PlayerData *pd;
+    ItemDefinition *items;
+    ItemDefinition *ring;
+    s16 ring_id;
+    s16 unused1;
+    u16 unused2;
     f32 x, y, z;
 
-    q = arg0->stats;
-    a = PlayerData_Get();
-    b = Item_GetTable();
-    idx = a->equip[6];
-    if (idx != -1) {
-        e = &b[idx];
-        if (arg0->magic_gauge < arg0->magic_gauge_max && arg0->unk_374 <= 0.0f) {
-            if (arg0->magic_gauge_timer >
-                    (s32)(30.0f * (0.03f * (f32)e->armour_ex.mp_cost -
-                                          0.00003f * (f32)(q[5] * e->armour_ex.mp_cost)))) {
-                arg0->magic_gauge++;
-                arg0->magic_gauge_timer = 0;
+    stats = ctl->stats;
+    pd = PlayerData_Get();
+    items = Item_GetTable();
+    ring_id = pd->equip[6];
+    if (ring_id != -1) {
+        ring = &items[ring_id];
+        if (ctl->magic_gauge < ctl->magic_gauge_max && ctl->cast_delay <= 0.0f) {
+            if (ctl->magic_gauge_timer >
+                    (s32)(30.0f * (0.03f * (f32)ring->armour_ex.mp_cost -
+                                          0.00003f * (f32)(stats[5] * ring->armour_ex.mp_cost)))) {
+                ctl->magic_gauge++;
+                ctl->magic_gauge_timer = 0;
             }
-            arg0->magic_gauge_timer++;
+            ctl->magic_gauge_timer++;
         }
     }
 }
 
-/* MATCH only with MWCC=mwcps2-3.0b38-030307 (b52 emits addiu at the switch range check) */
-static inline s32 cls_Player_ApplyEquipVisualB(s32 x) {
-    switch (x) {
+/* Needs mwcps2-3.0b38 (config/game_cflags.txt): b52 emits addiu at the switch range check. */
+static inline s32 Player_RangedKindInline(s32 type) {
+    switch (type) {
     case 7:
     case 8:
     case 10:
@@ -428,387 +421,368 @@ static inline s32 cls_Player_ApplyEquipVisualB(s32 x) {
     return 0;
 }
 
-void Player_ApplyEquipVisualB(ActorCtl *a0) {
-    u16 *q = a0->stats;
-    PlayerData *v;
-    ItemDefinition *t;
-    s32 idx;
-    u16 h;
+void Player_FillAttackGauge(ActorCtl *ctl) {
+    u16 *stats = ctl->stats;
+    PlayerData *pd;
+    ItemDefinition *items;
+    s32 item_id;
+    u16 weight;
 
-    v = PlayerData_Get();
-    t = Item_GetTable();
-    if (cls_Player_ApplyEquipVisualB(a0->weapon_type) == 0) {
-        idx = v->equip[v->flags.b & 1];
-        if (idx == -1 || idx == 0) {
-            h = (u16)3;
+    pd = PlayerData_Get();
+    items = Item_GetTable();
+    if (Player_RangedKindInline(ctl->weapon_type) == 0) {
+        item_id = pd->equip[pd->flags.b & 1];
+        if (item_id == -1 || item_id == 0) {
+            weight = (u16)3;
         } else {
-            h = t[idx].weight;
+            weight = items[item_id].weight;
         }
-        if (a0->attack_gauge < a0->attack_gauge_max) {
-            if (a0->attack_gauge_timer >
-                    (s32)((0.3f + 0.05f * h - 0.00004f * (q[3] * (u16)h)) * 30.0f)) {
-                a0->attack_gauge++;
-                a0->attack_gauge_timer = 0;
+        if (ctl->attack_gauge < ctl->attack_gauge_max) {
+            if (ctl->attack_gauge_timer >
+                    (s32)((0.3f + 0.05f * weight - 0.00004f * (stats[3] * (u16)weight)) * 30.0f)) {
+                ctl->attack_gauge++;
+                ctl->attack_gauge_timer = 0;
             }
-            a0->attack_gauge_timer++;
+            ctl->attack_gauge_timer++;
         }
     }
 }
 
-void Player_UpdateEquipModelA(ActorCtl *arg0, s32 arg1) {
-    u16 *q;
-    PlayerData *a;
-    ItemDefinition *b;
-    ItemDefinition *e;
-    s16 idx;
-    u16 v;
+void Player_SetupMagicGauge(ActorCtl *ctl, s32 reset) {
+    u16 *stats;
+    PlayerData *pd;
+    ItemDefinition *items;
+    ItemDefinition *ring;
+    s16 ring_id;
+    u16 mp_cost;
 
-    q = arg0->stats;
-    a = PlayerData_Get();
-    b = Item_GetTable();
-    idx = a->equip[6];
-    if (idx == -1) {
-        arg0->magic_gauge_timer = 0;
-        arg0->magic_gauge_max = 0;
-        arg0->magic_gauge = 0;
+    stats = ctl->stats;
+    pd = PlayerData_Get();
+    items = Item_GetTable();
+    ring_id = pd->equip[6];
+    if (ring_id == -1) {
+        ctl->magic_gauge_timer = 0;
+        ctl->magic_gauge_max = 0;
+        ctl->magic_gauge = 0;
         return;
     }
-    e = &b[idx];
-    if (e->armour_ex.spell == 0) {
-        arg0->magic_gauge_timer = 0;
-        arg0->magic_gauge_max = 0;
-        arg0->magic_gauge = 0;
+    ring = &items[ring_id];
+    if (ring->armour_ex.spell == 0) {
+        ctl->magic_gauge_timer = 0;
+        ctl->magic_gauge_max = 0;
+        ctl->magic_gauge = 0;
         return;
     }
-    v = e->armour_ex.mp_cost;
-    if (v >= 100) {
-        arg0->magic_gauge_max = 1;
-    } else if (v >= 50) {
-        arg0->magic_gauge_max = 2;
+    mp_cost = ring->armour_ex.mp_cost;
+    if (mp_cost >= 100) {
+        ctl->magic_gauge_max = 1;
+    } else if (mp_cost >= 50) {
+        ctl->magic_gauge_max = 2;
     } else {
-        arg0->magic_gauge_max = 3;
+        ctl->magic_gauge_max = 3;
     }
-    arg0->magic_gauge_max += (s8)(q[7] / 300);
-    if (arg0->magic_gauge_max > 6) {
-        arg0->magic_gauge_max = 6;
+    ctl->magic_gauge_max += (s8)(stats[7] / 300);
+    if (ctl->magic_gauge_max > 6) {
+        ctl->magic_gauge_max = 6;
     }
-    if (arg1) {
-        arg0->magic_gauge_timer = 0;
-        arg0->magic_gauge = 0;
+    if (reset) {
+        ctl->magic_gauge_timer = 0;
+        ctl->magic_gauge = 0;
         return;
     }
-    if (arg0->magic_gauge < 0) {
-        arg0->magic_gauge = 0;
+    if (ctl->magic_gauge < 0) {
+        ctl->magic_gauge = 0;
     }
-    if (arg0->magic_gauge_max < arg0->magic_gauge) {
-        arg0->magic_gauge = arg0->magic_gauge_max;
+    if (ctl->magic_gauge_max < ctl->magic_gauge) {
+        ctl->magic_gauge = ctl->magic_gauge_max;
     }
 }
 
-/* MATCH only with MWCC=mwcps2-3.0b38-030307 (b52 emits addiu at the switch range check) */
-static inline s32 cls_Player_UpdateEquipModel(s32 x) {
-    switch (x) {
-    case 7:
-    case 8:
-    case 10:
-    case 11:
-    case 12:
-    case 13:
-    case 14:
-    case 15:
-    case 16:
-    case 17:
-    case 18:
-        return 1;
-    case 9:
-    case 19:
-        return 2;
-    }
-    return 0;
-}
+void Player_SetupAttackGauge(ActorCtl *ctl, s32 reset) {
+    u16 *stats = ctl->stats;
+    PlayerData *pd;
+    ItemDefinition *items;
+    ItemDefinition *weapon;
+    s32 item_id;
+    s32 ranged;
+    u16 weight;
+    InventoryEntry entry;
 
-void Player_UpdateEquipModel(ActorCtl *a0, s32 a1) {
-    u16 *q = a0->stats;
-    PlayerData *v;
-    ItemDefinition *t;
-    ItemDefinition *e;
-    s32 idx;
-    s32 m;
-    u16 h;
-    InventoryEntry c;
-
-    v = PlayerData_Get();
-    t = Item_GetTable();
-    if (a1) {
-        a0->attack_gauge_timer = 0;
+    pd = PlayerData_Get();
+    items = Item_GetTable();
+    if (reset) {
+        ctl->attack_gauge_timer = 0;
     }
-    idx = (v->flags.b & 1) ? v->equip[1] : v->equip[0];
-    if (idx == -1 || idx == 0) {
-        a0->attack_gauge_max = 1;
-        if (a1) {
-            a0->attack_gauge = 0;
+    item_id = (pd->flags.b & 1) ? pd->equip[1] : pd->equip[0];
+    if (item_id == -1 || item_id == 0) {
+        ctl->attack_gauge_max = 1;
+        if (reset) {
+            ctl->attack_gauge = 0;
         } else {
-            if (a0->attack_gauge < 0) {
-                a0->attack_gauge = 0;
+            if (ctl->attack_gauge < 0) {
+                ctl->attack_gauge = 0;
             }
-            if (a0->attack_gauge_max < a0->attack_gauge) {
-                a0->attack_gauge = a0->attack_gauge_max;
+            if (ctl->attack_gauge_max < ctl->attack_gauge) {
+                ctl->attack_gauge = ctl->attack_gauge_max;
             }
         }
         return;
     }
-    e = &t[idx];
-    c = v->inventory[idx];
-    m = cls_Player_UpdateEquipModel(e->type);
-    switch (m) {
+    weapon = &items[item_id];
+    entry = pd->inventory[item_id];
+    ranged = Player_RangedKindInline(weapon->type);
+    switch (ranged) {
     case 0:
-        h = e->weight;
-        if (h >= 30) {
-            a0->attack_gauge_max = 1;
-        } else if (h >= 15) {
-            a0->attack_gauge_max = 2;
+        weight = weapon->weight;
+        if (weight >= 30) {
+            ctl->attack_gauge_max = 1;
+        } else if (weight >= 15) {
+            ctl->attack_gauge_max = 2;
         } else {
-            a0->attack_gauge_max = 3;
+            ctl->attack_gauge_max = 3;
         }
-        a0->attack_gauge_max += (s8)(q[1] / 300);
-        if (a0->attack_gauge_max > 6) {
-            a0->attack_gauge_max = 6;
+        ctl->attack_gauge_max += (s8)(stats[1] / 300);
+        if (ctl->attack_gauge_max > 6) {
+            ctl->attack_gauge_max = 6;
         }
-        if (a1) {
-            a0->attack_gauge = 0;
+        if (reset) {
+            ctl->attack_gauge = 0;
         } else {
-            if (a0->attack_gauge < 0) {
-                a0->attack_gauge = 0;
+            if (ctl->attack_gauge < 0) {
+                ctl->attack_gauge = 0;
             }
-            if (a0->attack_gauge_max < a0->attack_gauge) {
-                a0->attack_gauge = a0->attack_gauge_max;
+            if (ctl->attack_gauge_max < ctl->attack_gauge) {
+                ctl->attack_gauge = ctl->attack_gauge_max;
             }
         }
         break;
     case 1:
-        a0->attack_gauge_max = e->magazine_size;
-        a0->attack_gauge = c.rounds;
+        ctl->attack_gauge_max = weapon->magazine_size;
+        ctl->attack_gauge = entry.rounds;
         break;
     case 2:
-        a0->attack_gauge_max = e->magazine_size;
-        a0->attack_gauge = 0;
+        ctl->attack_gauge_max = weapon->magazine_size;
+        ctl->attack_gauge = 0;
         break;
     }
 }
 
-void Player_RefreshEquipModel(s32 arg0) {
-    ActorCtl *c;
+void Player_SetupGauges(s32 reset) {
+    ActorCtl *ctl;
 
-    c = Player_GetBodyState();
-    if (c != NULL) {
-        Player_UpdateEquipModel(c, arg0);
-        Player_UpdateEquipModelA(c, arg0);
+    ctl = Player_GetBodyState();
+    if (ctl != NULL) {
+        Player_SetupAttackGauge(ctl, reset);
+        Player_SetupMagicGauge(ctl, reset);
     }
 }
 
-void Player_AddHp(s32 d) {
-    PlayerData *s;
-    ActorCtl *o;
+void Player_AddHp(s32 amount) {
+    PlayerData *pd;
+    ActorCtl *ctl;
 
-    s = PlayerData_Get();
-    o = Player_GetBodyState();
-    if (o && s->summary.hp > 0 && !Game_GetBusy()) {
-        s->summary.hp += (s16)d;
-        if (s->summary.hp < 0) {
-            s->summary.hp = 0;
+    pd = PlayerData_Get();
+    ctl = Player_GetBodyState();
+    if (ctl && pd->summary.hp > 0 && !Game_GetBusy()) {
+        pd->summary.hp += (s16)amount;
+        if (pd->summary.hp < 0) {
+            pd->summary.hp = 0;
         }
-        if (s->summary.hp_max < s->summary.hp) {
-            s->summary.hp = s->summary.hp_max;
+        if (pd->summary.hp_max < pd->summary.hp) {
+            pd->summary.hp = pd->summary.hp_max;
         }
-        if (s->summary.hp <= 0) {
+        if (pd->summary.hp <= 0) {
             Menu_Request(0);
             Snd_PlaySe((u32)Rand_Next() % 3 + 0x128, 0x7F);
-            o->unk_41E = 0;
-            o->unk_3A2_4 = 1;
+            ctl->death_time = 0;
+            ctl->dead = 1;
         }
     }
 }
 
 void PlayerData_TickBuffs(void) {
-    PlayerData *t = PlayerData_Get();
+    PlayerData *pd = PlayerData_Get();
     s32 i;
 
     for (i = 0; i < 6; i++) {
-        if (t->buffs[i]) {
-            t->buffs[i]--;
+        if (pd->buffs[i]) {
+            pd->buffs[i]--;
         }
     }
 }
 
-void Player_CalcAttack(Attack *p, u32 *a1, s32 a2) {
-    PlayerData *b;
-    ActorCtl *c;
-    InventoryEntry buf[10];
+void Player_CalcAttack(Attack *attack, u32 *inflict, s32 attack_kind) {
+    PlayerData *pd;
+    ActorCtl *ctl;
+    InventoryEntry entries[10];
     s32 i;
 
-    b = PlayerData_Get();
-    c = Player_GetBodyState();
-    if (c == NULL) {
+    pd = PlayerData_Get();
+    ctl = Player_GetBodyState();
+    if (ctl == NULL) {
         return;
     }
-    memset(buf, 0, 0x28);
+    memset(entries, 0, 0x28);
     for (i = 0; i < 10; i++) {
-        if (b->equip[i] != -1) {
-            buf[i] = b->inventory[b->equip[i]];
+        if (pd->equip[i] != -1) {
+            entries[i] = pd->inventory[pd->equip[i]];
         }
     }
-    Stats_CalcAttack(&p->hit, a1, c->stats, b->equip, buf, b->flags.b & 1, a2);
+    Stats_CalcAttack(
+            &attack->hit, inflict, ctl->stats, pd->equip, entries, pd->flags.b & 1, attack_kind);
     for (i = 0; i < 6; i++) {
-        if (b->buffs[i]) {
-            p->hit.damage[i] += (u16)(0.5f * u2f(p->hit.damage[i]));
-            if ((s16)p->hit.damage[i] < 0) {
-                p->hit.damage[i] = 0;
+        if (pd->buffs[i]) {
+            attack->hit.damage[i] += (u16)(0.5f * u2f(attack->hit.damage[i]));
+            if ((s16)attack->hit.damage[i] < 0) {
+                attack->hit.damage[i] = 0;
             }
-            if ((s16)p->hit.damage[i] > 999) {
-                p->hit.damage[i] = 999;
+            if ((s16)attack->hit.damage[i] > 999) {
+                attack->hit.damage[i] = 999;
             }
         }
     }
 }
 
-static inline s32 getid(s32 i) {
-    PlayerData *r = PlayerData_Get();
+static inline s32 Equip_SlotItemInline(s32 slot) {
+    PlayerData *pd = PlayerData_Get();
 
-    if (i >= 0 && i < 10) {
-        return r->equip[i];
+    if (slot >= 0 && slot < 10) {
+        return pd->equip[slot];
     }
     return -1;
 }
 
-static inline s32 pct(u16 *p, f32 k) {
-    return (u32)(k * (f32)(u32)*p);
+static inline s32 Stats_PercentInline(u16 *value, f32 fraction) {
+    return (u32)(fraction * (f32)(u32)*value);
 }
 
-static inline u32 fl(PlayerData *r) {
-    if (r->immunity[4] == 0 && r->status[4] != 0) {
-        return r->status[4] >> 24;
+static inline u32 Player_CurseLevelInlineB(PlayerData *pd) {
+    if (pd->immunity[4] == 0 && pd->status[4] != 0) {
+        return pd->status[4] >> 24;
     }
     return 0;
 }
 
 void Player_RecalcStats(s32 hands) {
-    PlayerData *s;
-    ActorCtl *q;
-    PlayerData *r;
-    ItemDefinition *tbl;
+    PlayerData *pd;
+    ActorCtl *ctl;
+    PlayerData *pd2;
+    ItemDefinition *items;
     s32 i;
-    s32 k;
-    s32 sum;
+    s32 item_id;
+    s32 weight;
     u32 n;
     s32 idx;
     s32 id;
-    u16 v;
-    u8 c;
-    s16 *h;
-    InventoryEntry buf[10];
+    u16 max;
+    u8 reduction;
+    s16 *equip;
+    InventoryEntry entries[10];
 
-    s = PlayerData_Get();
-    q = Player_GetBodyState();
-    if (q == NULL) {
+    pd = PlayerData_Get();
+    ctl = Player_GetBodyState();
+    if (ctl == NULL) {
         return;
     }
-    memset(buf, 0, 0x28);
+    memset(entries, 0, 0x28);
     for (i = 0; i < 10; i++) {
-        k = s->equip[i];
-        if (k != -1) {
-            buf[i] = s->inventory[k];
+        item_id = pd->equip[i];
+        if (item_id != -1) {
+            entries[i] = pd->inventory[item_id];
         }
     }
-    Stats_CalcBase(q->stats, q->resist, s->equip, buf);
-    h = s->equip;
-    if ((h[2] == 0x84 || h[2] == 0x85) && h[3] == 0xEF && (h[4] == 0x14B || h[4] == 0x14C) &&
-            (h[5] == 0x1B0 || h[5] == 0x1B1)) {
+    Stats_CalcBase(ctl->stats, ctl->resist, pd->equip, entries);
+    equip = pd->equip;
+    if ((equip[2] == 0x84 || equip[2] == 0x85) && equip[3] == 0xEF &&
+            (equip[4] == 0x14B || equip[4] == 0x14C) && (equip[5] == 0x1B0 || equip[5] == 0x1B1)) {
         for (i = 0; i < 8; i++) {
-            q->stats[i] = *(volatile u16 *)&q->stats[i] + pct(&q->stats[i], 0.1f);
-            if ((s16)q->stats[i] < 0) {
-                q->stats[i] = 0;
+            ctl->stats[i] =
+                    *(volatile u16 *)&ctl->stats[i] + Stats_PercentInline(&ctl->stats[i], 0.1f);
+            if ((s16)ctl->stats[i] < 0) {
+                ctl->stats[i] = 0;
             }
-            if ((s16)q->stats[i] > 999) {
-                q->stats[i] = 999;
+            if ((s16)ctl->stats[i] > 999) {
+                ctl->stats[i] = 999;
             }
         }
     }
-    r = PlayerData_Get();
-    if (fl(r)) {
-        q->stats[0] >>= 1;
-        q->stats[1] >>= 1;
-        q->stats[2] >>= 1;
-        q->stats[3] >>= 1;
-        q->stats[4] >>= 1;
-        q->stats[5] >>= 1;
-        q->stats[6] >>= 1;
-        q->stats[7] >>= 1;
+    pd2 = PlayerData_Get();
+    if (Player_CurseLevelInlineB(pd2)) {
+        ctl->stats[0] >>= 1;
+        ctl->stats[1] >>= 1;
+        ctl->stats[2] >>= 1;
+        ctl->stats[3] >>= 1;
+        ctl->stats[4] >>= 1;
+        ctl->stats[5] >>= 1;
+        ctl->stats[6] >>= 1;
+        ctl->stats[7] >>= 1;
     }
-    Stats_CalcDefense(q->attack, q->inflict, q->stats, s->equip, buf, hands);
+    Stats_CalcHandsAttack(ctl->attack, ctl->inflict, ctl->stats, pd->equip, entries, hands);
     for (i = 0; i < 6; i++) {
-        if (s->buffs[i] != 0) {
-            q->attack[i] = *(volatile u16 *)&q->attack[i] + pct(&q->attack[i], 0.5f);
-            if ((s16)q->attack[i] < 0) {
-                q->attack[i] = 0;
+        if (pd->buffs[i] != 0) {
+            ctl->attack[i] =
+                    *(volatile u16 *)&ctl->attack[i] + Stats_PercentInline(&ctl->attack[i], 0.5f);
+            if ((s16)ctl->attack[i] < 0) {
+                ctl->attack[i] = 0;
             }
-            if ((s16)q->attack[i] > 999) {
-                q->attack[i] = 999;
+            if ((s16)ctl->attack[i] > 999) {
+                ctl->attack[i] = 999;
             }
         }
     }
-    q->weight_limit = (u32)(500.0f + 0.04f * u2f((u16)s->summary.hp_max));
-    r = PlayerData_Get();
-    tbl = Item_GetTable();
-    sum = 0;
+    ctl->weight_limit = (u32)(500.0f + 0.04f * u2f((u16)pd->summary.hp_max));
+    pd2 = PlayerData_Get();
+    items = Item_GetTable();
+    weight = 0;
     for (n = 0; n < 0x400; n++) {
-        sum += r->inventory[n].count * tbl[n].weight;
+        weight += pd2->inventory[n].count * items[n].weight;
     }
-    if (Player_GetEquipEffect(0xF, &c, 0, 1)) {
-        sum -= sum * c / 100;
+    if (Player_GetEquipEffect(0xF, &reduction, 0, 1)) {
+        weight -= weight * reduction / 100;
     }
-    if (sum < 0) {
-        sum = 0;
+    if (weight < 0) {
+        weight = 0;
     }
-    if (sum > 999) {
-        sum = 999;
+    if (weight > 999) {
+        weight = 999;
     }
-    q->weight = sum;
-    v = q->stats[0] * 4 + 500 + (q->stats[1] + q->stats[2] + q->stats[3]) * 2;
-    if ((s16)v < 0) {
-        v = 0;
+    ctl->weight = weight;
+    max = ctl->stats[0] * 4 + 500 + (ctl->stats[1] + ctl->stats[2] + ctl->stats[3]) * 2;
+    if ((s16)max < 0) {
+        max = 0;
     }
-    if ((s16)v > 9999) {
-        v = 9999;
+    if ((s16)max > 9999) {
+        max = 9999;
     }
-    s->summary.hp_max = v;
-    v = q->stats[4] * 4 + 500 + (q->stats[5] + q->stats[6] + q->stats[7]) * 2;
-    if ((s16)v < 0) {
-        v = 0;
+    pd->summary.hp_max = max;
+    max = ctl->stats[4] * 4 + 500 + (ctl->stats[5] + ctl->stats[6] + ctl->stats[7]) * 2;
+    if ((s16)max < 0) {
+        max = 0;
     }
-    if ((s16)v > 9999) {
-        v = 9999;
+    if ((s16)max > 9999) {
+        max = 9999;
     }
-    s->summary.mp_max = v;
-    if (s->summary.hp < 0) {
-        s->summary.hp = 0;
+    pd->summary.mp_max = max;
+    if (pd->summary.hp < 0) {
+        pd->summary.hp = 0;
     }
-    if (s->summary.hp_max < s->summary.hp) {
-        s->summary.hp = s->summary.hp_max;
+    if (pd->summary.hp_max < pd->summary.hp) {
+        pd->summary.hp = pd->summary.hp_max;
     }
-    if (s->summary.mp < 0) {
-        s->summary.mp = 0;
+    if (pd->summary.mp < 0) {
+        pd->summary.mp = 0;
     }
-    if (s->summary.mp_max < s->summary.mp) {
-        s->summary.mp = s->summary.mp_max;
+    if (pd->summary.mp_max < pd->summary.mp) {
+        pd->summary.mp = pd->summary.mp_max;
     }
-    id = getid(s->flags.b & 1);
-    tbl = Item_GetTable();
+    id = Equip_SlotItemInline(pd->flags.b & 1);
+    items = Item_GetTable();
     idx = (s16)id;
-    q->weapon_type = (idx == -1) ? 0 : tbl[idx].type;
+    ctl->weapon_type = (idx == -1) ? 0 : items[idx].type;
 }
 
 void Player_CalcStatsFor(u16 *stats, u32 *resist, u16 *attack, u32 *inflict, s16 *equip,
         InventoryEntry *entries, u32 hands) {
     Stats_CalcBase(stats, resist, equip, entries);
-    Stats_CalcDefense(attack, inflict, stats, equip, entries, hands);
+    Stats_CalcHandsAttack(attack, inflict, stats, equip, entries, hands);
 }

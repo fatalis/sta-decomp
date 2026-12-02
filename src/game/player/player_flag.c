@@ -5,50 +5,49 @@
 #include "sdk/math.h"
 
 u64 Player_IsRunning(void) {
-    return player_sbss_002022E4->body->ctl.running;
+    return player_actor->body->ctl.running;
 }
 
 void Player_GetRightVector(f32 *v) {
-    f32 a = player_sbss_002022E4->body->rot.y;
+    f32 yaw = player_actor->body->rot.y;
 
-    a += 1.5707964f;
-    v[0] = -sinf(a);
+    yaw += 1.5707964f;
+    v[0] = -sinf(yaw);
     v[1] = 0.0f;
-    v[2] = -cosf(a);
+    v[2] = -cosf(yaw);
 }
 
 void Player_GetForwardVector(Vec *v) {
-    f32 a = player_sbss_002022E4->body->rot.y;
+    f32 yaw = player_actor->body->rot.y;
 
-    v->x = -sinf(a);
+    v->x = -sinf(yaw);
     v->y = 0.0f;
-    v->z = -cosf(a);
+    v->z = -cosf(yaw);
 }
 
 Vec *Player_GetRotationPtr(void) {
-    return &player_sbss_002022E4->body->rot;
+    return &player_actor->body->rot;
 }
 
 void Player_CopyRotation(Vec *v) {
-    sceVu0CopyVector(v, &player_sbss_002022E4->body->rot);
+    sceVu0CopyVector(v, &player_actor->body->rot);
 }
 
-/* .bss, from the top down (CodeWarrior writes it in reverse) */
 Vec player_position;
 
 Vec *Player_GetPosition(void) {
-    Player_GetPos(&player_position);
+    Player_GetFootPos(&player_position);
     return &player_position;
 }
 
-void Player_CopyPosition(Vec *arg0) {
-    Player_GetPos(arg0);
+void Player_CopyPosition(Vec *out) {
+    Player_GetFootPos(out);
 }
 
 ActorBody *Player_GetBody(void) {
-    return player_sbss_002022E4->body;
+    return player_actor->body;
 }
 
 void Player_CopyVec(Vec *v) {
-    sceVu0CopyVector(v, &player_sbss_002022E4->body->pos);
+    sceVu0CopyVector(v, &player_actor->body->pos);
 }

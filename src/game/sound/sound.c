@@ -267,9 +267,9 @@ static inline s32 Snd_UploadIdleInline(void) {
 }
 
 static inline Obj3D *Snd_HandObjectInline(void) {
-    ActorCtl *ctl = &player_sbss_002022E4->body->ctl;
+    ActorCtl *ctl = &player_actor->body->ctl;
 
-    return (ctl->status->flags.b & 1) == 0 ? ctl->unk_3C0 : ctl->unk_3C4;
+    return (ctl->status->flags.b & 1) == 0 ? ctl->weapon_r_obj : ctl->weapon_l_obj;
 }
 
 s32 Snd_UpdateBankLoad(void) {
@@ -542,7 +542,7 @@ void Snd_CancelHandBank(void) {
 }
 
 s32 Snd_RequestHandBank(void) {
-    ActorCtl *ctl = &player_sbss_002022E4->body->ctl;
+    ActorCtl *ctl = &player_actor->body->ctl;
     Obj3D *hand_obj;
     MdlInst **handle;
     u8 *base;
@@ -553,7 +553,7 @@ s32 Snd_RequestHandBank(void) {
     StamChunk *sub;
     StamBlock *block;
 
-    hand_obj = ctl->status->flags.f.b0 == 0 ? ctl->unk_3C0 : ctl->unk_3C4;
+    hand_obj = ctl->status->flags.f.b0 == 0 ? ctl->weapon_r_obj : ctl->weapon_l_obj;
     if (hand_obj == NULL || (handle = hand_obj->mdl) == NULL || *handle == NULL ||
             (*handle)->res == NULL || *(*handle)->res == NULL || (*(*handle)->res)->file == NULL ||
             (base = (*(*handle)->res)->file->addr) == NULL) {

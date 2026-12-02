@@ -59,12 +59,12 @@ typedef struct ItemDefinition {
     };
     union {
         struct {
-            f32 unk_40[4];
+            f32 attack_scale[4];
             u16 sfx;
             s8 sfx_mesh;
             u8 pad_53;
-            s16 unk_54;
-            s16 unk_56;
+            s16 ammo_id;
+            s16 shot_sfx;
         } weapon_ex;
         struct {
             u16 spell; /* rings: the effect cast */
@@ -184,7 +184,7 @@ s32 ItemObj_FindGround(struct MapObjArea **area, Vec *pos, f32 *out);
 Obj3D *ItemObj_Drop(struct MapObjArea **owner, s16 id, Vec *pos, Vec *rot, s32 ground, s32 rel);
 Obj3D *ItemObj_SpawnThrown(struct MapObjArea **area, s16 id, Vec *pos, Vec *rot, Vec *offset);
 s32 Inventory_CanCarry(s32 item_id_in);
-s32 Item_GetMotionId(s16 item_id);
+s32 Item_GetWeight(s16 item_id);
 s32 ItemType_GetRangedKind(s32 type);
 s32 ItemType_IsBow(s32 type);
 s32 ItemType_IsFullAuto(s32 type);

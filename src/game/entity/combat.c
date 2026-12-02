@@ -210,7 +210,7 @@ void Combat_ChooseAction(
         scores[5] = -127;
     }
     scores[6] = -127;
-    if (Player_IsCrouching() == 0) {
+    if (Player_IsAttacking() == 0) {
         scores[6] = -127;
     }
     best = 0;
@@ -1077,7 +1077,7 @@ static u8 Enemy_CanSensePlayer(Actor *actor, f32 *out_dist, f32 *out_cos, f32 *o
         sensed = 1;
     }
     if (sensed == 0) {
-        if (Player_IsCrouching() || Player_IsMoving() || Player_IsRunning()) {
+        if (Player_IsAttacking() || Player_IsCasting() || Player_IsRunning()) {
             if (dist < u2fScale(senses->active_range, active_scale)) {
                 sensed = 1;
             }

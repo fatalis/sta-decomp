@@ -2,12 +2,12 @@
 #include "game/save.h"
 #include "game/player.h"
 
-void Player_SetNewGamePlus(s32 arg0) {
-    PlayerData *p;
+void Player_SetNewGamePlus(s32 value) {
+    PlayerData *pd;
 
-    p = PlayerData_Get();
-    if (p != NULL) {
-        p->summary.new_game_plus = arg0;
+    pd = PlayerData_Get();
+    if (pd != NULL) {
+        pd->summary.new_game_plus = value;
     }
-    save_data->player.summary.new_game_plus = arg0;
+    save_data->player.summary.new_game_plus = value;
 }

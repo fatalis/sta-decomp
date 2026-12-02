@@ -22,7 +22,7 @@ const f32 status_tint_colors[4][4] = { { 128.0f, 0.0f, 128.0f, 100.0f },
     { 128.0f, 128.0f, 0.0f, 100.0f } };
 
 const f32 status_tint_fog[0x4] = { 0.3f, 0.4f, 0.3f, 0.3f };
-ActorProc actor_spawn_procs[0x100] = { Player_LoadModel };
+ActorProc actor_spawn_procs[0x100] = { Player_InitActor };
 Vec flash_color = { 128.0f, 128.0f, 128.0f, 1.0f };
 s32 enemy_data_loading = -1;
 f32 flash_level = 1.0f;

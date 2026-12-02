@@ -5,13 +5,13 @@
 #include "game/texture.h"
 
 static inline ActorCtl *Hud_GetPlayerCtl(void) {
-    if (player_sbss_002022E4 == 0) {
+    if (player_actor == 0) {
         return 0;
     }
-    if (player_sbss_002022E4->body == 0) {
+    if (player_actor->body == 0) {
         return 0;
     }
-    return (ActorCtl *)&player_sbss_002022E4->body->ctl;
+    return (ActorCtl *)&player_actor->body->ctl;
 }
 
 void Hud_DrawHitMarkers(void) {
@@ -60,8 +60,8 @@ void Hud_DrawHitMarkers(void) {
         GsPkt_SetReg(0x42, 0x44);
         GsPkt_Flush();
         if (i == 0 && marker->life > 0x39) {
-            Hud_DrawQuad(-0x140, (s32)(-224.0f + hud_warning_sbss_002022E0), 0x140,
-                    (s32)(224.0f - hud_warning_sbss_002022E0),
+            Hud_DrawQuad(-0x140, (s32)(-224.0f + hud_letterbox), 0x140,
+                    (s32)(224.0f - hud_letterbox),
                     ((3 - (60 - marker->life)) * 16 / 3) << 24 | marker->rgba[2] << 16 |
                             marker->rgba[1] << 8 | marker->rgba[0],
                     1, 0);
@@ -74,19 +74,19 @@ void Hud_DrawHitMarkers(void) {
         dy = marker->flip_y * half_h;
         y0 = (s16)(s32)(marker->y - dy);
         x1 = (s16)(s32)(marker->x + dx);
-        top = -224.0f + hud_warning_sbss_002022E0;
+        top = -224.0f + hud_letterbox;
         y1 = (s16)(s32)(marker->y + dy);
         if (y0 < top) {
             y0 = (s16)(s32)top;
         }
-        if (!(y0 <= 224.0f - hud_warning_sbss_002022E0)) {
-            y0 = (s16)(s32)(224.0f - hud_warning_sbss_002022E0);
+        if (!(y0 <= 224.0f - hud_letterbox)) {
+            y0 = (s16)(s32)(224.0f - hud_letterbox);
         }
         if (y1 < top) {
             y1 = (s16)(s32)top;
         }
-        if (!(y1 <= 224.0f - hud_warning_sbss_002022E0)) {
-            y1 = (s16)(s32)(224.0f - hud_warning_sbss_002022E0);
+        if (!(y1 <= 224.0f - hud_letterbox)) {
+            y1 = (s16)(s32)(224.0f - hud_letterbox);
         }
         Hud_DrawQuad(x0, y0, x1, y1, color, 1, texture);
     }

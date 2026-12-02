@@ -74,7 +74,7 @@ void MapObj_DrawAll(MapObjArea *area, s32 (*filter)(MdlInst **, MdlDrawMode), u3
         frame = Mdl_GetFrameData(handle);
         if (entry->flags.b1) {
             Map_BuildNodeMatrix(&mtx, (MapTransform *)entry);
-            Player_GetPosB(&player_pos);
+            Player_GetHeadPos(&player_pos);
             sceVu0AddVector(&mtx.m[3], &mtx.m[3], &player_pos);
             mtx.m[3].w = 1.0f;
             sceVu0CopyMatrix(state, &mtx);

@@ -314,8 +314,8 @@ s32 Actor_CollideCapsules(Actor *a, Actor *b, CollisionVector out) {
                     sceVu0SubVector(&separation, b_end[0], &sample_pos);
                     separation.y = 0.0f;
                     if (sceVu0InnerProduct(&separation, &separation) - radius_sq <= 0.0f) {
-                        Player_GetPosB(&lower);
-                        Player_GetPos(&upper);
+                        Player_GetHeadPos(&lower);
+                        Player_GetFootPos(&upper);
                         if (sample_pos.y < lower.y) {
                             if (sample_pos.y < lower.y - radius) {
                                 continue;
@@ -358,8 +358,8 @@ s32 Actor_CollideCapsules(Actor *a, Actor *b, CollisionVector out) {
                 short_separation.y = 0.0f;
                 if (sceVu0InnerProduct(&short_separation, &short_separation) - radius * radius <=
                         0.0f) {
-                    Player_GetPosB(&short_lower);
-                    Player_GetPos(&short_upper);
+                    Player_GetHeadPos(&short_lower);
+                    Player_GetFootPos(&short_upper);
                     if (a_end[0]->y < short_lower.y) {
                         if (a_end[0]->y < short_lower.y - radius) {
                             continue;
@@ -437,8 +437,8 @@ s32 Actor_CollideCapsulesB(Actor *a, Actor *b, CollisionVector out) {
                 radius = value;
                 for (sample = 0; sample < sample_count; sample = (u8)(sample + 1)) {
                     radius_sq = radius * radius;
-                    Player_GetHeadPos(&top);
-                    Player_SetPosition(&bottom);
+                    Player_GetPrevHeadPos(&top);
+                    Player_GetPrevFootPos(&bottom);
                     value = u2f(sample) / u2f(sample_count);
                     sample_fraction = value;
                     sceVu0ScaleVector(&sample_offset, &segment, sample_fraction);
@@ -481,8 +481,8 @@ s32 Actor_CollideCapsulesB(Actor *a, Actor *b, CollisionVector out) {
             for (j = 0; j < count_b; j++) {
                 Enemy_GetCollider(b, j, b_end, b_start);
                 radius = a_end[0]->w + b_end[0]->w;
-                Player_GetPosB(&short_top);
-                Player_GetPos(&short_bottom);
+                Player_GetHeadPos(&short_top);
+                Player_GetFootPos(&short_bottom);
                 sceVu0SubVector(&short_separation, b_end[0], a_end[0]);
                 short_separation.y = 0.0f;
                 if (sceVu0InnerProduct(&short_separation, &short_separation) - radius * radius <=
@@ -873,7 +873,7 @@ void Combat_UpdateAttack(MdlInst *inst, s32 motion, u8 bone, MdlMotionEvent *ev,
     if (Actor_IsPlayer(actor) != 0) {
         if (Player_GetWeaponSegment((CollSegment *)seg) == 0) {
             Actor_SegmentToRay((Vec *)(values + 1), (Vec *)(values + 4), seg, seg + 1, values[0]);
-            seg[1].w = Player_ClampPitch(seg[1].w);
+            seg[1].w = Player_ScaleByPitch(seg[1].w);
         }
         Actor_TransformRay(seg, seg + 1, &frame->bones[(u8)bone + 1].m, seg, seg + 1);
     } else {
@@ -941,22 +941,22 @@ void Combat_UpdateProjectile(f32 t, MdlInst *inst, s32 motion, u8 bone, MdlMotio
             sceVu0AddVector(param, param, ((Vec *)Enemy_GetPositionPtr((void *)(actor))));
             switch (starting) {
             case 1:
-                Camera_SetParams(10.0f, 30.0f, 0.9f, 10.0f);
+                Camera_StartShake(10.0f, 30.0f, 0.9f, 10.0f);
                 Vibe_StartB(1.0f, 5.0f, 0.0f, 1.0f, 16.0f);
                 Vibe_StartA(1.0f, 50.0f, 0.0f, 1.0f, 16.0f);
                 break;
             case 2:
-                Camera_SetParams(10.0f, 30.0f, 0.9f, 10.0f);
+                Camera_StartShake(10.0f, 30.0f, 0.9f, 10.0f);
                 Vibe_StartB(1.0f, 5.0f, 0.0f, 1.0f, 16.0f);
                 Vibe_StartA(1.0f, 50.0f, 0.0f, 1.0f, 16.0f);
                 break;
             case 3:
-                Camera_SetParams(3.0f, 3.0f, 1.0f, 40.0f);
+                Camera_StartShake(3.0f, 3.0f, 1.0f, 40.0f);
                 Vibe_StartB(50.0f, 10.0f, 0.0f, 0.5f, 40.0f);
                 Vibe_StartA(50.0f, 10.0f, 0.0f, 0.5f, 40.0f);
                 break;
             case 4:
-                Camera_SetParams(10.0f, 30.0f, 0.9f, 10.0f);
+                Camera_StartShake(10.0f, 30.0f, 0.9f, 10.0f);
                 Vibe_StartB(1.0f, 5.0f, 0.0f, 1.0f, 16.0f);
                 Vibe_StartA(1.0f, 50.0f, 0.0f, 1.0f, 16.0f);
                 break;
@@ -964,20 +964,20 @@ void Combat_UpdateProjectile(f32 t, MdlInst *inst, s32 motion, u8 bone, MdlMotio
                 sceVu0SubVector(&to_player, (Player_GetPosition()), param);
                 dist = sqrtf(sceVu0InnerProduct(&to_player, &to_player));
                 if (dist < 800.0f) {
-                    Camera_SetParams(10.0f, 30.0f, 1.0f, 10.0f);
+                    Camera_StartShake(10.0f, 30.0f, 1.0f, 10.0f);
                     Vibe_StartB(1.0f, 10.0f, 0.0f, 1.0f, 16.0f);
                     Vibe_StartA(1.0f, 50.0f, 0.0f, 1.0f, 16.0f);
                 } else if (dist < 1600.0f) {
                     dist -= 800.0f;
                     dist /= 800.0f;
                     t = 1.0f - dist;
-                    Camera_SetParams(10.0f, 30.0f, t, 10.0f);
+                    Camera_StartShake(10.0f, 30.0f, t, 10.0f);
                     Vibe_StartB(1.0f, 10.0f, 0.0f, t, 16.0f);
                     Vibe_StartA(1.0f, 50.0f, 0.0f, t, 16.0f);
                 }
                 break;
             default:
-                Camera_SetParams(10.0f, 30.0f, 0.9f, 10.0f);
+                Camera_StartShake(10.0f, 30.0f, 0.9f, 10.0f);
                 Vibe_StartB(1.0f, 5.0f, 0.0f, 1.0f, 16.0f);
                 Vibe_StartA(1.0f, 50.0f, 0.0f, 1.0f, 16.0f);
                 break;

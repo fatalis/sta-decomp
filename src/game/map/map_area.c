@@ -275,7 +275,7 @@ static void Map_DrawArea(MapObjArea *area, s32 (*filter)(MdlInst **, MdlDrawMode
         if (part->flags.f.b2) {
             Map_BuildPartMatrixInline(part, &frame->bones[i + 1].base);
             Map_BuildPartMatrixInlineB(part, &frame->bones[i + 1].m);
-            Player_GetHeadPos(&head_pos);
+            Player_GetPrevHeadPos(&head_pos);
             sceVu0AddVector(
                     &frame->bones[i + 1].base.m[3], &frame->bones[i + 1].base.m[3], &head_pos);
             sceVu0AddVector(&frame->bones[i + 1].m.m[3], &frame->bones[i + 1].m.m[3], &head_pos);
@@ -436,7 +436,7 @@ static inline s32 Map_IsSpawnInRange(MapSpawn *spawn, MapObjArea *area, u16 *ran
     f32 dist;
     s32 k;
 
-    Player_GetPos(&player_pos);
+    Player_GetFootPos(&player_pos);
     for (k = 0; k < 3; k++) {
         (&pos.x)[k] = spawn->pos[k];
     }

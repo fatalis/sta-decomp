@@ -321,7 +321,7 @@ static void Shop_UpdateList(MenuEvent *ev) {
         }
         Inventory_Recount();
         Player_RecalcStats(3);
-        Player_RefreshEquipModel(1);
+        Player_SetupGauges(1);
         shop_screen.flags.f.b2 = 0;
     }
     if (shop_screen.flags.f.b3) {
@@ -344,7 +344,7 @@ static void Shop_UpdateList(MenuEvent *ev) {
         shop_list.flags.f.b3 = 0;
         shop_list.flags.f.b2 = 0;
         Menu_ResetItemDescFade();
-        Equip_SelectBest(Shop_PageSourceInline(page) != 2);
+        Equip_MarkWornItems(Shop_PageSourceInline(page) != 2);
         if (page == 1) {
             p = shop_new_marks;
             for (i = 0; i < 0x400; i++, p++) {

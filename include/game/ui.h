@@ -117,7 +117,7 @@ void Hud_DrawHitMarkers(void);
 void Hud_DrawMain(MenuEvent *ev);
 void Hud_DrawOverlay(void);
 
-extern s32 hud_warning_sbss_002022E0;
+extern s32 hud_letterbox;
 
 void Option_Draw(MenuEvent *ev);
 s32 Hud_IsWorldActive(void);

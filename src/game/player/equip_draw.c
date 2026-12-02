@@ -9,480 +9,481 @@ typedef struct {
     s16 v[10];
 } Ids;
 
-UiAnimKey equip_draw_data_001F3000[8] = { { -3.0f, 4006 }, { -2.0f, 4005 }, { -1.0f, 4004 },
-    { 0.0f, 4003 }, { 1.0f, 4002 }, { 2.0f, 4001 }, { 3.0f, 4000 }, { 0.0f, 0 } };
+UiAnimKey equip_list_keys[8] = { { -3.0f, 4006 }, { -2.0f, 4005 }, { -1.0f, 4004 }, { 0.0f, 4003 },
+    { 1.0f, 4002 }, { 2.0f, 4001 }, { 3.0f, 4000 }, { 0.0f, 0 } };
 
-UiAnimDraw equip_draw_data_001F3040 = { 0, 5, 0, equip_draw_data_001F3000, 7, -3.0f, 0, 0 };
+UiAnimDraw equip_list_draw = { 0, 5, 0, equip_list_keys, 7, -3.0f, 0, 0 };
 
-static void Equip_DrawStatus(MenuEvent *o, f32 f);
-static void Equip_Update(MenuEvent *a0);
-static void Equip_BuildList(s32 arg0);
-static void EquipProc_Pos(s32 i, UiAnimDraw *a, UiAnimList *b);
+static void Equip_DrawStatus(MenuEvent *ev, f32 fade);
+static void Equip_Update(MenuEvent *ev);
+static void Equip_BuildList(s32 slot);
+static void EquipProc_Pos(s32 i, UiAnimDraw *draw, UiAnimList *list);
 
-EquipMenuState equip_draw_bss_004A28C0;
+EquipMenuState equip_menu;
 
 u8 equip_draw_bss_004A1A50[0xe70] __attribute__((aligned(4)));
 unsigned char item_menu_draw_bss_004A1A4C[0x4] __attribute__((section(".bss")));
 
-/* .bss, from the top down (CodeWarrior writes it in reverse) */
-s32 equip_draw_bss_004A18C0[0x63];
-f32 equip_draw_sbss_002021BC;
-f32 equip_draw_sbss_002021B8;
-s32 equip_draw_sbss_002021B4;
-s32 equip_draw_sbss_002021B0;
-s32 equip_draw_sbss_002021AC;
+/* Declared top down: CodeWarrior emits .bss in reverse. */
+s32 equip_worn_items[0x63];
+f32 equip_menu_frame_timer;
+f32 equip_menu_frame_offset;
+s32 equip_menu_item_count;
+s32 equip_menu_slot_pos;
+s32 equip_menu_place_mode;
 
 void Equip_Draw(MenuEvent *ev) {
     Menu_ShowSwingLists(-1);
     if (ev->menu == 0x16) {
-        equip_draw_sdata_00201D5C = Approachf(equip_draw_sdata_00201D5C, -0.02f, 3.5f);
+        equip_menu_fade = Approachf(equip_menu_fade, -0.02f, 3.5f);
     } else {
-        equip_draw_sdata_00201D5C = Approachf(equip_draw_sdata_00201D5C, -2.99f, 3.5f);
+        equip_menu_fade = Approachf(equip_menu_fade, -2.99f, 3.5f);
     }
-    if (!equip_draw_bss_004A28C0.list_open) {
+    if (!equip_menu.list_open) {
         UiAnim_UpdateAll();
     }
-    if (!(equip_draw_sdata_00201D5C <= -2.99f)) {
-        Equip_DrawStatus(ev, equip_draw_sdata_00201D5C);
+    if (!(equip_menu_fade <= -2.99f)) {
+        Equip_DrawStatus(ev, equip_menu_fade);
     }
 }
 
-static void Equip_DrawStatus(MenuEvent *o, f32 f) {
-    s32 eC;
-    s32 e8;
-    s32 e4;
-    s32 e0;
-    s32 dC;
-    Half8 c0;
-    Half8 b0;
-    Half8 a0;
-    Half8 x90;
-    Half8 x80;
-    Half8 x70;
-    PlayerData *s3;
-    PlayerData *s2;
-    ActorCtl *s1;
-    s32 id;
+static void Equip_DrawStatus(MenuEvent *ev, f32 fade) {
+    s32 weight;
+    s32 hp_max;
+    s32 mp_max;
+    s32 new_hp_max;
+    s32 new_mp_max;
+    Half8 stats;
+    Half8 attack;
+    Half8 bonus;
+    Half8 damage;
+    Half8 stats_diff;
+    Half8 attack_diff;
+    PlayerData *pd;
+    PlayerData *pd2;
+    ActorCtl *ctl;
+    s32 item_id;
     s32 i;
 
-    s3 = PlayerData_Get();
-    s2 = PlayerData_Get();
-    s1 = Player_GetBodyState();
-    id = equip_draw_sdata_00201D4C[equip_draw_bss_004A28C0.cursor];
-    if (equip_draw_sbss_002021B4 <= 0) {
-        id = -1;
+    pd = PlayerData_Get();
+    pd2 = PlayerData_Get();
+    ctl = Player_GetBodyState();
+    item_id = equip_menu_items[equip_menu.cursor];
+    if (equip_menu_item_count <= 0) {
+        item_id = -1;
     }
-    if (o->menu == 0x16) {
-        if (equip_draw_bss_004A28C0.list_open) {
-            equip_draw_sdata_00201D54 = Approachf(equip_draw_sdata_00201D54, -0.02f, 3.5f);
-            equip_draw_sdata_00201D58 = Approachf(equip_draw_sdata_00201D58, -2.99f, 3.5f);
+    if (ev->menu == 0x16) {
+        if (equip_menu.list_open) {
+            equip_menu_list_fade = Approachf(equip_menu_list_fade, -0.02f, 3.5f);
+            equip_menu_slots_fade = Approachf(equip_menu_slots_fade, -2.99f, 3.5f);
         } else {
-            equip_draw_sdata_00201D54 = Approachf(equip_draw_sdata_00201D54, -2.99f, 3.5f);
-            equip_draw_sdata_00201D58 = Approachf(equip_draw_sdata_00201D58, -0.02f, 3.5f);
+            equip_menu_list_fade = Approachf(equip_menu_list_fade, -2.99f, 3.5f);
+            equip_menu_slots_fade = Approachf(equip_menu_slots_fade, -0.02f, 3.5f);
         }
     } else {
-        equip_draw_sdata_00201D54 -= (equip_draw_sdata_00201D54 - -2.99f) / 3.5f;
-        equip_draw_sdata_00201D58 -= (equip_draw_sdata_00201D58 - -2.99f) / 3.5f;
+        equip_menu_list_fade -= (equip_menu_list_fade - -2.99f) / 3.5f;
+        equip_menu_slots_fade -= (equip_menu_slots_fade - -2.99f) / 3.5f;
     }
-    ShopMenu_DrawItemInfoRing(id, -1, equip_draw_sdata_00201D54);
-    Menu_DrawItemDesc(equip_draw_bss_004A28C0.list_open, id);
-    Menu_DrawSlotCursorRing(equip_draw_sdata_00201D48, -equip_draw_sdata_00201D58 / 2.0f);
-    Menu_DrawItemStatsRing(id, equip_draw_sdata_00201D58);
-    Menu_DrawItemImageRing(s3->equip, -equip_draw_sdata_00201D58 / 2.0f);
-    if (equip_draw_bss_004A28C0.show_stats) {
-        Equip_CalcStatBars(a0.v, x90.v, x80.v, x70.v, id);
-        Menu_DrawStatRing(f, &a0, &x90, &x80, &x70);
+    ShopMenu_DrawItemInfoRing(item_id, -1, equip_menu_list_fade);
+    Menu_DrawItemDesc(equip_menu.list_open, item_id);
+    Menu_DrawSlotCursorRing(equip_menu_slot, -equip_menu_slots_fade / 2.0f);
+    Menu_DrawItemStatsRing(item_id, equip_menu_slots_fade);
+    Menu_DrawItemImageRing(pd->equip, -equip_menu_slots_fade / 2.0f);
+    if (equip_menu.show_stats) {
+        Equip_CalcStatBars(bonus.v, damage.v, stats_diff.v, attack_diff.v, item_id);
+        Menu_DrawStatRing(fade, &bonus, &damage, &stats_diff, &attack_diff);
         Menu_SetHpMpDiff(0, 0);
     } else {
         if (Player_Exists()) {
-            Player_CalcStats(c0.v, b0.v, &eC, &e8, &e4, -1, -1, 0);
+            Player_CalcStats(stats.v, attack.v, &weight, &hp_max, &mp_max, -1, -1, 0);
         }
-        if (equip_draw_sbss_002021B4 <= 0) {
-            Player_CalcStats(x80.v, x70.v, &eC, &e0, &dC, -1, -1, 0);
+        if (equip_menu_item_count <= 0) {
+            Player_CalcStats(
+                    stats_diff.v, attack_diff.v, &weight, &new_hp_max, &new_mp_max, -1, -1, 0);
         } else {
-            Player_CalcStats(x80.v, x70.v, &eC, &e0, &dC, equip_draw_sdata_00201D48, id, 0);
+            Player_CalcStats(stats_diff.v, attack_diff.v, &weight, &new_hp_max, &new_mp_max,
+                    equip_menu_slot, item_id, 0);
         }
         for (i = 0; i < 8; i++) {
-            x80.v[7 - i] -= c0.v[7 - i];
-            x70.v[7 - i] -= b0.v[7 - i];
+            stats_diff.v[7 - i] -= stats.v[7 - i];
+            attack_diff.v[7 - i] -= attack.v[7 - i];
         }
-        if (id == (s16)Equip_GetSlotItem(equip_draw_sdata_00201D48)) {
+        if (item_id == (s16)Equip_GetSlotItem(equip_menu_slot)) {
             Menu_SetHpMpDiff(0, 0);
-            Menu_DrawStatRing(f, &c0, &b0, 0, 0);
+            Menu_DrawStatRing(fade, &stats, &attack, 0, 0);
         } else {
-            Menu_SetHpMpDiff(e0 - e8, dC - e4);
-            Menu_DrawStatRing(f, &c0, &b0, &x80, &x70);
+            Menu_SetHpMpDiff(new_hp_max - hp_max, new_mp_max - mp_max);
+            Menu_DrawStatRing(fade, &stats, &attack, &stats_diff, &attack_diff);
         }
     }
-    Menu_DrawHpMpRing(f, s2);
-    Menu_DrawWeightRing(f, s1);
-    if (equip_draw_bss_004A28C0.unk_4 == 1) {
-        equip_draw_sbss_002021BC = 10.0f;
+    Menu_DrawHpMpRing(fade, pd2);
+    Menu_DrawWeightRing(fade, ctl);
+    if (equip_menu.slot_change == 1) {
+        equip_menu_frame_timer = 10.0f;
     }
-    if (!(equip_draw_sbss_002021BC <= 0.0f)) {
-        equip_draw_sbss_002021BC -= 1.0f;
-        equip_draw_sbss_002021B8 = Approachf(equip_draw_sbss_002021B8, -2.99f, 3.5f);
+    if (!(equip_menu_frame_timer <= 0.0f)) {
+        equip_menu_frame_timer -= 1.0f;
+        equip_menu_frame_offset = Approachf(equip_menu_frame_offset, -2.99f, 3.5f);
     } else {
-        equip_draw_sbss_002021B8 = Approachf(equip_draw_sbss_002021B8, -0.02f, 3.5f);
+        equip_menu_frame_offset = Approachf(equip_menu_frame_offset, -0.02f, 3.5f);
     }
-    Menu_DrawFrame(f + equip_draw_sbss_002021B8, 1, equip_draw_sbss_002021B4,
-            equip_draw_bss_004A28C0.cursor);
-    Menu_DrawSlotLabel(f + equip_draw_sbss_002021B8, equip_draw_sdata_00201D48);
+    Menu_DrawFrame(fade + equip_menu_frame_offset, 1, equip_menu_item_count, equip_menu.cursor);
+    Menu_DrawSlotLabel(fade + equip_menu_frame_offset, equip_menu_slot);
 }
 
-static inline void setup_Equip_Open(void) {
-    UiAnimDraw q;
-    UiAnimList a;
+static inline void Equip_OpenListInline(void) {
+    UiAnimDraw draw;
+    UiAnimList list;
 
-    q = equip_draw_data_001F3040;
-    a.lookup = DbItem_GetName;
-    a.pos = -3.0f;
-    a.place = EquipProc_Pos;
-    a.elem_of = 0;
-    a.step = 0;
-    a.keys = (s32 *)((s32 **)equip_draw_sdata_00201D4C);
-    a.count = equip_draw_sbss_002021B4;
-    UiAnim_Set(equip_draw_sdata_00201D48, &q, &a);
-    UiAnim_SetVisible(equip_draw_sdata_00201D48, 1, 1);
-    equip_draw_sbss_002021AC = 2;
-    UiAnim_SetTarget(equip_draw_sdata_00201D48, 1, equip_draw_bss_004A28C0.cursor);
+    draw = equip_list_draw;
+    list.lookup = DbItem_GetName;
+    list.pos = -3.0f;
+    list.place = EquipProc_Pos;
+    list.elem_of = 0;
+    list.step = 0;
+    list.keys = (s32 *)((s32 **)equip_menu_items);
+    list.count = equip_menu_item_count;
+    UiAnim_Set(equip_menu_slot, &draw, &list);
+    UiAnim_SetVisible(equip_menu_slot, 1, 1);
+    equip_menu_place_mode = 2;
+    UiAnim_SetTarget(equip_menu_slot, 1, equip_menu.cursor);
 }
 
 void Equip_Open(MenuEvent *ev) {
-    s32 p;
+    s32 item_id;
     s32 i;
 
-    p = equip_draw_sdata_00201D4C[equip_draw_bss_004A28C0.cursor];
-    if (equip_draw_bss_004A28C0.unk_C > 0.0f) {
-        equip_draw_bss_004A28C0.unk_C -= 1.0f;
-        equip_draw_bss_004A28C0.unk_10_1 = 0;
+    item_id = equip_menu_items[equip_menu.cursor];
+    if (equip_menu.input_delay > 0.0f) {
+        equip_menu.input_delay -= 1.0f;
+        equip_menu.accept_input = 0;
     } else {
-        switch (equip_draw_bss_004A28C0.unk_4) {
+        switch (equip_menu.slot_change) {
         case 1:
-            UiAnim_SetVisible(equip_draw_sdata_00201D48, 0, 1);
-            equip_draw_bss_004A28C0.cursor = 0;
-            equip_draw_sdata_00201D48 = equip_draw_bss_004A28C0.unk_8;
-            Equip_BuildList(equip_draw_sdata_00201D48);
-            setup_Equip_Open();
+            UiAnim_SetVisible(equip_menu_slot, 0, 1);
+            equip_menu.cursor = 0;
+            equip_menu_slot = equip_menu.next_slot;
+            Equip_BuildList(equip_menu_slot);
+            Equip_OpenListInline();
         }
-        equip_draw_bss_004A28C0.unk_4 = 0;
-        equip_draw_bss_004A28C0.unk_8 = 0;
-        equip_draw_bss_004A28C0.unk_10_1 = 1;
+        equip_menu.slot_change = 0;
+        equip_menu.next_slot = 0;
+        equip_menu.accept_input = 1;
     }
-    Ui_LoadItemImage(p);
+    Ui_LoadItemImage(item_id);
     for (i = 0; i < 10; i++) {
         Ui_LoadItemImageSmall((s16)Equip_GetSlotItem(i), i);
     }
     switch (ev->event) {
     case 0x19:
-        equip_draw_bss_004A28C0.cursor = 0;
-        equip_draw_bss_004A28C0.flags = 0;
-        Equip_BuildList(equip_draw_sdata_00201D48);
+        equip_menu.cursor = 0;
+        equip_menu.flags = 0;
+        Equip_BuildList(equip_menu_slot);
         Player_RecalcStats(3);
         for (i = 0; i < 10; i++) {
             Ui_LoadItemImageSmall((s16)Equip_GetSlotItem(i), i);
         }
-        setup_Equip_Open();
+        Equip_OpenListInline();
         Menu_ResetItemDescFade();
-        equip_draw_bss_004A28C0.unk_10_1 = 1;
-        Equip_SelectBest(0);
+        equip_menu.accept_input = 1;
+        Equip_MarkWornItems(0);
         break;
     case 0x16:
-        if (equip_draw_bss_004A28C0.unk_10_1) {
+        if (equip_menu.accept_input) {
             Equip_Update(ev);
         }
         break;
     }
 }
 
-static inline void setup_Equip_Update(void) {
-    UiAnimDraw q;
-    UiAnimList a;
+static inline void Equip_OpenListInlineB(void) {
+    UiAnimDraw draw;
+    UiAnimList list;
 
-    q = equip_draw_data_001F3040;
-    a.lookup = DbItem_GetName;
-    a.pos = -3.0f;
-    a.place = EquipProc_Pos;
-    a.elem_of = 0;
-    a.step = 0;
-    a.keys = (s32 *)equip_draw_sdata_00201D4C;
-    a.count = equip_draw_sbss_002021B4;
-    UiAnim_Set(equip_draw_sdata_00201D48, &q, &a);
-    UiAnim_SetVisible(equip_draw_sdata_00201D48, 1, 1);
-    equip_draw_sbss_002021AC = 2;
-    UiAnim_SetTarget(equip_draw_sdata_00201D48, 1, equip_draw_bss_004A28C0.cursor);
+    draw = equip_list_draw;
+    list.lookup = DbItem_GetName;
+    list.pos = -3.0f;
+    list.place = EquipProc_Pos;
+    list.elem_of = 0;
+    list.step = 0;
+    list.keys = (s32 *)equip_menu_items;
+    list.count = equip_menu_item_count;
+    UiAnim_Set(equip_menu_slot, &draw, &list);
+    UiAnim_SetVisible(equip_menu_slot, 1, 1);
+    equip_menu_place_mode = 2;
+    UiAnim_SetTarget(equip_menu_slot, 1, equip_menu.cursor);
 }
 
-static inline void toggle(MenuEvent *a0, s32 v) {
-    UiAnim_SetVisible(equip_draw_sdata_00201D48, v, 1);
-    if (equip_draw_bss_004A28C0.list_open) {
-        UiAnimDraw q;
-        UiAnimList a;
+static inline void Equip_ToggleList(MenuEvent *ev, s32 visible) {
+    UiAnim_SetVisible(equip_menu_slot, visible, 1);
+    if (equip_menu.list_open) {
+        UiAnimDraw draw;
+        UiAnimList list;
 
-        q = equip_draw_data_001F3040;
-        a.lookup = DbItem_GetName;
-        a.pos = -3.0f;
-        a.place = EquipProc_Pos;
-        a.elem_of = 0;
-        a.step = 0;
-        a.keys = (s32 *)equip_draw_sdata_00201D4C;
-        a.count = equip_draw_sbss_002021B4;
-        UiAnim_Set(equip_draw_sdata_00201D48, &q, &a);
-        UiAnim_SetVisible(equip_draw_sdata_00201D48, 1, 1);
-        equip_draw_sbss_002021AC = 2;
-        UiAnim_SetTarget(equip_draw_sdata_00201D48, 1, equip_draw_bss_004A28C0.cursor);
+        draw = equip_list_draw;
+        list.lookup = DbItem_GetName;
+        list.pos = -3.0f;
+        list.place = EquipProc_Pos;
+        list.elem_of = 0;
+        list.step = 0;
+        list.keys = (s32 *)equip_menu_items;
+        list.count = equip_menu_item_count;
+        UiAnim_Set(equip_menu_slot, &draw, &list);
+        UiAnim_SetVisible(equip_menu_slot, 1, 1);
+        equip_menu_place_mode = 2;
+        UiAnim_SetTarget(equip_menu_slot, 1, equip_menu.cursor);
     }
-    equip_draw_bss_004A28C0.list_open = !equip_draw_bss_004A28C0.list_open;
-    a0->help = equip_draw_bss_004A28C0.list_open;
-    equip_draw_sbss_002021AC = 2;
-    equip_draw_bss_004A28C0.unk_C = 15.0f;
-    Snd_PlaySe(0x67, a0->se_volume);
+    equip_menu.list_open = !equip_menu.list_open;
+    ev->help = equip_menu.list_open;
+    equip_menu_place_mode = 2;
+    equip_menu.input_delay = 15.0f;
+    Snd_PlaySe(0x67, ev->se_volume);
 }
 
-static void Equip_Update(MenuEvent *a0) {
-    s32 cur;
-    s32 id;
-    s32 flags;
-    u8 t;
+static void Equip_Update(MenuEvent *ev) {
+    s32 cursor;
+    s32 item_id;
+    s32 buttons;
+    u8 open;
 
-    cur = equip_draw_bss_004A28C0.cursor;
-    id = (s32)equip_draw_sdata_00201D4C[cur];
-    UiProc_SetMarkedKeys((s16)Equip_GetSlotItem(equip_draw_sdata_00201D48), -2);
-    flags = a0->buttons;
-    if (flags & 0x10) {
-        cur--;
-        if (cur < 0) {
-            cur = equip_draw_sbss_002021B4 - 1;
-            if (cur < 0) {
-                cur = 0;
+    cursor = equip_menu.cursor;
+    item_id = (s32)equip_menu_items[cursor];
+    UiProc_SetMarkedKeys((s16)Equip_GetSlotItem(equip_menu_slot), -2);
+    buttons = ev->buttons;
+    if (buttons & 0x10) {
+        cursor--;
+        if (cursor < 0) {
+            cursor = equip_menu_item_count - 1;
+            if (cursor < 0) {
+                cursor = 0;
             }
         }
-        a0->buttons = 0;
-    } else if (flags & 0x40) {
-        cur++;
-        if (!(cur < equip_draw_sbss_002021B4)) {
-            cur = 0;
+        ev->buttons = 0;
+    } else if (buttons & 0x40) {
+        cursor++;
+        if (!(cursor < equip_menu_item_count)) {
+            cursor = 0;
         }
-        a0->buttons = 0;
-    } else if (flags & 0x480) {
-        UiAnim_SetVisible(equip_draw_sdata_00201D48, 0, 1);
-        equip_draw_sbss_002021B0--;
-        equip_draw_bss_004A28C0.unk_4 = 1;
-        equip_draw_bss_004A28C0.unk_8 = ItemSort_GetEntry(0, &equip_draw_sbss_002021B0);
-        equip_draw_sbss_002021AC = 2;
-        Snd_PlaySe(0x66, a0->se_volume);
+        ev->buttons = 0;
+    } else if (buttons & 0x480) {
+        UiAnim_SetVisible(equip_menu_slot, 0, 1);
+        equip_menu_slot_pos--;
+        equip_menu.slot_change = 1;
+        equip_menu.next_slot = ItemSort_GetEntry(0, &equip_menu_slot_pos);
+        equip_menu_place_mode = 2;
+        Snd_PlaySe(0x66, ev->se_volume);
         Menu_ResetItemDescFade();
-        a0->buttons = 0;
+        ev->buttons = 0;
         return;
-    } else if (flags & 0x820) {
-        UiAnim_SetVisible(equip_draw_sdata_00201D48, 0, 1);
-        equip_draw_sbss_002021B0++;
-        equip_draw_bss_004A28C0.unk_4 = 1;
-        equip_draw_bss_004A28C0.unk_8 = ItemSort_GetEntry(0, &equip_draw_sbss_002021B0);
-        equip_draw_sbss_002021AC = 2;
-        Snd_PlaySe(0x66, a0->se_volume);
+    } else if (buttons & 0x820) {
+        UiAnim_SetVisible(equip_menu_slot, 0, 1);
+        equip_menu_slot_pos++;
+        equip_menu.slot_change = 1;
+        equip_menu.next_slot = ItemSort_GetEntry(0, &equip_menu_slot_pos);
+        equip_menu_place_mode = 2;
+        Snd_PlaySe(0x66, ev->se_volume);
         Menu_ResetItemDescFade();
-        a0->buttons = 0;
+        ev->buttons = 0;
         return;
-    } else if (flags & 0x2000) {
-        if (id > 0 && equip_draw_sbss_002021B4 > 0) {
-            if (!Item_GetCategory(id)) {
-                Equip_SetSlot(equip_draw_sdata_00201D48, (s16)id);
-                Player_RefreshEquipModel(1);
-                Snd_PlaySe(0x67, a0->se_volume);
-            } else if (Inventory_GetEntry(id)->durability > 0) {
-                Equip_SetSlot(equip_draw_sdata_00201D48, (s16)id);
-                Player_RefreshEquipModel(1);
-                Snd_PlaySe(0x67, a0->se_volume);
+    } else if (buttons & 0x2000) {
+        if (item_id > 0 && equip_menu_item_count > 0) {
+            if (!Item_GetCategory(item_id)) {
+                Equip_SetSlot(equip_menu_slot, (s16)item_id);
+                Player_SetupGauges(1);
+                Snd_PlaySe(0x67, ev->se_volume);
+            } else if (Inventory_GetEntry(item_id)->durability > 0) {
+                Equip_SetSlot(equip_menu_slot, (s16)item_id);
+                Player_SetupGauges(1);
+                Snd_PlaySe(0x67, ev->se_volume);
             } else {
-                Snd_PlaySe(0x6B, a0->se_volume);
+                Snd_PlaySe(0x6B, ev->se_volume);
             }
             Inventory_Recount();
             Player_RecalcStats(3);
         }
-        a0->buttons = 0;
-    } else if (flags & 0x1000) {
-        toggle(a0, equip_draw_bss_004A28C0.list_open);
-        a0->buttons = 0;
-    } else if (flags & 0x8000) {
-        equip_draw_bss_004A28C0.show_stats = !equip_draw_bss_004A28C0.show_stats;
-        Snd_PlaySe(0x67, a0->se_volume);
-        a0->buttons = 0;
-    } else if (flags & 0x4000) {
-        t = equip_draw_bss_004A28C0.list_open;
-        if (t) {
-            toggle(a0, t);
-            a0->buttons = 0;
+        ev->buttons = 0;
+    } else if (buttons & 0x1000) {
+        Equip_ToggleList(ev, equip_menu.list_open);
+        ev->buttons = 0;
+    } else if (buttons & 0x8000) {
+        equip_menu.show_stats = !equip_menu.show_stats;
+        Snd_PlaySe(0x67, ev->se_volume);
+        ev->buttons = 0;
+    } else if (buttons & 0x4000) {
+        open = equip_menu.list_open;
+        if (open) {
+            Equip_ToggleList(ev, open);
+            ev->buttons = 0;
         } else {
-            a0->menu = 0x14;
-            a0->buttons = 0;
-            a0->event = 0x1A;
-            UiAnim_SetVisible(equip_draw_sdata_00201D48, 0, 1);
+            ev->menu = 0x14;
+            ev->buttons = 0;
+            ev->event = 0x1A;
+            UiAnim_SetVisible(equip_menu_slot, 0, 1);
             UiProc_SetMarkedKeys(-2, -2);
             UiProc_SetRedTable(0, 0);
-            Snd_PlaySe(0x69, a0->se_volume);
-            a0->buttons = 0;
+            Snd_PlaySe(0x69, ev->se_volume);
+            ev->buttons = 0;
         }
     }
-    if (UiAnim_SetTarget(equip_draw_sdata_00201D48, 0, equip_draw_bss_004A28C0.cursor) ||
-            equip_draw_bss_004A28C0.list_open) {
-        if (equip_draw_bss_004A28C0.cursor != cur) {
-            Snd_PlaySe(0x66, a0->se_volume);
+    if (UiAnim_SetTarget(equip_menu_slot, 0, equip_menu.cursor) || equip_menu.list_open) {
+        if (equip_menu.cursor != cursor) {
+            Snd_PlaySe(0x66, ev->se_volume);
         }
-        equip_draw_bss_004A28C0.cursor = cur;
-        equip_draw_sbss_002021AC = 0;
+        equip_menu.cursor = cursor;
+        equip_menu_place_mode = 0;
     }
 }
 
-void Equip_SelectBest(s32 arg0) {
+void Equip_MarkWornItems(s32 in_stock) {
     s32 i;
 
     for (i = 99; i >= 0; i--) {
-        equip_draw_bss_004A18C0[i] = 0;
+        equip_worn_items[i] = 0;
     }
     for (i = 100; i < 0x400; i++) {
         Item_GetTable();
-        equip_draw_bss_004A18C0[i] = 0;
-        if (DbItem_GetName(i) && Item_IsDurabilityLow(i, arg0)) {
-            equip_draw_bss_004A18C0[i] = 1;
+        equip_worn_items[i] = 0;
+        if (DbItem_GetName(i) && Item_IsDurabilityLow(i, in_stock)) {
+            equip_worn_items[i] = 1;
         }
     }
-    UiProc_SetRedTable((s32)equip_draw_bss_004A18C0, 0);
+    UiProc_SetRedTable((s32)equip_worn_items, 0);
 }
 
-static void Equip_BuildList(s32 arg0) {
+static void Equip_BuildList(s32 slot) {
     s32 i;
-    ItemDefinition *base;
-    InventoryEntry *p;
-    ItemDefinition *e;
-    s32 v;
+    ItemDefinition *items;
+    InventoryEntry *entry;
+    ItemDefinition *item;
+    s32 item_id;
 
-    base = Item_GetTable();
-    equip_draw_sbss_002021B4 = 0;
-    memset(equip_draw_sdata_00201D4C, -1, 0x1000);
+    items = Item_GetTable();
+    equip_menu_item_count = 0;
+    memset(equip_menu_items, -1, 0x1000);
     for (i = 0; i < 0x400; i++) {
-        p = Inventory_GetEntry(ItemSort_GetItem(i));
-        if (!(p->count > 0)) {
+        entry = Inventory_GetEntry(ItemSort_GetItem(i));
+        if (!(entry->count > 0)) {
             if (ItemMenu_IsAmmo(ItemSort_GetItem(i)) == 0) {
                 continue;
             }
-            if (!(p->rounds > 0)) {
+            if (!(entry->rounds > 0)) {
                 continue;
             }
         }
-        e = &base[ItemSort_GetItem(i)];
-        if (arg0 < 2 && e->category != 2) {
+        item = &items[ItemSort_GetItem(i)];
+        if (slot < 2 && item->category != 2) {
             continue;
         }
-        if (!(arg0 < 2) && arg0 < 9) {
-            if (e->category != 1) {
+        if (!(slot < 2) && slot < 9) {
+            if (item->category != 1) {
                 continue;
             }
-            if (e->type != arg0 - 2) {
+            if (item->type != slot - 2) {
                 continue;
             }
         }
-        if (arg0 == 9) {
-            if (e->category != 0) {
+        if (slot == 9) {
+            if (item->category != 0) {
                 continue;
             }
             if (ItemSort_GetItem(i) == 0) {
                 continue;
             }
         }
-        v = ItemSort_GetItem(i);
-        equip_draw_sdata_00201D4C[equip_draw_sbss_002021B4] = v;
-        if (v == (s16)Equip_GetSlotItem(arg0)) {
-            equip_draw_bss_004A28C0.cursor = equip_draw_sbss_002021B4;
+        item_id = ItemSort_GetItem(i);
+        equip_menu_items[equip_menu_item_count] = item_id;
+        if (item_id == (s16)Equip_GetSlotItem(slot)) {
+            equip_menu.cursor = equip_menu_item_count;
         }
-        equip_draw_sbss_002021B4++;
+        equip_menu_item_count++;
     }
 }
 
-void Equip_CalcStatBars(u16 *a0, u16 *a1, u16 *a2, u16 *a3, s32 t0) {
-    ItemDefinition *e = &Item_GetTable()[t0];
+void Equip_CalcStatBars(u16 *bonus, u16 *damage, u16 *bonus_diff, u16 *damage_diff, s32 item_id) {
+    ItemDefinition *item = &Item_GetTable()[item_id];
 
-    memset(a1, 0, 0x10);
-    memset(a0, 0, 0x10);
-    memset(a3, 0, 0x10);
-    memset(a2, 0, 0x10);
-    if (t0 >= 0) {
-        switch (Item_GetCategory(t0)) {
+    memset(damage, 0, 0x10);
+    memset(bonus, 0, 0x10);
+    memset(damage_diff, 0, 0x10);
+    memset(bonus_diff, 0, 0x10);
+    if (item_id >= 0) {
+        switch (Item_GetCategory(item_id)) {
         case 1:
-            a0[0] = e->armour.stat_bonus[0];
-            a0[1] = e->armour.stat_bonus[1];
-            a0[2] = e->armour.stat_bonus[2];
-            a0[3] = e->armour.stat_bonus[3];
-            a0[4] = e->armour.stat_bonus[4];
-            a0[5] = e->armour.stat_bonus[5];
-            a0[6] = e->armour.stat_bonus[6];
-            a0[7] = e->armour.stat_bonus[7];
-            a1[0] = e->armour_ex.defense[0];
-            a1[1] = e->armour_ex.defense[1];
-            a1[2] = e->armour_ex.defense[2];
-            a1[3] = e->armour_ex.defense[3];
-            a1[4] = e->armour_ex.defense[4];
-            a1[5] = e->armour_ex.defense[5];
+            bonus[0] = item->armour.stat_bonus[0];
+            bonus[1] = item->armour.stat_bonus[1];
+            bonus[2] = item->armour.stat_bonus[2];
+            bonus[3] = item->armour.stat_bonus[3];
+            bonus[4] = item->armour.stat_bonus[4];
+            bonus[5] = item->armour.stat_bonus[5];
+            bonus[6] = item->armour.stat_bonus[6];
+            bonus[7] = item->armour.stat_bonus[7];
+            damage[0] = item->armour_ex.defense[0];
+            damage[1] = item->armour_ex.defense[1];
+            damage[2] = item->armour_ex.defense[2];
+            damage[3] = item->armour_ex.defense[3];
+            damage[4] = item->armour_ex.defense[4];
+            damage[5] = item->armour_ex.defense[5];
             break;
         case 2:
-            a1[0] = e->weapon.attack[0];
-            a1[1] = e->weapon.attack[1];
-            a1[2] = e->weapon.attack[2];
-            a1[3] = e->weapon.attack[3];
-            a1[4] = e->weapon.attack[4];
-            a1[5] = e->weapon.attack[5];
+            damage[0] = item->weapon.attack[0];
+            damage[1] = item->weapon.attack[1];
+            damage[2] = item->weapon.attack[2];
+            damage[3] = item->weapon.attack[3];
+            damage[4] = item->weapon.attack[4];
+            damage[5] = item->weapon.attack[5];
             break;
         }
     }
 }
 
-void Player_CalcStats(u16 *a0, u16 *a1, s32 *a2, s32 *a3, s32 *t0, s32 t1, s32 t2, s32 t3) {
-    PlayerData *base;
+void Player_CalcStats(u16 *stats, u16 *attack, s32 *weight, s32 *hp_max, s32 *mp_max, s32 slot,
+        s32 item_id, s32 from_stock) {
+    PlayerData *pd;
     s32 i;
-    Ids ids;
-    InventoryEntry col[10];
+    Ids equip;
+    InventoryEntry entries[10];
 
-    base = PlayerData_Get();
-    ids = *(Ids *)base->equip;
-    memset(col, 0, 0x28);
-    if (t1 >= 0) {
-        Equip_Assign(ids.v, t1, t2);
+    pd = PlayerData_Get();
+    equip = *(Ids *)pd->equip;
+    memset(entries, 0, 0x28);
+    if (slot >= 0) {
+        Equip_Assign(equip.v, slot, item_id);
     }
     for (i = 0; i < 10; i++) {
-        if (ids.v[i] != -1) {
-            col[i] = base->inventory[ids.v[i]];
-            if (i == t1 && t3 != 0) {
-                col[i].durability = Inventory_GetSlot(ids.v[i])->durability;
+        if (equip.v[i] != -1) {
+            entries[i] = pd->inventory[equip.v[i]];
+            if (i == slot && from_stock != 0) {
+                entries[i].durability = Inventory_GetSlot(equip.v[i])->durability;
             }
         }
     }
-    Player_CalcStatsFor(a0, NULL, a1, NULL, ids.v, col, 3);
-    *a2 = Stats_CalcWeight();
-    *a3 = Stats_CalcMaxHp(a0);
-    *t0 = Stats_CalcMaxMp(a0);
+    Player_CalcStatsFor(stats, NULL, attack, NULL, equip.v, entries, 3);
+    *weight = Stats_CalcWeight();
+    *hp_max = Stats_CalcMaxHp(stats);
+    *mp_max = Stats_CalcMaxMp(stats);
 }
 
-static void EquipProc_Pos(s32 i, UiAnimDraw *a, UiAnimList *b) {
-    UiAnim *t;
+static void EquipProc_Pos(s32 i, UiAnimDraw *draw, UiAnimList *list) {
+    UiAnim *anim;
 
-    UiAnim_Get(equip_draw_sdata_00201D48, &t);
-    switch (equip_draw_sbss_002021AC) {
+    UiAnim_Get(equip_menu_slot, &anim);
+    switch (equip_menu_place_mode) {
     case 0:
-        a->t = b->pos - (f32)i;
+        draw->t = list->pos - (f32)i;
         break;
     case 2:
-        if (i >= equip_draw_bss_004A28C0.cursor - 3 && i <= equip_draw_bss_004A28C0.cursor + 3) {
-            a->t = equip_draw_sdata_00201D50[i] = b->pos - (f32)i;
+        if (i >= equip_menu.cursor - 3 && i <= equip_menu.cursor + 3) {
+            draw->t = equip_menu_item_pos[i] = list->pos - (f32)i;
         } else {
-            a->t = equip_draw_sdata_00201D50[i] = -5.0f;
+            draw->t = equip_menu_item_pos[i] = -5.0f;
         }
         break;
     }
 }
 
-s32 equip_draw_sdata_00201D48 = 6;
-s32 *equip_draw_sdata_00201D4C = (s32 *)equip_draw_bss_00495B60;
-f32 *equip_draw_sdata_00201D50 = (f32 *)equip_draw_bss_00496B60;
-f32 equip_draw_sdata_00201D54 = -2.99f;
-f32 equip_draw_sdata_00201D58 = -2.99f;
-f32 equip_draw_sdata_00201D5C = -2.99f;
+s32 equip_menu_slot = 6;
+s32 *equip_menu_items = (s32 *)equip_draw_bss_00495B60;
+f32 *equip_menu_item_pos = (f32 *)equip_draw_bss_00496B60;
+f32 equip_menu_list_fade = -2.99f;
+f32 equip_menu_slots_fade = -2.99f;
+f32 equip_menu_fade = -2.99f;

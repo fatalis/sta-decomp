@@ -134,7 +134,7 @@ s32 Enemy_CheckOutOfRange(Actor *actor) {
         if (actor->area && *actor->area) {
             range = 100.0f * u2f((*actor->area)->sys->unk_C3);
         }
-        Player_GetPos(&player_pos);
+        Player_GetFootPos(&player_pos);
         {
             f32 dy = player_pos.y - actor->body->ctl.body->pos.y;
 

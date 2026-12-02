@@ -1,43 +1,43 @@
 #include "game/item.h"
 
-s32 Equip_GetMainDamageType(s32 arg0) {
-    ItemDefinition *base;
-    u16 m;
-    s32 r;
-    s16 i;
+s32 Equip_GetMainDamageType(s32 item_id) {
+    ItemDefinition *items;
+    u16 best;
+    s32 kind;
+    s16 idx;
 
-    base = Item_GetTable();
-    m = 0;
-    i = arg0;
-    r = 0;
-    if (i < 0 && i >= 0x400) {
+    items = Item_GetTable();
+    best = 0;
+    idx = item_id;
+    kind = 0;
+    if (idx < 0 && idx >= 0x400) {
         return 1;
     }
-    if (base[i].category != 2) {
+    if (items[idx].category != 2) {
         return 0;
     }
-    if (base[i].weapon.attack[0] > 0) {
-        m = base[i].weapon.attack[0];
-        r = 0;
+    if (items[idx].weapon.attack[0] > 0) {
+        best = items[idx].weapon.attack[0];
+        kind = 0;
     }
-    if (m < base[i].weapon.attack[1]) {
-        m = base[i].weapon.attack[1];
-        r = 1;
+    if (best < items[idx].weapon.attack[1]) {
+        best = items[idx].weapon.attack[1];
+        kind = 1;
     }
-    if (m < base[i].weapon.attack[2]) {
-        m = base[i].weapon.attack[2];
-        r = 2;
+    if (best < items[idx].weapon.attack[2]) {
+        best = items[idx].weapon.attack[2];
+        kind = 2;
     }
-    if (m < base[i].weapon.attack[3]) {
-        m = base[i].weapon.attack[3];
-        r = 3;
+    if (best < items[idx].weapon.attack[3]) {
+        best = items[idx].weapon.attack[3];
+        kind = 3;
     }
-    if (m < base[i].weapon.attack[4]) {
-        m = base[i].weapon.attack[4];
-        r = 4;
+    if (best < items[idx].weapon.attack[4]) {
+        best = items[idx].weapon.attack[4];
+        kind = 4;
     }
-    if (base[i].weapon.attack[5] > m) {
-        r = 5;
+    if (items[idx].weapon.attack[5] > best) {
+        kind = 5;
     }
-    return r;
+    return kind;
 }

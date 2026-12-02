@@ -2,16 +2,16 @@
 #include "game/player.h"
 
 InventoryEntry *PlayerData_GetEquipEntry(void) {
-    PlayerData *t = PlayerData_Get();
-    s16 k;
+    PlayerData *pd = PlayerData_Get();
+    s16 item_id;
 
-    if (t->flags.b & 1) {
-        k = t->equip[1];
+    if (pd->flags.b & 1) {
+        item_id = pd->equip[1];
     } else {
-        k = t->equip[0];
+        item_id = pd->equip[0];
     }
-    if (k >= 0 && k <= 0x3FF) {
-        return &t->inventory[k];
+    if (item_id >= 0 && item_id <= 0x3FF) {
+        return &pd->inventory[item_id];
     }
     return NULL;
 }

@@ -194,11 +194,11 @@ void Proj_UpdateHoming(FxParticle *fx, f32 dt) {
     sceVu0AddVector(&fx->pos, &fx->pos, &offset);
     fx->pos.w = 1.0f;
     has_player = 0;
-    if (player_sbss_002022E4 != 0 && player_sbss_002022E4->body != 0) {
+    if (player_actor != 0 && player_actor->body != 0) {
         has_player = 1;
     }
     Vec_GetYawPitchBetween(fx, (Vec *)&fx->m.m[2],
-            has_player ? &player_sbss_002022E4->body->ctl.pos : &vec_origin, &yaw, 0);
+            has_player ? &player_actor->body->ctl.pos : &vec_origin, &yaw, 0);
     heading = atan2f(fx->m.m[2].x, fx->m.m[2].z);
     yaw += heading;
     if (PI < fabsf(yaw - fx->work.y)) {
@@ -229,7 +229,7 @@ void Proj_UpdateHoming(FxParticle *fx, f32 dt) {
     }
     sceVu0ScaleVector(&beam_end, &fx->m.m[1], pitch);
     sceVu0AddVector(&beam_end, &beam_end, &fx->pos);
-    target = player_sbss_002022E4;
+    target = player_actor;
     if (Proj_FindTarget(fx, &beam_end, target, &part_idx, 0, fx->param_vec.z)) {
         Proj_SpawnAttack(fx->inst, target, (u8)part_idx, 0x2B);
         fx->life = fx->b1 = 0;

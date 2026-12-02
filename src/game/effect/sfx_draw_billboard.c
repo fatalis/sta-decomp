@@ -79,11 +79,11 @@ void Sfx_DrawBillboard(FxInstance *inst, FxNode *node, FxEmitter *emitter, FxDra
             fade_near = fog->range.z;
             fade_far = fog->range.w;
             has_body = 0;
-            if (player_sbss_002022E4 && player_sbss_002022E4->body) {
+            if (player_actor && player_actor->body) {
                 has_body = 1;
             }
             if (has_body) {
-                eye = &player_sbss_002022E4->body->ctl.pos;
+                eye = &player_actor->body->ctl.pos;
             } else {
                 eye = &vec_origin;
             }

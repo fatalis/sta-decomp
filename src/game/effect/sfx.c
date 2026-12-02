@@ -93,7 +93,7 @@ s32 Sfx_SetAttack(FxInstance *inst, Attack *attack) {
 inline s32 Sfx_PlayerHasBody(void) {
     s32 result = 0;
 
-    if (player_sbss_002022E4 != NULL && player_sbss_002022E4->body != NULL) {
+    if (player_actor != NULL && player_actor->body != NULL) {
         result = 1;
     }
     return result;
@@ -121,7 +121,7 @@ void Sfx_AimMatrix(s8 *mtx, f32 max_yaw, f32 max_pitch) {
     if (mtx != NULL) {
         rows = mtx;
         Vec_GetYawPitchBetween(rows + 12, rows + 8,
-                Sfx_PlayerHasBody() ? &player_sbss_002022E4->body->ctl.pos : &vec_origin, &yaw_to,
+                Sfx_PlayerHasBody() ? &player_actor->body->ctl.pos : &vec_origin, &yaw_to,
                 &pitch_to);
         yaw = yaw_to;
         yaw = fabsf(yaw) < max_yaw ? yaw : max_yaw * (f32)(yaw < 0.0f ? -1 : 1);

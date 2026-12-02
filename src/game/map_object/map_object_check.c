@@ -35,7 +35,7 @@ s32 MapObj_CheckFacing(MapObjArea *area, s32 idx) {
     if (state->status) {
         return 0;
     }
-    Player_GetPos(player_pos);
+    Player_GetFootPos(player_pos);
     sceVu0SubVector(delta, player_pos, &frame->bones[1].m.m[3]);
     if (!node->unk_13.f.b3) {
         delta[1] = 0.0f;
@@ -83,7 +83,7 @@ s32 MapObj_IsActorNear(Vec *center, s32 with_y, f32 radius) {
     Actor *actor;
 
     radius = radius * radius;
-    Player_GetPos(&pos);
+    Player_GetFootPos(&pos);
     if (with_y != 0) {
         if (Vec_DistSq(&pos, center) <= radius) {
             return 1;

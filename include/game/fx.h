@@ -176,7 +176,7 @@ typedef struct {
     FxMod mods[1]; /* 0x108 x4 of them, then x7's tables and the keys */
 } FxEmitter;
 /* How an emitter's particles react to a hit: four of these follow its modifiers and the tables
- * x5 and x6 count (Attack_GetParams). */
+ * x5 and x6 count (Attack_GetHitRules). */
 typedef struct FxHitRule {
     f32 chance; /* percent that the particle ends at the hit */
     f32 bounce; /* Attack_Ricochet: percent of the speed it bounces off a map vertex with */

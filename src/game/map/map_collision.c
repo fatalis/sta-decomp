@@ -50,7 +50,7 @@ s32 MapObj_CheckActivate(MapObjArea *area, s32 entry_idx, s32 type) {
     state = &area->states[entry_idx];
     obj_id = entry->id % 100;
     if (obj_id != 0) {
-        ctl = &player_sbss_002022E4->body->ctl;
+        ctl = &player_actor->body->ctl;
         sceVu0CopyVector(&player_pos, &ctl->pos);
         angle = PI + ctl->body->rot.y;
         yaw = 180.0f *

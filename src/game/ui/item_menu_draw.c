@@ -452,7 +452,7 @@ static void ItemMenu_UpdateSoulPot(MenuEvent *ev) {
             Player_AddBaseStats(soul_pot_points);
             memset(soul_pot_points, 0, 0x10);
             Player_RecalcStats(3);
-            Player_RefreshEquipModel(1);
+            Player_SetupGauges(1);
             item_menu.delay = 15.0f;
             item_menu.flags.f.b0 = 0;
             item_menu.state = 1;

@@ -1,6 +1,6 @@
 /* Actors: the player (id 0) and the enemies. EnemyData_Alloc allocates
  * one (0x750) and puts its handle in a slot of actor_list; the player's
- * is also player_sbss_002022E4. Members named by offset are not understood. */
+ * is also player_actor. Members named by offset are not understood. */
 #ifndef ACTOR_H
 #define ACTOR_H
 
@@ -33,18 +33,18 @@ typedef struct {
 
 /* Motion/collision state inside ActorBody. The player's goes on from 0x360. */
 typedef struct ActorCtl {
-    f32 scale[3]; /* 0x000 Enemy_UpdateModelMatrix puts them on the matrix diagonal */
-    MdlRes **model; /* 0x00C the actor's model */
-    struct ActorBody *base; /* 0x010 */
+    f32 scale[3]; /* Enemy_UpdateModelMatrix puts them on the matrix diagonal */
+    MdlRes **model; /* the actor's model */
+    struct ActorBody *base;
     struct ActorPart *parts;
-    struct ActorBody *body; /* 0x018 the same as base */
+    struct ActorBody *body; /* the same as base */
     struct ActorDef *def;
     ActorMotion *motions; /* the actor's motion table */
     MdlInst **inst_handle;
     MdlInst *inst;
-    MdlFrame *frame; /* 0x02C the current frame (Mdl_GetFrameData) */
+    MdlFrame *frame; /* the current frame (Mdl_GetFrameData) */
     u8 pad_30[0x10];
-    Vec pos; /* 0x040 */
+    Vec pos;
     Vec velocity;
     Mtx orient;
     Vec root_motion;
@@ -59,104 +59,104 @@ typedef struct ActorCtl {
     s32 unk_364;
     u8 pad_368[0x8];
     f32 unk_370;
-    f32 unk_374;
-    struct FxInstance *unk_378;
-    f32 unk_37C;
-    f32 unk_380;
-    f32 unk_384;
-    f32 unk_388;
-    u32 unk_38C;
-    struct PlayerData *status; /* 0x390 the player data (PlayerData_Get) */
-    s8 attack_gauge_max; /* 0x394 HUD pips: 1-3 by weapon weight + Vitality / 300, or the magazine */
-    s8 magic_gauge_max; /* 0x395 1-3 by the ring's MP cost + Mind / 300 */
-    s8 attack_gauge; /* 0x396 filled at a rate from the weapon weight and Dexterity */
-    s8 magic_gauge; /* 0x397 filled at a rate from the ring's MP cost and Concentration */
+    f32 cast_delay;
+    struct FxInstance *spell_sfx;
+    f32 look_at_speed;
+    f32 bob;
+    f32 bob_pos;
+    f32 bob_vel;
+    u32 bob_phase;
+    struct PlayerData *status; /* the player data (PlayerData_Get) */
+    s8 attack_gauge_max; /* HUD pips: 1-3 by weapon weight + Vitality / 300, or the magazine */
+    s8 magic_gauge_max; /* 1-3 by the ring's MP cost + Mind / 300 */
+    s8 attack_gauge; /* filled at a rate from the weapon weight and Dexterity */
+    s8 magic_gauge; /* filled at a rate from the ring's MP cost and Concentration */
     s16 attack_gauge_timer;
     s16 magic_gauge_timer;
-    u32 weapon_type : 8; /* 0x39C Item_GetType of the weapon in hand */
-    u32 unk_39D_0 : 4;
+    u32 weapon_type : 8; /* Item_GetType of the weapon in hand */
+    u32 air_level_time : 4;
     u32 unk_39D_4 : 1;
     u32 pickup_put_back : 1; /* the picked item is put back, not taken */
     u32 pickup_reach : 4; /* frames of the hand moving to the item, up to 15 */
     u32 pickup_return : 4; /* frames of the hand coming back */
-    u32 slide_time : 6; /* Player_UpdateSlide runs while it is non-zero */
+    u32 climb_time : 6; /* Player_UpdateClimb runs while it is non-zero */
     u32 unk_39F_4 : 1;
-    u32 unk_39F_5 : 3;
-    u16 unk_3A0_0 : 1; /* 0x3A0 Player_UpdateFall runs while it is set */
+    u32 climb_off_time : 3;
+    u16 free_move : 1; /* Player_UpdateFreeMove runs while it is set */
     u16 unk_3A0_1 : 6;
     u16 air_time : 6; /* frames since the ground was touched, up to 63 */
     u16 running : 1;
-    u16 unk_3A1_6 : 1;
-    u16 on_ladder : 1;
-    u8 on_ground : 1; /* 0x3A2 */
-    u8 look_at_pending : 1; /* Camera_SetPosition's look_at waits for Camera_LookAt */
+    u16 hurt : 1;
+    u16 in_water : 1;
+    u8 on_ground : 1;
+    u8 look_at_pending : 1; /* Camera_SetLookAt's look_at waits for Camera_LookAt */
     u8 step_se_played : 1;
-    u8 unk_3A2_3 : 1;
-    u8 unk_3A2_4 : 1;
+    u8 spell_cast : 1;
+    u8 dead : 1;
     u8 ranged_kind : 2; /* 0 none, 1 ranged weapon, 2 sniper rifle */
     u8 unk_3A2_7 : 1;
     u8 unk_3A3;
-    f32 unk_3A4;
-    struct MemPoolBlock *textures; /* 0x3A8 the texture archive Player_LoadModel loads */
-    u8 unk_3AC;
-    s8 unk_3AD;
-    s8 unk_3AE;
-    u8 unk_3AF;
-    struct Texture *unk_3B0;
-    struct Texture *unk_3B4;
-    s16 unk_3B8;
-    s16 unk_3BA;
-    s16 unk_3BC;
-    u8 unk_3BE;
-    u8 unk_3BF;
-    struct Obj3D *unk_3C0;
-    struct Obj3D *unk_3C4;
-    struct Obj3D *unk_3C8;
-    s8 unk_3CC;
-    s8 unk_3CD;
-    s8 unk_3CE;
-    s8 unk_3CF;
-    f32 unk_3D0;
-    u8 unk_3D4;
-    u8 unk_3D5;
-    u8 unk_3D6_0 : 1; /* 0x3D6 */
-    u8 unk_3D6_1 : 1;
-    u8 unk_3D6_2 : 1;
-    u8 unk_3D6_3 : 1;
+    f32 fall_pitch;
+    struct MemPoolBlock *textures; /* the texture archive Player_InitActor loads */
+    u8 bubble_timer;
+    s8 recoil_x;
+    s8 recoil_y;
+    u8 spawn_time;
+    struct Texture *scope_tex;
+    struct Texture *status_tex;
+    s16 weapon_r_id;
+    s16 weapon_l_id;
+    s16 arms_id;
+    u8 hurt_flash;
+    u8 surface;
+    struct Obj3D *weapon_r_obj;
+    struct Obj3D *weapon_l_obj;
+    struct Obj3D *arms_obj;
+    s8 attack_input;
+    s8 attack_kind;
+    s8 last_attack_kind;
+    s8 motion_row;
+    f32 scope_zoom;
+    u8 aim_timer;
+    u8 arm_state;
+    u8 attacking : 1;
+    u8 reloading : 1;
+    u8 hit_event : 1;
+    u8 hand_switch : 1;
     u8 unk_3D6_4 : 1;
-    u8 unk_3D6_5 : 1;
-    u8 unk_3D6_6 : 1;
-    u8 unk_3D6_7 : 1;
-    u8 unk_3D7_0 : 1;
-    u8 unk_3D7_1 : 2;
+    u8 bounced : 1;
+    u8 attack_held : 1;
+    u8 motion_loop : 1;
+    u8 motion_reverse : 1;
+    u8 motion_ended : 2;
     u8 unk_3D7_3 : 5;
     u8 pad_3D8[0x8];
-    u16 unk_3E0[8];
-    Vec unk_3F0;
+    u16 hit_slots[8];
+    Vec impulse;
     Vec look_at;
-    s32 unk_410;
-    struct Obj3D *unk_414;
-    u16 weight; /* 0x418 carried, in tenths */
+    s32 last_damage;
+    struct Obj3D *pickup_target;
+    u16 weight; /* carried, in tenths */
     u16 weight_limit;
     u8 pad_41C[0x2];
-    u16 unk_41E;
-    s8 worst_status; /* 0x420 Player_GetWorstStatus: the status effect to show, -1 none */
+    u16 death_time;
+    s8 worst_status; /* Player_GetWorstStatus: the status effect to show, -1 none */
     s8 worst_status_level;
-    u16 unk_422;
+    u16 status_time;
     u8 pad_424[0x4];
-    f32 unk_428;
-    f32 unk_42C;
-    f32 unk_430;
-    f32 unk_434;
-    f32 unk_438[4];
-    struct Texture *tex[2]; /* 0x448 Player_LoadModel's Tex_Find results */
-    struct Texture *unk_450;
-    f32 unk_454;
+    f32 move_speed;
+    f32 turn_speed;
+    f32 shake_x;
+    f32 shake_y;
+    f32 shake[4];
+    struct Texture *tex[2]; /* Player_InitActor's Tex_Find results */
+    struct Texture *crosshair_tex;
+    f32 prev_bob;
     u8 pad_458[0x8];
-    u16 stats[8]; /* 0x460 the base stats with the equipment's added */
-    u16 attack[8]; /* 0x470 Slash, Break, Pierce, Element, Solvent, Spirit (Stats_CalcDefense) */
-    u32 inflict[8]; /* 0x480 the status the weapons inflict */
-    u32 resist[8]; /* 0x4A0 the armour's status resist, percent */
+    u16 stats[8]; /* the base stats with the equipment's added */
+    u16 attack[8]; /* Slash, Break, Pierce, Element, Solvent, Spirit (Stats_CalcHandsAttack) */
+    u32 inflict[8]; /* the status the weapons inflict */
+    u32 resist[8]; /* the armour's status resist, percent */
 } ActorCtl;
 
 typedef struct ActorBody {
@@ -526,15 +526,15 @@ typedef struct Actor {
     u8 pad_714[0x3C];
 } Actor;
 
-extern Actor *player_sbss_002022E4;
+extern Actor *player_actor;
 
 static inline ActorCtl *Player_GetCtl(void) {
-    if (player_sbss_002022E4 == 0) {
+    if (player_actor == 0) {
         return 0;
     }
-    if (player_sbss_002022E4->body == 0) {
+    if (player_actor->body == 0) {
         return 0;
     }
-    return &player_sbss_002022E4->body->ctl;
+    return &player_actor->body->ctl;
 }
 #endif

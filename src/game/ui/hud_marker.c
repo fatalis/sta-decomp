@@ -55,7 +55,7 @@ void Hud_AddHitMarker(f32 *pos, s32 kind) {
     if (ctl == 0) {
         return;
     }
-    if (ctl->on_ladder) {
+    if (ctl->in_water) {
         return;
     }
     if (!Game_GetFlag54b6()) {

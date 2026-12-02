@@ -1581,7 +1581,7 @@ void EnemyCmd_HoldItem(ScriptCmd *cmd) {
     f32 ahead = cmd->args[3].v.f;
     f32 up = cmd->args[4].v.f;
     f32 side = cmd->args[5].v.f;
-    s8 result = Player_ThrowItem();
+    s8 result = Player_StepGiveItem();
 
     if (result == -1) {
         Enemy_CopyPosition(actor, &pos);
@@ -1593,7 +1593,7 @@ void EnemyCmd_HoldItem(ScriptCmd *cmd) {
         pos.x = pos.x + dir.x * side;
         pos.z = pos.z + dir.z * side;
         Enemy_CopyRotation(actor, &rot);
-        result = Player_HoldItem((s16)item_id, (u8)k, &pos, &rot);
+        result = Player_StartGiveItem((s16)item_id, (u8)k, &pos, &rot);
     }
     if (result == 0) {
         *out = 0;
@@ -1624,7 +1624,7 @@ void EnemyCmd_PlaceItem(ScriptCmd *cmd) {
     f32 ahead = cmd->args[2].v.f;
     f32 up = cmd->args[3].v.f;
     f32 side = cmd->args[4].v.f;
-    s8 result = Player_DropItem();
+    s8 result = Player_StepReceiveItem();
 
     if (result == -1) {
         Vec pos;
@@ -1640,7 +1640,7 @@ void EnemyCmd_PlaceItem(ScriptCmd *cmd) {
         pos.x += dir.x * side;
         pos.z += dir.z * side;
         Enemy_CopyRotation(actor, &rot);
-        result = Player_PlaceItem((s16)item_id, &pos, &rot, 0);
+        result = Player_StartReceiveItem((s16)item_id, &pos, &rot, 0);
     }
     if (result == 0) {
         *out = 0;

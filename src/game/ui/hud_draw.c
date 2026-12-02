@@ -89,7 +89,7 @@ static void Hud_DrawStatus(UiList *l, UiSpriteGroup *t) {
     fp = PlayerData_Get();
     Hud_UpdateGauges();
     if (Player_Exists()) {
-        s = &player_sbss_002022E4->body->ctl;
+        s = &player_actor->body->ctl;
     } else {
         return;
     }

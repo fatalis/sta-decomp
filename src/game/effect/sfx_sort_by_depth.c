@@ -33,7 +33,7 @@ void Sfx_SortByDepth(u16 head) {
     if (head == 0xFFFF) {
         return;
     }
-    Actor_BuildRotMatrix(player_sbss_002022E4, &inv_rot);
+    Actor_BuildRotMatrix(player_actor, &inv_rot);
     sceVu0InversMatrix(&inv_rot, &inv_rot);
     sceVu0MulMatrix(&view, &proj_view_screen, &inv_rot);
     cursor = fx_sorted_head;

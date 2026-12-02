@@ -142,7 +142,7 @@ void Shop_ApplyTransaction(void) {
         } else if (e3->category == 2) {
             entry->durability = e3->max_durability;
         }
-        Equip_SelectBest(0);
+        Equip_MarkWornItems(0);
         break;
     }
     }

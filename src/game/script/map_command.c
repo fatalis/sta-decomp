@@ -1352,7 +1352,7 @@ void MapCmd_WarpPlayer(ScriptCmd *cmd) {
     pos.y = y;
     pos.z = z;
     pos.w = 1.0f;
-    Player_Warp(&pos);
+    Player_Push(&pos);
 }
 
 void MapCmd_RemoveItem(ScriptCmd *cmd) {
@@ -1364,7 +1364,7 @@ void MapCmd_AddItem(ScriptCmd *cmd) {
 }
 
 void MapCmd_GetPlayerRotation(ScriptCmd *cmd) {
-    ActorCtl *ctl = &player_sbss_002022E4->body->ctl;
+    ActorCtl *ctl = &player_actor->body->ctl;
     f32 *out_x = Script_GetArgPtr((void *)cmd, 0);
     f32 *out_y = Script_GetArgPtr((void *)cmd, 1);
     f32 *out_z = Script_GetArgPtr((void *)cmd, 2);
@@ -1377,7 +1377,7 @@ void MapCmd_GetPlayerRotation(ScriptCmd *cmd) {
 }
 
 void MapCmd_SetPlayerRotation(ScriptCmd *cmd) {
-    ActorCtl *ctl = &player_sbss_002022E4->body->ctl;
+    ActorCtl *ctl = &player_actor->body->ctl;
 
     if (ctl) {
         ctl->body->rot.x = PI * cmd->args[0].v.f / 180.0f;
@@ -1389,12 +1389,12 @@ void MapCmd_SetPlayerRotation(ScriptCmd *cmd) {
 void MapCmd_SetPlayerPos(ScriptCmd *cmd) {
     Vec pos;
 
-    Player_GetPosB(&pos);
+    Player_GetHeadPos(&pos);
     pos.x = cmd->args[0].v.f;
     pos.y = cmd->args[1].v.f;
     pos.z = cmd->args[2].v.f;
     pos.w = 1.0f;
-    Player_SetPosAndGround(&pos);
+    Player_SetPosAndYaw(&pos);
 }
 
 void MapCmd_GetDistToObject(ScriptCmd *cmd) {
@@ -1417,7 +1417,7 @@ void MapCmd_GetDistToObject(ScriptCmd *cmd) {
             if (state != NULL) {
                 frame = Mdl_GetFrameData(((MapObjState *)state)->model);
                 if (frame != NULL) {
-                    ctl = &player_sbss_002022E4->body->ctl;
+                    ctl = &player_actor->body->ctl;
                     if (ctl != NULL) {
                         sceVu0CopyVector(&player_pos, &ctl->pos);
                         sceVu0CopyMatrix(&node_mtx, &frame->bones[1].m);
@@ -1472,7 +1472,7 @@ void MapCmd_ConvertIntFloat(ScriptCmd *cmd) {
 }
 
 void MapCmd_GetPlayerYaw(ScriptCmd *cmd) {
-    ActorCtl *ctl = &((Actor *)player_sbss_002022E4)->body->ctl;
+    ActorCtl *ctl = &((Actor *)player_actor)->body->ctl;
     f32 *out = (f32 *)Script_GetArgPtr((void *)cmd, 0);
     f32 yaw;
 
@@ -1500,7 +1500,7 @@ void MapCmd_GetPlayerPos(ScriptCmd *cmd) {
     f32 *out_z = Script_GetArgPtr(cmd, 2);
     f32 pos[4];
 
-    Player_GetPosB(pos);
+    Player_GetHeadPos(pos);
     *out_x = pos[0];
     *out_y = pos[1];
     *out_z = pos[2];
@@ -1775,7 +1775,7 @@ void MapCmd_GetObjectPos(ScriptCmd *cmd) {
 }
 
 void MapCmd_SetCameraParams(ScriptCmd *cmd) {
-    Camera_SetParams(cmd->args[0].v.f, cmd->args[1].v.f, cmd->args[2].v.f, cmd->args[3].v.f);
+    Camera_StartShake(cmd->args[0].v.f, cmd->args[1].v.f, cmd->args[2].v.f, cmd->args[3].v.f);
 }
 
 void MapCmd_Vibrate(ScriptCmd *cmd) {

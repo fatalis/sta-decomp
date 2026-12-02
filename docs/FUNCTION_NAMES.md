@@ -11,10 +11,10 @@ How sure the name is accurate and representative:
 
 | certainty | meaning | functions |
 | ---: | --- | ---: |
-| 3 | clear evidence in the function itself (file-path strings, SDK calls, an unambiguous body) | 172 |
-| 2 | well supported by its callees and callers, or by the game data its body reads | 809 |
-| 1 | subsystem clear, exact role guessed; or a purely mechanical name (`Enemy_Get5B4b5`) | 520 |
-| 0 | best guess from shape and callees | 722 |
+| 3 | clear evidence in the function itself (file-path strings, SDK calls, an unambiguous body) | 174 |
+| 2 | well supported by its callees and callers, or by the game data its body reads | 867 |
+| 1 | subsystem clear, exact role guessed; or a purely mechanical name (`Enemy_Get5B4b5`) | 511 |
+| 0 | best guess from shape and callees | 671 |
 
 Evidence is what this repository's code and the retail disc show. A name
 shared with another game's decompilation (King's Field IV) is not evidence on
@@ -854,6 +854,68 @@ A certainty change without a rename is logged the same way.
 | 2026-12-01 | `001A9FA0` | `Bestiary_SetKilled` -> `Bestiary_MarkSeen`, 1 -> 1 | sets the creature's flag that both EnemyCmd_RegisterSeen and EnemyCmd_RegisterKill set (bit 0, the one Bestiary_WasSeen tests): the seen flag |
 | 2026-12-01 | `0019E400` | `PauseMenu_Update` -> `PauseMenu_HandleInput`, 0 -> 2 | the pause menu's input: up and down pick an entry, OK opens the item menu (0x15), equipment (0x16), databook (0x18), load menu (9) or options (13), cancel returns to the game |
 | 2026-12-01 | `0019E2F0` | `PauseMenu_Open` -> `PauseMenu_Update`, 0 -> 2 | the update handler of menu 0x14, the pause menu: sets up its list on opening (event 0x19), then runs PauseMenu_HandleInput once the delay has run out; it opens nothing |
+| 2026-12-01 | `001CC390` | `Item_GetMotionId` -> `Item_GetWeight`, 0 -> 3 | returns ItemDefinition.weight of the item (0 outside 0-0x3FF); the player's arm-motion setup subtracts 0.01 per unit from the swing speed (25 more above 3), it is no motion index |
+| 2026-12-01 | `001CE370` | `Player_ApplyEquipVisualA` -> `Player_FillMagicGauge`, 0 -> 2 | adds one to ActorCtl.magic_gauge (up to magic_gauge_max) each time magic_gauge_timer passes 30 * (0.03 * mp_cost - 0.00003 * Concentration * mp_cost) frames of the ring in slot 6; draws nothing |
+| 2026-12-01 | `001CE4B0` | `Player_ApplyEquipVisualB` -> `Player_FillAttackGauge`, 0 -> 2 | for a melee weapon (ranged kind 0) adds one to ActorCtl.attack_gauge each time attack_gauge_timer passes (0.3 + 0.05 * weight - 0.00004 * Dexterity * weight) * 30 frames; draws nothing |
+| 2026-12-01 | `001CE660` | `Player_UpdateEquipModelA` -> `Player_SetupMagicGauge`, 1 -> 2 | sets magic_gauge_max from the ring's MP cost (1 at 100 or more, 2 at 50, else 3) plus Mind / 300, capped at 6, and clears or clamps the gauge (the flag clears it); no ring or no spell empties it |
+| 2026-12-01 | `001CE7D0` | `Player_UpdateEquipModel` -> `Player_SetupAttackGauge`, 0 -> 2 | sets attack_gauge_max from the weapon weight (1 at 30 or more, 2 at 15, else 3) plus Vitality / 300, capped at 6, or the magazine size for a gun (gauge = rounds loaded) and a bow (gauge 0); the flag clears the gauge |
+| 2026-12-01 | `001CEA50` | `Player_RefreshEquipModel` -> `Player_SetupGauges`, 0 -> 2 | calls Player_SetupAttackGauge and Player_SetupMagicGauge on the player's ActorCtl with its flag; the equipment menu passes 1 after a change |
+| 2026-12-01 | `001D0000` | `Stats_CalcDefense` -> `Stats_CalcHandsAttack`, 0 -> 2 | fills the six attack values (and the inflicted status) of the weapons in the hands of the mask (bit 0 right, bit 1 left; a two-handed weapon replaces them), adds the ring's six values and the stat bonus of Stats_AddWeighted: Player_RecalcStats stores it in ActorCtl.attack; no defense is computed |
+| 2026-12-01 | `0019A0D0` | `Equip_SelectBest` -> `Equip_MarkWornItems`, 0 -> 2 | sets a flag per item id (100-1023) where Item_IsDurabilityLow holds and hands the table to UiProc_SetRedTable, so the menus draw worn items in red; it selects nothing |
+| 2026-12-01 | `001CA960` | `Player_ThrowItem` -> `Player_StepGiveItem`, 0 -> 2 | the step of Player_StartGiveItem: waits for the item object to settle, moves it to the hand over 15 frames, then to the target position and rotation and frees it; -1 when no item is held, 1 when done |
+| 2026-12-01 | `001CAB20` | `Player_HoldItem` -> `Player_StartGiveItem`, 0 -> 2 | spawns the item at the position given (an NPC's, from the enemy script), removes count from the inventory and starts the hand animation Player_StepGiveItem plays: the player hands an item over |
+| 2026-12-01 | `001CAC30` | `Player_DropItem` -> `Player_StepReceiveItem`, 0 -> 2 | the step of Player_StartReceiveItem: moves the offered item toward the hand, adds it to the inventory (Inventory_Give) when the player presses the button 0x2000, then brings it to the hand and frees it; 1 when done |
+| 2026-12-01 | `001CADF0` | `Player_PlaceItem` -> `Player_StartReceiveItem`, 0 -> 2 | spawns the item an NPC offers at the position given (enemy script) and starts Player_StepReceiveItem; nothing is given until the player accepts |
+| 2026-12-01 | `001D2890` | `Attack_TestActor` -> `Attack_FindHitPart`, 0 -> 2 | returns the index of the nearest of the actor's targetable parts (ActorPartDef bit, kinds 1 and 2 skipped for enemies) that the particle's segment crosses, and that hit, or -1 |
+| 2026-12-01 | `001D2A70` | `Attack_IsNull` -> `Attack_IsPlayer`, 1 -> 2 | returns whether the actor's id (its first u16) is 0, the player; Attack_TraceProjectile skips the player with it unless the hit rules allow the player |
+| 2026-12-01 | `001D2A80` | `Attack_GetHitMask` -> `Attack_GetActorMask`, 0 -> 2 | ors the actor kinds the particle's four hit rules hit (1 player, 2 4 8 the enemy kinds); Attack_TraceProjectile tests the actors against it |
+| 2026-12-01 | `001D2C60` | `Attack_GetParams` -> `Attack_GetHitRules`, 0 -> 2 | returns the particle's emitter's four FxHitRule records (the same address every hit-rule loop computes) |
+| 2026-12-01 | `001C9FF0` | `Player_UpdateStatusEffects` -> `Player_UpdateStatusSounds`, 0 -> 2 | plays the Dark sound and the shown status effect's sound every 90 or 45 frames by level, and the low-HP heartbeat (sound 300 with a vibration) under 30% HP; it changes no status |
+| 2026-12-01 | `001C93A0` | `Player_GetHeadPos` -> `Player_GetPrevHeadPos`, 0 -> 2 | copies ActorBody.unk_10, the position the frame's move started from (PlayerProc_Collide sweeps from it to ActorCtl.pos), without the 220 to the feet; frees the name for the next row |
+| 2026-12-01 | `001C9490` | `Player_GetPosB` -> `Player_GetHeadPos`, 0 -> 2 | copies ActorCtl.pos, which sits 220 above the ground (y points down: the ground contact minus 220 when the player stands); the entity code uses it as the top of the player |
+| 2026-12-01 | `001C9410` | `Player_GetPos` -> `Player_GetFootPos`, 1 -> 2 | copies ActorCtl.pos plus 220 on y (y points down), the point on the ground under the player: the landing sfx and the bottom of the player's segment in the entity code use it |
+| 2026-12-01 | `001C9320` | `Player_SetPosition` -> `Player_GetPrevFootPos`, 0 -> 2 | writes ActorBody.unk_10 (the move's start position) plus 220 on y into its argument; it sets nothing |
+| 2026-12-01 | `001C92C0` | `Player_Warp` -> `Player_Push`, 0 -> 2 | stores the vector in ActorCtl.impulse, which PlayerProc_Update adds to the velocity once and clears; the player is pushed, not moved there |
+| 2026-12-01 | `001C94F0` | `Player_SetPosAndGround` -> `Player_SetPosAndYaw`, 0 -> 2 | sets the body's position and previous position from x, y, z and both rotations to yaw w (pitch and roll 0), clears unk_40; no ground test |
+| 2026-12-01 | `001CA2C0` | `Player_PlayLandSe` -> `Player_PlayFallSe`, 0 -> 2 | plays sound 0x118; its one caller is Player_UpdateAir at the tenth frame in the air |
+| 2026-12-01 | `001CA2D0` | `Player_PlayStepSe` -> `Player_PlayLandingSe`, 1 -> 2 | plays the landing sound of a surface (ActorCtl.surface, 16 water); Player_OnLand and the water splash call it |
+| 2026-12-01 | `001CA4A0` | `Player_PlayMoveSe` -> `Player_PlayFootstepSe`, 1 -> 2 | plays one of four step sounds of a surface (16 water), loud while running; Player_UpdateHeadBob calls it at each step of the bob and Player_UpdateClimb while climbing |
+| 2026-12-01 | `001CA930` | `Player_PlaySwingSe` -> `Player_PlayRaiseGunSe`, 0 -> 2 | plays 0x91A when Player_HandleGunInput raises the gun (motion 1); the same sound as Player_PlayDrawBowSe |
+| 2026-12-01 | `001CA940` | `Player_PlaySwingSeB` -> `Player_PlayDrawBowSe`, 0 -> 2 | plays 0x91A when Player_HandleBowInput starts drawing the bow (motion 1) |
+| 2026-12-01 | `001CA6F0` | `Player_PlayAttackSe` -> `Player_PlayReloadSe`, 0 -> 2 | plays 0x94A when Player_HandleGunInput reloads the magazine from the inventory (motion 5) |
+| 2026-12-01 | `001CA860` | `Player_PlaySeA` -> `Player_PlayGunshotSe`, 1 -> 2 | plays 0x91B when Player_HandleGunInput fires a round (motion 4) |
+| 2026-12-01 | `001CA870` | `Player_PlayMagicSe` -> `Player_PlayBowReleaseSe`, 0 -> 2 | plays 0x940 when Player_HandleBowInput releases the arrow or bolt (motion 4) and consumes one |
+| 2026-12-01 | `001CA880` | `Player_PlaySwitchSe` -> `Player_PlayMeleeSwingSe`, 0 -> 2 | plays the swing sound of a melee attack direction (1-4) when Player_HandleMeleeInput starts that attack |
+| 2026-12-01 | `001C55A0` | `PlayerProc_Attack` -> `PlayerProc_MotionEvent`, 0 -> 2 | the player actor's motion-event callback (Actor.attack): kind 0 plays a sound at a bone, 1 spawns an sfx, 2 runs the attack hit and the swing trigger of map objects, 3 nothing |
+| 2026-12-01 | `001C9830` | `Player_UpdateFrame` -> `Player_StorePosition`, 0 -> 2 | stores the area id, the position from the area origin and 4096 * pitch and yaw in PlayerData (location, pos, rot) for the save; game_main calls it every frame |
+| 2026-12-01 | `001C9CD0` | `Player_LoadModel` -> `Player_InitActor`, 1 -> 2 | the type-0 init of the actor table: stores the actor as the player, installs the five PlayerProc callbacks, ties ActorCtl to PlayerData and loads the HUD textures (RIFLE01, JYO, DM_09, DM_10, TEN) |
+| 2026-12-01 | `001BCFF0` | `Player_DrawWeapon` -> `Player_DrawArms`, 0 -> 2 | draws the player actor's own model (the first-person arms) with the player's lights, its meshes by part draw mode, and places the parts' sfx; the weapons are item objects drawn elsewhere |
+| 2026-12-01 | `001BD350` | `Player_GetEquipSlot` -> `Player_IsArmMeshShown`, 0 -> 2 | PlayerProc_Update hides each bone of the arm model where it returns 0: the arms armour in slot 4 (300-311, 340-343, 331/332, 338/339) covers those meshes |
+| 2026-12-01 | `001BFB70` | `Player_UpdateHeldItem` -> `Player_SpawnHandObjects`, 0 -> 2 | respawns the item objects of the right and left weapon (an empty hand is item 0x3FF) and of the arms armour when the item in slot 0, 1 or 4 changed; two-handed weapons drop the left object |
+| 2026-12-01 | `001BF940` | `Player_UpdateEquipSounds` -> `Player_UpdateHandObjects`, 0 -> 1 | sets the draw flags of the hand objects (the idle hand's hidden, the active one shown while the arm moves, the arms armour shown), requests the hand sound bank, updates weapon_type and the gun's gauge from rounds loaded |
+| 2026-12-01 | `001C0020` | `Player_FireWeapon` -> `Player_CastSpell`, 0 -> 3 | spawns the ring's spell (armour_ex.spell) when the magic gauge and MP allow, spends mp_cost, wears the ring, starts cast_delay and gives the sfx a magic Attack from the player's attack values |
+| 2026-12-01 | `001BE050` | `Player_CheckLadder` -> `Player_CheckInWater`, 0 -> 2 | casts down from the player against colliders of kind 0x80 and plays the splash on entry; its result sets ActorCtl.in_water, which halves the speed without the water-affinity effect (16), spawns bubbles and picks the water step sounds |
+| 2026-12-01 | `001BE510` | `Player_SpawnStepSfx` -> `Player_OnLand`, 0 -> 2 | on touching the ground after more than 8 frames in the air plays the landing sfx and sound of the surface, and after 20 or more applies fall damage from the vertical speed |
+| 2026-12-01 | `001C3EF0` | `Player_UpdateSlide` -> `Player_UpdateClimb`, 0 -> 2 | runs while ActorCtl.climb_time: forward and back move the player up and down against the climbable surface (types 12 and 13, Player_CheckFrontWall and Player_CheckLedge start it), with step sounds every 10000 units climbed |
+| 2026-12-01 | `001C34F0` | `Player_UpdateTurn` -> `Player_UpdateAir`, 0 -> 2 | the step while not on the ground: counts air_time, steers a little during the first frames, turns, damps the horizontal speed and tilts the view down while falling (fall_pitch) |
+| 2026-12-01 | `001C39D0` | `Player_UpdateFall` -> `Player_UpdateFreeMove`, 0 -> 1 | runs while ActorCtl.free_move, which no code sets: damped movement in all directions with two button pairs moving up and down; no falling in it |
+| 2026-12-01 | `001C27C0` | `Player_ReadStick` -> `Player_UpdatePitch`, 0 -> 2 | moves the view pitch (body rot.x) by the look axes, or recentres it while the look button of control types 2 and up is held |
+| 2026-12-01 | `001C1900` | `Player_UpdateInput` -> `Player_UpdateWeaponInput`, 0 -> 2 | while no hand switch is pending and the hand object is ready, dispatches to the gun, bow or melee input by the weapon's ranged kind |
+| 2026-12-01 | `001C1A00` | `Player_HandleAttackInput` -> `Player_HandleGunInput`, 0 -> 2 | the input of guns: raises, fires (held for full-auto), reloads from the ammunition item (weapon_ex.ammo_id) and lowers the gun; only called for ranged weapons that are not bows |
+| 2026-12-01 | `001C2190` | `Player_HandleMagicInput` -> `Player_HandleBowInput`, 1 -> 2 | the input of bows and crossbows: draws while the button is held, releases and consumes an arrow (item 0x12) or bolt (0x13) |
+| 2026-12-01 | `001C23E0` | `Player_HandleWeaponSwitch` -> `Player_HandleMeleeInput`, 1 -> 2 | the input of melee weapons: picks the attack direction 1-4 from the attack axes, spends a pip of the attack gauge and starts that swing (Player_StartMeleeMotion); it switches nothing |
+| 2026-12-01 | `001C5FB0` | `Player_UpdateAttackState` -> `Player_UpdateGunState`, 0 -> 2 | the arm-state machine of guns (PlayerProc_Animate calls it for ranged weapons that are not bows): the follow-up motions of raise, aim, fire, reload, lower |
+| 2026-12-01 | `001C6250` | `Player_UpdateMagicState` -> `Player_UpdateBowState`, 0 -> 2 | the arm-state machine of bows (PlayerProc_Animate calls it for bows): the follow-up motions of draw, hold, release |
+| 2026-12-01 | `001C6470` | `Player_UpdateSwitchState` -> `Player_UpdateMeleeState`, 0 -> 2 | the arm-state machine of melee weapons: the end of a swing, or the recoil swing after hitting a wall (ActorCtl.bounced) |
+| 2026-12-01 | `001C6590` | `Player_StartAttackMotion` -> `Player_StartGunMotion`, 1 -> 2 | starts gun arm motion n (0 idle, 1 raise, 3 aim, 4 fire, 5 reload, 6 lower, 7 and 8 interrupted) and the hand object's animation |
+| 2026-12-01 | `001C69A0` | `Player_StartMagicMotion` -> `Player_StartBowMotion`, 0 -> 2 | starts bow arm motion n (draw, hold, release, lower), slowed by the bow's weight |
+| 2026-12-01 | `001C6D40` | `Player_StartSwitchMotion` -> `Player_StartMeleeMotion`, 1 -> 2 | starts melee arm motion n: 1-4 the swing of that direction (attack kind by the active hand), 5 the recoil, 0 idle; slowed by the weapon's weight |
+| 2026-12-01 | `001C8EA0` | `Camera_SetPosition` -> `Camera_SetLookAt`, 0 -> 2 | stores a point and a speed for Camera_LookAt, which turns the player's view toward it on the next update; the camera is not moved |
+| 2026-12-01 | `001C8F30` | `Camera_SetParams` -> `Camera_StartShake`, 0 -> 2 | stores the shake amplitudes x and y, the decay per frame and the frame count PlayerProc_Update turns into the view offsets; Player_ApplyDamage uses 10, 30, 0.9, 10 for a heavy hit |
+| 2026-12-01 | `001C9A20` | `Player_IsCrouching` -> `Player_IsAttacking`, 0 -> 2 | returns ActorCtl.attacking, which the gun, bow and melee states set while the shot or swing is out; there is no crouch |
+| 2026-12-01 | `001C9A80` | `Player_IsMoving` -> `Player_IsCasting`, 0 -> 2 | returns ActorCtl.spell_cast, set by Player_CastSpell in the frame the spell spawns |
+| 2026-12-01 | `001C9B50` | `Player_GetCameraMode` -> `Player_GetAreaSlot`, 0 -> 2 | returns which of the two loaded map areas (0 or 1) the player stands in (PlayerProc_Collide); game_main turns it into the fog mask |
+| 2026-12-01 | `001C7CA0` | `Player_ClampPitch` -> `Player_ScaleByPitch`, 0 -> 2 | returns its value times 1 + |pitch| / 60 degrees (the pitch capped at 60); the entity code widens the weapon segment's radius with it, as Player_GetWeaponSegment does; it clamps nothing |
 
 ## Functions
 
@@ -2181,7 +2243,7 @@ A certainty change without a rename is logged the same way.
 | `00199260` | Equip_DrawStatus | 0 |  |
 | `001997A0` | Equip_Open | 0 |  |
 | `00199AD0` | Equip_Update | 0 |  |
-| `0019A0D0` | Equip_SelectBest | 0 |  |
+| `0019A0D0` | Equip_MarkWornItems | 2 | sets a flag per item id (100-1023) where Item_IsDurabilityLow holds and hands the table to UiProc_SetRedTable, so the menus draw worn items in red; it selects nothing |
 | `0019A1D0` | Equip_BuildList | 0 |  |
 | `0019A370` | Equip_CalcStatBars | 0 |  |
 | `0019A500` | Player_CalcStats | 0 |  |
@@ -2525,17 +2587,17 @@ A certainty change without a rename is logged the same way.
 | `001BC610` | Hud_DrawQuad | 1 |  |
 | `001BC7A0` | Hud_DrawWarning | 0 |  |
 | `001BCB60` | Hud_DrawOverlay | 0 |  |
-| `001BCFF0` | Player_DrawWeapon | 0 |  |
-| `001BD350` | Player_GetEquipSlot | 0 |  |
+| `001BCFF0` | Player_DrawArms | 2 | draws the player actor's own model (the first-person arms) with the player's lights, its meshes by part draw mode, and places the parts' sfx; the weapons are item objects drawn elsewhere |
+| `001BD350` | Player_IsArmMeshShown | 2 | PlayerProc_Update hides each bone of the arm model where it returns 0: the arms armour in slot 4 (300-311, 340-343, 331/332, 338/339) covers those meshes |
 | `001BD4E0` | Player_UpdateArea | 0 |  |
-| `001BE050` | Player_CheckLadder | 0 |  |
+| `001BE050` | Player_CheckInWater | 2 | casts down from the player against colliders of kind 0x80 and plays the splash on entry; its result sets ActorCtl.in_water, which halves the speed without the water-affinity effect (16), spawns bubbles and picks the water step sounds |
 | `001BE390` | Player_CheckCeiling | 0 |  |
-| `001BE510` | Player_SpawnStepSfx | 0 |  |
+| `001BE510` | Player_OnLand | 2 | on touching the ground after more than 8 frames in the air plays the landing sfx and sound of the surface, and after 20 or more applies fall damage from the vertical speed |
 | `001BE7B0` | PlayerProc_UpdateMove | 0 |  |
 | `001BEFA0` | PlayerProc_Update | 0 |  |
-| `001BF940` | Player_UpdateEquipSounds | 0 |  |
-| `001BFB70` | Player_UpdateHeldItem | 0 |  |
-| `001C0020` | Player_FireWeapon | 0 |  |
+| `001BF940` | Player_UpdateHandObjects | 1 | sets the draw flags of the hand objects (the idle hand's hidden, the active one shown while the arm moves, the arms armour shown), requests the hand sound bank, updates weapon_type and the gun's gauge from rounds loaded |
+| `001BFB70` | Player_SpawnHandObjects | 2 | respawns the item objects of the right and left weapon (an empty hand is item 0x3FF) and of the arms armour when the item in slot 0, 1 or 4 changed; two-handed weapons drop the left object |
+| `001C0020` | Player_CastSpell | 3 | spawns the ring's spell (armour_ex.spell) when the magic gauge and MP allow, spends mp_cost, wears the ring, starts cast_delay and gives the sfx a magic Attack from the player's attack values |
 | `001C0550` | Player_TryPickup | 0 |  |
 | `001C0660` | Player_GetHandMatrix | 1 |  |
 | `001C0860` | Player_BlendHandMatrix | 0 |  |
@@ -2543,28 +2605,28 @@ A certainty change without a rename is logged the same way.
 | `001C0E60` | Player_HandleAction | 0 |  |
 | `001C1140` | Player_CheckFrontWall | 0 |  |
 | `001C13B0` | Player_CheckLedge | 0 |  |
-| `001C1900` | Player_UpdateInput | 0 |  |
-| `001C1A00` | Player_HandleAttackInput | 0 |  |
-| `001C2190` | Player_HandleMagicInput | 1 |  |
-| `001C23E0` | Player_HandleWeaponSwitch | 1 |  |
+| `001C1900` | Player_UpdateWeaponInput | 2 | while no hand switch is pending and the hand object is ready, dispatches to the gun, bow or melee input by the weapon's ranged kind |
+| `001C1A00` | Player_HandleGunInput | 2 | the input of guns: raises, fires (held for full-auto), reloads from the ammunition item (weapon_ex.ammo_id) and lowers the gun; only called for ranged weapons that are not bows |
+| `001C2190` | Player_HandleBowInput | 2 | the input of bows and crossbows: draws while the button is held, releases and consumes an arrow (item 0x12) or bolt (0x13) |
+| `001C23E0` | Player_HandleMeleeInput | 2 | the input of melee weapons: picks the attack direction 1-4 from the attack axes, spends a pip of the attack gauge and starts that swing (Player_StartMeleeMotion); it switches nothing |
 | `001C2640` | Player_CalcMoveSpeed | 1 |  |
-| `001C27C0` | Player_ReadStick | 0 |  |
+| `001C27C0` | Player_UpdatePitch | 2 | moves the view pitch (body rot.x) by the look axes, or recentres it while the look button of control types 2 and up is held |
 | `001C2A50` | Player_UpdateHeadBob | 1 |  |
 | `001C2DB0` | Player_UpdateWalk | 1 |  |
-| `001C34F0` | Player_UpdateTurn | 0 |  |
-| `001C39D0` | Player_UpdateFall | 0 |  |
-| `001C3EF0` | Player_UpdateSlide | 0 |  |
+| `001C34F0` | Player_UpdateAir | 2 | the step while not on the ground: counts air_time, steers a little during the first frames, turns, damps the horizontal speed and tilts the view down while falling (fall_pitch) |
+| `001C39D0` | Player_UpdateFreeMove | 1 | runs while ActorCtl.free_move, which no code sets: damped movement in all directions with two button pairs moving up and down; no falling in it |
+| `001C3EF0` | Player_UpdateClimb | 2 | runs while ActorCtl.climb_time: forward and back move the player up and down against the climbable surface (types 12 and 13, Player_CheckFrontWall and Player_CheckLedge start it), with step sounds every 10000 units climbed |
 | `001C4760` | Player_MapControls | 0 |  |
 | `001C5150` | PlayerProc_Collide | 0 |  |
-| `001C55A0` | PlayerProc_Attack | 0 |  |
+| `001C55A0` | PlayerProc_MotionEvent | 2 | the player actor's motion-event callback (Actor.attack): kind 0 plays a sound at a bone, 1 spawns an sfx, 2 runs the attack hit and the swing trigger of map objects, 3 nothing |
 | `001C5750` | PlayerProc_Animate | 0 |  |
 | `001C5DE0` | Player_UpdateArmBones | 0 |  |
-| `001C5FB0` | Player_UpdateAttackState | 0 |  |
-| `001C6250` | Player_UpdateMagicState | 0 |  |
-| `001C6470` | Player_UpdateSwitchState | 0 |  |
-| `001C6590` | Player_StartAttackMotion | 1 |  |
-| `001C69A0` | Player_StartMagicMotion | 0 |  |
-| `001C6D40` | Player_StartSwitchMotion | 1 |  |
+| `001C5FB0` | Player_UpdateGunState | 2 | the arm-state machine of guns (PlayerProc_Animate calls it for ranged weapons that are not bows): the follow-up motions of raise, aim, fire, reload, lower |
+| `001C6250` | Player_UpdateBowState | 2 | the arm-state machine of bows (PlayerProc_Animate calls it for bows): the follow-up motions of draw, hold, release |
+| `001C6470` | Player_UpdateMeleeState | 2 | the arm-state machine of melee weapons: the end of a swing, or the recoil swing after hitting a wall (ActorCtl.bounced) |
+| `001C6590` | Player_StartGunMotion | 2 | starts gun arm motion n (0 idle, 1 raise, 3 aim, 4 fire, 5 reload, 6 lower, 7 and 8 interrupted) and the hand object's animation |
+| `001C69A0` | Player_StartBowMotion | 2 | starts bow arm motion n (draw, hold, release, lower), slowed by the bow's weight |
+| `001C6D40` | Player_StartMeleeMotion | 2 | starts melee arm motion n: 1-4 the swing of that direction (attack kind by the active hand), 5 the recoil, 0 idle; slowed by the weapon's weight |
 | `001C7020` | Player_SetArmMotion | 1 |  |
 | `001C7320` | Player_IsHitTarget | 0 |  |
 | `001C73B0` | Player_Nop | 2 |  |
@@ -2573,61 +2635,61 @@ A certainty change without a rename is logged the same way.
 | `001C7850` | Player_TraceAttack | 0 |  |
 | `001C79B0` | Player_InitAttack | 0 |  |
 | `001C7A70` | Player_GetWeaponSegment | 0 |  |
-| `001C7CA0` | Player_ClampPitch | 0 |  |
+| `001C7CA0` | Player_ScaleByPitch | 2 | returns its value times 1 + |pitch| / 60 degrees (the pitch capped at 60); the entity code widens the weapon segment's radius with it, as Player_GetWeaponSegment does; it clamps nothing |
 | `001C7DC0` | Player_TakeMagicHit | 2 | the hit Combat_ProcessHit sends when the attack's flag is set: no attacker, reduced by special effect 18 (magic damage taken) |
 | `001C8070` | Player_TakePhysicalHit | 2 | the other hit of Combat_ProcessHit: takes the attacker, reduced by special effect 17 (physical damage taken), armour wear scaled by the attacker |
 | `001C8320` | Player_ApplyDamage | 2 |  |
 | `001C8570` | Player_RollStatusEffect | 1 |  |
 | `001C88E0` | Player_AddStatus | 1 |  |
 | `001C89E0` | Camera_LookAt | 0 |  |
-| `001C8EA0` | Camera_SetPosition | 0 |  |
-| `001C8F30` | Camera_SetParams | 0 |  |
+| `001C8EA0` | Camera_SetLookAt | 2 | stores a point and a speed for Camera_LookAt, which turns the player's view toward it on the next update; the camera is not moved |
+| `001C8F30` | Camera_StartShake | 2 | stores the shake amplitudes x and y, the decay per frame and the frame count PlayerProc_Update turns into the view offsets; Player_ApplyDamage uses 10, 30, 0.9, 10 for a heavy hit |
 | `001C8F90` | Camera_Update | 1 |  |
-| `001C92C0` | Player_Warp | 0 |  |
-| `001C9320` | Player_SetPosition | 0 |  |
-| `001C93A0` | Player_GetHeadPos | 0 |  |
-| `001C9410` | Player_GetPos | 1 |  |
-| `001C9490` | Player_GetPosB | 0 |  |
-| `001C94F0` | Player_SetPosAndGround | 0 |  |
+| `001C92C0` | Player_Push | 2 | stores the vector in ActorCtl.impulse, which PlayerProc_Update adds to the velocity once and clears; the player is pushed, not moved there |
+| `001C9320` | Player_GetPrevFootPos | 2 | writes ActorBody.unk_10 (the move's start position) plus 220 on y into its argument; it sets nothing |
+| `001C93A0` | Player_GetPrevHeadPos | 2 | copies ActorBody.unk_10, the position the frame's move started from (PlayerProc_Collide sweeps from it to ActorCtl.pos), without the 220 to the feet; frees the name for the next row |
+| `001C9410` | Player_GetFootPos | 2 | copies ActorCtl.pos plus 220 on y (y points down), the point on the ground under the player: the landing sfx and the bottom of the player's segment in the entity code use it |
+| `001C9490` | Player_GetHeadPos | 2 | copies ActorCtl.pos, which sits 220 above the ground (y points down: the ground contact minus 220 when the player stands); the entity code uses it as the top of the player |
+| `001C94F0` | Player_SetPosAndYaw | 2 | sets the body's position and previous position from x, y, z and both rotations to yaw w (pitch and roll 0), clears unk_40; no ground test |
 | `001C9630` | Player_SetStartPos | 0 |  |
 | `001C96F0` | Player_LoadStartPos | 0 |  |
-| `001C9830` | Player_UpdateFrame | 0 |  |
+| `001C9830` | Player_StorePosition | 2 | stores the area id, the position from the area origin and 4096 * pitch and yaw in PlayerData (location, pos, rot) for the save; game_main calls it every frame |
 | `001C99A0` | Player_IsBusy | 0 |  |
 | `001C99C0` | Player_GetHp | 3 | returns the player's status summary hp (0 without a player) |
-| `001C9A20` | Player_IsCrouching | 0 |  |
-| `001C9A80` | Player_IsMoving | 0 |  |
+| `001C9A20` | Player_IsAttacking | 2 | returns ActorCtl.attacking, which the gun, bow and melee states set while the shot or swing is out; there is no crouch |
+| `001C9A80` | Player_IsCasting | 2 | returns ActorCtl.spell_cast, set by Player_CastSpell in the frame the spell spawns |
 | `001C9AE0` | Player_IsActionLocked | 0 |  |
 | `001C9B40` | Player_GetLights | 3 | returns the address of player_lights, the MdlLights the player is drawn with (Player_UpdateArea eases it towards the area light set under the player, Player_DrawWeapon copies it into the weapon model's frame); ItemObj_DrawAll uses it for a held item |
-| `001C9B50` | Player_GetCameraMode | 0 |  |
+| `001C9B50` | Player_GetAreaSlot | 2 | returns which of the two loaded map areas (0 or 1) the player stands in (PlayerProc_Collide); game_main turns it into the fog mask |
 | `001C9B60` | Player_GetBodyState | 1 |  |
 | `001C9BA0` | PlayerData_Get | 2 |  |
 | `001C9BB0` | PlayerData_Load | 1 |  |
 | `001C9BF0` | Player_Exists | 3 |  |
 | `001C9C00` | Player_CopyLightPos | 0 |  |
 | `001C9C30` | Player_Destroy | 1 |  |
-| `001C9CD0` | Player_LoadModel | 1 |  |
+| `001C9CD0` | Player_InitActor | 2 | the type-0 init of the actor table: stores the actor as the player, installs the five PlayerProc callbacks, ties ActorCtl to PlayerData and loads the HUD textures (RIFLE01, JYO, DM_09, DM_10, TEN) |
 | `001C9E30` | Player_Respawn | 1 |  |
 | `001C9EA0` | PlayerData_InitNew | 0 |  |
 | `001C9FB0` | Player_PlayLevelUpSe | 0 |  |
-| `001C9FF0` | Player_UpdateStatusEffects | 0 |  |
+| `001C9FF0` | Player_UpdateStatusSounds | 2 | plays the Dark sound and the shown status effect's sound every 90 or 45 frames by level, and the low-HP heartbeat (sound 300 with a vibration) under 30% HP; it changes no status |
 | `001CA1C0` | Player_PlayStatusSe | 0 |  |
 | `001CA2B0` | Player_PlayHurtSe | 0 |  |
-| `001CA2C0` | Player_PlayLandSe | 0 |  |
-| `001CA2D0` | Player_PlayStepSe | 1 |  |
-| `001CA4A0` | Player_PlayMoveSe | 1 |  |
-| `001CA6F0` | Player_PlayAttackSe | 0 |  |
+| `001CA2C0` | Player_PlayFallSe | 2 | plays sound 0x118; its one caller is Player_UpdateAir at the tenth frame in the air |
+| `001CA2D0` | Player_PlayLandingSe | 2 | plays the landing sound of a surface (ActorCtl.surface, 16 water); Player_OnLand and the water splash call it |
+| `001CA4A0` | Player_PlayFootstepSe | 2 | plays one of four step sounds of a surface (16 water), loud while running; Player_UpdateHeadBob calls it at each step of the bob and Player_UpdateClimb while climbing |
+| `001CA6F0` | Player_PlayReloadSe | 2 | plays 0x94A when Player_HandleGunInput reloads the magazine from the inventory (motion 5) |
 | `001CA700` | Player_PlayHitObjectSe | 0 |  |
 | `001CA7B0` | Player_PlayHitEnemySe | 0 |  |
-| `001CA860` | Player_PlaySeA | 1 |  |
-| `001CA870` | Player_PlayMagicSe | 0 |  |
-| `001CA880` | Player_PlaySwitchSe | 0 |  |
-| `001CA930` | Player_PlaySwingSe | 0 |  |
-| `001CA940` | Player_PlaySwingSeB | 0 |  |
+| `001CA860` | Player_PlayGunshotSe | 2 | plays 0x91B when Player_HandleGunInput fires a round (motion 4) |
+| `001CA870` | Player_PlayBowReleaseSe | 2 | plays 0x940 when Player_HandleBowInput releases the arrow or bolt (motion 4) and consumes one |
+| `001CA880` | Player_PlayMeleeSwingSe | 2 | plays the swing sound of a melee attack direction (1-4) when Player_HandleMeleeInput starts that attack |
+| `001CA930` | Player_PlayRaiseGunSe | 2 | plays 0x91A when Player_HandleGunInput raises the gun (motion 1); the same sound as Player_PlayDrawBowSe |
+| `001CA940` | Player_PlayDrawBowSe | 2 | plays 0x91A when Player_HandleBowInput starts drawing the bow (motion 1) |
 | `001CA950` | Player_PlayNullSe | 0 |  |
-| `001CA960` | Player_ThrowItem | 0 |  |
-| `001CAB20` | Player_HoldItem | 0 |  |
-| `001CAC30` | Player_DropItem | 0 |  |
-| `001CADF0` | Player_PlaceItem | 0 |  |
+| `001CA960` | Player_StepGiveItem | 2 | the step of Player_StartGiveItem: waits for the item object to settle, moves it to the hand over 15 frames, then to the target position and rotation and frees it; -1 when no item is held, 1 when done |
+| `001CAB20` | Player_StartGiveItem | 2 | spawns the item at the position given (an NPC's, from the enemy script), removes count from the inventory and starts the hand animation Player_StepGiveItem plays: the player hands an item over |
+| `001CAC30` | Player_StepReceiveItem | 2 | the step of Player_StartReceiveItem: moves the offered item toward the hand, adds it to the inventory (Inventory_Give) when the player presses the button 0x2000, then brings it to the hand and frees it; 1 when done |
+| `001CADF0` | Player_StartReceiveItem | 2 | spawns the item an NPC offers at the position given (enemy script) and starts Player_StepReceiveItem; nothing is given until the player accepts |
 | `001CAE90` | Player_ReleaseHeldItem | 0 |  |
 | `001CAEF0` | Player_UseItem | 1 |  |
 | `001CB980` | Player_AddBaseStats | 3 | adds eight u16 to the base stats at PlayerData + 0x20 (clamped 0-999) and recalculates; called on an enemy's death and by the Soul Pot in the item menu |
@@ -2641,7 +2703,7 @@ A certainty change without a rename is logged the same way.
 | `001CC060` | Inventory_GetCount | 2 | returns the item's inventory entry count |
 | `001CC0C0` | Inventory_CountItem | 0 |  |
 | `001CC250` | Equip_GetMainDamageType | 3 | returns the index (Slash, Break, Pierce, Element, Solvent, Spirit) of the largest of the weapon's six attack values, 0 for an item that is not a weapon |
-| `001CC390` | Item_GetMotionId | 0 |  |
+| `001CC390` | Item_GetWeight | 3 | returns ItemDefinition.weight of the item (0 outside 0-0x3FF); the player's arm-motion setup subtracts 0.01 per unit from the swing speed (25 more above 3), it is no motion index |
 | `001CC3F0` | Inventory_GetEntry | 1 |  |
 | `001CC450` | Equip_WearRing | 2 | wears the item in slot 6 (the ring) by + 0x3F * (1 - 0.0007 * Concentration) and unequips broken items |
 | `001CC5E0` | Equip_WearActiveWeapon | 2 | wears the weapon in the active hand (slot by bit 0 of PlayerData + 0x94) by 1 and unequips broken items |
@@ -2663,18 +2725,18 @@ A certainty change without a rename is logged the same way.
 | `001CE200` | PlayerData_GetStatusLevel | 3 | returns the level (the top byte of the status word) of a status, 0 while the status's immunity timer runs |
 | `001CE270` | PlayerData_ClearStatus | 0 |  |
 | `001CE2D0` | PlayerData_TickStatus | 0 |  |
-| `001CE370` | Player_ApplyEquipVisualA | 0 |  |
-| `001CE4B0` | Player_ApplyEquipVisualB | 0 |  |
-| `001CE660` | Player_UpdateEquipModelA | 1 |  |
-| `001CE7D0` | Player_UpdateEquipModel | 0 |  |
-| `001CEA50` | Player_RefreshEquipModel | 0 |  |
+| `001CE370` | Player_FillMagicGauge | 2 | adds one to ActorCtl.magic_gauge (up to magic_gauge_max) each time magic_gauge_timer passes 30 * (0.03 * mp_cost - 0.00003 * Concentration * mp_cost) frames of the ring in slot 6; draws nothing |
+| `001CE4B0` | Player_FillAttackGauge | 2 | for a melee weapon (ranged kind 0) adds one to ActorCtl.attack_gauge each time attack_gauge_timer passes (0.3 + 0.05 * weight - 0.00004 * Dexterity * weight) * 30 frames; draws nothing |
+| `001CE660` | Player_SetupMagicGauge | 2 | sets magic_gauge_max from the ring's MP cost (1 at 100 or more, 2 at 50, else 3) plus Mind / 300, capped at 6, and clears or clamps the gauge (the flag clears it); no ring or no spell empties it |
+| `001CE7D0` | Player_SetupAttackGauge | 2 | sets attack_gauge_max from the weapon weight (1 at 30 or more, 2 at 15, else 3) plus Vitality / 300, capped at 6, or the magazine size for a gun (gauge = rounds loaded) and a bow (gauge 0); the flag clears the gauge |
+| `001CEA50` | Player_SetupGauges | 2 | calls Player_SetupAttackGauge and Player_SetupMagicGauge on the player's ActorCtl with its flag; the equipment menu passes 1 after a change |
 | `001CEAA0` | Player_AddHp | 3 | adds to PlayerData + 4 (HP), clamped to 0 and to + 0 (max HP); at 0 starts the death sequence; the game has no experience |
 | `001CEBA0` | PlayerData_TickBuffs | 2 | counts down the six u16 timers at PlayerData + 0x70, which Player_CalcAttack and Player_RecalcStats read as +50% attack and defense per damage type |
 | `001CEBF0` | Player_CalcAttack | 1 |  |
 | `001CEDC0` | Player_RecalcStats | 1 |  |
 | `001CF480` | Player_CalcStatsFor | 0 |  |
 | `001CF510` | Stats_CalcAttack | 0 |  |
-| `001D0000` | Stats_CalcDefense | 0 |  |
+| `001D0000` | Stats_CalcHandsAttack | 2 | fills the six attack values (and the inflicted status) of the weapons in the hands of the mask (bit 0 right, bit 1 left; a two-handed weapon replaces them), adds the ring's six values and the stat bonus of Stats_AddWeighted: Player_RecalcStats stores it in ActorCtl.attack; no defense is computed |
 | `001D0610` | Stats_AddWeighted | 1 |  |
 | `001D08E0` | Stats_CalcBase | 0 |  |
 | `001D10B0` | Stats_CalcMaxMp | 3 | swapped with 001D1110: 500 + 4*s4 + 2*(s5+s6+s7) capped at 9999, the max MP formula Player_RecalcStats stores at PlayerData + 2 |
@@ -2691,13 +2753,13 @@ A certainty change without a rename is logged the same way.
 | `001D1F20` | Attack_SpawnSfx | 0 |  |
 | `001D21E0` | Attack_TriggerSfxEvent | 0 |  |
 | `001D22E0` | Attack_TraceProjectile | 0 |  |
-| `001D2890` | Attack_TestActor | 0 |  |
+| `001D2890` | Attack_FindHitPart | 2 | returns the index of the nearest of the actor's targetable parts (ActorPartDef bit, kinds 1 and 2 skipped for enemies) that the particle's segment crosses, and that hit, or -1 |
 | `001D2A20` | Attack_GetFlagB2 | 0 |  |
 | `001D2A40` | Attack_IsActive | 0 |  |
-| `001D2A70` | Attack_IsNull | 1 |  |
-| `001D2A80` | Attack_GetHitMask | 0 |  |
+| `001D2A70` | Attack_IsPlayer | 2 | returns whether the actor's id (its first u16) is 0, the player; Attack_TraceProjectile skips the player with it unless the hit rules allow the player |
+| `001D2A80` | Attack_GetActorMask | 2 | ors the actor kinds the particle's four hit rules hit (1 player, 2 4 8 the enemy kinds); Attack_TraceProjectile tests the actors against it |
 | `001D2B80` | Attack_GetCollFlags | 0 |  |
-| `001D2C60` | Attack_GetParams | 0 |  |
+| `001D2C60` | Attack_GetHitRules | 2 | returns the particle's emitter's four FxHitRule records (the same address every hit-rule loop computes) |
 | `001D2CB0` | Attack_SpawnHitEffect | 1 |  |
 | `001D31E0` | Attack_Ricochet | 0 |  |
 | `001D3810` | Attack_HandleSfxEvent | 1 |  |

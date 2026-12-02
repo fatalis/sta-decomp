@@ -190,10 +190,10 @@ s32 Sfx_UpdateInstances(f32 dt) {
             if (sfx_range_cull == 0) {
                 in_range = 1;
             } else {
-                dist = Vec_Distance(&inst->m.m[3],
-                        (player_sbss_002022E4 != NULL && player_sbss_002022E4->body != NULL)
-                                ? &player_sbss_002022E4->body->ctl.pos
-                                : &vec_origin);
+                dist = Vec_Distance(
+                        &inst->m.m[3], (player_actor != NULL && player_actor->body != NULL)
+                                               ? &player_actor->body->ctl.pos
+                                               : &vec_origin);
                 if (player_map_area != NULL && (*player_map_area)->sys != NULL) {
                     range = u2f((*player_map_area)->sys->fog_scale);
                 } else {

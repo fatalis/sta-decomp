@@ -7,8 +7,8 @@
 
 void Inventory_ChangeCount(s16 id, s32 n, s32 durability);
 
-static inline s32 isTwoHanded(ItemDefinition *e) {
-    switch (e->type) {
+static inline s32 Item_IsTwoHandedInline(ItemDefinition *item) {
+    switch (item->type) {
     case 2:
     case 4:
     case 6:
@@ -26,50 +26,50 @@ static inline s32 isTwoHanded(ItemDefinition *e) {
     return 0;
 }
 
-static inline u32 activeStatus(s32 status) {
-    PlayerData *p = PlayerData_Get();
+static inline u32 Player_StatusLevelInline(s32 status) {
+    PlayerData *pd = PlayerData_Get();
 
-    if (p->immunity[status] == 0 && p->status[status] != 0) {
-        return p->status[status] >> 24;
+    if (pd->immunity[status] == 0 && pd->status[status] != 0) {
+        return pd->status[status] >> 24;
     }
     return 0;
 }
 
-static inline void clearStatus(s32 status) {
-    PlayerData *p = PlayerData_Get();
+static inline void Player_ClearStatusInline(s32 status) {
+    PlayerData *pd = PlayerData_Get();
 
-    p->immunity[status] = 150;
-    p->status[status] = 0;
+    pd->immunity[status] = 150;
+    pd->status[status] = 0;
 }
 
-static inline void refillEquipment(
-        PlayerData *player, ItemDefinition *items, s32 itemId, s32 refill) {
-    player->inventory[itemId].durability += (u8)(refill / 100);
+static inline void Player_RepairInline(
+        PlayerData *pd, ItemDefinition *items, s32 item_id, s32 refill) {
+    pd->inventory[item_id].durability += (u8)(refill / 100);
     if (refill % 100) {
-        player->inventory[itemId].durability++;
+        pd->inventory[item_id].durability++;
     }
-    if (items[itemId].max_durability < player->inventory[itemId].durability) {
-        player->inventory[itemId].durability = items[itemId].max_durability;
+    if (items[item_id].max_durability < pd->inventory[item_id].durability) {
+        pd->inventory[item_id].durability = items[item_id].max_durability;
     }
-    player->inventory[itemId].wear = 0;
+    pd->inventory[item_id].wear = 0;
 }
 
 s16 Player_UseItem(s16 id) {
     u8 *slot;
-    u8 *useType;
+    u8 *use_type;
     s32 result;
-    PlayerData *player;
+    PlayerData *pd;
     ItemDefinition *items;
-    Flags8 *useFlags;
-    ItemDefinition *e;
+    Flags8 *use_flags;
+    ItemDefinition *item;
     ItemDefinition *equipped;
     s32 i;
     s32 refill;
-    s32 itemId;
-    Flags8 *statusFlags;
+    s32 item_id;
+    Flags8 *buff_flags;
 
     Player_GetBodyState();
-    player = PlayerData_Get();
+    pd = PlayerData_Get();
     items = Item_GetTable();
     if (id < 0 || id >= 0x400) {
         return 0;
@@ -77,17 +77,17 @@ s16 Player_UseItem(s16 id) {
     if (items[id].category != 0) {
         return 0;
     }
-    useFlags = &items[id].use.use_flags;
-    if (!(useFlags->b & 1)) {
+    use_flags = &items[id].use.use_flags;
+    if (!(use_flags->b & 1)) {
         return 0;
     }
-    useType = &items[id].use.use_type;
-    if (*useType == 5) {
-        if (player->inventory[id].count <= 0 && player->inventory[id].rounds <= 0) {
+    use_type = &items[id].use.use_type;
+    if (*use_type == 5) {
+        if (pd->inventory[id].count <= 0 && pd->inventory[id].rounds <= 0) {
             return 0;
         }
     } else {
-        if (player->inventory[id].count <= 0) {
+        if (pd->inventory[id].count <= 0) {
             return 0;
         }
     }
@@ -95,67 +95,67 @@ s16 Player_UseItem(s16 id) {
     if (result != 0) {
         return 1;
     }
-    switch (*useType) {
+    switch (*use_type) {
     case 3:
-        if (items[id].use.restore_hp != 0 && player->summary.hp < player->summary.hp_max) {
+        if (items[id].use.restore_hp != 0 && pd->summary.hp < pd->summary.hp_max) {
             result |= 1;
         }
-        if (items[id].use.restore_mp != 0 && player->summary.mp < player->summary.mp_max) {
+        if (items[id].use.restore_mp != 0 && pd->summary.mp < pd->summary.mp_max) {
             result |= 2;
         }
-        if (items[id].use.use_flags.f.b1 && activeStatus(0)) {
+        if (items[id].use.use_flags.f.b1 && Player_StatusLevelInline(0)) {
             result |= 4;
         }
-        if (items[id].use.use_flags.f.b2 && activeStatus(1)) {
+        if (items[id].use.use_flags.f.b2 && Player_StatusLevelInline(1)) {
             result |= 4;
         }
-        if (items[id].use.use_flags.f.b3 && activeStatus(2)) {
+        if (items[id].use.use_flags.f.b3 && Player_StatusLevelInline(2)) {
             result |= 4;
         }
-        if (items[id].use.use_flags.f.b4 && activeStatus(4)) {
+        if (items[id].use.use_flags.f.b4 && Player_StatusLevelInline(4)) {
             result |= 4;
         }
-        if (items[id].use.use_flags.f.b5 && activeStatus(3)) {
+        if (items[id].use.use_flags.f.b5 && Player_StatusLevelInline(3)) {
             result |= 4;
         }
-        if (items[id].use.use_flags.f.b6 && activeStatus(5)) {
+        if (items[id].use.use_flags.f.b6 && Player_StatusLevelInline(5)) {
             result |= 4;
         }
         if (result == 0) {
             Msg_ShowById(200);
             return 1;
         }
-        player->summary.hp += (s16)items[id].use.restore_hp;
-        player->summary.mp += (s16)items[id].use.restore_mp;
-        if (player->summary.hp < 0) {
-            player->summary.hp = 0;
+        pd->summary.hp += (s16)items[id].use.restore_hp;
+        pd->summary.mp += (s16)items[id].use.restore_mp;
+        if (pd->summary.hp < 0) {
+            pd->summary.hp = 0;
         }
-        if (player->summary.hp_max < player->summary.hp) {
-            player->summary.hp = player->summary.hp_max;
+        if (pd->summary.hp_max < pd->summary.hp) {
+            pd->summary.hp = pd->summary.hp_max;
         }
-        if (player->summary.mp < 0) {
-            player->summary.mp = 0;
+        if (pd->summary.mp < 0) {
+            pd->summary.mp = 0;
         }
-        if (player->summary.mp_max < player->summary.mp) {
-            player->summary.mp = player->summary.mp_max;
+        if (pd->summary.mp_max < pd->summary.mp) {
+            pd->summary.mp = pd->summary.mp_max;
         }
         if (items[id].use.use_flags.f.b1) {
-            clearStatus(0);
+            Player_ClearStatusInline(0);
         }
         if (items[id].use.use_flags.f.b2) {
-            clearStatus(1);
+            Player_ClearStatusInline(1);
         }
         if (items[id].use.use_flags.f.b3) {
-            clearStatus(2);
+            Player_ClearStatusInline(2);
         }
         if (items[id].use.use_flags.f.b4) {
-            clearStatus(4);
+            Player_ClearStatusInline(4);
         }
         if (items[id].use.use_flags.f.b5) {
-            clearStatus(3);
+            Player_ClearStatusInline(3);
         }
         if (items[id].use.use_flags.f.b6) {
-            clearStatus(5);
+            Player_ClearStatusInline(5);
         }
         Inventory_ChangeCount(id, -1, 0);
         Msg_Close();
@@ -168,23 +168,23 @@ s16 Player_UseItem(s16 id) {
         return 1;
     case 4:
         if (items[id].use.use_flags.f.b7) {
-            player->buffs[0] = 900;
+            pd->buffs[0] = 900;
         }
-        statusFlags = &items[id].use.buff_flags;
-        if (statusFlags->f.b0) {
-            player->buffs[1] = 900;
+        buff_flags = &items[id].use.buff_flags;
+        if (buff_flags->f.b0) {
+            pd->buffs[1] = 900;
         }
-        if (statusFlags->f.b1) {
-            player->buffs[2] = 900;
+        if (buff_flags->f.b1) {
+            pd->buffs[2] = 900;
         }
-        if (statusFlags->f.b2) {
-            player->buffs[3] = 900;
+        if (buff_flags->f.b2) {
+            pd->buffs[3] = 900;
         }
-        if (statusFlags->f.b3) {
-            player->buffs[4] = 900;
+        if (buff_flags->f.b3) {
+            pd->buffs[4] = 900;
         }
-        if (statusFlags->f.b4) {
-            player->buffs[5] = 900;
+        if (buff_flags->f.b4) {
+            pd->buffs[5] = 900;
         }
         Inventory_ChangeCount(id, -1, 0);
         Msg_Close();
@@ -192,21 +192,21 @@ s16 Player_UseItem(s16 id) {
         (s32) Sfx_Spawn(0x1ED, 0, 1, 0);
         return 1;
     case 2:
-        for (i = 0, slot = (u8 *)player; i <= 6; i++, slot += sizeof(s16)) {
-            itemId = *(s16 *)(slot + 0x80);
-            if (itemId == -1) {
+        for (i = 0, slot = (u8 *)pd; i <= 6; i++, slot += sizeof(s16)) {
+            item_id = *(s16 *)(slot + 0x80);
+            if (item_id == -1) {
                 continue;
             }
-            if (i == 1 && isTwoHanded(&items[itemId])) {
+            if (i == 1 && Item_IsTwoHandedInline(&items[item_id])) {
                 continue;
             }
-            equipped = &items[itemId];
+            equipped = &items[item_id];
             if (equipped->category == 1) {
-                if (player->inventory[itemId].durability < equipped->max_durability) {
+                if (pd->inventory[item_id].durability < equipped->max_durability) {
                     result = 1;
                 }
             } else if (equipped->category == 2) {
-                if (player->inventory[itemId].durability < equipped->max_durability) {
+                if (pd->inventory[item_id].durability < equipped->max_durability) {
                     result = 1;
                 }
             }
@@ -216,20 +216,20 @@ s16 Player_UseItem(s16 id) {
             return 1;
         }
         for (i = 0; i <= 6; i++) {
-            itemId = player->equip[i];
-            if (itemId == -1) {
+            item_id = pd->equip[i];
+            if (item_id == -1) {
                 continue;
             }
-            if (i == 1 && isTwoHanded(&items[itemId])) {
+            if (i == 1 && Item_IsTwoHandedInline(&items[item_id])) {
                 continue;
             }
-            e = &items[itemId];
-            if (e->category == 1) {
-                refill = items[itemId].max_durability * 50;
-                refillEquipment(player, items, itemId, refill);
-            } else if (e->category == 2) {
-                refill = items[itemId].max_durability * 50;
-                refillEquipment(player, items, itemId, refill);
+            item = &items[item_id];
+            if (item->category == 1) {
+                refill = items[item_id].max_durability * 50;
+                Player_RepairInline(pd, items, item_id, refill);
+            } else if (item->category == 2) {
+                refill = items[item_id].max_durability * 50;
+                Player_RepairInline(pd, items, item_id, refill);
             }
         }
         Inventory_ChangeCount(id, -1, 0);
