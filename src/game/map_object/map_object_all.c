@@ -8,6 +8,7 @@
 static void MapObj_RestoreState(MapObjArea *area, u32 i);
 void MapObj_SpawnContainedItem(
         MapObjArea *area, s32 idx, s32 item_id, MapObjEntry *entry, s32 lift);
+/* As this unit's calls were compiled (s16 id, u16 slot); item.h's types convert them. */
 s32 Inventory_CountItem(s16, s32);
 void ItemObj_SpawnFromMap(MapObjArea **, s32, Vec *, Vec *, u16);
 

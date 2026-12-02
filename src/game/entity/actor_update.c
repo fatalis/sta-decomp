@@ -12,6 +12,7 @@ typedef void (*Cb)(Actor *, f32);
 typedef struct {
     Vec *p;
 } __attribute__((aligned(16))) PV;
+/* As this unit calls them: the callers disagree on u8/s16 versus s32, so no header has them. */
 void Enemy_Kill(Actor *, s32);
 s32 Ent_GetTypeByte(Actor *);
 u8 Enemy_IsAiDisabled(void);

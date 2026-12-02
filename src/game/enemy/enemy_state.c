@@ -2,6 +2,7 @@
 #include "game/gfx.h"
 #include "game/player.h"
 
+/* As this unit calls them: the callers disagree on u8/s16 versus s32, so no header has them. */
 void EnemyScr_Event200E(Actor *, u8);
 
 s32 Enemy_GetSpawnId(Actor *actor) {

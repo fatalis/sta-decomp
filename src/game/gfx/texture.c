@@ -34,6 +34,7 @@ typedef struct {
 
 static void Tex_CalcVramSize(GsTexture0 t0, GsTexture1 t1);
 void Vram_FreeBlock(); /* old-style: Vram_ReleaseBlock passes an int as is */
+/* Not in gfx.h: vram_init.c passes an s16 untouched, this unit an s32. */
 s16 Vram_ReleaseBlock(s32);
 
 TexManager tex_mgr;

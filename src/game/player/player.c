@@ -18,6 +18,7 @@ Vec player_climb_normal;
 Vec player_climb_point;
 Vec player_light_dir;
 
+/* Not in item.h: its callers disagree on the id's type (s16 in two units, s32 elsewhere). */
 void Inventory_ChangeCount(s32 id, s32 n, s32 durability);
 static void Player_UpdateHandObjects(Actor *actor);
 static s32 Player_SpawnHandObjects(Actor *actor);
@@ -43,6 +44,7 @@ static void Player_StartBowMotion(u8 motion);
 static void Player_StartMeleeMotion(u8 motion);
 static void Player_SetArmMotion(f32 frame, f32 blend, u16 motion_idx, s32 flags, f32 speed);
 static void Camera_LookAt(Vec *target, f32 speed);
+/* As this unit's calls were compiled: s32 ids the definitions take as s16, u8 arguments. */
 u8 Enemy_GetAttachMatrix(Actor *, ActorCtl *, Mtx *);
 s32 Item_GetType(s32);
 Obj3D *ItemObj_Spawn(s32);

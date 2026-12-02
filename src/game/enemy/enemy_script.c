@@ -15,6 +15,7 @@ typedef struct {
 
 Float2 enemy_se_radius = { 5000.0f, 0.0f };
 
+/* As this unit calls them: the callers disagree on u8/s16 versus s32, so no header has them. */
 void Enemy_Kill(Actor *, u8);
 u8 Ent_GetTypeByte(u16 *);
 s32 Enemy_GetCollider(Actor *, u8, Vec **, Vec **);

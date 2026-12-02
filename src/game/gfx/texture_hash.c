@@ -48,6 +48,7 @@ static inline s32 Tex_TableOffset(s32 *data) {
 
 /* Texture.next of each texture, as an array of its own: Tex_Lookup only matches through a
    second symbol. */
+/* tex_slots[i].next as an s16 array indexed i * 24 (config/data_aliases.txt). */
 extern s16 tex_slots_next[];
 
 static inline void Tex_LinkUsed(s16 idx) {

@@ -9,6 +9,7 @@
 #include "game/map_object.h"
 #include "game/entity.h"
 
+/* As this unit calls them: the callers disagree on u8/s16 versus s32, so no header has them. */
 s32 Enemy_GetCollider(Actor *, u8, Vec **, Vec **);
 s32 Enemy_GetAttachMatrix(Actor *, ActorCtl *, Mtx *);
 u8 Ent_GetTypeByte(u16 *);

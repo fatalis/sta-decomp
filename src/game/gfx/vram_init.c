@@ -2,6 +2,7 @@
 #include "sdk/string.h"
 #include "game/gfx.h"
 
+/* Not in gfx.h: this unit passes an s16 untouched, texture.c an s32. */
 s16 Vram_ReleaseBlock(s16);
 
 void Vram_Init(s32 base, s32 size) {

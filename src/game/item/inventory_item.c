@@ -3,6 +3,7 @@
 #include "game/save.h"
 #include "sdk/string.h"
 
+/* Called above its definition; its callers disagree, so no header has it. */
 void Inventory_ChangeCount(s32 item_id_in, s32 delta, s32 durability);
 
 void Inventory_AddCunes(s16 amount) {

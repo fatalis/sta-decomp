@@ -90,8 +90,6 @@ typedef struct {
     s32 pad_3C;
 } MdlRelocState;
 
-extern const s8 mdl_tani_tag[];
-
 static void Mdl_Animate(void *out, MdlInst *inst, u8 start, u8 count, u16 motion, f32 t);
 static void Mdl_DecodeMorphKey(
         V3 *out, u32 count, s32 format, MotKeyH *key, u16 *indices, void *values);
@@ -110,7 +108,6 @@ static void Mdl_SetTestMode(MdlDrawMode mode);
 static void Mdl_BindMaterial(
         MdlRes *res, MdlInst *inst, MdlMaterial *mat, s32 dma_offset, MdlDrawFlags *flags);
 static s32 Mdl_Relocate(StamChunk *chunk, MdlRes *res);
-f32 __rsqrt(f32, f32);
 
 Qword mdl_giftags[0xa000 / sizeof(Qword[2])][2];
 Qword mdl_sprite_giftags[0x500 / sizeof(Qword[2])][2];

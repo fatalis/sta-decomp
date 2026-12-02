@@ -330,6 +330,7 @@ void FxProc_ChaseEnemy(FxParticle *part, f32 dt) {
 
 const f32 fx_seek_range[0x2] = { 100000.0f, 0.0f };
 
+/* The compiler runtime's double add, called directly; no header declares it. */
 f64 dpadd(f64, f64);
 
 void FxProc_InitChase(FxParticle *part) {

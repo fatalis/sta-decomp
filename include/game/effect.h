@@ -168,4 +168,5 @@ void Fx_GetWorldMatrix(FxParticle *part, Mtx *out);
 void Fx_GetWorldVel(FxParticle *part, Vec *out);
 
 extern u8 sfx_world_offset[16];
+extern const f32 fx_seek_range[0x2];
 #endif

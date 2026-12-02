@@ -13,6 +13,7 @@ Ids combat_sdata_00201C40 = { 0x6400, 0x6400, 0x6400, 0x6400 };
 u8 combat_sdata_00201C48 = 1;
 
 static u8 Enemy_CanSensePlayer(Actor *actor, f32 *out_dist, f32 *out_cos, f32 *out_dy);
+/* As this unit calls them: the callers disagree on u8/s16 versus s32, so no header has them. */
 void Enemy_Kill(Actor *, u8);
 u8 Ent_GetTypeByte(u16 *);
 void Enemy_SetBonusStats(Actor *, u8);
@@ -20,6 +21,7 @@ u8 Enemy_IsAiDisabled(void);
 void EnemyScr_Event2025(Actor *, s8 *, u8, u8, u8);
 u8 Enemy_GetDamagePart();
 
+/* combat_rodata_001FABD0 + 7 as a symbol of its own (config/data_aliases.txt). */
 extern const u8 combat_rodata_001FABD7[];
 
 const u8 combat_rodata_001FABD0[0xb0] = { 2, 6, 8, 0xfe, 0xfe, 0xf8, 4, 4, 4, 0xf8, 0xfc, 0xfc, 2,

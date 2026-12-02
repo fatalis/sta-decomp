@@ -12,6 +12,7 @@
 
 static s32 Event_IsPlayerFacing(Actor *actor, f32 *out_dist, f32 *out_facing);
 static s32 Script_SetPartsLight(s32 area_id, s32 id, s32 light);
+/* Not in item.h: its callers disagree on the id's type (s16 in two units, s32 elsewhere). */
 void Inventory_ChangeCount(s32 id, s32 n, s32 durability);
 
 s32 map_busy_count;

@@ -4,6 +4,7 @@
 #include "game/player.h"
 #include "game/map.h"
 
+/* Its result is used unmasked as s32; the definition returns u8, so no header has it. */
 s32 Actor_IsFlag1Clear(FxInstance *, Actor *, ActorPart *, ActorPartDef *);
 static s32 Attack_FindHitPart(FxParticle *o, Actor *actor, CollSegment *ray, AttackHit *out);
 static u64 Attack_GetFlagB2(Actor *actor);

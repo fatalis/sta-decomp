@@ -1,6 +1,7 @@
 #include "game/enemy.h"
 #include "game/entity.h"
 
+/* Its result is used unmasked as s32; the definition returns u8, so no header has it. */
 s32 Actor_IsFlag1Clear(FxInstance *, Actor *, ActorPart *, ActorPartDef *);
 
 s32 Proj_FindTarget(Vec *start, Vec *end, Actor *target, s32 *out_part, Vec *out_pos, f32 radius) {

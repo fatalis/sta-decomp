@@ -91,4 +91,6 @@ typedef MdlPool MdlPoolArg[1] __attribute__((aligned(16)));
 
 void Mdl_LoadAnimModels(MdlPoolArg pool, MemPoolBlock *file, MdlRes ****out_models,
         u32 **out_counts, s32 **out_offsets);
+
+extern const s8 mdl_tani_tag[];
 #endif

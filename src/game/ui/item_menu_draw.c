@@ -10,6 +10,7 @@
 #include "game/mdl.h"
 #include "game/ui_types.h"
 
+/* Not in item.h: its callers disagree on the id's type (s16 in two units, s32 elsewhere). */
 void Inventory_ChangeCount(s16 id, s32 n, s32 durability);
 static void ItemMenu_DrawSoulPot(MenuEvent *ev, f32 x);
 static void ItemMenuProc_DrawSoulPot(UiSpriteDraw *spr, s32 elem_id, u32 mode);
@@ -19,6 +20,7 @@ static void ItemMenu_UpdateList(MenuEvent *ev);
 static void ItemMenu_BuildList(void);
 static void ItemMenuProc_Pos(s32 row, UiAnimDraw *draw, UiAnimList *list);
 static void ItemMenuProc_DrawInfo(UiSpriteDraw *spr, s32 elem_id, u32 mode, s32 item);
+/* Not in player.h: player.c calls it through an s32 prototype. */
 s16 Player_UseItem(s16);
 
 u16 soul_pot_points[8];

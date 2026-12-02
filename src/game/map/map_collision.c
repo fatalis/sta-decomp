@@ -5,6 +5,7 @@
 #include "game/map.h"
 #include "game/model.h"
 
+/* The definition takes a u8 mask; these calls pass their s32 untouched. */
 s32 Coll_RayVsModel(CollHit *, MdlInst *, CollLine *, s32, MapObjArea *, s32);
 
 static inline s32 MapObj_SendActivate(MapObjMsg *msg, s32 type, s32 obj_id, s32 area_id,

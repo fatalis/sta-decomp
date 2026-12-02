@@ -12,6 +12,7 @@ typedef struct {
     s32 slot[8];
 } SlotRows;
 
+/* Defined at the end of this unit, after its users; its type is this unit's own. */
 extern SlotRows load_slot_rows_init;
 
 static void LoadMenu_DrawSlotText(UiSpriteDraw *spr, s32 unused, u32 kind, s32 slot);

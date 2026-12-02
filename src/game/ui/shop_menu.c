@@ -8,6 +8,7 @@
 #include "game/math.h"
 #include "game/gfx.h"
 
+/* s32 ids passed without the s16 conversion of player.h's prototypes; player.h is not included. */
 InventoryEntry *Inventory_GetEntry(s32);
 StockEntry *Inventory_GetSlot(s32);
 s32 PlayerData_GetCunes(void);

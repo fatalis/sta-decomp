@@ -1,5 +1,6 @@
 #include "game/enemy.h"
 
+/* As this unit calls them: the callers disagree on u8/s16 versus s32, so no header has them. */
 void Enemy_SetBonusStats(Actor *, int);
 
 static inline u8 Combat_ThresholdClass(f32 value) {

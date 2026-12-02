@@ -4,6 +4,7 @@
 #include "game/effect.h"
 #include "game/sound.h"
 
+/* Retail passes Player_UseItem's s16 id untouched; an s32 prototype would sign-extend it. */
 void Inventory_ChangeCount(s16 id, s32 n, s32 durability);
 
 static inline s32 Item_IsTwoHandedInline(ItemDefinition *item) {

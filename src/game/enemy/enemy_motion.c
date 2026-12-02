@@ -2,6 +2,7 @@
 #include "game/model.h"
 #include "game/map.h"
 
+/* As this unit calls them: the callers disagree on u8/s16 versus s32, so no header has them. */
 void Enemy_SetBonusStats(Actor *, int);
 u8 EnemyScr_Event2005Turn(Actor *, s16);
 u8 EnemyScr_Event2003React(Actor *, s16);

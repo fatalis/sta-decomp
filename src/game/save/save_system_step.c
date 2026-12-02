@@ -283,6 +283,7 @@ static inline s32 SaveSys_AdvanceB(s32 mc_result) {
 
 /* SaveSys_StepLoad only matches reading save_cards through word arrays of its members,
    indexed by port << 8 (the card's offset in words). */
+/* Words of save_cards indexed port << 8 (config/data_aliases.txt): retail keeps that offset. */
 extern s32 save_system_step_bss_004BC384[];
 extern s32 save_system_step_bss_004BC388[];
 extern s32 save_system_step_bss_004BC394[];
