@@ -66,7 +66,7 @@ static void Map_OnAreaLoaded(MapObjArea *area, MapObjArea **handle) {
     Map_ResetArea(area);
     saved_buf = gs_dbuff_index;
     area->part_states[0].model = Mdl_CreateInstance(map_mdl_pool, area->res, -1, area->part_count);
-    sceVu0CopyVector(&(*area->part_states[0].model)->unk_30, &area->offset);
+    sceVu0CopyVector(&(*area->part_states[0].model)->root_offset, &area->offset);
     (*area->part_states[0].model)->b2 = 0;
     buf = 0;
     do {
@@ -76,7 +76,7 @@ static void Map_OnAreaLoaded(MapObjArea *area, MapObjArea **handle) {
         sceVu0CopyMatrix(&frame->bones[0].m, &mtx_identity);
         frame->bones[0].index = 0xFF;
         frame->kind = (*area->res)->kind;
-        frame->unk_4 = 0;
+        frame->glow_count = 0;
         for (i = 0; i < area->part_count; i++) {
             part = &area->parts[i];
             for (k = 0; k < 3; k++) {
@@ -162,11 +162,11 @@ void Map_LoadTextures(MapObjArea **handle) {
     MemPoolBlock *ttix;
 
     area = *handle;
-    archive = Tex_LoadArchive(map_mdl_pool, area->file);
+    archive = Mdl_Load(map_mdl_pool, area->file);
     area->res = archive;
     sceVu0CopyVector(&area->offset, &vec_zero);
     res = *archive;
-    if (res->b4 != 0) {
+    if (res->has_tex_dict != 0) {
         ttix = res->file;
         if (ttix != NULL) {
             Tex_RegisterTtix(ttix);
@@ -661,9 +661,9 @@ static void MapObj_StopAnimImpl(s32 area_id, u32 idx) {
                     MapObj_SetAnimFrame(area, idx, 0, 0, 0.0f, 1.0f);
                     state->idle_anim = 1;
                 }
-                Mdl_AnimateWrap(*handle, (*handle)->motion, (*handle)->frame);
+                Mdl_AnimateAll(*handle, (*handle)->motion, (*handle)->frame);
             }
-            sceVu0CopyVector(&(*handle)->unk_30, &area->offset);
+            sceVu0CopyVector(&(*handle)->root_offset, &area->offset);
             Mdl_UpdateBoneMatricesCur(*handle, state);
             state->refresh_frames = 2;
             if (state->sfx != NULL) {

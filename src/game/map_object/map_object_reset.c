@@ -16,6 +16,6 @@ void MapObj_ResetBones(MapObjArea *area) {
         } else {
             handle = state->model;
         }
-        Mdl_ResetBones(handle);
+        Mdl_CopyOtherFrame(handle);
     }
 }

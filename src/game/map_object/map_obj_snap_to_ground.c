@@ -94,7 +94,7 @@ void MapObj_TriggerBySwing(sceVu0FVECTOR pos, sceVu0FVECTOR rot, f32 reach, f32 
             model = *model_handle;
             if (sel_node->flags.f.b2) {
                 MapObj_SetAnimFrame(area, index, 1, 0, 0.0f, 1.0f);
-                Mdl_AnimateWrap(model, model->motion, model->frame);
+                Mdl_AnimateAll(model, model->motion, model->frame);
             } else if (sel_node->flags.f.b7) {
                 state->status = 2;
                 state->timer = 1.0f;
@@ -102,7 +102,7 @@ void MapObj_TriggerBySwing(sceVu0FVECTOR pos, sceVu0FVECTOR rot, f32 reach, f32 
                 state->status = 3;
                 state->finished = 1;
             }
-            sceVu0CopyVector(&model->unk_30, &area->offset);
+            sceVu0CopyVector(&model->root_offset, &area->offset);
             Mdl_UpdateBoneMatricesCur(model, &state->transform);
             state->struck = 1;
         }

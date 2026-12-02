@@ -47,7 +47,7 @@ void Actor_Animate(Actor *actor, f32 dt) {
     }
     EnemyScr_Event2012(actor, dt);
     Enemy_UpdateMotion(actor, dt);
-    Mdl_AnimateWrap(ctl->inst, ctl->inst->motion, ctl->inst->frame);
+    Mdl_AnimateAll(ctl->inst, ctl->inst->motion, ctl->inst->frame);
     for (i = 0; i < (u32)actor->part_count; i++) {
         part_def = Enemy_GetPartValue(actor, i);
         part = Enemy_GetPart(actor, i);
@@ -64,7 +64,7 @@ void Actor_Animate(Actor *actor, f32 dt) {
                 motion_a = part_def->bone;
                 motion_b = part_def->unk_2B;
                 if (blend == 1.0f) {
-                    Mdl_AnimateCur(ctl->inst, id, motion_a, motion_b, frame);
+                    Mdl_AnimateBones(ctl->inst, id, motion_a, motion_b, frame);
                 } else {
                     Mdl_BlendMotion(ctl->inst, id, (u8)motion_a, (u8)motion_b, frame, 1.0f - blend);
                 }
@@ -429,6 +429,6 @@ void Actor_UpdateAllVisibility(void) {
     Actor *actor;
 
     for (actor = ActorList_Next(&it); actor; actor = ActorList_Next(&it)) {
-        Mdl_ResetBones(actor->body->ctl.inst_handle);
+        Mdl_CopyOtherFrame(actor->body->ctl.inst_handle);
     }
 }

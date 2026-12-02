@@ -103,12 +103,12 @@ void Actor_UpdateBones(Actor *actor) {
     ctl = &actor->body->ctl;
     bones = ((MdlFrame *)((s32)inst->data + gs_dbuff_index * (inst->bone_count * 0x140 + 0x200)))
                     ->bones;
-    delay = inst->b6;
+    delay = inst->hide_frames;
     if (delay) {
-        inst->b6--;
+        inst->hide_frames--;
     }
     sceVu0CopyMatrix(bones, &mtx_identity);
-    sceVu0AddVector(&bones->m.m[3], &bones->m.m[3], &inst->unk_30);
+    sceVu0AddVector(&bones->m.m[3], &bones->m.m[3], &inst->root_offset);
     sceVu0CopyVector(Enemy_GetHeadPosPtr(actor), &bones->m.m[3]);
     sceVu0CopyVector(Enemy_GetBodyPosPtr(actor), &bones->m.m[3]);
     root_flags.w = bones->flags.w;

@@ -161,7 +161,7 @@ void Map_StreamStart(void) {
         }
         area = *map_stream.area;
         Map_OnAreaLoadedWrap(map_stream.area);
-        (*area->part_states->model)->b6 = 1;
+        (*area->part_states->model)->hide_frames = 1;
         Map_StreamFlushInline();
     }
 }

@@ -3,7 +3,7 @@
 #include "sdk/libvu0.h"
 
 void Mtx_Compose(Mtx *m, Vec *trans, Vec *rot, Vec *scale) {
-    sceVu0CopyMatrix(m, &mtx_identity_001F2340);
+    sceVu0CopyMatrix(m, &mdl_mtx_identity);
     m->m[0].x = scale->x;
     m->m[1].y = scale->y;
     m->m[2].z = scale->z;

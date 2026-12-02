@@ -100,7 +100,7 @@ void Actors_UpdateAll(f32 dt) {
                 if (Actor_IsPlayer(actor) || actor == focus) {
                     Actor_UpdateTransform(actor, dt, 0);
                 } else if (!Actor_IsPlayer(actor)) {
-                    Mdl_ResetBones(actor->body->ctl.inst_handle);
+                    Mdl_CopyOtherFrame(actor->body->ctl.inst_handle);
                 }
                 actor = ActorList_Next(&it4);
             } while (actor != NULL);

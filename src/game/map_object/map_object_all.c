@@ -55,7 +55,7 @@ void MapObj_UpdateAll(MapObjArea *area, f32 dt) {
         }
         model = *handle;
         res = model->res;
-        sceVu0CopyVector(&model->unk_30, &area->offset);
+        sceVu0CopyVector(&model->root_offset, &area->offset);
         if (area->moved_frames != 0) {
             state->refresh_frames = 2;
         }
@@ -104,9 +104,9 @@ void MapObj_UpdateAll(MapObjArea *area, f32 dt) {
             length = Mdl_GetMotionLength(*res, model->motion);
             model->prev_frame = model->frame;
             if (state->anim_reverse) {
-                model->frame -= dt * model->unk_14;
+                model->frame -= dt * model->speed;
             } else {
-                model->frame += dt * model->unk_14;
+                model->frame += dt * model->speed;
             }
             anim_done = state->anim_done;
             if (!anim_done && state->visible) {
@@ -138,7 +138,7 @@ void MapObj_UpdateAll(MapObjArea *area, f32 dt) {
                     }
                 }
             }
-            Mdl_AnimateWrap(model, model->motion, model->frame);
+            Mdl_AnimateAll(model, model->motion, model->frame);
             state->refresh_frames = 2;
         }
         if (state->refresh_frames) {
@@ -263,8 +263,8 @@ static void MapObj_RestoreState(MapObjArea *area, u32 i) {
         break;
     }
     if (state->anim_playing) {
-        Mdl_AnimateSel(model, model->motion, !(gs_dbuff_index != 0), model->frame);
-        Mdl_ResetBones(handle);
+        Mdl_AnimateIntoFrame(model, model->motion, !(gs_dbuff_index != 0), model->frame);
+        Mdl_CopyOtherFrame(handle);
     }
     state->refresh_frames = 2;
 }
@@ -321,7 +321,7 @@ void MapObj_Create(MdlPool *pool, MapObjArea *area, s32 objects) {
             anim_counts[i] = &area->animations[i].count;
             anim_offsets[i] = &area->animations[i].motion_offset;
         }
-        Tex_LoadAnimated(pool, (*area->res)->file, anim_res, anim_counts, anim_offsets);
+        Mdl_LoadAnimModels(pool, (*area->res)->file, anim_res, anim_counts, anim_offsets);
         for (i = 0; i < area->animation_count; i++) {
             Mdl_SetTextures(**anim_res[i], area->file, 0);
         }

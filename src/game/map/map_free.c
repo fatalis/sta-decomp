@@ -60,7 +60,7 @@ void Map_FreeArea(MapObjArea **handle) {
             Glow_Release(area->glows[i]);
         }
         Mdl_ReleaseTexAnims(res);
-        if ((*res)->b4) {
+        if ((*res)->has_tex_dict) {
             Tex_ReleaseList((*res)->file);
         }
         Mdl_DestroyInstance(map_mdl_pool, area->part_states->model);
@@ -70,7 +70,7 @@ void Map_FreeArea(MapObjArea **handle) {
         Pool_Free(map_area_pool, area->work);
     } else if (res) {
         Mdl_ReleaseTexAnims(res);
-        if ((*res)->b4) {
+        if ((*res)->has_tex_dict) {
             Tex_ReleaseList((*res)->file);
         }
         Mdl_Free(map_mdl_pool, res);

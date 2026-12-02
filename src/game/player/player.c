@@ -252,19 +252,19 @@ void Player_DrawArms(Actor *actor) {
     res = *(*inst)->res;
     frame = Mdl_GetFrameData(inst);
     actor->unk_5A1_6 = 1;
-    if (!(*inst)->b1) {
+    if (!(*inst)->visible) {
         return;
     }
     game_settings.unk_40_3 = 1;
     frame->lights = player_lights;
     mode = actor->def->draw_mode;
     game_settings.unk_40_4 = 1;
-    Mdl_SetLayerTex(inst, mode, 5, 0);
+    Mdl_SetLayerSlot(inst, mode, 5, 0);
     GsPkt_BeginAD();
     GsPkt_SetReg(0x40, gs_dbuff.draw0.scissor1);
     GsPkt_SetReg(0x41, gs_dbuff.draw0.scissor1);
     GsPkt_Flush();
-    Mdl_DrawLitWrap(frame, NULL, &res->center, &frame->bones[1].base, 0, 2);
+    Mdl_UploadLightsCopy(frame, NULL, &res->center, &frame->bones[1].base, 0, 2);
     Fog_ApplyDefault();
     for (i = 0; i < actor->unk_78; i++) {
         def_idx = actor->bone_draw_parts[i];
@@ -278,7 +278,7 @@ void Player_DrawArms(Actor *actor) {
             part_mode = part_def->draw_mode;
         }
         if (!part_mode.unk_0_3) {
-            Mdl_DrawMeshesC(*(*inst)->res, *inst, frame, i, part_mode, 0);
+            Mdl_DrawMesh(*(*inst)->res, *inst, frame, i, part_mode, 0);
         }
         part_idx = actor->bone_hit_parts[i];
         part_def = actor->part_defs[part_idx];
@@ -2614,7 +2614,7 @@ void PlayerProc_Animate(Actor *actor, f32 dt) {
         lim = Mdl_GetMotionLength(*model, ctl->inst->motion);
         ctl->inst->prev_frame = ctl->inst->frame;
         if (ctl->motion_reverse) {
-            ctl->inst->frame -= dt * ctl->inst->unk_14;
+            ctl->inst->frame -= dt * ctl->inst->speed;
             if (ctl->motion_loop) {
                 if (ctl->inst->frame < 0.0f) {
                     do {
@@ -2626,7 +2626,7 @@ void PlayerProc_Animate(Actor *actor, f32 dt) {
                 ctl->motion_ended++;
             }
         } else {
-            ctl->inst->frame += dt * ctl->inst->unk_14;
+            ctl->inst->frame += dt * ctl->inst->speed;
             if (ctl->motion_loop) {
                 while (ctl->inst->frame > lim) {
                     ctl->inst->frame -= lim;
@@ -2643,7 +2643,7 @@ void PlayerProc_Animate(Actor *actor, f32 dt) {
         coin = rand() % 2;
         ctl->recoil_y = coin * -(rand() % 2);
     }
-    Mdl_AnimateWrap(ctl->inst, ctl->inst->motion, ctl->inst->frame);
+    Mdl_AnimateAll(ctl->inst, ctl->inst->motion, ctl->inst->frame);
     ctl->frame->bones[2].base.m[3].y += 25.0f;
     ctl->frame->bones[2].base.m[3].z += -5.0f;
     ctl->frame->bones[2].base.m[3].x += ctl->recoil_x;
@@ -2736,7 +2736,7 @@ void Player_UpdateArmBones(Actor *actor) {
                     i++;
                 } while (i < (*inst->res)->mesh_count);
             }
-            inst->c0 = 1;
+            inst->no_cull = 1;
         }
     }
 }
@@ -3216,7 +3216,7 @@ static void Player_SetArmMotion(f32 frame, f32 blend, u16 motion_idx, s32 flags,
         return;
     }
     bits = &entry->unk_2;
-    Mdl_SetBoneRotation(ctl->inst, motion, speed * (0.0078125f * u2f(entry->unk_1)),
+    Mdl_StartMotion(ctl->inst, motion, speed * (0.0078125f * u2f(entry->unk_1)),
             0.033333335f * (blend + u2f(bits->unk_0)), 0.033333335f * u2f(bits->unk_5));
     sceVu0CopyVector(&ctl->body->prev_root_pos, &vec_zero);
     if (flags & 2) {

@@ -41,16 +41,16 @@ void Enemy_PlayMotion(
     blend_b = 0.033333335f * (f32)(blend_adjust_b + entry->unk_2.unk_5);
     if (flags & 2) {
         blend = 0.0f;
-        ctl->inst->unk_1C = 0;
+        ctl->inst->blend_out = 0;
     } else if (flags & 1) {
         inst = ctl->inst;
         if (inst->motion_w == entry->motion &&
                 !(inst->frame < Mdl_GetMotionLength(*ctl->model, entry->motion))) {
             blend = 0.0f;
-            inst->unk_1C = 0;
+            inst->blend_out = 0;
         }
     }
-    Mdl_SetBoneRotation(ctl->inst, ctl->motions[idx].motion,
+    Mdl_StartMotion(ctl->inst, ctl->motions[idx].motion,
             scale * (u2f(ctl->motions[idx].unk_1) * 0.0078125f), blend, blend_b);
     sceVu0CopyVector(&ctl->body->prev_root_pos, &vec_zero);
 }
@@ -275,7 +275,7 @@ void Enemy_UpdateMotion(Actor *actor, f32 dt) {
             length = Enemy_GetMotionLength(actor, Enemy_GetMotion(actor));
             inst = &actor->body->ctl.inst;
             (*inst)->prev_frame = (*inst)->frame;
-            (*inst)->frame = (*inst)->frame + rem * (*inst)->unk_14;
+            (*inst)->frame = (*inst)->frame + rem * (*inst)->speed;
             frame_ptr = &(*inst)->frame;
             if (!((*inst)->frame <= length)) {
                 over = (*inst)->frame - length;

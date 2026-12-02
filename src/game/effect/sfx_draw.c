@@ -50,7 +50,7 @@ body: {
         mode.w = draw->mode.w;
         if (mode.depth_sort) {
             sceVu0AddVector(&center, *(*prims->inst)->res, &frame->bones[0].m.m[3]);
-            Mdl_SetLayerForBounds(&center, mode, 5);
+            Mdl_SetLayerByDepth(&center, mode, 5);
         }
         GsPkt_BeginAD();
         GsPkt_SetReg(0, 0x5D);
@@ -122,7 +122,7 @@ body: {
         pkt[1].q = tag.q;
         GsPkt_Commit();
         if (prims->inst && (*(*prims->inst)->res)->motion_count) {
-            Mdl_AnimateWrap(*prims->inst, 0, 0.033333335f * part->frame);
+            Mdl_AnimateAll(*prims->inst, 0, 0.033333335f * part->frame);
         }
         sceVu0UnitMatrix(&scale_mtx);
         scale_mtx.m[0].x = part->scale.x * inst->scale;
@@ -131,7 +131,8 @@ body: {
         Fx_GetWorldMatrix(part, &world);
         sceVu0MulMatrix(&world, &world, &scale_mtx);
         Mdl_UpdateBoneMatricesCur(*prims->inst, &world);
-        Mdl_DrawLitWrap(frame, NULL, &(*(*prims->inst)->res)->center, &frame->bones[0].m, 0, 0);
+        Mdl_UploadLightsCopy(
+                frame, NULL, &(*(*prims->inst)->res)->center, &frame->bones[0].m, 0, 0);
         Mdl_DrawMeshesB(*(*prims->inst)->res, *prims->inst, frame, draw->mode);
         GsPkt_CloseChain();
     }

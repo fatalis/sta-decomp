@@ -105,14 +105,14 @@ void MapObj_DrawAll(MapObjArea *area, s32 (*filter)(MdlInst **, MdlDrawMode), u3
             if (state->alpha < 1.0f) {
                 Mdl_ScaleLightAlpha(&frame->lights, state->alpha);
             }
-            Mdl_DrawLitWrap(frame, NULL, &bounds, &frame->bones[1].m, 0, 2);
+            Mdl_UploadLightsCopy(frame, NULL, &bounds, &frame->bones[1].m, 0, 2);
         } else {
             if (state->alpha < 1.0f) {
                 memcpy(&lights_buf, lights, 0xA0);
                 Mdl_ScaleLightAlpha(&lights_buf, state->alpha);
                 lights = &lights_buf;
             }
-            Mdl_DrawLitWrap(frame, lights, &bounds, &frame->bones[1].m, 0xC, 0);
+            Mdl_UploadLightsCopy(frame, lights, &bounds, &frame->bones[1].m, 0xC, 0);
         }
         if (mode.unk_1_7) {
             Mdl_DrawMeshes(res, model, frame, mode);

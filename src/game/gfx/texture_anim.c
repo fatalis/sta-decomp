@@ -44,26 +44,24 @@ void Gfx_InitGifTagTables(void) {
                                 }
                                 prim = SET_PRIM(4, iip, tme, fge, abe, aa1, 0, 0, 0);
                                 giftag.d[0] = SET_TAG(i, 1, 1, prim, 0, 3);
-                                model_emit_bss_0042DDC0[(i << 5) | (iip << 4) | (tme << 3) |
-                                                        (fge << 2) | (abe_in << 1) | aa1_in][0] =
-                                        giftag;
+                                mdl_giftags[(i << 5) | (iip << 4) | (tme << 3) | (fge << 2) |
+                                            (abe_in << 1) | aa1_in][0] = giftag;
                                 prim = SET_PRIM(5, iip, tme, fge, abe, aa1, 0, 0, 0);
                                 giftag.d[0] = SET_TAG(i, 1, 1, prim, 0, 3);
-                                model_emit_bss_0042DDC0[(i << 5) | (iip << 4) | (tme << 3) |
-                                                        (fge << 2) | (abe_in << 1) | aa1_in][1] =
-                                        giftag;
+                                mdl_giftags[(i << 5) | (iip << 4) | (tme << 3) | (fge << 2) |
+                                            (abe_in << 1) | aa1_in][1] = giftag;
                             }
                         }
                     }
                 }
             }
             giftag.d[0] = SET_TAG(i, 1, 1, 0x25C, 0, 3);
-            model_emit_bss_0042D8C0[i][0] = giftag;
+            mdl_sprite_giftags[i][0] = giftag;
             giftag.d[0] = SET_TAG(i, 1, 1, 0x25D, 0, 3);
-            model_emit_bss_0042D8C0[i][1] = giftag;
+            mdl_sprite_giftags[i][1] = giftag;
         }
         tex_anim_tables_ready = 1;
-        model_emit_sbss_00202008 = model_draw_sbss_00201F48;
+        vu1_mesh_inside_addr = vu1_mesh_noclip_addr;
     }
 }
 

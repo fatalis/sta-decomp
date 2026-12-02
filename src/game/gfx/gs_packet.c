@@ -27,7 +27,7 @@ Mtx frame_view;
 Mtx frame_view_flip;
 Mtx frustum_mtx;
 Mtx frustum_mtx_alt;
-Mtx mdl_draw_with_overlay_bss_002F15C0;
+Mtx view_mtx;
 sceGsDBuff gs_dbuff;
 sceGsDBuff gs_dbuff_ctxt2;
 u64 gs_packet_bss_002F1140[4];
@@ -41,10 +41,10 @@ f32 guard_xw;
 f32 guard_x;
 f32 guard_yw;
 f32 guard_y;
-u32 mdl_emit_strip_d_sbss_00201F54;
-u32 model_emit_sbss_00201F50;
-u32 model_emit_sbss_00201F4C;
-s32 model_draw_sbss_00201F48;
+u32 vu1_mesh_setup_addr;
+u32 vu1_mesh_sprite_addr;
+u32 vu1_mesh_clip_addr;
+s32 vu1_mesh_noclip_addr;
 u32 gfx_upload_sbss_00201F44;
 s32 vu1_billboard_addr;
 s32 vu1_prim_addr;
@@ -596,7 +596,7 @@ static void Gfx_BuildViewMatrices(void) {
         sceVu0MulMatrix(&view_alt, &view_alt, &shift);
         recenter_state = 0;
     }
-    sceVu0CopyMatrix(&mdl_draw_with_overlay_bss_002F15C0, &view);
+    sceVu0CopyMatrix(&view_mtx, &view);
     sceVu0CopyMatrix(&clip, &frame_view_screen);
     Gfx_ClipProjection(&clip);
     sceVu0MulMatrix(&frustum_mtx, &clip, &view);
@@ -691,10 +691,10 @@ void Gfx_UploadVu1Program(s32 buf_in, s32 size_in) {
     sceDmaSend(ch, vu1_program);
     while (*D1_CHCR & 0x100) {
     }
-    mdl_emit_strip_d_sbss_00201F54 = (u32)(D_4A0 - 0x4A0) >> 3;
-    model_emit_sbss_00201F50 = (u32)D_4A0 >> 3;
-    model_emit_sbss_00201F4C = (u32)D_4B0 >> 3;
-    model_draw_sbss_00201F48 = (u32)D_1B90 >> 3;
+    vu1_mesh_setup_addr = (u32)(D_4A0 - 0x4A0) >> 3;
+    vu1_mesh_sprite_addr = (u32)D_4A0 >> 3;
+    vu1_mesh_clip_addr = (u32)D_4B0 >> 3;
+    vu1_mesh_noclip_addr = (u32)D_1B90 >> 3;
     gfx_upload_sbss_00201F44 = (u32)D_2710 >> 3;
     vu1_billboard_addr = (u32)D_2770 >> 3;
     vu1_prim_addr = (u32)D_3C30 >> 3;

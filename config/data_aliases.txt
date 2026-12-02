@@ -4,7 +4,7 @@
 /* file */
 /* game_main */
 /* gs_packet_bss */
-D_002F15E8 = mdl_draw_with_overlay_bss_002F15C0 + 0x28;
+D_002F15E8 = view_mtx + 0x28;
 D_002F16E8 = frame_view + 0x28;
 /* gs_packet_bss_002F1990 */
 /* item_menu_draw_bss */

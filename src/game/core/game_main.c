@@ -303,7 +303,7 @@ static void Mdl_InitMaterial(MdlMaterial *mat) {
     mat->flags = 0;
     zero = 0;
     mat->unk_24_0 = 1;
-    mat->unk_24_1 = 1;
+    mat->gouraud = 1;
     mat->blend = zero;
     mat->pabe = zero;
     mat->alpha_a = zero;

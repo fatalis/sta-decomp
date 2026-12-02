@@ -50,7 +50,7 @@ void MapObj_SetAnimFrame(MapObjArea *area, u32 index, s32 anim, s32 flags, f32 f
     if (anim == 0xFF) {
         return;
     }
-    Mdl_SetBoneRotation(model, anim, speed, 0.0f, 0.0f);
+    Mdl_StartMotion(model, anim, speed, 0.0f, 0.0f);
     state->anim_playing = 1;
     state->anim_done = 0;
     length = Mdl_GetMotionLength(*res, anim);

@@ -366,7 +366,7 @@ void EnemyData_ParseWrap(Actor **handle, MdlRes **model);
 void Enemy_UpdateSfxTransform(Actor *actor);
 void Enemy_UpdateModelMatrix(Actor *actor);
 u16 Enemy_GetMaxHp(Actor *actor);
-u16 Enemy_GetPartMaxValue(Actor *a, u8 part);
+u16 Enemy_GetPartMaxValue(Actor *actor, u8 part);
 u8 EnemyScr_Event2015(Actor *actor, u32 area_id, u32 param0, u32 param1);
 void Actor_SegmentToRay(Vec *from, Vec *to, Vec *out_start, Vec *out_dir, f32 radius);
 

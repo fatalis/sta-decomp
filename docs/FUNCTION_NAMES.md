@@ -12,9 +12,9 @@ How sure the name is accurate and representative:
 | certainty | meaning | functions |
 | ---: | --- | ---: |
 | 3 | clear evidence in the function itself (file-path strings, SDK calls, an unambiguous body) | 174 |
-| 2 | well supported by its callees and callers, or by the game data its body reads | 867 |
-| 1 | subsystem clear, exact role guessed; or a purely mechanical name (`Enemy_Get5B4b5`) | 511 |
-| 0 | best guess from shape and callees | 671 |
+| 2 | well supported by its callees and callers, or by the game data its body reads | 892 |
+| 1 | subsystem clear, exact role guessed; or a purely mechanical name (`Enemy_Get5B4b5`) | 504 |
+| 0 | best guess from shape and callees | 653 |
 
 Evidence is what this repository's code and the retail disc show. A name
 shared with another game's decompilation (King's Field IV) is not evidence on
@@ -916,6 +916,31 @@ A certainty change without a rename is logged the same way.
 | 2026-12-01 | `001C9A80` | `Player_IsMoving` -> `Player_IsCasting`, 0 -> 2 | returns ActorCtl.spell_cast, set by Player_CastSpell in the frame the spell spawns |
 | 2026-12-01 | `001C9B50` | `Player_GetCameraMode` -> `Player_GetAreaSlot`, 0 -> 2 | returns which of the two loaded map areas (0 or 1) the player stands in (PlayerProc_Collide); game_main turns it into the fog mask |
 | 2026-12-01 | `001C7CA0` | `Player_ClampPitch` -> `Player_ScaleByPitch`, 0 -> 2 | returns its value times 1 + |pitch| / 60 degrees (the pitch capped at 60); the entity code widens the weapon segment's radius with it, as Player_GetWeaponSegment does; it clamps nothing |
+| 2026-12-01 | `0016B2D0` | `Mdl_SetLayerTex` -> `Mdl_SetLayerSlot`, 0 -> 2 | opens packet layer mode.layer + base at slot n (GsPkt_SetLayer), unless that layer and slot are open already; nothing about textures |
+| 2026-12-01 | `0016B360` | `Mdl_SetLayerForMesh` -> `Mdl_SetLayer`, 0 -> 2 | opens the packet layer of an instance: by the depth of the model's centre when mode.depth_sort is set (Mdl_SetLayerByDepth), else layer mode.layer + base at the top |
+| 2026-12-01 | `0016B480` | `Mdl_SetLayerSimple` -> `Mdl_SetLayerFixed`, 0 -> 2 | opens packet layer mode.layer + base at the top unless it is open already: Mdl_SetLayer's fixed case without an instance |
+| 2026-12-01 | `0016B500` | `Mdl_SetLayerForBounds` -> `Mdl_SetLayerByDepth`, 0 -> 2 | opens packet layer mode.layer + base at a slot from the screen depth of a point (0..32000 to 511..0, GsPkt_SetLayerB) |
+| 2026-12-01 | `0016B600` | `Mdl_DecodeVerts` -> `Mdl_DecodeMorphKey`, 0 -> 2 | decodes a packed morph key of Mdl_Animate (formats 2 and 3): per value two bits of the key's kinds pick 0, 1 or an entry of the value table; no vertices |
+| 2026-12-01 | `0016B730` | `Mdl_DecodeVertsScaled` -> `Mdl_DecodeBoneKey`, 0 -> 2 | decodes a packed bone key of Mdl_Animate (formats 2 and 3): the seven vectors of a key (position, rotation, scale and tangents), 0, 1, a repeat of the previous or an entry of the value table, positions scaled |
+| 2026-12-01 | `0016B960` | `Mdl_DrawLitWrap` -> `Mdl_UploadLightsCopy`, 0 -> 2 | Mdl_UploadLights with the copy flag set; draws nothing |
+| 2026-12-01 | `0016B970` | `Mdl_DrawLit` -> `Mdl_UploadLights`, 0 -> 2 | sends the frame header and a light set to VU1 (0x2A, 0x2B; copied into the packet or referenced), first turning the nearest glows into point lights (Glow_UploadList) or into the last directional lights; draws nothing |
+| 2026-12-01 | `0016D380` | `Mdl_DrawMeshesC` -> `Mdl_DrawMesh`, 1 -> 2 | draws one mesh of the model, the one its index argument names (callers loop over the meshes), with the translucent flag the last argument gives |
+| 2026-12-01 | `0016D830` | `Mdl_DrawMeshesD` -> `Mdl_DrawBoneMesh`, 1 -> 2 | draws the mesh of one bone of the frame (MdlBone.index, nothing for the root's 0xFF) with that bone's matrix (Mdl_UploadBone) |
+| 2026-12-01 | `0016DC70` | `Mdl_EmitStripD` -> `Mdl_UploadBone`, 0 -> 2 | sends one bone's matrix, its morph weights, the mode quadword and a vector of the bone to VU1 and runs the setup program; no strip |
+| 2026-12-01 | `0016DED0` | `Mdl_EmitStrip` -> `Mdl_UploadMeshBones`, 1 -> 2 | sends a mesh's bone matrix (and, for a skinned instance, the matrices of the bones it blends), its morph weights and the mode quadword to VU1 and runs the setup program; no strip |
+| 2026-12-01 | `0016E760` | `Mdl_EmitMeshVu1` -> `Mdl_EmitBatchesPerMaterial`, 1 -> 2 | for a mesh without a material: per batch binds the batch's own material (Mdl_BindMaterial), then sends its GIF tag and vertex data and runs the mesh program |
+| 2026-12-01 | `0016EB70` | `Mdl_EmitMeshVu1B` -> `Mdl_EmitBatchesCulled`, 1 -> 2 | sends a mesh's batches one packet each, culling each batch by its bounds when the mesh is partly outside, and runs the clipping program for those that need it |
+| 2026-12-01 | `0016EF70` | `Mdl_EmitPolys` -> `Mdl_EmitBatches`, 1 -> 2 | sends all batches of a mesh inside the guard band in one packet (GIF tag, vertex data, the mesh program), or only game_settings.only_strip |
+| 2026-12-01 | `0016F280` | `Mdl_SetBlendMode` -> `Mdl_SetTestMode`, 1 -> 2 | sets the GS TEST_1 register (alpha test reference, ZTST always or GEQUAL, AFAIL to the frame buffer only) and PABE 0 from the draw mode; no blend register |
+| 2026-12-01 | `0016F440` | `Mdl_BindTexture` -> `Mdl_BindMaterial`, 0 -> 2 | sends a material to VU1, sets ALPHA_1 and PABE from it and binds its texture and its sprite's light texture, filling the draw flags |
+| 2026-12-01 | `0016F950` | `Tex_LoadArchive` -> `Mdl_Load`, 0 -> 2 | makes a MdlRes from a model file (STAM root chunk) in a model pool and relocates it (Mdl_Relocate); the pool frees the file with the model |
+| 2026-12-01 | `0016FB80` | `Tex_LoadAnimated` -> `Mdl_LoadAnimModels`, 0 -> 2 | makes a MdlRes of every STAM chunk under the STOI chunks of an area's file and returns each with its TANI motion table (count and offset), which map_object_all.c stores in MapObjArea.animations |
+| 2026-12-01 | `0016FF80` | `Tex_FindAnim` -> `Mdl_FindMotionTable`, 0 -> 2 | returns the offset in the model's file of its TANI chunk, the animation-to-motion table item_object.c reads motion ids from |
+| 2026-12-01 | `001710D0` | `Mdl_SetBoneRotation` -> `Mdl_StartMotion`, 0 -> 2 | sets the instance's motion, speed and blend times and starts its frame below 0 by the blend, copying the current pose into both frames' blend_pose; Enemy_PlayMotion calls it with the motion table's id, speed and blend |
+| 2026-12-01 | `00171610` | `Mdl_ResetBones` -> `Mdl_CopyOtherFrame`, 0 -> 2 | copies the matrix and base matrix of every bone of the instance's other frame into the current one; resets nothing |
+| 2026-12-01 | `00171AF0` | `Mdl_AnimateCur` -> `Mdl_AnimateBones`, 0 -> 2 | Mdl_Animate of a range of bones (start, count) into the current frame |
+| 2026-12-01 | `00171B30` | `Mdl_AnimateSel` -> `Mdl_AnimateIntoFrame`, 0 -> 2 | Mdl_Animate of all bones into the frame the argument selects |
+| 2026-12-01 | `00171B70` | `Mdl_AnimateWrap` -> `Mdl_AnimateAll`, 0 -> 2 | Mdl_Animate of all bones into the current frame |
 
 ## Functions
 
@@ -1780,49 +1805,49 @@ A certainty change without a rename is logged the same way.
 | `0016B200` | Sfx_SetDrawLayer | 1 | sets FxHeader.b3, which makes Sfx_DrawAll open the instance with GsPkt_SetLayer instead of GsPkt_SetLayerB; no owner is involved |
 | `0016B230` | Sfx_GetFreeSlots | 1 |  |
 | `0016B280` | Mdl_FlushLayer | 0 |  |
-| `0016B2D0` | Mdl_SetLayerTex | 0 |  |
-| `0016B360` | Mdl_SetLayerForMesh | 0 |  |
-| `0016B480` | Mdl_SetLayerSimple | 0 |  |
-| `0016B500` | Mdl_SetLayerForBounds | 0 |  |
-| `0016B600` | Mdl_DecodeVerts | 0 |  |
-| `0016B730` | Mdl_DecodeVertsScaled | 0 |  |
-| `0016B960` | Mdl_DrawLitWrap | 0 |  |
-| `0016B970` | Mdl_DrawLit | 0 |  |
+| `0016B2D0` | Mdl_SetLayerSlot | 2 | opens packet layer mode.layer + base at slot n (GsPkt_SetLayer), unless that layer and slot are open already; nothing about textures |
+| `0016B360` | Mdl_SetLayer | 2 | opens the packet layer of an instance: by the depth of the model's centre when mode.depth_sort is set (Mdl_SetLayerByDepth), else layer mode.layer + base at the top |
+| `0016B480` | Mdl_SetLayerFixed | 2 | opens packet layer mode.layer + base at the top unless it is open already: Mdl_SetLayer's fixed case without an instance |
+| `0016B500` | Mdl_SetLayerByDepth | 2 | opens packet layer mode.layer + base at a slot from the screen depth of a point (0..32000 to 511..0, GsPkt_SetLayerB) |
+| `0016B600` | Mdl_DecodeMorphKey | 2 | decodes a packed morph key of Mdl_Animate (formats 2 and 3): per value two bits of the key's kinds pick 0, 1 or an entry of the value table; no vertices |
+| `0016B730` | Mdl_DecodeBoneKey | 2 | decodes a packed bone key of Mdl_Animate (formats 2 and 3): the seven vectors of a key (position, rotation, scale and tangents), 0, 1, a repeat of the previous or an entry of the value table, positions scaled |
+| `0016B960` | Mdl_UploadLightsCopy | 2 | Mdl_UploadLights with the copy flag set; draws nothing |
+| `0016B970` | Mdl_UploadLights | 2 | sends the frame header and a light set to VU1 (0x2A, 0x2B; copied into the packet or referenced), first turning the nearest glows into point lights (Glow_UploadList) or into the last directional lights; draws nothing |
 | `0016BD00` | Mdl_ClipFrustum | 0 |  |
 | `0016C350` | Mdl_DrawWithOverlay | 0 |  |
 | `0016C7E0` | Mdl_DrawMeshes | 1 |  |
 | `0016CD80` | Mdl_DrawMeshesB | 1 |  |
-| `0016D380` | Mdl_DrawMeshesC | 1 |  |
-| `0016D830` | Mdl_DrawMeshesD | 1 |  |
-| `0016DC70` | Mdl_EmitStripD | 0 |  |
-| `0016DED0` | Mdl_EmitStrip | 1 |  |
-| `0016E760` | Mdl_EmitMeshVu1 | 1 |  |
-| `0016EB70` | Mdl_EmitMeshVu1B | 1 |  |
-| `0016EF70` | Mdl_EmitPolys | 1 |  |
-| `0016F280` | Mdl_SetBlendMode | 1 |  |
+| `0016D380` | Mdl_DrawMesh | 2 | draws one mesh of the model, the one its index argument names (callers loop over the meshes), with the translucent flag the last argument gives |
+| `0016D830` | Mdl_DrawBoneMesh | 2 | draws the mesh of one bone of the frame (MdlBone.index, nothing for the root's 0xFF) with that bone's matrix (Mdl_UploadBone) |
+| `0016DC70` | Mdl_UploadBone | 2 | sends one bone's matrix, its morph weights, the mode quadword and a vector of the bone to VU1 and runs the setup program; no strip |
+| `0016DED0` | Mdl_UploadMeshBones | 2 | sends a mesh's bone matrix (and, for a skinned instance, the matrices of the bones it blends), its morph weights and the mode quadword to VU1 and runs the setup program; no strip |
+| `0016E760` | Mdl_EmitBatchesPerMaterial | 2 | for a mesh without a material: per batch binds the batch's own material (Mdl_BindMaterial), then sends its GIF tag and vertex data and runs the mesh program |
+| `0016EB70` | Mdl_EmitBatchesCulled | 2 | sends a mesh's batches one packet each, culling each batch by its bounds when the mesh is partly outside, and runs the clipping program for those that need it |
+| `0016EF70` | Mdl_EmitBatches | 2 | sends all batches of a mesh inside the guard band in one packet (GIF tag, vertex data, the mesh program), or only game_settings.only_strip |
+| `0016F280` | Mdl_SetTestMode | 2 | sets the GS TEST_1 register (alpha test reference, ZTST always or GEQUAL, AFAIL to the frame buffer only) and PABE 0 from the draw mode; no blend register |
 | `0016F410` | Mdl_SetTextures | 2 | stores the texture archive a model binds from (MdlRes.textures, which Mdl_BindTexture searches) and the flag Mdl_Free tests before freeing that archive |
-| `0016F440` | Mdl_BindTexture | 0 |  |
-| `0016F950` | Tex_LoadArchive | 0 |  |
-| `0016FB80` | Tex_LoadAnimated | 0 |  |
-| `0016FF80` | Tex_FindAnim | 0 |  |
+| `0016F440` | Mdl_BindMaterial | 2 | sends a material to VU1, sets ALPHA_1 and PABE from it and binds its texture and its sprite's light texture, filling the draw flags |
+| `0016F950` | Mdl_Load | 2 | makes a MdlRes from a model file (STAM root chunk) in a model pool and relocates it (Mdl_Relocate); the pool frees the file with the model |
+| `0016FB80` | Mdl_LoadAnimModels | 2 | makes a MdlRes of every STAM chunk under the STOI chunks of an area's file and returns each with its TANI motion table (count and offset), which map_object_all.c stores in MapObjArea.animations |
+| `0016FF80` | Mdl_FindMotionTable | 2 | returns the offset in the model's file of its TANI chunk, the animation-to-motion table item_object.c reads motion ids from |
 | `00170000` | Mdl_LoadChunk | 0 |  |
 | `00170250` | Mdl_Free | 0 |  |
 | `00170380` | Mdl_Relocate | 1 |  |
 | `00170E90` | Mdl_ReleaseTexAnims | 0 |  |
 | `00170F40` | Mdl_RegisterTexAnims | 0 |  |
 | `00171050` | Mdl_GetSectionPtrs | 1 |  |
-| `001710D0` | Mdl_SetBoneRotation | 0 |  |
+| `001710D0` | Mdl_StartMotion | 2 | sets the instance's motion, speed and blend times and starts its frame below 0 by the blend, copying the current pose into both frames' blend_pose; Enemy_PlayMotion calls it with the motion table's id, speed and blend |
 | `00171260` | Mdl_Nop | 2 |  |
 | `00171270` | Mdl_UpdateBoneMatrices | 0 |  |
 | `00171540` | Mdl_UpdateBoneMatricesCur | 0 |  |
 | `00171550` | Mtx_MaxAxisScale | 2 |  |
 | `001715B0` | Mdl_GetFrameData | 0 |  |
-| `00171610` | Mdl_ResetBones | 0 |  |
+| `00171610` | Mdl_CopyOtherFrame | 2 | copies the matrix and base matrix of every bone of the instance's other frame into the current one; resets nothing |
 | `001717A0` | Mdl_RunMotionEvents | 0 |  |
 | `00171980` | Mdl_BlendMotion | 0 |  |
-| `00171AF0` | Mdl_AnimateCur | 0 |  |
-| `00171B30` | Mdl_AnimateSel | 0 |  |
-| `00171B70` | Mdl_AnimateWrap | 0 |  |
+| `00171AF0` | Mdl_AnimateBones | 2 | Mdl_Animate of a range of bones (start, count) into the current frame |
+| `00171B30` | Mdl_AnimateIntoFrame | 2 | Mdl_Animate of all bones into the frame the argument selects |
+| `00171B70` | Mdl_AnimateAll | 2 | Mdl_Animate of all bones into the current frame |
 | `00171BB0` | Mdl_Animate | 2 |  |
 | `00173F70` | Mdl_GetMotionLength | 0 |  |
 | `00173FD0` | Mtx_Compose | 2 |  |

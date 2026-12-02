@@ -122,9 +122,9 @@ void ItemMdl_Update(void) {
             break;
         }
         item_mdl_load.lz_started = 0;
-        item_mdl_load.tex = Tex_LoadArchive(item_mdl_pool, item_mdl_load.buf);
+        item_mdl_load.tex = Mdl_Load(item_mdl_pool, item_mdl_load.buf);
         obj = item_mdl_pending;
-        obj->tex_anim = Tex_FindAnim(*item_mdl_load.tex);
+        obj->tex_anim = Mdl_FindMotionTable(*item_mdl_load.tex);
         ItemMdl_Spawn(item_mdl_pending, item_mdl_load.tex);
         item_mdl_load.buf = 0;
         item_mdl_load.loaded = 1;
@@ -449,7 +449,7 @@ static void ItemObj_DrawAll(Obj3D *o, s32 (*filter)(MdlInst **, MdlDrawMode), s3
             if (o->unk_A8.f.b2) {
                 GsPkt_SetLayer(5, 0);
                 if (o->item_id / 100 == 3) {
-                    blend->unk_0_5 = 1;
+                    blend->no_sprite = 1;
                 }
             }
             fog = NULL;
@@ -483,9 +483,9 @@ static void ItemObj_DrawAll(Obj3D *o, s32 (*filter)(MdlInst **, MdlDrawMode), s3
             if (o->alpha < 1.0f) {
                 memcpy(&faded, lights, sizeof(MdlLights));
                 Mdl_ScaleLightAlpha(&faded, o->alpha);
-                Mdl_DrawLit(frame, &faded, &res->center, &frame->bones[1].m, 0, 2, 1);
+                Mdl_UploadLights(frame, &faded, &res->center, &frame->bones[1].m, 0, 2, 1);
             } else {
-                Mdl_DrawLitWrap(frame, lights, &res->center, &frame->bones[1].m, 0, 2);
+                Mdl_UploadLightsCopy(frame, lights, &res->center, &frame->bones[1].m, 0, 2);
             }
             if (o->draw_mode.unk_1_7) {
                 Mdl_DrawMeshes(res, *mdl, frame, mode);
@@ -564,7 +564,7 @@ static s32 ItemObj_FilterOpaque(MdlInst **mdl, MdlDrawMode mode) {
     if (mode.unk_0_3) {
         return 1;
     }
-    Mdl_SetLayerForMesh(mdl, mode, 3);
+    Mdl_SetLayer(mdl, mode, 3);
     return 0;
 }
 
@@ -572,7 +572,7 @@ static s32 ItemObj_FilterTranslucent(MdlInst **mdl, MdlDrawMode mode) {
     if (!mode.unk_0_2) {
         return 1;
     }
-    Mdl_SetLayerForMesh(mdl, mode, 0);
+    Mdl_SetLayer(mdl, mode, 0);
     return 0;
 }
 
@@ -594,7 +594,7 @@ void ItemObj_SetRotation(Obj3D *o, s32 anim) {
         }
         motion_index = motion;
         if ((*(*o->mdl)->res)->motion_count != 0) {
-            Mdl_SetBoneRotation(*o->mdl, motion_index, 1.0f, 0.0f, 0.0f);
+            Mdl_StartMotion(*o->mdl, motion_index, 1.0f, 0.0f, 0.0f);
             o->unk_A8.f.b3 = 1;
             o->unk_A8.f.b4 = 0;
             o->unk_A8.f.b5 = 0;
@@ -617,7 +617,7 @@ void ItemObj_SetAnim(Obj3D *o, s32 anim) {
         motion = ItemObj_GetMotion(o, anim);
         inst = *o->mdl;
         if ((*inst->res)->motion_count != 0) {
-            Mdl_SetBoneRotation(inst, motion, 1.0f, 0.0f, 0.0f);
+            Mdl_StartMotion(inst, motion, 1.0f, 0.0f, 0.0f);
             o->unk_A8.f.b3 = 0;
             o->unk_A8.f.b4 = 1;
             o->unk_A8.f.b5 = 0;
@@ -654,24 +654,24 @@ void ItemObj_ResetAll(void) {
 
     for (i = 0; i < 0x40; i++) {
         if (item_objs_map[0][i].item_id != -1 && (item_objs_map[0][i].unk_A8.b & 1)) {
-            Mdl_ResetBones(item_objs_map[0][i].mdl);
+            Mdl_CopyOtherFrame(item_objs_map[0][i].mdl);
         }
         if (item_objs_map[1][i].item_id != -1 && (item_objs_map[1][i].unk_A8.b & 1)) {
-            Mdl_ResetBones(item_objs_map[1][i].mdl);
+            Mdl_CopyOtherFrame(item_objs_map[1][i].mdl);
         }
     }
     for (i = 0; i < 0x10; i++) {
         if (item_objs_dropped[0][i].item_id != -1 && (item_objs_dropped[0][i].unk_A8.b & 1)) {
-            Mdl_ResetBones(item_objs_dropped[0][i].mdl);
+            Mdl_CopyOtherFrame(item_objs_dropped[0][i].mdl);
         }
         if (item_objs_dropped[1][i].item_id != -1 && (item_objs_dropped[1][i].unk_A8.b & 1)) {
-            Mdl_ResetBones(item_objs_dropped[1][i].mdl);
+            Mdl_CopyOtherFrame(item_objs_dropped[1][i].mdl);
         }
     }
     for (i = 0; i < 4; i++) {
         if (item_object_spawn_bss_004AC630[i].item_id != -1 &&
                 (item_object_spawn_bss_004AC630[i].unk_A8.b & 1)) {
-            Mdl_ResetBones(item_object_spawn_bss_004AC630[i].mdl);
+            Mdl_CopyOtherFrame(item_object_spawn_bss_004AC630[i].mdl);
         }
     }
 }
@@ -728,7 +728,7 @@ static void ItemObj_Animate(Obj3D *obj, f32 dt) {
         len = Mdl_GetMotionLength(*res, inst->motion);
         inst->prev_frame = inst->frame;
         if (!o->unk_A8.f.b5) {
-            inst->frame = inst->frame + dt * inst->unk_14;
+            inst->frame = inst->frame + dt * inst->speed;
         }
         played = 1;
         if (o->unk_A8.f.b3) {
@@ -744,7 +744,7 @@ static void ItemObj_Animate(Obj3D *obj, f32 dt) {
                 o->unk_A8.f.b5 = 1;
             }
         }
-        Mdl_AnimateWrap(inst, inst->motion, inst->frame);
+        Mdl_AnimateAll(inst, inst->motion, inst->frame);
     }
     if (o->unk_A8.f.b6) {
         o->fall_speed += 50.0f * dt;

@@ -19,10 +19,10 @@ typedef struct {
     s16 x, y, z;
 } S3;
 
-/* motion data (Mdl_Animate): a key of a bone track is seven vectors, position, its
- * two tangents, rotation, its two tangents and scale, stored as floats (type 0), shorts (1) or
+/* Motion data (Mdl_Animate): a key of a bone track is seven vectors, position, its two
+ * tangents, rotation, its two tangents and scale, stored as floats (format 0), shorts (1) or
  * packed behind an 8-byte header (2, 3); a morph key is three floats per target (weight, in and
- * out tangent) */
+ * out tangent). */
 typedef struct {
     V3 v[7];
 } MotKeyF;
@@ -33,8 +33,8 @@ typedef struct {
 
 typedef struct {
     s32 time;
-    u16 off;
-    u16 bits;
+    u16 index_offset;
+    u16 kinds;
 } MotKeyH;
 
 typedef struct {
@@ -42,15 +42,15 @@ typedef struct {
 } MotKey;
 
 typedef struct {
-    u16 nkeys;
-    u16 nmorph;
-    u16 nevents;
-    u16 size; /* of the keys */
+    u16 key_count;
+    u16 morph_key_count;
+    u16 event_count;
+    u16 key_size; /* of the keys */
     u16 morph_size;
     u8 pad_A[2];
-    u8 nvec : 3;
-    u8 type : 4;
-    u8 bC7 : 1;
+    u8 morph_count : 3;
+    u8 format : 4;
+    u8 unk_C_7 : 1;
     u8 padD[3];
 } MotTrack;
 
@@ -95,159 +95,159 @@ typedef struct {
     s32 pad_3C;
 } MdlRelocState;
 
-extern const s8 texture_find_rodata_001FB900[];
+extern const s8 mdl_tani_tag[];
 
-static void Mdl_Animate(void *out, MdlInst *obj, u8 start, u8 count, u16 id, f32 t);
-static void Mdl_DecodeVerts(V3 *out, u32 n, s32 mode, MotKeyH *h, u16 *idx, void *tbl);
-static void Mdl_EmitStripD(MdlMeshHeader *o, MdlInst *a1, MdlFrame *bb, s32 idx, MdlDrawMode c0);
-static void Mdl_EmitStrip(MdlMeshHeader *a0, MdlInst *a1, MdlFrame *a2, MdlDrawMode a3);
-static void Mdl_EmitMeshVu1(MdlMeshHeader *h, MdlBoundedBatch *arr, u8 *verts, u32 n, MdlBone *mtx,
-        s32 mode, s32 off, MdlMaterial *materials, MdlRes *res, MdlInst *inst, MdlDrawFlags f);
-static void Mdl_EmitMeshVu1B(MdlMeshHeader *pp, MdlBoundedBatch *arr, u8 *verts, u32 n, MdlBone *mt,
-        s32 mode, s32 off, MdlDrawFlags f);
-static void Mdl_EmitPolys(
-        MdlMeshHeader *a0, MdlBatch *a1, u8 *a2, u32 cnt, s32 off, MdlDrawFlags f);
-static void Mdl_SetBlendMode(MdlDrawMode a);
-static void Mdl_BindTexture(MdlRes *a0, MdlInst *a1, MdlMaterial *a2, s32 a3, MdlDrawFlags *f);
-static s32 Mdl_Relocate(StamChunk *c, MdlRes *o);
+static void Mdl_Animate(void *out, MdlInst *inst, u8 start, u8 count, u16 motion, f32 t);
+static void Mdl_DecodeMorphKey(
+        V3 *out, u32 count, s32 format, MotKeyH *key, u16 *indices, void *values);
+static void Mdl_UploadBone(
+        MdlMeshHeader *geom, MdlInst *inst, MdlFrame *frame, s32 bone, MdlDrawMode mode);
+static void Mdl_UploadMeshBones(
+        MdlMeshHeader *geom, MdlInst *inst, MdlFrame *frame, MdlDrawMode mode);
+static void Mdl_EmitBatchesPerMaterial(MdlMeshHeader *geom, MdlBoundedBatch *batches, u8 *verts,
+        u32 count, MdlBone *bone, s32 vis, s32 dma_offset, MdlMaterial *materials, MdlRes *res,
+        MdlInst *inst, MdlDrawFlags flags);
+static void Mdl_EmitBatchesCulled(MdlMeshHeader *geom, MdlBoundedBatch *batches, u8 *verts,
+        u32 count, MdlBone *bone, s32 vis, s32 dma_offset, MdlDrawFlags flags);
+static void Mdl_EmitBatches(MdlMeshHeader *geom, MdlBatch *batches, u8 *verts, u32 count,
+        s32 dma_offset, MdlDrawFlags flags);
+static void Mdl_SetTestMode(MdlDrawMode mode);
+static void Mdl_BindMaterial(
+        MdlRes *res, MdlInst *inst, MdlMaterial *mat, s32 dma_offset, MdlDrawFlags *flags);
+static s32 Mdl_Relocate(StamChunk *chunk, MdlRes *res);
 f32 __rsqrt(f32, f32);
 
-/* .bss */
-Qword model_emit_bss_0042DDC0[0xa000 / sizeof(Qword[2])][2];
-Qword model_emit_bss_0042D8C0[0x500 / sizeof(Qword[2])][2];
-MdlRelocState mdl_reloc_0042D880;
-s32 model_emit_sbss_00202008;
-s32 model_layer_sbss_00202004;
-s32 model_layer_sbss_00202000;
-s32 model_layer_sbss_00201FFC;
-s32 model_layer_sbss_00201FF8;
-s32 model_layer_sbss_00201FF4;
-s32 model_layer_sbss_00201FF0;
+Qword mdl_giftags[0xa000 / sizeof(Qword[2])][2];
+Qword mdl_sprite_giftags[0x500 / sizeof(Qword[2])][2];
+MdlRelocState mdl_reloc;
+s32 vu1_mesh_inside_addr;
+s32 mdl_layer_slot;
+s32 mdl_layer_sorted;
+s32 mdl_layer;
+s32 mdl_layer_open;
+s32 mdl_last_key_kinds;
+s32 mdl_cur_lights;
 s32 tex_anim_tables_ready;
 
-/* model_layer */
-
 void Mdl_FlushLayer(void) {
-    if (model_layer_sbss_00201FF8 != 0) {
+    if (mdl_layer_open != 0) {
         GsPkt_CloseChain();
         GsPkt_EndLayer();
         GsPkt_SetLayerTop(0);
-        model_layer_sbss_00201FF8 = 0;
+        mdl_layer_open = 0;
     }
-    model_layer_sbss_00201FFC = 0;
-    model_layer_sbss_00202000 = 0;
+    mdl_layer = 0;
+    mdl_layer_sorted = 0;
 }
 
-void Mdl_SetLayerTex(MdlInst **h, MdlDrawMode p, s32 base, s32 n) {
-    s32 v = p.layer + base;
+void Mdl_SetLayerSlot(MdlInst **handle, MdlDrawMode mode, s32 base, s32 slot) {
+    s32 layer = mode.layer + base;
 
-    if (model_layer_sbss_00201FFC != v || model_layer_sbss_00202004 != n + 8 ||
-            model_layer_sbss_00202000 != 0) {
-        model_layer_sbss_00201FFC = v;
+    if (mdl_layer != layer || mdl_layer_slot != slot + 8 || mdl_layer_sorted != 0) {
+        mdl_layer = layer;
         GsPkt_CloseChain();
         GsPkt_EndLayer();
-        GsPkt_SetLayer(model_layer_sbss_00201FFC, n);
-        model_layer_sbss_00201FF8 = 1;
+        GsPkt_SetLayer(mdl_layer, slot);
+        mdl_layer_open = 1;
     }
-    model_layer_sbss_00202004 = n + 8;
-    model_layer_sbss_00202000 = 0;
+    mdl_layer_slot = slot + 8;
+    mdl_layer_sorted = 0;
 }
 
-s32 Mdl_SetLayerForMesh(MdlInst **h, MdlDrawMode f, s32 a2) {
-    Vec v;
-    MdlDrawMode g;
-    s32 k;
-    s32 ret;
-    s32 d;
-    MdlInst *m;
-    MdlFrame *r;
+s32 Mdl_SetLayer(MdlInst **handle, MdlDrawMode mode, s32 base) {
+    Vec center;
+    MdlDrawMode mode_copy;
+    s32 layer;
+    s32 changed;
+    s32 sel;
+    MdlInst *inst;
+    MdlFrame *frame;
 
-    if (f.depth_sort) {
-        d = gs_dbuff_index;
-        if (h == NULL || (m = *h) == NULL) {
-            r = NULL;
+    if (mode.depth_sort) {
+        sel = gs_dbuff_index;
+        if (handle == NULL || (inst = *handle) == NULL) {
+            frame = NULL;
         } else {
-            r = (MdlFrame *)((s32)m->data + d * (m->bone_count * 0x140 + 0x200));
-            r->unk_B0 = ((MemPoolBlock *)h)->dest - (u8 *)m;
+            frame = (MdlFrame *)((s32)inst->data + sel * (inst->bone_count * 0x140 + 0x200));
+            frame->dma_offset = ((MemPoolBlock *)handle)->dest - (u8 *)inst;
         }
-        sceVu0AddVector(&v, &(*(*h)->res)->center, &r->bones[0].m.m[3]);
-        return Mdl_SetLayerForBounds(&v, f, a2);
+        sceVu0AddVector(&center, &(*(*handle)->res)->center, &frame->bones[0].m.m[3]);
+        return Mdl_SetLayerByDepth(&center, mode, base);
     }
-    g = f;
-    k = g.layer + a2;
-    ret = 0;
-    if (model_layer_sbss_00201FFC != k || model_layer_sbss_00202004 != 0 ||
-            model_layer_sbss_00202000 != 0) {
-        model_layer_sbss_00201FFC = k;
+    mode_copy = mode;
+    layer = mode_copy.layer + base;
+    changed = 0;
+    if (mdl_layer != layer || mdl_layer_slot != 0 || mdl_layer_sorted != 0) {
+        mdl_layer = layer;
         GsPkt_CloseChain();
         GsPkt_EndLayer();
-        GsPkt_SetLayerTop(model_layer_sbss_00201FFC);
-        ret = 1;
-        model_layer_sbss_00201FF8 = 1;
+        GsPkt_SetLayerTop(mdl_layer);
+        changed = 1;
+        mdl_layer_open = 1;
     }
-    model_layer_sbss_00202000 = 0;
-    model_layer_sbss_00202004 = 0;
-    return ret;
+    mdl_layer_sorted = 0;
+    mdl_layer_slot = 0;
+    return changed;
 }
 
-s32 Mdl_SetLayerSimple(MdlDrawMode p, s32 b) {
-    s32 t = p.layer + b;
-    s32 r = 0;
+s32 Mdl_SetLayerFixed(MdlDrawMode mode, s32 base) {
+    s32 layer = mode.layer + base;
+    s32 changed = 0;
 
-    if (model_layer_sbss_00201FFC != t || model_layer_sbss_00202004 != 0 ||
-            model_layer_sbss_00202000 != 0) {
-        model_layer_sbss_00201FFC = t;
+    if (mdl_layer != layer || mdl_layer_slot != 0 || mdl_layer_sorted != 0) {
+        mdl_layer = layer;
         GsPkt_CloseChain();
         GsPkt_EndLayer();
-        GsPkt_SetLayerTop(model_layer_sbss_00201FFC);
-        r = 1;
-        model_layer_sbss_00201FF8 = r;
+        GsPkt_SetLayerTop(mdl_layer);
+        changed = 1;
+        mdl_layer_open = changed;
     }
-    model_layer_sbss_00202000 = 0;
-    model_layer_sbss_00202004 = 0;
-    return r;
+    mdl_layer_sorted = 0;
+    mdl_layer_slot = 0;
+    return changed;
 }
 
-s32 Mdl_SetLayerForBounds(void *a0, MdlDrawMode a1, s32 a2) {
-    f32 *w;
-    s32 n;
-    s32 k;
+s32 Mdl_SetLayerByDepth(void *pos, MdlDrawMode mode, s32 base) {
+    f32 *depth;
+    s32 layer;
+    s32 slot;
     Vec v;
 
-    n = a1.layer + a2;
-    sceVu0CopyVector(&v, a0);
-    w = &v.w;
-    *w = 1.0f;
+    layer = mode.layer + base;
+    sceVu0CopyVector(&v, pos);
+    depth = &v.w;
+    *depth = 1.0f;
     sceVu0ApplyMatrix(&v, frame_world_screen, &v);
-    if (*w < 0.0f) {
-        *w = 0.0f;
+    if (*depth < 0.0f) {
+        *depth = 0.0f;
     }
-    if (!(*w <= 32000.0f)) {
-        *w = 32000.0f;
+    if (!(*depth <= 32000.0f)) {
+        *depth = 32000.0f;
     }
-    k = 511.0f - 512.0f * *w / 32000.0f;
-    model_layer_sbss_00201FFC = n;
+    slot = 511.0f - 512.0f * *depth / 32000.0f;
+    mdl_layer = layer;
     GsPkt_CloseChain();
     GsPkt_EndLayer();
-    GsPkt_SetLayerB(model_layer_sbss_00201FFC, k);
-    model_layer_sbss_00201FF8 = 1;
-    model_layer_sbss_00202000 = 1;
+    GsPkt_SetLayerB(mdl_layer, slot);
+    mdl_layer_open = 1;
+    mdl_layer_sorted = 1;
     return 1;
 }
 
-/* Mdl_DecodeVerts: static, as Mdl_Animate's calls show (v0 stays busy across
- * them: CodeWarrior knows which registers a static function of the file leaves alone) */
-static void Mdl_DecodeVerts(V3 *out, u32 n, s32 mode, MotKeyH *h, u16 *idx, void *tbl) {
+/* Static: CodeWarrior then knows which registers it leaves alone, and v0 stays live across
+ * Mdl_Animate's calls as in retail. */
+static void Mdl_DecodeMorphKey(
+        V3 *out, u32 count, s32 format, MotKeyH *key, u16 *indices, void *values) {
     u32 i;
-    u16 bits = h->bits;
-    s32 j;
-    V3 *v;
-    u32 k;
-    S3 *s;
+    u16 kinds = key->kinds;
+    s32 value_idx;
+    V3 *vf;
+    u32 cur;
+    S3 *vs;
 
-    for (i = 0; i < n; i++) {
-        k = bits;
-        switch (k & 3) {
+    for (i = 0; i < count; i++) {
+        cur = kinds;
+        switch (cur & 3) {
         case 0:
             out->x = 0.0f;
             out->y = 0.0f;
@@ -259,1328 +259,1323 @@ static void Mdl_DecodeVerts(V3 *out, u32 n, s32 mode, MotKeyH *h, u16 *idx, void
             out->z = 1.0f;
             break;
         case 3:
-            j = *idx++;
-            if (mode == 2) {
-                v = &((V3 *)tbl)[j];
-                out->x = v->x;
-                out->y = v->y;
-                out->z = v->z;
-            } else if (mode == 3) {
-                s = &((S3 *)tbl)[j];
-                out->x = 0.00024414062f * s->x;
-                out->y = 0.00024414062f * s->y;
-                out->z = 0.00024414062f * s->z;
+            value_idx = *indices++;
+            if (format == 2) {
+                vf = &((V3 *)values)[value_idx];
+                out->x = vf->x;
+                out->y = vf->y;
+                out->z = vf->z;
+            } else if (format == 3) {
+                vs = &((S3 *)values)[value_idx];
+                out->x = 0.00024414062f * vs->x;
+                out->y = 0.00024414062f * vs->y;
+                out->z = 0.00024414062f * vs->z;
             }
             break;
         }
-        bits = (s32)k >> 2;
+        kinds = (s32)cur >> 2;
         out++;
     }
 }
 
-void Mdl_DecodeVertsScaled(Vec *out, s32 mode, MotKeyH *hdr, u16 *idx, void *data, f32 scale) {
+void Mdl_DecodeBoneKey(Vec *out, s32 format, MotKeyH *key, u16 *indices, void *values, f32 scale) {
     u32 i;
-    Vec *o;
-    s32 m;
-    u16 bits = hdr->bits;
+    Vec *dst;
+    s32 cur;
+    u16 kinds = key->kinds;
 
-    if (model_layer_sbss_00201FF4 != bits) {
-        model_layer_sbss_00201FF4 = bits;
+    if (mdl_last_key_kinds != kinds) {
+        mdl_last_key_kinds = kinds;
     }
-    for (i = 0, o = out; i < 7; i++, o++) {
-        m = bits;
-        switch (m & 3) {
+    for (i = 0, dst = out; i < 7; i++, dst++) {
+        cur = kinds;
+        switch (cur & 3) {
         case 0:
-            o->x = 0.0f;
-            o->y = 0.0f;
-            o->z = 0.0f;
-            o->w = 1.0f;
+            dst->x = 0.0f;
+            dst->y = 0.0f;
+            dst->z = 0.0f;
+            dst->w = 1.0f;
             break;
         case 1:
-            o->x = 1.0f;
-            o->y = 1.0f;
-            o->z = 1.0f;
-            o->w = 1.0f;
+            dst->x = 1.0f;
+            dst->y = 1.0f;
+            dst->z = 1.0f;
+            dst->w = 1.0f;
             break;
         case 2:
-            sceVu0CopyVector(o, &out[i - 1]);
+            sceVu0CopyVector(dst, &out[i - 1]);
             break;
         case 3: {
-            s32 k = *idx++;
+            s32 value_idx = *indices++;
 
-            if (mode == 2) {
-                Vec *v = (Vec *)((u8 *)data + k * 12);
+            if (format == 2) {
+                Vec *src = (Vec *)((u8 *)values + value_idx * 12);
 
-                o->x = v->x;
-                o->y = v->y;
-                o->z = v->z;
+                dst->x = src->x;
+                dst->y = src->y;
+                dst->z = src->z;
             } else if (i < 3) {
-                S3 *v = (S3 *)data + k;
+                S3 *src = (S3 *)values + value_idx;
 
-                o->x = scale * v->x;
-                o->y = scale * v->y;
-                o->z = scale * v->z;
+                dst->x = scale * src->x;
+                dst->y = scale * src->y;
+                dst->z = scale * src->z;
             } else {
-                S3 *v = (S3 *)data + k;
+                S3 *src = (S3 *)values + value_idx;
 
-                o->x = (1.0f / 4096.0f) * v->x;
-                o->y = (1.0f / 4096.0f) * v->y;
-                o->z = (1.0f / 4096.0f) * v->z;
+                dst->x = (1.0f / 4096.0f) * src->x;
+                dst->y = (1.0f / 4096.0f) * src->y;
+                dst->z = (1.0f / 4096.0f) * src->z;
             }
             break;
         }
         }
-        bits = m >> 2;
+        kinds = cur >> 2;
     }
 }
 
-void Mdl_DrawLitWrap(MdlFrame *o, MdlLights *lights, Vec *center, Mtx *at, s32 t0, s32 t1) {
-    Mdl_DrawLit(o, lights, center, at, t0, t1, 1);
+void Mdl_UploadLightsCopy(MdlFrame *frame, MdlLights *lights, Vec *center, Mtx *mtx,
+        s32 point_lights, s32 glow_lights) {
+    Mdl_UploadLights(frame, lights, center, mtx, point_lights, glow_lights, 1);
 }
 
-void Mdl_DrawLit(MdlFrame *o, MdlLights *m, Vec *v, Mtx *at, s32 t0, s32 t1, s32 t2) {
-    s32 buf[12];
-    Vec p;
-    Vec d;
+void Mdl_UploadLights(MdlFrame *frame, MdlLights *lights, Vec *center, Mtx *mtx, s32 point_lights,
+        s32 glow_lights, s32 flags) {
+    s32 glow_ids[12];
+    Vec pos;
+    Vec dir;
     Qword tag;
-    Qword tag2;
+    Qword ref_tag;
     MdlLights *dst;
     s32 n;
-    u32 cnt;
-    s32 k;
-    s32 *b;
-    s32 idx;
-    Glow *e;
-    f32 dot;
-    f32 w;
-    f32 r;
-    f32 f;
-    s32 fl;
-    Qword *q;
+    u32 count;
+    s32 i;
+    s32 *unused;
+    s32 slot;
+    Glow *glow;
+    f32 dist_sq;
+    f32 pos_w;
+    f32 radius;
+    f32 intensity;
+    s32 copy;
+    Qword *pkt;
 
-    if (t0 != 0 || t1 != 0) {
-        sceVu0CopyVector(&p, &at->m[3]);
-        p.w = 0.0f;
-        sceVu0AddVector(&p, &p, v);
-        if (t0) {
-            cnt = o->unk_4 = Glow_FindNear(0xFFFF, (u8)t0, buf, &p, 0);
+    if (point_lights != 0 || glow_lights != 0) {
+        sceVu0CopyVector(&pos, &mtx->m[3]);
+        pos.w = 0.0f;
+        sceVu0AddVector(&pos, &pos, center);
+        if (point_lights) {
+            count = frame->glow_count = Glow_FindNear(0xFFFF, (u8)point_lights, glow_ids, &pos, 0);
         } else {
-            cnt = o->unk_4 = Glow_FindNear(0xFFFF, (u8)t1, buf, &p, 0);
+            count = frame->glow_count = Glow_FindNear(0xFFFF, (u8)glow_lights, glow_ids, &pos, 0);
         }
-        if (cnt != 0) {
-            if (t0) {
-                Glow_UploadList(cnt, buf);
+        if (count != 0) {
+            if (point_lights) {
+                Glow_UploadList(count, glow_ids);
             } else {
-                dst = m ? m : &o->lights;
-                if ((u8)t1 < cnt) {
-                    cnt = (u8)t1;
+                dst = lights ? lights : &frame->lights;
+                if ((u8)glow_lights < count) {
+                    count = (u8)glow_lights;
                 }
-                o->unk_4 = 0;
-                for (k = 0; k < (n = cnt); k++) {
-                    e = Glow_Get(buf[k]);
-                    r = e->radius;
-                    w = -e->regs[gs_dbuff_index].pos[3];
-                    sceVu0SubVector(&d, e->regs[gs_dbuff_index].pos, &p);
-                    d.w = 0.0f;
-                    dot = sceVu0InnerProduct(&d, &d);
-                    sceVu0Normalize(&d, &d);
-                    idx = 4 - (u8)t1 + k;
-                    sceVu0CopyVector(&dst->dir[idx], &d);
-                    f = w * (r * r - dot);
-                    if (f < 0.0f) {
-                        f = 0.0f;
+                frame->glow_count = 0;
+                for (i = 0; i < (n = count); i++) {
+                    glow = Glow_Get(glow_ids[i]);
+                    radius = glow->radius;
+                    pos_w = -glow->regs[gs_dbuff_index].pos[3];
+                    sceVu0SubVector(&dir, glow->regs[gs_dbuff_index].pos, &pos);
+                    dir.w = 0.0f;
+                    dist_sq = sceVu0InnerProduct(&dir, &dir);
+                    sceVu0Normalize(&dir, &dir);
+                    slot = 4 - (u8)glow_lights + i;
+                    sceVu0CopyVector(&dst->dir[slot], &dir);
+                    intensity = pos_w * (radius * radius - dist_sq);
+                    if (intensity < 0.0f) {
+                        intensity = 0.0f;
                     }
-                    f = f * f;
-                    f = f * f;
-                    sceVu0ScaleVector(&dst->col[idx], e->regs[gs_dbuff_index].color, f);
-                    dst->dir[idx][3] = e->height;
+                    intensity = intensity * intensity;
+                    intensity = intensity * intensity;
+                    sceVu0ScaleVector(&dst->col[slot], glow->regs[gs_dbuff_index].color, intensity);
+                    dst->dir[slot][3] = glow->height;
                 }
             }
         }
     }
-    if (m != NULL) {
-        fl = t2 & 1;
-        q = GsPkt_Alloc(fl ? 0xD : 3);
+    if (lights != NULL) {
+        copy = flags & 1;
+        pkt = GsPkt_Alloc(copy ? 0xD : 3);
         tag.w[0] = 0x10000001;
         tag.w[1] = 0;
         tag.w[2] = 0x10000000;
         tag.w[3] = 0x6C01002A;
-        q[0].q = tag.q;
-        q[1].q = *(u128 *)o;
-        if (fl) {
+        pkt[0].q = tag.q;
+        pkt[1].q = *(u128 *)frame;
+        if (copy) {
             tag.q = 0;
             tag.w[0] = 0x1000000A;
             tag.w[3] = 0x6C0A002B;
-            q[2].q = tag.q;
-            q[3].q = ((Qword *)m)[0].q;
-            q[4].q = ((Qword *)m)[1].q;
-            q[5].q = ((Qword *)m)[2].q;
-            q[6].q = ((Qword *)m)[3].q;
-            q[7].q = ((Qword *)m)[4].q;
-            q[8].q = ((Qword *)m)[5].q;
-            q[9].q = ((Qword *)m)[6].q;
-            q[10].q = ((Qword *)m)[7].q;
-            q[11].q = ((Qword *)m)[8].q;
-            q[12].q = ((Qword *)m)[9].q;
+            pkt[2].q = tag.q;
+            pkt[3].q = ((Qword *)lights)[0].q;
+            pkt[4].q = ((Qword *)lights)[1].q;
+            pkt[5].q = ((Qword *)lights)[2].q;
+            pkt[6].q = ((Qword *)lights)[3].q;
+            pkt[7].q = ((Qword *)lights)[4].q;
+            pkt[8].q = ((Qword *)lights)[5].q;
+            pkt[9].q = ((Qword *)lights)[6].q;
+            pkt[10].q = ((Qword *)lights)[7].q;
+            pkt[11].q = ((Qword *)lights)[8].q;
+            pkt[12].q = ((Qword *)lights)[9].q;
         } else {
             tag.w[0] = 0x3000000A;
-            tag.w[1] = (u32)m;
+            tag.w[1] = (u32)lights;
             tag.w[2] = 0;
             tag.w[3] = 0x6C0A002B;
-            q[2].q = tag.q;
+            pkt[2].q = tag.q;
         }
-        model_layer_sbss_00201FF0 = (s32)m;
+        mdl_cur_lights = (s32)lights;
     } else {
-        q = GsPkt_Alloc(1);
-        tag2.w[0] = 0x3000000B;
-        tag2.w[1] = (u32)((s8 *)o + o->unk_B0);
-        tag2.w[2] = 0x10000000;
-        tag2.w[3] = 0x6C0B002A;
-        q[0].q = tag2.q;
-        model_layer_sbss_00201FF0 = tag2.w[1] + 0x10;
+        pkt = GsPkt_Alloc(1);
+        ref_tag.w[0] = 0x3000000B;
+        ref_tag.w[1] = (u32)((s8 *)frame + frame->dma_offset);
+        ref_tag.w[2] = 0x10000000;
+        ref_tag.w[3] = 0x6C0B002A;
+        pkt[0].q = ref_tag.q;
+        mdl_cur_lights = ref_tag.w[1] + 0x10;
     }
 }
 
-/* mdl_clip_frustum */
-/* Clips the segment from a sphere centre (o, radius o->w) along -u (length u->w),
- * taken to view space, against the near/far planes and four side planes (pl).
- * Writes the kept parameter range to fr->t0/t1; returns -1 when the segment is
- * outside, 2 when it was clipped, 0 when untouched. Then-branches clip p, else-
- * branches q, each with its own scale (s / s2); side planes 3-4 use e1/e2. */
+/* Clips the segment from a sphere's centre (radius sphere->w) along -dir (length dir->w),
+ * taken to view space, against the near and far planes and the four side planes. Writes the
+ * kept part to clip->t0, t1; returns -1 when the segment is outside, 2 when it was clipped,
+ * 0 when untouched. */
 
-s32 Mdl_ClipFrustum(Mtx *m, Vec *o, Vec *u, MdlClipPlanes *pl, MdlClip *fr) {
+s32 Mdl_ClipFrustum(Mtx *mtx, Vec *sphere, Vec *dir, MdlClipPlanes *planes, MdlClip *clip) {
     Vec p;
     Vec q;
-    u8 c;
+    u8 clipped;
     f32 len;
-    f32 r;
+    f32 radius;
     f32 t0;
     f32 t1;
-    f32 f;
-    f32 a;
-    f32 b;
-    f32 k;
-    f32 s;
-    f32 d;
-    f32 d1;
-    f32 d2;
-    f32 s2;
-    f32 e1;
-    f32 e2;
-    f32 pa;
-    f32 pb;
-    f32 pc;
-    f32 pd;
+    f32 far;
+    f32 pz;
+    f32 qz;
+    f32 limit;
+    f32 sp;
+    f32 dt;
+    f32 dp;
+    f32 dq;
+    f32 sq;
+    f32 ep;
+    f32 eq;
+    f32 side_x;
+    f32 side_z;
+    f32 top_y;
+    f32 top_z;
 
     t1 = 1.0f;
-    len = u->w;
-    r = o->w;
+    len = dir->w;
+    radius = sphere->w;
     t0 = 0.0f;
-    c = 0;
+    clipped = 0;
     if (game_settings.unk_40_3) {
         return 2;
     }
-    sceVu0CopyVector(&p, o);
+    sceVu0CopyVector(&p, sphere);
     p.w = 1.0f;
-    sceVu0ApplyMatrix(&p, m, &p);
-    sceVu0ApplyMatrix(&p, &mdl_draw_with_overlay_bss_002F15C0, &p);
-    q.x = p.x + -u->x * len;
-    q.y = p.y + -u->y * len;
-    q.z = p.z + -u->z * len;
+    sceVu0ApplyMatrix(&p, mtx, &p);
+    sceVu0ApplyMatrix(&p, &view_mtx, &p);
+    q.x = p.x + -dir->x * len;
+    q.y = p.y + -dir->y * len;
+    q.z = p.z + -dir->z * len;
     p.z = -p.z;
     q.z = -q.z;
-    f = fr->far;
-    k = fr->near - r;
-    a = -p.z;
-    b = -q.z;
-    if (a <= k) {
-        if (b <= k) {
+    far = clip->far;
+    limit = clip->near - radius;
+    pz = -p.z;
+    qz = -q.z;
+    if (pz <= limit) {
+        if (qz <= limit) {
             return -1;
         }
-        c = 1;
-        s = (k + p.z) / (q.z - p.z);
-        p.x = p.x - s * (q.x - p.x);
-        p.y = p.y - s * (q.y - p.y);
-        p.z = -k;
-        d = -t1 * s;
-        t0 += d;
-        t1 -= d;
-    } else if (b <= k) {
-        c = 1;
-        s2 = (k + p.z) / (q.z - p.z);
-        q.x = p.x - s2 * (q.x - p.x);
-        q.y = p.y - s2 * (q.y - p.y);
-        q.z = -k;
-        t1 = -t1 * s2;
+        clipped = 1;
+        sp = (limit + p.z) / (q.z - p.z);
+        p.x = p.x - sp * (q.x - p.x);
+        p.y = p.y - sp * (q.y - p.y);
+        p.z = -limit;
+        dt = -t1 * sp;
+        t0 += dt;
+        t1 -= dt;
+    } else if (qz <= limit) {
+        clipped = 1;
+        sq = (limit + p.z) / (q.z - p.z);
+        q.x = p.x - sq * (q.x - p.x);
+        q.y = p.y - sq * (q.y - p.y);
+        q.z = -limit;
+        t1 = -t1 * sq;
     }
-    k = f + r;
-    if (!(a < k)) {
-        if (!(b < k)) {
+    limit = far + radius;
+    if (!(pz < limit)) {
+        if (!(qz < limit)) {
             return -1;
         }
-        c = 1;
-        s = (k + p.z) / (q.z - p.z);
-        p.x = p.x - s * (q.x - p.x);
-        p.y = p.y - s * (q.y - p.y);
-        p.z = -k;
-        d = -t1 * s;
-        t0 += d;
-        t1 -= d;
-    } else if (!(b < k)) {
-        c = 1;
-        s2 = (k + p.z) / (q.z - p.z);
-        t1 = -t1 * s2;
-        q.x = p.x - s2 * (q.x - p.x);
-        q.y = p.y - s2 * (q.y - p.y);
-        q.z = -k;
+        clipped = 1;
+        sp = (limit + p.z) / (q.z - p.z);
+        p.x = p.x - sp * (q.x - p.x);
+        p.y = p.y - sp * (q.y - p.y);
+        p.z = -limit;
+        dt = -t1 * sp;
+        t0 += dt;
+        t1 -= dt;
+    } else if (!(qz < limit)) {
+        clipped = 1;
+        sq = (limit + p.z) / (q.z - p.z);
+        t1 = -t1 * sq;
+        q.x = p.x - sq * (q.x - p.x);
+        q.y = p.y - sq * (q.y - p.y);
+        q.z = -limit;
     }
-    k = -r;
-    pa = pl->side_x;
-    pb = pl->side_z;
-    d1 = pa * p.x - pb * p.z;
-    d2 = pa * q.x - pb * q.z;
-    if (d1 <= k) {
-        if (d2 <= k) {
+    limit = -radius;
+    side_x = planes->side_x;
+    side_z = planes->side_z;
+    dp = side_x * p.x - side_z * p.z;
+    dq = side_x * q.x - side_z * q.z;
+    if (dp <= limit) {
+        if (dq <= limit) {
             return -1;
         }
-        c = 1;
-        s = (k - d1) / (d2 - d1);
-        p.x = p.x + s * (q.x - p.x);
-        d = t1 * s;
-        t0 += d;
-        t1 -= d;
-        p.y = p.y + s * (q.y - p.y);
-        p.z = p.z + s * (q.z - p.z);
-    } else if (d2 <= k) {
-        c = 1;
-        s2 = (k - d1) / (d2 - d1);
-        q.x = p.x + s2 * (q.x - p.x);
-        q.y = p.y + s2 * (q.y - p.y);
-        q.z = p.z + s2 * (q.z - p.z);
-        t1 = t1 * s2;
+        clipped = 1;
+        sp = (limit - dp) / (dq - dp);
+        p.x = p.x + sp * (q.x - p.x);
+        dt = t1 * sp;
+        t0 += dt;
+        t1 -= dt;
+        p.y = p.y + sp * (q.y - p.y);
+        p.z = p.z + sp * (q.z - p.z);
+    } else if (dq <= limit) {
+        clipped = 1;
+        sq = (limit - dp) / (dq - dp);
+        q.x = p.x + sq * (q.x - p.x);
+        q.y = p.y + sq * (q.y - p.y);
+        q.z = p.z + sq * (q.z - p.z);
+        t1 = t1 * sq;
     }
-    d1 = -pa * p.x - pb * p.z;
-    d2 = -pa * q.x - pb * q.z;
-    if (d1 <= k) {
-        if (d2 <= k) {
+    dp = -side_x * p.x - side_z * p.z;
+    dq = -side_x * q.x - side_z * q.z;
+    if (dp <= limit) {
+        if (dq <= limit) {
             return -1;
         }
-        c = 1;
-        s = (k - d1) / (d2 - d1);
-        p.x = p.x + s * (q.x - p.x);
-        d = t1 * s;
-        t0 += d;
-        t1 -= d;
-        p.y = p.y + s * (q.y - p.y);
-        p.z = p.z + s * (q.z - p.z);
-    } else if (d2 <= k) {
-        c = 1;
-        s2 = (k - d1) / (d2 - d1);
-        q.x = p.x + s2 * (q.x - p.x);
-        q.y = p.y + s2 * (q.y - p.y);
-        q.z = p.z + s2 * (q.z - p.z);
-        t1 = t1 * s2;
+        clipped = 1;
+        sp = (limit - dp) / (dq - dp);
+        p.x = p.x + sp * (q.x - p.x);
+        dt = t1 * sp;
+        t0 += dt;
+        t1 -= dt;
+        p.y = p.y + sp * (q.y - p.y);
+        p.z = p.z + sp * (q.z - p.z);
+    } else if (dq <= limit) {
+        clipped = 1;
+        sq = (limit - dp) / (dq - dp);
+        q.x = p.x + sq * (q.x - p.x);
+        q.y = p.y + sq * (q.y - p.y);
+        q.z = p.z + sq * (q.z - p.z);
+        t1 = t1 * sq;
     }
-    pc = pl->top_y;
-    pd = pl->top_z;
-    e1 = -pc * p.y - pd * p.z;
-    e2 = -pc * q.y - pd * q.z;
-    if (e1 <= k) {
-        if (e2 <= k) {
+    top_y = planes->top_y;
+    top_z = planes->top_z;
+    ep = -top_y * p.y - top_z * p.z;
+    eq = -top_y * q.y - top_z * q.z;
+    if (ep <= limit) {
+        if (eq <= limit) {
             return -1;
         }
-        c = 1;
-        s = (k - e1) / (e2 - e1);
-        p.x = p.x + s * (q.x - p.x);
-        d = t1 * s;
-        t0 += d;
-        t1 -= d;
-        p.y = p.y + s * (q.y - p.y);
-        p.z = p.z + s * (q.z - p.z);
-    } else if (e2 <= k) {
-        c = 1;
-        s2 = (k - e1) / (e2 - e1);
-        q.x = p.x + s2 * (q.x - p.x);
-        q.y = p.y + s2 * (q.y - p.y);
-        q.z = p.z + s2 * (q.z - p.z);
-        t1 = t1 * s2;
+        clipped = 1;
+        sp = (limit - ep) / (eq - ep);
+        p.x = p.x + sp * (q.x - p.x);
+        dt = t1 * sp;
+        t0 += dt;
+        t1 -= dt;
+        p.y = p.y + sp * (q.y - p.y);
+        p.z = p.z + sp * (q.z - p.z);
+    } else if (eq <= limit) {
+        clipped = 1;
+        sq = (limit - ep) / (eq - ep);
+        q.x = p.x + sq * (q.x - p.x);
+        q.y = p.y + sq * (q.y - p.y);
+        q.z = p.z + sq * (q.z - p.z);
+        t1 = t1 * sq;
     }
-    e1 = pc * p.y - pd * p.z;
-    e2 = pc * q.y - pd * q.z;
-    if (e1 <= k) {
-        if (e2 <= k) {
+    ep = top_y * p.y - top_z * p.z;
+    eq = top_y * q.y - top_z * q.z;
+    if (ep <= limit) {
+        if (eq <= limit) {
             return -1;
         }
-        c = 1;
-        s = (k - e1) / (e2 - e1);
-        p.x = p.x + s * (q.x - p.x);
-        d = t1 * s;
-        t0 += d;
-        p.y = p.y + s * (q.y - p.y);
-        t1 -= d;
-        p.z = p.z + s * (q.z - p.z);
-    } else if (e2 <= k) {
-        c = 1;
-        s2 = (k - e1) / (e2 - e1);
-        q.x = p.x + s2 * (q.x - p.x);
-        q.y = p.y + s2 * (q.y - p.y);
-        q.z = p.z + s2 * (q.z - p.z);
-        t1 = t1 * s2;
+        clipped = 1;
+        sp = (limit - ep) / (eq - ep);
+        p.x = p.x + sp * (q.x - p.x);
+        dt = t1 * sp;
+        t0 += dt;
+        p.y = p.y + sp * (q.y - p.y);
+        t1 -= dt;
+        p.z = p.z + sp * (q.z - p.z);
+    } else if (eq <= limit) {
+        clipped = 1;
+        sq = (limit - ep) / (eq - ep);
+        q.x = p.x + sq * (q.x - p.x);
+        q.y = p.y + sq * (q.y - p.y);
+        q.z = p.z + sq * (q.z - p.z);
+        t1 = t1 * sq;
     }
-    fr->t0 = t0;
-    fr->t1 = t1;
-    return c == 0 ? 0 : 2;
+    clip->t0 = t0;
+    clip->t1 = t1;
+    return clipped == 0 ? 0 : 2;
 }
 
-/* mdl_draw_with_overlay */
-
-void Mdl_DrawWithOverlay(MdlRes *obj, MdlInst *oth, MdlFrame *ctx, Vec *src) {
-    u32 n;
-    s32 j;
+void Mdl_DrawWithOverlay(MdlRes *res, MdlInst *inst, MdlFrame *frame, Vec *light) {
+    u32 count;
+    s32 unused;
     u8 *base;
     u32 i;
-    s8 m;
-    MdlMeshHeader *t;
-    MdlMesh *pe;
-    s32 *pp;
-    s8 r;
-    f32 a;
-    f32 b;
-    f32 k;
-    f32 k2;
-    f32 s;
-    f32 s2;
-    MdlDrawMode z;
-    Vec u;
-    MdlClipPlanes pl;
-    MdlClip fr;
-    Vec v;
-    MdlOverlay rec;
+    s8 vis;
+    MdlMeshHeader *geom;
+    MdlMesh *mesh;
+    s32 *kagg;
+    s8 mesh_vis;
+    f32 near;
+    f32 far;
+    f32 cot;
+    f32 cot_sq;
+    f32 norm_x;
+    f32 norm_y;
+    MdlDrawMode mode;
+    Vec view_dir;
+    MdlClipPlanes planes;
+    MdlClip clip;
+    Vec dir;
+    MdlOverlay overlay;
 
     if (game_settings.unk_40_6) {
         return;
     }
-    if (!oth->b1) {
+    if (!inst->visible) {
         return;
     }
-    if (!obj->kagg_count) {
+    if (!res->kagg_count) {
         return;
     }
-    v.x = src->x;
-    v.y = src->y;
-    v.z = src->z;
-    v.w = 0.0f;
-    sceVu0Normalize(&v, &v);
-    u.x = mdl_draw_with_overlay_bss_002F15C0.m[0].x * v.x +
-          mdl_draw_with_overlay_bss_002F15C0.m[1].x * v.y +
-          mdl_draw_with_overlay_bss_002F15C0.m[2].x * v.z;
-    u.y = mdl_draw_with_overlay_bss_002F15C0.m[0].y * v.x +
-          mdl_draw_with_overlay_bss_002F15C0.m[1].y * v.y +
-          mdl_draw_with_overlay_bss_002F15C0.m[2].y * v.z;
-    u.z = mdl_draw_with_overlay_bss_002F15C0.m[0].z * v.x +
-          mdl_draw_with_overlay_bss_002F15C0.m[1].z * v.y +
-          mdl_draw_with_overlay_bss_002F15C0.m[2].z * v.z;
-    sceVu0Normalize(&u, &u);
-    u.w = 2.0f * (game_settings.unk_40_3 ? 500.0f : obj->center.w);
-    s = tanf(1.5f * (3.1415927f * game_settings.fov) / 360.0f);
-    k = 1.0f / s;
-    k2 = k * k;
-    s2 = 0.48999998f;
-    s2 = __rsqrt(1.0f, k2 + s2);
-    s = __rsqrt(1.0f, 1.0f + k2);
-    pl.side_x = k * s;
-    pl.top_y = k * s2;
-    fr.near = proj_near;
-    pl.side_z = s;
-    pl.top_z = 0.7f * s2;
-    fr.far = proj_far;
+    dir.x = light->x;
+    dir.y = light->y;
+    dir.z = light->z;
+    dir.w = 0.0f;
+    sceVu0Normalize(&dir, &dir);
+    view_dir.x = view_mtx.m[0].x * dir.x + view_mtx.m[1].x * dir.y + view_mtx.m[2].x * dir.z;
+    view_dir.y = view_mtx.m[0].y * dir.x + view_mtx.m[1].y * dir.y + view_mtx.m[2].y * dir.z;
+    view_dir.z = view_mtx.m[0].z * dir.x + view_mtx.m[1].z * dir.y + view_mtx.m[2].z * dir.z;
+    sceVu0Normalize(&view_dir, &view_dir);
+    view_dir.w = 2.0f * (game_settings.unk_40_3 ? 500.0f : res->center.w);
+    norm_x = tanf(1.5f * (3.1415927f * game_settings.fov) / 360.0f);
+    cot = 1.0f / norm_x;
+    cot_sq = cot * cot;
+    norm_y = 0.48999998f;
+    norm_y = __rsqrt(1.0f, cot_sq + norm_y);
+    norm_x = __rsqrt(1.0f, 1.0f + cot_sq);
+    planes.side_x = cot * norm_x;
+    planes.top_y = cot * norm_y;
+    clip.near = proj_near;
+    planes.side_z = norm_x;
+    planes.top_z = 0.7f * norm_y;
+    clip.far = proj_far;
     if (game_settings.unk_40_3) {
-        m = 2;
+        vis = 2;
     } else {
-        m = Mdl_ClipFrustum(&ctx->bones[1].m, &obj->center, &u, &pl, &fr);
-        if (m < 0) {
+        vis = Mdl_ClipFrustum(&frame->bones[1].m, &res->center, &view_dir, &planes, &clip);
+        if (vis < 0) {
             return;
         }
-        u.w = u.w * (fr.t0 + fr.t1);
+        view_dir.w = view_dir.w * (clip.t0 + clip.t1);
     }
     ScreenFx_TargetOffscreen();
-    base = obj->file->addr;
-    pe = obj->meshes;
-    n = obj->mesh_count;
+    base = res->file->addr;
+    mesh = res->meshes;
+    count = res->mesh_count;
     i = 0;
-    pp = (s32 *)((u8 *)&pe[n] + obj->motion_count * 8 + obj->track_count * 4 +
-                 obj->hitg_count * 0x50);
-    for (; i < n; i++, pe++, pp++) {
-        b = u.w;
-        a = 0.0f;
-        if (ctx->bones[i + 1].flags.hidden) {
+    kagg = (s32 *)((u8 *)&mesh[count] + res->motion_count * 8 + res->track_count * 4 +
+                   res->hitg_count * 0x50);
+    for (; i < count; i++, mesh++, kagg++) {
+        far = view_dir.w;
+        near = 0.0f;
+        if (frame->bones[i + 1].flags.hidden) {
             continue;
         }
-        if (ctx->bones[i + 1].flags.tree_hidden) {
+        if (frame->bones[i + 1].flags.tree_hidden) {
             continue;
         }
         {
-            t = (MdlMeshHeader *)(base + pe->geom);
-            if (t->has_bounds && m == 2) {
-                r = Mdl_ClipFrustum(&ctx->bones[i + 1].m, &t->bounds, &u, &pl, &fr);
-                if (r < 0) {
+            geom = (MdlMeshHeader *)(base + mesh->geom);
+            if (geom->has_bounds && vis == 2) {
+                mesh_vis = Mdl_ClipFrustum(
+                        &frame->bones[i + 1].m, &geom->bounds, &view_dir, &planes, &clip);
+                if (mesh_vis < 0) {
                     continue;
                 }
-                a = u.w * fr.t0;
-                b = u.w * fr.t1;
+                near = view_dir.w * clip.t0;
+                far = view_dir.w * clip.t1;
             }
-            z.w = 0;
-            Mdl_EmitStrip(t, oth, ctx, z);
+            mode.w = 0;
+            Mdl_UploadMeshBones(geom, inst, frame, mode);
             Tex_FlushAll();
-            rec.model = obj;
-            rec.inst = oth;
-            rec.mesh = i;
-            rec.kagg = base + *pp;
-            v.w = u.w;
-            sceVu0CopyVector(&rec.dir, &v);
-            rec.near = a;
-            rec.far = b;
-            rec.reloc = obj->file->dest - obj->file->addr;
-            ScreenFx_DrawModelOverlay(&rec);
+            overlay.model = res;
+            overlay.inst = inst;
+            overlay.mesh = i;
+            overlay.kagg = base + *kagg;
+            dir.w = view_dir.w;
+            sceVu0CopyVector(&overlay.dir, &dir);
+            overlay.near = near;
+            overlay.far = far;
+            overlay.reloc = res->file->dest - res->file->addr;
+            ScreenFx_DrawModelOverlay(&overlay);
         }
     }
     ScreenFx_TargetFrame();
 }
 
-/* mdl_draw_meshes */
-/* Draws every mesh of a model: the loop form of Mdl_DrawMeshesB (model_draw.c),
- * same types; the second mesh is drawn with blend bit a6 set, the others with the
- * caller's flags (sv). */
-
-void Mdl_DrawMeshes(MdlRes *o, MdlInst *s1, MdlFrame *k2, MdlDrawMode a) {
-    Vec V;
-    Vec W;
-    MdlDrawFlags fl;
-    MdlDrawMode sv;
-    MdlDrawMode b;
-    MdlDrawFlags g;
+void Mdl_DrawMeshes(MdlRes *res, MdlInst *inst, MdlFrame *frame, MdlDrawMode mode) {
+    Vec center;
+    Vec bounds;
+    MdlDrawFlags flags;
+    MdlDrawMode saved_mode;
+    MdlDrawMode mode_copy;
+    MdlDrawFlags flags_copy;
     u8 *base;
-    MdlMesh *ents;
-    MdlMaterial *hb;
-    MdlBone *jt;
-    s32 res;
-    u8 *q;
-    u32 hdr;
-    s32 sz;
+    MdlMesh *meshes;
+    MdlMaterial *materials;
+    MdlBone *bones;
+    s32 vis;
+    u8 *verts;
+    u32 batch_count;
+    s32 dma_offset;
     u32 i;
-    u8 k;
-    s32 r;
-    MdlMeshHeader *h;
-    u8 *p;
+    u8 mesh;
+    s32 mesh_vis;
+    MdlMeshHeader *geom;
+    u8 *ptr;
 
-    base = o->file->addr;
-    sz = o->file->dest - base;
-    hb = (MdlMaterial *)(base + o->materials);
-    ents = o->meshes;
-    jt = k2->bones;
-    res = 2;
-    sv = a;
-    fl.w = 0;
-    fl.gouraud = 1;
-    fl.textured = 0;
-    fl.blend = 0;
-    fl.unk_0_3 = 0;
-    fl.fog = 1;
-    fl.unk_0_5 = 0;
-    fl.antialias = 0;
-    fl.unk_0_7 = 0;
-    fl.unk_1_0 = a.blend.unk_0_5;
-    if (s1->b6) {
+    base = res->file->addr;
+    dma_offset = res->file->dest - base;
+    materials = (MdlMaterial *)(base + res->materials);
+    meshes = res->meshes;
+    bones = frame->bones;
+    vis = 2;
+    saved_mode = mode;
+    flags.w = 0;
+    flags.gouraud = 1;
+    flags.textured = 0;
+    flags.blend = 0;
+    flags.pabe = 0;
+    flags.fog = 1;
+    flags.sprite_pass = 0;
+    flags.antialias = 0;
+    flags.translucent = 0;
+    flags.no_sprite = mode.blend.no_sprite;
+    if (inst->hide_frames) {
         return;
     }
-    b = a;
-    model_emit_sbss_00202008 = model_emit_sbss_00201F4C;
-    if (!game_settings.unk_40_1 && !(b.unk_0_7 | b.unk_1_3 | b.unk_1_4) && o->b6) {
-        model_emit_sbss_00202008 = model_draw_sbss_00201F48;
+    mode_copy = mode;
+    vu1_mesh_inside_addr = vu1_mesh_clip_addr;
+    if (!game_settings.unk_40_1 && !(mode_copy.unk_0_7 | mode_copy.unk_1_3 | mode_copy.unk_1_4) &&
+            res->allow_noclip) {
+        vu1_mesh_inside_addr = vu1_mesh_noclip_addr;
     }
-    if (!s1->b1) {
+    if (!inst->visible) {
         return;
     }
-    if (o->motion_count == 0) {
+    if (res->motion_count == 0) {
         if (game_settings.unk_40_3) {
-            res = 2;
+            vis = 2;
         } else {
-            sceVu0CopyVector(&V, &o->center);
-            V.w = 1.0f;
-            sceVu0ApplyMatrix(&V, &jt->m, &V);
-            V.w = o->center.w * jt->scale;
-            res = Gfx_SphereInFrustum(&V);
+            sceVu0CopyVector(&center, &res->center);
+            center.w = 1.0f;
+            sceVu0ApplyMatrix(&center, &bones->m, &center);
+            center.w = res->center.w * bones->scale;
+            vis = Gfx_SphereInFrustum(&center);
         }
-        if (res < 0) {
+        if (vis < 0) {
             return;
         }
     }
     i = 0;
-    if (i < o->mesh_count) {
+    if (i < res->mesh_count) {
         do {
             if (i == 1) {
-                a.no_depth_write = 1;
-                Mdl_SetBlendMode(a);
+                mode.no_depth_write = 1;
+                Mdl_SetTestMode(mode);
             } else {
-                a = sv;
-                Mdl_SetBlendMode(sv);
+                mode = saved_mode;
+                Mdl_SetTestMode(saved_mode);
             }
-            r = res;
-            k = i;
-            p = base + ents[k].geom;
-            q = base + ents[k].material;
-            h = (MdlMeshHeader *)p;
-            hdr = h->batch_count;
-            if (k2->bones[k + 1].flags.hidden) {
+            mesh_vis = vis;
+            mesh = i;
+            ptr = base + meshes[mesh].geom;
+            verts = base + meshes[mesh].verts;
+            geom = (MdlMeshHeader *)ptr;
+            batch_count = geom->batch_count;
+            if (frame->bones[mesh + 1].flags.hidden) {
                 continue;
             }
-            if (k2->bones[k + 1].flags.tree_hidden) {
+            if (frame->bones[mesh + 1].flags.tree_hidden) {
                 continue;
             }
-            p += 0x10;
-            if (h->has_bounds) {
-                if (r == 2) {
+            ptr += 0x10;
+            if (geom->has_bounds) {
+                if (mesh_vis == 2) {
                     if (game_settings.unk_40_3) {
-                        r = 2;
+                        mesh_vis = 2;
                     } else {
-                        sceVu0CopyVector(&W, &h->bounds);
-                        W.w = 1.0f;
-                        sceVu0ApplyMatrix(&W, &k2->bones[k + 1].m, &W);
-                        W.w = h->bounds.w * k2->bones[k + 1].scale;
-                        r = Gfx_SphereInFrustum(&W);
+                        sceVu0CopyVector(&bounds, &geom->bounds);
+                        bounds.w = 1.0f;
+                        sceVu0ApplyMatrix(&bounds, &frame->bones[mesh + 1].m, &bounds);
+                        bounds.w = geom->bounds.w * frame->bones[mesh + 1].scale;
+                        mesh_vis = Gfx_SphereInFrustum(&bounds);
                     }
-                    if (r < 0) {
+                    if (mesh_vis < 0) {
                         continue;
                     }
                 }
-                p += 0x10;
+                ptr += 0x10;
             }
-            Mdl_EmitStrip(h, s1, k2, a);
-            if (h->material != 0xFFFF || !s1->b3) {
-                Mdl_BindTexture(o, s1, &hb[h->material], sz, &fl);
-                g = fl;
-                if (r < 2 && !g.unk_0_5) {
-                    Mdl_EmitPolys(h, (void *)p, q, hdr, sz, g);
+            Mdl_UploadMeshBones(geom, inst, frame, mode);
+            if (geom->material != 0xFFFF || !inst->batch_materials) {
+                Mdl_BindMaterial(res, inst, &materials[geom->material], dma_offset, &flags);
+                flags_copy = flags;
+                if (mesh_vis < 2 && !flags_copy.sprite_pass) {
+                    Mdl_EmitBatches(geom, (void *)ptr, verts, batch_count, dma_offset, flags_copy);
                 } else {
-                    Mdl_EmitMeshVu1B(h, (void *)p, q, hdr, &jt[k] + 1, r, sz, g);
+                    Mdl_EmitBatchesCulled(geom, (void *)ptr, verts, batch_count, &bones[mesh] + 1,
+                            mesh_vis, dma_offset, flags_copy);
                 }
             } else {
-                Mdl_EmitMeshVu1(h, (void *)p, q, hdr, &jt[k] + 1, r, sz, hb, o, s1, fl);
+                Mdl_EmitBatchesPerMaterial(geom, (void *)ptr, verts, batch_count, &bones[mesh] + 1,
+                        mesh_vis, dma_offset, materials, res, inst, flags);
             }
-        } while (++i < o->mesh_count);
+        } while (++i < res->mesh_count);
     }
 }
 
-/* model_draw */
-
-void Mdl_DrawMeshesB(MdlRes *o, MdlInst *s1, MdlFrame *k2, MdlDrawMode a) {
-    Vec V;
-    Vec W;
-    MdlDrawFlags fl;
-    MdlDrawMode b;
-    MdlDrawFlags g;
+void Mdl_DrawMeshesB(MdlRes *res, MdlInst *inst, MdlFrame *frame, MdlDrawMode mode) {
+    Vec center;
+    Vec bounds;
+    MdlDrawFlags flags;
+    MdlDrawMode mode_copy;
+    MdlDrawFlags flags_copy;
     u8 *base;
-    MdlMesh *ents;
-    MdlMaterial *hb;
-    MdlBone *jt;
-    s32 res;
-    u8 *q;
-    u32 hdr;
-    u8 on;
-    s32 sz;
+    MdlMesh *meshes;
+    MdlMaterial *materials;
+    MdlBone *bones;
+    s32 vis;
+    u8 *verts;
+    u32 batch_count;
+    u8 skip_first;
+    s32 dma_offset;
     u32 i;
-    u8 k;
-    s32 r;
-    MdlMeshHeader *h;
-    u8 *p;
+    u8 mesh;
+    s32 mesh_vis;
+    MdlMeshHeader *geom;
+    u8 *ptr;
 
-    base = o->file->addr;
-    sz = o->file->dest - base;
-    hb = (MdlMaterial *)(base + o->materials);
-    ents = o->meshes;
-    jt = k2->bones;
-    res = 2;
-    fl.w = 0;
-    fl.gouraud = 1;
-    fl.textured = 0;
-    fl.blend = 0;
-    fl.unk_0_3 = 0;
-    fl.fog = 1;
-    fl.unk_0_5 = 0;
-    fl.antialias = game_settings.unk_40_4;
-    fl.unk_0_7 = 0;
-    fl.unk_1_0 = a.blend.unk_0_5;
-    if (s1->b6 == 0) {
-        b = a;
-        model_emit_sbss_00202008 = model_emit_sbss_00201F4C;
-        if (!game_settings.unk_40_1 && !(b.unk_0_7 | b.unk_1_3 | b.unk_1_4) && o->b6) {
-            model_emit_sbss_00202008 = model_draw_sbss_00201F48;
+    base = res->file->addr;
+    dma_offset = res->file->dest - base;
+    materials = (MdlMaterial *)(base + res->materials);
+    meshes = res->meshes;
+    bones = frame->bones;
+    vis = 2;
+    flags.w = 0;
+    flags.gouraud = 1;
+    flags.textured = 0;
+    flags.blend = 0;
+    flags.pabe = 0;
+    flags.fog = 1;
+    flags.sprite_pass = 0;
+    flags.antialias = game_settings.unk_40_4;
+    flags.translucent = 0;
+    flags.no_sprite = mode.blend.no_sprite;
+    if (inst->hide_frames == 0) {
+        mode_copy = mode;
+        vu1_mesh_inside_addr = vu1_mesh_clip_addr;
+        if (!game_settings.unk_40_1 &&
+                !(mode_copy.unk_0_7 | mode_copy.unk_1_3 | mode_copy.unk_1_4) && res->allow_noclip) {
+            vu1_mesh_inside_addr = vu1_mesh_noclip_addr;
         }
-        if (!s1->b1) {
+        if (!inst->visible) {
             return;
         }
-        if (o->motion_count == 0 && !s1->c0) {
+        if (res->motion_count == 0 && !inst->no_cull) {
             if (game_settings.unk_40_3) {
-                res = 2;
+                vis = 2;
             } else {
-                sceVu0CopyVector(&V, &o->center);
-                V.w = 1.0f;
-                sceVu0ApplyMatrix(&V, &jt->m, &V);
-                V.w = o->center.w * jt->scale;
-                res = Gfx_SphereInFrustum(&V);
+                sceVu0CopyVector(&center, &res->center);
+                center.w = 1.0f;
+                sceVu0ApplyMatrix(&center, &bones->m, &center);
+                center.w = res->center.w * bones->scale;
+                vis = Gfx_SphereInFrustum(&center);
             }
-            if (res < 0) {
+            if (vis < 0) {
                 return;
             }
         }
-        if (a.blend.translucent) {
-            a.blend.alpha_ref = 0;
-            a.no_depth_write = 1;
-            fl.unk_0_7 = 1;
+        if (mode.blend.translucent) {
+            mode.blend.alpha_ref = 0;
+            mode.no_depth_write = 1;
+            flags.translucent = 1;
         }
-        Mdl_SetBlendMode(a);
+        Mdl_SetTestMode(mode);
         i = 0;
-        if (i < o->mesh_count) {
-            on = a.blend.skip_mesh_0;
+        if (i < res->mesh_count) {
+            skip_first = mode.blend.skip_mesh_0;
             do {
-                if (i == 0 && on) {
+                if (i == 0 && skip_first) {
                     continue;
                 }
-                r = res;
-                k = i;
-                p = base + ents[k].geom;
-                q = base + ents[k].material;
-                h = (MdlMeshHeader *)p;
-                hdr = h->batch_count;
-                if (k2->bones[k + 1].flags.hidden) {
+                mesh_vis = vis;
+                mesh = i;
+                ptr = base + meshes[mesh].geom;
+                verts = base + meshes[mesh].verts;
+                geom = (MdlMeshHeader *)ptr;
+                batch_count = geom->batch_count;
+                if (frame->bones[mesh + 1].flags.hidden) {
                     continue;
                 }
-                if (k2->bones[k + 1].flags.tree_hidden) {
+                if (frame->bones[mesh + 1].flags.tree_hidden) {
                     continue;
                 }
-                p += 0x10;
-                if (h->has_bounds) {
-                    if (r == 2) {
+                ptr += 0x10;
+                if (geom->has_bounds) {
+                    if (mesh_vis == 2) {
                         if (game_settings.unk_40_3) {
-                            r = 2;
+                            mesh_vis = 2;
                         } else {
-                            sceVu0CopyVector(&W, &h->bounds);
-                            W.w = 1.0f;
-                            sceVu0ApplyMatrix(&W, &k2->bones[k + 1].m, &W);
-                            W.w = h->bounds.w * k2->bones[k + 1].scale;
-                            r = Gfx_SphereInFrustum(&W);
+                            sceVu0CopyVector(&bounds, &geom->bounds);
+                            bounds.w = 1.0f;
+                            sceVu0ApplyMatrix(&bounds, &frame->bones[mesh + 1].m, &bounds);
+                            bounds.w = geom->bounds.w * frame->bones[mesh + 1].scale;
+                            mesh_vis = Gfx_SphereInFrustum(&bounds);
                         }
-                        if (r < 0) {
+                        if (mesh_vis < 0) {
                             continue;
                         }
                     }
-                    p += 0x10;
+                    ptr += 0x10;
                 }
-                Mdl_EmitStrip(h, s1, k2, a);
-                if (h->material != 0xFFFF || !s1->b3) {
-                    Mdl_BindTexture(o, s1, &hb[h->material], sz, &fl);
-                    g = fl;
-                    if (r < 2 && !g.unk_0_5) {
-                        Mdl_EmitPolys(h, (void *)p, q, hdr, sz, g);
+                Mdl_UploadMeshBones(geom, inst, frame, mode);
+                if (geom->material != 0xFFFF || !inst->batch_materials) {
+                    Mdl_BindMaterial(res, inst, &materials[geom->material], dma_offset, &flags);
+                    flags_copy = flags;
+                    if (mesh_vis < 2 && !flags_copy.sprite_pass) {
+                        Mdl_EmitBatches(
+                                geom, (void *)ptr, verts, batch_count, dma_offset, flags_copy);
                     } else {
-                        Mdl_EmitMeshVu1B(h, (void *)p, q, hdr, &jt[k] + 1, r, sz, g);
+                        Mdl_EmitBatchesCulled(geom, (void *)ptr, verts, batch_count,
+                                &bones[mesh] + 1, mesh_vis, dma_offset, flags_copy);
                     }
                 } else {
-                    Mdl_EmitMeshVu1(h, (void *)p, q, hdr, &jt[k] + 1, r, sz, hb, o, s1, fl);
+                    Mdl_EmitBatchesPerMaterial(geom, (void *)ptr, verts, batch_count,
+                            &bones[mesh] + 1, mesh_vis, dma_offset, materials, res, inst, flags);
                 }
-            } while (++i < o->mesh_count);
+            } while (++i < res->mesh_count);
         }
     }
 }
 
-static inline s32 chk(MdlDrawMode q) {
-    return q.unk_0_7 | q.unk_1_3 | q.unk_1_4;
-}
-
-void Mdl_DrawMeshesC(MdlRes *o, MdlInst *b, MdlFrame *c, s32 n, MdlDrawMode p, u8 flag) {
+void Mdl_DrawMesh(
+        MdlRes *res, MdlInst *inst, MdlFrame *frame, s32 mesh, MdlDrawMode mode, u8 translucent) {
     u8 *base;
-    MdlMesh *e;
-    MdlMesh *ep;
-    MdlMaterial *tbl;
-    MdlBone *cc;
-    u8 *fp;
-    u32 d0;
+    MdlMesh *ent;
+    MdlMesh *meshes;
+    MdlMaterial *materials;
+    MdlBone *bones;
+    u8 *verts;
+    u32 batch_count;
     u8 idx;
-    s32 len;
-    s32 r;
-    u8 *s0;
-    MdlMeshHeader *h;
-    s32 k;
-    MdlDrawFlags l;
-    MdlDrawMode sv;
-    MdlDrawMode q;
-    MdlDrawFlags l2;
-    Vec v;
+    s32 dma_offset;
+    s32 vis;
+    u8 *ptr;
+    MdlMeshHeader *geom;
+    s32 material;
+    MdlDrawFlags flags;
+    MdlDrawMode saved_mode;
+    MdlDrawMode mode_copy;
+    MdlDrawFlags flags_copy;
+    Vec bounds;
 
-    base = o->file->addr;
-    ep = o->meshes;
-    tbl = (MdlMaterial *)(base + o->materials);
-    len = o->file->dest - base;
-    cc = c->bones;
-    r = 2;
-    l.w = 0;
-    l.gouraud = 1;
-    l.textured = 0;
-    l.blend = 0;
-    l.unk_0_3 = 0;
-    l.fog = 1;
-    l.unk_0_5 = 0;
-    l.antialias = game_settings.unk_40_4;
-    idx = flag;
-    l.unk_0_7 = idx;
-    if (b->b6) {
+    base = res->file->addr;
+    meshes = res->meshes;
+    materials = (MdlMaterial *)(base + res->materials);
+    dma_offset = res->file->dest - base;
+    bones = frame->bones;
+    vis = 2;
+    flags.w = 0;
+    flags.gouraud = 1;
+    flags.textured = 0;
+    flags.blend = 0;
+    flags.pabe = 0;
+    flags.fog = 1;
+    flags.sprite_pass = 0;
+    flags.antialias = game_settings.unk_40_4;
+    idx = translucent;
+    flags.translucent = idx;
+    if (inst->hide_frames) {
         return;
     }
-    q = p;
-    model_emit_sbss_00202008 = model_emit_sbss_00201F4C;
-    if (!game_settings.unk_40_1 && !(q.unk_0_7 | q.unk_1_3 | q.unk_1_4) && o->b6) {
-        model_emit_sbss_00202008 = model_draw_sbss_00201F48;
+    mode_copy = mode;
+    vu1_mesh_inside_addr = vu1_mesh_clip_addr;
+    if (!game_settings.unk_40_1 && !(mode_copy.unk_0_7 | mode_copy.unk_1_3 | mode_copy.unk_1_4) &&
+            res->allow_noclip) {
+        vu1_mesh_inside_addr = vu1_mesh_noclip_addr;
     }
-    if (!b->b1) {
+    if (!inst->visible) {
         return;
     }
-    if (flag) {
-        sv = p;
-        p.blend.alpha_ref = 0;
-        Mdl_SetBlendMode(p);
-        p = sv;
+    if (translucent) {
+        saved_mode = mode;
+        mode.blend.alpha_ref = 0;
+        Mdl_SetTestMode(mode);
+        mode = saved_mode;
     } else {
-        Mdl_SetBlendMode(p);
+        Mdl_SetTestMode(mode);
     }
-    idx = n;
-    e = ep + idx;
-    s0 = base + e->geom;
-    fp = base + e->material;
-    h = (MdlMeshHeader *)s0;
-    d0 = h->batch_count;
-    if (c->bones[idx + 1].flags.hidden) {
+    idx = mesh;
+    ent = meshes + idx;
+    ptr = base + ent->geom;
+    verts = base + ent->verts;
+    geom = (MdlMeshHeader *)ptr;
+    batch_count = geom->batch_count;
+    if (frame->bones[idx + 1].flags.hidden) {
         return;
     }
-    if (c->bones[idx + 1].flags.tree_hidden) {
+    if (frame->bones[idx + 1].flags.tree_hidden) {
         return;
     }
-    s0 += 0x10;
-    if (h->has_bounds) {
+    ptr += 0x10;
+    if (geom->has_bounds) {
         if (game_settings.unk_40_3) {
-            r = 2;
+            vis = 2;
         } else {
-            sceVu0CopyVector(&v, &h->bounds);
-            v.w = 1.0f;
-            sceVu0ApplyMatrix(&v, &c->bones[idx + 1].m, &v);
-            v.w = h->bounds.w * c->bones[idx + 1].scale;
-            r = Gfx_SphereInFrustum(&v);
+            sceVu0CopyVector(&bounds, &geom->bounds);
+            bounds.w = 1.0f;
+            sceVu0ApplyMatrix(&bounds, &frame->bones[idx + 1].m, &bounds);
+            bounds.w = geom->bounds.w * frame->bones[idx + 1].scale;
+            vis = Gfx_SphereInFrustum(&bounds);
         }
-        if (r < 0) {
+        if (vis < 0) {
             return;
         }
-        s0 += 0x10;
+        ptr += 0x10;
     }
-    Mdl_EmitStrip(h, b, c, p);
-    k = h->material;
-    if (k != 0xFFFF || !b->b3) {
-        Mdl_BindTexture(o, b, &tbl[(u16)k], len, &l);
-        l2 = l;
-        if (r < 2 && !l2.unk_0_5) {
-            Mdl_EmitPolys(h, (void *)s0, fp, d0, len, l2);
+    Mdl_UploadMeshBones(geom, inst, frame, mode);
+    material = geom->material;
+    if (material != 0xFFFF || !inst->batch_materials) {
+        Mdl_BindMaterial(res, inst, &materials[(u16)material], dma_offset, &flags);
+        flags_copy = flags;
+        if (vis < 2 && !flags_copy.sprite_pass) {
+            Mdl_EmitBatches(geom, (void *)ptr, verts, batch_count, dma_offset, flags_copy);
         } else {
-            Mdl_EmitMeshVu1B(h, (void *)s0, fp, d0, cc + idx + 1, r, len, l2);
+            Mdl_EmitBatchesCulled(geom, (void *)ptr, verts, batch_count, bones + idx + 1, vis,
+                    dma_offset, flags_copy);
         }
     } else {
-        Mdl_EmitMeshVu1(h, (void *)s0, fp, d0, cc + idx + 1, r, len, tbl, o, b, l);
+        Mdl_EmitBatchesPerMaterial(geom, (void *)ptr, verts, batch_count, bones + idx + 1, vis,
+                dma_offset, materials, res, inst, flags);
     }
 }
 
-void Mdl_DrawMeshesD(MdlRes *o, MdlInst *p, MdlFrame *a2, s32 idx, MdlDrawMode u) {
-    s32 size;
-    u8 *x0;
-    MdlBone *m;
-    s32 j;
-    u16 hv;
-    s32 off;
-    MdlMesh *tbl;
-    s32 k;
-    MdlMeshHeader *e;
-    u8 *q;
-    u8 *r;
-    MemPoolBlock *h;
-    MdlMaterial *base;
-    s32 w;
-    Vec v;
-    MdlDrawFlags fl;
-    MdlDrawMode u2;
-    MdlDrawFlags fl2;
+void Mdl_DrawBoneMesh(MdlRes *res, MdlInst *inst, MdlFrame *frame, s32 bone, MdlDrawMode mode) {
+    s32 dma_offset;
+    u8 *base;
+    MdlBone *bones;
+    s32 mesh;
+    u16 material;
+    s32 unused;
+    MdlMesh *meshes;
+    s32 vis;
+    MdlMeshHeader *geom;
+    u8 *ptr;
+    u8 *verts;
+    MemPoolBlock *file;
+    MdlMaterial *materials;
+    s32 batch_count;
+    Vec bounds;
+    MdlDrawFlags flags;
+    MdlDrawMode mode_copy;
+    MdlDrawFlags flags_copy;
 
-    tbl = o->meshes;
-    h = o->file;
-    m = a2->bones;
-    x0 = h->addr;
-    size = h->dest - x0;
-    base = (MdlMaterial *)(x0 + o->materials);
-    fl.w = 0;
-    fl.gouraud = 1;
-    fl.textured = 0;
-    fl.blend = 0;
-    fl.unk_0_3 = 0;
-    fl.fog = 1;
-    fl.unk_0_5 = 0;
-    fl.antialias = game_settings.unk_40_4;
-    fl.unk_0_7 = 0;
-    k = 2;
-    if (p->b6 != 0) {
+    meshes = res->meshes;
+    file = res->file;
+    bones = frame->bones;
+    base = file->addr;
+    dma_offset = file->dest - base;
+    materials = (MdlMaterial *)(base + res->materials);
+    flags.w = 0;
+    flags.gouraud = 1;
+    flags.textured = 0;
+    flags.blend = 0;
+    flags.pabe = 0;
+    flags.fog = 1;
+    flags.sprite_pass = 0;
+    flags.antialias = game_settings.unk_40_4;
+    flags.translucent = 0;
+    vis = 2;
+    if (inst->hide_frames != 0) {
         return;
     }
-    u2 = u;
-    model_emit_sbss_00202008 = model_emit_sbss_00201F4C;
+    mode_copy = mode;
+    vu1_mesh_inside_addr = vu1_mesh_clip_addr;
     if (!game_settings.unk_40_1) {
-        if ((u2.unk_0_7 | u2.unk_1_3 | u2.unk_1_4) == 0 && o->b6) {
-            model_emit_sbss_00202008 = model_draw_sbss_00201F48;
+        if ((mode_copy.unk_0_7 | mode_copy.unk_1_3 | mode_copy.unk_1_4) == 0 && res->allow_noclip) {
+            vu1_mesh_inside_addr = vu1_mesh_noclip_addr;
         }
     }
-    if (!p->b1) {
+    if (!inst->visible) {
         return;
     }
-    j = m[idx].index;
-    q = x0 + tbl[j].geom;
-    e = (MdlMeshHeader *)q;
-    r = x0 + tbl[j].material;
-    w = e->batch_count;
-    if (j == 0xFF) {
+    mesh = bones[bone].index;
+    ptr = base + meshes[mesh].geom;
+    geom = (MdlMeshHeader *)ptr;
+    verts = base + meshes[mesh].verts;
+    batch_count = geom->batch_count;
+    if (mesh == 0xFF) {
         return;
     }
-    if (a2->bones[idx].flags.hidden) {
+    if (frame->bones[bone].flags.hidden) {
         return;
     }
-    if (a2->bones[idx].flags.tree_hidden) {
+    if (frame->bones[bone].flags.tree_hidden) {
         return;
     }
-    Mdl_SetBlendMode(u);
-    q += 0x10;
-    if (e->has_bounds) {
+    Mdl_SetTestMode(mode);
+    ptr += 0x10;
+    if (geom->has_bounds) {
         if (game_settings.unk_40_3) {
-            k = 2;
+            vis = 2;
         } else {
-            sceVu0CopyVector(&v, &e->bounds);
-            v.w = 1.0f;
-            sceVu0ApplyMatrix(&v, &m[idx].m, &v);
-            v.w = e->bounds.w * m[idx].scale;
-            k = Gfx_SphereInFrustum(&v);
+            sceVu0CopyVector(&bounds, &geom->bounds);
+            bounds.w = 1.0f;
+            sceVu0ApplyMatrix(&bounds, &bones[bone].m, &bounds);
+            bounds.w = geom->bounds.w * bones[bone].scale;
+            vis = Gfx_SphereInFrustum(&bounds);
         }
-        if (k < 0) {
+        if (vis < 0) {
             return;
         }
-        q += 0x10;
+        ptr += 0x10;
     }
-    Mdl_EmitStripD(e, p, a2, idx, u);
-    if ((hv = e->material) != 0xFFFF || !p->b3) {
-        Mdl_BindTexture(o, p, &base[hv], size, &fl);
-        fl2 = fl;
-        if (k < 2 && !fl2.unk_0_5) {
-            Mdl_EmitPolys(e, (void *)q, r, w, size, fl2);
+    Mdl_UploadBone(geom, inst, frame, bone, mode);
+    if ((material = geom->material) != 0xFFFF || !inst->batch_materials) {
+        Mdl_BindMaterial(res, inst, &materials[material], dma_offset, &flags);
+        flags_copy = flags;
+        if (vis < 2 && !flags_copy.sprite_pass) {
+            Mdl_EmitBatches(geom, (void *)ptr, verts, batch_count, dma_offset, flags_copy);
         } else {
-            Mdl_EmitMeshVu1B(e, (void *)q, r, w, &m[idx], k, size, fl2);
+            Mdl_EmitBatchesCulled(geom, (void *)ptr, verts, batch_count, &bones[bone], vis,
+                    dma_offset, flags_copy);
         }
     } else {
-        Mdl_EmitMeshVu1(e, (void *)q, r, w, &m[idx], k, size, base, o, p, fl);
+        Mdl_EmitBatchesPerMaterial(geom, (void *)ptr, verts, batch_count, &bones[bone], vis,
+                dma_offset, materials, res, inst, flags);
     }
 }
 
-/* mdl_emit_strip_d */
+/* tag.w[1] and tag.w[3] are written through pointers taken at their first use: that gives
+ * retail's saved-register order (pkt, addr_word, vif_word). */
+static void Mdl_UploadBone(
+        MdlMeshHeader *geom, MdlInst *inst, MdlFrame *frame, s32 bone, MdlDrawMode mode) {
+    Qword *pkt;
+    u32 *addr_word;
+    u32 *vif_word;
+    Vec *vec;
+    MdlDrawMode mode_copy;
+    Qword tag;
+    Qword mode_qw;
+    u8 morphs;
+    u32 mode_bits;
+    s32 mode_field;
 
-/* q.w[1] and q.w[3] are written through pointer locals taken at their first
- * use; that is what gives retail its saved-register order (p, w1, w3). */
-static void Mdl_EmitStripD(MdlMeshHeader *o, MdlInst *a1, MdlFrame *bb, s32 idx, MdlDrawMode c0) {
-    Qword *p;
-    u32 *w1;
-    u32 *w3;
-    Vec *e;
-    MdlDrawMode c;
-    Qword q;
-    Qword q2;
-    u8 n;
-    u32 x;
-    s32 m;
-
-    p = GsPkt_Alloc((o->morph_count != 0) + 5);
-    q.q = 0;
-    q.w[0] = 0x30000004;
-    w1 = &q.w[1];
-    *w1 = (s32)&bb->bones[idx] + bb->unk_B0;
-    w3 = &q.w[3];
-    *w3 = 0x6C040018;
-    p[0].q = q.q;
-    p++;
-    if (o->morph_count) {
-        n = o->morph_count;
-        q.w[0] = ((n >> 2) + 1) | 0x30000000;
-        *w1 = (s32)(bb->bones + 1)[o->bone].morph_weights + bb->unk_B0;
-        *w3 = (((n >> 2) + 1) << 16) | 0x6C000038;
-        p[0].q = q.q;
-        p++;
+    pkt = GsPkt_Alloc((geom->morph_count != 0) + 5);
+    tag.q = 0;
+    tag.w[0] = 0x30000004;
+    addr_word = &tag.w[1];
+    *addr_word = (s32)&frame->bones[bone] + frame->dma_offset;
+    vif_word = &tag.w[3];
+    *vif_word = 0x6C040018;
+    pkt[0].q = tag.q;
+    pkt++;
+    if (geom->morph_count) {
+        morphs = geom->morph_count;
+        tag.w[0] = ((morphs >> 2) + 1) | 0x30000000;
+        *addr_word = (s32)(frame->bones + 1)[geom->bone].morph_weights + frame->dma_offset;
+        *vif_word = (((morphs >> 2) + 1) << 16) | 0x6C000038;
+        pkt[0].q = tag.q;
+        pkt++;
     }
-    q.q = 0;
-    q.w[0] = 0x10000001;
-    *w3 = 0x6C010028;
-    c = c0;
-    m = c.unk_0_7;
-    x = m & 3;
-    if (x == 0) {
-        x = c.unk_1_3 ? 0x100 : (c.unk_1_4 ? 0x200 : 0);
+    tag.q = 0;
+    tag.w[0] = 0x10000001;
+    *vif_word = 0x6C010028;
+    mode_copy = mode;
+    mode_field = mode_copy.unk_0_7;
+    mode_bits = mode_field & 3;
+    if (mode_bits == 0) {
+        mode_bits = mode_copy.unk_1_3 ? 0x100 : (mode_copy.unk_1_4 ? 0x200 : 0);
     }
-    x |= ((m >> 2) & 3) << 4;
-    q2.w[0] = x;
-    q2.w[1] = 0;
-    q2.w[2] = 0;
-    q2.w[3] = (game_settings.unk_41_3 ? 0 : 4) | (game_settings.unk_40_1 ? 8 : 0);
-    p[0].q = q.q;
-    p[1].q = q2.q;
-    e = &bb->bones[idx].unk_100;
-    sceVu0CopyVector(e, &matrix_from_data_001F2110);
-    q.q = 0;
-    q.w[0] = 0x30000001;
-    *w1 = (s32)e + bb->unk_B0;
-    *w3 = 0x6C010029;
-    p[2].q = q.q;
-    q.q = 0;
-    q.w[0] = 0x10000000;
-    *w3 = mdl_emit_strip_d_sbss_00201F54 | 0x15000000;
-    p[3].q = q.q;
+    mode_bits |= ((mode_field >> 2) & 3) << 4;
+    mode_qw.w[0] = mode_bits;
+    mode_qw.w[1] = 0;
+    mode_qw.w[2] = 0;
+    mode_qw.w[3] = (game_settings.unk_41_3 ? 0 : 4) | (game_settings.unk_40_1 ? 8 : 0);
+    pkt[0].q = tag.q;
+    pkt[1].q = mode_qw.q;
+    vec = &frame->bones[bone].unk_100;
+    sceVu0CopyVector(vec, &matrix_from_data_001F2110);
+    tag.q = 0;
+    tag.w[0] = 0x30000001;
+    *addr_word = (s32)vec + frame->dma_offset;
+    *vif_word = 0x6C010029;
+    pkt[2].q = tag.q;
+    tag.q = 0;
+    tag.w[0] = 0x10000000;
+    *vif_word = vu1_mesh_setup_addr | 0x15000000;
+    pkt[3].q = tag.q;
     GsPkt_Commit();
 }
 
-/* model_emit */
-
-static void Mdl_EmitStrip(MdlMeshHeader *a0, MdlInst *a1, MdlFrame *a2, MdlDrawMode a3) {
-    Qword q;
-    Qword r;
-    MdlDrawMode s;
-    u32 n;
-    u32 p;
+static void Mdl_UploadMeshBones(
+        MdlMeshHeader *geom, MdlInst *inst, MdlFrame *frame, MdlDrawMode mode) {
+    Qword tag;
+    Qword mode_qw;
+    MdlDrawMode mode_copy;
+    u32 bone_count;
+    u32 pkt;
     u32 i;
-    u32 t;
-    u8 c;
+    u32 mode_bits;
+    u8 morphs;
 
-    n = a0->bone_count;
-    if (!a1->b5) {
-        n = 0;
+    bone_count = geom->bone_count;
+    if (!inst->skinned) {
+        bone_count = 0;
     }
-    p = (u32)GsPkt_Alloc(n + 5 + (a0->morph_count != 0));
-    q.q = 0;
-    q.w[0] = 0x30000004;
-    q.w[1] = (u32) & (a2->bones + 1)[a0->bone] + a2->unk_B0;
-    q.w[3] = (0 * 4 + 0x18) | 0x6C040000;
-    *(u128 *)p = q.q;
-    p += 16;
-    if ((a2->bones + 1)[a0->bone].flags.detached) {
-        for (i = 0; i < n; i++) {
-            q.w[0] = 0x30000004;
-            q.w[1] = (u32) & (a2->bones + 1)[a0->bone] + a2->unk_B0;
-            q.w[3] = ((i + 1) * 4 + 0x18) | 0x6C040000;
-            *(u128 *)p = q.q;
-            p += 16;
+    pkt = (u32)GsPkt_Alloc(bone_count + 5 + (geom->morph_count != 0));
+    tag.q = 0;
+    tag.w[0] = 0x30000004;
+    tag.w[1] = (u32) & (frame->bones + 1)[geom->bone] + frame->dma_offset;
+    tag.w[3] = (0 * 4 + 0x18) | 0x6C040000;
+    *(u128 *)pkt = tag.q;
+    pkt += 16;
+    if ((frame->bones + 1)[geom->bone].flags.detached) {
+        for (i = 0; i < bone_count; i++) {
+            tag.w[0] = 0x30000004;
+            tag.w[1] = (u32) & (frame->bones + 1)[geom->bone] + frame->dma_offset;
+            tag.w[3] = ((i + 1) * 4 + 0x18) | 0x6C040000;
+            *(u128 *)pkt = tag.q;
+            pkt += 16;
         }
     } else {
-        for (i = 0; i < n; i++) {
-            q.w[0] = 0x30000004;
-            q.w[1] = (u32) & (a2->bones + 1)[a0->bones[i]] + a2->unk_B0;
-            q.w[3] = ((i + 1) * 4 + 0x18) | 0x6C040000;
-            *(u128 *)p = q.q;
-            p += 16;
+        for (i = 0; i < bone_count; i++) {
+            tag.w[0] = 0x30000004;
+            tag.w[1] = (u32) & (frame->bones + 1)[geom->bones[i]] + frame->dma_offset;
+            tag.w[3] = ((i + 1) * 4 + 0x18) | 0x6C040000;
+            *(u128 *)pkt = tag.q;
+            pkt += 16;
         }
     }
-    if ((c = a0->morph_count) != 0) {
-        q.w[0] = ((c >> 2) + 1) | 0x30000000;
-        q.w[1] = (u32)(a2->bones + 1)[a0->bone].morph_weights + a2->unk_B0;
-        q.w[3] = (((a0->morph_count >> 2) + 1) << 16) | 0x6C000038;
-        *(u128 *)p = q.q;
-        p += 16;
+    if ((morphs = geom->morph_count) != 0) {
+        tag.w[0] = ((morphs >> 2) + 1) | 0x30000000;
+        tag.w[1] = (u32)(frame->bones + 1)[geom->bone].morph_weights + frame->dma_offset;
+        tag.w[3] = (((geom->morph_count >> 2) + 1) << 16) | 0x6C000038;
+        *(u128 *)pkt = tag.q;
+        pkt += 16;
     }
-    q.q = 0;
-    q.w[0] = 0x10000001;
-    q.w[3] = 0x6C010028;
-    s = a3;
-    t = s.unk_0_7 & 3;
-    if (t == 0) {
-        t = s.unk_1_3 ? 0x100 : (s.unk_1_4 ? 0x200 : 0);
+    tag.q = 0;
+    tag.w[0] = 0x10000001;
+    tag.w[3] = 0x6C010028;
+    mode_copy = mode;
+    mode_bits = mode_copy.unk_0_7 & 3;
+    if (mode_bits == 0) {
+        mode_bits = mode_copy.unk_1_3 ? 0x100 : (mode_copy.unk_1_4 ? 0x200 : 0);
     }
-    t |= ((s.unk_0_7 >> 2) & 3) << 4;
-    r.w[0] = t;
-    r.w[1] = a0->morph_count;
-    r.w[2] = a0->unk_E_3;
-    r.w[3] = n | (game_settings.unk_41_3 ? 0 : 4) | (game_settings.unk_40_1 ? 8 : 0);
-    ((u128 *)p)[0] = q.q;
-    ((u128 *)p)[1] = r.q;
-    sceVu0CopyVector(&(a2->bones + 1)[a0->bone].unk_100, &matrix_from_data_001F2110);
-    q.q = 0;
-    q.w[0] = 0x30000001;
-    q.w[1] = (u32) & (a2->bones + 1)[a0->bone].unk_100 + a2->unk_B0;
-    q.w[3] = 0x6C010029;
-    ((u128 *)p)[2] = q.q;
-    q.q = 0;
-    q.w[0] = 0x10000000;
-    q.w[3] = mdl_emit_strip_d_sbss_00201F54 | 0x15000000;
-    ((u128 *)p)[3] = q.q;
+    mode_bits |= ((mode_copy.unk_0_7 >> 2) & 3) << 4;
+    mode_qw.w[0] = mode_bits;
+    mode_qw.w[1] = geom->morph_count;
+    mode_qw.w[2] = geom->unk_E_3;
+    mode_qw.w[3] = bone_count | (game_settings.unk_41_3 ? 0 : 4) | (game_settings.unk_40_1 ? 8 : 0);
+    ((u128 *)pkt)[0] = tag.q;
+    ((u128 *)pkt)[1] = mode_qw.q;
+    sceVu0CopyVector(&(frame->bones + 1)[geom->bone].unk_100, &matrix_from_data_001F2110);
+    tag.q = 0;
+    tag.w[0] = 0x30000001;
+    tag.w[1] = (u32) & (frame->bones + 1)[geom->bone].unk_100 + frame->dma_offset;
+    tag.w[3] = 0x6C010029;
+    ((u128 *)pkt)[2] = tag.q;
+    tag.q = 0;
+    tag.w[0] = 0x10000000;
+    tag.w[3] = vu1_mesh_setup_addr | 0x15000000;
+    ((u128 *)pkt)[3] = tag.q;
     GsPkt_Commit();
 }
 
-static void Mdl_EmitMeshVu1(MdlMeshHeader *h, MdlBoundedBatch *arr, u8 *verts, u32 n, MdlBone *mtx,
-        s32 mode, s32 off, MdlMaterial *materials, MdlRes *res, MdlInst *inst, MdlDrawFlags f) {
-    MdlBatch *e;
-    s32 m;
+static void Mdl_EmitBatchesPerMaterial(MdlMeshHeader *geom, MdlBoundedBatch *batches, u8 *verts,
+        u32 count, MdlBone *bone, s32 vis, s32 dma_offset, MdlMaterial *materials, MdlRes *res,
+        MdlInst *inst, MdlDrawFlags flags) {
+    MdlBatch *batch;
+    s32 cur_vis;
     u32 i;
-    u8 *vp;
-    Qword *p;
-    Qword q;
-    Vec v;
+    u8 *vtx;
+    Qword *pkt;
+    Qword tag;
+    Vec bounds;
 
-    m = mode;
-    for (i = 0; i < n; i++) {
+    cur_vis = vis;
+    for (i = 0; i < count; i++) {
         if (game_settings.only_strip != -1 && game_settings.only_strip != i) {
             continue;
         }
-        if (h->batch_bounds) {
-            m = mode;
-            e = &arr[i].batch;
-            if (m == 2) {
+        if (geom->batch_bounds) {
+            cur_vis = vis;
+            batch = &batches[i].batch;
+            if (cur_vis == 2) {
                 if (game_settings.unk_40_3) {
-                    m = 2;
+                    cur_vis = 2;
                 } else {
-                    sceVu0CopyVector(&v, &arr[i].bounds);
-                    v.w = 1.0f;
-                    sceVu0ApplyMatrix(&v, mtx, &v);
-                    v.w = ((MdlBoundedBatch *)e)->bounds.w * mtx->scale;
-                    m = Gfx_SphereInFrustum(&v);
+                    sceVu0CopyVector(&bounds, &batches[i].bounds);
+                    bounds.w = 1.0f;
+                    sceVu0ApplyMatrix(&bounds, bone, &bounds);
+                    bounds.w = ((MdlBoundedBatch *)batch)->bounds.w * bone->scale;
+                    cur_vis = Gfx_SphereInFrustum(&bounds);
                 }
-                if (m < 0) {
+                if (cur_vis < 0) {
                     continue;
                 }
             }
         } else {
-            e = &((MdlBatch *)arr)[i];
+            batch = &((MdlBatch *)batches)[i];
         }
-        vp = verts + e->vertex_offset * 16;
-        if (e->material != 0xFFFF) {
-            Mdl_BindTexture(res, inst, &materials[e->material], off, &f);
+        vtx = verts + batch->vertex_offset * 16;
+        if (batch->material != 0xFFFF) {
+            Mdl_BindMaterial(res, inst, &materials[batch->material], dma_offset, &flags);
         }
-        if (f.unk_0_5) {
-            p = GsPkt_Alloc(4);
-            q.q = 0;
-            q.w[0] = 0x30000002;
-            q.w[1] = (u32)&model_emit_bss_0042DDC0[(e->unk_2 << 5) | (f.gouraud << 4) |
-                                                   (f.textured << 3) | (f.fog << 2) |
-                                                   (f.blend << 1) | f.antialias];
-            q.w[3] = 0x6C028000;
-            p[0].q = q.q;
-            q.q = 0;
-            q.w[0] = 0x30000002;
-            q.w[1] = (u32)&model_emit_bss_0042D8C0[e->unk_2];
-            q.w[3] = 0x6C0200A6;
-            p[1].q = q.q;
-            q.q = 0;
-            q.w[0] = e->vertex_qwc | 0x30000000;
-            q.w[1] = (u32)(vp + off);
-            p[2].q = q.q;
-            q.q = 0;
-            q.w[0] = 0x10000000;
-            q.w[3] = 0x10000000;
-            q.w[2] = model_emit_sbss_00201F50 | 0x15000000;
-            p[3].q = q.q;
-            GsPkt_Commit();
-        } else {
-            p = GsPkt_Alloc(3);
-            q.q = 0;
-            q.w[0] = 0x30000002;
-            q.w[1] = (u32)&model_emit_bss_0042DDC0[(e->unk_2 << 5) | (f.gouraud << 4) |
-                                                   (f.textured << 3) | (f.fog << 2) |
-                                                   (f.blend << 1) | f.antialias];
-            q.w[3] = 0x6C028000;
-            p[0].q = q.q;
-            q.q = 0;
-            q.w[0] = e->vertex_qwc | 0x30000000;
-            q.w[1] = (u32)(vp + off);
-            p[1].q = q.q;
-            q.q = 0;
-            q.w[0] = 0x10000000;
-            if (m < 2) {
-                q.w[3] = 0x10000000;
-                q.w[2] = model_emit_sbss_00202008 | 0x15000000;
-            } else {
-                q.w[3] = 0x10000000;
-                q.w[2] = model_emit_sbss_00201F4C | 0x15000000;
-            }
-            p[2].q = q.q;
-            GsPkt_Commit();
-        }
-    }
-}
-
-static void Mdl_EmitMeshVu1B(MdlMeshHeader *pp, MdlBoundedBatch *arr, u8 *verts, u32 n, MdlBone *mt,
-        s32 mode, s32 off, MdlDrawFlags f) {
-    Qword tag;
-    Vec v;
-    f32 t;
-    MdlBatch *e;
-    s32 cur;
-    u32 k;
-    Qword *q;
-
-    cur = mode;
-    for (k = 0; k < n; k++) {
-        if (game_settings.only_strip != -1 && game_settings.only_strip != k) {
-            continue;
-        }
-        if (pp->batch_bounds) {
-            e = &arr[k].batch;
-            cur = mode;
-            if (mode == 2) {
-                if (game_settings.unk_40_3) {
-                    cur = 2;
-                } else {
-                    sceVu0CopyVector(&v, &arr[k].bounds);
-                    v.w = 1.0f;
-                    sceVu0ApplyMatrix(&v, mt, &v);
-                    t = arr[k].bounds.w;
-                    v.w = t * mt->scale;
-                    cur = Gfx_SphereInFrustum(&v);
-                }
-                if (cur < 0) {
-                    continue;
-                }
-            }
-        } else {
-            e = &((MdlBatch *)arr)[k];
-        }
-        if (f.unk_0_5) {
-            u8 *base = verts + e->vertex_offset * 16;
-
-            q = GsPkt_Alloc(4);
+        if (flags.sprite_pass) {
+            pkt = GsPkt_Alloc(4);
             tag.q = 0;
             tag.w[0] = 0x30000002;
-            tag.w[1] = (u32)
-                    model_emit_bss_0042DDC0[(e->unk_2 << 5) | (f.gouraud << 4) | (f.textured << 3) |
-                                            (f.fog << 2) | (f.blend << 1) | f.antialias];
+            tag.w[1] = (u32)&mdl_giftags[(batch->nloop << 5) | (flags.gouraud << 4) |
+                                         (flags.textured << 3) | (flags.fog << 2) |
+                                         (flags.blend << 1) | flags.antialias];
             tag.w[3] = 0x6C028000;
-            q[0].q = tag.q;
+            pkt[0].q = tag.q;
             tag.q = 0;
             tag.w[0] = 0x30000002;
-            tag.w[1] = (u32)model_emit_bss_0042D8C0[e->unk_2];
+            tag.w[1] = (u32)&mdl_sprite_giftags[batch->nloop];
             tag.w[3] = 0x6C0200A6;
-            q[1].q = tag.q;
+            pkt[1].q = tag.q;
             tag.q = 0;
-            tag.w[0] = e->vertex_qwc | 0x30000000;
-            tag.w[1] = (u32)(base + off);
-            q[2].q = tag.q;
+            tag.w[0] = batch->vertex_qwc | 0x30000000;
+            tag.w[1] = (u32)(vtx + dma_offset);
+            pkt[2].q = tag.q;
             tag.q = 0;
             tag.w[0] = 0x10000000;
             tag.w[3] = 0x10000000;
-            tag.w[2] = model_emit_sbss_00201F50 | 0x15000000;
-            q[3].q = tag.q;
+            tag.w[2] = vu1_mesh_sprite_addr | 0x15000000;
+            pkt[3].q = tag.q;
             GsPkt_Commit();
         } else {
-            u8 *base = verts + e->vertex_offset * 16;
+            pkt = GsPkt_Alloc(3);
+            tag.q = 0;
+            tag.w[0] = 0x30000002;
+            tag.w[1] = (u32)&mdl_giftags[(batch->nloop << 5) | (flags.gouraud << 4) |
+                                         (flags.textured << 3) | (flags.fog << 2) |
+                                         (flags.blend << 1) | flags.antialias];
+            tag.w[3] = 0x6C028000;
+            pkt[0].q = tag.q;
+            tag.q = 0;
+            tag.w[0] = batch->vertex_qwc | 0x30000000;
+            tag.w[1] = (u32)(vtx + dma_offset);
+            pkt[1].q = tag.q;
+            tag.q = 0;
+            tag.w[0] = 0x10000000;
+            if (cur_vis < 2) {
+                tag.w[3] = 0x10000000;
+                tag.w[2] = vu1_mesh_inside_addr | 0x15000000;
+            } else {
+                tag.w[3] = 0x10000000;
+                tag.w[2] = vu1_mesh_clip_addr | 0x15000000;
+            }
+            pkt[2].q = tag.q;
+            GsPkt_Commit();
+        }
+    }
+}
 
-            q = GsPkt_Alloc(3);
+static void Mdl_EmitBatchesCulled(MdlMeshHeader *geom, MdlBoundedBatch *batches, u8 *verts,
+        u32 count, MdlBone *bone, s32 vis, s32 dma_offset, MdlDrawFlags flags) {
+    Qword tag;
+    Vec bounds;
+    f32 radius;
+    MdlBatch *batch;
+    s32 cur_vis;
+    u32 i;
+    Qword *pkt;
+
+    cur_vis = vis;
+    for (i = 0; i < count; i++) {
+        if (game_settings.only_strip != -1 && game_settings.only_strip != i) {
+            continue;
+        }
+        if (geom->batch_bounds) {
+            batch = &batches[i].batch;
+            cur_vis = vis;
+            if (vis == 2) {
+                if (game_settings.unk_40_3) {
+                    cur_vis = 2;
+                } else {
+                    sceVu0CopyVector(&bounds, &batches[i].bounds);
+                    bounds.w = 1.0f;
+                    sceVu0ApplyMatrix(&bounds, bone, &bounds);
+                    radius = batches[i].bounds.w;
+                    bounds.w = radius * bone->scale;
+                    cur_vis = Gfx_SphereInFrustum(&bounds);
+                }
+                if (cur_vis < 0) {
+                    continue;
+                }
+            }
+        } else {
+            batch = &((MdlBatch *)batches)[i];
+        }
+        if (flags.sprite_pass) {
+            u8 *vtx = verts + batch->vertex_offset * 16;
+
+            pkt = GsPkt_Alloc(4);
             tag.q = 0;
             tag.w[0] = 0x30000002;
             tag.w[1] = (u32)
-                    model_emit_bss_0042DDC0[(e->unk_2 << 5) | (f.gouraud << 4) | (f.textured << 3) |
-                                            (f.fog << 2) | (f.blend << 1) | f.antialias];
+                    mdl_giftags[(batch->nloop << 5) | (flags.gouraud << 4) | (flags.textured << 3) |
+                                (flags.fog << 2) | (flags.blend << 1) | flags.antialias];
             tag.w[3] = 0x6C028000;
-            q[0].q = tag.q;
+            pkt[0].q = tag.q;
             tag.q = 0;
-            tag.w[0] = e->vertex_qwc | 0x30000000;
-            tag.w[1] = (u32)(base + off);
-            q[1].q = tag.q;
+            tag.w[0] = 0x30000002;
+            tag.w[1] = (u32)mdl_sprite_giftags[batch->nloop];
+            tag.w[3] = 0x6C0200A6;
+            pkt[1].q = tag.q;
+            tag.q = 0;
+            tag.w[0] = batch->vertex_qwc | 0x30000000;
+            tag.w[1] = (u32)(vtx + dma_offset);
+            pkt[2].q = tag.q;
             tag.q = 0;
             tag.w[0] = 0x10000000;
-            if (cur < 2) {
+            tag.w[3] = 0x10000000;
+            tag.w[2] = vu1_mesh_sprite_addr | 0x15000000;
+            pkt[3].q = tag.q;
+            GsPkt_Commit();
+        } else {
+            u8 *vtx = verts + batch->vertex_offset * 16;
+
+            pkt = GsPkt_Alloc(3);
+            tag.q = 0;
+            tag.w[0] = 0x30000002;
+            tag.w[1] = (u32)
+                    mdl_giftags[(batch->nloop << 5) | (flags.gouraud << 4) | (flags.textured << 3) |
+                                (flags.fog << 2) | (flags.blend << 1) | flags.antialias];
+            tag.w[3] = 0x6C028000;
+            pkt[0].q = tag.q;
+            tag.q = 0;
+            tag.w[0] = batch->vertex_qwc | 0x30000000;
+            tag.w[1] = (u32)(vtx + dma_offset);
+            pkt[1].q = tag.q;
+            tag.q = 0;
+            tag.w[0] = 0x10000000;
+            if (cur_vis < 2) {
                 tag.w[3] = 0x10000000;
-                tag.w[2] = model_emit_sbss_00202008 | 0x15000000;
+                tag.w[2] = vu1_mesh_inside_addr | 0x15000000;
             } else {
                 tag.w[3] = 0x10000000;
-                tag.w[2] = model_emit_sbss_00201F4C | 0x15000000;
+                tag.w[2] = vu1_mesh_clip_addr | 0x15000000;
             }
-            q[2].q = tag.q;
+            pkt[2].q = tag.q;
             GsPkt_Commit();
         }
     }
 }
 
-static void Mdl_EmitPolys(
-        MdlMeshHeader *a0, MdlBatch *a1, u8 *a2, u32 cnt, s32 off, MdlDrawFlags f) {
-    MdlBatch *e;
+static void Mdl_EmitBatches(MdlMeshHeader *geom, MdlBatch *batches, u8 *verts, u32 count,
+        s32 dma_offset, MdlDrawFlags flags) {
+    MdlBatch *batch;
     u32 i;
-    u8 *ad;
-    Qword *p;
-    Qword q;
-    s32 idx = game_settings.only_strip;
+    u8 *vtx;
+    Qword *pkt;
+    Qword tag;
+    s32 only = game_settings.only_strip;
 
-    if (idx == -1) {
-        p = GsPkt_Alloc(cnt * 2 + 1);
-        for (i = 0; i < cnt; i++) {
-            if (a0->batch_bounds) {
-                e = (MdlBatch *)&((MdlBoundedBatch *)a1)[i];
+    if (only == -1) {
+        pkt = GsPkt_Alloc(count * 2 + 1);
+        for (i = 0; i < count; i++) {
+            if (geom->batch_bounds) {
+                batch = (MdlBatch *)&((MdlBoundedBatch *)batches)[i];
             } else {
-                e = &a1[i];
+                batch = &batches[i];
             }
-            ad = a2 + e->vertex_offset * 16;
-            q.q = 0;
-            q.w[0] = 0x30000002;
-            q.w[1] =
-                    (u32)&model_emit_bss_0042DDC0[e->unk_2 << 5 | f.gouraud << 4 | f.textured << 3 |
-                                                  f.fog << 2 | f.blend << 1 | f.antialias];
+            vtx = verts + batch->vertex_offset * 16;
+            tag.q = 0;
+            tag.w[0] = 0x30000002;
+            tag.w[1] =
+                    (u32)&mdl_giftags[batch->nloop << 5 | flags.gouraud << 4 | flags.textured << 3 |
+                                      flags.fog << 2 | flags.blend << 1 | flags.antialias];
             if (i != 0) {
-                q.w[2] = model_emit_sbss_00202008 | 0x15000000;
+                tag.w[2] = vu1_mesh_inside_addr | 0x15000000;
             }
-            q.w[3] = 0x6C028000;
-            p[0].q = q.q;
-            q.q = 0;
-            q.w[0] = e->vertex_qwc | 0x30000000;
-            q.w[1] = (u32)(ad + off);
-            p[1].q = q.q;
-            p += 2;
-            if (i == cnt - 1) {
-                q.q = 0;
-                q.w[0] = 0x10000000;
-                q.w[3] = 0x10000000;
-                q.w[2] = model_emit_sbss_00202008 | 0x15000000;
-                p[0].q = q.q;
-                p++;
+            tag.w[3] = 0x6C028000;
+            pkt[0].q = tag.q;
+            tag.q = 0;
+            tag.w[0] = batch->vertex_qwc | 0x30000000;
+            tag.w[1] = (u32)(vtx + dma_offset);
+            pkt[1].q = tag.q;
+            pkt += 2;
+            if (i == count - 1) {
+                tag.q = 0;
+                tag.w[0] = 0x10000000;
+                tag.w[3] = 0x10000000;
+                tag.w[2] = vu1_mesh_inside_addr | 0x15000000;
+                pkt[0].q = tag.q;
+                pkt++;
             }
         }
         GsPkt_Commit();
-    } else if (idx < (s32)cnt) {
-        e = a0->batch_bounds ? (MdlBatch *)&((MdlBoundedBatch *)a1)[idx] : &a1[idx];
-        p = GsPkt_Alloc(3);
-        ad = a2 + e->vertex_offset * 16;
-        q.q = 0;
-        q.w[0] = 0x30000002;
-        q.w[1] = (u32)&model_emit_bss_0042DDC0[e->unk_2 << 5 | f.gouraud << 4 | f.textured << 3 |
-                                               f.fog << 2 | f.blend << 1 | f.antialias];
-        q.w[3] = 0x6C028000;
-        p[0].q = q.q;
-        q.q = 0;
-        q.w[0] = e->vertex_qwc | 0x30000000;
-        q.w[1] = (u32)(ad + off);
-        p[1].q = q.q;
-        q.q = 0;
-        q.w[0] = 0x10000000;
-        q.w[3] = 0x10000000;
-        q.w[2] = model_emit_sbss_00202008 | 0x15000000;
-        p[2].q = q.q;
+    } else if (only < (s32)count) {
+        batch = geom->batch_bounds ? (MdlBatch *)&((MdlBoundedBatch *)batches)[only]
+                                   : &batches[only];
+        pkt = GsPkt_Alloc(3);
+        vtx = verts + batch->vertex_offset * 16;
+        tag.q = 0;
+        tag.w[0] = 0x30000002;
+        tag.w[1] = (u32)&mdl_giftags[batch->nloop << 5 | flags.gouraud << 4 | flags.textured << 3 |
+                                     flags.fog << 2 | flags.blend << 1 | flags.antialias];
+        tag.w[3] = 0x6C028000;
+        pkt[0].q = tag.q;
+        tag.q = 0;
+        tag.w[0] = batch->vertex_qwc | 0x30000000;
+        tag.w[1] = (u32)(vtx + dma_offset);
+        pkt[1].q = tag.q;
+        tag.q = 0;
+        tag.w[0] = 0x10000000;
+        tag.w[3] = 0x10000000;
+        tag.w[2] = vu1_mesh_inside_addr | 0x15000000;
+        pkt[2].q = tag.q;
         GsPkt_Commit();
     }
 }
 
-static void Mdl_SetBlendMode(MdlDrawMode a) {
-    switch ((a.no_depth_test ? 2 : 0) | (a.no_depth_write ? 1 : 0)) {
+static void Mdl_SetTestMode(MdlDrawMode mode) {
+    switch ((mode.no_depth_test ? 2 : 0) | (mode.no_depth_write ? 1 : 0)) {
     case 0:
         GsPkt_BeginAD();
-        GsPkt_SetReg(0x47, ((u64)alpha_test_refs[a.blend.alpha_ref] << 4) | 0x5000D);
+        GsPkt_SetReg(0x47, ((u64)alpha_test_refs[mode.blend.alpha_ref] << 4) | 0x5000D);
         GsPkt_SetReg(0x49, 0);
         GsPkt_EndAD();
         break;
@@ -1592,7 +1587,7 @@ static void Mdl_SetBlendMode(MdlDrawMode a) {
         break;
     case 2:
         GsPkt_BeginAD();
-        GsPkt_SetReg(0x47, ((u64)alpha_test_refs[a.blend.alpha_ref] << 4) | 0x3000D);
+        GsPkt_SetReg(0x47, ((u64)alpha_test_refs[mode.blend.alpha_ref] << 4) | 0x3000D);
         GsPkt_SetReg(0x49, 0);
         GsPkt_EndAD();
         break;
@@ -1607,125 +1602,124 @@ static void Mdl_SetBlendMode(MdlDrawMode a) {
 
 void Mdl_SetTextures(MdlRes *res, MemPoolBlock *textures, s32 owned) {
     res->textures = textures;
-    res->b3 = owned;
+    res->owns_textures = owned;
 }
 
-static void Mdl_BindTexture(MdlRes *a0, MdlInst *a1, MdlMaterial *a2, s32 a3, MdlDrawFlags *f) {
-    Qword tag1;
-    Vec p;
-    Qword tag2;
+static void Mdl_BindMaterial(
+        MdlRes *res, MdlInst *inst, MdlMaterial *mat, s32 dma_offset, MdlDrawFlags *flags) {
+    Qword tag;
+    Vec sprite_pos;
+    Qword fx_tag;
     union {
         u64 d;
         u32 w[2];
         u8 b[8];
-    } n;
+    } name;
     union {
         u32 w;
         u8 b[4];
-    } m;
-    Qword *q;
+    } sprite_id;
+    Qword *pkt;
 
     if (game_settings.use_override_material) {
-        a2 = &mdl_override_material;
+        mat = &mdl_override_material;
     }
-    if (f->unk_0_7) {
-        f->blend = 1;
-        f->unk_0_3 = 0;
-        f->antialias = 0;
+    if (flags->translucent) {
+        flags->blend = 1;
+        flags->pabe = 0;
+        flags->antialias = 0;
     }
     if (!game_settings.drawing_effects) {
-        q = GsPkt_Alloc(1);
-        tag1.q = 0;
-        tag1.w[1] = (u32)((s8 *)a2 + a3);
-        tag1.w[0] = 0x30000002;
-        tag1.w[3] = 0x6D040054;
-        q->q = tag1.q;
+        pkt = GsPkt_Alloc(1);
+        tag.q = 0;
+        tag.w[1] = (u32)((s8 *)mat + dma_offset);
+        tag.w[0] = 0x30000002;
+        tag.w[3] = 0x6D040054;
+        pkt->q = tag.q;
         GsPkt_Commit();
     } else {
-        q = GsPkt_Alloc(1);
-        tag2.q = 0;
-        tag2.w[1] = (u32)((s8 *)a2 + a3);
-        tag2.w[0] = 0x30000001;
-        tag2.w[3] = 0x6D020054;
-        q->q = tag2.q;
+        pkt = GsPkt_Alloc(1);
+        fx_tag.q = 0;
+        fx_tag.w[1] = (u32)((s8 *)mat + dma_offset);
+        fx_tag.w[0] = 0x30000001;
+        fx_tag.w[3] = 0x6D020054;
+        pkt->q = fx_tag.q;
         GsPkt_Commit();
     }
-    f->textured = 0;
-    f->gouraud = a2->unk_24_1;
-    if (f->unk_0_7) {
+    flags->textured = 0;
+    flags->gouraud = mat->gouraud;
+    if (flags->translucent) {
         GsPkt_BeginAD();
         GsPkt_SetReg(0x42, 0x44);
         GsPkt_EndAD();
     } else {
-        f->blend = a2->blend;
-        if (f->blend) {
+        flags->blend = mat->blend;
+        if (flags->blend) {
             GsPkt_BeginAD();
-            GsPkt_SetReg(0x42, (u64)a2->alpha_a | ((u64)a2->alpha_b << 2) |
-                                       ((u64)a2->alpha_c << 4) | ((u64)a2->alpha_d << 6) |
-                                       ((u64)a2->alpha_fix << 32));
+            GsPkt_SetReg(0x42, (u64)mat->alpha_a | ((u64)mat->alpha_b << 2) |
+                                       ((u64)mat->alpha_c << 4) | ((u64)mat->alpha_d << 6) |
+                                       ((u64)mat->alpha_fix << 32));
             GsPkt_EndAD();
         }
     }
-    if (f->antialias) {
+    if (flags->antialias) {
         GsPkt_BeginAD();
         GsPkt_SetReg(0x42, 0x44);
         GsPkt_EndAD();
     }
-    if (a1->b4) {
-        f->unk_0_5 = 0;
-        if (a2->texture_hash != (u64)-1) {
-            if (a2->texture == 0) {
-                if (a0->textures) {
-                    a2->texture = Tex_Find(a2->texture_hash, a0->textures);
+    if (inst->textured) {
+        flags->sprite_pass = 0;
+        if (mat->texture_hash != (u64)-1) {
+            if (mat->texture == 0) {
+                if (res->textures) {
+                    mat->texture = Tex_Find(mat->texture_hash, res->textures);
                 }
-                if (a2->texture == 0 && a0->b4) {
-                    a2->texture = Tex_Find(a2->texture_hash, a0->file);
+                if (mat->texture == 0 && res->has_tex_dict) {
+                    mat->texture = Tex_Find(mat->texture_hash, res->file);
                 }
-                if (a2->texture == 0) {
-                    a2->texture = Tex_FindByHash(a2->texture_hash);
+                if (mat->texture == 0) {
+                    mat->texture = Tex_FindByHash(mat->texture_hash);
                 }
             }
-            if (a2->texture) {
-                Tex_Bind(a2->texture);
-                if (a2->texture->kind == 3) {
-                    a2->texture = 0;
+            if (mat->texture) {
+                Tex_Bind(mat->texture);
+                if (mat->texture->kind == 3) {
+                    mat->texture = 0;
                 }
-                f->textured = 1;
+                flags->textured = 1;
             }
         }
-        if (!f->unk_1_0) {
-            if (a2->sprite_name != (u64)-1) {
-                n.d = a2->sprite_name;
-                if (n.w[0] == (tex_prefix_txfn[0] | (tex_prefix_txfn[1] << 8) |
-                                      (tex_prefix_txfn[2] << 16) | (tex_prefix_txfn[3] << 24))) {
-                    p.x = 0.000244140625f * a2->sprite_x;
-                    p.y = 0.000244140625f * a2->sprite_y;
-                    p.z = 0.000244140625f * a2->sprite_z;
-                    p.w = 0.0f;
-                    m.b[3] = n.b[4] - '0';
-                    m.b[2] = n.b[5] - '0';
-                    m.b[1] = n.b[6] - '0';
-                    m.b[0] = n.b[7] - '0';
-                    if (LightTex_Bind(m.w, model_layer_sbss_00201FF0, &p)) {
-                        f->unk_0_5 = 1;
+        if (!flags->no_sprite) {
+            if (mat->sprite_name != (u64)-1) {
+                name.d = mat->sprite_name;
+                if (name.w[0] == (tex_prefix_txfn[0] | (tex_prefix_txfn[1] << 8) |
+                                         (tex_prefix_txfn[2] << 16) | (tex_prefix_txfn[3] << 24))) {
+                    sprite_pos.x = 0.000244140625f * mat->sprite_x;
+                    sprite_pos.y = 0.000244140625f * mat->sprite_y;
+                    sprite_pos.z = 0.000244140625f * mat->sprite_z;
+                    sprite_pos.w = 0.0f;
+                    sprite_id.b[3] = name.b[4] - '0';
+                    sprite_id.b[2] = name.b[5] - '0';
+                    sprite_id.b[1] = name.b[6] - '0';
+                    sprite_id.b[0] = name.b[7] - '0';
+                    if (LightTex_Bind(sprite_id.w, mdl_cur_lights, &sprite_pos)) {
+                        flags->sprite_pass = 1;
                     }
                 }
             }
         }
     }
-    if (f->unk_0_3 != a2->pabe) {
-        f->unk_0_3 = a2->pabe;
+    if (flags->pabe != mat->pabe) {
+        flags->pabe = mat->pabe;
         GsPkt_BeginAD();
-        GsPkt_SetReg(0x49, f->unk_0_3);
+        GsPkt_SetReg(0x49, flags->pabe);
         GsPkt_EndAD();
     }
 }
 
-/* texture_load */
-
-MdlRes **Tex_LoadArchive(MdlPool *p, MemPoolBlock *file) {
+MdlRes **Mdl_Load(MdlPool *mp, MemPoolBlock *file) {
     s32 size;
-    MdlRes **h;
+    MdlRes **handle;
     MdlFileHeader *hdr;
 
     hdr = (MdlFileHeader *)Stam_GetChunkData((StamChunk *)file->addr);
@@ -1733,62 +1727,61 @@ MdlRes **Tex_LoadArchive(MdlPool *p, MemPoolBlock *file) {
            (hdr->kagg_count * 4 + (hdr->hitg_count * 0x50 +
                                           (hdr->track_count * 4 + (hdr->mesh_count * 16 + 0x40 +
                                                                           hdr->motion_count * 8))));
-    h = Pool_Alloc(p->pool, size);
-    if (h == 0) {
+    handle = Pool_Alloc(mp->pool, size);
+    if (handle == 0) {
         return 0;
     }
-    Pool_ListAppend(&p->models, h);
-    memset(*h, 0, size);
-    (*h)->file = file;
-    (*h)->mesh_count = hdr->mesh_count;
-    (*h)->motion_count = hdr->motion_count;
-    (*h)->track_count = hdr->track_count;
-    (*h)->hitg_count = hdr->hitg_count;
-    (*h)->kagg_count = hdr->kagg_count;
-    (*h)->tex_anim_count = hdr->tex_anim_count;
-    (*h)->material_count = hdr->material_count;
-    (*h)->ref_count = 0;
-    (*h)->textures = 0;
-    (*h)->flags = 0;
-    (*h)->kind = hdr->kind;
-    (*h)->b6 = 0;
+    Pool_ListAppend(&mp->models, handle);
+    memset(*handle, 0, size);
+    (*handle)->file = file;
+    (*handle)->mesh_count = hdr->mesh_count;
+    (*handle)->motion_count = hdr->motion_count;
+    (*handle)->track_count = hdr->track_count;
+    (*handle)->hitg_count = hdr->hitg_count;
+    (*handle)->kagg_count = hdr->kagg_count;
+    (*handle)->tex_anim_count = hdr->tex_anim_count;
+    (*handle)->material_count = hdr->material_count;
+    (*handle)->ref_count = 0;
+    (*handle)->textures = 0;
+    (*handle)->flags = 0;
+    (*handle)->kind = hdr->kind;
+    (*handle)->allow_noclip = 0;
     if (hdr->kind == 1 && !hdr->unk_D_0 && !hdr->unk_D_2) {
-        (*h)->b6 = 1;
+        (*handle)->allow_noclip = 1;
     }
-    (*h)->b3 = 0;
-    Mdl_Relocate((StamChunk *)file->addr, *h);
-    return h;
+    (*handle)->owns_textures = 0;
+    Mdl_Relocate((StamChunk *)file->addr, *handle);
+    return handle;
 }
 
-/* tex_load_animated */
-
-void Tex_LoadAnimated(MdlPoolArg pool, MemPoolBlock *file, MdlRes ****a2, u32 **a3, s32 **a4) {
+void Mdl_LoadAnimModels(MdlPoolArg pool, MemPoolBlock *file, MdlRes ****out_models,
+        u32 **out_counts, s32 **out_offsets) {
     u32 i;
     u32 j;
     StamChunk *chunk;
     StamChunk *child;
-    MdlRes **texture;
-    MdlFileHeader *info;
-    StamChunk *animation;
+    MdlRes **handle;
+    MdlFileHeader *hdr;
+    StamChunk *tani;
     StamChunk *root;
-    u32 **o1;
-    s32 **o2;
-    MdlRes ****o0;
-    const s8 *d1;
-    const s8 *d2;
-    const s8 *d3;
+    u32 **counts;
+    s32 **offsets;
+    MdlRes ****models;
+    const s8 *tag1;
+    const s8 *tag2;
+    const s8 *tag3;
     s32 size;
 
     i = 0;
     root = (StamChunk *)file->addr;
     chunk = (StamChunk *)((s8 *)root + root->child_offset);
     if (i < root->child_count) {
-        o0 = a2;
-        o1 = a3;
-        o2 = a4;
-        d1 = &texture_find_rodata_001FB900[1];
-        d2 = &texture_find_rodata_001FB900[2];
-        d3 = &texture_find_rodata_001FB900[3];
+        models = out_models;
+        counts = out_counts;
+        offsets = out_offsets;
+        tag1 = &mdl_tani_tag[1];
+        tag2 = &mdl_tani_tag[2];
+        tag3 = &mdl_tani_tag[3];
         do {
             switch (chunk->tag) {
             case 0x494F5453: /* STOI */
@@ -1797,45 +1790,43 @@ void Tex_LoadAnimated(MdlPoolArg pool, MemPoolBlock *file, MdlRes ****a2, u32 **
                         j++, child = (StamChunk *)((s8 *)child + child->size)) {
                     switch (child->tag) {
                     case 0x4D415453: /* STAM */
-                        animation = Stam_FindChunk(
-                                child, (s32)(texture_find_rodata_001FB900[0] | (*d1 << 8) |
-                                               (*d2 << 16) | (*d3 << 24)));
-                        info = (MdlFileHeader *)Stam_GetChunkData(child);
-                        size = info->mesh_count * 16 + 0x40 + info->motion_count * 8 +
-                               info->track_count * 4 + info->hitg_count * 0x50 +
-                               info->kagg_count * 4;
-                        texture = Pool_Alloc(pool->pool, size);
-                        Pool_ListAppend(&pool->models, texture);
-                        memset((*texture), 0, size);
-                        (*texture)->file = file;
-                        (*texture)->mesh_count = info->mesh_count;
-                        (*texture)->motion_count = info->motion_count;
-                        (*texture)->track_count = info->track_count;
-                        (*texture)->hitg_count = info->hitg_count;
-                        (*texture)->kagg_count = info->kagg_count;
-                        (*texture)->material_count = info->material_count;
-                        (*texture)->ref_count = 0;
-                        (*texture)->textures = 0;
-                        (*texture)->flags = 0;
-                        (*texture)->kind = info->kind;
-                        (*texture)->b6 = 0;
-                        if (info->kind == 1 && info->unk_D_0 == 0 && info->unk_D_2 == 0) {
-                            (*texture)->b6 = 1;
+                        tani = Stam_FindChunk(child, (s32)(mdl_tani_tag[0] | (*tag1 << 8) |
+                                                             (*tag2 << 16) | (*tag3 << 24)));
+                        hdr = (MdlFileHeader *)Stam_GetChunkData(child);
+                        size = hdr->mesh_count * 16 + 0x40 + hdr->motion_count * 8 +
+                               hdr->track_count * 4 + hdr->hitg_count * 0x50 + hdr->kagg_count * 4;
+                        handle = Pool_Alloc(pool->pool, size);
+                        Pool_ListAppend(&pool->models, handle);
+                        memset((*handle), 0, size);
+                        (*handle)->file = file;
+                        (*handle)->mesh_count = hdr->mesh_count;
+                        (*handle)->motion_count = hdr->motion_count;
+                        (*handle)->track_count = hdr->track_count;
+                        (*handle)->hitg_count = hdr->hitg_count;
+                        (*handle)->kagg_count = hdr->kagg_count;
+                        (*handle)->material_count = hdr->material_count;
+                        (*handle)->ref_count = 0;
+                        (*handle)->textures = 0;
+                        (*handle)->flags = 0;
+                        (*handle)->kind = hdr->kind;
+                        (*handle)->allow_noclip = 0;
+                        if (hdr->kind == 1 && hdr->unk_D_0 == 0 && hdr->unk_D_2 == 0) {
+                            (*handle)->allow_noclip = 1;
                         }
-                        (*texture)->b3 = 0;
-                        (*texture)->b5 = 1;
-                        Mdl_Relocate(child, (*texture));
-                        **o0 = texture;
-                        if (animation != NULL) {
-                            **o1 = animation->block.count;
-                            **o2 = Stam_GetChunkData(animation) - file->addr;
+                        (*handle)->owns_textures = 0;
+                        (*handle)->shared_file = 1;
+                        Mdl_Relocate(child, (*handle));
+                        **models = handle;
+                        if (tani != NULL) {
+                            **counts = tani->block.count;
+                            **offsets = Stam_GetChunkData(tani) - file->addr;
                         } else {
-                            **o1 = 0;
-                            **o2 = 0;
+                            **counts = 0;
+                            **offsets = 0;
                         }
-                        o1++;
-                        o2++;
-                        o0++;
+                        counts++;
+                        offsets++;
+                        models++;
                     }
                 }
             }
@@ -1845,194 +1836,185 @@ void Tex_LoadAnimated(MdlPoolArg pool, MemPoolBlock *file, MdlRes ****a2, u32 **
     }
 }
 
-/* texture_find */
+s32 Mdl_FindMotionTable(MdlRes *res) {
+    s32 chunk = (s32)Stam_FindChunk((StamChunk *)res->file->addr,
+            (s32)(mdl_tani_tag[0] | (mdl_tani_tag[1] << 8) | (mdl_tani_tag[2] << 0x10) |
+                    (mdl_tani_tag[3] << 0x18)));
 
-s32 Tex_FindAnim(MdlRes *arg0) {
-    s32 v = (s32)Stam_FindChunk((StamChunk *)arg0->file->addr,
-            (s32)(texture_find_rodata_001FB900[0] | (texture_find_rodata_001FB900[1] << 8) |
-                    (texture_find_rodata_001FB900[2] << 0x10) |
-                    (texture_find_rodata_001FB900[3] << 0x18)));
-
-    if (v == 0) {
+    if (chunk == 0) {
         return 0;
     }
-    return v - (s32)arg0->file->addr;
+    return chunk - (s32)res->file->addr;
 }
 
-/* .rodata */
 const s8 tex_prefix_txfn[8] = "TXFN";
-const s8 texture_find_rodata_001FB900[8] = "TANI";
+const s8 mdl_tani_tag[8] = "TANI";
 
-MdlRes **Mdl_LoadChunk(MdlPool *mp, MemPoolBlock *file, StamChunk *hdr) {
-    MdlRes **b;
-    MdlFileHeader *info;
+MdlRes **Mdl_LoadChunk(MdlPool *mp, MemPoolBlock *file, StamChunk *chunk) {
+    MdlRes **handle;
+    MdlFileHeader *hdr;
     s32 size;
 
-    b = NULL;
-    switch (hdr->tag) {
+    handle = NULL;
+    switch (chunk->tag) {
     case 0x4D415453:
-        info = (MdlFileHeader *)Stam_GetChunkData(hdr);
-        size = info->mesh_count * 16 + 0x40 + info->motion_count * 8 + info->track_count * 4 +
-               info->hitg_count * 0x50 + info->kagg_count * 4;
-        b = Pool_Alloc(mp->pool, size);
-        Pool_ListAppend(&mp->models, b);
-        memset((*b), 0, size);
-        (*b)->file = file;
-        (*b)->mesh_count = info->mesh_count;
-        (*b)->motion_count = info->motion_count;
-        (*b)->track_count = info->track_count;
-        (*b)->hitg_count = info->hitg_count;
-        (*b)->kagg_count = info->kagg_count;
-        (*b)->material_count = info->material_count;
-        (*b)->ref_count = 0;
-        (*b)->textures = 0;
-        (*b)->flags = 0;
-        (*b)->kind = info->kind;
-        (*b)->b6 = 0;
-        if (info->kind == 1 && info->unk_D_0 == 0 && info->unk_D_2 == 0) {
-            (*b)->b6 = 1;
+        hdr = (MdlFileHeader *)Stam_GetChunkData(chunk);
+        size = hdr->mesh_count * 16 + 0x40 + hdr->motion_count * 8 + hdr->track_count * 4 +
+               hdr->hitg_count * 0x50 + hdr->kagg_count * 4;
+        handle = Pool_Alloc(mp->pool, size);
+        Pool_ListAppend(&mp->models, handle);
+        memset((*handle), 0, size);
+        (*handle)->file = file;
+        (*handle)->mesh_count = hdr->mesh_count;
+        (*handle)->motion_count = hdr->motion_count;
+        (*handle)->track_count = hdr->track_count;
+        (*handle)->hitg_count = hdr->hitg_count;
+        (*handle)->kagg_count = hdr->kagg_count;
+        (*handle)->material_count = hdr->material_count;
+        (*handle)->ref_count = 0;
+        (*handle)->textures = 0;
+        (*handle)->flags = 0;
+        (*handle)->kind = hdr->kind;
+        (*handle)->allow_noclip = 0;
+        if (hdr->kind == 1 && hdr->unk_D_0 == 0 && hdr->unk_D_2 == 0) {
+            (*handle)->allow_noclip = 1;
         }
-        (*b)->b3 = 0;
-        (*b)->b5 = 1;
-        Mdl_Relocate(hdr, (*b));
+        (*handle)->owns_textures = 0;
+        (*handle)->shared_file = 1;
+        Mdl_Relocate(chunk, (*handle));
     }
-    return b;
+    return handle;
 }
 
-void Mdl_Free(MdlPool *mp, MdlRes **a1) {
-    MdlRes *h;
-    MemPoolBlock *q;
-    MdlMaterial *p;
+void Mdl_Free(MdlPool *mp, MdlRes **handle) {
+    MdlRes *res;
+    MemPoolBlock *file;
+    MdlMaterial *mat;
     s32 i;
 
-    h = *a1;
-    q = h->file;
-    p = (MdlMaterial *)(q->addr + h->materials);
-    h->ref_count--;
-    if ((*a1)->ref_count <= 0) {
-        if ((*a1)->textures && (*a1)->b3) {
-            Pool_Free(mp->pool, (*a1)->textures);
+    res = *handle;
+    file = res->file;
+    mat = (MdlMaterial *)(file->addr + res->materials);
+    res->ref_count--;
+    if ((*handle)->ref_count <= 0) {
+        if ((*handle)->textures && (*handle)->owns_textures) {
+            Pool_Free(mp->pool, (*handle)->textures);
         }
-        for (i = 0; i < (*a1)->material_count; i++, p++) {
-            if (p->texture) {
-                Tex_Release(p->texture);
+        for (i = 0; i < (*handle)->material_count; i++, mat++) {
+            if (mat->texture) {
+                Tex_Release(mat->texture);
             }
-            if (p->unk_3C) {
-                Tex_Release(p->unk_3C);
+            if (mat->unk_3C) {
+                Tex_Release(mat->unk_3C);
             }
         }
-        Pool_ListRemove(&mp->models, a1);
-        if (!(*a1)->b5) {
-            Pool_Free(mp->pool, q);
+        Pool_ListRemove(&mp->models, handle);
+        if (!(*handle)->shared_file) {
+            Pool_Free(mp->pool, file);
         }
     }
 }
 
-static s32 Mdl_Relocate(StamChunk *c, MdlRes *o) {
-    u16 *q;
+static s32 Mdl_Relocate(StamChunk *chunk, MdlRes *res) {
+    u16 *hbbx;
     u32 j;
-    StamChunk *sub;
+    StamChunk *child;
     u32 i;
-    StamBlock *h;
-    u8 *d;
-    u16 *p;
+    StamBlock *block;
+    u8 *data;
+    u16 *hitg;
     u32 k;
-    StamBlock *h2;
-    u8 *d2;
+    StamBlock *block2;
+    u8 *data2;
 
-    switch (c->tag) {
+    switch (chunk->tag) {
     case 0x4D415453:
-        h = &c->block;
-        sub = (StamChunk *)((u8 *)c + c->child_offset);
-        sceVu0CopyVector(&o->center, &((MdlFileHeader *)Stam_GetData(h))->center);
-        mdl_reloc_0042D880.base = o->file->addr;
-        mdl_reloc_0042D880.meshes = o->meshes;
-        mdl_reloc_0042D880.mesh = 0;
-        mdl_reloc_0042D880.motion = 0;
-        mdl_reloc_0042D880.track = 0;
-        mdl_reloc_0042D880.hitg = 0;
-        mdl_reloc_0042D880.hbbx = 0;
-        mdl_reloc_0042D880.kagg = 0;
-        mdl_reloc_0042D880.tex_anim = 0;
-        mdl_reloc_0042D880.motions = (MdlMotion *)(mdl_reloc_0042D880.meshes + o->mesh_count);
-        mdl_reloc_0042D880.tracks = (s32 *)(mdl_reloc_0042D880.motions + o->motion_count);
-        mdl_reloc_0042D880.hitgs = (MdlHitGroup *)(mdl_reloc_0042D880.tracks + o->track_count);
-        mdl_reloc_0042D880.kaggs = (s32 *)(mdl_reloc_0042D880.hitgs + o->hitg_count);
-        d = (u8 *)(mdl_reloc_0042D880.kaggs + o->kagg_count);
-        mdl_reloc_0042D880.in_model = 0;
-        mdl_reloc_0042D880.tex_anims = (MdlTexAnim *)d;
-        for (i = 0; i < c->child_count; i++) {
-            Mdl_Relocate(sub, o);
-            sub = (StamChunk *)((u8 *)sub + sub->size);
+        block = &chunk->block;
+        child = (StamChunk *)((u8 *)chunk + chunk->child_offset);
+        sceVu0CopyVector(&res->center, &((MdlFileHeader *)Stam_GetData(block))->center);
+        mdl_reloc.base = res->file->addr;
+        mdl_reloc.meshes = res->meshes;
+        mdl_reloc.mesh = 0;
+        mdl_reloc.motion = 0;
+        mdl_reloc.track = 0;
+        mdl_reloc.hitg = 0;
+        mdl_reloc.hbbx = 0;
+        mdl_reloc.kagg = 0;
+        mdl_reloc.tex_anim = 0;
+        mdl_reloc.motions = (MdlMotion *)(mdl_reloc.meshes + res->mesh_count);
+        mdl_reloc.tracks = (s32 *)(mdl_reloc.motions + res->motion_count);
+        mdl_reloc.hitgs = (MdlHitGroup *)(mdl_reloc.tracks + res->track_count);
+        mdl_reloc.kaggs = (s32 *)(mdl_reloc.hitgs + res->hitg_count);
+        data = (u8 *)(mdl_reloc.kaggs + res->kagg_count);
+        mdl_reloc.in_model = 0;
+        mdl_reloc.tex_anims = (MdlTexAnim *)data;
+        for (i = 0; i < chunk->child_count; i++) {
+            Mdl_Relocate(child, res);
+            child = (StamChunk *)((u8 *)child + child->size);
         }
         break;
     case 0x4C54414D:
-        h = &c->block;
-        o->materials = Stam_GetData(h) - mdl_reloc_0042D880.base;
+        block = &chunk->block;
+        res->materials = Stam_GetData(block) - mdl_reloc.base;
         break;
     case 0x4C444F4D:
-        sub = (StamChunk *)((u8 *)c + c->child_offset);
-        mdl_reloc_0042D880.in_model = 1;
-        for (i = 0; i < c->child_count; i++) {
-            Mdl_Relocate(sub, o);
-            sub = (StamChunk *)((u8 *)sub + sub->size);
+        child = (StamChunk *)((u8 *)chunk + chunk->child_offset);
+        mdl_reloc.in_model = 1;
+        for (i = 0; i < chunk->child_count; i++) {
+            Mdl_Relocate(child, res);
+            child = (StamChunk *)((u8 *)child + child->size);
         }
-        mdl_reloc_0042D880.in_model = 0;
+        mdl_reloc.in_model = 0;
         break;
     case 0x58524D57:
-        h = &c->block;
-        d = Stam_GetData(h);
-        if (mdl_reloc_0042D880.in_model) {
-            mdl_reloc_0042D880.meshes[mdl_reloc_0042D880.mesh].world_mtx =
-                    d - mdl_reloc_0042D880.base;
+        block = &chunk->block;
+        data = Stam_GetData(block);
+        if (mdl_reloc.in_model) {
+            mdl_reloc.meshes[mdl_reloc.mesh].world_mtx = data - mdl_reloc.base;
         }
         break;
     case 0x58524D4C:
-        h = &c->block;
-        d = Stam_GetData(h);
-        if (mdl_reloc_0042D880.in_model) {
-            mdl_reloc_0042D880.meshes[mdl_reloc_0042D880.mesh].local_mtx =
-                    d - mdl_reloc_0042D880.base;
+        block = &chunk->block;
+        data = Stam_GetData(block);
+        if (mdl_reloc.in_model) {
+            mdl_reloc.meshes[mdl_reloc.mesh].local_mtx = data - mdl_reloc.base;
         }
         break;
     case 0x4D4F4547:
-        h = &c->block;
-        h2 = (StamBlock *)((u8 *)h + h->next);
-        d = Stam_GetData(h);
-        d2 = Stam_GetData(h2);
-        mdl_reloc_0042D880.meshes[mdl_reloc_0042D880.mesh].geom = d - mdl_reloc_0042D880.base;
-        mdl_reloc_0042D880.meshes[mdl_reloc_0042D880.mesh].material = d2 - mdl_reloc_0042D880.base;
-        mdl_reloc_0042D880.mesh++;
+        block = &chunk->block;
+        block2 = (StamBlock *)((u8 *)block + block->next);
+        data = Stam_GetData(block);
+        data2 = Stam_GetData(block2);
+        mdl_reloc.meshes[mdl_reloc.mesh].geom = data - mdl_reloc.base;
+        mdl_reloc.meshes[mdl_reloc.mesh].verts = data2 - mdl_reloc.base;
+        mdl_reloc.mesh++;
         break;
     case 0x4D494E41:
-        sub = (StamChunk *)((u8 *)c + c->child_offset);
-        for (i = 0; i < c->child_count; i++) {
-            Mdl_Relocate(sub, o);
-            sub = (StamChunk *)((u8 *)sub + sub->size);
+        child = (StamChunk *)((u8 *)chunk + chunk->child_offset);
+        for (i = 0; i < chunk->child_count; i++) {
+            Mdl_Relocate(child, res);
+            child = (StamChunk *)((u8 *)child + child->size);
         }
         break;
     case 0x51455341:
-        h = &c->block;
-        sub = (StamChunk *)((u8 *)c + c->child_offset);
-        mdl_reloc_0042D880.motions[mdl_reloc_0042D880.motion].data =
-                Stam_GetData(h) - mdl_reloc_0042D880.base;
-        mdl_reloc_0042D880.motions[mdl_reloc_0042D880.motion].first_track =
-                mdl_reloc_0042D880.track;
-        for (i = 0; i < c->child_count; i++) {
-            Mdl_Relocate(sub, o);
-            sub = (StamChunk *)((u8 *)sub + sub->size);
+        block = &chunk->block;
+        child = (StamChunk *)((u8 *)chunk + chunk->child_offset);
+        mdl_reloc.motions[mdl_reloc.motion].data = Stam_GetData(block) - mdl_reloc.base;
+        mdl_reloc.motions[mdl_reloc.motion].first_track = mdl_reloc.track;
+        for (i = 0; i < chunk->child_count; i++) {
+            Mdl_Relocate(child, res);
+            child = (StamChunk *)((u8 *)child + child->size);
         }
-        mdl_reloc_0042D880.motion++;
+        mdl_reloc.motion++;
         break;
     case 0x5F4B5254:
-        h = &c->block;
-        mdl_reloc_0042D880.tracks[mdl_reloc_0042D880.track] =
-                Stam_GetData(h) - mdl_reloc_0042D880.base;
-        mdl_reloc_0042D880.track++;
+        block = &chunk->block;
+        mdl_reloc.tracks[mdl_reloc.track] = Stam_GetData(block) - mdl_reloc.base;
+        mdl_reloc.track++;
         break;
     case 0x4C425441:
-        h = &c->block;
-        o->unk_28 = Stam_GetData(h) - mdl_reloc_0042D880.base;
+        block = &chunk->block;
+        res->key_values = Stam_GetData(block) - mdl_reloc.base;
         break;
     case 0x494D5453:
     case 0x49435453:
@@ -2043,124 +2025,123 @@ static s32 Mdl_Relocate(StamChunk *c, MdlRes *o) {
     case 0x4D584653:
         break;
     case 0x45545453:
-        sub = (StamChunk *)((u8 *)c + c->child_offset);
-        for (i = 0; i < c->child_count; i++) {
-            if (sub->unk_0C) {
-                Mdl_Relocate(sub, o);
+        child = (StamChunk *)((u8 *)chunk + chunk->child_offset);
+        for (i = 0; i < chunk->child_count; i++) {
+            if (child->unk_0C) {
+                Mdl_Relocate(child, res);
             }
-            sub = (StamChunk *)((u8 *)sub + sub->size);
+            child = (StamChunk *)((u8 *)child + child->size);
         }
         break;
     case 0x6154584D:
-        h = &c->block;
-        mdl_reloc_0042D880.tex_anims[mdl_reloc_0042D880.tex_anim].frames =
-                Stam_GetData(h) - mdl_reloc_0042D880.base;
-        mdl_reloc_0042D880.tex_anims[mdl_reloc_0042D880.tex_anim].id = (u32)c->block.count >> 16;
-        mdl_reloc_0042D880.tex_anims[mdl_reloc_0042D880.tex_anim].frame_count =
-                c->block.count & 0xFFF;
-        mdl_reloc_0042D880.tex_anim++;
+        block = &chunk->block;
+        mdl_reloc.tex_anims[mdl_reloc.tex_anim].frames = Stam_GetData(block) - mdl_reloc.base;
+        mdl_reloc.tex_anims[mdl_reloc.tex_anim].id = (u32)chunk->block.count >> 16;
+        mdl_reloc.tex_anims[mdl_reloc.tex_anim].frame_count = chunk->block.count & 0xFFF;
+        mdl_reloc.tex_anim++;
         break;
     case 0x43494454:
-        o->b4 = 1;
+        res->has_tex_dict = 1;
         break;
     case 0x4D544948:
-        sub = (StamChunk *)((u8 *)c + c->child_offset);
-        for (i = 0; i < c->child_count; i++) {
-            Mdl_Relocate(sub, o);
-            sub = (StamChunk *)((u8 *)sub + sub->size);
+        child = (StamChunk *)((u8 *)chunk + chunk->child_offset);
+        for (i = 0; i < chunk->child_count; i++) {
+            Mdl_Relocate(child, res);
+            child = (StamChunk *)((u8 *)child + child->size);
         }
         break;
     case 0x47544948:
-        h = &c->block;
-        d = Stam_GetData(h);
-        h2 = (StamBlock *)((u8 *)h + h->next);
-        d2 = Stam_GetData(h2);
-        mdl_reloc_0042D880.hitgs[mdl_reloc_0042D880.hitg].hitg_offset = d - mdl_reloc_0042D880.base;
-        mdl_reloc_0042D880.hitgs[mdl_reloc_0042D880.hitg].unk_4 = d2 - mdl_reloc_0042D880.base;
-        p = (u16 *)d;
+        block = &chunk->block;
+        data = Stam_GetData(block);
+        block2 = (StamBlock *)((u8 *)block + block->next);
+        data2 = Stam_GetData(block2);
+        mdl_reloc.hitgs[mdl_reloc.hitg].hitg_offset = data - mdl_reloc.base;
+        mdl_reloc.hitgs[mdl_reloc.hitg].unk_4 = data2 - mdl_reloc.base;
+        hitg = (u16 *)data;
         for (k = 0; k < 8; k++) {
-            if (*p == 0) {
-                mdl_reloc_0042D880.hitgs[mdl_reloc_0042D880.hitg].hitg_offsets[k] = 0;
+            if (*hitg == 0) {
+                mdl_reloc.hitgs[mdl_reloc.hitg].hitg_offsets[k] = 0;
             } else {
-                mdl_reloc_0042D880.hitgs[mdl_reloc_0042D880.hitg].hitg_offsets[k] =
-                        (s32)(d + 0xA0) - (s32)mdl_reloc_0042D880.base + p[8] * 32;
+                mdl_reloc.hitgs[mdl_reloc.hitg].hitg_offsets[k] =
+                        (s32)(data + 0xA0) - (s32)mdl_reloc.base + hitg[8] * 32;
             }
-            p++;
+            hitg++;
         }
-        mdl_reloc_0042D880.hitg++;
+        mdl_reloc.hitg++;
         break;
     case 0x58424248:
-        h = &c->block;
-        d = Stam_GetData(h);
-        mdl_reloc_0042D880.hitgs[mdl_reloc_0042D880.hbbx].hbbx_offset = d - mdl_reloc_0042D880.base;
-        q = (u16 *)d;
+        block = &chunk->block;
+        data = Stam_GetData(block);
+        mdl_reloc.hitgs[mdl_reloc.hbbx].hbbx_offset = data - mdl_reloc.base;
+        hbbx = (u16 *)data;
         for (j = 0; j < 8; j++) {
-            if (*q == 0) {
-                mdl_reloc_0042D880.hitgs[mdl_reloc_0042D880.hbbx].hbbx_offsets[j] = 0;
+            if (*hbbx == 0) {
+                mdl_reloc.hitgs[mdl_reloc.hbbx].hbbx_offsets[j] = 0;
             } else {
-                mdl_reloc_0042D880.hitgs[mdl_reloc_0042D880.hbbx].hbbx_offsets[j] =
-                        (s32)(d + 0x120) - (s32)mdl_reloc_0042D880.base + q[8] * 32;
+                mdl_reloc.hitgs[mdl_reloc.hbbx].hbbx_offsets[j] =
+                        (s32)(data + 0x120) - (s32)mdl_reloc.base + hbbx[8] * 32;
             }
-            q++;
+            hbbx++;
         }
-        mdl_reloc_0042D880.hbbx++;
+        mdl_reloc.hbbx++;
         break;
     case 0x4547414B:
     case 0x4D47414B:
-        sub = (StamChunk *)((u8 *)c + c->child_offset);
-        for (i = 0; i < c->child_count; i++) {
-            Mdl_Relocate(sub, o);
-            sub = (StamChunk *)((u8 *)sub + sub->size);
+        child = (StamChunk *)((u8 *)chunk + chunk->child_offset);
+        for (i = 0; i < chunk->child_count; i++) {
+            Mdl_Relocate(child, res);
+            child = (StamChunk *)((u8 *)child + child->size);
         }
         break;
     case 0x4747414B:
-        h = &c->block;
-        mdl_reloc_0042D880.kaggs[mdl_reloc_0042D880.kagg] =
-                Stam_GetData(h) - mdl_reloc_0042D880.base;
-        mdl_reloc_0042D880.kagg++;
+        block = &chunk->block;
+        mdl_reloc.kaggs[mdl_reloc.kagg] = Stam_GetData(block) - mdl_reloc.base;
+        mdl_reloc.kagg++;
         break;
     }
     return 1;
 }
 
-void Mdl_ReleaseTexAnims(MdlRes **arg0) {
-    MdlRes *o;
+void Mdl_ReleaseTexAnims(MdlRes **handle) {
+    MdlRes *res;
     s32 i;
-    MdlTexAnim *e;
+    MdlTexAnim *anim;
 
-    o = *arg0;
+    res = *handle;
     i = 0;
-    e = (MdlTexAnim *)((u8 *)(s32)((u8 *)((s32)((u8 *)((s32)((u8 *)((s32)((u8 *)o + 0x40) +
-                                                                     o->mesh_count * 16) +
-                                                             o->motion_count * 8)) +
-                                                o->track_count * 4)) +
-                                   o->hitg_count * 0x50) +
-                       o->kagg_count * 4);
-    for (; i < o->tex_anim_count; i++) {
-        TexAnim_Release(e->id, o->file);
-        e++;
+    anim = (MdlTexAnim *)((u8 *)(s32)((u8 *)((s32)((u8 *)((s32)((u8 *)((s32)((u8 *)res + 0x40) +
+                                                                        res->mesh_count * 16) +
+                                                                res->motion_count * 8)) +
+                                                   res->track_count * 4)) +
+                                      res->hitg_count * 0x50) +
+                          res->kagg_count * 4);
+    for (; i < res->tex_anim_count; i++) {
+        TexAnim_Release(anim->id, res->file);
+        anim++;
     }
 }
 
-void Mdl_RegisterTexAnims(MdlRes **arg0) {
-    MdlRes *h;
+void Mdl_RegisterTexAnims(MdlRes **handle) {
+    MdlRes *res;
     u8 *base;
     s32 i;
-    MdlTexAnim *e;
-    s8 *d;
+    MdlTexAnim *anim;
+    s8 *ptr;
 
     i = 0;
-    h = *arg0;
-    base = h->file->addr;
-    d = (s8 *)h->meshes;
-    d = (s8 *)((MdlMesh *)d + h->mesh_count);
-    e = (MdlTexAnim *)(d + h->motion_count * 8 + h->track_count * 4 + h->hitg_count * 0x50 +
-                       h->kagg_count * 4);
-    for (; i < h->tex_anim_count; i++, e++) {
-        if (h->b4) {
-            TexAnim_Register(e->id, e->frame_count, (TexAnimFrame *)(base + e->frames), h->file);
+    res = *handle;
+    base = res->file->addr;
+    ptr = (s8 *)res->meshes;
+    ptr = (s8 *)((MdlMesh *)ptr + res->mesh_count);
+    anim = (MdlTexAnim *)(ptr + res->motion_count * 8 + res->track_count * 4 +
+                          res->hitg_count * 0x50 + res->kagg_count * 4);
+    for (; i < res->tex_anim_count; i++, anim++) {
+        if (res->has_tex_dict) {
+            TexAnim_Register(
+                    anim->id, anim->frame_count, (TexAnimFrame *)(base + anim->frames), res->file);
         } else {
-            TexAnim_Register(e->id, e->frame_count, (TexAnimFrame *)(base + e->frames), NULL);
+            TexAnim_Register(
+                    anim->id, anim->frame_count, (TexAnimFrame *)(base + anim->frames), NULL);
         }
     }
 }
@@ -2174,208 +2155,205 @@ void Mdl_GetSectionPtrs(MdlRes *res, MdlSections *out) {
     out->tex_anims = (MdlTexAnim *)(out->kaggs + res->kagg_count);
 }
 
-void Mdl_SetBoneRotation(MdlInst *obj, s16 a1, f32 a, f32 b, f32 c) {
-    f32 v;
-    MdlFrame *r;
-    MdlFrame *p;
-    MdlFrame *q;
+void Mdl_StartMotion(MdlInst *inst, s16 motion, f32 speed, f32 blend_in, f32 blend_out) {
+    f32 start;
+    MdlFrame *cur;
+    MdlFrame *frames;
+    MdlFrame *other;
     s32 i;
     s32 stride;
 
-    v = -1.0f * (obj->unk_1C + b);
-    if (v < 0.0f) {
-        p = (MdlFrame *)obj->data;
-        Mdl_Animate((s8 *)p + gs_dbuff_index * (obj->bone_count * 0x140 + 0x200), obj,
-                obj->first_mesh, obj->bone_count, obj->motion, obj->frame);
-        stride = obj->bone_count * 0x140 + 0x200;
-        q = (MdlFrame *)((s8 *)p + stride);
-        r = (MdlFrame *)((s8 *)p + gs_dbuff_index * stride);
-        for (i = 0; i < obj->bone_count + 1; i++) {
-            sceVu0CopyMatrix(&p->bones[i].blend_pose, &r->bones[i].base);
-            sceVu0CopyMatrix(&q->bones[i].blend_pose, &r->bones[i].base);
+    start = -1.0f * (inst->blend_out + blend_in);
+    if (start < 0.0f) {
+        frames = (MdlFrame *)inst->data;
+        Mdl_Animate((s8 *)frames + gs_dbuff_index * (inst->bone_count * 0x140 + 0x200), inst,
+                inst->first_mesh, inst->bone_count, inst->motion, inst->frame);
+        stride = inst->bone_count * 0x140 + 0x200;
+        other = (MdlFrame *)((s8 *)frames + stride);
+        cur = (MdlFrame *)((s8 *)frames + gs_dbuff_index * stride);
+        for (i = 0; i < inst->bone_count + 1; i++) {
+            sceVu0CopyMatrix(&frames->bones[i].blend_pose, &cur->bones[i].base);
+            sceVu0CopyMatrix(&other->bones[i].blend_pose, &cur->bones[i].base);
         }
     }
-    obj->frame = v;
-    obj->prev_frame = v;
-    obj->blend_frames = obj->frame;
-    obj->motion_w = a1;
-    obj->unk_14 = a;
-    obj->unk_18 = b;
-    obj->unk_1C = c;
-    obj->blend_curve = 0;
+    inst->frame = start;
+    inst->prev_frame = start;
+    inst->blend_frames = inst->frame;
+    inst->motion_w = motion;
+    inst->speed = speed;
+    inst->blend_in = blend_in;
+    inst->blend_out = blend_out;
+    inst->blend_curve = 0;
 }
 
 void Mdl_Nop(void) {}
 
-void Mdl_UpdateBoneMatrices(MdlInst *h, Mtx *a1, s32 a2) {
-    MdlBone *b;
+void Mdl_UpdateBoneMatrices(MdlInst *inst, Mtx *root, s32 sel) {
+    MdlBone *bones;
     s32 i;
-    MdlBone *e;
-    s32 k;
-    MdlBoneFlags f;
-    MdlBoneFlags par;
+    MdlBone *bone;
+    s32 hide;
+    MdlBoneFlags flags;
+    MdlBoneFlags parent_flags;
 
-    if (h == 0) {
+    if (inst == 0) {
         return;
     }
-    b = ((MdlFrame *)((s32)h->data + a2 * (h->bone_count * 0x140 + 0x200)))->bones;
-    k = (u8)h->b6;
-    if (k) {
-        h->b6 = k + 0xFF;
+    bones = ((MdlFrame *)((s32)inst->data + sel * (inst->bone_count * 0x140 + 0x200)))->bones;
+    hide = (u8)inst->hide_frames;
+    if (hide) {
+        inst->hide_frames = hide + 0xFF;
     }
-    sceVu0CopyMatrix(&b->m, a1);
-    sceVu0AddVector(&b->m.m[3], &b->m.m[3], &h->unk_30);
-    b->scale = Mtx_MaxAxisScale(&b->m);
-    f.w = b->flags.w;
-    f.tree_hidden = 0;
-    f.unk_0_2 = 0;
-    if (f.hide_tree) {
-        f.tree_hidden = 1;
+    sceVu0CopyMatrix(&bones->m, root);
+    sceVu0AddVector(&bones->m.m[3], &bones->m.m[3], &inst->root_offset);
+    bones->scale = Mtx_MaxAxisScale(&bones->m);
+    flags.w = bones->flags.w;
+    flags.tree_hidden = 0;
+    flags.unk_0_2 = 0;
+    if (flags.hide_tree) {
+        flags.tree_hidden = 1;
     }
-    if (f.unk_0_1) {
-        f.unk_0_2 = 1;
+    if (flags.unk_0_1) {
+        flags.unk_0_2 = 1;
     }
-    b->flags.w = f.w;
-    for (i = 1; i < h->bone_count + 1; i++) {
-        e = &b[i];
-        f.w = e->flags.w;
-        par.w = b[e->parent].flags.w;
-        f.tree_hidden = 0;
-        f.unk_0_2 = 0;
-        if (f.hide_tree) {
-            f.tree_hidden = 1;
+    bones->flags.w = flags.w;
+    for (i = 1; i < inst->bone_count + 1; i++) {
+        bone = &bones[i];
+        flags.w = bone->flags.w;
+        parent_flags.w = bones[bone->parent].flags.w;
+        flags.tree_hidden = 0;
+        flags.unk_0_2 = 0;
+        if (flags.hide_tree) {
+            flags.tree_hidden = 1;
         }
-        if (f.unk_0_1) {
-            f.unk_0_2 = 1;
+        if (flags.unk_0_1) {
+            flags.unk_0_2 = 1;
         }
-        if (!f.detached) {
-            sceVu0MulMatrix(&e->m, &b[e->parent].m, &e->base);
-            if (par.tree_hidden) {
-                f.tree_hidden = 1;
+        if (!flags.detached) {
+            sceVu0MulMatrix(&bone->m, &bones[bone->parent].m, &bone->base);
+            if (parent_flags.tree_hidden) {
+                flags.tree_hidden = 1;
             }
-            if (par.unk_0_2) {
-                f.unk_0_2 = 1;
+            if (parent_flags.unk_0_2) {
+                flags.unk_0_2 = 1;
             }
-            e->flags.w = f.w;
+            bone->flags.w = flags.w;
         } else {
-            sceVu0MulMatrix(&e->m, &e->detached_parent, &e->base);
-            e->flags.w = f.w;
+            sceVu0MulMatrix(&bone->m, &bone->detached_parent, &bone->base);
+            bone->flags.w = flags.w;
         }
-        e->scale = Mtx_MaxAxisScale(&e->m);
+        bone->scale = Mtx_MaxAxisScale(&bone->m);
     }
 }
 
-void Mdl_UpdateBoneMatricesCur(MdlInst *h, Mtx *m) {
-    Mdl_UpdateBoneMatrices(h, m, gs_dbuff_index);
+void Mdl_UpdateBoneMatricesCur(MdlInst *inst, Mtx *root) {
+    Mdl_UpdateBoneMatrices(inst, root, gs_dbuff_index);
 }
 
-/* mtx_max_axis_scale */
 f32 Mtx_MaxAxisScale(Mtx *m) {
-    Vec r;
+    Vec scales;
 
-    VU0_MAX_AXIS_SCALE(&r, m);
-    return r.x;
+    VU0_MAX_AXIS_SCALE(&scales, m);
+    return scales.x;
 }
-
-/* model_animate */
-/* A MdlFrame in steps of a bone, from its start (not from its bones). */
 
 MdlFrame *Mdl_GetFrameData(MdlInst **handle) {
-    s32 k = gs_dbuff_index;
-    MdlInst *h;
-    MdlFrame *e;
+    s32 sel = gs_dbuff_index;
+    MdlInst *inst;
+    MdlFrame *frame;
 
-    if (handle == NULL || (h = *handle) == NULL) {
+    if (handle == NULL || (inst = *handle) == NULL) {
         return NULL;
     }
-    e = (MdlFrame *)((s32)h->data + k * (h->bone_count * 0x140 + 0x200));
-    e->unk_B0 = ((MemPoolBlock *)handle)->dest - (u8 *)h;
-    return e;
+    frame = (MdlFrame *)((s32)inst->data + sel * (inst->bone_count * 0x140 + 0x200));
+    frame->dma_offset = ((MemPoolBlock *)handle)->dest - (u8 *)inst;
+    return frame;
 }
 
-inline MdlFrame *get(MdlInst **h, s32 sel) {
-    MdlInst *o;
-    MdlFrame *p;
+inline MdlFrame *Mdl_GetFrameInline(MdlInst **handle, s32 sel) {
+    MdlInst *inst;
+    MdlFrame *frame;
 
-    if (h == NULL || (o = *h) == NULL) {
+    if (handle == NULL || (inst = *handle) == NULL) {
         return NULL;
     }
-    p = (MdlFrame *)((s32)o->data + sel * (o->bone_count * 0x140 + 0x200));
-    p->unk_B0 = ((MemPoolBlock *)h)->dest - (u8 *)o;
-    return p;
+    frame = (MdlFrame *)((s32)inst->data + sel * (inst->bone_count * 0x140 + 0x200));
+    frame->dma_offset = ((MemPoolBlock *)handle)->dest - (u8 *)inst;
+    return frame;
 }
 
-void Mdl_ResetBones(MdlInst **h) {
-    MdlRes **pp;
+/* Walks the frames in steps of a bone from their start, not from their bones. */
+void Mdl_CopyOtherFrame(MdlInst **handle) {
+    MdlRes **res;
     s32 i;
-    s8 *b;
-    s8 *a;
+    s8 *src;
+    s8 *dst;
 
-    a = (s8 *)get(h, gs_dbuff_index);
-    b = (s8 *)get(h, !gs_dbuff_index);
-    if (a == NULL || b == NULL) {
+    dst = (s8 *)Mdl_GetFrameInline(handle, gs_dbuff_index);
+    src = (s8 *)Mdl_GetFrameInline(handle, !gs_dbuff_index);
+    if (dst == NULL || src == NULL) {
         return;
     }
-    if (h == NULL || *h == NULL) {
+    if (handle == NULL || *handle == NULL) {
         return;
     }
-    pp = (*h)->res;
-    if (pp == NULL || *pp == NULL) {
+    res = (*handle)->res;
+    if (res == NULL || *res == NULL) {
         return;
     }
-    for (i = 0; i < (*pp)->mesh_count + 1; i++) {
-        sceVu0CopyMatrix(a + 0x140, b + 0x140);
-        sceVu0CopyMatrix(a + 0xC0, b + 0xC0);
-        b += 0x140;
-        a += 0x140;
+    for (i = 0; i < (*res)->mesh_count + 1; i++) {
+        sceVu0CopyMatrix(dst + 0x140, src + 0x140);
+        sceVu0CopyMatrix(dst + 0xC0, src + 0xC0);
+        src += 0x140;
+        dst += 0x140;
     }
 }
 
-void Mdl_RunMotionEvents(MdlInst *o, s32 idx, f32 t0, f32 t1, MdlMotionEventFn cb) {
-    MdlMotion *tbl;
-    s32 *fp;
-    s32 i;
-    u8 *p;
-    u32 cnt;
-    u32 a;
-    u32 b;
-    MdlMotionParam *end;
+void Mdl_RunMotionEvents(MdlInst *inst, s32 motion, f32 t0, f32 t1, MdlMotionEventFn cb) {
+    MdlMotion *mot;
+    s32 *tracks;
+    s32 bone;
+    u8 *ptr;
+    u32 event_count;
+    u32 key_count;
+    u32 n;
+    MdlMotionParam *params;
     MdlMotionEvent *ev;
     u32 j;
-    MotTrack *e;
+    MotTrack *track;
     u8 *base;
-    MdlRes *q;
-    f32 s;
-    f32 en;
+    MdlRes *res;
+    f32 start;
+    f32 end;
 
-    q = *o->res;
-    base = q->file->addr;
-    tbl = (MdlMotion *)((s32)q->meshes + q->mesh_count * 16);
-    b = idx;
-    fp = (s32 *)(tbl + q->motion_count);
-    if (q->motion_count != 0) {
-        tbl += b & 0xFFFF;
-        fp += tbl->first_track;
-        for (i = 0; i < o->bone_count; i++) {
-            e = (MotTrack *)(base + fp[i + o->first_mesh]);
-            a = e->nkeys;
-            b = e->nmorph;
-            cnt = e->nevents;
-            p = (u8 *)(e + 1);
-            if (a != 0) {
-                p += e->size;
+    res = *inst->res;
+    base = res->file->addr;
+    mot = (MdlMotion *)((s32)res->meshes + res->mesh_count * 16);
+    n = motion;
+    tracks = (s32 *)(mot + res->motion_count);
+    if (res->motion_count != 0) {
+        mot += n & 0xFFFF;
+        tracks += mot->first_track;
+        for (bone = 0; bone < inst->bone_count; bone++) {
+            track = (MotTrack *)(base + tracks[bone + inst->first_mesh]);
+            key_count = track->key_count;
+            n = track->morph_key_count;
+            event_count = track->event_count;
+            ptr = (u8 *)(track + 1);
+            if (key_count != 0) {
+                ptr += track->key_size;
             }
-            if (b != 0) {
-                p += e->morph_size;
+            if (n != 0) {
+                ptr += track->morph_size;
             }
-            if (cnt != 0) {
-                ev = (MdlMotionEvent *)p;
-                end = (MdlMotionParam *)(ev + cnt);
-                for (j = 0; j < cnt; j++, ev++) {
-                    s = 0.00041666668f * ev->start;
-                    en = 0.00041666668f * ev->end;
-                    if (!(t0 <= t1) && !(t0 <= s) && t1 <= en) {
-                        cb(o, idx, i, ev, t0, end, t1 <= s);
+            if (event_count != 0) {
+                ev = (MdlMotionEvent *)ptr;
+                params = (MdlMotionParam *)(ev + event_count);
+                for (j = 0; j < event_count; j++, ev++) {
+                    start = 0.00041666668f * ev->start;
+                    end = 0.00041666668f * ev->end;
+                    if (!(t0 <= t1) && !(t0 <= start) && t1 <= end) {
+                        cb(inst, motion, bone, ev, t0, params, t1 <= start);
                     }
                 }
             }
@@ -2383,40 +2361,41 @@ void Mdl_RunMotionEvents(MdlInst *o, s32 idx, f32 t0, f32 t1, MdlMotionEventFn c
     }
 }
 
-void Mdl_BlendMotion(MdlInst *obj, u16 a1, s32 start, s32 count, f32 f, f32 g) {
+void Mdl_BlendMotion(MdlInst *inst, u16 motion, s32 start, s32 count, f32 t, f32 weight) {
     s8 buf[0x13F80];
-    MdlFrame *src;
+    MdlFrame *frame;
     s32 i;
 
-    if (g == 1.0f) {
-        Mdl_Animate((void *)((s32)obj->data + gs_dbuff_index * (obj->bone_count * 0x140 + 0x200)),
-                obj, start, count, a1, f);
+    if (weight == 1.0f) {
+        Mdl_Animate((void *)((s32)inst->data + gs_dbuff_index * (inst->bone_count * 0x140 + 0x200)),
+                inst, start, count, motion, t);
         return;
     }
-    src = (MdlFrame *)((s32)obj->data + gs_dbuff_index * (obj->bone_count * 0x140 + 0x200));
-    memcpy(buf, src, obj->bone_count * 0x140 + 0x200);
-    Mdl_Animate(buf, obj, start, count, a1, f);
+    frame = (MdlFrame *)((s32)inst->data + gs_dbuff_index * (inst->bone_count * 0x140 + 0x200));
+    memcpy(buf, frame, inst->bone_count * 0x140 + 0x200);
+    Mdl_Animate(buf, inst, start, count, motion, t);
     for (i = start; i < start + count; i++) {
-        Mtx_Lerp(&src->bones[i].base, &src->bones[i].base, &((MdlFrame *)buf)->bones[i].base, g);
+        Mtx_Lerp(&frame->bones[i].base, &frame->bones[i].base, &((MdlFrame *)buf)->bones[i].base,
+                weight);
     }
 }
 
-void Mdl_AnimateCur(MdlInst *a, u16 b, u8 c_in, u8 d_in, f32 f) {
-    s32 c = (s32)c_in;
-    s32 d = (s32)d_in;
+void Mdl_AnimateBones(MdlInst *inst, u16 motion, u8 start_in, u8 count_in, f32 t) {
+    s32 start = (s32)start_in;
+    s32 count = (s32)count_in;
 
-    Mdl_Animate((void *)((s32)a->data + gs_dbuff_index * (a->bone_count * 0x140 + 0x200)), a, c, d,
-            b, f);
+    Mdl_Animate((void *)((s32)inst->data + gs_dbuff_index * (inst->bone_count * 0x140 + 0x200)),
+            inst, start, count, motion, t);
 }
 
-void Mdl_AnimateSel(MdlInst *obj, u16 a1, s32 sel, f32 f) {
-    Mdl_Animate((void *)((s32)obj->data + sel * (obj->bone_count * 0x140 + 0x200)), obj,
-            obj->first_mesh, obj->bone_count, a1, f);
+void Mdl_AnimateIntoFrame(MdlInst *inst, u16 motion, s32 sel, f32 t) {
+    Mdl_Animate((void *)((s32)inst->data + sel * (inst->bone_count * 0x140 + 0x200)), inst,
+            inst->first_mesh, inst->bone_count, motion, t);
 }
 
-void Mdl_AnimateWrap(MdlInst *h, u16 a, f32 f) {
-    Mdl_Animate((void *)((s32)h->data + gs_dbuff_index * (h->bone_count * 0x140 + 0x200)), h,
-            h->first_mesh, h->bone_count, a, f);
+void Mdl_AnimateAll(MdlInst *inst, u16 motion, f32 t) {
+    Mdl_Animate((void *)((s32)inst->data + gs_dbuff_index * (inst->bone_count * 0x140 + 0x200)),
+            inst, inst->first_mesh, inst->bone_count, motion, t);
 }
 
 #define WRAP(x)                                                                     \
@@ -2425,20 +2404,20 @@ void Mdl_AnimateWrap(MdlInst *h, u16 a, f32 f) {
             3.1415927f)
 #define BONE(i) (&((MdlFrame *)out)->bones[(i) + 1])
 
-/* d = Hermite curve through p0 and p1 with tangents t0 and t1, at u */
-static inline void Key_Hermite(Vec *d, Vec *p0, Vec *p1, Vec *t0, Vec *t1, f32 u) {
-    Vec c;
+/* out = the Hermite curve through p0 and p1 with tangents t0 and t1, at u. */
+static inline void Key_Hermite(Vec *out, Vec *p0, Vec *p1, Vec *t0, Vec *t1, f32 u) {
+    Vec coef;
     f32 u2 = u * u;
     f32 u3 = u2 * u;
 
-    c.x = 1.0f + (2.0f * u3 - 3.0f * u2);
-    c.y = -2.0f * u3 + 3.0f * u2;
-    c.z = u + (u3 - 2.0f * u2);
-    c.w = u3 - u2;
-    VU0_VECTOR_BLEND4(d, p0, p1, t0, t1, &c);
+    coef.x = 1.0f + (2.0f * u3 - 3.0f * u2);
+    coef.y = -2.0f * u3 + 3.0f * u2;
+    coef.z = u + (u3 - 2.0f * u2);
+    coef.w = u3 - u2;
+    VU0_VECTOR_BLEND4(out, p0, p1, t0, t1, &coef);
 }
 
-/* Poses bones start .. start + count - 1 for motion `id` at time t (key times are in 1/2400 s):
+/* Poses bones start .. start + count - 1 for motion `motion` at time t (key times are in 1/2400 s):
  * the bone's key track, a Hermite curve between the two keys around t made into a
  * scale * rotX * rotZ * rotY * translation matrix (blended from the bone's other matrix while
  * t < 0), or its bind matrix when it has no keys; then its morph-weight track.
@@ -2446,56 +2425,56 @@ static inline void Key_Hermite(Vec *d, Vec *p0, Vec *p1, Vec *t0, Vec *t1, f32 u
  * nothing hoisted or strength-reduced) though the loops inside it are optimised: once
  * CodeWarrior has deleted an empty loop, the loop around it is out of the later loop passes.
  * The empty loop is the one over the track's events at the end. */
-static void Mdl_Animate(void *out, MdlInst *obj, u8 start, u8 count, u16 id, f32 t) {
+static void Mdl_Animate(void *out, MdlInst *inst, u8 start, u8 count, u16 motion, f32 t) {
     MotKey key[2];
     Vec pos;
     Vec rot;
     Vec scl;
     Mtx m;
-    V3 mv[2][7];
+    V3 morph_keys[2][7];
     s32 k = 0;
     f32 scale = 0.0f;
-    MdlRes *mot;
+    MdlRes *res;
     u8 *base;
-    u8 *tbl;
-    MdlMotion *ids;
-    s32 *offs;
-    u8 *dbase;
+    u8 *meshes;
+    MdlMotion *entry;
+    s32 *tracks;
+    u8 *values;
     s32 i;
-    s32 flags = 0;
-    MotTrack *rec;
-    s32 flags2;
+    s32 have = 0;
+    MotTrack *track;
+    s32 have_morph;
     u32 j;
-    s32 n;
-    u8 *p;
-    s32 nm;
-    s32 *p0;
-    s32 *p1;
-    MotKeyH *h0;
-    MotKeyH *h1;
+    s32 key_count;
+    u8 *ptr;
+    s32 morph_key_count;
+    s32 *time0;
+    s32 *time1;
+    MotKeyH *key0;
+    MotKeyH *key1;
     f32 t0;
     f32 t1;
     f32 u;
     f32 dt;
-    f32 f;
-    u32 nv;
+    f32 blend;
+    u32 morph_count;
     u32 v;
-    s32 *q0;
-    s32 *q1;
-    MotKeyH *g0;
-    MotKeyH *g1;
-    f32 *w;
-    f32 s;
+    s32 *mtime0;
+    s32 *mtime1;
+    MotKeyH *mkey0;
+    MotKeyH *mkey1;
+    f32 *weights;
+    f32 keep;
 
-    mot = *obj->res;
-    base = mot->file->addr;
-    tbl = (u8 *)mot->meshes;
-    ids = (MdlMotion *)(tbl + mot->mesh_count * 16);
-    offs = (s32 *)(ids + mot->motion_count);
-    ids += id;
-    dbase = base + mot->unk_28;
-    offs += ids->first_track;
-    switch (mot->kind) {
+    res = *inst->res;
+    base = res->file->addr;
+    meshes = (u8 *)res->meshes;
+    entry = (MdlMotion *)(meshes + res->mesh_count * 16);
+    tracks = (s32 *)(entry + res->motion_count);
+    entry += motion;
+    values = base + res->key_values;
+    tracks += entry->first_track;
+    switch (res->kind) {
     case 0:
         break;
     case 1:
@@ -2506,77 +2485,77 @@ static void Mdl_Animate(void *out, MdlInst *obj, u8 start, u8 count, u16 id, f32
         break;
     }
     for (i = start; i < start + count; i++) {
-        rec = (MotTrack *)(base + offs[i]);
-        n = rec->nkeys;
-        nm = rec->nmorph;
-        p = (u8 *)(rec + 1);
-        if (n != 0) {
+        track = (MotTrack *)(base + tracks[i]);
+        key_count = track->key_count;
+        morph_key_count = track->morph_key_count;
+        ptr = (u8 *)(track + 1);
+        if (key_count != 0) {
             t0 = 0.0f;
             t1 = t0;
-            p0 = NULL;
-            p1 = NULL;
-            switch (rec->type) {
+            time0 = NULL;
+            time1 = NULL;
+            switch (track->format) {
             case 0:
             case 1:
-                for (k = 0; k < n; k++) {
-                    if (0.00041666668f * ((s32 *)p)[k] > t) {
+                for (k = 0; k < key_count; k++) {
+                    if (0.00041666668f * ((s32 *)ptr)[k] > t) {
                         k--;
                         break;
                     }
                 }
-                if (k == n) {
-                    p1 = NULL;
-                    p0 = (s32 *)p + n - 1;
-                    t0 = 0.00041666668f * *p0;
+                if (k == key_count) {
+                    time1 = NULL;
+                    time0 = (s32 *)ptr + key_count - 1;
+                    t0 = 0.00041666668f * *time0;
                     t1 = t0;
                     k--;
                 } else if (k < 0) {
-                    p0 = NULL;
-                    p1 = (s32 *)p;
+                    time0 = NULL;
+                    time1 = (s32 *)ptr;
                     k = 0;
-                    t1 = 0.00041666668f * *p1;
+                    t1 = 0.00041666668f * *time1;
                     t0 = t1;
                 } else {
-                    p0 = &((s32 *)p)[k];
-                    p1 = p0 + 1;
-                    t0 = 0.00041666668f * *p0;
-                    t1 = 0.00041666668f * *p1;
+                    time0 = &((s32 *)ptr)[k];
+                    time1 = time0 + 1;
+                    t0 = 0.00041666668f * *time0;
+                    t1 = 0.00041666668f * *time1;
                 }
-                flags = (p0 != NULL) | ((p1 != NULL) << 1);
+                have = (time0 != NULL) | ((time1 != NULL) << 1);
                 break;
             case 2:
             case 3:
-                for (k = 0; k < n; k++) {
-                    if (0.00041666668f * ((MotKeyH *)p)[k].time > t) {
+                for (k = 0; k < key_count; k++) {
+                    if (0.00041666668f * ((MotKeyH *)ptr)[k].time > t) {
                         k--;
                         break;
                     }
                 }
-                if (k == n) {
-                    h1 = NULL;
-                    h0 = (MotKeyH *)p + n - 1;
-                    t0 = 0.00041666668f * h0->time;
+                if (k == key_count) {
+                    key1 = NULL;
+                    key0 = (MotKeyH *)ptr + key_count - 1;
+                    t0 = 0.00041666668f * key0->time;
                     t1 = t0;
                     k--;
                 } else if (k < 0) {
-                    h0 = NULL;
-                    h1 = (MotKeyH *)p;
+                    key0 = NULL;
+                    key1 = (MotKeyH *)ptr;
                     k = 0;
-                    t1 = 0.00041666668f * h1->time;
+                    t1 = 0.00041666668f * key1->time;
                     t0 = t1;
                 } else {
-                    h0 = &((MotKeyH *)p)[k];
-                    h1 = h0 + 1;
-                    t0 = 0.00041666668f * h0->time;
-                    t1 = 0.00041666668f * h1->time;
+                    key0 = &((MotKeyH *)ptr)[k];
+                    key1 = key0 + 1;
+                    t0 = 0.00041666668f * key0->time;
+                    t1 = 0.00041666668f * key1->time;
                 }
-                flags = (h0 != NULL) | ((h1 != NULL) << 1);
+                have = (key0 != NULL) | ((key1 != NULL) << 1);
                 break;
             }
-            switch (rec->type) {
+            switch (track->format) {
             case 0:
-                if (p0 != NULL) {
-                    MotKeyF *src = (MotKeyF *)((s32 *)p + n) + k;
+                if (time0 != NULL) {
+                    MotKeyF *src = (MotKeyF *)((s32 *)ptr + key_count) + k;
 
                     key[0].v[0].x = src->v[0].x;
                     key[0].v[0].y = src->v[0].y;
@@ -2600,8 +2579,8 @@ static void Mdl_Animate(void *out, MdlInst *obj, u8 start, u8 count, u16 id, f32
                     key[0].v[6].y = src->v[6].y;
                     key[0].v[6].z = src->v[6].z;
                 }
-                if (p1 != NULL) {
-                    MotKeyF *src = (MotKeyF *)((s32 *)p + n) + (k + 1);
+                if (time1 != NULL) {
+                    MotKeyF *src = (MotKeyF *)((s32 *)ptr + key_count) + (k + 1);
 
                     key[1].v[0].x = src->v[0].x;
                     key[1].v[0].y = src->v[0].y;
@@ -2627,8 +2606,8 @@ static void Mdl_Animate(void *out, MdlInst *obj, u8 start, u8 count, u16 id, f32
                 }
                 break;
             case 1:
-                if (p0 != NULL) {
-                    MotKeyS *src = (MotKeyS *)((s32 *)p + n) + k;
+                if (time0 != NULL) {
+                    MotKeyS *src = (MotKeyS *)((s32 *)ptr + key_count) + k;
 
                     key[0].v[0].x = src->v[0].x * scale;
                     key[0].v[0].y = src->v[0].y * scale;
@@ -2652,8 +2631,8 @@ static void Mdl_Animate(void *out, MdlInst *obj, u8 start, u8 count, u16 id, f32
                     key[0].v[6].y = src->v[6].y / 4096.0f;
                     key[0].v[6].z = src->v[6].z / 4096.0f;
                 }
-                if (p1 != NULL) {
-                    MotKeyS *src = (MotKeyS *)((s32 *)p + n) + (k + 1);
+                if (time1 != NULL) {
+                    MotKeyS *src = (MotKeyS *)((s32 *)ptr + key_count) + (k + 1);
 
                     key[1].v[0].x = src->v[0].x * scale;
                     key[1].v[0].y = src->v[0].y * scale;
@@ -2680,17 +2659,19 @@ static void Mdl_Animate(void *out, MdlInst *obj, u8 start, u8 count, u16 id, f32
                 break;
             case 2:
             case 3:
-                if (h0 != NULL) {
-                    Mdl_DecodeVertsScaled(key[0].v, rec->type, h0,
-                            (u16 *)((s32)((MotKeyH *)p + n) + h0->off), dbase, scale);
+                if (key0 != NULL) {
+                    Mdl_DecodeBoneKey(key[0].v, track->format, key0,
+                            (u16 *)((s32)((MotKeyH *)ptr + key_count) + key0->index_offset), values,
+                            scale);
                 }
-                if (h1 != NULL) {
-                    Mdl_DecodeVertsScaled(key[1].v, rec->type, h1,
-                            (u16 *)((s32)((MotKeyH *)p + n) + h1->off), dbase, scale);
+                if (key1 != NULL) {
+                    Mdl_DecodeBoneKey(key[1].v, track->format, key1,
+                            (u16 *)((s32)((MotKeyH *)ptr + key_count) + key1->index_offset), values,
+                            scale);
                 }
                 break;
             }
-            if (flags == 3) {
+            if (have == 3) {
                 u = (t - t0) / (t1 - t0);
                 dt = 30.0f * (t1 - t0);
                 sceVu0ScaleVector(&key[1].v[1], &key[1].v[1], dt);
@@ -2700,16 +2681,16 @@ static void Mdl_Animate(void *out, MdlInst *obj, u8 start, u8 count, u16 id, f32
                 Key_Hermite(&pos, &key[0].v[0], &key[1].v[0], &key[0].v[2], &key[1].v[1], u);
                 Key_Hermite(&rot, &key[0].v[3], &key[1].v[3], &key[0].v[5], &key[1].v[4], u);
                 sceVu0InterVector(&scl, &key[1].v[6], &key[0].v[6], u);
-            } else if (flags == 1) {
+            } else if (have == 1) {
                 sceVu0CopyVector(&pos, &key[0].v[0]);
                 sceVu0CopyVector(&rot, &key[0].v[3]);
                 sceVu0CopyVector(&scl, &key[0].v[6]);
-            } else if (flags == 2) {
+            } else if (have == 2) {
                 sceVu0CopyVector(&pos, &key[1].v[0]);
                 sceVu0CopyVector(&rot, &key[1].v[3]);
                 sceVu0CopyVector(&scl, &key[1].v[6]);
             }
-            sceVu0CopyMatrix(&m, &mtx_identity_001F2340);
+            sceVu0CopyMatrix(&m, &mdl_mtx_identity);
             m.m[0].x = scl.x;
             m.m[1].y = scl.y;
             m.m[2].z = scl.z;
@@ -2718,169 +2699,175 @@ static void Mdl_Animate(void *out, MdlInst *obj, u8 start, u8 count, u16 id, f32
             sceVu0RotMatrixY(&m, &m, WRAP(rot.y));
             sceVu0TransMatrix(&m, &m, &pos);
             if (t < 0.0f) {
-                f = 1.0f - t / obj->blend_frames;
-                switch (obj->blend_curve) {
+                blend = 1.0f - t / inst->blend_frames;
+                switch (inst->blend_curve) {
                 case 1:
-                    f = f * (2.0f - f);
+                    blend = blend * (2.0f - blend);
                     break;
                 case 2:
-                    f = f * f;
+                    blend = blend * blend;
                     break;
                 case 3:
-                    f = f * (3.0f + f * (f - 3.0f));
+                    blend = blend * (3.0f + blend * (blend - 3.0f));
                     break;
                 case 4:
-                    f = f * (f * f);
+                    blend = blend * (blend * blend);
                     break;
                 }
                 if (i == 0) {
-                    Mtx_LerpNormalize(&m, &m, &BONE(i)->blend_pose, f);
-                } else if (obj->blend_normalize) {
-                    Mtx_LerpNormalizeB(&m, &m, &BONE(i)->blend_pose, f);
+                    Mtx_LerpNormalize(&m, &m, &BONE(i)->blend_pose, blend);
+                } else if (inst->blend_normalize) {
+                    Mtx_LerpNormalizeB(&m, &m, &BONE(i)->blend_pose, blend);
                 } else {
-                    Mtx_LerpScaledB(&m, &m, &BONE(i)->blend_pose, f);
+                    Mtx_LerpScaledB(&m, &m, &BONE(i)->blend_pose, blend);
                 }
             }
             sceVu0CopyMatrix(&BONE(i)->base, &m);
-            p += rec->size;
+            ptr += track->key_size;
         } else {
-            sceVu0CopyMatrix(
-                    &BONE(i)->base, (Mtx *)(base + ((MdlMesh *)((i << 4) + (s32)tbl))->local_mtx));
+            sceVu0CopyMatrix(&BONE(i)->base,
+                    (Mtx *)(base + ((MdlMesh *)((i << 4) + (s32)meshes))->local_mtx));
         }
-        if (nm != 0) {
+        if (morph_key_count != 0) {
             t0 = 0.0f;
-            q0 = NULL;
-            q1 = NULL;
+            mtime0 = NULL;
+            mtime1 = NULL;
             t1 = t0;
-            nv = rec->nvec;
-            flags2 = 0;
-            for (j = 0; j < nm; j++) {
-                w = BONE(i)->morph_weights;
-                sceVu0CopyVector(BONE(i)->morph_weights, &mtx_identity_001F2340.m[0]);
-                sceVu0CopyVector(&BONE(i)->morph_weights[4], &mtx_identity_001F2340.m[0]);
-                w[4] = 0.0f;
-                switch (rec->type) {
+            morph_count = track->morph_count;
+            have_morph = 0;
+            for (j = 0; j < morph_key_count; j++) {
+                weights = BONE(i)->morph_weights;
+                sceVu0CopyVector(BONE(i)->morph_weights, &mdl_mtx_identity.m[0]);
+                sceVu0CopyVector(&BONE(i)->morph_weights[4], &mdl_mtx_identity.m[0]);
+                weights[4] = 0.0f;
+                switch (track->format) {
                 case 0:
                 case 1: {
-                    s32 *tm = (s32 *)p;
+                    s32 *times = (s32 *)ptr;
 
-                    for (k = 0; k < nm; k++) {
-                        if (0.00041666668f * tm[k] > t) {
+                    for (k = 0; k < morph_key_count; k++) {
+                        if (0.00041666668f * times[k] > t) {
                             k--;
                             break;
                         }
                     }
-                    if (k == nm) {
-                        q1 = NULL;
-                        q0 = tm + nm - 1;
-                        t0 = 0.00041666668f * *q0;
+                    if (k == morph_key_count) {
+                        mtime1 = NULL;
+                        mtime0 = times + morph_key_count - 1;
+                        t0 = 0.00041666668f * *mtime0;
                         t1 = t0;
                     } else if (k < 0) {
-                        q0 = NULL;
-                        q1 = tm;
-                        t1 = 0.00041666668f * *q1;
+                        mtime0 = NULL;
+                        mtime1 = times;
+                        t1 = 0.00041666668f * *mtime1;
                         t0 = t1;
                     } else {
-                        q0 = &tm[k];
-                        q1 = q0 + 1;
-                        t0 = 0.00041666668f * *q0;
-                        t1 = 0.00041666668f * *q1;
+                        mtime0 = &times[k];
+                        mtime1 = mtime0 + 1;
+                        t0 = 0.00041666668f * *mtime0;
+                        t1 = 0.00041666668f * *mtime1;
                     }
-                    flags2 = (q0 != NULL) | ((q1 != NULL) << 1);
+                    have_morph = (mtime0 != NULL) | ((mtime1 != NULL) << 1);
                     break;
                 }
                 case 2:
                 case 3: {
-                    MotKeyH *kh = (MotKeyH *)p;
+                    MotKeyH *keys = (MotKeyH *)ptr;
 
-                    for (k = 0; k < nm; k++) {
-                        if (0.00041666668f * kh[k].time > t) {
+                    for (k = 0; k < morph_key_count; k++) {
+                        if (0.00041666668f * keys[k].time > t) {
                             k--;
                             break;
                         }
                     }
-                    if (k == nm) {
-                        g1 = NULL;
-                        g0 = kh + nm - 1;
-                        t0 = 0.00041666668f * g0->time;
+                    if (k == morph_key_count) {
+                        mkey1 = NULL;
+                        mkey0 = keys + morph_key_count - 1;
+                        t0 = 0.00041666668f * mkey0->time;
                         t1 = t0;
                     } else if (k < 0) {
-                        g0 = NULL;
-                        g1 = kh;
-                        t1 = 0.00041666668f * g1->time;
+                        mkey0 = NULL;
+                        mkey1 = keys;
+                        t1 = 0.00041666668f * mkey1->time;
                         t0 = t1;
                     } else {
-                        g0 = &kh[k];
-                        g1 = g0 + 1;
-                        t0 = 0.00041666668f * g0->time;
-                        t1 = 0.00041666668f * g1->time;
+                        mkey0 = &keys[k];
+                        mkey1 = mkey0 + 1;
+                        t0 = 0.00041666668f * mkey0->time;
+                        t1 = 0.00041666668f * mkey1->time;
                     }
-                    flags2 = (g0 != NULL) | ((g1 != NULL) << 1);
+                    have_morph = (mkey0 != NULL) | ((mkey1 != NULL) << 1);
                     break;
                 }
                 }
-                switch (rec->type) {
+                switch (track->format) {
                 case 0:
-                    if (q0 != NULL) {
-                        f32 *src = (f32 *)((s32 *)p + nm) + k * nv * 3;
+                    if (mtime0 != NULL) {
+                        f32 *src = (f32 *)((s32 *)ptr + morph_key_count) + k * morph_count * 3;
                         u32 v;
 
-                        for (v = 0; v < nv; v++) {
-                            mv[0][v].x = src[0];
-                            mv[0][v].y = src[1];
-                            mv[0][v].z = src[2];
+                        for (v = 0; v < morph_count; v++) {
+                            morph_keys[0][v].x = src[0];
+                            morph_keys[0][v].y = src[1];
+                            morph_keys[0][v].z = src[2];
                             src += 3;
                         }
                     }
-                    if (q1 != NULL) {
-                        f32 *src = (f32 *)((s32 *)p + nm) + (k + 1) * nv * 3;
+                    if (mtime1 != NULL) {
+                        f32 *src =
+                                (f32 *)((s32 *)ptr + morph_key_count) + (k + 1) * morph_count * 3;
                         u32 v;
 
-                        for (v = 0; v < nv; v++) {
-                            mv[1][v].x = src[0];
-                            mv[1][v].y = src[1];
-                            mv[1][v].z = src[2];
+                        for (v = 0; v < morph_count; v++) {
+                            morph_keys[1][v].x = src[0];
+                            morph_keys[1][v].y = src[1];
+                            morph_keys[1][v].z = src[2];
                             src += 3;
                         }
                     }
                     break;
                 case 1:
-                    if (q0 != NULL) {
-                        s16 *src = (s16 *)((s32 *)p + nm) + k * nv * 3;
+                    if (mtime0 != NULL) {
+                        s16 *src = (s16 *)((s32 *)ptr + morph_key_count) + k * morph_count * 3;
                         u32 v;
 
-                        for (v = 0; v < nv; v++) {
-                            mv[0][v].x = 0.00024414062f * src[0];
-                            mv[0][v].y = 0.00024414062f * src[1];
-                            mv[0][v].z = 0.00024414062f * src[2];
+                        for (v = 0; v < morph_count; v++) {
+                            morph_keys[0][v].x = 0.00024414062f * src[0];
+                            morph_keys[0][v].y = 0.00024414062f * src[1];
+                            morph_keys[0][v].z = 0.00024414062f * src[2];
                             src += 3;
                         }
                     }
-                    if (q1 != NULL) {
-                        s16 *src = (s16 *)((s32 *)p + nm) + (k + 1) * nv * 3;
+                    if (mtime1 != NULL) {
+                        s16 *src =
+                                (s16 *)((s32 *)ptr + morph_key_count) + (k + 1) * morph_count * 3;
                         u32 v;
 
-                        for (v = 0; v < nv; v++) {
-                            mv[1][v].x = 0.00024414062f * src[0];
-                            mv[1][v].y = 0.00024414062f * src[1];
-                            mv[1][v].z = 0.00024414062f * src[2];
+                        for (v = 0; v < morph_count; v++) {
+                            morph_keys[1][v].x = 0.00024414062f * src[0];
+                            morph_keys[1][v].y = 0.00024414062f * src[1];
+                            morph_keys[1][v].z = 0.00024414062f * src[2];
                             src += 3;
                         }
                     }
                     break;
                 case 2:
                 case 3:
-                    if (g0 != NULL) {
-                        Mdl_DecodeVerts(mv[0], nv, rec->type, g0,
-                                (u16 *)((s32)((MotKeyH *)p + nm) + g0->off), dbase);
+                    if (mkey0 != NULL) {
+                        Mdl_DecodeMorphKey(morph_keys[0], morph_count, track->format, mkey0,
+                                (u16 *)((s32)((MotKeyH *)ptr + morph_key_count) +
+                                        mkey0->index_offset),
+                                values);
                     }
-                    if (g1 != NULL) {
-                        Mdl_DecodeVerts(mv[1], nv, rec->type, g1,
-                                (u16 *)((s32)((MotKeyH *)p + nm) + g1->off), dbase);
+                    if (mkey1 != NULL) {
+                        Mdl_DecodeMorphKey(morph_keys[1], morph_count, track->format, mkey1,
+                                (u16 *)((s32)((MotKeyH *)ptr + morph_key_count) +
+                                        mkey1->index_offset),
+                                values);
                     }
                     break;
                 }
-                if (flags2 == 3) {
+                if (have_morph == 3) {
                     f32 u = (t - t0) / (t1 - t0);
                     f32 u2 = u * u;
                     f32 u3 = u2 * u;
@@ -2889,41 +2876,41 @@ static void Mdl_Animate(void *out, MdlInst *obj, u8 start, u8 count, u16 id, f32
                     f32 c2 = u + (u3 - 2.0f * u2);
                     f32 c3 = u3 - u2;
 
-                    for (v = 0; v < nv; v++) {
-                        V3 *a = &mv[0][v];
-                        V3 *b = &mv[1][v];
+                    for (v = 0; v < morph_count; v++) {
+                        V3 *m0 = &morph_keys[0][v];
+                        V3 *m1 = &morph_keys[1][v];
 
-                        w[v + 1] = a->x * c0 + b->x * c1 + a->z * c2 + b->y * c3;
-                        w[0] -= w[v + 1];
+                        weights[v + 1] = m0->x * c0 + m1->x * c1 + m0->z * c2 + m1->y * c3;
+                        weights[0] -= weights[v + 1];
                     }
-                } else if (flags2 == 1) {
-                    for (v = 0; v < nv; v++) {
-                        w[v + 1] = mv[0][v].x;
-                        w[0] -= w[v + 1];
+                } else if (have_morph == 1) {
+                    for (v = 0; v < morph_count; v++) {
+                        weights[v + 1] = morph_keys[0][v].x;
+                        weights[0] -= weights[v + 1];
                     }
-                } else if (flags2 == 2) {
-                    for (v = 0; v < nv; v++) {
-                        w[v + 1] = mv[1][v].x;
-                        w[0] -= w[v + 1];
+                } else if (have_morph == 2) {
+                    for (v = 0; v < morph_count; v++) {
+                        weights[v + 1] = morph_keys[1][v].x;
+                        weights[0] -= weights[v + 1];
                     }
                 }
-                if (w[0] < 0.0f) {
-                    s = 1.0f + w[0];
-                    if (s < 0.0f) {
-                        s = 0.0f;
+                if (weights[0] < 0.0f) {
+                    keep = 1.0f + weights[0];
+                    if (keep < 0.0f) {
+                        keep = 0.0f;
                     }
-                    for (v = 0; v < nv; v++) {
-                        w[v + 1] *= s;
+                    for (v = 0; v < morph_count; v++) {
+                        weights[v + 1] *= keep;
                     }
-                    w[0] = fabsf(w[0]);
+                    weights[0] = fabsf(weights[0]);
                 }
-                if (!(w[0] <= 1.0f)) {
-                    w[0] = 1.0f;
+                if (!(weights[0] <= 1.0f)) {
+                    weights[0] = 1.0f;
                 }
             }
         }
         /* the events are Mdl_RunMotionEvents's */
-        for (j = 0; j < rec->nevents; j++) {
+        for (j = 0; j < track->event_count; j++) {
         }
     }
 }

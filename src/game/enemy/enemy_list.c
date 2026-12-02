@@ -367,7 +367,7 @@ void Enemy_Draw(Actor *actor) {
     res = *(*inst)->res;
     frame = Mdl_GetFrameData(inst);
     ctl = &actor->body->ctl;
-    if (!(*inst)->b1) {
+    if (!(*inst)->visible) {
         return;
     }
     area = NULL;
@@ -442,8 +442,8 @@ void Enemy_Draw(Actor *actor) {
     Enemy_SetVisible(actor, 1, 0);
     actor->unk_5A1_6 = 1;
     if (layer0_pass) {
-        Mdl_SetLayerForMesh(inst, actor->def->draw_mode, 0);
-        Mdl_DrawLitWrap(frame, NULL, &res->center, &frame->bones[1].base, 0, 2);
+        Mdl_SetLayer(inst, actor->def->draw_mode, 0);
+        Mdl_UploadLightsCopy(frame, NULL, &res->center, &frame->bones[1].base, 0, 2);
         Fog_RangeToParams(&fog_range0, &actor->fog_range);
         Fog_SetReg(&fog_range0, &actor->fog_color);
         for (i = 0; i < actor->unk_78; i++) {
@@ -453,18 +453,18 @@ void Enemy_Draw(Actor *actor) {
             } else {
                 mode = actor->part_defs[part_idx]->draw_mode;
             }
-            if (Mdl_SetLayerForMesh(inst, mode, 0)) {
-                Mdl_DrawLitWrap(frame, NULL, &res->center, &frame->bones[1].base, 0, 2);
+            if (Mdl_SetLayer(inst, mode, 0)) {
+                Mdl_UploadLightsCopy(frame, NULL, &res->center, &frame->bones[1].base, 0, 2);
             }
             if (mode.unk_0_2) {
-                Mdl_DrawMeshesC(*(*inst)->res, *inst, frame, i, mode, 0);
+                Mdl_DrawMesh(*(*inst)->res, *inst, frame, i, mode, 0);
             }
         }
         GsPkt_CloseChain();
     }
     part_mode = actor->def->draw_mode;
-    Mdl_SetLayerForMesh(inst, part_mode, 3);
-    Mdl_DrawLitWrap(frame, NULL, &res->center, &frame->bones[1].base, 0, 2);
+    Mdl_SetLayer(inst, part_mode, 3);
+    Mdl_UploadLightsCopy(frame, NULL, &res->center, &frame->bones[1].base, 0, 2);
     if (Enemy_GetStatus(actor)) {
         u8 tint;
         s32 tint_idx;
@@ -517,12 +517,12 @@ void Enemy_Draw(Actor *actor) {
             part_mode = part_def->draw_mode;
         }
         part_mode.depth_sort |= depth_sort;
-        if (Mdl_SetLayerForMesh(inst, part_mode, 3)) {
+        if (Mdl_SetLayer(inst, part_mode, 3)) {
             Fog_SetReg(&fog_range, &fog_color);
-            Mdl_DrawLitWrap(frame, NULL, &res->center, &frame->bones[1].base, 0, 2);
+            Mdl_UploadLightsCopy(frame, NULL, &res->center, &frame->bones[1].base, 0, 2);
         }
         if (!part_mode.unk_0_3) {
-            Mdl_DrawMeshesC(*(*inst)->res, *inst, frame, i, part_mode, depth_sort);
+            Mdl_DrawMesh(*(*inst)->res, *inst, frame, i, part_mode, depth_sort);
         }
         part_idx = actor->bone_hit_parts[i];
         part_def = actor->part_defs[part_idx];
@@ -544,7 +544,7 @@ void Enemy_Draw(Actor *actor) {
     if (!game_settings.unk_40_6 && !(level <= 0.5f) && res->kagg_count != 0) {
         overlay_mode = part_mode;
         overlay_mode.depth_sort = 0;
-        Mdl_SetLayerSimple(overlay_mode, 4);
+        Mdl_SetLayerFixed(overlay_mode, 4);
         Player_CopyLightPos(&light_pos);
         Mdl_DrawWithOverlay(*(*inst)->res, *inst, frame, &light_pos);
         GsPkt_CloseChain();
@@ -645,7 +645,7 @@ void Enemy_Destroy(Actor **handle) {
                 Sfx_Release(actor->parts[i].sfx);
             }
         }
-        if ((*model)->b4) {
+        if ((*model)->has_tex_dict) {
             Tex_ReleaseList((*model)->file);
         }
         if (((s32)actor->body->inst) != 0) {
@@ -880,7 +880,7 @@ void Enemy_Spawn(Actor **handle) {
     body = actor->body;
     actor->body->inst = Mdl_CreateInstance(enemy_mdl_pool, model, -1, -1);
     actor->body->inst[0]->b2 = 0;
-    actor->body->inst[0]->b5 = 1;
+    actor->body->inst[0]->skinned = 1;
     actor->body->pos.y = -170.0f;
     body->hp = actor->def->max_hp;
     actor->collider_count = 0;
@@ -1048,12 +1048,12 @@ MdlRes **EnemyData_LoadTextures(MemPoolBlock *data) {
     MemPoolBlock *ttix;
 
     ttix = NULL;
-    handle = Tex_LoadArchive(enemy_mdl_pool, data);
+    handle = Mdl_Load(enemy_mdl_pool, data);
     if (handle == NULL) {
         return NULL;
     }
     res = *handle;
-    if (res->b4 != 0) {
+    if (res->has_tex_dict != 0) {
         ttix = res->file;
     }
     if (ttix != NULL) {

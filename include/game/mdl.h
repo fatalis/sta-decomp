@@ -10,7 +10,7 @@
 /* One mesh of a model: offsets into the model's file. */
 typedef struct {
     s32 geom;
-    s32 material;
+    s32 verts;
     s32 world_mtx; /* 0 is none */
     s32 local_mtx;
 } MdlMesh;
@@ -46,7 +46,7 @@ typedef struct {
 /* One draw batch of a mesh: a material and a run of vertex data. */
 typedef struct {
     u16 material; /* 0x00 0xFFFF for none */
-    u16 unk_2;
+    u16 nloop;
     u16 vertex_offset; /* 0x04 in quadwords from the mesh's vertex data */
     u16 unk_6;
     u16 vertex_qwc; /* 0x08 quadword count of its vertex data */
@@ -61,7 +61,7 @@ typedef struct {
     Vec bounds; /* 0x10 centre and radius */
 } MdlBoundedBatch;
 
-/* A model's material (0x40; MdlRes.materials, material_count of them). Mdl_BindTexture sends its
+/* A model's material (0x40; MdlRes.materials, material_count of them). Mdl_BindMaterial sends its
  * first quadwords to VU1 as they are, then sets the GS state and texture from the rest. */
 typedef struct MdlMaterial {
     s16 unk_0[12]; /* 1.0 is 0x1000 */
@@ -74,7 +74,7 @@ typedef struct MdlMaterial {
         u32 flags;
         struct {
             u32 unk_24_0 : 1;
-            u32 unk_24_1 : 1;
+            u32 gouraud : 1;
             u32 blend : 1; /* sets the GS ALPHA register from the alpha fields */
             u32 pabe : 1; /* the GS PABE register */
             u32 alpha_a : 2;
@@ -92,7 +92,7 @@ typedef struct MdlMaterial {
 } MdlMaterial;
 
 typedef struct MdlRes {
-    Vec center; /* 0x00 Mdl_SetLayerForMesh depth-sorts the model at this point */
+    Vec center; /* 0x00 Mdl_SetLayer depth-sorts the model at this point */
     MemPoolBlock *file; /* 0x10 the STAM file the model was made from */
     u16 mesh_count; /* 0x14 */
     u16 motion_count; /* 0x16 */
@@ -103,17 +103,17 @@ typedef struct MdlRes {
     u16 tex_anim_count; /* 0x20 MXTa */
     s16 ref_count; /* 0x22 instances */
     s32 materials; /* 0x24 offset */
-    s32 unk_28;
-    MemPoolBlock *textures; /* 0x2C the archive Mdl_BindTexture looks textures up in, if any */
+    s32 key_values;
+    MemPoolBlock *textures; /* 0x2C the archive Mdl_BindMaterial looks textures up in, if any */
     u8 pad_30[0xC];
     union { /* 0x3C */
         u32 flags;
         struct {
             u8 kind : 3;
-            u8 b3 : 1;
-            u8 b4 : 1;
-            u8 b5 : 1;
-            u8 b6 : 1;
+            u8 owns_textures : 1;
+            u8 has_tex_dict : 1;
+            u8 shared_file : 1;
+            u8 allow_noclip : 1;
             u8 b7 : 1;
         };
     };
@@ -161,10 +161,10 @@ typedef struct {
 /* The third byte of a draw mode: mostly how the model blends. */
 typedef struct {
     u8 unk_0_0 : 1;
-    u8 alpha_ref : 2; /* index of Mdl_SetBlendMode's alpha test reference */
+    u8 alpha_ref : 2; /* index of Mdl_SetTestMode's alpha test reference */
     u8 skip_mesh_0 : 1; /* mesh 0 is neither drawn nor collided with */
     u8 translucent : 1; /* Mdl_DrawMeshesB: no alpha reference, no depth write */
-    u8 unk_0_5 : 1;
+    u8 no_sprite : 1;
     u8 unk_0_6 : 2;
 } MdlBlend;
 
@@ -175,12 +175,12 @@ typedef struct {
 typedef union MdlDrawMode {
     u32 w;
     struct {
-        u8 layer : 2; /* added to the caller's layer base (Mdl_SetLayerForMesh) */
+        u8 layer : 2; /* added to the caller's layer base (Mdl_SetLayer) */
         u8 unk_0_2 : 1;
         u8 unk_0_3 : 1;
-        u8 depth_sort : 1; /* layer from the depth of the model's centre (Mdl_SetLayerForBounds) */
-        u8 no_depth_test : 1; /* Mdl_SetBlendMode: ZTST always */
-        u8 no_depth_write : 1; /* Mdl_SetBlendMode: alpha test fails to the frame buffer only */
+        u8 depth_sort : 1; /* layer from the depth of the model's centre (Mdl_SetLayerByDepth) */
+        u8 no_depth_test : 1; /* Mdl_SetTestMode: ZTST always */
+        u8 no_depth_write : 1; /* Mdl_SetTestMode: alpha test fails to the frame buffer only */
         u8 : 1;
         u8 : 5;
         u8 unk_1_5 : 1;
@@ -230,8 +230,8 @@ typedef struct {
     MdlBoneFlags flags; /* 0x138 */
 } MdlBone;
 
-/* The light set Mdl_DrawLit lights a model with: an ambient colour, four directional lights and
- * their colours. Each frame carries a copy (the area's, or default_lights). */
+/* The light set Mdl_UploadLights sends with a model: an ambient colour, four directional lights
+ * and their colours. Each frame carries a copy (the area's, or default_lights). */
 typedef struct MdlLights {
     sceVu0FVECTOR amb; /* 0x00 */
     f32 dir[4][4]; /* 0x10 */
@@ -240,24 +240,24 @@ typedef struct MdlLights {
 } MdlLights;
 
 extern MdlLights default_lights;
-/* Mdl_BindTexture draws with it instead of a model's material while
+/* Mdl_BindMaterial draws with it instead of a model's material while
  * game_settings.use_override_material is set; Mdl_InitMaterial fills it with the defaults. */
 extern MdlMaterial mdl_override_material;
-extern Mtx mtx_identity_001F2340;
+extern Mtx mdl_mtx_identity;
 
 /* One of an instance's two frames: its lights and its bones, bone 0 the root, bone i + 1 the
  * instance's mesh first_mesh + i. Mdl_GetFrameData returns the current one. */
 typedef struct {
     s32 kind; /* 0x00 MdlRes.kind, copied by Mdl_CreateInstance */
-    s32 unk_4;
+    s32 glow_count;
     u8 pad_8[8];
     MdlLights lights; /* 0x10 */
-    s32 unk_B0;
+    s32 dma_offset;
     u8 pad_B4[0xC];
     MdlBone bones[1]; /* 0xC0 bone_count + 1 */
 } MdlFrame;
 
-/* An instance of a model: its motion state and two frames (MdlFrame) of boneCount + 1 bones,
+/* An instance of a model: its motion state and two frames (MdlFrame) of bone_count + 1 bones,
  * one built while the other is drawn. */
 typedef struct {
     MdlRes **res; /* 0x00 */
@@ -272,28 +272,28 @@ typedef struct {
     };
     f32 frame; /* 0x0C */
     f32 prev_frame; /* 0x10 */
-    f32 unk_14;
-    f32 unk_18;
-    f32 unk_1C;
+    f32 speed;
+    f32 blend_in;
+    f32 blend_out;
     f32 blend_frames; /* 0x20 Mdl_Animate blends in from the old pose while frame < 0 */
     union { /* 0x24 */
         u32 flags;
         struct {
             u8 b0 : 1;
-            u8 b1 : 1;
+            u8 visible : 1;
             u8 b2 : 1;
-            u8 b3 : 1;
-            u8 b4 : 1;
-            u8 b5 : 1;
-            u8 b6 : 2;
-            u8 c0 : 1;
+            u8 batch_materials : 1;
+            u8 textured : 1;
+            u8 skinned : 1;
+            u8 hide_frames : 2;
+            u8 no_cull : 1;
             u8 blend_normalize : 1; /* Mdl_Animate: Mtx_LerpNormalizeB, else Mtx_LerpScaledB */
             u8 blend_curve : 3; /* Mdl_Animate: the easing of the blend */
             u8 c5 : 3;
         };
     };
     u8 pad_28[8];
-    Vec unk_30;
+    Vec root_offset;
     u8 data[1]; /* 0x40 two MdlFrame */
 } MdlInst;
 
@@ -321,11 +321,13 @@ typedef void (*MdlMotionEventFn)(MdlInst *inst, s32 motion, u8 bone, MdlMotionEv
 
 s32 Mdl_InitPool(MdlPool *mp, MemPool *pool);
 MdlRes **Mdl_LoadChunk(MdlPool *mp, MemPoolBlock *file, StamChunk *chunk);
-void Mdl_Free(MdlPool *mp, MdlRes **res);
-MdlInst **Mdl_CreateInstance(MdlPool *mp, MdlRes **res, s32 first_mesh, s32 count);
+void Mdl_Free(MdlPool *mp, MdlRes **handle);
+MdlInst **Mdl_CreateInstance(MdlPool *mp, MdlRes **res_handle, s32 first_mesh, s32 count);
 void Mdl_DestroyInstance(MdlPool *mp, MdlInst **inst);
 f32 Mdl_GetMotionLength(MdlRes *res, u16 motion);
 MdlFrame *Mdl_GetFrameData(MdlInst **handle);
-void Mdl_DrawLit(MdlFrame *o, MdlLights *lights, Vec *center, Mtx *at, s32 t0, s32 t1, s32 t2);
-void Mdl_DrawLitWrap(MdlFrame *o, MdlLights *lights, Vec *center, Mtx *at, s32 t0, s32 t1);
+void Mdl_UploadLights(MdlFrame *frame, MdlLights *lights, Vec *center, Mtx *mtx, s32 point_lights,
+        s32 glow_lights, s32 flags);
+void Mdl_UploadLightsCopy(MdlFrame *frame, MdlLights *lights, Vec *center, Mtx *mtx,
+        s32 point_lights, s32 glow_lights);
 #endif

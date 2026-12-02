@@ -248,7 +248,7 @@ extern Mtx game_main_bss_002F1800;
 extern Mtx frame_world_clip;
 extern Mtx frame_clip_screen;
 extern Mtx frame_view_screen;
-extern Mtx mdl_draw_with_overlay_bss_002F15C0;
+extern Mtx view_mtx;
 extern const s8 tex_prefix_txfn[];
 extern const s8 tex_magic_ttix[];
 
@@ -395,8 +395,8 @@ void ScreenFx_DrawDistort(void);
 
 extern u8 frame_world_screen[64];
 extern s32 gs_clear_color;
-extern s32 model_draw_sbss_00201F48;
-extern u32 model_emit_sbss_00201F4C;
+extern s32 vu1_mesh_noclip_addr;
+extern u32 vu1_mesh_clip_addr;
 extern u32 offscreen_zbp;
 extern u32 offscreen_fbp;
 extern u32 offscreen_tbp;
@@ -413,8 +413,8 @@ extern s32 gs_packet_sent;
 extern f32 cull_far;
 extern f32 gs_packet_sdata_00201C64, gs_packet_sdata_00201C68, gs_packet_sdata_00201C6C,
         gs_packet_sdata_00201C70, gs_packet_sdata_00201C74, gs_packet_sdata_00201C78;
-extern u32 mdl_emit_strip_d_sbss_00201F54;
-extern u32 model_emit_sbss_00201F50;
+extern u32 vu1_mesh_setup_addr;
+extern u32 vu1_mesh_sprite_addr;
 extern u16 offscreen_w;
 extern u16 offscreen_h;
 extern s32 gs_dbuff_index;

@@ -304,11 +304,11 @@ static void Map_DrawArea(MapObjArea *area, s32 (*filter)(MdlInst **, MdlDrawMode
         }
         sceVu0CopyVector(&mtx.m[3], &translation);
         if ((s8)light == -1) {
-            Mdl_DrawLitWrap(frame, &default_lights, &pivot, &mtx, 0xC, 0);
+            Mdl_UploadLightsCopy(frame, &default_lights, &pivot, &mtx, 0xC, 0);
         } else {
-            Mdl_DrawLitWrap(frame, &area->lights[(s8)light], &pivot, &mtx, 0xC, 0);
+            Mdl_UploadLightsCopy(frame, &area->lights[(s8)light], &pivot, &mtx, 0xC, 0);
         }
-        Mdl_DrawMeshesD(*(*inst)->res, *inst, frame, i + 1, mode);
+        Mdl_DrawBoneMesh(*(*inst)->res, *inst, frame, i + 1, mode);
         area->parts_drawn++;
     }
     GsPkt_CloseChain();
@@ -319,7 +319,7 @@ static s32 Map_FilterOpaque(MdlInst **inst, MdlDrawMode mode) {
     if (!mode.unk_0_2) {
         return 1;
     }
-    Mdl_SetLayerForMesh(inst, mode, 0);
+    Mdl_SetLayer(inst, mode, 0);
     return 0;
 }
 
@@ -327,7 +327,7 @@ static s32 Map_FilterTranslucent(MdlInst **inst, MdlDrawMode mode) {
     if (mode.unk_0_3) {
         return 1;
     }
-    Mdl_SetLayerForMesh(inst, mode, 3);
+    Mdl_SetLayer(inst, mode, 3);
     return 0;
 }
 
@@ -602,7 +602,7 @@ void Map_SetOrigin(MapObjArea *area, f32 *offset) {
         area->offset.w = 0.0f;
         area->moved_frames = 2;
         if (area->flags.f.b0) {
-            sceVu0CopyVector(&(*area->part_states->model)->unk_30, &area->offset);
+            sceVu0CopyVector(&(*area->part_states->model)->root_offset, &area->offset);
         }
     }
 }
@@ -622,7 +622,7 @@ void Map_RecenterWorld(void) {
             area->offset.w = 0.0f;
             area->moved_frames = 2;
             if (area->flags.b & 1) {
-                sceVu0CopyVector(&(*area->part_states->model)->unk_30, &area->offset);
+                sceVu0CopyVector(&(*area->part_states->model)->root_offset, &area->offset);
             }
         }
         sceVu0ScaleVector(shift, shift, -1.0f);
@@ -634,7 +634,7 @@ void Map_RecenterWorld(void) {
                 area->offset.w = 0.0f;
                 area->moved_frames = 2;
                 if (area->flags.b & 1) {
-                    sceVu0CopyVector(&(*area->part_states->model)->unk_30, &area->offset);
+                    sceVu0CopyVector(&(*area->part_states->model)->root_offset, &area->offset);
                 }
             }
         }
