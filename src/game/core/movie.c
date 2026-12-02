@@ -999,8 +999,6 @@ static s32 MovieVideo_Create(void *o0, u32 addr0, void *tags0, s32 n, MovieTimeS
     Dword2 *tags;
     s32 i;
     struct SemaParam sp;
-    s32 a;
-    s32 b;
 
     o = o0;
     tags = tags0;
@@ -1037,11 +1035,9 @@ static s32 MovieVideo_Create(void *o0, u32 addr0, void *tags0, s32 n, MovieTimeS
     *D4_MADR = o->data & 0x0FFFFFFF;
     *D4_TADR = o->tag & 0x0FFFFFFF;
     DIntr();
-    b = *(s32 *)0x1000F520;
-    a = b | 0x10000;
-    *(s32 *)0x1000F590 = a;
-    *(s32 *)0x1000B400 = 5;
-    *(s32 *)0x1000F590 = (s32)(*(s32 *)0x1000F520 & 0xFFFEFFFF);
+    *D_ENABLEW = *D_ENABLER | 0x10000;
+    *D4_CHCR = 5;
+    *D_ENABLEW = *D_ENABLER & ~0x10000;
     EIntr();
     return 1;
 }
@@ -1396,8 +1392,6 @@ loop_1:
 }
 
 static void Movie_Shutdown(void) {
-    s32 temp_4;
-    s32 temp_5;
     s32 var_16;
 
     TerminateThread((movie_stream.decode_thread));
@@ -1409,15 +1403,13 @@ static void Movie_Shutdown(void) {
     DisableIntc(2);
     RemoveIntcHandler(2, (video_dec.hid_vblank));
     DIntr();
-    temp_5 = *(s32 *)0x1000F520;
-    temp_4 = temp_5 | 0x10000;
-    *(s32 *)0x1000F590 = temp_4;
-    *(s32 *)0x1000B400 = 5;
-    *(s32 *)0x1000F590 = (s32)(*(s32 *)0x1000F520 & 0xFFFEFFFF);
+    *D_ENABLEW = *D_ENABLER | 0x10000;
+    *D4_CHCR = 5;
+    *D_ENABLEW = *D_ENABLER & ~0x10000;
     EIntr();
-    *(s32 *)0x1000B420 = 0;
-    *(s32 *)0x1000B410 = 0;
-    *(s32 *)0x1000B430 = 0;
+    *D4_QWC = 0;
+    *D4_MADR = 0;
+    *D4_TADR = 0;
     DeleteSema((video_dec.vibuf.sema));
     sceMpegDelete(&video_dec);
     if (sceSifFreeSysMemory((audio_dec.iop_buf)) < 0) {
