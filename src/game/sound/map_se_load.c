@@ -9,7 +9,7 @@
 const char map_se_stream_rodata_001FE8A0[0x10] = "se/m%3.03ds.mse\000";
 MapSeLoad map_se_load_bss_004BC2D0;
 
-void MapSe_LoadTask(void) {
+static void MapSe_LoadTask(void) {
     s8 buf[256];
     s32 rem;
     s32 q;

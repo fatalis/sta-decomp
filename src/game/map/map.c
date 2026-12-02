@@ -13,7 +13,7 @@
 /* .bss, from the top down (CodeWarrior writes it in reverse) */
 MapStream map_bss_004B4B90;
 
-void Map_StreamUpdate(void) {
+static void Map_StreamUpdate(void) {
     u8 buf[0x100];
     s32 n;
     s32 q;

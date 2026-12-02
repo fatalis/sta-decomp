@@ -35,7 +35,7 @@ s32 map_object_sbss_002022C8;
 struct MemPool *D_002022C4;
 s32 gfx_build_view_matrices_sbss_002022C0;
 
-void Map_OnAreaLoaded(MapObjArea *a, MapObjArea **h) {
+static void Map_OnAreaLoaded(MapObjArea *a, MapObjArea **h) {
     f32 v[4];
     f32 w[4];
     f32 pos[4];
@@ -302,7 +302,7 @@ void Map_SetPools(MemPool *pool, struct MdlPool *models) {
     map_area_load_sbss_002022D0 = models;
 }
 
-f32 MapObj_GetAnimFrame(s32 a0, s32 a1, u32 a2) {
+static f32 MapObj_GetAnimFrame(s32 a0, s32 a1, u32 a2) {
     MdlInst **pp;
     MdlRes **q;
     u16 k;

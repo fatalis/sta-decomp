@@ -470,7 +470,7 @@ static void Bgm_Tick(void) {
     }
 }
 
-s32 Bgm_DmaChunk(s32 src, s32 n, s32 dst, s32 idx) {
+static s32 Bgm_DmaChunk(s32 src, s32 n, s32 dst, s32 idx) {
     sceSifDmaData *d = (sceSifDmaData *)bgm_bss_004B9FC0;
     BgmState *s = &bgm_bss_004B9FA0;
     u32 i;

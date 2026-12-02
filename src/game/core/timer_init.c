@@ -8,7 +8,7 @@ s32 timer_init_sbss_00202024;
 volatile s32 timer_ticks_sbss_00202020;
 s32 timer_init_sbss_0020201C;
 
-void Timer_IntrHandler(void) {
+static void Timer_IntrHandler(void) {
     timer_ticks_sbss_00202020++;
     *T0_MODE |= 0x400;
     ExitHandler();

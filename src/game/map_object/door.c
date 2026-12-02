@@ -4,7 +4,7 @@
 #include "game/save.h"
 #include "game/script.h"
 
-void MapObj_SpawnContainedItem(void *, s32, s32, void *, s32);
+void MapObj_SpawnContainedItem(MapObjArea *c, s32 f, s32 id, MapObjEntry *m, s32 lift);
 
 s32 Door_CheckOpen(s16 arg0) {
     MapObjMsg msg;
@@ -83,8 +83,7 @@ s32 Door_UpdateLocked(void) {
                             MapObj_SetAnimFrame(o, i, 10, 0, 0.0f, 1.0f);
                             f->b21 = 1;
                             MapState_SetField(o->id, i, 1);
-                            MapObj_SpawnContainedItem(
-                                    (void *)(o), i, e->item_id, (void *)(e), (s32)(1));
+                            MapObj_SpawnContainedItem(o, i, e->item_id, e, 1);
                         }
                         m = e->id % 100;
                         id = o->id;

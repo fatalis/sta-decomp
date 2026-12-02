@@ -67,7 +67,7 @@ u32 frame_counter;
 f32 game_main_sbss_00201E90;
 MapObjArea **map_areas[2];
 
-void Mem_Init(void) {
+static void Mem_Init(void) {
     mem_heap_size = mem_free_size - 0x40000;
     if (mem_heap_size > 0x06000000) {
         mem_heap_size = 0x06000000;
@@ -90,11 +90,11 @@ void Mem_Init(void) {
     EnemyType_LoadTable(&game_main_bss_00222700);
 }
 
-void Snd_InitWrap(void) {
+static void Snd_InitWrap(void) {
     Snd_Init();
 }
 
-void Gfx_InitDisplay(void) {
+static void Gfx_InitDisplay(void) {
     sceGsResetGraph(0, 1, 2, 0);
     sceGsSetDefDBuff(&gs_dbuff, 0, 640, 448, 3, 0x3A, 1);
     gs_dbuff.disp[0].dispfb.FBP = 0;
@@ -140,7 +140,7 @@ void Gfx_InitDisplay(void) {
     Vram_Clear(0, 0x4000);
 }
 
-void Sys_InitHardware(s8 *path, s32 arg1, s32 arg2) {
+static void Sys_InitHardware(s8 *path, s32 arg1, s32 arg2) {
     s32 temp_2;
 
     sceDevVif0Reset();
@@ -157,8 +157,8 @@ void Sys_InitHardware(s8 *path, s32 arg1, s32 arg2) {
     sceSdRemoteInit();
 }
 
-void Mtx_BuildProjection(Mtx *m0, Mtx *m1, Mtx *m2, f32 a, f32 b, f32 c, f32 d, f32 e, f32 f, f32 g,
-        f32 h, f32 i, f32 j, f32 k) {
+static void Mtx_BuildProjection(Mtx *m0, Mtx *m1, Mtx *m2, f32 a, f32 b, f32 c, f32 d, f32 e, f32 f,
+        f32 g, f32 h, f32 i, f32 j, f32 k) {
     Mtx t;
     f32 sx = j * f / a;
     f32 sy = j * g / a;
@@ -197,7 +197,7 @@ void Mtx_BuildProjection(Mtx *m0, Mtx *m1, Mtx *m2, f32 a, f32 b, f32 c, f32 d, 
     m2->m[3].w = 1.0f;
 }
 
-void Camera_UpdateView(void) {
+static void Camera_UpdateView(void) {
     Rec10C a;
     Rec10C b;
     Mtx m;
@@ -280,7 +280,7 @@ void Camera_UpdateView(void) {
     game_main_data_001F1BC0[2] = 0.499999493f;
 }
 
-void Mdl_InitMaterial(MdlMaterial *p) {
+static void Mdl_InitMaterial(MdlMaterial *p) {
     s32 z;
 
     memset(p, 0, 0x40);
@@ -316,7 +316,7 @@ void Mdl_InitMaterial(MdlMaterial *p) {
     p->sprite_name = -1;
 }
 
-void Frame_RenderGame(void) {
+static void Frame_RenderGame(void) {
     SpriteRect b;
     s32 z;
     f32 d;
@@ -437,7 +437,7 @@ static inline s32 IS_Frame_UpdateGame(MapObjArea **p) {
     }
 }
 
-void Frame_UpdateGame(f32 dt) {
+static void Frame_UpdateGame(f32 dt) {
     Mtx v;
     Rec10C a;
     Rec10C b;
@@ -531,7 +531,7 @@ void Frame_UpdateGame(f32 dt) {
     }
 }
 
-void Game_Shutdown(void) {
+static void Game_Shutdown(void) {
     Vibe_StopAll();
     Frame_FlushN(4);
     Task_RunWrap(0);
@@ -580,7 +580,7 @@ static void Frame_FlushN(s32 arg0) {
     }
 }
 
-void Loading_Loop(s32 arg0) {
+static void Loading_Loop(s32 arg0) {
     MapStreamResult info;
     Mtx v;
     Rec10C a;
@@ -694,7 +694,7 @@ void Loading_Loop(s32 arg0) {
     Hud_ClearTimers();
 }
 
-void Game_StartSession(s32 arg0) {
+static void Game_StartSession(s32 arg0) {
     s32 v;
 
     TexAnim_Init();
@@ -753,7 +753,7 @@ static inline s32 IS_Game_MainLoop(MapObjArea **p) {
     }
 }
 
-s32 Game_MainLoop(s32 arg0) {
+static s32 Game_MainLoop(s32 arg0) {
     s32 t;
 
     t = 0;
@@ -795,7 +795,7 @@ s32 Game_MainLoop(s32 arg0) {
     return 0;
 }
 
-void Frame_Flush(void) {
+static void Frame_Flush(void) {
     s32 var_16;
 
     Gfx_FlipBuffers();
@@ -879,7 +879,7 @@ static void Frame_RenderLoading(void) {
     Tex_UploadQueuedWrap();
 }
 
-s32 Game_RunSubLoop(s32 arg0) {
+static s32 Game_RunSubLoop(s32 arg0) {
     Mtx v;
     Rec10C a;
     Rec10C b;
@@ -939,7 +939,7 @@ s32 Game_RunSubLoop(s32 arg0) {
     return 0;
 }
 
-void Game_Boot(void) {
+static void Game_Boot(void) {
     Sys_InitHardware("\\TARGET\\STAZ.STZ", 0x100, 0);
     Gfx_InitDisplay();
     Snd_InitWrap();

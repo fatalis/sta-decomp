@@ -75,7 +75,7 @@ const char str_host0_00201978[0x6] = "host0\000";
 s32 movie_sdata_00201E70 = 1;
 MpegStartCode movie_sdata_00201E74 = { { 0x00, 0x00, 0x01, 0xB7 } };
 
-s32 MovieFile_Open(MovieStrFile *f, const char *name) {
+static s32 MovieFile_Open(MovieStrFile *f, const char *name) {
     sceCdRMode mode;
     char path[0x10C];
     char dev[0x40];
@@ -161,7 +161,7 @@ s32 MovieFile_Open(MovieStrFile *f, const char *name) {
     return 1;
 }
 
-s32 Movie_EndImageHandler(void) {
+static s32 Movie_EndImageHandler(void) {
     if (movie_sbss_002023EC) {
         if (movie_sbss_002023F4) {
             if (vo_buf.count > 0) {
@@ -210,7 +210,7 @@ static inline void VoTag_StartDma(u8 *p) {
     *D2_CHCR = 0x105;
 }
 
-s32 Movie_VblankHandler(void) {
+static s32 Movie_VblankHandler(void) {
     VoTag *t;
     s32 i;
 
@@ -251,7 +251,7 @@ s32 Movie_VblankHandler(void) {
     return 0;
 }
 
-Qword *Movie_BuildUploadPacket(Qword *p, MovieRect *r, s32 i, s32 j) {
+static Qword *Movie_BuildUploadPacket(Qword *p, MovieRect *r, s32 i, s32 j) {
     u64 v;
     Qword *a;
     Qword *b;
@@ -311,7 +311,7 @@ static inline Qword *hdr(Qword *p) {
     return p + 1;
 }
 
-Qword *Movie_BuildCopyPacket(Qword *p, MovieRect *b, MovieRect *a) {
+static Qword *Movie_BuildCopyPacket(Qword *p, MovieRect *b, MovieRect *a) {
     p = hdr(p);
     p = Packet_PutReg(p, (u64)a->x | ((u64)a->y << 16), 3);
     p = Packet_PutReg(p, (u64)b->x | ((u64)b->y << 16), 5);
@@ -328,7 +328,7 @@ static inline Qword *tag_Movie_ClearScreen(Qword *p) {
     return p + 1;
 }
 
-void Movie_ClearScreen(MovieDisplay *o, s32 n) {
+static void Movie_ClearScreen(MovieDisplay *o, s32 n) {
     MovieRect s;
     u32 a;
     Qword *p;
@@ -367,7 +367,7 @@ static inline Qword *ref(Qword *p, u32 addr, s32 n) {
     return p + 1;
 }
 
-void Movie_SetupDisplayPackets(MovieDisplay *o, u32 buf, u32 src, s32 i, s32 j) {
+static void Movie_SetupDisplayPackets(MovieDisplay *o, u32 buf, u32 src, s32 i, s32 j) {
     MovieRect a;
     MovieRect b;
     Qword *p;
@@ -452,7 +452,7 @@ static inline u32 *tag_Movie_InitDisplay(u32 *p) {
     return p + 4;
 }
 
-void Movie_InitDisplay(MovieDisplay *o, s32 a1, s32 a2, s32 w, s32 h, s32 a5, s32 a6) {
+static void Movie_InitDisplay(MovieDisplay *o, s32 a1, s32 a2, s32 w, s32 h, s32 a5, s32 a6) {
     s32 h2;
     s32 w64;
     u32 a;
@@ -498,7 +498,7 @@ void Movie_InitDisplay(MovieDisplay *o, s32 a1, s32 a2, s32 w, s32 h, s32 a5, s3
     sceGsSyncPath(0, 0);
 }
 
-s32 MovieCb_Image(void *unused, sceMpegCbDataTimeStamp *o) {
+static s32 MovieCb_Image(void *unused, sceMpegCbDataTimeStamp *o) {
     MovieTimeStamp t;
 
     MovieVideo_GetFrame(&video_dec.vibuf, &t);
@@ -507,29 +507,29 @@ s32 MovieCb_Image(void *unused, sceMpegCbDataTimeStamp *o) {
     return 1;
 }
 
-s32 MovieCb_Audio(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
+static s32 MovieCb_Audio(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     MovieAudio_Send(&audio_dec);
     return 1;
 }
 
-s32 MovieCb_Nodata(void) {
+static s32 MovieCb_Nodata(void) {
     MovieVideo_DmaHandler(&video_dec.vibuf);
     return 1;
 }
 
-s32 MovieCb_Error(void) {
+static s32 MovieCb_Error(void) {
     MovieVideo_Reset(&video_dec.vibuf);
     return 1;
 }
 
-s32 MovieCb_AudioYield(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
+static s32 MovieCb_AudioYield(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     MovieAudio_Send(&audio_dec);
     RotateThreadReadyQueue(1);
     MovieVideo_IpuHandler(&video_dec.vibuf);
     return 1;
 }
 
-s32 MovieCb_Nop(void) {
+static s32 MovieCb_Nop(void) {
     return 1;
 }
 
@@ -540,7 +540,7 @@ static inline u8 *getbuf(void) {
     return 0;
 }
 
-s32 Movie_DecodeFrame(MovieVideoDec *mp) {
+static s32 Movie_DecodeFrame(MovieVideoDec *mp) {
     s32 r = 1;
     u8 *p;
 
@@ -564,7 +564,7 @@ s32 Movie_DecodeFrame(MovieVideoDec *mp) {
     return r;
 }
 
-void Movie_DecodeWrap(MovieVideoDec *o) {
+static void Movie_DecodeWrap(MovieVideoDec *o) {
     MovieVideo_Clear(&o->vibuf);
     vo_buf.count = 0;
     vo_buf.write = 0;
@@ -594,7 +594,7 @@ static inline s32 put_MovieVideo_PutData(
     return l1 + l2;
 }
 
-s32 MovieVideo_PutData(MovieVideoDec *p) {
+static s32 MovieVideo_PutData(MovieVideoDec *p) {
     s32 a1;
     s32 a2;
     MpegStartCode v;
@@ -696,7 +696,7 @@ static inline void dec(MovieViBuf *o) {
     o->count_ts = c < 0 ? 0 : c;
 }
 
-s32 MovieVideo_FindTimestamp(MovieViBuf *o, MovieTimeStamp *b) {
+static s32 MovieVideo_FindTimestamp(MovieViBuf *o, MovieTimeStamp *b) {
     MovieTimeStamp *e;
     s32 i;
     s32 sz;
@@ -993,7 +993,7 @@ static s32 MovieVideo_Clear(MovieViBuf *p) {
     return 1;
 }
 
-s32 MovieVideo_Create(void *o0, u32 addr0, void *tags0, s32 n, MovieTimeStamp *e, s32 cnt) {
+static s32 MovieVideo_Create(void *o0, u32 addr0, void *tags0, s32 n, MovieTimeStamp *e, s32 cnt) {
     u32 t;
     MovieViBuf *o;
     s32 addr;
@@ -1061,7 +1061,7 @@ static inline void dma_MovieAudio_Transfer(s32 src, s32 dst, s32 size) {
     }
 }
 
-s32 MovieAudio_Transfer(s32 p1, s32 n1, s32 p2, s32 n2, s32 s1, s32 l1, s32 s2, s32 l2) {
+static s32 MovieAudio_Transfer(s32 p1, s32 n1, s32 p2, s32 n2, s32 s1, s32 l1, s32 s2, s32 l2) {
     s32 e;
 
     if (n1 + n2 < l1 + l2) {
@@ -1181,7 +1181,7 @@ void MovieAudio_GetSpace(MovieAudioDec *s, s32 *a1, s32 *a2, s32 *a3, s32 *a4) {
     }
 }
 
-s32 MovieAudio_Reset(MovieAudioDec *p) {
+static s32 MovieAudio_Reset(MovieAudioDec *p) {
     sceSdRemote(1, 0x8010, 0xF80, 0);
     sceSdRemote(1, 0x8010, 0x1080, 0);
     sceSdRemote(1, 0x8010, 0xF81, 0);
@@ -1205,7 +1205,7 @@ s32 MovieAudio_Reset(MovieAudioDec *p) {
     return 0;
 }
 
-s32 MovieAudio_Create(MovieAudioDec *a, s32 a1, s32 a2, s32 a3) {
+static s32 MovieAudio_Create(MovieAudioDec *a, s32 a1, s32 a2, s32 a3) {
     sceSifDmaData d;
     s32 id;
     s32 v;
@@ -1247,7 +1247,7 @@ s32 MovieAudio_Create(MovieAudioDec *a, s32 a1, s32 a2, s32 a3) {
     return 1;
 }
 
-s32 MovieCb_AudioStream(s32 a0, sceMpegCbDataStr *h, u8 *buf0) {
+static s32 MovieCb_AudioStream(s32 a0, sceMpegCbDataStr *h, u8 *buf0) {
     u8 *D2;
     s32 t;
     u8 *buf;
@@ -1316,7 +1316,7 @@ s32 MovieCb_AudioStream(s32 a0, sceMpegCbDataStr *h, u8 *buf0) {
     return total > 0;
 }
 
-s32 MovieCb_VideoStream(s32 a0, sceMpegCbDataStr *p, u8 *buf) {
+static s32 MovieCb_VideoStream(s32 a0, sceMpegCbDataStr *p, u8 *buf) {
     s32 pb;
     s32 r;
     u8 *bb;
@@ -1390,13 +1390,13 @@ s32 MovieCb_VideoStream(s32 a0, sceMpegCbDataStr *p, u8 *buf) {
     return total > 0;
 }
 
-void Movie_IdleThread(void) {
+static void Movie_IdleThread(void) {
 loop_1:
     RotateThreadReadyQueue(1);
     goto loop_1;
 }
 
-void Movie_Shutdown(void) {
+static void Movie_Shutdown(void) {
     s32 temp_4;
     s32 temp_5;
     s32 var_16;
@@ -1444,7 +1444,7 @@ void Movie_Shutdown(void) {
     }
 }
 
-void Movie_Init(const char *path) {
+static void Movie_Init(const char *path) {
     MovieReadBuf *rb;
     s32 c;
     s32 b;
@@ -1523,7 +1523,7 @@ static inline s32 imin(s32 a, s32 b) {
     return b;
 }
 
-s32 Movie_ReadLoop(MovieVideoDec *p, MovieReadBuf *buf, MovieStrFile *q, s32 (*cb)(void)) {
+static s32 Movie_ReadLoop(MovieVideoDec *p, MovieReadBuf *buf, MovieStrFile *q, s32 (*cb)(void)) {
     u8 *src;
     s32 started;
     s32 rem2;
@@ -1643,7 +1643,7 @@ check:
     return 1;
 }
 
-s32 Movie_PlayFile(const char *path, s32 (*b)(void)) {
+static s32 Movie_PlayFile(const char *path, s32 (*b)(void)) {
     s32 r;
 
     Movie_Init(path);

@@ -8,7 +8,7 @@ ImageSlot map_se_stream_bss_004BB050[0xc0 / sizeof(ImageSlot)];
 s32 map_se_stream_sdata_00201E54 = -1;
 MemPool *map_se_stream_sbss_002023B0;
 
-void ImageLoader_Update(void) {
+static void ImageLoader_Update(void) {
     ImageSlot *s;
     ImageLoadJob *e;
     s32 i;

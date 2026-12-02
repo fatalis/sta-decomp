@@ -64,7 +64,7 @@ void Seg_Init(CollSegment *seg, Vec *from, Vec *to, f32 radius) {
     seg->d[3] = len;
 }
 
-s32 Coll_SweepSegments(
+static s32 Coll_SweepSegments(
         CollSweepHit *t, CollSegmentPair *a, CollSegmentPair *b, f32 s, f32 len, f32 f) {
     Vec av[2];
     Vec bv[2];

@@ -117,8 +117,8 @@ MapPart *MapObj_FindCollider(MapObjArea *arg0, CollHit *arg1) {
     return r;
 }
 
-void MapObj_QueryColliders(MapObjArea *o, CollHit *t, CollSegment *ray, u8 a3, s32 t0, s32 *out,
-        s32 n, CollHit *ents) {
+static void MapObj_QueryColliders(MapObjArea *o, CollHit *t, CollSegment *ray, u8 a3, s32 t0,
+        s32 *out, s32 n, CollHit *ents) {
     s32 j;
     s32 cnt;
     s32 got;

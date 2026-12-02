@@ -451,7 +451,7 @@ static inline void SndDrv_CopyBytes(void *dst, void *src, s32 size) {
     }
 }
 
-void *SndDrv_RpcServerFunc(s32 fno, void *data, s32 size) {
+static void *SndDrv_RpcServerFunc(s32 fno, void *data, s32 size) {
     u32 handler = ((u32)fno & 0xF0000000) >> 28;
     s32 replySize;
     void *reply;

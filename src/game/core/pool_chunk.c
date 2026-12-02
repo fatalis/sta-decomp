@@ -54,7 +54,7 @@ void Pool_ListRemove(MemPoolBlock *list, void *elem) {
     }
 }
 
-void Pool_ListInsertAfter(MemPoolBlock *c, MemPoolBlock *a1, MemPoolBlock *a2) {
+static void Pool_ListInsertAfter(MemPoolBlock *c, MemPoolBlock *a1, MemPoolBlock *a2) {
     u32 esz;
     s32 off;
     MemPool *h;

@@ -24,7 +24,7 @@ typedef struct {
     u8 v : 2;
 } BF24;
 
-void MapObj_InitAnim(s8 *p, u32 i);
+static void MapObj_InitAnim(s8 *p, u32 i);
 void MapObj_SpawnContainedItem(MapObjArea *c, s32 f, s32 id, MapObjEntry *m, s32 lift);
 s32 Inventory_CountItem(s16, s32);
 void ItemObj_SpawnFromMap(MapObjArea **, s32, Vec *, Vec *, u16);
@@ -202,7 +202,7 @@ void MapObj_UpdateAll(MapObjArea *o, f32 dt) {
     o->flags.f.b4 = 1;
 }
 
-void MapObj_InitAnim(s8 *p, u32 i) {
+static void MapObj_InitAnim(s8 *p, u32 i) {
     s8 *t;
     s8 *s;
     s8 **m;

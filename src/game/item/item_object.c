@@ -299,7 +299,7 @@ s32 ItemObj_OffsetAll(s32 arg0, u16 arg1, Vec *out) {
     return 0;
 }
 
-void ItemObj_TestPickRay(Obj3D *o, Obj3D **best, f32 *dist) {
+static void ItemObj_TestPickRay(Obj3D *o, Obj3D **best, f32 *dist) {
     f32 v[4];
     f32 a[4];
     f32 b[4];
@@ -395,7 +395,7 @@ void ItemObj_UpdateTransforms(f32 *arg0) {
     }
 }
 
-void ItemObj_DrawAll(Obj3D *o, s32 (*cb)(MdlInst **, MdlDrawMode), s32 chk) {
+static void ItemObj_DrawAll(Obj3D *o, s32 (*cb)(MdlInst **, MdlDrawMode), s32 chk) {
     s32 i;
     MdlBlend *f;
     s8 **pp;
@@ -545,7 +545,7 @@ static s32 ItemObj_TestVisible(MapObjArea **a0, s16 bit) {
     return 1;
 }
 
-void ItemObj_DrawPass(s32 (*arg0)(MdlInst **, MdlDrawMode)) {
+static void ItemObj_DrawPass(s32 (*arg0)(MdlInst **, MdlDrawMode)) {
     s32 i;
 
     for (i = 0; i < 64; i++) {
@@ -564,7 +564,7 @@ void ItemObj_DrawPass(s32 (*arg0)(MdlInst **, MdlDrawMode)) {
     GsPkt_CloseChain();
 }
 
-s32 ItemObj_FilterOpaque(MdlInst **a, MdlDrawMode h) {
+static s32 ItemObj_FilterOpaque(MdlInst **a, MdlDrawMode h) {
     if (h.unk_0_3) {
         return 1;
     }
@@ -572,7 +572,7 @@ s32 ItemObj_FilterOpaque(MdlInst **a, MdlDrawMode h) {
     return 0;
 }
 
-s32 ItemObj_FilterTranslucent(MdlInst **a, MdlDrawMode h) {
+static s32 ItemObj_FilterTranslucent(MdlInst **a, MdlDrawMode h) {
     if (!h.unk_0_2) {
         return 1;
     }
@@ -629,7 +629,7 @@ void ItemObj_SetAnim(Obj3D *o, s32 a1) {
     }
 }
 
-void ItemObj_SpawnProjectile(
+static void ItemObj_SpawnProjectile(
         MdlInst *a0, s32 a1, u8 a2, MdlMotionEvent *e, f32 t, MdlMotionParam *t0, s32 t1) {
     Attack d;
     s8 *o;
@@ -709,7 +709,7 @@ static inline ItemDefinition *ent_ItemObj_OffsetAll(s16 i) {
     return NULL;
 }
 
-void ItemObj_Animate(Obj3D *o0, f32 dt) {
+static void ItemObj_Animate(Obj3D *o0, f32 dt) {
     s32 i;
     MdlInst *a;
     Obj3D *o;

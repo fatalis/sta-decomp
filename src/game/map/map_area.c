@@ -125,7 +125,7 @@ s32 MapColl_SphereCastAll(MapObjArea *object, CollHit *hit, Vec *sphere, u8 mask
     return found;
 }
 
-void Map_GetNodeTransform(MdlRes *h, MdlFrame *base, s32 i, Vec *v, Mtx *m) {
+static void Map_GetNodeTransform(MdlRes *h, MdlFrame *base, s32 i, Vec *v, Mtx *m) {
     MdlMesh *t;
     MdlBone *el;
     u8 *p;
@@ -185,7 +185,7 @@ static inline void mk2(MapPart *e, Mtx *m) {
     Mtx_Compose(m, pos, rot, scl);
 }
 
-void Map_DrawArea(MapObjArea *o, s32 (*cb)(MdlInst **, MdlDrawMode)) {
+static void Map_DrawArea(MapObjArea *o, s32 (*cb)(MdlInst **, MdlDrawMode)) {
     u32 *tb;
     u32 m1;
     u32 m2;
@@ -315,7 +315,7 @@ void Map_DrawArea(MapObjArea *o, s32 (*cb)(MdlInst **, MdlDrawMode)) {
     MapObj_DrawAll(o, cb, m1, m3, id);
 }
 
-s32 Map_FilterOpaque(MdlInst **a, MdlDrawMode h) {
+static s32 Map_FilterOpaque(MdlInst **a, MdlDrawMode h) {
     if (!h.unk_0_2) {
         return 1;
     }
@@ -323,7 +323,7 @@ s32 Map_FilterOpaque(MdlInst **a, MdlDrawMode h) {
     return 0;
 }
 
-s32 Map_FilterTranslucent(MdlInst **a, MdlDrawMode h) {
+static s32 Map_FilterTranslucent(MdlInst **a, MdlDrawMode h) {
     if (h.unk_0_3) {
         return 1;
     }
@@ -368,7 +368,7 @@ void Map_UpdateFog(MapObjArea *a) {
     }
 }
 
-void Map_UpdateSfxVisibility(MapObjArea *o) {
+static void Map_UpdateSfxVisibility(MapObjArea *o) {
     MapSfxEntry *e;
     s32 m1;
     s32 m2;
@@ -459,7 +459,7 @@ yes:
     return 1;
 }
 
-void Map_UpdateEnemySpawns(MapObjArea *o) {
+static void Map_UpdateEnemySpawns(MapObjArea *o) {
     s32 idx;
     s32 i;
     MapSpawn *e;

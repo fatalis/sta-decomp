@@ -10,7 +10,7 @@ typedef enum {
 } AnimationDirection;
 
 /* This caller passes the entry's signed halfword item ID. */
-void MapObj_SpawnContainedItem(MapObjArea *, s32, s16, void *, s32);
+void MapObj_SpawnContainedItem(MapObjArea *c, s32 f, s16 id, MapObjEntry *m, s32 lift);
 
 void MapObj_PlayAnimImpl(s32 areaId, s32 index, s32 reverse) {
     MapObjArea *area;

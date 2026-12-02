@@ -11,7 +11,7 @@ int play_time_paused;
 sceCdCLOCK play_time_base;
 sceCdCLOCK play_time_clock_start;
 
-s32 PlayTime_Update(void) {
+static s32 PlayTime_Update(void) {
     s32 r;
     sceCdCLOCK t;
 
@@ -38,7 +38,7 @@ static inline s32 yday(sceCdCLOCK c) {
     return t.tm_yday;
 }
 
-s32 PlayTime_Diff(sceCdCLOCK a, sceCdCLOCK b) {
+static s32 PlayTime_Diff(sceCdCLOCK a, sceCdCLOCK b) {
     s32 d1 = yday(a);
     s32 d2 = yday(b);
 
