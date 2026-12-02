@@ -21,7 +21,7 @@
 typedef void (*Fn)(ScriptCmd *);
 
 static s32 Event_IsPlayerFacing(Actor *actor, f32 *out_dist, f32 *out_facing);
-static s32 MapCmd_SetPartLight(s32 area_id, s32 id, s32 light);
+static s32 Script_SetPartsLight(s32 area_id, s32 id, s32 light);
 void Inventory_ChangeCount(s32 id, s32 n, s32 durability);
 
 s32 map_busy_count;
@@ -53,18 +53,18 @@ u8 *Map_FindMessage(s32 area_id, s32 msg_id) {
     return NULL;
 }
 
-Actor *Event_FindEnemyByMotion(s32 handle, s32 motion) {
+Actor *Event_FindEnemyBySpawn(s32 area_id, s32 spawn_id) {
     Actor *actor;
-    s32 handle_id;
-    s32 motion_id;
+    s32 actor_area_id;
+    s32 actor_spawn_id;
     s32 it;
 
     it = 0;
     for (actor = ActorList_Next(&it); actor != NULL; actor = ActorList_Next(&it)) {
         if (Actor_IsPlayer(actor) == 0) {
-            motion_id = Enemy_GetSpawnId(actor) & 0xFF;
-            handle_id = Enemy_GetAreaId(actor) & 0xFF;
-            if ((motion_id & 0xFF) == motion && (handle_id & 0xFF) == handle) {
+            actor_spawn_id = Enemy_GetSpawnId(actor) & 0xFF;
+            actor_area_id = Enemy_GetAreaId(actor) & 0xFF;
+            if ((actor_spawn_id & 0xFF) == spawn_id && (actor_area_id & 0xFF) == area_id) {
                 return actor;
             }
         }
@@ -260,10 +260,10 @@ void MapCmd_NotifyEnemies(ScriptCmd *cmd) {
     it = 0;
     for (actor = ActorList_Next(&it); actor != NULL; actor = ActorList_Next(&it)) {
         if (Actor_IsPlayer(actor) == 0) {
-            u8 motion_id = Enemy_GetSpawnId(actor);
-            u8 handle_id = Enemy_GetAreaId(actor);
+            u8 spawn_id = Enemy_GetSpawnId(actor);
+            u8 area_id = Enemy_GetAreaId(actor);
 
-            if (motion_id == cmd->args[1].v.uc && handle_id == cmd->args[0].v.uc) {
+            if (spawn_id == cmd->args[1].v.uc && area_id == cmd->args[0].v.uc) {
                 EnemyScr_Event2015(actor, cmd->args[0].v.uc, cmd->args[2].v.uc, cmd->args[3].v.uc);
             }
         }
@@ -638,15 +638,15 @@ void MapCmd_GetLightDef(ScriptCmd *cmd) {
     }
 }
 
-void MapCmd_GetAnimState(ScriptCmd *cmd) {
+void MapCmd_GetObjectLight(ScriptCmd *cmd) {
     s32 area_id = cmd->args[0].v.i;
-    s32 obj = cmd->args[1].v.i;
+    s32 id = cmd->args[1].v.i;
     s32 *out = Script_GetArgPtr(cmd, 2);
 
-    *out = MapObj_GetLight(area_id, obj);
+    *out = MapObj_GetLight(area_id, id);
 }
 
-void MapCmd_SetAnimState(ScriptCmd *cmd) {
+void MapCmd_SetObjectLight(ScriptCmd *cmd) {
     MapObj_SetLight(cmd->args[0].v.uc, cmd->args[1].v.uc, cmd->args[2].v.uc);
 }
 
@@ -669,7 +669,7 @@ void MapCmd_GetPlayerAreaId(ScriptCmd *cmd) {
     }
 }
 
-void MapCmd_ShowObject(ScriptCmd *cmd) {
+void MapCmd_SetObjectAnimLoop(ScriptCmd *cmd) {
     s32 area_id;
     s32 value;
     s32 node;
@@ -690,7 +690,7 @@ void MapCmd_ShowObject(ScriptCmd *cmd) {
     }
 }
 
-void MapCmd_HideObject(ScriptCmd *cmd) {
+void MapCmd_SetObjectIdleAnim(ScriptCmd *cmd) {
     s32 area_id = cmd->args[0].v.i;
     s32 value = cmd->args[2].v.i;
     s32 node = MapObj_FindEntryIndex(area_id, cmd->args[1].v.i);
@@ -710,7 +710,7 @@ void MapCmd_HideObject(ScriptCmd *cmd) {
     }
 }
 
-MapPartState *MapCmd_FindObjectNode(s32 area_id, s32 id) {
+MapPartState *MapCmd_FindPartState(s32 area_id, s32 id) {
     MapObjArea *area;
     MapPart *part;
     MapPartState *state;
@@ -738,16 +738,16 @@ MapPartState *MapCmd_FindObjectNode(s32 area_id, s32 id) {
     return NULL;
 }
 
-void MapCmd_SetObjectNode(ScriptCmd *cmd) {
+void MapCmd_SetPartFlag(ScriptCmd *cmd) {
     u32 value = cmd->args[2].v.u;
-    MapPartState *state = MapCmd_FindObjectNode(cmd->args[0].v.u, cmd->args[1].v.u);
+    MapPartState *state = MapCmd_FindPartState(cmd->args[0].v.u, cmd->args[1].v.u);
 
     if (state != 0) {
         state->flags.f.b0 = value;
     }
 }
 
-void MapCmd_StartStream(void) {
+void MapCmd_RequestMapBgmBank(void) {
     Snd_RequestMapBgmBank();
 }
 
@@ -1089,7 +1089,7 @@ void MapCmd_GetEnemyRotation(ScriptCmd *cmd) {
     void *enemy;
     Vec rot;
 
-    if ((enemy = Event_FindEnemyByMotion(cmd->args[0].v.uc, cmd->args[1].v.uc)) == 0) {
+    if ((enemy = Event_FindEnemyBySpawn(cmd->args[0].v.uc, cmd->args[1].v.uc)) == 0) {
         *out_x = 0.0f;
         *out_y = 0.0f;
         *out_z = 0.0f;
@@ -1108,7 +1108,7 @@ void MapCmd_GetEnemyPosition(ScriptCmd *cmd) {
     Actor *enemy;
     Vec pos;
 
-    if (!(enemy = Event_FindEnemyByMotion(cmd->args[0].v.uc, cmd->args[1].v.uc))) {
+    if (!(enemy = Event_FindEnemyBySpawn(cmd->args[0].v.uc, cmd->args[1].v.uc))) {
         *out_x = 0.0f;
         *out_y = 0.0f;
         *out_z = 0.0f;
@@ -1120,7 +1120,7 @@ void MapCmd_GetEnemyPosition(ScriptCmd *cmd) {
     *out_z = pos.z;
 }
 
-void MapCmd_SetNodeFlag(ScriptCmd *cmd) {
+void MapCmd_SetPartLight(ScriptCmd *cmd) {
     MapObj_SetPartLight(cmd->args[0].v.i, cmd->args[1].v.i, cmd->args[2].v.i);
 }
 
@@ -1228,7 +1228,7 @@ void MapCmd_SetTexScroll(ScriptCmd *cmd) {
     TexAnim_SetScroll(cmd->args[0].v.u, cmd->args[1].v.u, cmd->args[2].v.f, cmd->args[3].v.f);
 }
 
-void MapCmd_SetEffectPos(ScriptCmd *cmd) {
+void MapCmd_SpawnItem(ScriptCmd *cmd) {
     Vec pos, rot, unused_vec;
     s32 item_id = cmd->args[0].v.i;
     u16 unused = cmd->args[10].v.us;
@@ -1558,21 +1558,21 @@ void MapCmd_SetObjectsAlpha(ScriptCmd *cmd) {
     }
 }
 
-void MapCmd_RotateNode(ScriptCmd *cmd) {
+void MapCmd_RotateObject(ScriptCmd *cmd) {
     f32 mtx[4][4];
     f32 rot[4][4];
     f32 axis[4];
-    f32 node_mtx[4][4];
+    f32 transform[4][4];
     f32 out_mtx[4][4];
     s32 area_id;
-    s32 node;
+    s32 id;
     f32 angle;
     f32 x, y, z;
     s32 i;
     f32 *src;
     f32 *dst;
 
-    node = cmd->args[1].v.i;
+    id = cmd->args[1].v.i;
     area_id = cmd->args[0].v.i;
     x = cmd->args[2].v.f;
     y = cmd->args[3].v.f;
@@ -1582,9 +1582,9 @@ void MapCmd_RotateNode(ScriptCmd *cmd) {
     axis[1] = y;
     axis[2] = z;
     axis[3] = 1.0f;
-    MapObj_GetTransform(area_id, node, node_mtx);
+    MapObj_GetTransform(area_id, id, transform);
     i = 0;
-    src = node_mtx[0];
+    src = transform[0];
     dst = mtx[0];
     do {
         i++;
@@ -1612,17 +1612,17 @@ void MapCmd_RotateNode(ScriptCmd *cmd) {
         src += 4;
         dst += 4;
     } while (i < 4);
-    MapObj_SetTransform(area_id, node, out_mtx);
+    MapObj_SetTransform(area_id, id, out_mtx);
 }
 
-void MapCmd_RotateNodeRel(ScriptCmd *cmd) {
+void MapCmd_RotateObjectRel(ScriptCmd *cmd) {
     f32 mtx[4][4];
     f32 rot[4][4];
     f32 axis[4];
-    f32 node_mtx[4][4];
+    f32 transform[4][4];
     f32 out_mtx[4][4];
     s32 area_id;
-    s32 node;
+    s32 id;
     f32 angle;
     f32 x, y, z;
     s32 i;
@@ -1631,7 +1631,7 @@ void MapCmd_RotateNodeRel(ScriptCmd *cmd) {
     f32 *row;
     s32 j;
 
-    node = cmd->args[1].v.i;
+    id = cmd->args[1].v.i;
     area_id = cmd->args[0].v.i;
     x = cmd->args[2].v.f;
     y = cmd->args[3].v.f;
@@ -1641,10 +1641,10 @@ void MapCmd_RotateNodeRel(ScriptCmd *cmd) {
     axis[1] = y;
     axis[2] = z;
     axis[3] = 1.0f;
-    MapObj_GetTransform(area_id, node, node_mtx);
+    MapObj_GetTransform(area_id, id, transform);
     row = mtx[0];
     i = 0;
-    src = node_mtx[0];
+    src = transform[0];
     dst = row;
     do {
         i++;
@@ -1668,27 +1668,27 @@ void MapCmd_RotateNodeRel(ScriptCmd *cmd) {
         row += 4;
         dst += 4;
     } while (j < 4);
-    MapObj_SetTransform(area_id, node, out_mtx);
+    MapObj_SetTransform(area_id, id, out_mtx);
 }
 
-void MapCmd_TranslateNode(ScriptCmd *cmd) {
+void MapCmd_MoveObject(ScriptCmd *cmd) {
     f32 mtx[4][4];
-    f32 node_mtx[4][4];
+    f32 transform[4][4];
     f32 out_mtx[4][4];
     s32 i;
     s32 j;
     s32 k;
     s32 l;
-    s32 node = cmd->args[1].v.i;
+    s32 id = cmd->args[1].v.i;
     f32 x = cmd->args[2].v.f;
     f32 y = cmd->args[3].v.f;
     s32 area_id = cmd->args[0].v.i;
     f32 z = cmd->args[4].v.f;
 
-    MapObj_GetTransform(area_id, node, node_mtx);
+    MapObj_GetTransform(area_id, id, transform);
     for (i = 0; i < 4; i++) {
         for (j = 0; j < 4; j++) {
-            mtx[i][j] = node_mtx[i][j];
+            mtx[i][j] = transform[i][j];
         }
     }
     mtx[3][0] += x;
@@ -1699,7 +1699,7 @@ void MapCmd_TranslateNode(ScriptCmd *cmd) {
             out_mtx[k][l] = mtx[k][l];
         }
     }
-    MapObj_SetTransform(area_id, node, out_mtx);
+    MapObj_SetTransform(area_id, id, out_mtx);
 }
 
 void MapCmd_GetNewGamePlus(ScriptCmd *cmd) {
@@ -1708,24 +1708,24 @@ void MapCmd_GetNewGamePlus(ScriptCmd *cmd) {
     *out = Save_GetNewGamePlus();
 }
 
-void MapCmd_TranslateNodeRel(ScriptCmd *cmd) {
+void MapCmd_SetObjectPos(ScriptCmd *cmd) {
     f32 mtx[4][4];
-    f32 node_mtx[4][4];
+    f32 transform[4][4];
     f32 out_mtx[4][4];
     s32 i;
     s32 j;
     s32 k;
     s32 l;
-    s32 node = cmd->args[1].v.i;
+    s32 id = cmd->args[1].v.i;
     f32 x = cmd->args[2].v.f;
     f32 y = cmd->args[3].v.f;
     s32 area_id = cmd->args[0].v.i;
     f32 z = cmd->args[4].v.f;
 
-    MapObj_GetTransform(area_id, node, node_mtx);
+    MapObj_GetTransform(area_id, id, transform);
     for (i = 0; i < 4; i++) {
         for (j = 0; j < 4; j++) {
-            mtx[i][j] = node_mtx[i][j];
+            mtx[i][j] = transform[i][j];
         }
     }
     mtx[3][0] = x;
@@ -1736,14 +1736,14 @@ void MapCmd_TranslateNodeRel(ScriptCmd *cmd) {
             out_mtx[k][l] = mtx[k][l];
         }
     }
-    MapObj_SetTransform(area_id, node, out_mtx);
+    MapObj_SetTransform(area_id, id, out_mtx);
 }
 
-void MapCmd_GetNodePos(ScriptCmd *cmd) {
+void MapCmd_GetObjectPos(ScriptCmd *cmd) {
     f32 mtx[4][4];
-    f32 node_mtx[4][4];
+    f32 transform[4][4];
     s32 area_id;
-    s32 node;
+    s32 id;
     f32 *out_x;
     f32 *out_y;
     f32 *out_z;
@@ -1752,13 +1752,13 @@ void MapCmd_GetNodePos(ScriptCmd *cmd) {
     f32 *dst;
 
     area_id = cmd->args[0].v.i;
-    node = cmd->args[1].v.i;
+    id = cmd->args[1].v.i;
     out_x = Script_GetArgPtr(cmd, 2);
     out_y = Script_GetArgPtr(cmd, 3);
     out_z = Script_GetArgPtr(cmd, 4);
-    MapObj_GetTransform(area_id, node, node_mtx);
+    MapObj_GetTransform(area_id, id, transform);
     i = 0;
-    src = node_mtx[0];
+    src = transform[0];
     dst = mtx[0];
     do {
         i++;
@@ -1813,22 +1813,22 @@ void MapCmd_SpawnSfx(ScriptCmd *cmd) {
     MapObj_SpawnSfx(area_id, effect_id, &pos, &rot);
 }
 
-void MapCmd_GetObjectVar(ScriptCmd *cmd) {
+void MapCmd_GetFloorPart(ScriptCmd *cmd) {
     int *out = Script_GetArgPtr(cmd, 0);
-    int id = cmd->args[1].v.i;
-    int found_id = -1;
+    int area_id = cmd->args[1].v.i;
+    int floor_area_id = -1;
 
-    *out = MapObj_GetFloorPart(&found_id);
-    if (found_id != id) {
+    *out = MapObj_GetFloorPart(&floor_area_id);
+    if (floor_area_id != area_id) {
         *out = -1;
     }
 }
 
-void MapCmd_GetObjectVarB(ScriptCmd *cmd) {
+void MapCmd_GetFloorEntry(ScriptCmd *cmd) {
     s32 *out = Script_GetArgPtr(cmd, 0);
-    s32 value = cmd->args[1].v.i;
+    s32 floor_area_id = cmd->args[1].v.i;
 
-    *out = MapObj_GetFloorEntry(&value);
+    *out = MapObj_GetFloorEntry(&floor_area_id);
 }
 
 void MapCmd_SetObjectFlag(ScriptCmd *cmd) {
@@ -1850,22 +1850,22 @@ void MapCmd_SetObjectFlag(ScriptCmd *cmd) {
     }
 }
 
-void MapCmd_GetObjectPos(ScriptCmd *cmd) {
+void MapCmd_GetBonePos(ScriptCmd *cmd) {
     s32 area_id;
-    s32 node;
-    s32 mode;
+    s32 id;
+    s32 mesh;
     f32 *out_x;
     f32 *out_y;
     f32 *out_z;
     Mtx mtx;
 
     area_id = cmd->args[0].v.i;
-    node = cmd->args[1].v.i;
-    mode = cmd->args[2].v.i;
+    id = cmd->args[1].v.i;
+    mesh = cmd->args[2].v.i;
     out_x = Script_GetArgPtr(cmd, 3);
     out_y = Script_GetArgPtr(cmd, 4);
     out_z = Script_GetArgPtr(cmd, 5);
-    MapObj_GetBoneMatrix(area_id, node, mode, &mtx);
+    MapObj_GetBoneMatrix(area_id, id, mesh, &mtx);
     *out_x = mtx.m[3].x;
     *out_y = mtx.m[3].y;
     *out_z = mtx.m[3].z;
@@ -1887,16 +1887,16 @@ void MapCmd_StopObjectAnim(ScriptCmd *cmd) {
     MapObj_StopAnim((u32)cmd->args[0].v.i, (u32)cmd->args[1].v.i);
 }
 
-void MapCmd_GetObjectAnimFrame(ScriptCmd *cmd) {
+void MapCmd_GetObjectAnimLength(ScriptCmd *cmd) {
     s32 area_id = cmd->args[0].v.i;
-    s32 node = cmd->args[1].v.i;
+    s32 id = cmd->args[1].v.i;
     s32 anim = cmd->args[2].v.i;
     f32 *out = Script_GetArgPtr(cmd, 3);
 
-    *out = MapObj_GetAnimLengthById(area_id, node, anim);
+    *out = MapObj_GetAnimLengthById(area_id, id, anim);
 }
 
-void MapCmd_SpawnItem(ScriptCmd *cmd) {
+void MapCmd_MoveMapItem(ScriptCmd *cmd) {
     s32 type;
     f32 dx;
     s32 id;
@@ -1958,7 +1958,7 @@ void MapCmd_RunAction(ScriptCmd *cmd) {
         Msg_Close();
     }
     if (mode == 6) {
-        MapCmd_SetPartLight(param_a, param_b, param_c);
+        Script_SetPartsLight(param_a, param_b, param_c);
     }
     if (mode == 7) {
         Snd_PlaySe(param_a, param_b);
@@ -1971,7 +1971,7 @@ void MapCmd_RunAction(ScriptCmd *cmd) {
     }
 }
 
-static s32 MapCmd_SetPartLight(s32 area_id, s32 id, s32 light) {
+static s32 Script_SetPartsLight(s32 area_id, s32 id, s32 light) {
     MapObjArea *area = MapObj_Find(area_id);
     MapPart *part;
     MapPartState *state;
@@ -2038,7 +2038,7 @@ void MapCmd_SetSfxPos(ScriptCmd *cmd) {
     MapObj_SetSfxMatrix(area_id, sfx_id, &mtx);
 }
 
-void MapCmd_SetSfxFlag(ScriptCmd *cmd) {
+void MapCmd_SetSfxVisible(ScriptCmd *cmd) {
     MapObj_SetSfxVisible(cmd->args[0].v.i, cmd->args[1].v.i, cmd->args[2].v.i);
 }
 
@@ -2189,31 +2189,32 @@ s8 *script_map_ptrs[0x20] = { (s8 *)mdl_create_instance_bss_00486940,
 
 Fn map_cmd_table[0x64] = { (Fn)MapCmd_ShowMapMessage, (Fn)MapCmd_ShowMessage,
     (Fn)MapCmd_GetSfxScale, (Fn)MapCmd_SetSfxScale, (Fn)MapCmd_SetSfxAlpha,
-    (Fn)MapCmd_SetSfxTransform, (Fn)MapCmd_SetSfxPos, (Fn)MapCmd_SetSfxFlag, (Fn)MapCmd_GetSfxAlpha,
-    (Fn)MapCmd_QueryEnemies, (Fn)MapCmd_RunAction, (Fn)MapCmd_GetObjectAnimFrame,
-    (Fn)MapCmd_StopObjectAnim, (Fn)MapCmd_StartObjectAnim, (Fn)MapCmd_SetObjectAnimFrame,
-    (Fn)MapCmd_GetObjectPos, (Fn)MapCmd_SetObjectFlag, (Fn)MapCmd_GetObjectVarB,
-    (Fn)MapCmd_GetObjectVar, (Fn)MapCmd_SpawnSfx, (Fn)MapCmd_Vibrate, (Fn)MapCmd_SetCameraParams,
-    (Fn)MapCmd_GetNodePos, (Fn)MapCmd_TranslateNodeRel, (Fn)MapCmd_GetNewGamePlus,
-    (Fn)MapCmd_TranslateNode, (Fn)MapCmd_RotateNodeRel, (Fn)MapCmd_RotateNode,
-    (Fn)MapCmd_SetObjectsAlpha, (Fn)MapCmd_SetObjectAlpha, (Fn)MapCmd_GetPlayerPos,
-    (Fn)MapCmd_GetHp, (Fn)MapCmd_GetPlayerYaw, (Fn)MapCmd_ConvertIntFloat, (Fn)MapCmd_GetItemCount,
-    (Fn)MapCmd_GetEquip, (Fn)MapCmd_IsPlayerRunning, (Fn)MapCmd_GetDistToObject,
-    (Fn)MapCmd_SetPlayerPos, (Fn)MapCmd_SetPlayerRotation, (Fn)MapCmd_NopC,
-    (Fn)MapCmd_GetPlayerRotation, (Fn)MapCmd_AddItem, (Fn)MapCmd_RemoveItem, (Fn)MapCmd_WarpPlayer,
-    (Fn)MapCmd_RollStatusEffect, (Fn)MapCmd_GetStatusLevel, (Fn)MapCmd_AddPlayerStatus,
-    (Fn)MapCmd_DamagePlayer, (Fn)MapCmd_GetMaxHp, (Fn)MapCmd_DropItem, (Fn)MapCmd_GetWeather,
-    (Fn)MapCmd_Random, (Fn)MapCmd_SetEffectPos, (Fn)MapCmd_SetTexScroll, (Fn)MapCmd_Sqrt,
-    (Fn)MapCmd_IsBusy, (Fn)MapCmd_SetRespawn, (Fn)MapCmd_RequestEvent, (Fn)MapCmd_LerpLight,
-    (Fn)MapCmd_SetNodeFlag, (Fn)MapCmd_GetEnemyPosition, (Fn)MapCmd_GetEnemyRotation,
-    (Fn)MapCmd_GetBgColor, (Fn)MapCmd_SetBgColor, (Fn)MapCmd_AdjustBusy, (Fn)MapCmd_GetTimer,
-    (Fn)MapCmd_SetFog, (Fn)MapCmd_GetFog, (Fn)MapCmd_LerpFog, (Fn)MapCmd_PlaySeOnObjectB,
-    (Fn)MapCmd_PlaySeAtXYZ, (Fn)MapCmd_PlaySeOnObject, (Fn)MapCmd_PlaySeAt, (Fn)MapCmd_StopSe,
-    (Fn)MapCmd_StartStream, (Fn)MapCmd_SetObjectNode, (Fn)MapCmd_HideObject, (Fn)MapCmd_ShowObject,
-    (Fn)MapCmd_GetPlayerAreaId, (Fn)MapCmd_SetAnimState, (Fn)MapCmd_GetAnimState,
+    (Fn)MapCmd_SetSfxTransform, (Fn)MapCmd_SetSfxPos, (Fn)MapCmd_SetSfxVisible,
+    (Fn)MapCmd_GetSfxAlpha, (Fn)MapCmd_QueryEnemies, (Fn)MapCmd_RunAction,
+    (Fn)MapCmd_GetObjectAnimLength, (Fn)MapCmd_StopObjectAnim, (Fn)MapCmd_StartObjectAnim,
+    (Fn)MapCmd_SetObjectAnimFrame, (Fn)MapCmd_GetBonePos, (Fn)MapCmd_SetObjectFlag,
+    (Fn)MapCmd_GetFloorEntry, (Fn)MapCmd_GetFloorPart, (Fn)MapCmd_SpawnSfx, (Fn)MapCmd_Vibrate,
+    (Fn)MapCmd_SetCameraParams, (Fn)MapCmd_GetObjectPos, (Fn)MapCmd_SetObjectPos,
+    (Fn)MapCmd_GetNewGamePlus, (Fn)MapCmd_MoveObject, (Fn)MapCmd_RotateObjectRel,
+    (Fn)MapCmd_RotateObject, (Fn)MapCmd_SetObjectsAlpha, (Fn)MapCmd_SetObjectAlpha,
+    (Fn)MapCmd_GetPlayerPos, (Fn)MapCmd_GetHp, (Fn)MapCmd_GetPlayerYaw, (Fn)MapCmd_ConvertIntFloat,
+    (Fn)MapCmd_GetItemCount, (Fn)MapCmd_GetEquip, (Fn)MapCmd_IsPlayerRunning,
+    (Fn)MapCmd_GetDistToObject, (Fn)MapCmd_SetPlayerPos, (Fn)MapCmd_SetPlayerRotation,
+    (Fn)MapCmd_NopC, (Fn)MapCmd_GetPlayerRotation, (Fn)MapCmd_AddItem, (Fn)MapCmd_RemoveItem,
+    (Fn)MapCmd_WarpPlayer, (Fn)MapCmd_RollStatusEffect, (Fn)MapCmd_GetStatusLevel,
+    (Fn)MapCmd_AddPlayerStatus, (Fn)MapCmd_DamagePlayer, (Fn)MapCmd_GetMaxHp, (Fn)MapCmd_DropItem,
+    (Fn)MapCmd_GetWeather, (Fn)MapCmd_Random, (Fn)MapCmd_SpawnItem, (Fn)MapCmd_SetTexScroll,
+    (Fn)MapCmd_Sqrt, (Fn)MapCmd_IsBusy, (Fn)MapCmd_SetRespawn, (Fn)MapCmd_RequestEvent,
+    (Fn)MapCmd_LerpLight, (Fn)MapCmd_SetPartLight, (Fn)MapCmd_GetEnemyPosition,
+    (Fn)MapCmd_GetEnemyRotation, (Fn)MapCmd_GetBgColor, (Fn)MapCmd_SetBgColor,
+    (Fn)MapCmd_AdjustBusy, (Fn)MapCmd_GetTimer, (Fn)MapCmd_SetFog, (Fn)MapCmd_GetFog,
+    (Fn)MapCmd_LerpFog, (Fn)MapCmd_PlaySeOnObjectB, (Fn)MapCmd_PlaySeAtXYZ,
+    (Fn)MapCmd_PlaySeOnObject, (Fn)MapCmd_PlaySeAt, (Fn)MapCmd_StopSe, (Fn)MapCmd_RequestMapBgmBank,
+    (Fn)MapCmd_SetPartFlag, (Fn)MapCmd_SetObjectIdleAnim, (Fn)MapCmd_SetObjectAnimLoop,
+    (Fn)MapCmd_GetPlayerAreaId, (Fn)MapCmd_SetObjectLight, (Fn)MapCmd_GetObjectLight,
     (Fn)MapCmd_SetLightDefB, (Fn)MapCmd_LerpLightDef, (Fn)MapCmd_SetGlow, (Fn)MapCmd_GetGlow,
     (Fn)MapCmd_SetLight, (Fn)MapCmd_GetLight, (Fn)MapCmd_NopB, (Fn)MapCmd_NopA,
     (Fn)MapCmd_GetLightDef, (Fn)MapCmd_SetLightDef, (Fn)MapCmd_GetButtonPressed,
-    (Fn)MapCmd_SpawnItem, (Fn)MapCmd_SetFlagByte, (Fn)MapCmd_GetFlagByte,
+    (Fn)MapCmd_MoveMapItem, (Fn)MapCmd_SetFlagByte, (Fn)MapCmd_GetFlagByte,
     (Fn)MapCmd_SetGroupOverride, (Fn)MapCmd_NotifyEnemies, (Fn)MapCmd_FadeTo,
     (Fn)MapCmd_SetFlag2034 };

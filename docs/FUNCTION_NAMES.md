@@ -12,9 +12,9 @@ How sure the name is accurate and representative:
 | certainty | meaning | functions |
 | ---: | --- | ---: |
 | 3 | clear evidence in the function itself (file-path strings, SDK calls, an unambiguous body) | 172 |
-| 2 | well supported by its callees and callers, or by the game data its body reads | 387 |
-| 1 | subsystem clear, exact role guessed; or a purely mechanical name (`Enemy_Get5B4b5`) | 669 |
-| 0 | best guess from shape and callees | 995 |
+| 2 | well supported by its callees and callers, or by the game data its body reads | 401 |
+| 1 | subsystem clear, exact role guessed; or a purely mechanical name (`Enemy_Get5B4b5`) | 670 |
+| 0 | best guess from shape and callees | 980 |
 
 Evidence is what this repository's code and the retail disc show. A name
 shared with another game's decompilation (King's Field IV) is not evidence on
@@ -384,6 +384,28 @@ A certainty change without a rename is logged the same way.
 | 2026-12-01 | `0013F0B0` | `Enemy_LoadPartWrap` -> `Enemy_HidePartWrap`, 0 -> 2 | calls Enemy_HidePart with its arguments |
 | 2026-12-01 | `001A5970` | `ActorList_FromHandle` -> `Actor_GetHandle`, 1 -> 2 | returns the actor list's handle for the actor's slot (enemy_list_bss_004A4570.handles[a->slot]); Enemy_Destroy and the effect owner fields take that handle |
 | 2026-12-01 | `00145620` | `Player_GetFlag521b5` -> `Player_IsRunning`, 1 -> 2 | returns the player's ActorCtl.running (the bit MapCmd_IsPlayerRunning reads) |
+| 2026-12-01 | `0017E150` | `MapCmd_SetPartLight` -> `Script_SetPartsLight`, 2 -> 2 | a static helper, not a command (MapCmd_RunAction's mode 6 calls it): sets MapPart.light_index to the light (-1..31) on every part of the area whose id matches; frees the command name for the handler that calls MapObj_SetPartLight |
+| 2026-12-01 | `0017C6D0` | `MapCmd_SetNodeFlag` -> `MapCmd_SetPartLight`, 2 -> 2 | calls MapObj_SetPartLight(arg 0, arg 1, arg 2), which sets MapPart.light_index of the area's part with that id; no node flag is set |
+| 2026-12-01 | `0017B730` | `MapCmd_GetAnimState` -> `MapCmd_GetObjectLight`, 2 -> 2 | stores MapObj_GetLight(arg 0, arg 1): the object's MapObjState.light_index (MapCmd_GetLight is the one for Light records) |
+| 2026-12-01 | `0017B780` | `MapCmd_SetAnimState` -> `MapCmd_SetObjectLight`, 2 -> 2 | calls MapObj_SetLight(arg 0, arg 1, arg 2), which stores the light set in the object's MapObjState.light_index |
+| 2026-12-01 | `0017B800` | `MapCmd_ShowObject` -> `MapCmd_SetObjectAnimLoop`, 0 -> 2 | stores arg 2 in MapObjState.anim_loop of the area's object whose entry id is arg 1; visibility is not touched |
+| 2026-12-01 | `0017B8A0` | `MapCmd_HideObject` -> `MapCmd_SetObjectIdleAnim`, 0 -> 2 | stores arg 2 in MapObjState.idle_anim of the area's object whose entry id is arg 1; visibility is not touched |
+| 2026-12-01 | `0017B930` | `MapCmd_FindObjectNode` -> `MapCmd_FindPartState`, 0 -> 2 | returns the MapPartState (MapObjArea.part_states) parallel to the area's MapPart whose id matches, NULL for none; no object node is read |
+| 2026-12-01 | `0017B9E0` | `MapCmd_SetObjectNode` -> `MapCmd_SetPartFlag`, 0 -> 1 | sets bit 0 of MapPartState.flags of part arg 1 in area arg 0 (MapCmd_FindPartState) to arg 2; what the bit means is not known |
+| 2026-12-01 | `0017BA30` | `MapCmd_StartStream` -> `MapCmd_RequestMapBgmBank`, 0 -> 2 | calls Snd_RequestMapBgmBank(), which requests the area's BGM bank (bank group 2); no stream is started |
+| 2026-12-01 | `0017DD90` | `MapCmd_GetObjectPos` -> `MapCmd_GetBonePos`, 1 -> 2 | stores the translation row of MapObj_GetBoneMatrix(arg 0, arg 1, arg 2): the world position of mesh arg 2 of the object's model, not the object's own transform |
+| 2026-12-01 | `0017DA60` | `MapCmd_GetNodePos` -> `MapCmd_GetObjectPos`, 0 -> 2 | stores the translation row of MapObj_GetTransform(arg 0, arg 1), the object's MapObjState.transform (runs after MapCmd_GetObjectPos became MapCmd_GetBonePos) |
+| 2026-12-01 | `0017D5B0` | `MapCmd_RotateNode` -> `MapCmd_RotateObject`, 0 -> 2 | replaces the rotation of the object's transform (MapObj_GetTransform/SetTransform) by Mtx_AxisAngle(axis args 2-4, angle arg 5), keeping its translation |
+| 2026-12-01 | `0017D6E0` | `MapCmd_RotateNodeRel` -> `MapCmd_RotateObjectRel`, 0 -> 2 | multiplies the object's transform (MapObj_GetTransform/SetTransform) by Mtx_AxisAngle(axis args 2-4, angle arg 5) |
+| 2026-12-01 | `0017D810` | `MapCmd_TranslateNode` -> `MapCmd_MoveObject`, 0 -> 2 | adds args 2-4 to the translation of the object's transform (MapObj_GetTransform/SetTransform): the relative move, while the old ...Rel one sets the position |
+| 2026-12-01 | `0017D960` | `MapCmd_TranslateNodeRel` -> `MapCmd_SetObjectPos`, 0 -> 2 | sets the translation of the object's transform (MapObj_GetTransform/SetTransform) to args 2-4: an absolute position, not a relative move |
+| 2026-12-01 | `0017DC70` | `MapCmd_GetObjectVar` -> `MapCmd_GetFloorPart`, 0 -> 2 | stores MapObj_GetFloorPart(&area_id), the part the player stands on, or -1 when the player's area is not arg 1 |
+| 2026-12-01 | `0017DCD0` | `MapCmd_GetObjectVarB` -> `MapCmd_GetFloorEntry`, 0 -> 2 | stores MapObj_GetFloorEntry(), the object the player stands on (-1 for none) |
+| 2026-12-01 | `0017DEC0` | `MapCmd_GetObjectAnimFrame` -> `MapCmd_GetObjectAnimLength`, 2 -> 2 | stores MapObj_GetAnimLengthById(arg 0, arg 1, arg 2): the length of the object's motion, not its current frame |
+| 2026-12-01 | `0017E370` | `MapCmd_SetSfxFlag` -> `MapCmd_SetSfxVisible`, 2 -> 2 | calls MapObj_SetSfxVisible(arg 0, arg 1, arg 2), which shows or hides the area effect by hand |
+| 2026-12-01 | `0017DF20` | `MapCmd_SpawnItem` -> `MapCmd_MoveMapItem`, 0 -> 1 | mode 1 finds the map item arg 2 of area arg 1 (ItemObj_OffsetAll), adds the offset args 4, 9, 10 to its position and sets it with ItemMdl_SetTransform; mode 0 only stores Save_TestItemBit(arg 1); nothing is spawned |
+| 2026-12-01 | `0017CAC0` | `MapCmd_SetEffectPos` -> `MapCmd_SpawnItem`, 0 -> 2 | calls MapObj_SpawnItem(item arg 0, position args 1-3, rotation args 4-6, ..., area arg 11, ground arg 12); no effect is positioned (runs after the old MapCmd_SpawnItem became MapCmd_MoveMapItem) |
+| 2026-12-01 | `00179E50` | `Event_FindEnemyByMotion` -> `Event_FindEnemyBySpawn`, 0 -> 2 | returns the first actor that is not the player whose Enemy_GetSpawnId and Enemy_GetAreaId (formerly Enemy_GetMotionId / Enemy_GetTargetHandle) match its two arguments (MapCmd_GetEnemyPosition / Rotation pass args 0 and 1); no motion is compared |
 
 ## Functions
 
@@ -1351,7 +1373,7 @@ A certainty change without a rename is logged the same way.
 | `00179720` | Bits_Read | 2 |  |
 | `001797E0` | Lz_DecompressB | 1 |  |
 | `00179DB0` | Map_FindMessage | 2 | looks up a message by id in the message table (MapObjArea.msg) of the loaded area with the given id and returns it; both callers hand the result to Msg_ShowWrap |
-| `00179E50` | Event_FindEnemyByMotion | 0 |  |
+| `00179E50` | Event_FindEnemyBySpawn | 2 | returns the first actor that is not the player whose Enemy_GetSpawnId and Enemy_GetAreaId (formerly Enemy_GetMotionId / Enemy_GetTargetHandle) match its two arguments (MapCmd_GetEnemyPosition / Rotation pass args 0 and 1); no motion is compared |
 | `00179F10` | Event_CheckTalk | 0 |  |
 | `00179F80` | Event_CheckTrigger | 0 |  |
 | `0017A480` | Event_IsPlayerFacing | 0 |  |
@@ -1372,14 +1394,14 @@ A certainty change without a rename is logged the same way.
 | `0017B410` | MapCmd_SetLightDefB | 2 | writes args 2-5 into row 4 of light definition arg 1 (Map_GetLightDef) and arg 6 into row 5's x unless it is -100, then rebuilds the area's lights (Map_UpdateFog); a second, shorter setter beside MapCmd_SetLightDef |
 | `0017B4D0` | MapCmd_SetLightDef | 3 | writes args 2-15 into rows 1, 3, 4 and 5 (x, y) of light definition arg 1 (Map_GetLightDef), then rebuilds the area's lights (Map_UpdateFog) |
 | `0017B5A0` | MapCmd_GetLightDef | 3 | copies rows 1, 3, 4 and 5 (x, y) of light definition arg 1 (Map_GetLightDef) to result args 2-15, the same fields MapCmd_SetLightDef writes |
-| `0017B730` | MapCmd_GetAnimState | 2 | returns MapObj_GetAnimState(arg 0, arg 1) |
-| `0017B780` | MapCmd_SetAnimState | 2 | calls MapObj_SetAnimState(arg 0, arg 1, arg 2) |
+| `0017B730` | MapCmd_GetObjectLight | 2 | stores MapObj_GetLight(arg 0, arg 1): the object's MapObjState.light_index (MapCmd_GetLight is the one for Light records) |
+| `0017B780` | MapCmd_SetObjectLight | 2 | calls MapObj_SetLight(arg 0, arg 1, arg 2), which stores the light set in the object's MapObjState.light_index |
 | `0017B7A0` | MapCmd_GetPlayerAreaId | 3 | stores the id of player_map_area's area, 0 when the player stands in none |
-| `0017B800` | MapCmd_ShowObject | 0 |  |
-| `0017B8A0` | MapCmd_HideObject | 0 |  |
-| `0017B930` | MapCmd_FindObjectNode | 0 |  |
-| `0017B9E0` | MapCmd_SetObjectNode | 0 |  |
-| `0017BA30` | MapCmd_StartStream | 0 |  |
+| `0017B800` | MapCmd_SetObjectAnimLoop | 2 | stores arg 2 in MapObjState.anim_loop of the area's object whose entry id is arg 1; visibility is not touched |
+| `0017B8A0` | MapCmd_SetObjectIdleAnim | 2 | stores arg 2 in MapObjState.idle_anim of the area's object whose entry id is arg 1; visibility is not touched |
+| `0017B930` | MapCmd_FindPartState | 2 | returns the MapPartState (MapObjArea.part_states) parallel to the area's MapPart whose id matches, NULL for none; no object node is read |
+| `0017B9E0` | MapCmd_SetPartFlag | 1 | sets bit 0 of MapPartState.flags of part arg 1 in area arg 0 (MapCmd_FindPartState) to arg 2; what the bit means is not known |
+| `0017BA30` | MapCmd_RequestMapBgmBank | 2 | calls Snd_RequestMapBgmBank(), which requests the area's BGM bank (bank group 2); no stream is started |
 | `0017BA40` | MapCmd_StopSe | 1 |  |
 | `0017BA50` | MapCmd_PlaySeAt | 1 |  |
 | `0017BAC0` | MapCmd_PlaySeOnObject | 0 |  |
@@ -1394,14 +1416,14 @@ A certainty change without a rename is logged the same way.
 | `0017C4B0` | MapCmd_GetBgColor | 2 | calls MapObj_GetBgColor(arg 0, &arg 1..4) |
 | `0017C540` | MapCmd_GetEnemyRotation | 1 |  |
 | `0017C620` | MapCmd_GetEnemyPosition | 1 |  |
-| `0017C6D0` | MapCmd_SetNodeFlag | 2 | calls MapObj_SetNodeFlag(arg 0, arg 1, arg 2) |
+| `0017C6D0` | MapCmd_SetPartLight | 2 | calls MapObj_SetPartLight(arg 0, arg 1, arg 2), which sets MapPart.light_index of the area's part with that id; no node flag is set |
 | `0017C6F0` | MapCmd_LerpLight | 3 | sets light arg 1 to light arg 2 * (1 - t) + light arg 3 * t (colour, range, intensity, exponent), as MapCmd_LerpFog does for fogs |
 | `0017C890` | MapCmd_RequestEvent | 0 |  |
 | `0017C930` | MapCmd_SetRespawn | 3 | sets or clears the spawn's bit in MapObjArea.respawn_enabled (clearing respawn_held when set) for spawn id arg 1 of area arg 0 |
 | `0017CA10` | MapCmd_IsBusy | 0 |  |
 | `0017CA60` | MapCmd_Sqrt | 3 | writes sqrtf(arg 0) to result arg 1 |
 | `0017CAA0` | MapCmd_SetTexScroll | 1 |  |
-| `0017CAC0` | MapCmd_SetEffectPos | 0 |  |
+| `0017CAC0` | MapCmd_SpawnItem | 2 | calls MapObj_SpawnItem(item arg 0, position args 1-3, rotation args 4-6, ..., area arg 11, ground arg 12); no effect is positioned (runs after the old MapCmd_SpawnItem became MapCmd_MoveMapItem) |
 | `0017CB50` | MapCmd_Random | 2 |  |
 | `0017CBA0` | MapCmd_GetWeather | 0 |  |
 | `0017CC80` | MapCmd_DropItem | 2 | calls MapObj_DropItem(arg 0, arg 1) |
@@ -1426,29 +1448,29 @@ A certainty change without a rename is logged the same way.
 | `0017D350` | MapCmd_GetPlayerPos | 3 | stores Player_GetPosB's x, y, z (runs after MapCmd_GetPlayerPos has become MapCmd_GetPlayerRotation) |
 | `0017D3D0` | MapCmd_SetObjectAlpha | 0 |  |
 | `0017D480` | MapCmd_SetObjectsAlpha | 0 |  |
-| `0017D5B0` | MapCmd_RotateNode | 0 |  |
-| `0017D6E0` | MapCmd_RotateNodeRel | 0 |  |
-| `0017D810` | MapCmd_TranslateNode | 0 |  |
+| `0017D5B0` | MapCmd_RotateObject | 2 | replaces the rotation of the object's transform (MapObj_GetTransform/SetTransform) by Mtx_AxisAngle(axis args 2-4, angle arg 5), keeping its translation |
+| `0017D6E0` | MapCmd_RotateObjectRel | 2 | multiplies the object's transform (MapObj_GetTransform/SetTransform) by Mtx_AxisAngle(axis args 2-4, angle arg 5) |
+| `0017D810` | MapCmd_MoveObject | 2 | adds args 2-4 to the translation of the object's transform (MapObj_GetTransform/SetTransform): the relative move, while the old ...Rel one sets the position |
 | `0017D930` | MapCmd_GetNewGamePlus | 3 | stores Save_GetNewGamePlus() |
-| `0017D960` | MapCmd_TranslateNodeRel | 0 |  |
-| `0017DA60` | MapCmd_GetNodePos | 0 |  |
+| `0017D960` | MapCmd_SetObjectPos | 2 | sets the translation of the object's transform (MapObj_GetTransform/SetTransform) to args 2-4: an absolute position, not a relative move |
+| `0017DA60` | MapCmd_GetObjectPos | 2 | stores the translation row of MapObj_GetTransform(arg 0, arg 1), the object's MapObjState.transform (runs after MapCmd_GetObjectPos became MapCmd_GetBonePos) |
 | `0017DB40` | MapCmd_SetCameraParams | 2 | passes its four float arguments to Camera_SetParams |
 | `0017DB60` | MapCmd_Vibrate | 1 |  |
 | `0017DC00` | MapCmd_SpawnSfx | 2 | calls MapObj_SpawnSfx(arg 0, arg 1, &pos, &dir) with two vectors from args 2-7 |
-| `0017DC70` | MapCmd_GetObjectVar | 0 |  |
-| `0017DCD0` | MapCmd_GetObjectVarB | 0 |  |
+| `0017DC70` | MapCmd_GetFloorPart | 2 | stores MapObj_GetFloorPart(&area_id), the part the player stands on, or -1 when the player's area is not arg 1 |
+| `0017DCD0` | MapCmd_GetFloorEntry | 2 | stores MapObj_GetFloorEntry(), the object the player stands on (-1 for none) |
 | `0017DD10` | MapCmd_SetObjectFlag | 0 |  |
-| `0017DD90` | MapCmd_GetObjectPos | 1 | stores the translation row of the matrix MapObj_SetNodeMatrix(arg 0, arg 1, arg 2, &m) fills in args 3-5; no flag is read |
+| `0017DD90` | MapCmd_GetBonePos | 2 | stores the translation row of MapObj_GetBoneMatrix(arg 0, arg 1, arg 2): the world position of mesh arg 2 of the object's model, not the object's own transform |
 | `0017DE40` | MapCmd_SetObjectAnimFrame | 2 | calls MapObj_SetAnimFrame on the node with anim, flags, frame and speed from args 2-5 |
 | `0017DEA0` | MapCmd_StartObjectAnim | 2 | calls MapObj_PlayAnim(arg 0, arg 1) |
 | `0017DEB0` | MapCmd_StopObjectAnim | 2 | calls MapObj_StopAnim(arg 0, arg 1) |
-| `0017DEC0` | MapCmd_GetObjectAnimFrame | 2 | stores MapObj_GetAnimFrameB(arg 0, arg 1, arg 2) |
-| `0017DF20` | MapCmd_SpawnItem | 0 |  |
+| `0017DEC0` | MapCmd_GetObjectAnimLength | 2 | stores MapObj_GetAnimLengthById(arg 0, arg 1, arg 2): the length of the object's motion, not its current frame |
+| `0017DF20` | MapCmd_MoveMapItem | 1 | mode 1 finds the map item arg 2 of area arg 1 (ItemObj_OffsetAll), adds the offset args 4, 9, 10 to its position and sets it with ItemMdl_SetTransform; mode 0 only stores Save_TestItemBit(arg 1); nothing is spawned |
 | `0017E050` | MapCmd_RunAction | 2 | runs one of eight actions picked by arg 0 (clear a status, add an item, clear an item's new flag, close the message, set a part's light, play or stop a sound, open the map sheet); no music |
-| `0017E150` | MapCmd_SetPartLight | 2 | sets MapPart.light_index to v (-1..31) on every part of the area whose id matches; MapCmd_RunAction's mode 6 |
+| `0017E150` | Script_SetPartsLight | 2 | a static helper, not a command (MapCmd_RunAction's mode 6 calls it): sets MapPart.light_index to the light (-1..31) on every part of the area whose id matches; frees the command name for the handler that calls MapObj_SetPartLight |
 | `0017E220` | MapCmd_QueryEnemies | 0 |  |
 | `0017E260` | MapCmd_SetSfxPos | 2 | reads the sfx matrix, puts its translation at args 3-5 (mode 1) or at a node's matrix (mode 2) and writes it back with MapObj_SetSfxMatrix |
-| `0017E370` | MapCmd_SetSfxFlag | 2 | calls MapObj_SetSfxFlag(arg 0, arg 1, arg 2) |
+| `0017E370` | MapCmd_SetSfxVisible | 2 | calls MapObj_SetSfxVisible(arg 0, arg 1, arg 2), which shows or hides the area effect by hand |
 | `0017E390` | MapCmd_SetSfxTransform | 0 |  |
 | `0017E5B0` | MapCmd_SetSfxAlpha | 2 | calls Sfx_SetAlpha on the effect of the area's sfx entry arg 1 |
 | `0017E760` | MapCmd_GetSfxAlpha | 2 | stores Sfx_GetAlpha of the area's sfx entry arg 1, -1 when there is none |
