@@ -5,25 +5,6 @@
 #include "sdk/math.h"
 #include "game/effect.h"
 
-typedef struct {
-    char pad[0x10];
-    char sub[0x4D0];
-} E;
-
-typedef struct {
-    E e[64];
-} B;
-
-typedef struct {
-    u8 pad0[8];
-    f32 x8;
-    f32 xC;
-    f32 x10;
-    f32 x14;
-} LP;
-
-extern B vibration_bss_003174F0[2];
-
 /* .bss, from the top down (CodeWarrior writes it in reverse) */
 Vec D_0033E500[0x100];
 
@@ -34,13 +15,13 @@ void Lightning_InitAll(void) {
 
     for (j = 0; j < 2; j++) {
         for (i = 0; i < 64; i++) {
-            Lightning_Init(vibration_bss_003174F0[j].e[i].sub);
+            Lightning_Init(&vibration_bss_003174F0.strips[j][i]);
         }
     }
     Lightning_ResetPoints();
 }
 
-static inline void body(LP *P, u32 **po, Vec *L, Vec *dir, Vec *c) {
+static inline void body(FxStrip *P, u32 **po, Vec *L, Vec *dir, Vec *c) {
     Vec col;
     Vec tr[4];
     Vec nd[4];
@@ -82,15 +63,15 @@ static inline void body(LP *P, u32 **po, Vec *L, Vec *dir, Vec *c) {
             h = 0.5f * (1.0f + d);
             col.w = 0.0f;
             if (!(d <= 0.0f)) {
-                s = 0.5f * (d * (P->x10 * d) - P->x8);
+                s = 0.5f * (d * (P->color[2] * d) - P->color[0]);
                 if (s < 0.0f) {
                     s = 0.0f;
                 }
                 sum += s;
-                col.w = s * (4.0f * (P->x14 * nd[k].w));
+                col.w = s * (4.0f * (P->color[3] * nd[k].w));
             }
             if (!(h <= 0.0f)) {
-                sum += 0.125f * (P->xC * h);
+                sum += 0.125f * (P->color[1] * h);
             }
             if (!(sum <= 0.0f)) {
                 sum = sum * (1.0f + L2[k].w);
@@ -115,7 +96,7 @@ static inline void body(LP *P, u32 **po, Vec *L, Vec *dir, Vec *c) {
     }
 }
 
-void Lightning_BuildStrip(LP *P, u32 *out, Vec *L, Vec *dir, Vec *c) {
+void Lightning_BuildStrip(FxStrip *P, u32 *out, Vec *L, Vec *dir, Vec *c) {
     body(P, &out, L, dir, c);
 }
 

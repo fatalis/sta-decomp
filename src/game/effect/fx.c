@@ -7,37 +7,11 @@
 #include "sdk/libvu0.h"
 #include "game/gfx.h"
 
-typedef struct {
-    s32 x0;
-    s32 id;
-    f32 c[4];
-    u8 pad18[0x50 - 0x18];
-    u64 d50;
-    u8 pad58[0x4C0 - 0x58];
-    u64 d4C0;
-    u8 pad4C8[0x4E0 - 0x4C8];
-} Entry;
-
-typedef struct {
-    u8 pad[0x10];
-    u8 s[0x4D0];
-} Raw;
-
-typedef union {
-    struct {
-        u32 n[4];
-        Entry e[2][64];
-    } a;
-    Raw r[2][64];
-} Tbl;
-
-void Lightning_BuildStrip(void *, void *, void *, void *, void *);
-
-Tbl vibration_bss_003174F0;
+FxStripCache vibration_bss_003174F0;
 Texture *fx_sbss_00201FA0;
 s32 fx_sbss_00201F9C;
 s32 fx_sbss_00201F98;
-Entry *fx_sbss_00201F94;
+FxStrip *fx_sbss_00201F94;
 
 FxParticle *Fx_GetParent(FxParticle *o) {
     u16 i;
@@ -145,22 +119,30 @@ void Fx_GetWorldPos(FxParticle *o, Vec *out) {
     }
 }
 
-static inline Entry *find(s32 id) {
+static inline FxStrip *find(s32 id) {
     u32 i;
 
-    for (i = 0; i < vibration_bss_003174F0.a.n[sfx_all_sbss_00201F2C]; i++) {
-        if (vibration_bss_003174F0.a.e[sfx_all_sbss_00201F2C][i].id == id) {
-            return &vibration_bss_003174F0.a.e[sfx_all_sbss_00201F2C][i];
+    for (i = 0; i < vibration_bss_003174F0.count[sfx_all_sbss_00201F2C]; i++) {
+        if (vibration_bss_003174F0.strips[sfx_all_sbss_00201F2C][i].id == id) {
+            return &vibration_bss_003174F0.strips[sfx_all_sbss_00201F2C][i];
         }
     }
     return 0;
 }
 
+/* Fx_DrawSprites reaches a new strip from the start of its 0x4E0-byte row in the cache
+ * (the strips start 0x10 into the cache); &strips[k][n] gives other register use. */
+typedef struct {
+    u8 pad[0x10];
+    u8 s[0x4D0];
+} FxStripRow;
+
 s32 Fx_DrawSprites(u32 a0, s32 a1_in, Vec *a2_in) {
     u8 *a1 = (u8 *)a1_in;
     s32 a2 = (s32)a2_in;
     s32 id;
-    Entry *e;
+    FxStrip *e;
+    FxStripRow *r;
     Qword *p;
 
     id = (s32)Fx_HashKey(a0, a1, a2);
@@ -182,21 +164,20 @@ s32 Fx_DrawSprites(u32 a0, s32 a1_in, Vec *a2_in) {
             u32 w;
             u8 b[4];
         } col;
-        Raw *r;
 
         col.w = a0;
-        r = &vibration_bss_003174F0
-                     .r[sfx_all_sbss_00201F2C][vibration_bss_003174F0.a.n[sfx_all_sbss_00201F2C]];
-        e = (Entry *)r->s;
-        ((Entry *)r->s)->d50 = ((u64)fx_sbss_00201F98 << 32) | ((u64)1 << 48);
-        ((Entry *)r->s)->d4C0 = (s64)fx_sbss_00201F98 | (0x10004000 | ((u64)5 << 32));
-        e->c[0] = col.b[0] / 9.0f;
-        e->c[1] = col.b[1] / 9.0f;
-        e->c[2] = col.b[2] / 9.0f;
-        e->c[3] = col.b[3] / 9.0f;
-        Lightning_BuildStrip((void *)(e), (void *)((u8 *)e + 0xA0), (void *)(a1 + 0x10),
-                (void *)(a1 + 0x50), (void *)(a2));
-        vibration_bss_003174F0.a.n[sfx_all_sbss_00201F2C]++;
+        r = &((FxStripRow(*)[64]) &
+                vibration_bss_003174F0)[sfx_all_sbss_00201F2C]
+                                       [vibration_bss_003174F0.count[sfx_all_sbss_00201F2C]];
+        e = (FxStrip *)r->s;
+        ((FxStrip *)r->s)->unk_50 = ((u64)fx_sbss_00201F98 << 32) | ((u64)1 << 48);
+        ((FxStrip *)r->s)->unk_4C0 = (s64)fx_sbss_00201F98 | (0x10004000 | ((u64)5 << 32));
+        e->color[0] = col.b[0] / 9.0f;
+        e->color[1] = col.b[1] / 9.0f;
+        e->color[2] = col.b[2] / 9.0f;
+        e->color[3] = col.b[3] / 9.0f;
+        Lightning_BuildStrip(e, e->strip, (Vec *)(a1 + 0x10), (Vec *)(a1 + 0x50), (Vec *)a2);
+        vibration_bss_003174F0.count[sfx_all_sbss_00201F2C]++;
         e->id = id;
         p = (Qword *)GsPkt_Alloc(1);
         q.q = 0;
