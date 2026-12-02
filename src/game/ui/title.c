@@ -6,203 +6,201 @@
 #include "game/sound.h"
 #include "game/gfx.h"
 
-static void TitleProc_Back(MenuEvent *o);
-static void Title_HandleEvent(MenuEvent *s);
+static void Title_ConfirmStartAnyway(MenuEvent *ev);
+static void Title_StepLogo(MenuEvent *ev);
 static void Title_Reset(void);
-static void TitleMenu_Select(MenuEvent *p);
+static void TitleMenu_Select(MenuEvent *ev);
 static void TitleMenu_Open(MenuEvent *ev);
 static s32 Title_CheckSaveData(void);
 
-/* Title_LoadGame__ */
-
-/* .bss, from the top down (CodeWarrior writes it in reverse) */
-TitleExit title_bss_004A43A0;
-TitleMenu title_bss_004A4390;
-MenuDialog title_bss_004A4360;
-s32 title_sbss_00202270;
-s32 title_sbss_0020226C;
-s32 title_sbss_00202268;
-f32 title_sbss_00202264;
-s32 title_sbss_00202260;
-s32 title_sbss_0020225C;
+/* Declared top down: CodeWarrior emits .bss in reverse. */
+TitleExit title_exit;
+TitleMenu title_menu;
+MenuDialog title_card_dialog;
+s32 title_prologue_pending;
+s32 title_save_check_step;
+s32 title_save_check_port;
+f32 title_logo_time;
+s32 title_card_retry;
+s32 title_card_start_anyway;
 s32 title_sbss_00202258;
 s32 title_sbss_00202254;
 s32 title_sbss_00202250;
-s32 title_sbss_0020224C;
-s32 title_sbss_00202248;
-s32 title_sbss_00202244;
-s32 title_sbss_00202240;
-s32 title_sbss_0020223C;
+s32 title_card1_has_options;
+s32 title_card0_has_options;
+s32 title_card1_has_saves;
+s32 title_card0_has_saves;
+s32 title_card_check_step;
 
-static inline void go(void) {
-    title_sbss_0020223C = 0x1E;
-    if (title_sbss_0020224C) {
+static inline void Title_SelectOptionsPortInline(void) {
+    title_card_check_step = 0x1E;
+    if (title_card1_has_options) {
         SaveSys_SetPort(1);
         return;
     }
-    if (title_sbss_00202248) {
+    if (title_card0_has_options) {
         SaveSys_SetPort(0);
         return;
     }
-    title_sbss_0020223C = 0x63;
+    title_card_check_step = 0x63;
 }
 
-void Title_LoadGame(MenuEvent *p) {
-    s32 r;
-    s32 v;
+void Title_UpdateCardCheck(MenuEvent *ev) {
+    s32 status;
+    s32 cards;
 
-    if (p->event == 0x19) {
+    if (ev->event == 0x19) {
         title_sbss_00202250 = 0;
         title_sbss_00202258 = 5;
         title_sbss_00202254 = 0;
-        title_sdata_00201D9C = 30.0f;
-        title_sbss_0020223C = 0;
-        title_sbss_00202260 = 0;
-        title_sbss_0020225C = 0;
+        title_card_check_delay = 30.0f;
+        title_card_check_step = 0;
+        title_card_retry = 0;
+        title_card_start_anyway = 0;
     }
-    switch (title_sbss_0020223C) {
+    switch (title_card_check_step) {
     case 0:
-        title_sbss_0020223C = 1;
-        title_sbss_0020224C = 0;
-        title_sdata_00201D9C = 30.0f;
-        title_sbss_00202248 = 0;
-        title_sbss_00202244 = 0;
-        title_sbss_00202240 = 0;
+        title_card_check_step = 1;
+        title_card1_has_options = 0;
+        title_card_check_delay = 30.0f;
+        title_card0_has_options = 0;
+        title_card1_has_saves = 0;
+        title_card0_has_saves = 0;
         break;
     case 1:
-        v = Title_GetCardKinds();
-        if (title_sdata_00201D9C < 0.0f) {
-            if (v == 0) {
-                title_sbss_0020223C = 10;
+        cards = Title_GetCardKinds();
+        if (title_card_check_delay < 0.0f) {
+            if (cards == 0) {
+                title_card_check_step = 10;
             } else {
-                title_sbss_0020223C = 2;
+                title_card_check_step = 2;
             }
         } else {
-            title_sdata_00201D9C -= 1.0f;
+            title_card_check_delay -= 1.0f;
         }
         break;
     case 2:
         if ((Title_GetCardKinds() & 0xF) == 3) {
-            title_sbss_0020223C = 3;
+            title_card_check_step = 3;
         } else {
-            title_sbss_0020223C = 4;
+            title_card_check_step = 4;
         }
         break;
     case 3:
-        v = Title_ScanCard(0);
-        if (v > 0) {
-            title_sbss_0020223C = 4;
-            title_sbss_00202240 = (v & 2) != 0;
-            title_sbss_00202248 = (v & 4) != 0;
+        cards = Title_ScanCard(0);
+        if (cards > 0) {
+            title_card_check_step = 4;
+            title_card0_has_saves = (cards & 2) != 0;
+            title_card0_has_options = (cards & 4) != 0;
         }
         break;
     case 4:
         if ((Title_GetCardKinds() & 0xF0) == 0x30) {
-            title_sbss_0020223C = 5;
+            title_card_check_step = 5;
         } else {
-            title_sbss_0020223C = 6;
+            title_card_check_step = 6;
         }
         break;
     case 5:
-        v = Title_ScanCard(1);
-        if (v > 0) {
-            title_sbss_0020223C = 6;
-            title_sbss_00202244 = (v & 2) != 0;
-            title_sbss_0020224C = (v & 4) != 0;
+        cards = Title_ScanCard(1);
+        if (cards > 0) {
+            title_card_check_step = 6;
+            title_card1_has_saves = (cards & 2) != 0;
+            title_card1_has_options = (cards & 4) != 0;
         }
         break;
     case 6:
-        v = Title_GetCardKinds();
-        if ((v & 0xF) == 1 || (v & 0xF0) == 0x10) {
-            go();
-        } else if (title_sbss_00202240 || title_sbss_00202244) {
-            go();
+        cards = Title_GetCardKinds();
+        if ((cards & 0xF) == 1 || (cards & 0xF0) == 0x10) {
+            Title_SelectOptionsPortInline();
+        } else if (title_card0_has_saves || title_card1_has_saves) {
+            Title_SelectOptionsPortInline();
         } else if ((!SaveSys_GetCardKind(0) && SaveSys_GetFreeClusters(0) > 0x6E) ||
                    (!SaveSys_GetCardKind(1) && SaveSys_GetFreeClusters(1) > 0x6E)) {
-            go();
+            Title_SelectOptionsPortInline();
         } else {
-            title_sdata_00201D94 = 0x7D;
-            title_sdata_00201D98 = -20.0f;
+            title_card_msg = 0x7D;
+            title_card_msg_y = -20.0f;
             if (!SaveSys_GetCardKind(1) && SaveSys_GetFreeClusters(1) < 0x6F) {
-                title_sdata_00201D94 = 0x84;
+                title_card_msg = 0x84;
             }
             if (!SaveSys_GetCardKind(0) && SaveSys_GetFreeClusters(0) < 0x6F) {
-                if (title_sdata_00201D94 == 0x84) {
-                    title_sdata_00201D94 = 0x87;
-                    title_sdata_00201D98 = -35.0f;
+                if (title_card_msg == 0x84) {
+                    title_card_msg = 0x87;
+                    title_card_msg_y = -35.0f;
                 } else {
-                    title_sdata_00201D94 = 0x83;
+                    title_card_msg = 0x83;
                 }
             }
-            title_sbss_0020223C = 0x14;
+            title_card_check_step = 0x14;
         }
         break;
     case 10:
-        title_bss_004A4360.on_draw = 0;
-        title_bss_004A4360.x = 0;
-        title_bss_004A4360.msg = 0x7D;
-        title_bss_004A4360.prompt = 4;
-        title_bss_004A4360.on_ready = TitleProc_Back;
-        title_bss_004A4360.scale = 0.7916667f;
-        title_bss_004A4360.y = -20.0f;
-        MenuDialog_Open(&title_bss_004A4360);
-        p->modal = 1;
-        p->dialog = 1;
+        title_card_dialog.on_draw = 0;
+        title_card_dialog.x = 0;
+        title_card_dialog.msg = 0x7D;
+        title_card_dialog.prompt = 4;
+        title_card_dialog.on_ready = Title_ConfirmStartAnyway;
+        title_card_dialog.scale = 0.7916667f;
+        title_card_dialog.y = -20.0f;
+        MenuDialog_Open(&title_card_dialog);
+        ev->modal = 1;
+        ev->dialog = 1;
         title_sbss_00202258 = 5;
         break;
     case 0x14:
-        title_bss_004A4360.on_draw = 0;
-        title_bss_004A4360.x = 0;
-        title_bss_004A4360.prompt = 4;
-        title_bss_004A4360.msg = title_sdata_00201D94;
-        title_bss_004A4360.on_ready = TitleProc_Back;
-        title_bss_004A4360.scale = 0.8f;
-        title_bss_004A4360.y = title_sdata_00201D98;
-        MenuDialog_Open(&title_bss_004A4360);
-        p->modal = 1;
-        p->dialog = 1;
+        title_card_dialog.on_draw = 0;
+        title_card_dialog.x = 0;
+        title_card_dialog.prompt = 4;
+        title_card_dialog.msg = title_card_msg;
+        title_card_dialog.on_ready = Title_ConfirmStartAnyway;
+        title_card_dialog.scale = 0.8f;
+        title_card_dialog.y = title_card_msg_y;
+        MenuDialog_Open(&title_card_dialog);
+        ev->modal = 1;
+        ev->dialog = 1;
         title_sbss_00202258 = 5;
         break;
     case 0x1E:
-        title_sbss_0020223C = 0x63;
+        title_card_check_step = 0x63;
         break;
     case 0x1F:
-        SaveSys_GetRequest(&r);
-        if (r == 0) {
+        SaveSys_GetRequest(&status);
+        if (status == 0) {
             Save_ParseOptions((s32)Menu_GetStateBuf(1));
-            title_sbss_0020223C = 0x63;
+            title_card_check_step = 0x63;
         }
         Menu_SaveOptions();
-        if (r == 1) {
-            title_sbss_0020223C = 0x63;
+        if (status == 1) {
+            title_card_check_step = 0x63;
         }
         break;
     default:
     case 0x63:
-        p->menu = 3;
-        p->buttons = 0;
-        p->event = 0x1F;
+        ev->menu = 3;
+        ev->buttons = 0;
+        ev->event = 0x1F;
         break;
     }
 }
 
-static void TitleProc_Back(MenuEvent *o) {
-    if (o->buttons & 0x2000) {
+static void Title_ConfirmStartAnyway(MenuEvent *ev) {
+    if (ev->buttons & 0x2000) {
         title_sbss_00202250 = 0;
-        title_sbss_0020225C = 1;
+        title_card_start_anyway = 1;
         title_sbss_00202258 = -5;
-        title_sbss_0020223C = 99;
-        o->dialog = 2;
-        Snd_PlaySe(0x69, o->se_volume);
-    } else if (o->buttons & 0x4000) {
-        Snd_PlaySe(0x68, o->se_volume);
+        title_card_check_step = 99;
+        ev->dialog = 2;
+        Snd_PlaySe(0x69, ev->se_volume);
+    } else if (ev->buttons & 0x4000) {
+        Snd_PlaySe(0x68, ev->se_volume);
         title_sbss_00202250 = 0;
-        title_sbss_00202260 = 1;
+        title_card_retry = 1;
         title_sbss_00202258 = -5;
-        o->dialog = 2;
-        title_sbss_0020223C = 0;
+        ev->dialog = 2;
+        title_card_check_step = 0;
     }
-    o->buttons = 0;
+    ev->buttons = 0;
 }
 
 void Title_PlayOpening(MenuEvent *ev) {
@@ -214,7 +212,7 @@ void Title_PlayOpening(MenuEvent *ev) {
     }
 }
 
-void Title_ResetOnEvent(MenuEvent *ev) {
+void Title_UpdateOpening(MenuEvent *ev) {
     if (ev->event == 0x16) {
         Title_Reset();
         ev->menu = 5;
@@ -225,77 +223,77 @@ void Title_ResetOnEvent(MenuEvent *ev) {
 
 void Title_DrawLogo(MenuEvent *ev) {
     u32 i;
-    UiList *l;
-    UiSpriteGroup *base;
-    f32 t;
+    UiList *list;
+    UiSpriteGroup *groups;
+    f32 fade;
 
-    l = MenuLayout_Get(3)->lists[2];
-    base = MenuLayout_GetGroups(3);
+    list = MenuLayout_Get(3)->lists[2];
+    groups = MenuLayout_GetGroups(3);
     {
-        Vec a = title_data_001F3310;
-        Vec b = { 0 };
-        UiColor col;
+        Vec rect = title_logo_rect;
+        Vec uv = { 0 };
+        UiColor color;
 
-        col.b[0] = col.b[1] = col.b[2] = 2;
-        col.b[3] = 0xFF;
-        Ui_DrawSpriteRotated(0, &a.x, &b.x, &col, 0.0f, 0);
+        color.b[0] = color.b[1] = color.b[2] = 2;
+        color.b[3] = 0xFF;
+        Ui_DrawSpriteRotated(0, &rect.x, &uv.x, &color, 0.0f, 0);
     }
-    for (i = 0; i < l->count; i++) {
-        l->elems[i].color.b[2] = 0xFF;
-        l->elems[i].color.b[1] = 0xFF;
-        l->elems[i].color.b[0] = 0xFF;
-        t = 30.0f;
-        if (title_sbss_00202264 < t) {
-            l->elems[i].color.b[3] = (s32)(127.0f - 127.0f * (t - title_sbss_00202264) / t);
-        } else if (!(title_sbss_00202264 <= 150.0f)) {
-            l->elems[i].color.b[3] = 0;
-        } else if (!(title_sbss_00202264 < 120.0f)) {
-            l->elems[i].color.b[3] = (s32)(127.0f - 127.0f * (title_sbss_00202264 - 120.0f) / t);
+    for (i = 0; i < list->count; i++) {
+        list->elems[i].color.b[2] = 0xFF;
+        list->elems[i].color.b[1] = 0xFF;
+        list->elems[i].color.b[0] = 0xFF;
+        fade = 30.0f;
+        if (title_logo_time < fade) {
+            list->elems[i].color.b[3] = (s32)(127.0f - 127.0f * (fade - title_logo_time) / fade);
+        } else if (!(title_logo_time <= 150.0f)) {
+            list->elems[i].color.b[3] = 0;
+        } else if (!(title_logo_time < 120.0f)) {
+            list->elems[i].color.b[3] = (s32)(127.0f - 127.0f * (title_logo_time - 120.0f) / fade);
         }
-        Ui_DrawElem(&l->elems[i], &base[l->elems[i].group]);
+        Ui_DrawElem(&list->elems[i], &groups[list->elems[i].group]);
     }
 }
 
-void Title_UpdateWrap(MenuEvent *ev) {
-    Title_HandleEvent(ev);
+void Title_UpdateLogo(MenuEvent *ev) {
+    Title_StepLogo(ev);
 }
 
-static void Title_HandleEvent(MenuEvent *s) {
-    switch (s->event) {
+static void Title_StepLogo(MenuEvent *ev) {
+    switch (ev->event) {
     case 25:
-        title_sbss_00202264 = 0.0f;
+        title_logo_time = 0.0f;
         break;
     case 27:
     case 0:
         break;
     case 22:
-        if (!(title_sbss_00202264 < 150.0f)) {
-            s->menu = 4;
-            s->buttons = 0;
-            s->event = 26;
+        if (!(title_logo_time < 150.0f)) {
+            ev->menu = 4;
+            ev->buttons = 0;
+            ev->event = 26;
         }
-        title_sbss_00202264 += 1.0f;
+        title_logo_time += 1.0f;
         break;
     case 26:
     case 28:
     case 30:
         break;
     }
-    if (s->buttons & 8) {
-        s->menu = 4;
-        s->buttons = 0;
-        s->event = 26;
+    if (ev->buttons & 8) {
+        ev->menu = 4;
+        ev->buttons = 0;
+        ev->event = 26;
     }
 }
 
 static void Title_Reset(void) {
-    title_bss_004A4390.cursor = 0;
-    title_bss_004A43A0.flags.f.b2 = 1;
+    title_menu.cursor = 0;
+    title_exit.flags.f.b2 = 1;
 }
 
-void Title_Draw(MenuEvent *ev) {
-    if (title_bss_004A4390.state == 2) {
-        if (title_bss_004A43A0.next_menu == 0xD) {
+void TitleMenu_Draw(MenuEvent *ev) {
+    if (title_menu.state == 2) {
+        if (title_exit.next_menu == 0xD) {
             goto block_3;
         }
     } else {
@@ -313,128 +311,128 @@ void TitleMenu_Update(MenuEvent *ev) {
     }
 }
 
-static s32 *TitleMenu_GetLabel(s32 arg0) {
-    switch (arg0) { /* irregular */
+static s32 *TitleMenu_GetLabel(s32 key) {
+    switch (key) {
     case 0:
-        return ((s32 *)str_new_game_001F3380);
+        return ((s32 *)str_new_game);
     case 1:
-        return ((s32 *)str_load_game_001F3390);
+        return ((s32 *)str_load_game);
     default:
         return NULL;
     }
 }
 
-static void TitleMenu_Select(MenuEvent *p) {
+static void TitleMenu_Select(MenuEvent *ev) {
     s32 cur;
     s32 old;
-    s32 r;
-    u8 c;
+    s32 save_check;
+    u8 next_menu;
 
-    if (title_bss_004A4390.state == 0) {
-        if (title_bss_004A43A0.flags.f.b2) {
-            r = Title_CheckSaveData();
-            if (r == 0) {
+    if (title_menu.state == 0) {
+        if (title_exit.flags.f.b2) {
+            save_check = Title_CheckSaveData();
+            if (save_check == 0) {
                 return;
             }
-            if (r >= 0 && (r & 2)) {
-                title_bss_004A4390.cursor = 1;
-                title_bss_004A43A0.flags.f.b0 = 1;
+            if (save_check >= 0 && (save_check & 2)) {
+                title_menu.cursor = 1;
+                title_exit.flags.f.b0 = 1;
             } else {
-                title_bss_004A43A0.flags.f.b0 = 0;
+                title_exit.flags.f.b0 = 0;
             }
-            title_bss_004A4390.state = 1;
-            if (title_bss_004A43A0.flags.f.b0) {
-                title_bss_004A4390.cursor = 1;
+            title_menu.state = 1;
+            if (title_exit.flags.f.b0) {
+                title_menu.cursor = 1;
             }
             SaveSys_SetPort(0);
             UiAnim_SetTarget(0, 1, 0.0f);
         } else {
-            title_bss_004A4390.state = 1;
+            title_menu.state = 1;
             UiAnim_SetTarget(0, 1, 0.0f);
         }
     }
-    if (title_bss_004A4390.state == 1) {
-        old = cur = title_bss_004A4390.cursor;
-        if (!(title_bss_004A4390.time <= 30.0f) && (p->buttons & 0x2008)) {
+    if (title_menu.state == 1) {
+        old = cur = title_menu.cursor;
+        if (!(title_menu.time <= 30.0f) && (ev->buttons & 0x2008)) {
             switch (cur) {
             case 0:
                 if (UiAnim_SetTarget(0, 1, -3.0f)) {
-                    title_bss_004A43A0.flags.f.b1 = 1;
-                    Snd_PlaySe(0x69, p->se_volume);
-                    title_bss_004A43A0.next_menu = 7;
-                    title_bss_004A4390.state = 2;
+                    title_exit.flags.f.b1 = 1;
+                    Snd_PlaySe(0x69, ev->se_volume);
+                    title_exit.next_menu = 7;
+                    title_menu.state = 2;
                 }
                 break;
             case 1:
                 if (UiAnim_SetTarget(0, 1, -3.0f)) {
-                    Snd_PlaySe(0x69, p->se_volume);
-                    title_bss_004A43A0.next_menu = 9;
-                    title_bss_004A4390.state = 2;
+                    Snd_PlaySe(0x69, ev->se_volume);
+                    title_exit.next_menu = 9;
+                    title_menu.state = 2;
                     Option_SetFirstSetup(1);
                 }
                 break;
             }
-            title_bss_004A4390.time = 0.0f;
+            title_menu.time = 0.0f;
             return;
         }
-        if (p->buttons & 0x10) {
+        if (ev->buttons & 0x10) {
             cur--;
-            p->buttons &= ~0x10;
-        } else if (p->buttons & 0x40) {
+            ev->buttons &= ~0x10;
+        } else if (ev->buttons & 0x40) {
             cur++;
-            p->buttons &= ~0x40;
+            ev->buttons &= ~0x40;
         }
-        if (!UiAnim_SetTarget(0, 0, title_bss_004A4390.cursor)) {
-            title_bss_004A4390.cursor = old;
+        if (!UiAnim_SetTarget(0, 0, title_menu.cursor)) {
+            title_menu.cursor = old;
         } else {
-            if (cur != title_bss_004A4390.cursor) {
-                Snd_PlaySe(0x66, p->se_volume);
+            if (cur != title_menu.cursor) {
+                Snd_PlaySe(0x66, ev->se_volume);
             }
-            title_bss_004A4390.cursor = (cur + 2) % 2;
+            title_menu.cursor = (cur + 2) % 2;
         }
     }
-    title_bss_004A4390.time += 1.0f;
-    if (title_bss_004A4390.state == 2) {
-        c = title_bss_004A43A0.next_menu;
-        if (title_bss_004A4390.time < 5.0f) {
+    title_menu.time += 1.0f;
+    if (title_menu.state == 2) {
+        next_menu = title_exit.next_menu;
+        if (title_menu.time < 5.0f) {
             return;
         }
-        p->menu = c;
-        if (title_bss_004A43A0.next_menu == 7) {
+        ev->menu = next_menu;
+        if (title_exit.next_menu == 7) {
             Option_SetFirstSetup(1);
             MenuStack_Push(7);
-            p->menu = 0xD;
+            ev->menu = 0xD;
         } else {
             MenuStack_Push(6);
         }
-        p->buttons = 0;
-        p->event = 0x1A;
+        ev->buttons = 0;
+        ev->event = 0x1A;
     }
 }
 
 static void TitleMenu_Open(MenuEvent *ev) {
-    UiAnimDraw q;
-    UiAnimList a;
+    UiAnimDraw draw;
+    UiAnimList list;
 
     switch (ev->event) {
     case 25:
-        title_bss_004A4390.time = 0;
-        title_bss_004A4390.state = 0;
+        title_menu.time = 0;
+        title_menu.state = 0;
         if (ev->unk_14.f.b5) {
-            title_bss_004A43A0.unk_0 = 0;
+            title_exit.unk_0 = 0;
         } else {
-            title_bss_004A43A0.unk_0 = 0x7F;
+            title_exit.unk_0 = 0x7F;
         }
-        title_bss_004A43A0.flags.f.b3 = 0;
-        q = title_data_001F3360;
-        a.keys = title_sdata_00201DA0;
-        a.count = 2;
-        a.lookup = TitleMenu_GetLabel;
-        a.pos = -3.0f;
-        a.elem_of = 0;
-        a.step = 0;
-        a.place = 0;
-        UiAnim_Set(0, &q, &a);
+        title_exit.flags.f.b3 = 0;
+        draw = title_menu_draw;
+        list.keys = title_menu_ids;
+        list.count = 2;
+        list.lookup = TitleMenu_GetLabel;
+        list.pos = -3.0f;
+        list.elem_of = 0;
+        list.step = 0;
+        list.place = 0;
+        UiAnim_Set(0, &draw, &list);
         UiAnim_SetVisible(0, 1, 1);
         Strm_PlayFile("\\TARGET\\STA_TI.ADX", 0, 1);
         break;
@@ -449,140 +447,141 @@ static void TitleMenu_Open(MenuEvent *ev) {
 }
 
 static s32 Title_CheckSaveData(void) {
-    s32 r = 0;
-    CardFiles st = { 0 };
-    s32 s;
-    s32 any, i, t;
+    s32 result = 0;
+    CardFiles files = { 0 };
+    s32 status;
+    s32 any, i, intact;
 
-    switch (title_sbss_0020226C) {
+    switch (title_save_check_step) {
     case 0:
-        title_sbss_0020226C++;
-        title_sbss_00202268 = 0;
+        title_save_check_step++;
+        title_save_check_port = 0;
         break;
     case 1:
-        if (SaveSys_SetPort(title_sbss_00202268) != 0) {
-            title_sbss_0020226C++;
+        if (SaveSys_SetPort(title_save_check_port) != 0) {
+            title_save_check_step++;
         } else {
-            title_sbss_0020226C = 0;
-            r = 1;
+            title_save_check_step = 0;
+            result = 1;
         }
         break;
     case 2:
         if (SaveSys_StartScan(0, 0) == 0) {
-            title_sbss_0020226C++;
+            title_save_check_step++;
         } else {
-            title_sbss_0020226C = 0;
-            r = 1;
+            title_save_check_step = 0;
+            result = 1;
         }
         break;
     case 3:
-        SaveSys_GetRequest(&s);
-        if (s == 2) {
-            r = 0;
-        } else if (s == 0) {
-            SaveSys_GetFileStates(&st);
-            if ((st.slots[0] == 1) | (st.slots[1] == 1) | (st.slots[2] == 1) | (st.slots[3] == 1) |
-                    (st.slots[4] == 1) | (st.slots[5] == 1) | (st.slots[6] == 1)) {
-                title_sbss_0020226C = 0;
-                r = 2;
+        SaveSys_GetRequest(&status);
+        if (status == 2) {
+            result = 0;
+        } else if (status == 0) {
+            SaveSys_GetFileStates(&files);
+            if ((files.slots[0] == 1) | (files.slots[1] == 1) | (files.slots[2] == 1) |
+                    (files.slots[3] == 1) | (files.slots[4] == 1) | (files.slots[5] == 1) |
+                    (files.slots[6] == 1)) {
+                title_save_check_step = 0;
+                result = 2;
             } else {
                 if (SaveSys_GetPort() == 1) {
-                    title_sbss_0020226C = 0;
-                    r = 1;
+                    title_save_check_step = 0;
+                    result = 1;
                 } else {
-                    title_sbss_0020226C = 1;
-                    title_sbss_00202268 = 1;
-                    r = 0;
+                    title_save_check_step = 1;
+                    title_save_check_port = 1;
+                    result = 0;
                 }
             }
         } else {
             if (SaveSys_GetPort() == 1) {
-                title_sbss_0020226C = 0;
-                r = 1;
+                title_save_check_step = 0;
+                result = 1;
             } else {
-                title_sbss_0020226C = 1;
-                title_sbss_00202268 = 1;
-                r = 0;
+                title_save_check_step = 1;
+                title_save_check_port = 1;
+                result = 0;
             }
         }
         break;
     case 4:
         if (SaveSys_StartReadFile(7, Save_GetSlotInfo(0), 8) != -1) {
-            title_sbss_0020226C++;
+            title_save_check_step++;
         } else {
-            r = 1;
+            result = 1;
         }
         break;
     case 5:
-        SaveSys_GetRequest(&s);
-        if (s == 0) {
+        SaveSys_GetRequest(&status);
+        if (status == 0) {
             any = 0;
             for (i = 0; i < 7; i++) {
-                t = 0;
-                if (st.slots[i] == 1 && !(Save_GetSlotInfo(0)[i] != 0) != 0) {
-                    t = 1;
+                intact = 0;
+                if (files.slots[i] == 1 && !(Save_GetSlotInfo(0)[i] != 0) != 0) {
+                    intact = 1;
                 }
-                any |= t;
+                any |= intact;
             }
             if (any) {
-                title_sbss_0020226C = 0;
-                r = 2;
+                title_save_check_step = 0;
+                result = 2;
             } else {
                 if (SaveSys_GetPort() == 1) {
-                    title_sbss_0020226C = 0;
-                    r = 1;
+                    title_save_check_step = 0;
+                    result = 1;
                 } else {
-                    title_sbss_0020226C = 1;
-                    title_sbss_00202268 = 1;
-                    r = 0;
+                    title_save_check_step = 1;
+                    title_save_check_port = 1;
+                    result = 0;
                 }
             }
         }
-        if (s == 1) {
-            r = 1;
-            title_sbss_0020226C = 0;
+        if (status == 1) {
+            result = 1;
+            title_save_check_step = 0;
         }
         break;
     }
-    return r;
+    return result;
 }
 
 void Title_PlayPrologue(MenuEvent *ev) {
-    s32 temp_4;
+    s32 event;
 
-    temp_4 = ev->event;
-    if ((temp_4 == 0x16) && (title_sbss_00202270 != 0) && (Strm_GetVolume() <= 0) &&
+    event = ev->event;
+    if ((event == 0x16) && (title_prologue_pending != 0) && (Strm_GetVolume() <= 0) &&
             (Snd_CountActiveVoices() == 0)) {
         GsPkt_EndLayer();
         Movie_Play("cdrom0:\\TARGET\\PROLOGUE.PSS;1");
         GsPkt_SetLayer(5, 0);
         ev->unk_14.f.b3 = 1;
-        title_sbss_00202270 = 0;
+        title_prologue_pending = 0;
     }
 }
 
-void Title_StartNewGame(MenuEvent *o) {
-    o->help = 0;
-    if (o->event == 25) {
-        title_sbss_00202270 = 1;
+void Title_StartNewGame(MenuEvent *ev) {
+    ev->help = 0;
+    if (ev->event == 25) {
+        title_prologue_pending = 1;
     }
-    if (o->event == 22 && !title_sbss_00202270) {
-        o->menu = 18;
-        o->buttons = 0;
-        o->event = 31;
+    if (ev->event == 22 && !title_prologue_pending) {
+        ev->menu = 18;
+        ev->buttons = 0;
+        ev->event = 31;
         Game_RequestNewGame();
     }
 }
 
-Vec title_data_001F3310 = { 0.0f, 0.0f, 639.0f, 447.0f };
+Vec title_logo_rect = { 0.0f, 0.0f, 639.0f, 447.0f };
 
-UiAnimKey title_data_001F3320[8] = { { -3.0f, 4006 }, { -2.0f, 4005 }, { -1.0f, 4004 },
-    { 0.0f, 4003 }, { 1.0f, 4002 }, { 2.0f, 4001 }, { 3.0f, 4000 }, { 0.0f, 0 } };
+UiAnimKey title_menu_keys[8] = { { -3.0f, 4006 }, { -2.0f, 4005 }, { -1.0f, 4004 }, { 0.0f, 4003 },
+    { 1.0f, 4002 }, { 2.0f, 4001 }, { 3.0f, 4000 }, { 0.0f, 0 } };
 
-UiAnimDraw title_data_001F3360 = { 0, 5, 0, title_data_001F3320, 7, -3.0f, 0, 0 };
-char str_new_game_001F3380[0x10] = "NEW GAME";
-char str_load_game_001F3390[0x10] = "LOAD GAME";
-s32 title_sdata_00201D94 = -1;
-f32 title_sdata_00201D98 = -20.0f;
-f32 title_sdata_00201D9C = 30.0f;
-s32 title_sdata_00201DA0[0x2] = { 0, 1 };
+UiAnimDraw title_menu_draw = { 0, 5, 0, title_menu_keys, 7, -3.0f, 0, 0 };
+char str_new_game[0x10] = "NEW GAME";
+char str_load_game[0x10] = "LOAD GAME";
+s32 title_card_msg = -1;
+f32 title_card_msg_y = -20.0f;
+f32 title_card_check_delay = 30.0f;
+s32 title_menu_ids[0x2] = { 0, 1 };

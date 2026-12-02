@@ -12,22 +12,22 @@
 f32 menu_screen_rect[0x4] = { 0.0f, 0.0f, 640.0f, 448.0f };
 f32 menu_screen_uv[0x4] = { 0.0f, 0.0f, 256.0f, 256.0f };
 
-MenuHandler menu_update_handlers[44] = { MenuDialog_Update, Title_LoadGame, 0, Title_UpdateWrap,
-    Title_ResetOnEvent, PressStart_Update, TitleMenu_Update, Title_StartNewGame, 0,
-    LoadMenu_UpdateCardSelect, SaveMenu_UpdateCardSelect, LoadMenu_UpdateSlotList,
+MenuHandler menu_update_handlers[44] = { MenuDialog_Update, Title_UpdateCardCheck, 0,
+    Title_UpdateLogo, Title_UpdateOpening, PressStart_Update, TitleMenu_Update, Title_StartNewGame,
+    0, LoadMenu_UpdateCardSelect, SaveMenu_UpdateCardSelect, LoadMenu_UpdateSlotList,
     SaveMenu_UpdateSlotList, Option_Update, 0, 0, 0, MapSheet_Update, Hud_Update, Pause_HandleEvent,
     PauseMenu_Update, ItemMenu_Update, Equip_Open, 0, Databook_UpdateWrap, DbMap_UpdateWrap,
     DbChar_UpdateWrap, DbItem_Update, 0, 0, 0, Merchant_Update, 0, 0, Shop_Update, 0,
     Ending_UpdateText, Ending_HandleEvent, 0, Loading_Nop, GameOver_Update, Ending_OpenSaveMenu, 0,
     0 };
 
-MenuHandler menu_draw_handlers[44] = { MenuDialog_Draw, Title_Nop, 0, Title_DrawLogo,
-    Title_PlayOpening, PressStart_Draw, Title_Draw, Title_PlayPrologue, 0, LoadMenu_DrawCardSelect,
-    SaveMenu_DrawCardSelect, LoadMenu_DrawSlotList, SaveMenu_DrawSlotList, Option_Draw, 0, 0, 0,
-    MapSheet_Draw, Hud_DrawMain, Pause_DrawText, Status_Draw, ItemMenu_Draw, Equip_Draw, 0,
-    Databook_Draw, DbMap_Draw, DbChar_Draw, DbItem_Draw, 0, 0, 0, Merchant_Draw, 0, 0, Shop_Draw, 0,
-    Ending_DrawText, Ending_Draw, 0, Loading_DrawFrame, GameOver_DrawFrame, Ending_PlayMovie, 0,
-    0 };
+MenuHandler menu_draw_handlers[44] = { MenuDialog_Draw, Title_DrawCardCheck, 0, Title_DrawLogo,
+    Title_PlayOpening, PressStart_Draw, TitleMenu_Draw, Title_PlayPrologue, 0,
+    LoadMenu_DrawCardSelect, SaveMenu_DrawCardSelect, LoadMenu_DrawSlotList, SaveMenu_DrawSlotList,
+    Option_Draw, 0, 0, 0, MapSheet_Draw, Hud_DrawMain, Pause_DrawText, Status_Draw, ItemMenu_Draw,
+    Equip_Draw, 0, Databook_Draw, DbMap_Draw, DbChar_Draw, DbItem_Draw, 0, 0, 0, Merchant_Draw, 0,
+    0, Shop_Draw, 0, Ending_DrawText, Ending_Draw, 0, Loading_DrawFrame, GameOver_DrawFrame,
+    Ending_PlayMovie, 0, 0 };
 
 static s32 MenuLayout_BindTextures(UiList *list, UiSpriteGroup *groups, MemPoolBlock *file);
 static void Menu_RunHandlers(void);

@@ -12,9 +12,9 @@ How sure the name is accurate and representative:
 | certainty | meaning | functions |
 | ---: | --- | ---: |
 | 3 | clear evidence in the function itself (file-path strings, SDK calls, an unambiguous body) | 173 |
-| 2 | well supported by its callees and callers, or by the game data its body reads | 910 |
-| 1 | subsystem clear, exact role guessed; or a purely mechanical name (`Enemy_Get5B4b5`) | 506 |
-| 0 | best guess from shape and callees | 634 |
+| 2 | well supported by its callees and callers, or by the game data its body reads | 922 |
+| 1 | subsystem clear, exact role guessed; or a purely mechanical name (`Enemy_Get5B4b5`) | 503 |
+| 0 | best guess from shape and callees | 625 |
 
 Evidence is what this repository's code and the retail disc show. A name
 shared with another game's decompilation (King's Field IV) is not evidence on
@@ -962,6 +962,20 @@ A certainty change without a rename is logged the same way.
 | 2026-12-01 | `001DD650` | `Credits_HandleEvent` -> `PressStart_HandleEvent`, 0 -> 2 | on menu 5's entry event (25) resets the press-start fades and timer and starts the title music STA_TI.ADX |
 | 2026-12-01 | `0018E470` | `Loading_SetVisible` -> `Option_SetFirstSetup`, 0 -> 2 | only sets option_first_setup (the option screen then hides its last entry); the title calls it with 1, the pause menu and game over with 0; nothing about loading |
 | 2026-12-01 | `0012C0E0` | `Game_IsHudShown` -> `Game_IsPaused`, 3 -> 2 | returns !Hud_IsWorldActive(): set while a menu other than the HUD is up; Gfx_BeginFramePacket advances its two VU1 phase counters only while it is clear, as game_main updates the world only while Hud_IsWorldActive |
+| 2026-12-01 | `001A35B0` | `Title_LoadGame` -> `Title_UpdateCardCheck`, 0 -> 2 | the update handler of menu 1, the card check at boot (game_menu starts at 1): reads both ports' card kinds and scans them (Title_ScanCard), picks the port with the options file, opens help.txm 125 / 131 / 132 / 135 "start without saving?" when no card can take a save, then opens menu 3; it loads no game |
+| 2026-12-01 | `001A35A0` | `Title_Nop` -> `Title_DrawCardCheck`, 2 -> 2 | the draw handler of menu 1, the card check at boot (Title_UpdateCardCheck); it draws nothing |
+| 2026-12-01 | `001A3B60` | `TitleProc_Back` -> `Title_ConfirmStartAnyway`, 0 -> 2 | the handler of the card check's help.txm 125 / 131 / 132 / 135 dialog "start the game anyway?": OK closes it and moves the check to its end (menu 3), cancel closes it and starts the check again |
+| 2026-12-01 | `001A3C70` | `Title_ResetOnEvent` -> `Title_UpdateOpening`, 0 -> 2 | the update handler of menu 4, whose draw handler plays the opening movie: on the first frame resets the title menu (Title_Reset) and opens menu 5 |
+| 2026-12-01 | `001A3EB0` | `Title_UpdateWrap` -> `Title_UpdateLogo`, 0 -> 2 | the update handler of menu 3, the logo Title_DrawLogo draws; calls Title_StepLogo |
+| 2026-12-01 | `001A3EC0` | `Title_HandleEvent` -> `Title_StepLogo`, 0 -> 2 | menu 3's frame: restarts the logo clock on entry, counts it up and opens menu 4 (the opening) after 150 frames or when start is pressed |
+| 2026-12-01 | `001A3FB0` | `Title_Draw` -> `TitleMenu_Draw`, 0 -> 2 | the draw handler of menu 6, the title menu (TitleMenu_Update its update handler): shows its swing lists unless it leaves to the options, then runs the list animations and draws the text |
+| 2026-12-01 | `001A3CC0` | `Title_DrawLogo` -> `Title_DrawLogo`, 0 -> 1 | the draw handler of menu 3: draws layout 3's list 2 over a dark full-screen rectangle, fading in over 30 frames and out from frame 120 to 150; that the list is a logo is not shown by the code |
+| 2026-12-01 | `001A3F80` | `Title_Reset` -> `Title_Reset`, 0 -> 2 | puts the title menu's cursor on NEW GAME and sets the flag that makes it check the card for a save first; menu 4 calls it before the title |
+| 2026-12-01 | `001A4010` | `TitleMenu_Update` -> `TitleMenu_Update`, 1 -> 2 | the update handler of menu 6, the title menu: TitleMenu_Open on entry, TitleMenu_Select every frame |
+| 2026-12-01 | `001A40A0` | `TitleMenu_Select` -> `TitleMenu_Select`, 1 -> 2 | the title menu's frame: checks the card for a save (the cursor starts on LOAD GAME when there is one), moves the cursor between NEW GAME and LOAD GAME, and on OK leaves to the options as the first setup and then the prologue (menu 7) or to the load menu (menu 9) |
+| 2026-12-01 | `001A4420` | `TitleMenu_Open` -> `TitleMenu_Open`, 1 -> 2 | on the title menu's entry event only: resets its state, sets up the NEW GAME / LOAD GAME list animation (TitleMenu_GetLabel) and starts the title music STA_TI.ADX |
+| 2026-12-01 | `001A4570` | `Title_CheckSaveData` -> `Title_CheckSaveData`, 1 -> 2 | scans the cards in port 0, then port 1 (SaveSys_SetPort, SaveSys_StartScan, SaveSys_GetFileStates) and returns 2 when one has a save file, 1 when neither has, 0 while busy; the title menu uses it to start on LOAD GAME |
+| 2026-12-01 | `001A4930` | `Title_StartNewGame` -> `Title_StartNewGame`, 0 -> 2 | the update handler of menu 7: on entry arms the prologue (Title_PlayPrologue plays it), afterwards calls Game_RequestNewGame and opens menu 18, the HUD |
 
 ## Functions
 
@@ -2361,23 +2375,23 @@ A certainty change without a rename is logged the same way.
 | `001A3380` | Merchant_HandleInput | 2 | moves the merchant menu's cursor over its four entries (BUY, SELL, PUT, DRAW ITEM) and opens the shop screen (menu 0x22) at page cursor + 1, or closes back to the HUD |
 | `001A3500` | MerchantProc_Pos | 2 | the merchant menu list's place callback (UiAnimList.place): the entry's position against the scroll position |
 | `001A3560` | Merchant_GetLabel | 2 | returns the label string of merchant menu entry i (merchant_menu_labels: BUY, SELL, PUT, DRAW ITEM), the list's lookup callback |
-| `001A35A0` | Title_Nop | 2 |  |
-| `001A35B0` | Title_LoadGame | 0 |  |
-| `001A3B60` | TitleProc_Back | 0 |  |
+| `001A35A0` | Title_DrawCardCheck | 2 | the draw handler of menu 1, the card check at boot (Title_UpdateCardCheck); it draws nothing |
+| `001A35B0` | Title_UpdateCardCheck | 2 | the update handler of menu 1, the card check at boot (game_menu starts at 1): reads both ports' card kinds and scans them (Title_ScanCard), picks the port with the options file, opens help.txm 125 / 131 / 132 / 135 "start without saving?" when no card can take a save, then opens menu 3; it loads no game |
+| `001A3B60` | Title_ConfirmStartAnyway | 2 | the handler of the card check's help.txm 125 / 131 / 132 / 135 dialog "start the game anyway?": OK closes it and moves the check to its end (menu 3), cancel closes it and starts the check again |
 | `001A3C10` | Title_PlayOpening | 2 |  |
-| `001A3C70` | Title_ResetOnEvent | 0 |  |
-| `001A3CC0` | Title_DrawLogo | 0 |  |
-| `001A3EB0` | Title_UpdateWrap | 0 |  |
-| `001A3EC0` | Title_HandleEvent | 0 |  |
-| `001A3F80` | Title_Reset | 0 |  |
-| `001A3FB0` | Title_Draw | 0 |  |
-| `001A4010` | TitleMenu_Update | 1 |  |
+| `001A3C70` | Title_UpdateOpening | 2 | the update handler of menu 4, whose draw handler plays the opening movie: on the first frame resets the title menu (Title_Reset) and opens menu 5 |
+| `001A3CC0` | Title_DrawLogo | 1 | the draw handler of menu 3: draws layout 3's list 2 over a dark full-screen rectangle, fading in over 30 frames and out from frame 120 to 150; that the list is a logo is not shown by the code |
+| `001A3EB0` | Title_UpdateLogo | 2 | the update handler of menu 3, the logo Title_DrawLogo draws; calls Title_StepLogo |
+| `001A3EC0` | Title_StepLogo | 2 | menu 3's frame: restarts the logo clock on entry, counts it up and opens menu 4 (the opening) after 150 frames or when start is pressed |
+| `001A3F80` | Title_Reset | 2 | puts the title menu's cursor on NEW GAME and sets the flag that makes it check the card for a save first; menu 4 calls it before the title |
+| `001A3FB0` | TitleMenu_Draw | 2 | the draw handler of menu 6, the title menu (TitleMenu_Update its update handler): shows its swing lists unless it leaves to the options, then runs the list animations and draws the text |
+| `001A4010` | TitleMenu_Update | 2 | the update handler of menu 6, the title menu: TitleMenu_Open on entry, TitleMenu_Select every frame |
 | `001A4050` | TitleMenu_GetLabel | 2 |  |
-| `001A40A0` | TitleMenu_Select | 1 |  |
-| `001A4420` | TitleMenu_Open | 1 |  |
-| `001A4570` | Title_CheckSaveData | 1 |  |
+| `001A40A0` | TitleMenu_Select | 2 | the title menu's frame: checks the card for a save (the cursor starts on LOAD GAME when there is one), moves the cursor between NEW GAME and LOAD GAME, and on OK leaves to the options as the first setup and then the prologue (menu 7) or to the load menu (menu 9) |
+| `001A4420` | TitleMenu_Open | 2 | on the title menu's entry event only: resets its state, sets up the NEW GAME / LOAD GAME list animation (TitleMenu_GetLabel) and starts the title music STA_TI.ADX |
+| `001A4570` | Title_CheckSaveData | 2 | scans the cards in port 0, then port 1 (SaveSys_SetPort, SaveSys_StartScan, SaveSys_GetFileStates) and returns 2 when one has a save file, 1 when neither has, 0 while busy; the title menu uses it to start on LOAD GAME |
 | `001A4890` | Title_PlayPrologue | 2 |  |
-| `001A4930` | Title_StartNewGame | 0 |  |
+| `001A4930` | Title_StartNewGame | 2 | the update handler of menu 7: on entry arms the prologue (Title_PlayPrologue plays it), afterwards calls Game_RequestNewGame and opens menu 18, the HUD |
 | `001A4990` | EnemyMgr_Update | 0 |  |
 | `001A5070` | EnemyMgr_ReleaseData | 2 | drops the actor's reference to its data table entry and frees the entry (and a load in progress) at zero |
 | `001A51E0` | EnemyMgr_RequestData | 2 | finds or claims the data table entry for the actor's id and marks the actor awaiting_data; releases nothing (EnemyData_Alloc) |
