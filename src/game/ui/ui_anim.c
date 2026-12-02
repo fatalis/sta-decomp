@@ -6,7 +6,7 @@
 #include "sdk/math.h"
 #include "sdk/eekernel.h"
 
-/* Members of ui_anims as symbols (config/data_aliases.txt): retail addresses each from its own. */
+/* Members of ui_anims as symbols (config/linker_syms.txt): retail addresses each from its own. */
 extern f32 ui_gauge_bss_004869D0[];
 extern Float2 *ui_gauge_bss_0048699C[];
 extern s32 ui_gauge_bss_004869B4[];

@@ -1,6 +1,5 @@
-/* Addresses the code refers to that no object defines a symbol at.
- * tools/rel_syms.py gives them to ld (with config/undefined_syms.txt)
- * relative to the object they lie in; an expression here is passed as it is. */
+/* Addresses the code refers to that no object defines a symbol at, given to
+ * ld as an implicit linker script. */
 
 /* crt0's link constants: the main thread's stack top and size, and the heap
  * size (-1: up to the stack). */
@@ -15,5 +14,29 @@ func_00100000 = 0x00100000;
 
 /* libc's abs: CodeWarrior inlines calls spelled abs, so the game code that
  * calls the function keeps its address name. */
-func_00120570 = 0x00120570;
+func_00120570 = abs;
 
+/* Entry points of the VU1 microprogram, in VU1 micro memory (byte addresses):
+ * the code turns them into the start addresses of its VIF MSCAL commands. */
+vu1_mesh_light_tex_entry = 0x4A0;
+vu1_mesh_clip_entry = 0x4B0;
+vu1_mesh_noclip_entry = 0x1B90;
+vu1_entry_2710 = 0x2710;
+vu1_billboard_entry = 0x2770;
+vu1_screen_model_entry = 0x33C0;
+vu1_prim_entry = 0x3C30;
+vu1_entry_3C70 = 0x3C70;
+
+/* Names for a word inside a data object, relative to it. The code reaches
+ * these through symbols of their own: with the object's own symbol and an
+ * offset, CodeWarrior shares the base address and the code differs. */
+/* Texture.next of each tex_slots entry, as an s16 array indexed i * 24
+ * (Tex_LinkUsed and Tex_Unlink) */
+tex_slots_next = tex_slots + 0x1C;
+/* fields of each ui_anims entry, as arrays indexed i * 19 (UiAnim_Step) */
+ui_gauge_bss_0048699C = ui_anims + 0xC;
+ui_gauge_bss_004869A0 = ui_anims + 0x10;
+ui_gauge_bss_004869B4 = ui_anims + 0x24;
+ui_gauge_bss_004869B8 = ui_anims + 0x28;
+ui_gauge_bss_004869D0 = ui_anims + 0x40;
+ui_gauge_bss_004869D4 = ui_anims + 0x44;
