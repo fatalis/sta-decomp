@@ -201,7 +201,7 @@ void Option_DrawSetupBackground(MenuEvent *ev) {
         }
 
         Text_DrawGlyphs(0);
-        if (ev->menu == 6) {
+        if (ev->menu == MENU_TITLE) {
             if (option_setup_dim_color.c.a < 0xC) {
                 option_setup_dim_color.c.a = 0;
             } else {
@@ -254,7 +254,7 @@ const s8 option_key_map[6][13] = { { 4, 6, 5, 7, 8, 9, 10, 11, 1, 1, 13, 12, 15 
 
 void Option_Update(MenuEvent *ev) {
     Option_HandleEvent(ev);
-    if (ev->event == 0x16) {
+    if (ev->event == MENU_EV_IDLE) {
         switch (option_menu.page) {
         case 0:
             if (option_first_setup != 0) {
@@ -287,7 +287,7 @@ void Option_Update(MenuEvent *ev) {
                 } else {
                     ev->menu = MenuStack_Pop();
                     ev->buttons = 0;
-                    ev->event = 0x1A;
+                    ev->event = MENU_EV_LEAVE;
                 }
 
                 UiAnim_SetVisible(0xD, 0, 0);
@@ -807,7 +807,7 @@ static void Option_HandleEvent(MenuEvent *ev) {
     UiAnimList list;
 
     switch (ev->event) {
-    case 0x19:
+    case MENU_EV_ENTER:
         option_menu.time = 0.0f;
         option_menu.page = 0;
         option_menu.cursor = 1;
@@ -845,18 +845,18 @@ static void Option_HandleEvent(MenuEvent *ev) {
         }
 
         break;
-    case 0x1B:
+    case MENU_EV_ENTERING:
         break;
-    case 0:
+    case MENU_EV_READY:
         UiAnim_SetVisible(13, 1, 1);
         break;
-    case 0x16:
+    case MENU_EV_IDLE:
         break;
-    case 0x1A:
+    case MENU_EV_LEAVE:
         break;
-    case 0x1C:
+    case MENU_EV_LEAVING:
         break;
-    case 0x1E:
+    case MENU_EV_LEFT:
         Strm_Stop();
         break;
     }
@@ -1491,7 +1491,7 @@ void Option_CloseSetupNotice(MenuEvent *ev) {
     if (ev->buttons & 0x2000) {
         option_menu.flags.f.b3 = 0;
         ev->dialog = 2;
-        ev->event = 0x16;
+        ev->event = MENU_EV_IDLE;
         ev->buttons = 0;
         Snd_PlaySe(SE_MENU_SELECT, ev->se_volume);
     }

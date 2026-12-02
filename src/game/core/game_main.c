@@ -597,7 +597,7 @@ static void Loading_Loop(s32 area_id) {
     s32 **unused;
 
     Menu_LoadTitleRes();
-    Menu_Open(0x27);
+    Menu_Open(MENU_LOADING);
     step = 1;
     do {
         Gfx_FlipBuffers();
@@ -707,7 +707,7 @@ static void Loading_Loop(s32 area_id) {
         frame_counter++;
     } while (step != 0);
 
-    Menu_Open(0x12);
+    Menu_Open(MENU_HUD);
     Hud_ClearPipFades();
 }
 

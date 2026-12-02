@@ -66,7 +66,7 @@ void ItemMenu_Draw(MenuEvent *ev) {
 
     menu_draw_handlers[20](ev);
     Menu_ShowSwingLists(0xC);
-    if (ev->menu == 0x15) {
+    if (ev->menu == MENU_ITEMS) {
         item_menu_angle = Approachf(item_menu_angle, -0.02f, 3.5f);
         item = item_menu_items[item_menu.cursor];
         if (item > 0) {
@@ -274,7 +274,7 @@ void ItemMenu_Update(MenuEvent *ev) {
     UiAnimDraw draw;
     UiAnimList list;
 
-    if (ev->event == 0x19) {
+    if (ev->event == MENU_EV_ENTER) {
         item_menu.cursor = 0;
         ItemMenu_BuildList();
         draw = item_menu_list_draw;
@@ -514,7 +514,7 @@ static void ItemMenu_UpdateList(MenuEvent *ev) {
     s32 cursor = item_menu.cursor;
     s32 item;
 
-    if (ev->event != 0x16) {
+    if (ev->event != MENU_EV_IDLE) {
         return;
     }
 
@@ -543,9 +543,9 @@ static void ItemMenu_UpdateList(MenuEvent *ev) {
             } else {
                 Player_UseItem(item);
                 ItemMenu_BuildList();
-                ev->menu = 0x12;
+                ev->menu = MENU_HUD;
                 ev->buttons = 0;
-                ev->event = 0x1A;
+                ev->event = MENU_EV_LEAVE;
                 UiAnim_SetVisible(1, 0, 0);
                 SndEmit_SetEnabled(1);
                 SndCh_ResumePaused();
@@ -555,9 +555,9 @@ static void ItemMenu_UpdateList(MenuEvent *ev) {
         }
     } else if (ev->buttons & 0x4000) {
         Snd_PlaySe(SE_MENU_BACK, ev->se_volume);
-        ev->menu = 0x14;
+        ev->menu = MENU_STATUS;
         ev->buttons = 0;
-        ev->event = 0x1A;
+        ev->event = MENU_EV_LEAVE;
         UiAnim_SetVisible(1, 0, 0);
 
         return;

@@ -42,7 +42,7 @@ static void Loading_DrawText(UiSpriteDraw *s, s32 id, s32 mode) {
 }
 
 void Loading_Nop(MenuEvent *ev) {
-    if (ev->event == 0x16) {
+    if (ev->event == MENU_EV_IDLE) {
         return;
     }
 }

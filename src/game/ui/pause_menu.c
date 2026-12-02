@@ -16,7 +16,7 @@ void Status_Draw(MenuEvent *ev) {
         Status_DrawStats(status_angle, ev);
     }
 
-    if (ev->menu == 0x14) {
+    if (ev->menu == MENU_STATUS) {
         status_angle = Approachf(status_angle, -0.02f, 3.5f);
         col.w = 0x80FFFFFF;
         if (pause_menu_state.cursor >= 0) {
@@ -75,7 +75,7 @@ void PauseMenu_Update(MenuEvent *ev) {
     UiAnimList list;
 
     switch (ev->event) {
-    case 0x19:
+    case MENU_EV_ENTER:
         pause_menu_state.cursor = 0;
         pause_menu_list_mode = 0;
         draw = pause_menu_draw;
@@ -90,7 +90,7 @@ void PauseMenu_Update(MenuEvent *ev) {
         UiAnim_SetVisible(0, 1, 1);
         UiAnim_SetTarget(0, 1, pause_menu_state.cursor);
         break;
-    case 0x16:
+    case MENU_EV_IDLE:
         if (!(pause_menu_state.delay <= 0.0f)) {
             pause_menu_state.delay -= 1.0f;
         } else {
@@ -111,22 +111,22 @@ void PauseMenu_HandleInput(MenuEvent *ev) {
         Snd_PlaySe(SE_MENU_BACK, ev->se_volume);
         switch (pause_menu_state.cursor) {
         case 0:
-            ev->menu = 0x15;
+            ev->menu = MENU_ITEMS;
             break;
         case 1:
-            ev->menu = 0x16;
+            ev->menu = MENU_EQUIP;
             break;
         case 2:
-            ev->menu = 0x18;
+            ev->menu = MENU_DATABOOK;
             break;
         case 3:
-            ev->menu = 9;
-            MenuStack_Push(0x14);
+            ev->menu = MENU_LOAD_CARD;
+            MenuStack_Push(MENU_STATUS);
             Option_SetFirstSetup(0);
             break;
         case 4:
-            ev->menu = 0xD;
-            MenuStack_Push(0x14);
+            ev->menu = MENU_OPTION;
+            MenuStack_Push(MENU_STATUS);
             Option_SetFirstSetup(0);
             break;
         }
@@ -142,7 +142,7 @@ void PauseMenu_HandleInput(MenuEvent *ev) {
 
         pause_menu_list_mode = 1;
         ev->buttons = 0;
-        ev->event = 0x1A;
+        ev->event = MENU_EV_LEAVE;
         UiAnim_SetVisible(0, 0, 0);
         pause_menu_sbss_00202204 = 0;
 
@@ -150,9 +150,9 @@ void PauseMenu_HandleInput(MenuEvent *ev) {
     }
 
     if (ev->buttons & 0x4000) {
-        ev->menu = 0x12;
+        ev->menu = MENU_HUD;
         ev->buttons = 0;
-        ev->event = 0x1A;
+        ev->event = MENU_EV_LEAVE;
         UiAnim_SetVisible(0, 0, 0);
         pause_menu_sbss_00202204 = 0;
         pause_menu_list_mode = 3;
@@ -198,15 +198,15 @@ void Pause_DrawText(MenuEvent *ev) {
 }
 
 void Pause_HandleEvent(MenuEvent *ev) {
-    if (ev->event == 25) {
+    if (ev->event == MENU_EV_ENTER) {
         PlayTime_Pause();
     }
 
-    if (ev->event == 22 && ((ev->buttons & 1) || (ev->buttons & 0x4000))) {
+    if (ev->event == MENU_EV_IDLE && ((ev->buttons & 1) || (ev->buttons & 0x4000))) {
         Snd_PlaySe(SE_MENU_CLOSE, ev->se_volume);
-        ev->menu = 18;
+        ev->menu = MENU_HUD;
         ev->buttons = 0;
-        ev->event = 31;
+        ev->event = MENU_EV_SWITCH;
         PlayTime_Resume();
     }
 }

@@ -16,7 +16,7 @@ void Merchant_Draw(MenuEvent *ev) {
         Merchant_DrawStatus(ev, merchant_frame_slide);
     }
 
-    if (ev->menu == 0x1F) {
+    if (ev->menu == MENU_MERCHANT) {
         merchant_frame_slide = Approachf(merchant_frame_slide, -0.02f, 3.5f);
         col.w = 0x80FFFFFF;
         if (merchant_cursor[0] >= 0) {
@@ -56,7 +56,7 @@ void Merchant_Update(MenuEvent *ev) {
     UiAnimList list;
 
     switch (ev->event) {
-    case 0x19:
+    case MENU_EV_ENTER:
         merchant_cursor[0] = 0;
         draw = merchant_anim_draw;
         list.keys = merchant_list_keys;
@@ -70,7 +70,7 @@ void Merchant_Update(MenuEvent *ev) {
         UiAnim_SetVisible(0, 1, 1);
         UiAnim_SetTarget(0, 1, merchant_cursor[0]);
         break;
-    case 0x16:
+    case MENU_EV_IDLE:
         Merchant_HandleInput(ev);
         break;
     }
@@ -95,18 +95,18 @@ static void Merchant_HandleInput(MenuEvent *ev) {
     } else if (buttons & 0x2000) {
         shop_screen.page = cursor + 1;
         ev->menu_arg = shop_screen.page;
-        ev->menu = 0x22;
-        MenuStack_Push(0x1F);
+        ev->menu = MENU_SHOP;
+        MenuStack_Push(MENU_MERCHANT);
         UiAnim_SetVisible(0, 0, 0);
         ev->buttons = 0;
-        ev->event = 0x1A;
+        ev->event = MENU_EV_LEAVE;
         Snd_PlaySe(SE_MENU_BACK, ev->se_volume);
     } else if (buttons & 0x4000) {
         merchant_cursor[0] = 0;
         UiAnim_SetVisible(0, 0, 0);
-        ev->menu = 0x12;
+        ev->menu = MENU_HUD;
         ev->buttons = 0;
-        ev->event = 0x1A;
+        ev->event = MENU_EV_LEAVE;
         Shop_ClearNewMarksIfShown();
         Shop_ClearNewMarks();
         Snd_PlaySe(SE_MENU_CLOSE, ev->se_volume);

@@ -80,10 +80,10 @@ void SaveMenu_ScanCard(MenuEvent *ev) {
             save_card_menu.unk_4 = 0;
             save_card_menu.step = 0;
             save_card_menu.alpha = 128.0f;
-            MenuStack_Push(10);
-            ev->menu = 12;
+            MenuStack_Push(MENU_SAVE_CARD);
+            ev->menu = MENU_SAVE_SLOTS;
             ev->buttons = 0;
-            ev->event = 0x1A;
+            ev->event = MENU_EV_LEAVE;
             ev->dialog = 2;
         }
 
@@ -146,14 +146,14 @@ void SaveMenu_ScanCard(MenuEvent *ev) {
         save_card_menu.step++;
         save_card_menu.alpha = 128.0f;
         save_card_menu.unk_4 = 0;
-        MenuStack_Push(10);
-        ev->menu = 12;
+        MenuStack_Push(MENU_SAVE_CARD);
+        ev->menu = MENU_SAVE_SLOTS;
         ev->buttons = 0;
-        ev->event = 0x1A;
+        ev->event = MENU_EV_LEAVE;
         ev->dialog = 2;
         break;
     case 7:
-        if (ev->event == 0x1E) {
+        if (ev->event == MENU_EV_LEFT) {
             save_card_menu.step = 0;
         }
 
@@ -167,7 +167,7 @@ void SaveMenu_ConfirmQuit(MenuEvent *ev) {
     if (buttons & 0x2000) {
         ev->menu = MenuStack_Pop();
         ev->buttons = 0;
-        ev->event = 0x1A;
+        ev->event = MENU_EV_LEAVE;
         save_card_menu.alpha = 128.0f;
         ev->dialog = 2;
         Snd_PlaySe(SE_MENU_BACK, ev->se_volume);

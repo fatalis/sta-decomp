@@ -84,7 +84,7 @@ void PressStart_Update(MenuEvent *ev) {
     s16 alpha;
 
     PressStart_HandleEvent(ev);
-    if (ev->event != 0x16) {
+    if (ev->event != MENU_EV_IDLE) {
         return;
     }
 
@@ -94,18 +94,18 @@ void PressStart_Update(MenuEvent *ev) {
         if (!(press_start_time < 15.0f + press_start_exit_time)) {
             ev->menu = press_start_next_menu;
             ev->buttons = 0;
-            ev->event = 0x1A;
+            ev->event = MENU_EV_LEAVE;
         }
     } else {
         if (!(press_start_time <= 100.0f) && (ev->buttons & 0x6008)) {
             Snd_PlaySe(SE_MENU_BACK, ev->se_volume);
             press_start_next_menu = 6;
             press_start_exit_time = press_start_time;
-            ev->menu = 6;
+            ev->menu = MENU_TITLE;
             ev->unk_14.f.b5 = 0;
             press_start_waiting = 0;
             ev->buttons = 0;
-            ev->event = 0x1F;
+            ev->event = MENU_EV_SWITCH;
 
             return;
         }
@@ -114,11 +114,11 @@ void PressStart_Update(MenuEvent *ev) {
             Snd_PlaySe(SE_MENU_BACK, ev->se_volume);
             press_start_next_menu = 6;
             press_start_exit_time = press_start_time;
-            ev->menu = 6;
+            ev->menu = MENU_TITLE;
             ev->unk_14.f.b5 = 1;
             press_start_waiting = 0;
             ev->buttons = 0;
-            ev->event = 0x1F;
+            ev->event = MENU_EV_SWITCH;
 
             return;
         }
@@ -127,9 +127,9 @@ void PressStart_Update(MenuEvent *ev) {
             Strm_SetFadeStep(-0x444);
             press_start_glow_step = -2;
             if (!(press_start_time < 1830.0f)) {
-                ev->menu = 4;
+                ev->menu = MENU_OPENING;
                 ev->buttons = 0;
-                ev->event = 0x1E;
+                ev->event = MENU_EV_LEFT;
                 Strm_Stop();
             } else {
                 alpha = (127.0f * (1830.0f - press_start_time)) / 30.0f;
@@ -280,7 +280,7 @@ char *str_push_start = "PUSH START";
 
 static void PressStart_HandleEvent(MenuEvent *ev) {
     switch (ev->event) {
-    case 25:
+    case MENU_EV_ENTER:
         press_start_waiting = 1;
         press_start_bg_alpha = -128.0f;
         press_start_sprite_alpha = -128.0f;
@@ -293,12 +293,12 @@ static void PressStart_HandleEvent(MenuEvent *ev) {
         press_start_sbss_00202350[0] = 0;
         Strm_PlayFile("\\TARGET\\STA_TI.ADX", 0, 1);
         break;
-    case 27:
-    case 0:
-    case 22:
-    case 26:
-    case 28:
-    case 30:
+    case MENU_EV_ENTERING:
+    case MENU_EV_READY:
+    case MENU_EV_IDLE:
+    case MENU_EV_LEAVE:
+    case MENU_EV_LEAVING:
+    case MENU_EV_LEFT:
         break;
     }
 }

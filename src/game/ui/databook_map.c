@@ -120,7 +120,7 @@ void DbMap_Draw(MenuEvent *ev) {
 
     area = dbmap_areas[dbmap_page.cursor];
     Menu_ShowSwingLists(0xE);
-    if (ev->menu == 0x19) {
+    if (ev->menu == MENU_DB_MAP) {
         dbmap_angle = Approachf(dbmap_angle, -0.02f, 3.5f);
     } else {
         dbmap_angle = Approachf(dbmap_angle, -2.99f, 3.5f);
@@ -327,20 +327,20 @@ static void DbMap_Update(MenuEvent *ev) {
     s32 cur;
 
     switch (ev->event) {
-    case 0x19:
+    case MENU_EV_ENTER:
         dbmap_page.cursor = 0;
         DbMap_BuildList();
         DbMap_SetupList();
         break;
-    case 0x16:
+    case MENU_EV_IDLE:
         cur = dbmap_page.cursor;
         next = cur;
         if (ev->buttons & 0x4000) {
             UiProc_SetMarkedKeys(-2, -2);
             Snd_PlaySe(SE_MENU_BACK, ev->se_volume);
-            ev->menu = 0x18;
+            ev->menu = MENU_DATABOOK;
             ev->buttons = 0;
-            ev->event = 0x1A;
+            ev->event = MENU_EV_LEAVE;
             UiAnim_SetVisible(0, 0, 1);
 
             return;

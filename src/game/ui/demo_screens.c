@@ -30,13 +30,13 @@ void DemoNotice_Draw(MenuEvent *ev) {
 }
 
 void DemoNotice_Update(MenuEvent *ev) {
-    if (ev->event == 0x19) {
+    if (ev->event == MENU_EV_ENTER) {
         demo_notice_alpha = 0.0f;
         demo_notice_time = 0.0f;
         demo_notice_step = 0;
     }
 
-    if (ev->event == 0x16) {
+    if (ev->event == MENU_EV_IDLE) {
         switch (demo_notice_step) {
         case 0:
             demo_notice_alpha += 4.0f;
@@ -64,9 +64,9 @@ void DemoNotice_Update(MenuEvent *ev) {
 
             break;
         case 5:
-            ev->menu = 4;
+            ev->menu = MENU_OPENING;
             ev->buttons = 0;
-            ev->event = 0x1A;
+            ev->event = MENU_EV_LEAVE;
             break;
         }
     }
@@ -96,7 +96,7 @@ void DemoEnd_Draw(MenuEvent *ev) {
 }
 
 void DemoEnd_Update(MenuEvent *ev) {
-    if (ev->event == 0x19) {
+    if (ev->event == MENU_EV_ENTER) {
         demo_end_fade_alpha = 0.0f;
         demo_end_alpha = 0.0f;
         demo_end_time = 0.0f;
@@ -105,7 +105,7 @@ void DemoEnd_Update(MenuEvent *ev) {
         Strm_PlayFile((const char *)demo_end_stream_file, 0, 0);
     }
 
-    if (ev->event == 0x16) {
+    if (ev->event == MENU_EV_IDLE) {
         switch (demo_end_step) {
         case 0:
             demo_end_fade_alpha += 4.0f;

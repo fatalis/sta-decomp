@@ -38,7 +38,7 @@ s32 Hud_IsWorldActive(void) {
     }
 
     if (hud_reset_pending) {
-        return Menu_GetId() == 0x12;
+        return Menu_GetId() == MENU_HUD;
     }
 
     return active;
@@ -258,19 +258,19 @@ static void Hud_HandleInput(MenuEvent *ev) {
     PlayerData *pd;
 
     pd = PlayerData_Get();
-    if (ev->event == 0x19) {
+    if (ev->event == MENU_EV_ENTER) {
         SndEmit_SetEnabled(1);
         SndCh_ResumePaused();
     }
 
-    if (ev->event == 0) {
+    if (ev->event == MENU_EV_READY) {
         Ui_SetScrollSpeed(90.0f);
         hud_shown_hp = pd->summary.hp;
         hud_shown_mp = pd->summary.mp;
     }
 
     hud_world_active = 0;
-    if (ev->event == 0x16) {
+    if (ev->event == MENU_EV_IDLE) {
         hud_world_active = 1;
         if (ev->request) {
             SndEmit_StopAllA();
@@ -280,101 +280,101 @@ static void Hud_HandleInput(MenuEvent *ev) {
         }
 
         switch (ev->request) {
-        case 0x1F:
+        case MENU_MERCHANT:
             ev->menu = ev->request;
-            ev->request = 0;
+            ev->request = MENU_NONE;
             hud_world_active = 0;
             ev->buttons = 0;
-            ev->event = 0x1F;
+            ev->event = MENU_EV_SWITCH;
             Snd_PlaySe(SE_HUD_MENU_B, ev->se_volume);
             break;
-        case 0x28:
+        case MENU_GAME_OVER:
             ev->menu = ev->request;
-            ev->request = 0;
+            ev->request = MENU_NONE;
             hud_world_active = 0;
             ev->buttons = 0;
-            ev->event = 0x1F;
+            ev->event = MENU_EV_SWITCH;
             break;
-        case 0xA:
+        case MENU_SAVE_CARD:
             ev->menu = ev->request;
-            ev->request = 0;
+            ev->request = MENU_NONE;
             hud_world_active = 0;
             SaveMenu_SetClearData(0);
-            MenuStack_Push(0x12);
+            MenuStack_Push(MENU_HUD);
             ev->buttons = 0;
-            ev->event = 0x1F;
+            ev->event = MENU_EV_SWITCH;
             Snd_PlaySe(SE_HUD_MENU_A, ev->se_volume);
             break;
-        case 0x14:
+        case MENU_STATUS:
             ev->menu = ev->request;
-            ev->request = 0;
+            ev->request = MENU_NONE;
             hud_world_active = 0;
             ev->buttons = 0;
-            ev->event = 0x1F;
+            ev->event = MENU_EV_SWITCH;
             Snd_PlaySe(SE_MENU_OPEN, ev->se_volume);
             break;
-        case 0x80:
-            ev->request = 0;
+        case MENU_REQ_HEAL:
+            ev->request = MENU_NONE;
             hud_world_active = 0;
             ev->menu_arg = 0;
             shop_screen.page = 5;
-            ev->menu = 0x22;
-            MenuStack_Push(0x12);
+            ev->menu = MENU_SHOP;
+            MenuStack_Push(MENU_HUD);
             ev->buttons = 0;
-            ev->event = 0x1F;
+            ev->event = MENU_EV_SWITCH;
             Snd_PlaySe(SE_HUD_MENU_B, ev->se_volume);
             break;
-        case 0x81:
-            ev->request = 0;
+        case MENU_REQ_REPAIR:
+            ev->request = MENU_NONE;
             hud_world_active = 0;
             ev->menu_arg = 0;
             shop_screen.page = 6;
-            ev->menu = 0x22;
-            MenuStack_Push(0x12);
+            ev->menu = MENU_SHOP;
+            MenuStack_Push(MENU_HUD);
             ev->buttons = 0;
-            ev->event = 0x1F;
+            ev->event = MENU_EV_SWITCH;
             Snd_PlaySe(SE_HUD_MENU_B, ev->se_volume);
             break;
-        case 0x29:
-            ev->request = 0;
+        case MENU_ENDING:
+            ev->request = MENU_NONE;
             hud_world_active = 0;
             ev->menu_arg = 0;
-            ev->menu = 0x29;
-            MenuStack_Push(1);
+            ev->menu = MENU_ENDING;
+            MenuStack_Push(MENU_CARD_CHECK);
             ev->buttons = 0;
-            ev->event = 0x1A;
+            ev->event = MENU_EV_LEAVE;
             break;
-        case 0x13:
-            ev->request = 0;
+        case MENU_PAUSE:
+            ev->request = MENU_NONE;
             hud_world_active = 0;
             ev->menu_arg = 0;
-            ev->menu = 0x13;
+            ev->menu = MENU_PAUSE;
             ev->buttons = 0;
-            ev->event = 0x1F;
+            ev->event = MENU_EV_SWITCH;
             break;
-        case 0x11:
-            ev->request = 0;
+        case MENU_MAP_SHEET:
+            ev->request = MENU_NONE;
             hud_world_active = 0;
             ev->menu_arg = 0;
-            ev->menu = 0x11;
+            ev->menu = MENU_MAP_SHEET;
             ev->buttons = 0;
-            ev->event = 0x1F;
+            ev->event = MENU_EV_SWITCH;
             break;
-        case 0x25:
-            ev->request = 0;
+        case MENU_DEMO_END:
+            ev->request = MENU_NONE;
             hud_world_active = 0;
             ev->menu_arg = 0;
-            ev->menu = 0x25;
+            ev->menu = MENU_DEMO_END;
             ev->buttons = 0;
-            ev->event = 0x1F;
+            ev->event = MENU_EV_SWITCH;
             break;
-        case 0x24:
-            ev->request = 0;
+        case MENU_DEMO_NOTICE:
+            ev->request = MENU_NONE;
             hud_world_active = 0;
             ev->menu_arg = 0;
-            ev->menu = 0x24;
+            ev->menu = MENU_DEMO_NOTICE;
             ev->buttons = 0;
-            ev->event = 0x1F;
+            ev->event = MENU_EV_SWITCH;
             break;
         }
     }

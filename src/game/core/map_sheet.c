@@ -6,7 +6,7 @@ s32 map_sheet_id = -1;
 
 void MapSheet_Open(s32 sheet_id) {
     map_sheet_id = sheet_id;
-    Menu_Request(0x11);
+    Menu_Request(MENU_MAP_SHEET);
 }
 
 void MapSheet_Draw(MenuEvent *ev) {
@@ -28,31 +28,31 @@ void MapSheet_Draw(MenuEvent *ev) {
 void MapSheet_Update(MenuEvent *ev) {
     Ui_LoadMapSheet(map_sheet_id);
     ev->help = -0x11;
-    if (ev->event == 0x19) {
+    if (ev->event == MENU_EV_ENTER) {
         map_sheet_alpha = 0.0f;
     }
 
-    if (ev->event == 0x1E) {
+    if (ev->event == MENU_EV_LEFT) {
         ev->help = 0;
     }
 
-    if (ev->event == 0x1C) {
+    if (ev->event == MENU_EV_LEAVING) {
         map_sheet_alpha -= 8.0f;
         if (map_sheet_alpha < 0.0f) {
             map_sheet_alpha = 0.0f;
         }
     }
 
-    if (ev->event == 0x16) {
+    if (ev->event == MENU_EV_IDLE) {
         map_sheet_alpha += 8.0f;
         if (map_sheet_alpha > 128.0f) {
             map_sheet_alpha = 128.0f;
         }
 
         if ((ev->buttons & 0x4000) || (ev->buttons & 0x2000)) {
-            ev->menu = 0x12;
+            ev->menu = MENU_HUD;
             ev->buttons = 0;
-            ev->event = 0x1A;
+            ev->event = MENU_EV_LEAVE;
         }
     }
 }
