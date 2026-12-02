@@ -1,31 +1,42 @@
 #include "game/ee.h"
+#include "sdk/string.h"
 
-void CreditsCb_UpdateImage(CreditsNode *node) {
-    CreditsVertex verts[4];
+typedef struct {
+    s32 x, y;
+} ScreenPoint;
 
-    if (!Credits_EvalAnim(credits_state.time, node->entry, verts)) {
-        node->hidden = 1;
-    } else {
-        node->hidden = 0;
+typedef struct {
+    CreditsPoint first, last;
+} UvCorners;
+
+typedef union {
+    UvCorners corners;
+    u32 words[4];
+} UvPacket;
+
+static inline void Credits_SetRect(Rect *rect, s32 x0, s32 y0, s32 x1, s32 y1) {
+    struct {
+        ScreenPoint first, last;
+        /* The zero-size aggregate boundary preserves ee-gcc's float
+         * register allocation for the two rectangle copies. */
+        struct {
+            u8 bytes[0];
+        } end;
+    } corners = { { x0, y0 }, { x1, y1 }, { {} } };
+
+    memcpy(rect, &corners, sizeof(*rect));
+}
+
+void CreditsCb_DrawImage(CreditsNode *node) {
+    Rect rect;
+
+    Credits_SetRect(&rect, node->u.image.position[0].x, node->u.image.position[0].y,
+            node->u.image.position[3].x, node->u.image.position[3].y);
+    {
+        UvPacket uv;
+
+        uv.corners = (UvCorners){ { node->u.image.uv[0].x, node->u.image.uv[0].y },
+            { node->u.image.uv[3].x, node->u.image.uv[3].y } };
+        Gs_DrawSpriteDirect(&rect, uv.words, node);
     }
-    node->u.image.position[0] = verts[0].pos;
-    node->u.image.position[1] = verts[1].pos;
-    node->u.image.position[2] = verts[2].pos;
-    node->u.image.position[3] = verts[3].pos;
-    node->u.image.color[0][0] = verts[0].color;
-    node->u.image.color[0][1] = verts[0].color >> 8;
-    node->u.image.color[0][2] = verts[0].color >> 16;
-    node->u.image.color[0][3] = verts[0].color >> 24;
-    node->u.image.color[1][0] = verts[1].color;
-    node->u.image.color[1][1] = verts[1].color >> 8;
-    node->u.image.color[1][2] = verts[1].color >> 16;
-    node->u.image.color[1][3] = verts[1].color >> 24;
-    node->u.image.color[2][0] = verts[2].color;
-    node->u.image.color[2][1] = verts[2].color >> 8;
-    node->u.image.color[2][2] = verts[2].color >> 16;
-    node->u.image.color[2][3] = verts[2].color >> 24;
-    node->u.image.color[3][0] = verts[3].color;
-    node->u.image.color[3][1] = verts[3].color >> 8;
-    node->u.image.color[3][2] = verts[3].color >> 16;
-    node->u.image.color[3][3] = verts[3].color >> 24;
 }
