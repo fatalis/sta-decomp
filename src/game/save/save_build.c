@@ -1,6 +1,7 @@
 #include "game/player.h"
 #include "sdk/string.h"
 #include "game/save.h"
+#include "game/item_id.h"
 
 SaveData save_image;
 
@@ -62,10 +63,10 @@ void Save_InitNewGamePlus(void) {
         }
     }
 
-    Inventory_AddItem(0x14, 5);
-    Inventory_AddItem(0x15, 0x14);
-    Inventory_AddItem(0x16, 5);
-    Inventory_AddItem(0x17, 0x1E);
+    Inventory_AddItem(ITEM_AMMO_M1911, 5);
+    Inventory_AddItem(ITEM_AMMO_M3_SUPER90, 0x14);
+    Inventory_AddItem(ITEM_AMMO_SSG69, 5);
+    Inventory_AddItem(ITEM_AMMO_GRENADE, 0x1E);
     for (i = 0x3D; i <= 0x45; i++) {
         if (i == 0x42 || i == 0x43) {
             Inventory_AddItem(i, 0x28);
@@ -74,35 +75,35 @@ void Save_InitNewGamePlus(void) {
         }
     }
 
-    Inventory_AddItem(0x6A, 1);
-    Inventory_AddItem(0x7B, 1);
-    Inventory_AddItem(0xE0, 1);
-    Inventory_AddItem(0xED, 1);
-    Inventory_AddItem(0xF5, 1);
-    Inventory_AddItem(0x133, 1);
-    Inventory_AddItem(0x148, 1);
-    Inventory_AddItem(0x151, 1);
-    Inventory_AddItem(0x1A1, 1);
-    Inventory_AddItem(0x1FA, 1);
-    Inventory_AddItem(0x25B, 1);
-    Inventory_AddItem(0x25D, 1);
-    Inventory_AddItem(0x2D6, 1);
-    Inventory_AddItem(0x2DF, 1);
-    Inventory_AddItem(0x2FF, 1);
-    Inventory_AddItem(0x300, 1);
-    Inventory_AddItem(0x323, 1);
-    Inventory_AddItem(0x32F, 1);
-    Inventory_AddItem(0x331, 1);
-    Inventory_AddItem(0x33F, 1);
-    Inventory_AddItem(0x347, 1);
-    Inventory_AddItem(0x355, 1);
-    Inventory_AddItem(0x369, 1);
-    Inventory_AddItem(0x392, 1);
-    Inventory_AddItem(0x397, 1);
-    Inventory_AddItem(0x39C, 1);
-    Inventory_AddItem(0x3A9, 1);
-    Inventory_AddItem(0x3C6, 1);
-    Inventory_AddItem(0x3CC, 1);
+    Inventory_AddItem(ITEM_ROUND_HELM, 1);
+    Inventory_AddItem(ITEM_SOLID_CROSS_HELM, 1);
+    Inventory_AddItem(ITEM_HARD_ARMOR_LIQUID, 1);
+    Inventory_AddItem(ITEM_COTTON_ARMOR, 1);
+    Inventory_AddItem(ITEM_BREASTPLATE, 1);
+    Inventory_AddItem(ITEM_CHIP_GLOVES_133, 1);
+    Inventory_AddItem(ITEM_STEEL_ARM_FROST, 1);
+    Inventory_AddItem(ITEM_KNUCKLE_DUSTER, 1);
+    Inventory_AddItem(ITEM_STEEL_BOOTS, 1);
+    Inventory_AddItem(ITEM_RAPID_BRACELET, 1);
+    Inventory_AddItem(ITEM_TALISMAN_VENOM, 1);
+    Inventory_AddItem(ITEM_RELIC_NAIL, 1);
+    Inventory_AddItem(ITEM_SAD_JADE, 1);
+    Inventory_AddItem(ITEM_AMETHYST_EYE, 1);
+    Inventory_AddItem(ITEM_EARTH_RING, 1);
+    Inventory_AddItem(ITEM_GAZER_RING, 1);
+    Inventory_AddItem(ITEM_INFIGHT_SWORD, 1);
+    Inventory_AddItem(ITEM_HORNED_MALICE, 1);
+    Inventory_AddItem(ITEM_EPEE, 1);
+    Inventory_AddItem(ITEM_PLATE_SWORD_33F, 1);
+    Inventory_AddItem(ITEM_HUNTER_SWORD_SHADE, 1);
+    Inventory_AddItem(ITEM_BULKY_SWORD_BLAZE, 1);
+    Inventory_AddItem(ITEM_HARPE, 1);
+    Inventory_AddItem(ITEM_COURT_AXE, 1);
+    Inventory_AddItem(ITEM_HEAVY_AXE, 1);
+    Inventory_AddItem(ITEM_SEVER_HEAVY_AXE, 1);
+    Inventory_AddItem(ITEM_WOOD_BOW, 1);
+    Inventory_AddItem(ITEM_SUPER_BLACKHAWK, 1);
+    Inventory_AddItem(ITEM_INGRAM_M11, 1);
     pd->summary.new_game_plus = 1;
     pd->summary.location = 10;
 }
@@ -135,53 +136,53 @@ void Save_BuildGame(SaveData *save) {
     }
 
     save->player.summary.location = 0xFF;
-    Inventory_AddItem(0x3, 1);
-    Inventory_AddItem(0x4, 7);
-    Inventory_AddItem(0x5, 5);
-    Inventory_AddItem(0x6, 5);
-    Inventory_AddItem(0x14, 2);
-    Inventory_AddItem(0x3F, 2);
-    Inventory_AddItem(0x40, 3);
-    Inventory_AddItem(0x41, 3);
-    Inventory_AddItem(0x65, 1);
-    Inventory_AddItem(0x6B, 1);
-    Inventory_AddItem(0x6E, 1);
-    Inventory_AddItem(0x71, 1);
-    Inventory_AddItem(0x82, 1);
-    Inventory_AddItem(0x90, 1);
-    Inventory_AddItem(0xC8, 1);
-    Inventory_AddItem(0xD2, 1);
-    Inventory_AddItem(0xEB, 1);
-    Inventory_AddItem(0xEE, 1);
-    Inventory_AddItem(0xF0, 1);
-    Inventory_AddItem(0x107, 1);
-    Inventory_AddItem(0x12C, 1);
-    Inventory_AddItem(0x130, 1);
-    Inventory_AddItem(0x136, 1);
-    Inventory_AddItem(0x13F, 1);
-    Inventory_AddItem(0x155, 1);
-    Inventory_AddItem(0x158, 1);
-    Inventory_AddItem(0x190, 1);
-    Inventory_AddItem(0x1A2, 1);
-    Inventory_AddItem(0x1B9, 1);
-    Inventory_AddItem(0x320, 1);
-    Inventory_AddItem(0x324, 1);
-    Inventory_AddItem(0x325, 1);
-    Inventory_AddItem(0x328, 1);
-    Inventory_AddItem(0x33A, 1);
-    Inventory_AddItem(0x35F, 1);
-    Inventory_AddItem(0x3DA, 1);
-    Inventory_AddItem(0x3E0, 1);
-    Inventory_AddItem(0x3E2, 1);
-    Inventory_AddItem(0x3E5, 1);
-    Inventory_AddItem(0x38E, 1);
-    Inventory_AddItem(0x36C, 1);
-    Inventory_AddItem(0x36F, 1);
-    Inventory_AddItem(0x375, 1);
-    Inventory_AddItem(0x380, 1);
-    Inventory_AddItem(0x3B7, 1);
-    Inventory_AddItem(0x3C7, 1);
-    Inventory_AddItem(0x3C9, 1);
+    Inventory_AddItem(ITEM_NORMA_DORADO_ASHES, 1);
+    Inventory_AddItem(ITEM_HEALING_POTION, 7);
+    Inventory_AddItem(ITEM_MAGIC_POTION, 5);
+    Inventory_AddItem(ITEM_ANTIDOTE, 5);
+    Inventory_AddItem(ITEM_AMMO_M1911, 2);
+    Inventory_AddItem(ITEM_AMMO_BLACKHAWK, 2);
+    Inventory_AddItem(ITEM_AMMO_SW_NO2, 3);
+    Inventory_AddItem(ITEM_AMMO_FLINTLOCK, 3);
+    Inventory_AddItem(ITEM_CORONET, 1);
+    Inventory_AddItem(ITEM_ROUND_HELM_6B, 1);
+    Inventory_AddItem(ITEM_FEEL_ROUND_HELM, 1);
+    Inventory_AddItem(ITEM_BARREL_HELM, 1);
+    Inventory_AddItem(ITEM_SHISHAK, 1);
+    Inventory_AddItem(ITEM_GOGGLES, 1);
+    Inventory_AddItem(ITEM_HIDE_QUILT, 1);
+    Inventory_AddItem(ITEM_LORICA_HAMATA, 1);
+    Inventory_AddItem(ITEM_RATTAN_ARMOR, 1);
+    Inventory_AddItem(ITEM_COTTON_ARMOR_EE, 1);
+    Inventory_AddItem(ITEM_BELT_MAIL, 1);
+    Inventory_AddItem(ITEM_BODY_ARMOR, 1);
+    Inventory_AddItem(ITEM_HIDE_GLOVES, 1);
+    Inventory_AddItem(ITEM_CHIP_GLOVES, 1);
+    Inventory_AddItem(ITEM_LAMELLAR_GLOVES, 1);
+    Inventory_AddItem(ITEM_METAL_HAND, 1);
+    Inventory_AddItem(ITEM_TACTICAL_GLOVES, 1);
+    Inventory_AddItem(ITEM_ARM_PROTECTOR, 1);
+    Inventory_AddItem(ITEM_HIDE_BOOTS, 1);
+    Inventory_AddItem(ITEM_SHIN_GUARDS, 1);
+    Inventory_AddItem(ITEM_COMBAT_BOOTS, 1);
+    Inventory_AddItem(ITEM_LOW_SWORD, 1);
+    Inventory_AddItem(ITEM_INFIGHT_SWORD_324, 1);
+    Inventory_AddItem(ITEM_INFIGHT_SWORD_325, 1);
+    Inventory_AddItem(ITEM_HIGH_SWORD, 1);
+    Inventory_AddItem(ITEM_PLATE_SWORD, 1);
+    Inventory_AddItem(ITEM_KRIS, 1);
+    Inventory_AddItem(ITEM_CAUCASUS_SABER, 1);
+    Inventory_AddItem(ITEM_HOLY_KNIGHTS_DAGGER, 1);
+    Inventory_AddItem(ITEM_DIRK, 1);
+    Inventory_AddItem(ITEM_KINJADOR, 1);
+    Inventory_AddItem(ITEM_AXE, 1);
+    Inventory_AddItem(ITEM_INFIGHT_MACE, 1);
+    Inventory_AddItem(ITEM_BREAK_MACE, 1);
+    Inventory_AddItem(ITEM_BATTLE_SPIKE, 1);
+    Inventory_AddItem(ITEM_HECATE, 1);
+    Inventory_AddItem(ITEM_M1911_3B7, 1);
+    Inventory_AddItem(ITEM_SW_NO2, 1);
+    Inventory_AddItem(ITEM_FLINTLOCK, 1);
     SaveChunk_Init(&save->player_chunk, save_tag_player, 0x10C0, 0x10B0, 0x10A0);
     SaveChunk_Init(&save->map_chunk, save_tag_map, 0x49E0, 0x49D0, 0x49C0);
     SaveChunk_Init(&save->enemy_chunk, save_tag_enemy, 0xA0, 0x90, 0x80);

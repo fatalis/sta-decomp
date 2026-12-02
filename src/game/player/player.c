@@ -12,6 +12,7 @@
 #include "game/effect.h"
 #include "game/enemy.h"
 #include "sdk/stdlib.h"
+#include "game/item_id.h"
 
 PlayerData player_data_storage;
 Vec player_climb_normal;
@@ -1093,7 +1094,7 @@ static s32 Player_SpawnHandObjects(Actor *actor) {
         if (item_id != -1) {
             ctl->weapon_r_obj = ItemObj_Spawn(item_id);
         } else {
-            ctl->weapon_r_obj = ItemObj_Spawn(0x3FF);
+            ctl->weapon_r_obj = ItemObj_Spawn(ITEM_BARE_HAND);
         }
 
         ctl->weapon_r_id = item_id;
@@ -1130,7 +1131,7 @@ static s32 Player_SpawnHandObjects(Actor *actor) {
             if (left_id != -1) {
                 ctl->weapon_l_obj = ItemObj_Spawn(item_id);
             } else {
-                ctl->weapon_l_obj = ItemObj_Spawn(0x3FF);
+                ctl->weapon_l_obj = ItemObj_Spawn(ITEM_BARE_HAND);
             }
 
             ctl->weapon_l_id = item_id;
@@ -1827,7 +1828,7 @@ static void Player_HandleBowInput(Actor *actor, PlayerInput *input) {
     ctl = &actor->body->ctl;
     mask = (Option_GetControlType() < 2) ? 4 : 0x800;
     if (ctl->weapon_type == 9) {
-        if (Inventory_CountRounds(0x12) <= 0) {
+        if (Inventory_CountRounds(ITEM_ARROWS) <= 0) {
             if (ctl->arm_state == 3) {
                 Player_StartBowMotion(5);
             }
@@ -1835,7 +1836,7 @@ static void Player_HandleBowInput(Actor *actor, PlayerInput *input) {
             return;
         }
     } else {
-        if (Inventory_CountRounds(0x13) <= 0) {
+        if (Inventory_CountRounds(ITEM_BOLTS) <= 0) {
             if (ctl->arm_state == 3) {
                 Player_StartBowMotion(5);
             }
@@ -1860,9 +1861,9 @@ static void Player_HandleBowInput(Actor *actor, PlayerInput *input) {
             Player_StartBowMotion(4);
             PlayerData_GetEquipEntry()->rounds = 0;
             if (ctl->weapon_type == 9) {
-                Inventory_Consume(0x12, 1);
+                Inventory_Consume(ITEM_ARROWS, 1);
             } else {
-                Inventory_Consume(0x13, 1);
+                Inventory_Consume(ITEM_BOLTS, 1);
             }
 
             ctl2 = (ActorCtl *)Player_GetCtlInline();
@@ -4630,8 +4631,8 @@ void PlayerData_InitNew(void) {
         cur_player_data->equip[i] = -1;
     }
 
-    Inventory_ChangeCount(0x14, 4, 0);
-    Inventory_Give(0x3B6);
+    Inventory_ChangeCount(ITEM_AMMO_M1911, 4, 0);
+    Inventory_Give(ITEM_M1911);
     Equip_SetSlot(0, 0x3B6);
 }
 
