@@ -44,6 +44,21 @@ typedef struct {
     Vec plane_point;
 } CollMeshVertex;
 
+/* One of the two corners a strip starts with. */
+typedef struct {
+    f32 x, y, z;
+    u8 two_sided : 1; /* the first corner's: test the strip's triangles from both sides */
+    u8 unk_0C_1 : 7;
+    u8 pad_0D[3];
+} CollStripCorner;
+
+/* A strip's vertex data (CollMeshStrip.vertex_offset from MESH_VERTICES): its first two
+   corners, then one vertex record per triangle (vertex_count - 2) holding the third. */
+typedef struct {
+    CollStripCorner corners[2];
+    CollMeshVertex vertices[1];
+} CollStripVertices;
+
 /* What a collision query hit: the contact, the mesh triangle, and the area, placed object and
    model part it belongs to (entry and state are NULL for the area's own mesh). */
 typedef struct {
@@ -64,8 +79,8 @@ s32 Coll_CapsuleVsMesh(CollHit *out, CollMeshOffsets offsets, u8 *base, Collisio
         CollisionVector end, Mtx *m, u8 mask, u8 check_bounds);
 s32 Coll_SphereVsMesh(CollHit *out, CollMeshOffsets offsets, u8 *data, CollisionVector sphere,
         Mtx *transform, u8 mask, u8 check_bounds);
-s32 Coll_RayVsMesh(
-        CollHit *out, s32 *mesh, s32 base, CollSegment *ray, Mtx *m, u8 mask, u8 check_bounds);
+s32 Coll_RayVsMesh(CollHit *out, CollMeshOffsets mesh, u8 *base, CollSegment *ray, Mtx *m, u8 mask,
+        u8 check_bounds);
 void Coll_QueryMapCells(CollHit *hit, MdlInst *inst, CollSegment *ray, u8 mask, s32 mode,
         s32 *count, s32 max, CollHit *list, MapObjArea *area, s32 skip);
 s32 Coll_SweptVsTriangle(CollHit *out, Vec *start, Vec *end, Vec *tri, Vec *normal, s32 tri_index,

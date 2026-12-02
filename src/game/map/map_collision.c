@@ -269,7 +269,7 @@ s32 MapColl_RayCast(
     MapObjEntry *entry;
     MdlInst *inst;
     CollMeshOffsets *meshes;
-    s32 data;
+    u8 *data;
     s32 *mesh;
     u32 mesh_idx;
     f32 best;
@@ -307,7 +307,7 @@ s32 MapColl_RayCast(
     }
     meshes = (CollMeshOffsets *)((u32)res->meshes + res->mesh_count * 16 + res->motion_count * 8 +
                                  res->track_count * 4);
-    data = (s32)res->file->addr;
+    data = res->file->addr;
     frame = Mdl_GetFrameData(state->model);
     if (frame == NULL || res->hitg_count == 0) {
         return 0;
@@ -509,7 +509,7 @@ s32 MapColl_RayCastAll(MapObjArea *area, CollHit *out, CollSegment *ray, u8 mask
     MdlFrame *frame;
     MapPart *part;
     CollMeshOffsets *meshes;
-    s32 data;
+    u8 *data;
     s32 *mesh;
     u32 mesh_idx;
     f32 best;
@@ -528,7 +528,7 @@ s32 MapColl_RayCastAll(MapObjArea *area, CollHit *out, CollSegment *ray, u8 mask
     state = area->part_states;
     meshes = (CollMeshOffsets *)((u32)res->meshes + res->mesh_count * 16 + res->motion_count * 8 +
                                  res->track_count * 4);
-    data = (s32)res->file->addr;
+    data = res->file->addr;
     frame = Mdl_GetFrameData(state->model);
     if (frame == NULL || res->hitg_count == 0) {
         return 0;

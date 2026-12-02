@@ -1,15 +1,15 @@
 #include "game/math.h"
 #include "game/collision_mesh.h"
 
-s32 Coll_RayVsMesh(
-        CollHit *out, s32 *mesh, s32 base, CollSegment *ray, Mtx *m, u8 mask, u8 check_bounds) {
+s32 Coll_RayVsMesh(CollHit *out, CollMeshOffsets mesh, u8 *base, CollSegment *ray, Mtx *m, u8 mask,
+        u8 check_bounds) {
     u16 *count;
     CollBounds *strip_box;
     CollMeshStrip *strip;
     s32 strip_index;
     CollMeshVertex *vertex;
     s32 tri_index;
-    u8 *strip_head;
+    CollStripVertices *strip_data;
     u16 *counts;
     CollBounds *group_box;
     u32 group;
@@ -34,7 +34,7 @@ s32 Coll_RayVsMesh(
     }
     counts = (u16 *)(base + mesh[MESH_COUNTS]);
     group_box = (CollBounds *)(base + mesh[MESH_BOUNDS]);
-    verts = (u8 *)(base + mesh[MESH_VERTICES]);
+    verts = base + mesh[MESH_VERTICES];
     sceVu0CopyVector(&seg_pts[0], ray->p);
     seg_pts[0].w = 1.0f;
     sceVu0ScaleVector(&seg_pts[1], ray->d, ray->d[3]);
@@ -71,20 +71,20 @@ s32 Coll_RayVsMesh(
             if (check_bounds && !Coll_RayVsAabb(&local_start, &local_end, ray->p[3], strip_box)) {
                 continue;
             }
-            strip_head = verts + strip->vertex_offset;
-            vertex = (CollMeshVertex *)(strip_head + 0x20);
-            if (strip_head[0xC] & 1) {
+            strip_data = (CollStripVertices *)(verts + strip->vertex_offset);
+            vertex = strip_data->vertices;
+            if (strip_data->corners[0].two_sided) {
                 two_sided = 1;
             }
-            sceVu0CopyVector(&tri[0], strip_head);
+            sceVu0CopyVector(&tri[0], &strip_data->corners[0].x);
             tri[0].w = 1.0f;
-            sceVu0CopyVector(&tri[1], strip_head + 0x10);
+            sceVu0CopyVector(&tri[1], &strip_data->corners[1].x);
             tri[1].w = 1.0f;
             sceVu0ApplyMatrix(&tri[0], m, &tri[0]);
             sceVu0ApplyMatrix(&tri[1], m, &tri[1]);
             for (tri_index = 0; tri_index < strip->vertex_count - 2; tri_index++, vertex++) {
                 corner = &tri[(tri_index + 2) % 3];
-                sceVu0CopyVector(corner, vertex);
+                sceVu0CopyVector(corner, &vertex->x);
                 corner->w = 1.0f;
                 sceVu0ApplyMatrix(corner, m, corner);
                 if (game_settings.only_triangle != -1 && tri_index != game_settings.only_triangle) {
@@ -117,14 +117,15 @@ s32 Coll_CapsuleVsMesh(CollHit *out, CollMeshOffsets offsets, u8 *base, Collisio
     CollHit hit;
     Vec tri[3];
     Vec normal;
-    s32 dist;
+    f32 dist;
     u16 *count;
-    s8 *strip;
+    CollMeshStrip *strip;
     CollBounds *strip_box;
     s32 strip_index;
-    s8 *vertex;
+    CollMeshVertex *vertex;
     s32 tri_index;
     Vec *corner;
+    CollStripVertices *strip_data;
     u16 *counts;
     CollBounds *group_box;
     u32 group;
@@ -158,55 +159,53 @@ s32 Coll_CapsuleVsMesh(CollHit *out, CollMeshOffsets offsets, u8 *base, Collisio
         if (((1 << group) & bits) && offsets[MESH_STRIP_OFFSETS] != 0 &&
                 offsets[MESH_STRIP_BOUNDS] != 0) {
             if (!check_bounds || Coll_RayVsAabb(&local[0], &local[1], 0.0f, &group_box[1])) {
-                strip = (s8 *)(base + offsets[MESH_STRIP_OFFSETS]);
+                strip = (CollMeshStrip *)(base + offsets[MESH_STRIP_OFFSETS]);
                 strip_box = (CollBounds *)(base + offsets[MESH_STRIP_BOUNDS]);
                 for (strip_index = 0; strip_index < *count; strip_index++) {
                     two_sided = 0;
                     if (game_settings.only_strip == -1 || strip_index == game_settings.only_strip) {
                         if (!check_bounds ||
                                 Coll_RayVsAabb(&local[0], &local[1], 0.0f, strip_box)) {
-                            corner = (Vec *)(verts + *(s32 *)(strip + 4));
-                            vertex = (s8 *)corner + 0x20;
-                            if (*((u8 *)corner + 0xC) & 1) {
+                            strip_data = (CollStripVertices *)(verts + strip->vertex_offset);
+                            vertex = strip_data->vertices;
+                            if (strip_data->corners[0].two_sided) {
                                 two_sided = 1;
                             }
-                            sceVu0CopyVector(&tri[0], corner);
+                            sceVu0CopyVector(&tri[0], &strip_data->corners[0].x);
                             tri[0].w = 1.0f;
-                            sceVu0CopyVector(&tri[1], (s8 *)corner + 0x10);
+                            sceVu0CopyVector(&tri[1], &strip_data->corners[1].x);
                             tri[1].w = 1.0f;
                             sceVu0ApplyMatrix(&tri[0], m, &tri[0]);
                             sceVu0ApplyMatrix(&tri[1], m, &tri[1]);
-                            for (tri_index = 0; tri_index < *(u16 *)strip - 2; tri_index++) {
+                            for (tri_index = 0; tri_index < strip->vertex_count - 2; tri_index++) {
                                 corner = &tri[(tri_index + 2) % 3];
-                                sceVu0CopyVector(corner, vertex);
+                                sceVu0CopyVector(corner, &vertex->x);
                                 corner->w = 1.0f;
                                 sceVu0ApplyMatrix(corner, m, corner);
                                 if (game_settings.only_triangle == -1 ||
                                         tri_index == game_settings.only_triangle) {
-                                    sceVu0ApplyMatrix(&normal, &rot, vertex + 0x10);
+                                    sceVu0ApplyMatrix(&normal, &rot, &vertex->normal);
                                     sceVu0Normalize(&normal, &normal);
                                     normal.w = 0.0f;
-                                    if (Coll_SweptVsTriangle(&hit, (Vec *)(&seg_pts[0]),
-                                                (Vec *)(&seg_pts[1]), (Vec *)(tri),
-                                                (Vec *)(&normal), tri_index, two_sided,
-                                                (f32 *)(&dist))) {
+                                    if (Coll_SweptVsTriangle(&hit, &seg_pts[0], &seg_pts[1], tri,
+                                                &normal, tri_index, two_sided, &dist)) {
                                         sceVu0CopyVector(&seg_pts[1], hit.contact[0]);
                                         seg_pts[1].w = 1.0f;
                                         sceVu0CopyVector(out->contact[0], hit.contact[0]);
                                         sceVu0CopyVector(out->contact[1], hit.contact[1]);
                                         out->group_counts = counts;
                                         hit_any = 1;
-                                        out->strip = (CollMeshStrip *)strip;
-                                        out->vertex = (CollMeshVertex *)vertex;
+                                        out->strip = strip;
+                                        out->vertex = vertex;
                                         out->state = NULL;
                                         out->entry = NULL;
                                     }
                                 }
-                                vertex += 0x30;
+                                vertex++;
                             }
                         }
                     }
-                    strip += 0x20;
+                    strip++;
                     strip_box++;
                 }
             }

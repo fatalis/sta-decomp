@@ -585,7 +585,7 @@ void Coll_SweepCapsules(CollSweepHit *hit, CollCapsuleEnd *a_start, CollCapsuleE
 
             cap_b.a = b_start;
             cap_b.b = b_end;
-            Coll_SweepSegments((void *)hit, (void *)&cap_a, (void *)&cap_b, 0.0f, 1.0f, min_dot);
+            Coll_SweepSegments(hit, (void *)&cap_a, (void *)&cap_b, 0.0f, 1.0f, min_dot);
         }
     }
 }

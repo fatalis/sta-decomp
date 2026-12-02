@@ -22,7 +22,7 @@ s32 Coll_SphereVsMesh(CollHit *out, CollMeshOffsets offsets, u8 *data, Collision
     s32 strip_index;
     CollMeshVertex *vertex;
     s32 tri_index;
-    u8 *vertices;
+    CollStripVertices *strip_data;
     u16 *counts;
     CollBounds *group_bounds;
     u32 group;
@@ -83,14 +83,14 @@ s32 Coll_SphereVsMesh(CollHit *out, CollMeshOffsets offsets, u8 *data, Collision
             if (check_bounds && !Coll_SphereInBounds(&local_center, strip_bounds, radius)) {
                 continue;
             }
-            vertices = vertex_data + strip->vertex_offset;
-            vertex = (CollMeshVertex *)(vertices + 0x20);
-            if (vertices[0xC] & 1) {
+            strip_data = (CollStripVertices *)(vertex_data + strip->vertex_offset);
+            vertex = strip_data->vertices;
+            if (strip_data->corners[0].two_sided) {
                 flags = 1;
             }
-            sceVu0CopyVector(&tri[0], vertices);
+            sceVu0CopyVector(&tri[0], &strip_data->corners[0].x);
             tri[0].w = 1.0f;
-            sceVu0CopyVector(&tri[1], vertices + 0x10);
+            sceVu0CopyVector(&tri[1], &strip_data->corners[1].x);
             tri[1].w = 1.0f;
             sceVu0ApplyMatrix(&tri[0], transform, &tri[0]);
             sceVu0ApplyMatrix(&tri[1], transform, &tri[1]);

@@ -16,7 +16,7 @@ s32 Coll_RayVsModel(
     s32 part;
     u32 mesh;
     CollBounds *strip_box;
-    u8 *strip_head;
+    CollStripVertices *strip_data;
     s32 i;
     s32 tri_index;
     CollMeshStrip *strip;
@@ -43,12 +43,14 @@ s32 Coll_RayVsModel(
     if ((model = *inst->res) == 0) {
         return 0;
     }
-    header = model->meshes;
+    /* Retail adds each count in its own register: the steps below keep that. */
+    header = (u8 *)model->meshes;
     header = (u8 *)((s32)header + model->mesh_count * 16);
     groups = (MdlHitGroup *)(header + model->motion_count * 8);
     groups = (MdlHitGroup *)((u8 *)groups + model->track_count * 4);
     file = model->file->addr;
-    frame = (MdlFrame *)((s32)inst->data + gs_dbuff_index * (inst->bone_count * 320 + 0x200));
+    frame = (MdlFrame *)((s32)inst->data +
+                         gs_dbuff_index * (inst->bone_count * sizeof(MdlBone) + sizeof(MdlFrame)));
     if (model->hitg_count == 0) {
         return 0;
     }
@@ -109,20 +111,20 @@ s32 Coll_RayVsModel(
                 if (game_settings.only_strip != -1 && i != game_settings.only_strip) {
                     continue;
                 }
-                strip_head = verts + strip->vertex_offset;
-                vertex = (CollMeshVertex *)(strip_head + 0x20);
-                if (strip_head[0xC] & 1) {
+                strip_data = (CollStripVertices *)(verts + strip->vertex_offset);
+                vertex = strip_data->vertices;
+                if (strip_data->corners[0].two_sided) {
                     two_sided = 1;
                 }
-                sceVu0CopyVector(&tri[0], strip_head);
+                sceVu0CopyVector(&tri[0], &strip_data->corners[0].x);
                 tri[0].w = 1.0f;
-                sceVu0CopyVector(&tri[1], strip_head + 0x10);
+                sceVu0CopyVector(&tri[1], &strip_data->corners[1].x);
                 tri[1].w = 1.0f;
                 sceVu0ApplyMatrix(&tri[0], &mtx, &tri[0]);
                 sceVu0ApplyMatrix(&tri[1], &mtx, &tri[1]);
                 for (tri_index = 0; tri_index < strip->vertex_count - 2; tri_index++, vertex++) {
                     corner = &tri[(tri_index + 2) % 3];
-                    sceVu0CopyVector(corner, vertex);
+                    sceVu0CopyVector(corner, &vertex->x);
                     corner->w = 1.0f;
                     sceVu0ApplyMatrix(corner, &mtx, corner);
                     sceVu0ApplyMatrix(&normal, &rot, &vertex->normal);

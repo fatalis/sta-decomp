@@ -168,7 +168,7 @@ s32 Coll_SphereVsTriangle(
         sceVu0OuterProduct(&cross, &e2, &e0);
         if (sceVu0InnerProduct(&e1, &cross) > 0.0f) {
             sceVu0CopyVector(out, &foot);
-            *(s32 *)&out->w = 0x3F800000;
+            out->w = 1.0f;
             sceVu0CopyVector(out + 1, normal);
             *dist = -dot;
             return 1;
@@ -271,7 +271,7 @@ s32 Coll_SweptVsTriangle(CollHit *out, Vec *start, Vec *end, Vec *tri, Vec *norm
     if (!(side1 < 0.0f || side2 < 0.0f || side3 < 0.0f) ||
             (side1 < 0.0f && side2 < 0.0f && side3 < 0.0f)) {
         sceVu0CopyVector(out->contact[0], &hit_point);
-        *(s32 *)&out->contact[0][3] = 0x3F800000;
+        out->contact[0][3] = 1.0f;
         sceVu0CopyVector(out->contact[1], normal);
         if (dist) {
             sceVu0SubVector(&hit_point, start, out->contact[0]);

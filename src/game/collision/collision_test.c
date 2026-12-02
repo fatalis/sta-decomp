@@ -28,7 +28,7 @@ void Coll_QueryMapCells(CollHit *hit, MdlInst *inst, CollSegment *ray, u8 mask, 
     Vec strip_center;
     f32 best;
     MdlRes *model;
-    s32 file;
+    u8 *file;
     u32 layer;
     MdlHitGroup *groups;
     CollMeshGroups *group_data;
@@ -39,7 +39,7 @@ void Coll_QueryMapCells(CollHit *hit, MdlInst *inst, CollSegment *ray, u8 mask, 
     u32 mesh;
     MdlHitGroup *group;
     s32 i;
-    u8 *strip_head;
+    CollStripVertices *strip_data;
     s32 two_sided;
     s32 tri_index;
     CollMeshStrip *strip;
@@ -55,7 +55,8 @@ void Coll_QueryMapCells(CollHit *hit, MdlInst *inst, CollSegment *ray, u8 mask, 
     }
     best = limit = 1.0f + ray->p[3] / ray->d[3];
     memset(hit, 0, sizeof(CollHit));
-    file = (s32)model->file->addr;
+    file = model->file->addr;
+    /* Retail adds the counts to the model's address plus 0x40, not to its meshes pointer. */
     groups = (MdlHitGroup *)((u8 *)((s32)model + 0x40) + model->mesh_count * 16 +
                              model->motion_count * 8 + model->track_count * 4);
     for (layer = 0; layer < 8; layer++) {
@@ -64,7 +65,8 @@ void Coll_QueryMapCells(CollHit *hit, MdlInst *inst, CollSegment *ray, u8 mask, 
         }
         for (part = skip != 0; part < inst->bone_count; part++) {
             frame = (MdlFrame *)((s32)inst->data +
-                                 gs_dbuff_index * (inst->bone_count * 0x140 + 0x200));
+                                 gs_dbuff_index *
+                                         (inst->bone_count * sizeof(MdlBone) + sizeof(MdlFrame)));
             if (area) {
                 part_state = &area->part_states[part];
                 if (!part_state->flags.f.b0) {
@@ -91,7 +93,8 @@ void Coll_QueryMapCells(CollHit *hit, MdlInst *inst, CollSegment *ray, u8 mask, 
             }
             group_data = (CollMeshGroups *)(file + group->hitg_offset);
             strip = (CollMeshStrip *)(file + group->hitg_offsets[layer]);
-            verts = (u8 *)(file + group->unk_4);
+            verts = file + group->unk_4;
+            /* The cast keeps retail's second computation of the sphere's address below. */
             sceVu0CopyVector(&group_center, &((CollMeshGroups *)group_data)->spheres[layer]);
             group_center.w = 1.0f;
             sceVu0ApplyMatrix(&group_center, &mtx, &group_center);
@@ -113,20 +116,20 @@ void Coll_QueryMapCells(CollHit *hit, MdlInst *inst, CollSegment *ray, u8 mask, 
                 if (game_settings.only_strip != -1 && i != game_settings.only_strip) {
                     continue;
                 }
-                strip_head = verts + strip->vertex_offset;
-                if (strip_head[0xC] & 1) {
+                strip_data = (CollStripVertices *)(verts + strip->vertex_offset);
+                if (strip_data->corners[0].two_sided) {
                     two_sided = 1;
                 }
-                vertex = (CollMeshVertex *)(strip_head + 0x20);
-                sceVu0CopyVector(&tri[0], strip_head);
+                vertex = strip_data->vertices;
+                sceVu0CopyVector(&tri[0], &strip_data->corners[0].x);
                 tri[0].w = 1.0f;
-                sceVu0CopyVector(&tri[1], strip_head + 0x10);
+                sceVu0CopyVector(&tri[1], &strip_data->corners[1].x);
                 tri[1].w = 1.0f;
                 sceVu0ApplyMatrix(&tri[0], &mtx, &tri[0]);
                 sceVu0ApplyMatrix(&tri[1], &mtx, &tri[1]);
                 for (tri_index = 0; tri_index < strip->vertex_count - 2; tri_index++, vertex++) {
                     corner = &tri[(tri_index + 2) % 3];
-                    sceVu0CopyVector(corner, vertex);
+                    sceVu0CopyVector(corner, &vertex->x);
                     corner->w = 1.0f;
                     sceVu0ApplyMatrix(corner, &mtx, corner);
                     if (game_settings.only_triangle != -1 &&
