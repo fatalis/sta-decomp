@@ -2222,4 +2222,4 @@ s32 Mc_CheckRoom(s32 port, s32 slot, u32 need) {
     return need;
 }
 
-const s32 pad_get_connected_rodata_001FE6B8[0x2] = { 0, 0 };
+const s32 pad_rodata_001FE6B8[0x2] = { 0, 0 };

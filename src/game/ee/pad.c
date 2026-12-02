@@ -1,6 +1,77 @@
 #include "game/input_port.h"
 #include "sdk/libpad.h"
 
+s32 Pad_Read(PadPort *pad, s32 port, s32 slot) {
+    PadRecord rec;
+    s32 old_type;
+
+    old_type = pad->type;
+    if (scePadRead(port, slot, (u8 *)&rec) == 0) {
+        return 0;
+    }
+    if (rec.status == 0) {
+        pad->type = rec.id >> 4;
+        if (old_type != 0 && pad->type != old_type) {
+            return -1;
+        }
+        pad->rec = rec;
+        pad->rec.buttons = ~pad->rec.buttons;
+    }
+    return 1;
+}
+
+void Pad_StepRepeat(PadPort *pad) {
+    s32 i;
+    u16 bit;
+    PadRepeat *rep;
+
+    pad->rec.repeated = 0;
+    for (i = 0; i < 16; i++) {
+        bit = 1 << i;
+        if (pad->repeat_mask & bit) {
+            rep = &pad->repeat[i];
+            if (!(pad->rec.buttons & bit)) {
+                rep->state = 0;
+            } else if (pad->rec.pressed & bit) {
+                pad->rec.repeated |= bit;
+                rep->state = 1;
+                rep->count = rep->delay;
+            } else if (--rep->count == 0) {
+                pad->rec.repeated |= bit;
+                rep->state = 2;
+                rep->count = rep->interval;
+            }
+        }
+    }
+}
+
+s32 Pad_Init(s32 mode) {
+    PadPort *pad;
+    s32 i;
+
+    pad_state.open[0] = 0;
+    pad_state.open[1] = 0;
+    pad = pad_state.ports;
+    for (i = 0; i < 8; i++) {
+        pad->rec.pressed = 0;
+        pad->rec.repeated = 0;
+        pad->repeat_mask = 0;
+        pad->phase = 0;
+        pad->type = 0;
+        pad->mode = -1;
+        pad->req_mode = -1;
+        pad->lock = 0;
+        pad->unk_182 = 0;
+        pad++;
+    }
+    return scePadInit(mode);
+}
+
+s32 Pad_PortOpen(s32 port, s32 slot) {
+    pad_state.open[port] |= 1 << slot;
+    return scePadPortOpen(port, slot, &pad_state.ports[port * 4 + slot]);
+}
+
 void Pad_UpdateAll(void) {
     u8 act[6];
     s32 port;
@@ -243,3 +314,127 @@ read_pad:
         }
     }
 }
+
+s32 Pad_GetState(s32 port, s32 slot) {
+    return pad_state.ports[port * 4 + slot].state;
+}
+
+u8 Pad_GetMode(s32 port, s32 slot) {
+    return pad_state.ports[port * 4 + slot].mode;
+}
+
+s32 Pad_GetReqState(s32 port, s32 slot) {
+    return pad_state.ports[port * 4 + slot].req_state;
+}
+
+PadRecord *Pad_GetRecord(s32 port, s32 slot) {
+    return &pad_state.ports[port * 4 + slot].rec;
+}
+
+u16 Pad_GetHeld(s32 port, s32 slot) {
+    return pad_state.ports[port * 4 + slot].rec.buttons;
+}
+
+u16 Pad_GetPressed(s32 port, s32 slot) {
+    return pad_state.ports[port * 4 + slot].rec.pressed;
+}
+
+u16 Pad_GetRepeated(s32 port, s32 slot) {
+    return pad_state.ports[port * 4 + slot].rec.repeated;
+}
+
+void Pad_SetRepeat(s32 port, s32 slot, u16 mask, u16 delay, u16 interval) {
+    PadPort *pad = &pad_state.ports[port * 4 + slot];
+    s32 i;
+
+    pad->repeat_mask |= mask;
+    for (i = 0; i < 16; i++) {
+        if ((mask >> i) & 1) {
+            pad->repeat[i].delay = delay;
+            pad->repeat[i].interval = interval;
+            pad->repeat[i].count = 0;
+            pad->repeat[i].state = 0;
+        }
+    }
+}
+
+void Pad_ClearRepeat(s32 port, s32 slot, u16 mask) {
+    PadPort *pad = &pad_state.ports[port * 4 + slot];
+
+    pad->repeat_mask &= ~mask;
+}
+
+void Pad_SetActBuffer(s32 port, s32 slot, u8 *src) {
+    s32 i;
+    u8 *dst = pad_state.ports[port * 4 + slot].act;
+
+    for (i = 0; i < 6; i++) {
+        *dst++ = src[i];
+    }
+}
+
+void Pad_SetRumble(s32 port, s32 slot, u32 level_in) {
+    u8 level = (u8)level_in;
+    PadPort *pad = &pad_state.ports[port * 4 + slot];
+
+    if (!pad->unk_182) {
+        if (level) {
+            pad->act[0] = 1;
+        } else {
+            pad->act[0] = 0;
+        }
+    }
+    pad->act[1] = level;
+}
+
+void Pad_SetRumbleSmall(s32 port, s32 slot, u16 level) {
+    PadPort *pad = &pad_state.ports[port * 4 + slot];
+
+    if (pad->unk_182) {
+        pad->act[0] = level;
+    }
+}
+
+void Pad_SetEnabled(s32 port, s32 slot, u8 on) {
+    pad_state.ports[port * 4 + slot].unk_182 = on;
+}
+
+void Pad_RequestDigital(s32 port, s32 slot, s8 lock) {
+    PadPort *pad = &pad_state.ports[port * 4 + slot];
+
+    pad->lock = lock;
+    pad->req_mode = 0;
+}
+
+s32 Pad_RequestAnalog(s32 port, s32 slot, s32 lock) {
+    PadPort *pad = &pad_state.ports[port * 4 + slot];
+
+    if (!(pad->flags & 1)) {
+        return 0;
+    }
+    pad->lock = lock;
+    pad->req_mode = 1;
+    return 1;
+}
+
+/* mode == 1 with flags bit 2 clear, tested as one doubleword (only this spelling matches) */
+typedef struct {
+    u8 pad[0x178];
+    u64 dw_178;
+} PadPortWords;
+
+s32 Pad_RequestPressure(s32 port, s32 slot) {
+    PadPort *pad = &pad_state.ports[port * 4 + slot];
+
+    if ((((PadPortWords *)pad)->dw_178 & 0xFF040000000000) == 0x1000000000000) {
+        return 0;
+    }
+    pad->req_mode = 2;
+    return 1;
+}
+
+s32 Pad_GetConnected(s32 port, s32 slot) {
+    return pad_state.ports[port * 4 + slot].mode;
+}
+
+PadState pad_state;
