@@ -47,7 +47,6 @@ extern s32 frame_inc_sdata_00201C80;
 extern s32 fx_sbss_00201F98;
 extern s32 fx_sbss_00201F9C;
 extern struct Texture *fx_sbss_00201FA0;
-extern u16 fx_spawn_sbss_00201FDC;
 extern f32 gfx_build_view_matrices_sbss_00201F58, gfx_build_view_matrices_sbss_00201F5C,
         gfx_build_view_matrices_sbss_00201F60, gfx_build_view_matrices_sbss_00201F64,
         gfx_build_view_matrices_sbss_00201F68, gfx_build_view_matrices_sbss_00201F6C,
@@ -107,17 +106,11 @@ extern u16 screen_fx_begin_sbss_00201F04;
 extern u16 screen_fx_begin_sbss_00201F08;
 extern s32 sfx_all_bss_0033F6D0[];
 extern s32 sfx_all_sbss_00201F2C;
-extern s32 sfx_all_sbss_00201FB0;
-extern u8 sfx_all_sbss_00201FE0;
-extern s32 sfx_all_sbss_00201FE4;
 extern s32 sfx_all_sdata_00201C98;
-extern u16 sfx_all_sdata_00201C9C;
-extern u16 sfx_all_sdata_00201CA4;
 extern s32 sfx_all_sdata_00201CA8;
 extern s32 sfx_all_sdata_00201CB8;
 extern s32 sfx_create_sdata_00201CAC;
 extern u32 sfx_system_sbss_00201FAC;
-extern u16 sfx_system_sdata_00201CA0;
 extern s32 sfx_system_sdata_00201CB0;
 extern s32 tex_resident_sbss_00202018;
 extern s32 texture_anim_sbss_00201FEC;

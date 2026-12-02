@@ -8,7 +8,6 @@
 #include "game/model.h"
 #include "game/entity.h"
 
-extern FxLink *sfx_system_sbss_00201FD4;
 extern Actor *player_sbss_002022E4;
 
 static inline MdlFrame *getO(FxPrim *n) {

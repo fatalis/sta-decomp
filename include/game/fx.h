@@ -430,4 +430,11 @@ typedef struct {
     u16 next;
     u16 sibling;
 } FxLink;
+extern FxLink *sfx_system_sbss_00201FD4;
+extern u16 sfx_system_sbss_00201FD8;
+extern u16 sfx_all_sdata_00201C9C, sfx_system_sdata_00201CA0, sfx_all_sdata_00201CA4;
+extern s32 sfx_all_sbss_00201FB0;
+extern u16 fx_spawn_sbss_00201FDC;
+extern u8 sfx_all_sbss_00201FE0;
+extern s32 sfx_all_sbss_00201FE4;
 #endif

@@ -19,8 +19,6 @@ typedef struct {
     f32 v[12];
 } FxPrimWords;
 
-extern FxLink *sfx_system_sbss_00201FD4;
-
 s32 Sfx_UpdateNode(FxInstance *o, f32 dt);
 void Sfx_ResetTree(FxInstance *t, FxNode *n);
 void Fx_UpdateChildren(FxInstance *, f32, s8);
@@ -451,3 +449,20 @@ s32 Sfx_LoadStam(MemPoolBlock *file, MdlRes ***models, u32 n) {
 /* .bss */
 MdlPool sfx_all_bss_0042D7E0;
 s32 sfx_all_sdata_00201C98 = 1;
+/* .sbss, from the top down (CodeWarrior writes it in reverse) */
+s32 sfx_all_sbss_00201FE4;
+u8 sfx_all_sbss_00201FE0;
+u16 fx_spawn_sbss_00201FDC;
+u16 sfx_system_sbss_00201FD8;
+FxLink *sfx_system_sbss_00201FD4;
+
+FxPrim (*sfx_all_sbss_00201FD0)[2];
+
+s32 sfx_all_sbss_00201FCC;
+s32 sfx_all_sbss_00201FC8;
+s32 sfx_all_sbss_00201FC4;
+FxParticle *sfx_system_sbss_00201FC0;
+s32 sfx_all_sbss_00201FBC;
+s32 sfx_all_sbss_00201FB8;
+s32 sfx_all_sbss_00201FB4;
+s32 sfx_all_sbss_00201FB0;

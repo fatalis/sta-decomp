@@ -7,8 +7,6 @@
 #include "game/entity.h"
 #include "game/data.h"
 
-extern FxLink *sfx_system_sbss_00201FD4;
-
 void Sfx_DrawBillboard(FxInstance *e, FxNode *sub, FxEmitter *m, FxDraw *s) {
     Vec t;
     Qword tag;

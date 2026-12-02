@@ -853,8 +853,7 @@ segments:
       - [0x101C84, .sdata, game/core/random_next]
       - [0x101C8C, .sdata, game/math/noise_fbm]
       - [0x101C98, .sdata, game/effect/sfx_all]
-      - [0x101C9C, .sdata, game/data/sfx_sdata]
-      - [0x101CA8, .sdata, game/effect/sfx_system]
+      - [0x101C9C, .sdata, game/effect/sfx_system]
       - [0x101CB4, .sdata, game/gfx/texture_hash]
       - [0x101CB8, .sdata, game/data/sfx_model_tags]
       - [0x101CC0, .sdata, game/core/timer_init]
@@ -907,7 +906,7 @@ segments:
       - { start: 0x101E80, type: .sbss, vram: 0x00201F94, name: game/effect/fx }
       - { start: 0x101E80, type: .sbss, vram: 0x00201FA4, name: game/script/script }
       - { start: 0x101E80, type: .sbss, vram: 0x00201FAC, name: game/effect/sfx }
-      - { start: 0x101E80, type: .sbss, vram: 0x00201FB0, name: game/data/sfx_sbss }
+      - { start: 0x101E80, type: .sbss, vram: 0x00201FB0, name: game/effect/sfx_all }
       - { start: 0x101E80, type: .sbss, vram: 0x00201FE8, name: game/effect/sfx_system }
       - { start: 0x101E80, type: .sbss, vram: 0x00201FEC, name: game/data/texture_anim_state }
       - { start: 0x101E80, type: .sbss, vram: 0x00201FF0, name: game/model/model_layer }

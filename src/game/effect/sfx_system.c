@@ -8,9 +8,6 @@
 #include "game/model.h"
 #include "game/texture.h"
 
-extern FxLink *sfx_system_sbss_00201FD4;
-extern u16 sfx_system_sbss_00201FD8;
-
 void Sfx_LoadSystemStam(void);
 
 s8 Sfx_BuildNodeTree(s8 *base, StamChunk *n, s8 idx, FxNode *tbl) {
@@ -185,6 +182,9 @@ u16 Sfx_GetFreeSlots(void) {
 
 /* .bss */
 MemPool sfx_system_bss_0042D850;
+u16 sfx_all_sdata_00201C9C = 0xFFFF;
+u16 sfx_system_sdata_00201CA0 = 0xFFFF;
+u16 sfx_all_sdata_00201CA4 = 0xFFFF;
 s32 sfx_all_sdata_00201CA8 = 0x49535453;
 s32 sfx_create_sdata_00201CAC = 0x61545452;
 s32 sfx_system_sdata_00201CB0 = 0x61495450;

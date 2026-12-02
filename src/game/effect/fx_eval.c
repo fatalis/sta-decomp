@@ -2,9 +2,6 @@
 #include "game/math.h"
 #include "sdk/math.h"
 
-extern FxLink *sfx_system_sbss_00201FD4;
-extern u16 sfx_system_sbss_00201FD8;
-
 void Fx_EvalTrackB(FxSample *a0, FxEmitter *a1, f32 f) {
     s8 *base;
     s8 *p;

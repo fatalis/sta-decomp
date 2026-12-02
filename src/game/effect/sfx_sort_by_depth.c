@@ -3,8 +3,6 @@
 #include "sdk/libvu0.h"
 #include "game/entity.h"
 
-extern FxLink *sfx_system_sbss_00201FD4;
-
 static inline void finishSwap(u16 left, u16 right) {
     sfx_system_sbss_00201FD4[left].next = sfx_system_sbss_00201FD4[right].next;
     sfx_system_sbss_00201FD4[left].prev = right;
