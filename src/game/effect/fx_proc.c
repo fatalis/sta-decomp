@@ -229,7 +229,7 @@ static inline void FxProc_OrbitPoint(Vec *out, f32 t, Actor *actor, FxParticle *
     out->w = 1.0f;
     sceVu0RotMatrixY(&rot, &mtx_identity, FxProc_WrapAngle(angle));
     sceVu0ApplyMatrix(out, &rot, out);
-    sceVu0AddVector(out, Enemy_Ptr6F0(actor), out);
+    sceVu0AddVector(out, Enemy_GetBodyPosPtr(actor), out);
     out->y += part->param_vec.y;
     out->w = 1.0f;
 }
@@ -294,7 +294,7 @@ void FxProc_ChaseEnemy(FxParticle *part, f32 dt) {
             FxProc_OrbitPoint(&goal, t, actor, part);
             break;
         case 4:
-            sceVu0CopyVector(&goal, Enemy_Ptr6F0(actor));
+            sceVu0CopyVector(&goal, Enemy_GetBodyPosPtr(actor));
             break;
         }
         step *= dt;
@@ -312,10 +312,10 @@ void FxProc_ChaseEnemy(FxParticle *part, f32 dt) {
             done = wait < part->work.y;
         }
         if (phase == 3) {
-            done = 1.8f * radius < Vec_Distance((Vec *)(Enemy_Ptr6F0(actor)), &part->pos);
+            done = 1.8f * radius < Vec_Distance((Vec *)(Enemy_GetBodyPosPtr(actor)), &part->pos);
         }
         if (phase == 4) {
-            done = Vec_Distance((Vec *)(Enemy_Ptr6F0(actor)), &part->pos) < 100.0f;
+            done = Vec_Distance((Vec *)(Enemy_GetBodyPosPtr(actor)), &part->pos) < 100.0f;
             if (done) {
                 EnemyScr_Event2015(
                         actor, (u8)(FxProc_PlayerAreaLoaded() ? (*player_map_area)->id : 0), 3, 0);
@@ -390,7 +390,7 @@ void FxProc_FireAtTarget(FxParticle *part, f32 dt) {
     sceVu0ApplyMatrix(&from, &mtx, &from);
     sceVu0ApplyMatrix(&to, &mtx, &to);
     radius = part->params[0];
-    for (actor = ActorList_NextB(); actor != NULL; actor = ActorList_NextTargetable()) {
+    for (actor = ActorList_FirstActive(); actor != NULL; actor = ActorList_NextActive()) {
         if (actor->id && Proj_FindTarget(&from, &to, actor, &hit_part, &hit_pos, radius)) {
             hit = 1;
             goto found;
@@ -998,7 +998,7 @@ void FxProc_UpdateBeam(FxParticle *part, f32 dt_in) {
         end.w = 1.0f;
     }
     d = part->param_vec.z;
-    for (actor = ActorList_NextB(); actor != NULL; actor = ActorList_NextTargetable()) {
+    for (actor = ActorList_FirstActive(); actor != NULL; actor = ActorList_NextActive()) {
         if (actor->id && Proj_FindTarget(&part->pos, &end, actor, &hit_part, &target_pos, d)) {
             hit = 1;
             goto found;
@@ -1141,7 +1141,7 @@ void FxProc_InitHomeOnEnemy(FxParticle *part) {
         part->work.z = 0.0f;
     }
     if (actor) {
-        sceVu0CopyVector(&target_pos, Enemy_Ptr6F0(actor));
+        sceVu0CopyVector(&target_pos, Enemy_GetBodyPosPtr(actor));
         if (part->local) {
             Fx_GetWorldMatrix(part, &mtx);
             sceVu0CopyVector(&pos, &mtx.m[3]);
@@ -1546,7 +1546,8 @@ void FxProc_InitHomeOnPlayer(FxParticle *part) {
     Vec target;
     f32 strength;
 
-    sceVu0CopyVector(&target, (void *)((s32)Enemy_Ptr6F0((void *)(*(s32 *)&player_sbss_002022E4))));
+    sceVu0CopyVector(
+            &target, (void *)((s32)Enemy_GetBodyPosPtr((void *)(*(s32 *)&player_sbss_002022E4))));
     sceVu0SubVector(&delta, &target, &part->pos);
     strength = sqrtf(delta.x * delta.x + delta.z * delta.z);
     strength = (0.05f - strength) / 0.1f;
@@ -1607,7 +1608,7 @@ void FxProc_SeekEnemyInCone(FxParticle *part, f32 dt) {
         }
     }
     if (actor != NULL) {
-        sceVu0CopyVector(&goal, Enemy_Ptr6F0(actor));
+        sceVu0CopyVector(&goal, Enemy_GetBodyPosPtr(actor));
     } else if (state.seek.to_point) {
         sceVu0CopyVector(&goal, &part->work);
         goal.w = 1.0f;
@@ -1647,7 +1648,7 @@ void FxProc_InitSeekCone(FxParticle *part) {
     sceVu0CopyVector(&dir, &part->inst->m.m[2]);
     actor = Proj_FindEnemyInCone(&origin, &dir, 1, fx_seek_range[0], 1.5707964f, 1.5707964f);
     if (actor != NULL) {
-        sceVu0CopyVector(&target_pos, Enemy_Ptr6F0(actor));
+        sceVu0CopyVector(&target_pos, Enemy_GetBodyPosPtr(actor));
         sceVu0SubVector(&delta, &target_pos, &part->pos);
         strength = (0.05f - sqrtf(delta.x * delta.x + delta.z * delta.z)) / 0.1f;
         strength *= 0.001f;

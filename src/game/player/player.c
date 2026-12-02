@@ -260,7 +260,7 @@ void Player_DrawWeapon(Actor *o) {
     if (o == NULL) {
         return;
     }
-    if (!o->unk_5A0_0 || !o->unk_5A0_2) {
+    if (!o->spawned || !o->active) {
         return;
     }
     h = o->body->inst;
@@ -282,7 +282,7 @@ void Player_DrawWeapon(Actor *o) {
     Mdl_DrawLitWrap(s1, NULL, &x->center, &s1->bones[1].base, 0, 2);
     Fog_ApplyDefault();
     for (i = 0; i < o->unk_78; i++) {
-        v = o->unk_9A[1][i];
+        v = o->bone_draw_parts[i];
         p = o->part_defs[v];
         if ((u32)i <= 1 || i == 15 || i == 29) {
             continue;
@@ -295,7 +295,7 @@ void Player_DrawWeapon(Actor *o) {
         if (!c2.unk_0_3) {
             Mdl_DrawMeshesC(*(*h)->res, *h, s1, i, c2, 0);
         }
-        k = o->unk_9A[2][i];
+        k = o->bone_hit_parts[i];
         p = o->part_defs[k];
         e = &o->parts[k];
         if (k == 0xFF) {
@@ -3277,7 +3277,7 @@ static void Player_SetArmMotion(f32 t, f32 b, u16 idx, s32 flags, f32 c) {
     q = &e->unk_2;
     Mdl_SetBoneRotation(s->inst, a, c * (0.0078125f * u2f(e->unk_1)),
             0.033333335f * (b + u2f(q->unk_0)), 0.033333335f * u2f(q->unk_5));
-    sceVu0CopyVector(&s->body->unk_A0, &vec_zero);
+    sceVu0CopyVector(&s->body->prev_root_pos, &vec_zero);
     if (flags & 2) {
         s->unk_3D6_7 = 1;
     } else {
@@ -4300,7 +4300,7 @@ void Player_Destroy(void) {
         Tex_Release(temp_s0->unk_3B0);
         Tex_Release(temp_s0->unk_3B4);
         Tex_Release(temp_s0->unk_450);
-        Pool_Free(enemy_list_sbss_00202278, temp_s0->textures);
+        Pool_Free(enemy_pool, temp_s0->textures);
         Enemy_Destroy(Actor_GetHandle(player_sbss_002022E4));
         player_sbss_002022E4 = NULL;
     }
@@ -4319,13 +4319,13 @@ void Player_LoadModel(Actor *a, f32 dt) {
     a->update = PlayerProc_Update;
     a->update_move = PlayerProc_UpdateMove;
     a->attack = PlayerProc_Attack;
-    a->unk_4AE = -1;
+    a->light_index = -1;
     o->body->ctl.unk_370 = 0;
     o->body->ctl.status = player_sdata_00201E20;
     o->body->ctl.unk_3B8 = -1;
     o->body->ctl.unk_3BA = -1;
     o->weapon_type = 0;
-    Arc_LoadFile(0x374169A, enemy_list_sbss_00202278, &o->textures, (u32 *)&tmp);
+    Arc_LoadFile(0x374169A, enemy_pool, &o->textures, (u32 *)&tmp);
     o->unk_3B0 = Tex_Find(Tex_HashName("RIFLE01"), o->textures);
     o->unk_3B4 = Tex_Find(Tex_HashName("JYO"), o->textures);
     o->tex[0] = Tex_Find(Tex_HashName("DM_09"), o->textures);

@@ -1,42 +1,42 @@
 #include "actor.h"
 #include "game/gfx.h"
 
-static inline s32 bankSize(MdlInst *model) {
-    return model->bone_count * 0x140 + 0x200;
+static inline s32 Enemy_FrameStrideInline(MdlInst *inst) {
+    return inst->bone_count * 0x140 + 0x200;
 }
 
-static inline MdlBoneFlags *partFlags(u8 *frame, s32 index) {
-    return &((MdlFrame *)frame)->bones[index].flags;
+static inline MdlBoneFlags *Enemy_BoneFlagsInline(u8 *frame, s32 idx) {
+    return &((MdlFrame *)frame)->bones[idx].flags;
 }
 
-void Enemy_InitPartState(Actor *actor, u8 index) {
-    s32 currentIndex;
-    u8 *currentData;
-    s32 currentOffset;
-    u8 *otherData;
-    s32 otherIndex;
-    u8 *otherBase;
+void Enemy_ReattachPart(Actor *actor, u8 idx) {
+    s32 cur_bone;
+    u8 *cur_data;
+    s32 cur_offset;
+    u8 *other_data;
+    s32 other_bone;
+    u8 *other_base;
     u8 count;
 
-    currentIndex = actor->part_defs[index]->bone + 1;
-    currentData = (*actor->body->inst)->data;
-    currentOffset = gs_dbuff_index * bankSize(*actor->body->inst);
-    otherData = (*actor->body->inst)->data;
-    otherIndex = actor->part_defs[index]->bone + 1;
-    otherBase = otherData + !gs_dbuff_index * bankSize(*actor->body->inst);
-    if (partFlags(currentData + currentOffset, currentIndex)->detached ||
-            partFlags(otherBase, otherIndex)->detached) {
+    cur_bone = actor->part_defs[idx]->bone + 1;
+    cur_data = (*actor->body->inst)->data;
+    cur_offset = gs_dbuff_index * Enemy_FrameStrideInline(*actor->body->inst);
+    other_data = (*actor->body->inst)->data;
+    other_bone = actor->part_defs[idx]->bone + 1;
+    other_base = other_data + !gs_dbuff_index * Enemy_FrameStrideInline(*actor->body->inst);
+    if (Enemy_BoneFlagsInline(cur_data + cur_offset, cur_bone)->detached ||
+            Enemy_BoneFlagsInline(other_base, other_bone)->detached) {
         u8 i;
 
-        partFlags(currentData + currentOffset, currentIndex)->detached = 0;
-        partFlags(otherBase, otherIndex)->detached = 0;
-        count = actor->unk_80;
+        Enemy_BoneFlagsInline(cur_data + cur_offset, cur_bone)->detached = 0;
+        Enemy_BoneFlagsInline(other_base, other_bone)->detached = 0;
+        count = actor->detached_count;
         for (i = 0; i < count; i++) {
-            if (actor->pad_520[i] == index) {
-                for (; i < actor->unk_80 - 1; i++) {
-                    actor->pad_520[i] = actor->pad_520[i + 1];
+            if (actor->detached_parts[i] == idx) {
+                for (; i < actor->detached_count - 1; i++) {
+                    actor->detached_parts[i] = actor->detached_parts[i + 1];
                 }
-                actor->unk_80--;
+                actor->detached_count--;
                 return;
             }
         }

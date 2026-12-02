@@ -1,29 +1,29 @@
 #include "actor.h"
 #include "game/enemy.h"
 
-u32 Enemy_GetPartFlagS(Actor *o, u8 i) {
-    return o->part_defs[i]->unk_2D_3;
+u32 Enemy_GetPartFlagS(Actor *actor, u8 idx) {
+    return actor->part_defs[idx]->unk_2D_3;
 }
 
-s32 Enemy_GetMotionFrame(Actor *arg0) {
-    MapSpawn *s;
-    MapSpawn *t;
-    u16 i;
+s32 Enemy_GetSpawnGroup(Actor *actor) {
+    MapSpawn *spawn;
+    MapSpawn *spawn_b;
+    u16 spawn_idx;
     MapObjArea **area;
 
-    area = arg0->area;
-    i = arg0->spawn_index;
+    area = actor->area;
+    spawn_idx = actor->spawn_index;
     if (area != NULL) {
-        s = &(*area)->spawns[i];
+        spawn = &(*area)->spawns[spawn_idx];
     } else {
-        s = NULL;
+        spawn = NULL;
     }
-    if (s != NULL) {
-        t = NULL;
+    if (spawn != NULL) {
+        spawn_b = NULL;
         if (area != NULL) {
-            t = &(*area)->spawns[i];
+            spawn_b = &(*area)->spawns[spawn_idx];
         }
-        return t->unk_2F;
+        return spawn_b->unk_2F;
     }
     return 0;
 }

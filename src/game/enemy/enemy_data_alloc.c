@@ -2,28 +2,28 @@
 #include "sdk/string.h"
 #include "game/core.h"
 
-static inline s32 registerEnemyData(Actor ***handle) {
-    Actor *data;
+static inline s32 EnemyData_RegisterInline(Actor ***handle) {
+    Actor *actor;
     u16 slot;
 
     if (!handle) {
         return 0;
     }
-    data = **handle;
-    memset(data, 0, sizeof(Actor));
-    slot = enemy_list_bss_004A4570.free_slots[--enemy_list_bss_004A4570.free_count];
-    data->slot = slot;
-    enemy_list_bss_004A4570.handles[slot] = *handle;
+    actor = **handle;
+    memset(actor, 0, sizeof(Actor));
+    slot = actor_list.free_slots[--actor_list.free_count];
+    actor->slot = slot;
+    actor_list.handles[slot] = *handle;
     return 1;
 }
 
 Actor **EnemyData_Alloc(u16 id) {
-    Actor **handle = Pool_Alloc(enemy_list_sbss_00202278, sizeof(Actor));
+    Actor **handle = Pool_Alloc(enemy_pool, sizeof(Actor));
 
-    if (!registerEnemyData(&handle)) {
+    if (!EnemyData_RegisterInline(&handle)) {
         return NULL;
     }
     (*handle)->id = id;
-    EnemyMgr_ReleaseData(handle);
+    EnemyMgr_RequestData(handle);
     return handle;
 }

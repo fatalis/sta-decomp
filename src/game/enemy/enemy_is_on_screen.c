@@ -2,40 +2,40 @@
 #include "sdk/libvu0.h"
 #include "sdk/math.h"
 
-static inline MapSpawn *getScreenSizeEntry(MapObjArea **area, u16 index) {
-    return area ? &(*area)->spawns[index] : NULL;
+static inline MapSpawn *Enemy_GetSpawnInline(MapObjArea **area, u16 spawn_idx) {
+    return area ? &(*area)->spawns[spawn_idx] : NULL;
 }
 
-static inline void getScreenSize(Actor *actor, f32 *outWidth, f32 *outHeight) {
+static inline void Enemy_GetHomeAreaSizeInline(Actor *actor, f32 *out_width, f32 *out_height) {
     f32 width = 4000.0f;
     f32 height = 4000.0f;
 
     if (!actor->own_ids) {
-        MapSpawn *entry = getScreenSizeEntry(actor->area, actor->spawn_index);
+        MapSpawn *entry = Enemy_GetSpawnInline(actor->area, actor->spawn_index);
 
         if (entry) {
             width = u2f(entry->width);
             height = u2f(entry->height);
         }
     }
-    if (outWidth) {
-        *outWidth = width;
+    if (out_width) {
+        *out_width = width;
     }
-    if (outHeight) {
-        *outHeight = height;
+    if (out_height) {
+        *out_height = height;
     }
 }
 
-u8 Enemy_IsOnScreen(Actor *actor, f32 *out) {
+u8 Enemy_IsInHomeArea(Actor *actor, f32 *out) {
     u8 visible = 0;
     Vec offset;
     f32 width = 0.0f;
     f32 height = 0.0f;
     f32 horizontal, vertical;
-    f32 heightRatio, widthRatio;
+    f32 height_ratio, width_ratio;
 
-    getScreenSize(actor, &width, &height);
-    sceVu0CopyVector(&offset, &actor->enemy.unk_70[4]);
+    Enemy_GetHomeAreaSizeInline(actor, &width, &height);
+    sceVu0CopyVector(&offset, &actor->enemy.home_pos);
     sceVu0SubVector(&offset, &actor->body->ctl.body->pos, &offset);
     vertical = offset.y;
     if (vertical < 0.0f) {
@@ -52,15 +52,15 @@ u8 Enemy_IsOnScreen(Actor *actor, f32 *out) {
     if (vertical < height && horizontal < width) {
         visible = 1;
     }
-    heightRatio = vertical / height;
-    widthRatio = horizontal / width;
-    if (widthRatio < heightRatio) {
-        widthRatio = heightRatio;
+    height_ratio = vertical / height;
+    width_ratio = horizontal / width;
+    if (width_ratio < height_ratio) {
+        width_ratio = height_ratio;
     }
-    actor->enemy.unk_10C = widthRatio;
+    actor->enemy.home_extent = width_ratio;
     return visible;
 }
 
-void Enemy_GetScreenSize(Actor *actor, f32 *outWidth, f32 *outHeight) {
-    getScreenSize(actor, outWidth, outHeight);
+void Enemy_GetHomeAreaSize(Actor *actor, f32 *out_width, f32 *out_height) {
+    Enemy_GetHomeAreaSizeInline(actor, out_width, out_height);
 }

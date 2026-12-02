@@ -23,7 +23,7 @@ void Actors_UpdateAll(f32 dt) {
     actor = ActorList_Next(&it1);
     if (actor != NULL) {
         do {
-            ActorList_SetCount(actor);
+            ActorList_SetCurrent(actor);
             Enemy_UpdateModelMatrix(actor);
             actor = ActorList_Next(&it1);
         } while (actor != NULL);
@@ -33,8 +33,8 @@ void Actors_UpdateAll(f32 dt) {
     actor = ActorList_Next(&it2);
     if (actor != NULL) {
         do {
-            ActorList_SetCount(actor);
-            if (!Enemy_Get5B1b2(actor) == 0) {
+            ActorList_SetCurrent(actor);
+            if (!Enemy_HasCameraFocus(actor) == 0) {
                 EnemyScr_Event2018(actor);
                 focus = actor;
                 break;
@@ -43,14 +43,14 @@ void Actors_UpdateAll(f32 dt) {
         } while (actor != NULL);
     }
     if (focus != NULL) {
-        Enemy_SetGlobalFlagF1C(1);
+        Enemy_SetCameraFocused(1);
         busy = 1;
         Game_SetBusy(1);
-        Camera_SetPosition(Enemy_Ptr700(focus), 0.9f);
-    } else if (Enemy_GetGlobalFlagF1C()) {
+        Camera_SetPosition(Enemy_GetCameraTargetPtr(focus), 0.9f);
+    } else if (Enemy_IsCameraFocused()) {
         busy = 0;
         Game_SetBusy(0);
-        Enemy_SetGlobalFlagF1C(0);
+        Enemy_SetCameraFocused(0);
     }
     if (busy || (u64)Player_IsActionLocked()) {
         Enemy_SetAiDisabled(1);
@@ -65,20 +65,20 @@ void Actors_UpdateAll(f32 dt) {
             actor = focus;
         }
         while (actor != NULL) {
-            ActorList_SetCount(actor);
+            ActorList_SetCurrent(actor);
             if (!Actor_IsPlayer(actor)) {
                 Enemy_UpdateDeath(actor, dt);
-                Enemy_UpdateTimer5C0(actor, dt);
-                Enemy_UpdateBlend5CC(actor, dt);
+                Enemy_UpdateFadeIn(actor, dt);
+                Enemy_UpdateLookBlend(actor, dt);
                 Enemy_UpdateTimers(actor, dt);
                 Enemy_UpdateFade(actor, dt);
-                Enemy_UpdateLerp(actor, dt);
+                Enemy_UpdateAlpha(actor, dt);
                 if (actor_tick_slot == idx % 8) {
-                    Enemy_Set5B4b2(actor, 1);
+                    Enemy_SetSightTick(actor, 1);
                 } else {
-                    Enemy_Set5B4b2(actor, 0);
+                    Enemy_SetSightTick(actor, 0);
                 }
-                Enemy_Set5B6b5(actor, Enemy_CheckReachable(actor));
+                Enemy_SetOutOfRange(actor, Enemy_CheckOutOfRange(actor));
             }
             idx++;
             actor = ActorList_Next(&it3);
@@ -96,7 +96,7 @@ void Actors_UpdateAll(f32 dt) {
         actor = ActorList_Next(&it4);
         if (actor != NULL) {
             do {
-                ActorList_SetCount(actor);
+                ActorList_SetCurrent(actor);
                 if (Actor_IsPlayer(actor) || actor == focus) {
                     Actor_UpdateTransform(actor, dt, 0);
                 } else if (!Actor_IsPlayer(actor)) {
@@ -113,8 +113,8 @@ void Actors_UpdateAll(f32 dt) {
         p = ActorList_Next(&it5);
         if (p != NULL) {
             do {
-                skip = (u8)Enemy_Get5B6b5(p);
-                ActorList_SetCount(p);
+                skip = (u8)Enemy_IsOutOfRange(p);
+                ActorList_SetCurrent(p);
                 Actor_UpdateTransform(p, dt, skip);
                 p = ActorList_Next(&it5);
             } while (p != NULL);
@@ -125,7 +125,7 @@ void Actors_UpdateAll(f32 dt) {
         actor = ActorList_Next(&it6);
         if (actor != NULL) {
             do {
-                ActorList_SetCount(actor);
+                ActorList_SetCurrent(actor);
                 if (Actor_IsPlayer(actor) || actor == focus) {
                     Actor_UpdateCollision(actor, dt, 0);
                 } else {
@@ -146,15 +146,15 @@ void Actors_UpdateAll(f32 dt) {
         actor = ActorList_Next(&it7);
         if (actor != NULL) {
             do {
-                skip = (u8)Enemy_Get5B6b5(actor);
-                ActorList_SetCount(actor);
+                skip = (u8)Enemy_IsOutOfRange(actor);
+                ActorList_SetCurrent(actor);
                 Actor_UpdateCollision(actor, dt, skip);
                 if ((u8)skip == 0) {
                     {
                         Actor *a = (Actor *)actor;
 
-                        if (a->enemy.unk_3_0 < 3) {
-                            a->enemy.unk_3_0 = a->enemy.unk_3_0 + 1;
+                        if (a->enemy.spawn_frames < 3) {
+                            a->enemy.spawn_frames = a->enemy.spawn_frames + 1;
                         }
                     }
                 }

@@ -2,32 +2,29 @@
 #include "actor.h"
 #include "game/enemy.h"
 
-void EnemyMgr_FreeSlot(Actor **arg0) {
+void EnemyMgr_ReleaseData(Actor **handle) {
     s16 idx;
 
-    idx = (*arg0)->data_slot - 1;
-    enemy_data_tbl_004A43B0.entries[idx].refCount--;
-    if (enemy_data_tbl_004A43B0.entries[idx].refCount <= 0) {
-        if (enemy_mgr_update_sdata_00201DA8 == idx &&
-                enemy_data_tbl_004A43B0.entries[idx].loaded == 0) {
-            if (enemy_data_tbl_004A43B0.entries[idx].dataHandle != NULL) {
-                Pool_Free(
-                        enemy_list_sbss_00202278, enemy_data_tbl_004A43B0.entries[idx].dataHandle);
-                enemy_data_tbl_004A43B0.entries[idx].dataHandle = NULL;
+    idx = (*handle)->data_slot - 1;
+    enemy_data_table.entries[idx].ref_count--;
+    if (enemy_data_table.entries[idx].ref_count <= 0) {
+        if (enemy_data_loading == idx && enemy_data_table.entries[idx].loaded == 0) {
+            if (enemy_data_table.entries[idx].data_handle != NULL) {
+                Pool_Free(enemy_pool, enemy_data_table.entries[idx].data_handle);
+                enemy_data_table.entries[idx].data_handle = NULL;
             }
-            if (enemy_mgr_update_sdata_00201DA8 != -1 &&
-                    enemy_data_tbl_004A43B0.entries[enemy_mgr_update_sdata_00201DA8].task != 0) {
-                Res_Free(enemy_data_tbl_004A43B0.entries[enemy_mgr_update_sdata_00201DA8].task);
-                enemy_data_tbl_004A43B0.entries[enemy_mgr_update_sdata_00201DA8].task = 0;
+            if (enemy_data_loading != -1 &&
+                    enemy_data_table.entries[enemy_data_loading].task != 0) {
+                Res_Free(enemy_data_table.entries[enemy_data_loading].task);
+                enemy_data_table.entries[enemy_data_loading].task = 0;
             }
-            enemy_mgr_update_sdata_00201DA8 = -1;
+            enemy_data_loading = -1;
         }
-        enemy_data_tbl_004A43B0.entries[idx].loaded = 0;
-        enemy_data_tbl_004A43B0.entries[idx].key = -1;
-        enemy_data_tbl_004A43B0.entries[idx].textures = NULL;
-        enemy_data_tbl_004A43B0.entries[idx].transferPending = 0;
+        enemy_data_table.entries[idx].loaded = 0;
+        enemy_data_table.entries[idx].key = -1;
+        enemy_data_table.entries[idx].textures = NULL;
+        enemy_data_table.entries[idx].lz_pending = 0;
     }
 }
 
-/* .bss */
-volatile EnemyDataTable enemy_data_tbl_004A43B0;
+volatile EnemyDataTable enemy_data_table;

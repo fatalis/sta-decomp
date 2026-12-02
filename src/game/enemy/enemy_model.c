@@ -12,116 +12,117 @@
              ((PI + (y)) < 0.0f ? TWO_PI : 0.0f)) -            \
             PI)
 
-void Enemy_UpdateModelMatrix(Actor *a) {
-    ActorCtl *p;
-    f32 *r;
+void Enemy_UpdateModelMatrix(Actor *actor) {
+    ActorCtl *ctl;
+    f32 *angle;
 
-    if (a == NULL || a->body == NULL) {
+    if (actor == NULL || actor->body == NULL) {
         return;
     }
-    p = &a->body->ctl;
-    p->model = a->model;
-    p->base = a->body;
-    p->parts = a->parts;
-    p->body = p->base;
-    p->def = a->def;
-    p->motions = a->motions;
-    p->inst_handle = p->base->inst;
-    if (p->inst_handle != NULL) {
-        p->inst = *p->inst_handle;
+    ctl = &actor->body->ctl;
+    ctl->model = actor->model;
+    ctl->base = actor->body;
+    ctl->parts = actor->parts;
+    ctl->body = ctl->base;
+    ctl->def = actor->def;
+    ctl->motions = actor->motions;
+    ctl->inst_handle = ctl->base->inst;
+    if (ctl->inst_handle != NULL) {
+        ctl->inst = *ctl->inst_handle;
     }
-    p->frame = Mdl_GetFrameData(p->inst_handle);
-    r = &p->base->rot.x;
-    *r = WRAPV(p->base->rot.x, *r);
-    r = &p->base->rot.y;
-    *r = WRAPV(p->base->rot.y, *r);
-    r = &p->base->rot.z;
-    *r = WRAPV(p->base->rot.z, *r);
-    sceVu0CopyVector(&p->base->unk_10, &p->base->pos);
-    sceVu0CopyVector(&p->base->unk_30, &p->base->rot);
-    sceVu0CopyMatrix(&p->body->m, &mtx_identity);
-    p->scale[0] = (f32)(u32)a->def->unk_244 * p->body->scale.x / 4096.0f;
-    p->scale[1] = (f32)(u32)a->def->unk_246 * p->body->scale.y / 4096.0f;
-    p->scale[2] = (f32)(u32)a->def->unk_248 * p->body->scale.z / 4096.0f;
-    p->body->m.m[0].x = p->scale[0];
-    p->body->m.m[1].y = p->scale[1];
-    p->body->m.m[2].z = p->scale[2];
-    sceVu0RotMatrixY(&p->unk_60, &p->body->m, WRAP(p->body->rot.y));
-    sceVu0CopyMatrix(&p->body->m, &p->unk_60);
-    sceVu0CopyVector(&p->body->m.m[3], &p->body->pos);
-    p->body->m.m[3].w = 1.0f;
-    sceVu0CopyVector(&p->pos, &p->base->pos);
-    sceVu0CopyVector(&p->velocity, &p->base->unk_40);
-    sceVu0CopyVector(&p->unk_A0, &vec_zero);
-    p->ground_hit.group_counts = 0;
+    ctl->frame = Mdl_GetFrameData(ctl->inst_handle);
+    angle = &ctl->base->rot.x;
+    *angle = WRAPV(ctl->base->rot.x, *angle);
+    angle = &ctl->base->rot.y;
+    *angle = WRAPV(ctl->base->rot.y, *angle);
+    angle = &ctl->base->rot.z;
+    *angle = WRAPV(ctl->base->rot.z, *angle);
+    sceVu0CopyVector(&ctl->base->unk_10, &ctl->base->pos);
+    sceVu0CopyVector(&ctl->base->unk_30, &ctl->base->rot);
+    sceVu0CopyMatrix(&ctl->body->m, &mtx_identity);
+    ctl->scale[0] = (f32)(u32)actor->def->scale_x * ctl->body->scale.x / 4096.0f;
+    ctl->scale[1] = (f32)(u32)actor->def->scale_y * ctl->body->scale.y / 4096.0f;
+    ctl->scale[2] = (f32)(u32)actor->def->scale_z * ctl->body->scale.z / 4096.0f;
+    ctl->body->m.m[0].x = ctl->scale[0];
+    ctl->body->m.m[1].y = ctl->scale[1];
+    ctl->body->m.m[2].z = ctl->scale[2];
+    sceVu0RotMatrixY(&ctl->orient, &ctl->body->m, WRAP(ctl->body->rot.y));
+    sceVu0CopyMatrix(&ctl->body->m, &ctl->orient);
+    sceVu0CopyVector(&ctl->body->m.m[3], &ctl->body->pos);
+    ctl->body->m.m[3].w = 1.0f;
+    sceVu0CopyVector(&ctl->pos, &ctl->base->pos);
+    sceVu0CopyVector(&ctl->velocity, &ctl->base->unk_40);
+    sceVu0CopyVector(&ctl->root_motion, &vec_zero);
+    ctl->ground_hit.group_counts = 0;
 }
 
 void ActorList_Init(MemPool *pool, struct MdlPool *models) {
     u16 i;
 
-    enemy_list_sbss_00202278 = pool;
-    enemy_list_sbss_00202280 = models;
-    memset(&enemy_list_bss_004A4570, 0, sizeof(ActorList));
+    enemy_pool = pool;
+    enemy_mdl_pool = models;
+    memset(&actor_list, 0, sizeof(ActorList));
     for (i = 0; i < 0x81; i++) {
-        enemy_list_bss_004A4570.free_slots[i] = i;
+        actor_list.free_slots[i] = i;
     }
-    enemy_list_bss_004A4570.free_count = 0x81;
+    actor_list.free_count = 0x81;
 }
 
-EnemyType *EnemyType_Get(s32 i) {
-    if (i < 0 || i > 0xFF) {
+EnemyType *EnemyType_Get(s32 id) {
+    if (id < 0 || id > 0xFF) {
         return NULL;
     }
-    if (!enemy_model_sbss_00202284) {
+    if (!enemy_type_file) {
         return NULL;
     }
-    return &((EnemyType *)(enemy_model_sbss_00202284 + 16))[i];
+    return &((EnemyType *)(enemy_type_file + 16))[id];
 }
 
 s32 EnemyType_LoadTable(MemPool *pool) {
-    u32 b;
-    u8 **a;
+    u32 size;
+    u8 **data;
 
-    Arc_LoadFile(0x3F114AF, pool, &a, &b);
-    enemy_model_sbss_00202284 = *a;
+    Arc_LoadFile(0x3F114AF, pool, &data, &size);
+    enemy_type_file = *data;
     return 0;
 }
 
-void Enemy_UpdateSfxTransform(Actor *arg0) {
+void Enemy_UpdateSfxTransform(Actor *actor) {
     f32 mtx[16];
-    f32 tmp[16];
-    MdlFrame *v;
+    f32 local[16];
+    MdlFrame *frame;
     s32 i;
-    ActorEffectDef *e;
-    s32 off;
-    s32 off4;
-    ActorBody *base;
-    ActorCtl *o;
-    MdlInst *h;
+    ActorEffectDef *effect;
+    s32 def_off;
+    s32 fx_off;
+    ActorBody *body;
+    ActorCtl *ctl;
+    MdlInst *inst;
 
-    if (arg0 != NULL) {
-        base = arg0->body;
-        o = &base->ctl;
-        if (base->ctl.def->has_effects) {
-            h = *base->inst;
+    if (actor != NULL) {
+        body = actor->body;
+        ctl = &body->ctl;
+        if (body->ctl.def->has_effects) {
+            inst = *body->inst;
             i = 0;
-            off = 0;
-            off4 = 0;
-            v = (MdlFrame *)((s32)h->data + gs_dbuff_index * (h->bone_count * 0x140 + 0x200));
+            def_off = 0;
+            fx_off = 0;
+            frame = (MdlFrame *)((s32)inst->data +
+                                 gs_dbuff_index * (inst->bone_count * 0x140 + 0x200));
             do {
-                e = ((ActorDef *)((s8 *)o->def + off))->effects;
-                if (e->sfx_id != 0) {
-                    sceVu0CopyMatrix(mtx, &v->bones[e->part + 1].m);
-                    Mtx_Compose(tmp, &e->pos, &e->rot, &e->scale);
-                    sceVu0MulMatrix(mtx, mtx, tmp);
-                    Sfx_SetTransform(((ActorBody *)((s8 *)o->body + off4))->effects[0], mtx);
+                effect = ((ActorDef *)((s8 *)ctl->def + def_off))->effects;
+                if (effect->sfx_id != 0) {
+                    sceVu0CopyMatrix(mtx, &frame->bones[effect->part + 1].m);
+                    Mtx_Compose(local, &effect->pos, &effect->rot, &effect->scale);
+                    sceVu0MulMatrix(mtx, mtx, local);
+                    Sfx_SetTransform(((ActorBody *)((s8 *)ctl->body + fx_off))->effects[0], mtx);
                 }
                 i++;
-                off += sizeof(ActorEffectDef);
-                off4 += sizeof(FxInstance *);
+                def_off += sizeof(ActorEffectDef);
+                fx_off += sizeof(FxInstance *);
             } while (i < 8);
         }
     }
 }
 
-u8 *enemy_model_sbss_00202284;
+u8 *enemy_type_file;

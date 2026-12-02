@@ -12,9 +12,9 @@ How sure the name is accurate and representative:
 | certainty | meaning | functions |
 | ---: | --- | ---: |
 | 3 | clear evidence in the function itself (file-path strings, SDK calls, an unambiguous body) | 172 |
-| 2 | well supported by its callees and callers, or by the game data its body reads | 565 |
-| 1 | subsystem clear, exact role guessed; or a purely mechanical name (`Enemy_Get5B4b5`) | 649 |
-| 0 | best guess from shape and callees | 837 |
+| 2 | well supported by its callees and callers, or by the game data its body reads | 723 |
+| 1 | subsystem clear, exact role guessed; or a purely mechanical name (`Enemy_Get5B4b5`) | 530 |
+| 0 | best guess from shape and callees | 798 |
 
 Evidence is what this repository's code and the retail disc show. A name
 shared with another game's decompilation (King's Field IV) is not evidence on
@@ -579,6 +579,186 @@ A certainty change without a rename is logged the same way.
 | 2026-12-01 | `001BC0E0` | `Hud_ResetMarkers` -> `Hud_UpdateHitMarkers`, 0 -> 2 | counts each marker's delay, then its life down, sinking it below drift_start; game_main calls it every frame; it resets nothing |
 | 2026-12-01 | `001BC170` | `Hud_RandomizeMarker` -> `Hud_StartHitMarkers`, 0 -> 2 | starts both markers (life 60, staggered delay) at random offsets, scales and flips in the colour given |
 | 2026-12-01 | `001BC320` | `Hud_AddMarker` -> `Hud_AddHitMarker`, 0 -> 1 | combat.c calls it at the position of a hit enemy (by a damage-based chance); starts the markers in colour hud_marker_colors[kind] when the point is within 400 units and 40 degrees of the view and the player is not on a ladder |
+| 2026-12-01 | `0013E240` | `Enemy_Get60B` -> `Enemy_GetTargetKind`, 1 -> 2 | returns EnemyState.target_kind, the case Enemy_SelectTarget switches on (0 player, 1 partner, 2 nearest of types 0x33-0x35) |
+| 2026-12-01 | `0013E250` | `Enemy_Set60B` -> `Enemy_SetTargetKind`, 1 -> 2 | stores EnemyState.target_kind (EnemyCmd_SetTargetKind) |
+| 2026-12-01 | `0013E260` | `Enemy_Get609` -> `Enemy_GetHitMarker`, 1 -> 2 | returns EnemyState.hit_marker, the marker kind Combat_ApplyDamage passes to Hud_AddMarker |
+| 2026-12-01 | `0013E270` | `Enemy_Get60A` -> `Enemy_GetLastAttackKind`, 1 -> 2 | returns EnemyState.last_attack_kind, which Combat_ApplyDamage stores and Combat_GetBonePart reads |
+| 2026-12-01 | `0013E280` | `Enemy_Set60A` -> `Enemy_SetLastAttackKind`, 1 -> 2 | Combat_ApplyDamage stores the attack kind with it |
+| 2026-12-01 | `0013E290` | `Enemy_Get608` -> `Enemy_GetFloorType`, 1 -> 2 | returns EnemyState.floor_type, the floor vertex type Actor_ProcessHitEvents stores and Actor_ResolveGround reads |
+| 2026-12-01 | `0013E2A0` | `Enemy_Set608` -> `Enemy_SetFloorType`, 1 -> 2 | Actor_ProcessHitEvents stores the floor vertex's type (or -1) with it |
+| 2026-12-01 | `0013E3F0` | `Enemy_SetPartValue` -> `Enemy_SetActionFlags`, 1 -> 2 | stores a motion set's action flags (EnemyState.action_flags[set]); no part is involved |
+| 2026-12-01 | `0013E410` | `Enemy_GetSelPartValue` -> `Enemy_GetActionFlags`, 1 -> 2 | returns the action flags of the current motion set, the mask Combat_SpreadClass and Combat_ThresholdClass choose actions with |
+| 2026-12-01 | `0013E430` | `Enemy_Set5D8` -> `Enemy_SetRevealTimer`, 1 -> 2 | stores EnemyState.reveal_timer, during which Enemy_UpdateFade keeps visibility at 1 |
+| 2026-12-01 | `0013E440` | `Enemy_Get5CC` -> `Enemy_GetLookBlend`, 1 -> 2 | returns EnemyState.look_blend, the blend Actor_BuildLookMatrix applies |
+| 2026-12-01 | `0013E450` | `Enemy_Set5C8` -> `Enemy_SetFadeInTime`, 1 -> 2 | stores the seconds Enemy_UpdateFadeIn ramps fade over |
+| 2026-12-01 | `0013E460` | `Enemy_Get5C4` -> `Enemy_GetStatusPulse`, 1 -> 2 | returns EnemyState.status_pulse, the 0-2 phase Enemy_Draw tints a status effect by |
+| 2026-12-01 | `0013E470` | `Enemy_Set5C0` -> `Enemy_SetFade`, 1 -> 2 | stores EnemyState.fade, one factor of Enemy_CalcAlpha |
+| 2026-12-01 | `0013E480` | `Enemy_Set5B8` -> `Enemy_SetAlphaTarget`, 1 -> 2 | stores the alpha Enemy_UpdateAlpha eases EnemyState.alpha toward |
+| 2026-12-01 | `0013E490` | `Enemy_Set5B4b6` -> `Enemy_SetForceVisible`, 1 -> 2 | stores EnemyState.force_visible, with which Enemy_UpdateFade fades in |
+| 2026-12-01 | `0013E4B0` | `Enemy_Set5B4b5` -> `Enemy_SetAiStopsOnDeath`, 1 -> 2 | stores the flag with which Enemy_UpdateAI returns at once for a dead actor |
+| 2026-12-01 | `0013E4D0` | `Enemy_Get5B4b5` -> `Enemy_GetAiStopsOnDeath`, 1 -> 2 | Enemy_UpdateAI returns at once for a dead actor while it is set |
+| 2026-12-01 | `0013E4E0` | `Enemy_Get5B5b4w2` -> `Enemy_GetStatusTint`, 1 -> 2 | returns the index of the last status effect, which picks Enemy_Draw's tint colour |
+| 2026-12-01 | `0013E5E0` | `Enemy_Get5B5mF` -> `Enemy_GetStatus`, 1 -> 2 | returns the status effect flags Enemy_AddStatusFlags sets (bit 0 poisons in Enemy_UpdateTimers) |
+| 2026-12-01 | `0013E5F0` | `Enemy_Set5B4b4` -> `Enemy_SetIgnorePlayer`, 1 -> 2 | stores the flag with which Enemy_CanSensePlayer reports nothing |
+| 2026-12-01 | `0013E610` | `Enemy_Get5B4b4` -> `Enemy_IsIgnoringPlayer`, 1 -> 2 | Enemy_CanSensePlayer clears its result while it is set |
+| 2026-12-01 | `0013E620` | `Enemy_Set5B4b3` -> `Enemy_SetFadingIn`, 1 -> 2 | starts or stops Enemy_UpdateFadeIn's ramp |
+| 2026-12-01 | `0013E640` | `Enemy_Set5B4b2` -> `Enemy_SetSightTick`, 1 -> 2 | Actors_UpdateAll sets it on the actor's frame of eight |
+| 2026-12-01 | `0013E660` | `Enemy_Get5B4b2` -> `Enemy_IsSightTick`, 1 -> 2 | Enemy_CanSensePlayer casts its sight ray only while it is set |
+| 2026-12-01 | `0013E670` | `Enemy_Set5B4b1` -> `Enemy_SetHitWall`, 1 -> 2 | Actor_ResolveWallCollision sets it when pushed out of a wall |
+| 2026-12-01 | `0013E690` | `Enemy_Get5B4b1` -> `Enemy_HasHitWall`, 1 -> 2 | read (and cleared) by Combat_SpreadClass and Enemy_TurnTowardTarget after Actor_ResolveWallCollision set it |
+| 2026-12-01 | `0013E6A0` | `Enemy_Set5B4b0` -> `Enemy_SetHitActor`, 1 -> 2 | Actor_ResolveActorCollision sets it on touching the player |
+| 2026-12-01 | `0013E6C0` | `Enemy_Get5B4m1` -> `Enemy_HasHitActor`, 1 -> 2 | Combat_SpreadClass reads and clears what Actor_ResolveActorCollision set |
+| 2026-12-01 | `0013E6D0` | `Enemy_Set5B3b7` -> `Enemy_SetBonusStats`, 1 -> 2 | stores the flag with which Enemy_ScaleStats adds ActorStats.bonus |
+| 2026-12-01 | `0013E6F0` | `Enemy_Set5B6b1` -> `Enemy_SetNoReward`, 1 -> 2 | Enemy_Kill skips Player_AddBaseStats while it is set |
+| 2026-12-01 | `0013E710` | `Enemy_Set5B3b6` -> `Enemy_SetNoDrops`, 1 -> 2 | Enemy_Kill skips Enemy_DropItems while it is set |
+| 2026-12-01 | `0013E730` | `Enemy_Set5B2b6w2` -> `Enemy_SetAirState`, 1 -> 2 | stores EnemyState.air_state: 0 ground, 1 falling, 2 jumping, 3 flying |
+| 2026-12-01 | `0013E750` | `Enemy_Get5B2b6w2` -> `Enemy_GetAirState`, 1 -> 2 | returns EnemyState.air_state (Enemy_UpdateMotion lands at 1 with on_ground, jumps at 2) |
+| 2026-12-01 | `0013E760` | `Enemy_Set5B2b5` -> `Enemy_SetOnGround`, 1 -> 2 | Actor_ResolveGround sets and clears it |
+| 2026-12-01 | `0013E780` | `Enemy_Get5B2b5` -> `Enemy_IsOnGround`, 1 -> 2 | Enemy_UpdateMotion lands a falling actor only while it is set |
+| 2026-12-01 | `0013E790` | `Enemy_Set5B2b4` -> `Enemy_SetOneHitKill`, 1 -> 2 | stores the flag with which Combat_ApplyDamage takes all the HP |
+| 2026-12-01 | `0013E7B0` | `Enemy_Get5B2b4` -> `Enemy_IsOneHitKill`, 1 -> 2 | Combat_ApplyDamage takes all the HP while it is set |
+| 2026-12-01 | `0013E7C0` | `Enemy_Set5B3b3` -> `Enemy_SetRemovePending`, 1 -> 2 | Enemy_UpdateDeath marks the actor removed the frame after it is set |
+| 2026-12-01 | `0013E7E0` | `Enemy_SetStateResetTimer` -> `Enemy_SetDying`, 1 -> 2 | sets EnemyState.dying and restarts fade at 1, which Enemy_UpdateDeath counts down to the removal |
+| 2026-12-01 | `0013E820` | `Enemy_Get5B3b2` -> `Enemy_IsDying`, 1 -> 2 | returns EnemyState.dying (Enemy_SetDying) |
+| 2026-12-01 | `0013E840` | `Enemy_Set5B2b2` -> `Enemy_SetAlwaysActive`, 1 -> 2 | Enemy_CheckOutOfRange never reports out of range while it is set |
+| 2026-12-01 | `0013E860` | `Enemy_Set5B2b1` -> `Enemy_SetNoWallCollision`, 1 -> 2 | Actor_ResolveWallCollision skips the walls while it is set |
+| 2026-12-01 | `0013E880` | `Enemy_Get5B2b1` -> `Enemy_GetNoWallCollision`, 1 -> 2 | Actor_ResolveWallCollision collides with walls only while it is clear |
+| 2026-12-01 | `0013E890` | `Enemy_Set5B2b0` -> `Enemy_SetNoActorCollision`, 1 -> 2 | Actor_ResolveActorCollision ignores the actor while it is set; Enemy_UpdateMotion sets it when the death motion ends |
+| 2026-12-01 | `0013E8B0` | `Enemy_Get5B2m1` -> `Enemy_GetNoActorCollision`, 1 -> 2 | Actor_ResolveActorCollision(B) skips actors that have it |
+| 2026-12-01 | `0013E8C0` | `Enemy_Set5B1b7` -> `Enemy_SetNoObjectCollision`, 1 -> 2 | Actor_ResolveWallCollision and Actor_ResolveGround leave placed objects out while it is set |
+| 2026-12-01 | `0013E8E0` | `Enemy_Get5B1b7` -> `Enemy_GetNoObjectCollision`, 1 -> 2 | the map ray's object flag (2) is added only while it is clear |
+| 2026-12-01 | `0013E8F0` | `Enemy_Set5B1b6` -> `Enemy_SetImmovable`, 1 -> 2 | Actor_ResolveActorCollision does not push the actor while it is set |
+| 2026-12-01 | `0013E910` | `Enemy_Get5B1b6` -> `Enemy_IsImmovable`, 1 -> 2 | Actor_ResolveActorCollision does nothing for an actor that has it |
+| 2026-12-01 | `0013E920` | `Enemy_Set5B1b5` -> `Enemy_SetInMotion`, 1 -> 2 | every Enemy_TryStart*Motion sets it, Enemy_UpdateMotion clears it when the motion ends |
+| 2026-12-01 | `0013E940` | `Enemy_Get5B1b5` -> `Enemy_IsInMotion`, 1 -> 2 | Enemy_StartIdleMotion and EnemyCmd_ChooseAttack do nothing while a motion runs |
+| 2026-12-01 | `0013E950` | `Enemy_Set5B5b7` -> `Enemy_SetEndMotion`, 1 -> 2 | Enemy_UpdateMotion ends the motion at once while it is set |
+| 2026-12-01 | `0013E970` | `Enemy_Get5B5b7` -> `Enemy_GetEndMotion`, 1 -> 2 | Enemy_UpdateMotion ends the motion at once while it is set |
+| 2026-12-01 | `0013E980` | `Enemy_Set5B1b4IfUnlocked` -> `Enemy_SetUnk1Bit4IfIdle`, 0 -> 1 | stores EnemyState.unk_1_4 only while in_motion is clear; Enemy_UpdateMotion ends the motion while it is set unless unk_0_7 |
+| 2026-12-01 | `0013E9C0` | `Enemy_Get5B1b4` -> `Enemy_GetUnk1Bit4`, 1 -> 1 | returns EnemyState.unk_1_4 (meaning not shown beyond Enemy_UpdateMotion's test) |
+| 2026-12-01 | `0013E9D0` | `Enemy_Set5B1b3IfUnlocked` -> `Enemy_SetUnk1Bit3IfIdle`, 1 -> 1 | stores EnemyState.unk_1_3 only while in_motion is clear; Enemy_UpdateMotion ends the motion while it is set |
+| 2026-12-01 | `0013EA10` | `Enemy_Get5B1b3` -> `Enemy_GetUnk1Bit3`, 1 -> 1 | returns EnemyState.unk_1_3 (meaning not shown beyond Enemy_UpdateMotion's test) |
+| 2026-12-01 | `0013EA20` | `Enemy_Set5B1b2` -> `Enemy_SetCameraFocus`, 1 -> 2 | Actors_UpdateAll points the camera at the actor that has it (EnemyCmd_SetCameraFocus) |
+| 2026-12-01 | `0013EA40` | `Enemy_Get5B1b2` -> `Enemy_HasCameraFocus`, 1 -> 2 | Actors_UpdateAll points the camera at the first actor that has it and sets the game busy |
+| 2026-12-01 | `0013EA50` | `Enemy_Set5B1b1` -> `Enemy_SetTalkable`, 1 -> 2 | stores the flag Event_CheckTrigger needs to start the talk event |
+| 2026-12-01 | `0013EA70` | `Enemy_Get5B1b1` -> `Enemy_IsTalkable`, 1 -> 2 | Event_CheckTrigger starts EnemyScr_Event2014 for a faced actor only while it is set |
+| 2026-12-01 | `0013EA80` | `Enemy_Set5B6b4` -> `Enemy_SetTargetingPlayer`, 1 -> 2 | Enemy_CanSensePlayer sets it, Enemy_SelectTarget clears it for the other target kinds |
+| 2026-12-01 | `0013EAA0` | `Enemy_Get5B6b4` -> `Enemy_IsTargetingPlayer`, 1 -> 2 | EnemyCmd_ChooseAttack checks the line to the player only while it is set |
+| 2026-12-01 | `0013EAB0` | `Enemy_Set5B6b3` -> `Enemy_SetFrameUnhittable`, 1 -> 2 | motion event 3 (param 0) sets it, Actor_UpdateCollision clears it every frame |
+| 2026-12-01 | `0013EAD0` | `Enemy_Get5B6b3` -> `Enemy_IsFrameUnhittable`, 1 -> 2 | Combat_CanHit refuses the target while it is set |
+| 2026-12-01 | `0013EAE0` | `Enemy_Set5B6b2` -> `Enemy_SetFrameInvulnerable`, 1 -> 2 | motion event 3 (param 1) sets it, Actor_UpdateCollision clears it every frame |
+| 2026-12-01 | `0013EB00` | `Enemy_Get5B6b2` -> `Enemy_IsFrameInvulnerable`, 1 -> 2 | Combat_ApplyDamage returns 0 while it is set |
+| 2026-12-01 | `0013EB10` | `Enemy_Set5B1b0` -> `Enemy_SetInvulnerable`, 1 -> 2 | stores the flag with which Combat_ApplyDamage returns 0 (EnemyCmd_SetInvulnerable) |
+| 2026-12-01 | `0013EB30` | `Enemy_Get5B1m1` -> `Enemy_IsInvulnerable`, 1 -> 2 | Combat_ApplyDamage returns 0 while it is set |
+| 2026-12-01 | `0013EB40` | `Enemy_Set5B0b7` -> `Enemy_SetUnk0Bit7`, 1 -> 1 | stores EnemyState.unk_0_7 (it switches the move command event and the end-of-motion event; meaning not shown) |
+| 2026-12-01 | `0013EB60` | `Enemy_Get5B0b7` -> `Enemy_GetUnk0Bit7`, 1 -> 1 | returns EnemyState.unk_0_7 |
+| 2026-12-01 | `0013EB70` | `Enemy_Set5B0b6` -> `Enemy_SetAttackActive`, 1 -> 2 | the attack motion event sets it at the start, Combat_ProcessHit clears it when the attack lands |
+| 2026-12-01 | `0013EB90` | `Enemy_Get5B0b6` -> `Enemy_GetAttackActive`, 1 -> 2 | Combat_GetBonePart runs the hit check only while it is 1 |
+| 2026-12-01 | `0013EBF0` | `Enemy_Set5B0b2` -> `Enemy_SetUnk0Bit2`, 1 -> 1 | stores EnemyState.unk_0_2, which Enemy_SelectMotion ors into the idle slot |
+| 2026-12-01 | `0013EC10` | `Enemy_Set5B0b1` -> `Enemy_SetUnk0Bit1`, 1 -> 1 | stores EnemyState.unk_0_1, which picks between two slot pairs in Enemy_SelectMotion's kind 3 |
+| 2026-12-01 | `0013EC30` | `Enemy_Set5B0b0` -> `Enemy_SetMotionSet`, 1 -> 2 | stores EnemyState.motion_set, the set of 32 motions every Enemy_SelectMotion id is built from |
+| 2026-12-01 | `0013EC50` | `Enemy_Get5B0m1` -> `Enemy_GetMotionSet`, 1 -> 2 | returns EnemyState.motion_set |
+| 2026-12-01 | `0013EE90` | `Enemy_Set5A1b5` -> `Enemy_SetUnk5A1Bit5`, 1 -> 1 | stores Actor.unk_5A1_5, one of the three flags Enemy_IsBusy ors |
+| 2026-12-01 | `0013EEB0` | `Enemy_SetDeadFlag` -> `Enemy_SetLookBlendRising`, 0 -> 2 | stores ActorBody.look_blend_rising (not dead, which is bit 0), the flag Enemy_UpdateLookBlend raises the look blend with |
+| 2026-12-01 | `0013EF00` | `Enemy_Get6B9` -> `Enemy_GetHitsLanded`, 1 -> 2 | returns the count EnemyScr_Event200B raises when the actor's attack lands |
+| 2026-12-01 | `0013EF10` | `Enemy_IncCounter6B9` -> `Enemy_CountHitLanded`, 1 -> 2 | raises EnemyState.hits_landed up to 0x80 (EnemyScr_Event200B, after Combat_ProcessHit landed) |
+| 2026-12-01 | `0013EF40` | `Enemy_Get6B8` -> `Enemy_GetHitsTaken`, 1 -> 2 | returns the count EnemyScr_Event200COnHit raises |
+| 2026-12-01 | `0013EF50` | `Enemy_IncCounter6B8` -> `Enemy_CountHitTaken`, 1 -> 2 | raises EnemyState.hits_taken up to 0x80 (EnemyScr_Event200COnHit) |
+| 2026-12-01 | `0013F8B0` | `Enemy_Get5B6b5` -> `Enemy_IsOutOfRange`, 1 -> 2 | returns Enemy_CheckOutOfRange's result, with which Actors_UpdateAll skips the actor |
+| 2026-12-01 | `0013F8C0` | `Enemy_Set5B6b5` -> `Enemy_SetOutOfRange`, 1 -> 2 | Actors_UpdateAll stores Enemy_CheckOutOfRange's result with it |
+| 2026-12-01 | `0013F8E0` | `Enemy_CheckReachable` -> `Enemy_CheckOutOfRange`, 0 -> 2 | returns 1 when the actor is beyond the area's height range from the player or outside a circle ahead of the player, never while dead, airborne, just spawned or always_active |
+| 2026-12-01 | `0013FC00` | `Enemy_Get81` -> `Enemy_GetColliderCount`, 1 -> 2 | returns Actor.collider_count, the count Enemy_GetCollider checks and the collision loops run to |
+| 2026-12-01 | `0013FF90` | `Enemy_Ptr700` -> `Enemy_GetCameraTargetPtr`, 1 -> 2 | returns EnemyState.camera_target, the point Actors_UpdateAll gives Camera_SetPosition |
+| 2026-12-01 | `0013FFA0` | `Enemy_Ptr6F0` -> `Enemy_GetBodyPosPtr`, 1 -> 2 | returns EnemyState.body_pos, the kind 2 part's bone position (Actor_UpdateBones) that effects aim at |
+| 2026-12-01 | `0013FFB0` | `Enemy_Ptr6E0` -> `Enemy_GetHeadPosPtr`, 1 -> 2 | returns EnemyState.head_pos, the kind 5 part's bone position (Actor_UpdateBones, which builds its look matrix) |
+| 2026-12-01 | `00140300` | `Enemy_CopyVec690` -> `Enemy_CopyTargetRot`, 1 -> 2 | copies EnemyState.target_rot, which Enemy_SelectTarget and Enemy_CanSensePlayer store |
+| 2026-12-01 | `00140310` | `Enemy_CopyVec680` -> `Enemy_CopyTargetPos`, 1 -> 2 | copies EnemyState.target_pos, which Enemy_SelectTarget and Enemy_CanSensePlayer store |
+| 2026-12-01 | `00140320` | `Enemy_PtrVec670` -> `Enemy_GetHomeRotPtr`, 1 -> 2 | returns EnemyState.home_rot, the spawn rotation Enemy_UpdateAI returns an unseen actor to |
+| 2026-12-01 | `00140330` | `Enemy_CopyVec670` -> `Enemy_CopyHomeRot`, 1 -> 2 | copies EnemyState.home_rot |
+| 2026-12-01 | `00140340` | `Enemy_PtrVec660` -> `Enemy_GetHomePosPtr`, 1 -> 2 | returns EnemyState.home_pos, the spawn position Enemy_UpdateAI returns an unseen actor to and the default move goal (kind 8) |
+| 2026-12-01 | `00140350` | `Enemy_CopyVec660` -> `Enemy_CopyHomePos`, 1 -> 2 | copies EnemyState.home_pos |
+| 2026-12-01 | `0013D1C0` | `Enemy_Clear5B7b7` -> `Enemy_ClearFlash`, 1 -> 2 | clears EnemyState.flash after Enemy_Draw tinted the lights with it |
+| 2026-12-01 | `0013D1E0` | `Enemy_Get5B7b7` -> `Enemy_IsFlashing`, 1 -> 2 | Enemy_Draw tints the lights with a pulsing colour while it is set |
+| 2026-12-01 | `0013D680` | `Enemy_SetGlobalFlagF1C` -> `Enemy_SetCameraFocused`, 0 -> 2 | Actors_UpdateAll sets it while an actor has the camera and clears it (with Game_SetBusy(0)) after |
+| 2026-12-01 | `0013D690` | `Enemy_GetGlobalFlagF1C` -> `Enemy_IsCameraFocused`, 0 -> 2 | Actors_UpdateAll releases the busy state only while it is set |
+| 2026-12-01 | `0013D6C0` | `Enemy_CalcSpeedScale` -> `Enemy_CalcAlpha`, 0 -> 2 | Enemy_Draw scales the light alpha by its result and depth-sorts below 1: alpha * fade, times visibility when game_settings.unk_43_3 |
+| 2026-12-01 | `0013DA20` | `Enemy_UpdateBlend5CC` -> `Enemy_UpdateLookBlend`, 0 -> 2 | moves EnemyState.look_blend toward 1 while look_blend_rising is set, toward 0 otherwise |
+| 2026-12-01 | `0013DA90` | `Enemy_UpdateLerp` -> `Enemy_UpdateAlpha`, 0 -> 2 | eases EnemyState.alpha toward alpha_target at 2 per second |
+| 2026-12-01 | `0013DB10` | `Enemy_UpdateTimer5C0` -> `Enemy_UpdateFadeIn`, 0 -> 2 | ramps EnemyState.fade to 1 over fade_in_time while fading_in, then clears it |
+| 2026-12-01 | `0013DD40` | `Enemy_GetParam298` -> `Enemy_GetRevealTime`, 1 -> 1 | returns ActorMoveParams.unk_8, which EnemyScr_Event200COnHit stores as the reveal timer after a hit |
+| 2026-12-01 | `0013C0D0` | `Enemy_AttachEffect` -> `Enemy_PlayMotion`, 1 -> 2 | starts a motion of the actor (Mdl_SetBoneRotation with the motion table's id, speed and blend) or, for ids from 1000, a part's own motion; attaches no effect |
+| 2026-12-01 | `0013F760` | `Enemy_UpdateParamFlags` -> `Enemy_RecordDefeat`, 0 -> 1 | bumps the map state counter of the actor's area and spawn (MapState_IncCounter) and, when asked, the area's kill count (MapState_AddKill) |
+| 2026-12-01 | `0013E080` | `Enemy_GetParamByte6` -> `Enemy_GetHpVariance`, 1 -> 1 | Enemy_InitState takes up to this percent of the max HP off at random |
+| 2026-12-01 | `0013EC60` | `Enemy_GetPartFlagU` -> `Enemy_PartSwitchesMotionSet`, 0 -> 2 | returns ActorPartDef.switches_motion_set; Combat_ApplyDamage sets motion set 1 when it is set |
+| 2026-12-01 | `001438A0` | `EnemyCmd_Set5B5b7` -> `EnemyCmd_EndMotion`, 1 -> 2 | script command: sets end_motion, which ends the current motion |
+| 2026-12-01 | `001438B0` | `EnemyCmd_GetFlag` -> `EnemyCmd_TestItemBit`, 0 -> 2 | script command: Save_TestItemBit of its argument |
+| 2026-12-01 | `001438F0` | `EnemyCmd_GetGlobal` -> `EnemyCmd_IsNewGamePlus`, 0 -> 2 | script command: Save_GetNewGamePlus |
+| 2026-12-01 | `00143920` | `EnemyCmd_Set5B4b6` -> `EnemyCmd_SetForceVisible`, 1 -> 2 | script command: Enemy_SetForceVisible |
+| 2026-12-01 | `00143930` | `EnemyCmd_Set5B4b5` -> `EnemyCmd_SetAiStopsOnDeath`, 1 -> 2 | script command: Enemy_SetAiStopsOnDeath |
+| 2026-12-01 | `00143940` | `EnemyCmd_Set5B8` -> `EnemyCmd_SetAlphaTarget`, 1 -> 2 | script command: Enemy_SetAlphaTarget |
+| 2026-12-01 | `00143950` | `EnemyCmd_Set60B` -> `EnemyCmd_SetTargetKind`, 1 -> 2 | script command: Enemy_SetTargetKind |
+| 2026-12-01 | `00143960` | `EnemyCmd_GetRelativePos` -> `EnemyCmd_SetCameraTarget`, 0 -> 2 | script command: sets camera_target (head position, home plus an offset, or position plus a local offset); returns nothing |
+| 2026-12-01 | `00143B20` | `EnemyCmd_Get608` -> `EnemyCmd_GetFloorType`, 1 -> 2 | script command: Enemy_GetFloorType |
+| 2026-12-01 | `00143B60` | `EnemyCmd_GetPlayerValue` -> `EnemyCmd_IsPlayerRunning`, 0 -> 2 | script command: Player_IsRunning |
+| 2026-12-01 | `00143BB0` | `EnemyCmd_Set5A1b5` -> `EnemyCmd_SetUnk5A1Bit5`, 1 -> 1 | script command: Enemy_SetUnk5A1Bit5 |
+| 2026-12-01 | `00143BC0` | `EnemyCmd_Set5B4b4` -> `EnemyCmd_SetIgnorePlayer`, 1 -> 2 | script command: Enemy_SetIgnorePlayer |
+| 2026-12-01 | `00143BD0` | `EnemyCmd_StartTimer` -> `EnemyCmd_StartFadeIn`, 0 -> 2 | script command: restarts fade at 0 and ramps it in over the given seconds |
+| 2026-12-01 | `00143D10` | `EnemyCmd_SetPartValue` -> `EnemyCmd_SetActionFlags`, 1 -> 2 | script command: packs six values into a motion set's action flags (Enemy_SetActionFlags) |
+| 2026-12-01 | `00143D60` | `EnemyCmd_GetVec660` -> `EnemyCmd_GetHomePos`, 0 -> 2 | script command: returns home_pos |
+| 2026-12-01 | `00143E00` | `EnemyCmd_LoadPart` -> `EnemyCmd_HidePart`, 1 -> 2 | script command: Enemy_HidePartWrap; loads nothing |
+| 2026-12-01 | `00143E20` | `EnemyCmd_FindTargetInCone` -> `Enemy_PlaceOtherInFront`, 0 -> 1 | moves the enemy of the given spawn id in the area to a point ahead of the actor (stopped short of the map) and turns it to the actor's yaw plus an angle; not a script command |
+| 2026-12-01 | `001441B0` | `EnemyCmd_GetTargetPos` -> `EnemyCmd_Reposition`, 0 -> 2 | script command: kind 0 places another enemy ahead (Enemy_PlaceOtherInFront), 1 moves the actor, 2 moves home_pos by an offset |
+| 2026-12-01 | `00144370` | `EnemyCmd_SetHiddenFlags` -> `EnemyCmd_DisableRewards`, 0 -> 2 | script command: sets no_drops and no_reward, which make Enemy_Kill skip the drops and the stat gain |
+| 2026-12-01 | `001443E0` | `EnemyCmd_Set5B2b6w2` -> `EnemyCmd_SetAirState`, 1 -> 2 | script command: Enemy_SetAirState |
+| 2026-12-01 | `001443F0` | `EnemyCmd_Set5B2b2` -> `EnemyCmd_SetAlwaysActive`, 1 -> 2 | script command: Enemy_SetAlwaysActive |
+| 2026-12-01 | `00144400` | `EnemyCmd_Set5B2b1` -> `EnemyCmd_SetNoWallCollision`, 1 -> 2 | script command: Enemy_SetNoWallCollision |
+| 2026-12-01 | `00144410` | `EnemyCmd_Set5B0b2` -> `EnemyCmd_SetUnk0Bit2`, 1 -> 1 | script command: Enemy_SetUnk0Bit2 |
+| 2026-12-01 | `001444E0` | `EnemyCmd_Set5B1b4` -> `EnemyCmd_SetUnk1Bit4`, 1 -> 1 | script command: Enemy_SetUnk1Bit4IfIdle(1) |
+| 2026-12-01 | `00144960` | `EnemyCmd_Set5B2b4` -> `EnemyCmd_SetOneHitKill`, 1 -> 2 | script command: Enemy_SetOneHitKill(1) |
+| 2026-12-01 | `00144D50` | `EnemyCmd_ResetState` -> `EnemyCmd_StartDying`, 1 -> 2 | script command: Enemy_SetDying(1), the fade-out that ends in the removal |
+| 2026-12-01 | `00144D60` | `EnemyCmd_Set5B3b3` -> `EnemyCmd_Remove`, 1 -> 2 | script command: Enemy_SetRemovePending(1) |
+| 2026-12-01 | `00144D70` | `EnemyCmd_Set5B2b0` -> `EnemyCmd_SetNoActorCollision`, 1 -> 2 | script command: Enemy_SetNoActorCollision |
+| 2026-12-01 | `00144DF0` | `EnemyCmd_Set5B1b7` -> `EnemyCmd_SetNoObjectCollision`, 1 -> 2 | script command: Enemy_SetNoObjectCollision |
+| 2026-12-01 | `00144E00` | `EnemyCmd_Set5B1b6` -> `EnemyCmd_SetImmovable`, 1 -> 2 | script command: Enemy_SetImmovable |
+| 2026-12-01 | `00144E30` | `EnemyCmd_Set5B0b0` -> `EnemyCmd_SetMotionSet`, 1 -> 2 | script command: Enemy_SetMotionSet |
+| 2026-12-01 | `00144EE0` | `EnemyCmd_Set5B1b5` -> `EnemyCmd_SetInMotion`, 1 -> 2 | script command: Enemy_SetInMotion(1) |
+| 2026-12-01 | `00144EF0` | `EnemyCmd_Set5B1b3` -> `EnemyCmd_SetUnk1Bit3`, 1 -> 1 | script command: Enemy_SetUnk1Bit3IfIdle(1) |
+| 2026-12-01 | `00144F00` | `EnemyCmd_Set5B1b2Notify` -> `EnemyCmd_SetCameraFocus`, 0 -> 2 | script command: Enemy_SetCameraFocus, closing the message window when the focus starts |
+| 2026-12-01 | `00144F60` | `EnemyCmd_GetParamIdx` -> `EnemyCmd_GetAreaSpawnId`, 1 -> 2 | script command: Enemy_GetAreaSpawnId |
+| 2026-12-01 | `00144FA0` | `EnemyCmd_Set5B1b1` -> `EnemyCmd_SetTalkable`, 1 -> 2 | script command: Enemy_SetTalkable |
+| 2026-12-01 | `00144FB0` | `EnemyCmd_UpdateParamFlags` -> `EnemyCmd_RecordDefeat`, 1 -> 1 | script command: Enemy_RecordDefeat |
+| 2026-12-01 | `00145060` | `EnemyCmd_Set5B1b0` -> `EnemyCmd_SetInvulnerable`, 1 -> 2 | script command: Enemy_SetInvulnerable |
+| 2026-12-01 | `001450D0` | `EnemyCmd_SetDead` -> `EnemyCmd_SetLookBlendRising`, 1 -> 2 | script command: Enemy_SetLookBlendRising (ActorBody bit 1, not the dead bit) |
+| 2026-12-01 | `001450E0` | `EnemyCmd_Set5B0b7` -> `EnemyCmd_SetUnk0Bit7`, 1 -> 1 | script command: Enemy_SetUnk0Bit7 |
+| 2026-12-01 | `00145180` | `EnemyCmd_Set5B0b1` -> `EnemyCmd_SetUnk0Bit1`, 1 -> 1 | script command: Enemy_SetUnk0Bit1 |
+| 2026-12-01 | `001451A0` | `EnemyCmd_Get5B0b0` -> `EnemyCmd_GetMotionSet`, 1 -> 2 | script command: Enemy_GetMotionSet |
+| 2026-12-01 | `001451E0` | `EnemyCmd_AddPartValue` -> `EnemyCmd_SetMovement`, 0 -> 2 | script command: stores move_kind, turn_speed and move_interval and can restart the move timer; touches no part |
+| 2026-12-01 | `001452C0` | `EnemyCmd_Set609` -> `EnemyCmd_SetHitMarker`, 1 -> 2 | script command: stores hit_marker, Hud_AddMarker's kind |
+| 2026-12-01 | `00145410` | `EnemyCmd_GetModelPos` -> `EnemyCmd_GetAreaOffset`, 0 -> 2 | script command: returns Enemy_GetAreaOffset (or zero) |
+| 2026-12-01 | `0013FCC0` | `Enemy_IsOnScreen` -> `Enemy_IsInHomeArea`, 0 -> 2 | returns 1 while the actor is within its spawn's width and height of home_pos (horizontally and vertically) and stores the larger ratio; nothing about the screen |
+| 2026-12-01 | `0013FEB0` | `Enemy_GetScreenSize` -> `Enemy_GetHomeAreaSize`, 0 -> 2 | returns the spawn's width and height (4000 by default), the box Enemy_IsInHomeArea tests |
+| 2026-12-01 | `0013FCB0` | `Enemy_Get6BC` -> `Enemy_GetHomeExtent`, 1 -> 2 | returns EnemyState.home_extent, the larger distance-to-size ratio Enemy_IsInHomeArea stores |
+| 2026-12-01 | `0013ECA0` | `Enemy_GetMotionFrame` -> `Enemy_GetSpawnGroup`, 0 -> 1 | returns the spawn record's unk_2F, the key EnemyScr_BroadcastMessage selects receivers by; no motion frame |
+| 2026-12-01 | `00143C30` | `EnemyCmd_GetMotionFrame` -> `EnemyCmd_GetSpawnGroup`, 1 -> 1 | script command: Enemy_GetSpawnGroup |
+| 2026-12-01 | `00140F90` | `EnemyScr_BroadcastMotionEvent` -> `EnemyScr_SendMessage`, 0 -> 2 | sends event 0x2019 with the sender's spawn id and a value to the one enemy of the area with the given spawn id |
+| 2026-12-01 | `001410C0` | `EnemyScr_BroadcastFrameEvent` -> `EnemyScr_BroadcastMessage`, 0 -> 2 | sends event 0x2019 with the sender's spawn id and a value to every enemy of the area in the given spawn group |
+| 2026-12-01 | `001442F0` | `EnemyCmd_BroadcastMotion` -> `EnemyCmd_SendMessage`, 1 -> 2 | script command: EnemyScr_SendMessage from the actor's area and spawn id |
+| 2026-12-01 | `00144D80` | `EnemyCmd_BroadcastFrame` -> `EnemyCmd_BroadcastMessage`, 1 -> 2 | script command: EnemyScr_BroadcastMessage from the actor's area and spawn id |
+| 2026-12-01 | `0013DCC0` | `Enemy_GetPartFlag` -> `Enemy_GetDamagePart`, 0 -> 2 | returns the part with HP that owns the part's bone (Actor.bone_hp_parts), the part Combat_ApplyDamage and Enemy_InitPart damage or restore |
+| 2026-12-01 | `001A8510` | `Enemy_InitPartState` -> `Enemy_ReattachPart`, 1 -> 2 | clears the detached flag of the part's bone in both frame buffers and removes the part from Actor.detached_parts |
+| 2026-12-01 | `001A51E0` | `EnemyMgr_ReleaseData` -> `EnemyMgr_RequestData`, 0 -> 2 | finds or claims the data table entry for the actor's id and marks the actor awaiting_data; releases nothing (EnemyData_Alloc) |
+| 2026-12-01 | `001A5070` | `EnemyMgr_FreeSlot` -> `EnemyMgr_ReleaseData`, 0 -> 2 | drops the actor's reference to its data table entry and frees the entry (and a load in progress) at zero |
+| 2026-12-01 | `001A6950` | `Enemies_ResetFlags` -> `Enemies_RebindData`, 0 -> 2 | recomputes every spawned actor's def, motion and part-def pointers from the offsets into its model file, and its body and part pointers; resets no flag |
+| 2026-12-01 | `001A6FF0` | `Enemy_SetPartModel` -> `Enemy_SetSpawn`, 0 -> 2 | stores the area, the spawn index and the spawn's light index override (Map_UpdateArea calls it per spawn); no model |
+| 2026-12-01 | `001A58A0` | `Actor_ClosestOnSegment` -> `Actor_SegmentToRay`, 0 -> 2 | turns two points into a ray: the start with w = radius, and the unit direction with w = the length (Combat_UpdateAttack feeds it to Actor_TransformRay) |
+| 2026-12-01 | `001A5530` | `ActorList_AllocSlot` -> `ActorList_NextAllocated`, 0 -> 2 | continues the actor_list_cursor walk over handles whose actor is spawned or awaiting data; allocates nothing |
+| 2026-12-01 | `001A55E0` | `ActorList_FindFree` -> `ActorList_FirstAllocated`, 0 -> 2 | starts the actor_list_cursor walk at 0 and returns the first handle whose actor is spawned or awaiting data; nothing free is found |
+| 2026-12-01 | `001A5660` | `ActorList_NextTargetable` -> `ActorList_NextActive`, 0 -> 2 | continues the actor_list_cursor walk over spawned, active actors |
+| 2026-12-01 | `001A5710` | `ActorList_NextB` -> `ActorList_FirstActive`, 0 -> 2 | starts the actor_list_cursor walk at 0 and returns the first spawned, active actor |
+| 2026-12-01 | `001A5430` | `ActorList_GetCount` -> `ActorList_GetCurrent`, 1 -> 2 | returns ActorList.current, the actor Actors_UpdateAll is updating (motion event 3 reads it); no count |
+| 2026-12-01 | `001A5440` | `ActorList_SetCount` -> `ActorList_SetCurrent`, 1 -> 2 | stores ActorList.current and returns the previous one |
+| 2026-12-01 | `0013E090` | `Enemy_PlayModelAnim` -> `Enemy_GetMotionLength`, 0 -> 2 | returns Mdl_GetMotionLength of the motion (through f0, no return statement); Enemy_UpdateMotion clamps the frame to it; plays nothing |
+| 2026-12-01 | `0013E0C0` | `Enemy_GetPartAngle` -> `Enemy_GetPartMotionBase`, 1 -> 2 | returns the part def's unk_24 (0x40 for none or -1), which Enemy_TryStartAttackMotion and Enemy_TryStartReactMotion add the motion set to as a motion id; no angle |
+| 2026-12-01 | `001402A0` | `Enemy_GetDistSqToPlayer` -> `Enemy_GetDistToPlayer`, 1 -> 2 | returns sqrtf of the squared distance to the player |
 
 ## Functions
 
@@ -748,7 +928,7 @@ A certainty change without a rename is logged the same way.
 | `0013BA90` | Actor_CanTarget | 0 |  |
 | `0013BB70` | Actor_UpdateAllVisibility | 0 |  |
 | `0013BBC0` | Actors_UpdateAll | 1 |  |
-| `0013C0D0` | Enemy_AttachEffect | 1 |  |
+| `0013C0D0` | Enemy_PlayMotion | 2 | starts a motion of the actor (Mdl_SetBoneRotation with the motion table's id, speed and blend) or, for ids from 1000, a part's own motion; attaches no effect |
 | `0013C360` | Enemy_SetMotion | 2 |  |
 | `0013C420` | Enemy_SelectMotion | 0 |  |
 | `0013C740` | Enemy_StartIdleMotion | 1 |  |
@@ -757,8 +937,8 @@ A certainty change without a rename is logged the same way.
 | `0013C950` | Enemy_TryStartAttackMotion | 1 |  |
 | `0013CA40` | Enemy_TryStartReactMotion | 1 |  |
 | `0013CBC0` | Enemy_UpdateMotion | 1 |  |
-| `0013D1C0` | Enemy_Clear5B7b7 | 1 |  |
-| `0013D1E0` | Enemy_Get5B7b7 | 1 |  |
+| `0013D1C0` | Enemy_ClearFlash | 2 | clears EnemyState.flash after Enemy_Draw tinted the lights with it |
+| `0013D1E0` | Enemy_IsFlashing | 2 | Enemy_Draw tints the lights with a pulsing colour while it is set |
 | `0013D1F0` | Enemy_ResetVectors | 0 |  |
 | `0013D250` | Enemy_RaycastMapA | 0 |  |
 | `0013D320` | Enemy_RaycastMapB | 0 |  |
@@ -768,23 +948,23 @@ A certainty change without a rename is logged the same way.
 | `0013D560` | GameFlag_GetHalf | 0 |  |
 | `0013D5C0` | GameFlag_SetBit | 2 |  |
 | `0013D630` | GameFlag_TestBit | 2 |  |
-| `0013D680` | Enemy_SetGlobalFlagF1C | 0 |  |
-| `0013D690` | Enemy_GetGlobalFlagF1C | 0 |  |
+| `0013D680` | Enemy_SetCameraFocused | 2 | Actors_UpdateAll sets it while an actor has the camera and clears it (with Game_SetBusy(0)) after |
+| `0013D690` | Enemy_IsCameraFocused | 2 | Actors_UpdateAll releases the busy state only while it is set |
 | `0013D6A0` | Enemy_SetAiDisabled | 0 |  |
 | `0013D6B0` | Enemy_IsAiDisabled | 0 |  |
-| `0013D6C0` | Enemy_CalcSpeedScale | 0 |  |
+| `0013D6C0` | Enemy_CalcAlpha | 2 | Enemy_Draw scales the light alpha by its result and depth-sorts below 1: alpha * fade, times visibility when game_settings.unk_43_3 |
 | `0013D760` | Enemy_UpdateFade | 0 |  |
 | `0013D8A0` | Enemy_UpdateTimers | 0 |  |
-| `0013DA20` | Enemy_UpdateBlend5CC | 0 |  |
-| `0013DA90` | Enemy_UpdateLerp | 0 |  |
-| `0013DB10` | Enemy_UpdateTimer5C0 | 0 |  |
+| `0013DA20` | Enemy_UpdateLookBlend | 2 | moves EnemyState.look_blend toward 1 while look_blend_rising is set, toward 0 otherwise |
+| `0013DA90` | Enemy_UpdateAlpha | 2 | eases EnemyState.alpha toward alpha_target at 2 per second |
+| `0013DB10` | Enemy_UpdateFadeIn | 2 | ramps EnemyState.fade to 1 over fade_in_time while fading_in, then clears it |
 | `0013DB80` | Enemy_UpdateDeath | 0 |  |
 | `0013DC70` | Enemy_GetPart | 1 |  |
 | `0013DCA0` | Enemy_GetPartValue | 1 |  |
-| `0013DCC0` | Enemy_GetPartFlag | 0 |  |
+| `0013DCC0` | Enemy_GetDamagePart | 2 | returns the part with HP that owns the part's bone (Actor.bone_hp_parts), the part Combat_ApplyDamage and Enemy_InitPart damage or restore |
 | `0013DCE0` | Enemy_GetAreaOffset | 3 | returns the address of the offset vector of the actor's area (MapObjArea.offset), or 0 without an area; callers add it to waypoints and spawn positions |
 | `0013DD10` | Enemy_GetRoute | 3 | returns the actor's area's waypoint graph (MapObjArea.rout, the ROUT chunk), or 0 without an area; its callers pass it to the Waypoint_* and Enemy_*Waypoint* functions |
-| `0013DD40` | Enemy_GetParam298 | 1 |  |
+| `0013DD40` | Enemy_GetRevealTime | 1 | returns ActorMoveParams.unk_8, which EnemyScr_Event200COnHit stores as the reveal timer after a hit |
 | `0013DD50` | Enemy_GetParamAngles | 0 |  |
 | `0013DE20` | Enemy_GetTurnRateRad | 1 |  |
 | `0013DE50` | Enemy_GetMoveParams | 2 | returns &def->move (ActorDef + 0x290): the turn rate Enemy_GetTurnRateRad reads, the fade time Enemy_UpdateFade reads, the attachment height offset actor_attachments.c adds |
@@ -792,110 +972,110 @@ A certainty change without a rename is logged the same way.
 | `0013DE70` | Enemy_ScaleStats | 0 |  |
 | `0013E060` | Enemy_GetStats | 2 | returns &def->stats (ActorDef + 0x210): the eight defender stats Enemy_ScaleStats scales into the resistance Combat_SumResist takes, and the status resist bytes Combat_RollStatusEffects reads |
 | `0013E070` | Enemy_GetAttacks | 3 | returns def->attacks (ActorDef + 0x10), the eight Attack records Enemy_InitState and the attack-choosing script command read |
-| `0013E080` | Enemy_GetParamByte6 | 1 |  |
-| `0013E090` | Enemy_PlayModelAnim | 0 |  |
+| `0013E080` | Enemy_GetHpVariance | 1 | Enemy_InitState takes up to this percent of the max HP off at random |
+| `0013E090` | Enemy_GetMotionLength | 2 | returns Mdl_GetMotionLength of the motion (through f0, no return statement); Enemy_UpdateMotion clamps the frame to it; plays nothing |
 | `0013E0B0` | Enemy_GetMotion | 2 | returns the motion word of the actor's model instance (MdlInst.motion_w); its one caller passes it to Enemy_PlayModelAnim, which takes the motion's length |
-| `0013E0C0` | Enemy_GetPartAngle | 1 |  |
+| `0013E0C0` | Enemy_GetPartMotionBase | 2 | returns the part def's unk_24 (0x40 for none or -1), which Enemy_TryStartAttackMotion and Enemy_TryStartReactMotion add the motion set to as a motion id; no angle |
 | `0013E110` | Enemy_GetAreaSpawnId | 2 | returns area id * 100 + spawn id % 100, both chosen like Enemy_GetAreaId and Enemy_GetSpawnId |
 | `0013E220` | Ent_GetTypeByte | 1 |  |
-| `0013E240` | Enemy_Get60B | 1 |  |
-| `0013E250` | Enemy_Set60B | 1 |  |
-| `0013E260` | Enemy_Get609 | 1 |  |
-| `0013E270` | Enemy_Get60A | 1 |  |
-| `0013E280` | Enemy_Set60A | 1 |  |
-| `0013E290` | Enemy_Get608 | 1 |  |
-| `0013E2A0` | Enemy_Set608 | 1 |  |
+| `0013E240` | Enemy_GetTargetKind | 2 | returns EnemyState.target_kind, the case Enemy_SelectTarget switches on (0 player, 1 partner, 2 nearest of types 0x33-0x35) |
+| `0013E250` | Enemy_SetTargetKind | 2 | stores EnemyState.target_kind (EnemyCmd_SetTargetKind) |
+| `0013E260` | Enemy_GetHitMarker | 2 | returns EnemyState.hit_marker, the marker kind Combat_ApplyDamage passes to Hud_AddMarker |
+| `0013E270` | Enemy_GetLastAttackKind | 2 | returns EnemyState.last_attack_kind, which Combat_ApplyDamage stores and Combat_GetBonePart reads |
+| `0013E280` | Enemy_SetLastAttackKind | 2 | Combat_ApplyDamage stores the attack kind with it |
+| `0013E290` | Enemy_GetFloorType | 2 | returns EnemyState.floor_type, the floor vertex type Actor_ProcessHitEvents stores and Actor_ResolveGround reads |
+| `0013E2A0` | Enemy_SetFloorType | 2 | Actor_ProcessHitEvents stores the floor vertex's type (or -1) with it |
 | `0013E2B0` | Enemy_CanAct | 0 |  |
 | `0013E370` | Enemy_SyncPosition | 0 |  |
 | `0013E3C0` | Enemy_GetHeightAboveFloor | 0 |  |
-| `0013E3F0` | Enemy_SetPartValue | 1 |  |
-| `0013E410` | Enemy_GetSelPartValue | 1 |  |
-| `0013E430` | Enemy_Set5D8 | 1 |  |
-| `0013E440` | Enemy_Get5CC | 1 |  |
-| `0013E450` | Enemy_Set5C8 | 1 |  |
-| `0013E460` | Enemy_Get5C4 | 1 |  |
-| `0013E470` | Enemy_Set5C0 | 1 |  |
-| `0013E480` | Enemy_Set5B8 | 1 |  |
-| `0013E490` | Enemy_Set5B4b6 | 1 |  |
-| `0013E4B0` | Enemy_Set5B4b5 | 1 |  |
-| `0013E4D0` | Enemy_Get5B4b5 | 1 |  |
-| `0013E4E0` | Enemy_Get5B5b4w2 | 1 |  |
+| `0013E3F0` | Enemy_SetActionFlags | 2 | stores a motion set's action flags (EnemyState.action_flags[set]); no part is involved |
+| `0013E410` | Enemy_GetActionFlags | 2 | returns the action flags of the current motion set, the mask Combat_SpreadClass and Combat_ThresholdClass choose actions with |
+| `0013E430` | Enemy_SetRevealTimer | 2 | stores EnemyState.reveal_timer, during which Enemy_UpdateFade keeps visibility at 1 |
+| `0013E440` | Enemy_GetLookBlend | 2 | returns EnemyState.look_blend, the blend Actor_BuildLookMatrix applies |
+| `0013E450` | Enemy_SetFadeInTime | 2 | stores the seconds Enemy_UpdateFadeIn ramps fade over |
+| `0013E460` | Enemy_GetStatusPulse | 2 | returns EnemyState.status_pulse, the 0-2 phase Enemy_Draw tints a status effect by |
+| `0013E470` | Enemy_SetFade | 2 | stores EnemyState.fade, one factor of Enemy_CalcAlpha |
+| `0013E480` | Enemy_SetAlphaTarget | 2 | stores the alpha Enemy_UpdateAlpha eases EnemyState.alpha toward |
+| `0013E490` | Enemy_SetForceVisible | 2 | stores EnemyState.force_visible, with which Enemy_UpdateFade fades in |
+| `0013E4B0` | Enemy_SetAiStopsOnDeath | 2 | stores the flag with which Enemy_UpdateAI returns at once for a dead actor |
+| `0013E4D0` | Enemy_GetAiStopsOnDeath | 2 | Enemy_UpdateAI returns at once for a dead actor while it is set |
+| `0013E4E0` | Enemy_GetStatusTint | 2 | returns the index of the last status effect, which picks Enemy_Draw's tint colour |
 | `0013E4F0` | Enemy_AddStatusFlags | 1 |  |
-| `0013E5E0` | Enemy_Get5B5mF | 1 |  |
-| `0013E5F0` | Enemy_Set5B4b4 | 1 |  |
-| `0013E610` | Enemy_Get5B4b4 | 1 |  |
-| `0013E620` | Enemy_Set5B4b3 | 1 |  |
-| `0013E640` | Enemy_Set5B4b2 | 1 |  |
-| `0013E660` | Enemy_Get5B4b2 | 1 |  |
-| `0013E670` | Enemy_Set5B4b1 | 1 |  |
-| `0013E690` | Enemy_Get5B4b1 | 1 |  |
-| `0013E6A0` | Enemy_Set5B4b0 | 1 |  |
-| `0013E6C0` | Enemy_Get5B4m1 | 1 |  |
-| `0013E6D0` | Enemy_Set5B3b7 | 1 |  |
-| `0013E6F0` | Enemy_Set5B6b1 | 1 |  |
-| `0013E710` | Enemy_Set5B3b6 | 1 |  |
-| `0013E730` | Enemy_Set5B2b6w2 | 1 |  |
-| `0013E750` | Enemy_Get5B2b6w2 | 1 |  |
-| `0013E760` | Enemy_Set5B2b5 | 1 |  |
-| `0013E780` | Enemy_Get5B2b5 | 1 |  |
-| `0013E790` | Enemy_Set5B2b4 | 1 |  |
-| `0013E7B0` | Enemy_Get5B2b4 | 1 |  |
-| `0013E7C0` | Enemy_Set5B3b3 | 1 |  |
-| `0013E7E0` | Enemy_SetStateResetTimer | 1 |  |
-| `0013E820` | Enemy_Get5B3b2 | 1 |  |
+| `0013E5E0` | Enemy_GetStatus | 2 | returns the status effect flags Enemy_AddStatusFlags sets (bit 0 poisons in Enemy_UpdateTimers) |
+| `0013E5F0` | Enemy_SetIgnorePlayer | 2 | stores the flag with which Enemy_CanSensePlayer reports nothing |
+| `0013E610` | Enemy_IsIgnoringPlayer | 2 | Enemy_CanSensePlayer clears its result while it is set |
+| `0013E620` | Enemy_SetFadingIn | 2 | starts or stops Enemy_UpdateFadeIn's ramp |
+| `0013E640` | Enemy_SetSightTick | 2 | Actors_UpdateAll sets it on the actor's frame of eight |
+| `0013E660` | Enemy_IsSightTick | 2 | Enemy_CanSensePlayer casts its sight ray only while it is set |
+| `0013E670` | Enemy_SetHitWall | 2 | Actor_ResolveWallCollision sets it when pushed out of a wall |
+| `0013E690` | Enemy_HasHitWall | 2 | read (and cleared) by Combat_SpreadClass and Enemy_TurnTowardTarget after Actor_ResolveWallCollision set it |
+| `0013E6A0` | Enemy_SetHitActor | 2 | Actor_ResolveActorCollision sets it on touching the player |
+| `0013E6C0` | Enemy_HasHitActor | 2 | Combat_SpreadClass reads and clears what Actor_ResolveActorCollision set |
+| `0013E6D0` | Enemy_SetBonusStats | 2 | stores the flag with which Enemy_ScaleStats adds ActorStats.bonus |
+| `0013E6F0` | Enemy_SetNoReward | 2 | Enemy_Kill skips Player_AddBaseStats while it is set |
+| `0013E710` | Enemy_SetNoDrops | 2 | Enemy_Kill skips Enemy_DropItems while it is set |
+| `0013E730` | Enemy_SetAirState | 2 | stores EnemyState.air_state: 0 ground, 1 falling, 2 jumping, 3 flying |
+| `0013E750` | Enemy_GetAirState | 2 | returns EnemyState.air_state (Enemy_UpdateMotion lands at 1 with on_ground, jumps at 2) |
+| `0013E760` | Enemy_SetOnGround | 2 | Actor_ResolveGround sets and clears it |
+| `0013E780` | Enemy_IsOnGround | 2 | Enemy_UpdateMotion lands a falling actor only while it is set |
+| `0013E790` | Enemy_SetOneHitKill | 2 | stores the flag with which Combat_ApplyDamage takes all the HP |
+| `0013E7B0` | Enemy_IsOneHitKill | 2 | Combat_ApplyDamage takes all the HP while it is set |
+| `0013E7C0` | Enemy_SetRemovePending | 2 | Enemy_UpdateDeath marks the actor removed the frame after it is set |
+| `0013E7E0` | Enemy_SetDying | 2 | sets EnemyState.dying and restarts fade at 1, which Enemy_UpdateDeath counts down to the removal |
+| `0013E820` | Enemy_IsDying | 2 | returns EnemyState.dying (Enemy_SetDying) |
 | `0013E830` | Enemy_IsRemoved | 2 | reads EnemyState.removed: set by Enemy_UpdateDeath, blocks Enemy_CanAct, despawns the enemy in Map_UpdateEnemySpawns and hides it from ActorList_Next |
-| `0013E840` | Enemy_Set5B2b2 | 1 |  |
-| `0013E860` | Enemy_Set5B2b1 | 1 |  |
-| `0013E880` | Enemy_Get5B2b1 | 1 |  |
-| `0013E890` | Enemy_Set5B2b0 | 1 |  |
-| `0013E8B0` | Enemy_Get5B2m1 | 1 |  |
-| `0013E8C0` | Enemy_Set5B1b7 | 1 |  |
-| `0013E8E0` | Enemy_Get5B1b7 | 1 |  |
-| `0013E8F0` | Enemy_Set5B1b6 | 1 |  |
-| `0013E910` | Enemy_Get5B1b6 | 1 |  |
-| `0013E920` | Enemy_Set5B1b5 | 1 |  |
-| `0013E940` | Enemy_Get5B1b5 | 1 |  |
-| `0013E950` | Enemy_Set5B5b7 | 1 |  |
-| `0013E970` | Enemy_Get5B5b7 | 1 |  |
-| `0013E980` | Enemy_Set5B1b4IfUnlocked | 0 |  |
-| `0013E9C0` | Enemy_Get5B1b4 | 1 |  |
-| `0013E9D0` | Enemy_Set5B1b3IfUnlocked | 1 |  |
-| `0013EA10` | Enemy_Get5B1b3 | 1 |  |
-| `0013EA20` | Enemy_Set5B1b2 | 1 |  |
-| `0013EA40` | Enemy_Get5B1b2 | 1 |  |
-| `0013EA50` | Enemy_Set5B1b1 | 1 |  |
-| `0013EA70` | Enemy_Get5B1b1 | 1 |  |
-| `0013EA80` | Enemy_Set5B6b4 | 1 |  |
-| `0013EAA0` | Enemy_Get5B6b4 | 1 |  |
-| `0013EAB0` | Enemy_Set5B6b3 | 1 |  |
-| `0013EAD0` | Enemy_Get5B6b3 | 1 |  |
-| `0013EAE0` | Enemy_Set5B6b2 | 1 |  |
-| `0013EB00` | Enemy_Get5B6b2 | 1 |  |
-| `0013EB10` | Enemy_Set5B1b0 | 1 |  |
-| `0013EB30` | Enemy_Get5B1m1 | 1 |  |
-| `0013EB40` | Enemy_Set5B0b7 | 1 |  |
-| `0013EB60` | Enemy_Get5B0b7 | 1 |  |
-| `0013EB70` | Enemy_Set5B0b6 | 1 |  |
-| `0013EB90` | Enemy_Get5B0b6 | 1 |  |
+| `0013E840` | Enemy_SetAlwaysActive | 2 | Enemy_CheckOutOfRange never reports out of range while it is set |
+| `0013E860` | Enemy_SetNoWallCollision | 2 | Actor_ResolveWallCollision skips the walls while it is set |
+| `0013E880` | Enemy_GetNoWallCollision | 2 | Actor_ResolveWallCollision collides with walls only while it is clear |
+| `0013E890` | Enemy_SetNoActorCollision | 2 | Actor_ResolveActorCollision ignores the actor while it is set; Enemy_UpdateMotion sets it when the death motion ends |
+| `0013E8B0` | Enemy_GetNoActorCollision | 2 | Actor_ResolveActorCollision(B) skips actors that have it |
+| `0013E8C0` | Enemy_SetNoObjectCollision | 2 | Actor_ResolveWallCollision and Actor_ResolveGround leave placed objects out while it is set |
+| `0013E8E0` | Enemy_GetNoObjectCollision | 2 | the map ray's object flag (2) is added only while it is clear |
+| `0013E8F0` | Enemy_SetImmovable | 2 | Actor_ResolveActorCollision does not push the actor while it is set |
+| `0013E910` | Enemy_IsImmovable | 2 | Actor_ResolveActorCollision does nothing for an actor that has it |
+| `0013E920` | Enemy_SetInMotion | 2 | every Enemy_TryStart*Motion sets it, Enemy_UpdateMotion clears it when the motion ends |
+| `0013E940` | Enemy_IsInMotion | 2 | Enemy_StartIdleMotion and EnemyCmd_ChooseAttack do nothing while a motion runs |
+| `0013E950` | Enemy_SetEndMotion | 2 | Enemy_UpdateMotion ends the motion at once while it is set |
+| `0013E970` | Enemy_GetEndMotion | 2 | Enemy_UpdateMotion ends the motion at once while it is set |
+| `0013E980` | Enemy_SetUnk1Bit4IfIdle | 1 | stores EnemyState.unk_1_4 only while in_motion is clear; Enemy_UpdateMotion ends the motion while it is set unless unk_0_7 |
+| `0013E9C0` | Enemy_GetUnk1Bit4 | 1 | returns EnemyState.unk_1_4 (meaning not shown beyond Enemy_UpdateMotion's test) |
+| `0013E9D0` | Enemy_SetUnk1Bit3IfIdle | 1 | stores EnemyState.unk_1_3 only while in_motion is clear; Enemy_UpdateMotion ends the motion while it is set |
+| `0013EA10` | Enemy_GetUnk1Bit3 | 1 | returns EnemyState.unk_1_3 (meaning not shown beyond Enemy_UpdateMotion's test) |
+| `0013EA20` | Enemy_SetCameraFocus | 2 | Actors_UpdateAll points the camera at the actor that has it (EnemyCmd_SetCameraFocus) |
+| `0013EA40` | Enemy_HasCameraFocus | 2 | Actors_UpdateAll points the camera at the first actor that has it and sets the game busy |
+| `0013EA50` | Enemy_SetTalkable | 2 | stores the flag Event_CheckTrigger needs to start the talk event |
+| `0013EA70` | Enemy_IsTalkable | 2 | Event_CheckTrigger starts EnemyScr_Event2014 for a faced actor only while it is set |
+| `0013EA80` | Enemy_SetTargetingPlayer | 2 | Enemy_CanSensePlayer sets it, Enemy_SelectTarget clears it for the other target kinds |
+| `0013EAA0` | Enemy_IsTargetingPlayer | 2 | EnemyCmd_ChooseAttack checks the line to the player only while it is set |
+| `0013EAB0` | Enemy_SetFrameUnhittable | 2 | motion event 3 (param 0) sets it, Actor_UpdateCollision clears it every frame |
+| `0013EAD0` | Enemy_IsFrameUnhittable | 2 | Combat_CanHit refuses the target while it is set |
+| `0013EAE0` | Enemy_SetFrameInvulnerable | 2 | motion event 3 (param 1) sets it, Actor_UpdateCollision clears it every frame |
+| `0013EB00` | Enemy_IsFrameInvulnerable | 2 | Combat_ApplyDamage returns 0 while it is set |
+| `0013EB10` | Enemy_SetInvulnerable | 2 | stores the flag with which Combat_ApplyDamage returns 0 (EnemyCmd_SetInvulnerable) |
+| `0013EB30` | Enemy_IsInvulnerable | 2 | Combat_ApplyDamage returns 0 while it is set |
+| `0013EB40` | Enemy_SetUnk0Bit7 | 1 | stores EnemyState.unk_0_7 (it switches the move command event and the end-of-motion event; meaning not shown) |
+| `0013EB60` | Enemy_GetUnk0Bit7 | 1 | returns EnemyState.unk_0_7 |
+| `0013EB70` | Enemy_SetAttackActive | 2 | the attack motion event sets it at the start, Combat_ProcessHit clears it when the attack lands |
+| `0013EB90` | Enemy_GetAttackActive | 2 | Combat_GetBonePart runs the hit check only while it is 1 |
 | `0013EBA0` | Enemy_SetMode | 0 |  |
-| `0013EBF0` | Enemy_Set5B0b2 | 1 |  |
-| `0013EC10` | Enemy_Set5B0b1 | 1 |  |
-| `0013EC30` | Enemy_Set5B0b0 | 1 |  |
-| `0013EC50` | Enemy_Get5B0m1 | 1 |  |
-| `0013EC60` | Enemy_GetPartFlagU | 0 |  |
+| `0013EBF0` | Enemy_SetUnk0Bit2 | 1 | stores EnemyState.unk_0_2, which Enemy_SelectMotion ors into the idle slot |
+| `0013EC10` | Enemy_SetUnk0Bit1 | 1 | stores EnemyState.unk_0_1, which picks between two slot pairs in Enemy_SelectMotion's kind 3 |
+| `0013EC30` | Enemy_SetMotionSet | 2 | stores EnemyState.motion_set, the set of 32 motions every Enemy_SelectMotion id is built from |
+| `0013EC50` | Enemy_GetMotionSet | 2 | returns EnemyState.motion_set |
+| `0013EC60` | Enemy_PartSwitchesMotionSet | 2 | returns ActorPartDef.switches_motion_set; Combat_ApplyDamage sets motion set 1 when it is set |
 | `0013EC80` | Enemy_GetPartFlagS | 0 |  |
-| `0013ECA0` | Enemy_GetMotionFrame | 0 |  |
+| `0013ECA0` | Enemy_GetSpawnGroup | 1 | returns the spawn record's unk_2F, the key EnemyScr_BroadcastMessage selects receivers by; no motion frame |
 | `0013ED20` | Enemy_GetSpawnId | 2 | returns the actor's spawn id % 100: Actor.spawn_id when own_ids is set, else the id of its MapSpawn (area spawns[spawn_index]), the number scripts and the MapState counters address an enemy by |
 | `0013EDE0` | Enemy_GetAreaId | 2 | returns Actor.area_id when own_ids is set, else the id of the actor's MapObjArea, 0 without one |
 | `0013EE30` | Actor_IsPlayer | 2 | returns Actor.id == 0: Actor.id is the EnemyData_Alloc id (MapSpawn.enemy_id for map enemies), and the game loop allocates the player with id 0 |
 | `0013EE40` | Enemy_IsBusy | 0 |  |
-| `0013EE90` | Enemy_Set5A1b5 | 1 |  |
-| `0013EEB0` | Enemy_SetDeadFlag | 0 |  |
+| `0013EE90` | Enemy_SetUnk5A1Bit5 | 1 | stores Actor.unk_5A1_5, one of the three flags Enemy_IsBusy ors |
+| `0013EEB0` | Enemy_SetLookBlendRising | 2 | stores ActorBody.look_blend_rising (not dead, which is bit 0), the flag Enemy_UpdateLookBlend raises the look blend with |
 | `0013EEE0` | Enemy_IsDead | 1 |  |
-| `0013EF00` | Enemy_Get6B9 | 1 |  |
-| `0013EF10` | Enemy_IncCounter6B9 | 1 |  |
-| `0013EF40` | Enemy_Get6B8 | 1 |  |
-| `0013EF50` | Enemy_IncCounter6B8 | 1 |  |
+| `0013EF00` | Enemy_GetHitsLanded | 2 | returns the count EnemyScr_Event200B raises when the actor's attack lands |
+| `0013EF10` | Enemy_CountHitLanded | 2 | raises EnemyState.hits_landed up to 0x80 (EnemyScr_Event200B, after Combat_ProcessHit landed) |
+| `0013EF40` | Enemy_GetHitsTaken | 2 | returns the count EnemyScr_Event200COnHit raises |
+| `0013EF50` | Enemy_CountHitTaken | 2 | raises EnemyState.hits_taken up to 0x80 (EnemyScr_Event200COnHit) |
 | `0013EF80` | Enemy_Kill | 1 |  |
 | `0013F030` | Enemy_GetBoneMatrix | 0 |  |
 | `0013F0B0` | Enemy_HidePartWrap | 2 | calls Enemy_HidePart with its arguments |
@@ -908,28 +1088,28 @@ A certainty change without a rename is logged the same way.
 | `0013F700` | Enemy_GetMaxHp | 2 |  |
 | `0013F710` | Enemy_AddHp | 2 |  |
 | `0013F750` | Enemy_GetHp | 2 |  |
-| `0013F760` | Enemy_UpdateParamFlags | 0 |  |
-| `0013F8B0` | Enemy_Get5B6b5 | 1 |  |
-| `0013F8C0` | Enemy_Set5B6b5 | 1 |  |
-| `0013F8E0` | Enemy_CheckReachable | 0 |  |
+| `0013F760` | Enemy_RecordDefeat | 1 | bumps the map state counter of the actor's area and spawn (MapState_IncCounter) and, when asked, the area's kill count (MapState_AddKill) |
+| `0013F8B0` | Enemy_IsOutOfRange | 2 | returns Enemy_CheckOutOfRange's result, with which Actors_UpdateAll skips the actor |
+| `0013F8C0` | Enemy_SetOutOfRange | 2 | Actors_UpdateAll stores Enemy_CheckOutOfRange's result with it |
+| `0013F8E0` | Enemy_CheckOutOfRange | 2 | returns 1 when the actor is beyond the area's height range from the player or outside a circle ahead of the player, never while dead, airborne, just spawned or always_active |
 | `0013FB90` | Enemy_GetCollider | 0 |  |
-| `0013FC00` | Enemy_Get81 | 1 |  |
+| `0013FC00` | Enemy_GetColliderCount | 2 | returns Actor.collider_count, the count Enemy_GetCollider checks and the collision loops run to |
 | `0013FC10` | Vec_YawAngle | 2 |  |
-| `0013FCB0` | Enemy_Get6BC | 1 |  |
-| `0013FCC0` | Enemy_IsOnScreen | 0 |  |
-| `0013FEB0` | Enemy_GetScreenSize | 0 |  |
-| `0013FF90` | Enemy_Ptr700 | 1 |  |
-| `0013FFA0` | Enemy_Ptr6F0 | 1 |  |
-| `0013FFB0` | Enemy_Ptr6E0 | 1 |  |
+| `0013FCB0` | Enemy_GetHomeExtent | 2 | returns EnemyState.home_extent, the larger distance-to-size ratio Enemy_IsInHomeArea stores |
+| `0013FCC0` | Enemy_IsInHomeArea | 2 | returns 1 while the actor is within its spawn's width and height of home_pos (horizontally and vertically) and stores the larger ratio; nothing about the screen |
+| `0013FEB0` | Enemy_GetHomeAreaSize | 2 | returns the spawn's width and height (4000 by default), the box Enemy_IsInHomeArea tests |
+| `0013FF90` | Enemy_GetCameraTargetPtr | 2 | returns EnemyState.camera_target, the point Actors_UpdateAll gives Camera_SetPosition |
+| `0013FFA0` | Enemy_GetBodyPosPtr | 2 | returns EnemyState.body_pos, the kind 2 part's bone position (Actor_UpdateBones) that effects aim at |
+| `0013FFB0` | Enemy_GetHeadPosPtr | 2 | returns EnemyState.head_pos, the kind 5 part's bone position (Actor_UpdateBones, which builds its look matrix) |
 | `0013FFC0` | Enemy_GetAngleToPlayer | 1 |  |
 | `00140160` | Enemy_GetYawToPlayer | 1 |  |
-| `001402A0` | Enemy_GetDistSqToPlayer | 1 |  |
-| `00140300` | Enemy_CopyVec690 | 1 |  |
-| `00140310` | Enemy_CopyVec680 | 1 |  |
-| `00140320` | Enemy_PtrVec670 | 1 |  |
-| `00140330` | Enemy_CopyVec670 | 1 |  |
-| `00140340` | Enemy_PtrVec660 | 1 |  |
-| `00140350` | Enemy_CopyVec660 | 1 |  |
+| `001402A0` | Enemy_GetDistToPlayer | 2 | returns sqrtf of the squared distance to the player |
+| `00140300` | Enemy_CopyTargetRot | 2 | copies EnemyState.target_rot, which Enemy_SelectTarget and Enemy_CanSensePlayer store |
+| `00140310` | Enemy_CopyTargetPos | 2 | copies EnemyState.target_pos, which Enemy_SelectTarget and Enemy_CanSensePlayer store |
+| `00140320` | Enemy_GetHomeRotPtr | 2 | returns EnemyState.home_rot, the spawn rotation Enemy_UpdateAI returns an unseen actor to |
+| `00140330` | Enemy_CopyHomeRot | 2 | copies EnemyState.home_rot |
+| `00140340` | Enemy_GetHomePosPtr | 2 | returns EnemyState.home_pos, the spawn position Enemy_UpdateAI returns an unseen actor to and the default move goal (kind 8) |
+| `00140350` | Enemy_CopyHomePos | 2 | copies EnemyState.home_pos |
 | `00140360` | Enemy_GetRightVector | 1 |  |
 | `001403D0` | Enemy_GetForwardVector | 2 |  |
 | `00140430` | Enemy_GetRotationPtr | 1 |  |
@@ -943,8 +1123,8 @@ A certainty change without a rename is logged the same way.
 | `00140DE0` | EnemyScr_Event2022 | 1 |  |
 | `00140E50` | EnemyScr_Event2021 | 1 |  |
 | `00140EF0` | EnemyScr_Event2020 | 1 |  |
-| `00140F90` | EnemyScr_BroadcastMotionEvent | 0 |  |
-| `001410C0` | EnemyScr_BroadcastFrameEvent | 0 |  |
+| `00140F90` | EnemyScr_SendMessage | 2 | sends event 0x2019 with the sender's spawn id and a value to the one enemy of the area with the given spawn id |
+| `001410C0` | EnemyScr_BroadcastMessage | 2 | sends event 0x2019 with the sender's spawn id and a value to every enemy of the area in the given spawn group |
 | `001411F0` | EnemyScr_Event2018 | 1 |  |
 | `00141260` | EnemyScr_Event2017OnDeath | 1 |  |
 | `001412E0` | EnemyScr_Event2016 | 1 |  |
@@ -978,82 +1158,82 @@ A certainty change without a rename is logged the same way.
 | `00143810` | Waypoint_GetLink | 0 |  |
 | `00143840` | Waypoint_Get | 0 |  |
 | `00143890` | EnemyCmd_Nop | 1 |  |
-| `001438A0` | EnemyCmd_Set5B5b7 | 1 |  |
-| `001438B0` | EnemyCmd_GetFlag | 0 |  |
-| `001438F0` | EnemyCmd_GetGlobal | 0 |  |
-| `00143920` | EnemyCmd_Set5B4b6 | 1 |  |
-| `00143930` | EnemyCmd_Set5B4b5 | 1 |  |
-| `00143940` | EnemyCmd_Set5B8 | 1 |  |
-| `00143950` | EnemyCmd_Set60B | 1 |  |
-| `00143960` | EnemyCmd_GetRelativePos | 0 |  |
-| `00143B20` | EnemyCmd_Get608 | 1 |  |
-| `00143B60` | EnemyCmd_GetPlayerValue | 0 |  |
+| `001438A0` | EnemyCmd_EndMotion | 2 | script command: sets end_motion, which ends the current motion |
+| `001438B0` | EnemyCmd_TestItemBit | 2 | script command: Save_TestItemBit of its argument |
+| `001438F0` | EnemyCmd_IsNewGamePlus | 2 | script command: Save_GetNewGamePlus |
+| `00143920` | EnemyCmd_SetForceVisible | 2 | script command: Enemy_SetForceVisible |
+| `00143930` | EnemyCmd_SetAiStopsOnDeath | 2 | script command: Enemy_SetAiStopsOnDeath |
+| `00143940` | EnemyCmd_SetAlphaTarget | 2 | script command: Enemy_SetAlphaTarget |
+| `00143950` | EnemyCmd_SetTargetKind | 2 | script command: Enemy_SetTargetKind |
+| `00143960` | EnemyCmd_SetCameraTarget | 2 | script command: sets camera_target (head position, home plus an offset, or position plus a local offset); returns nothing |
+| `00143B20` | EnemyCmd_GetFloorType | 2 | script command: Enemy_GetFloorType |
+| `00143B60` | EnemyCmd_IsPlayerRunning | 2 | script command: Player_IsRunning |
 | `00143B90` | EnemyCmd_SelectMotion | 1 |  |
-| `00143BB0` | EnemyCmd_Set5A1b5 | 1 |  |
-| `00143BC0` | EnemyCmd_Set5B4b4 | 1 |  |
-| `00143BD0` | EnemyCmd_StartTimer | 0 |  |
-| `00143C30` | EnemyCmd_GetMotionFrame | 1 |  |
+| `00143BB0` | EnemyCmd_SetUnk5A1Bit5 | 1 | script command: Enemy_SetUnk5A1Bit5 |
+| `00143BC0` | EnemyCmd_SetIgnorePlayer | 2 | script command: Enemy_SetIgnorePlayer |
+| `00143BD0` | EnemyCmd_StartFadeIn | 2 | script command: restarts fade at 0 and ramps it in over the given seconds |
+| `00143C30` | EnemyCmd_GetSpawnGroup | 1 | script command: Enemy_GetSpawnGroup |
 | `00143C70` | EnemyCmd_ResolveHit | 0 |  |
-| `00143D10` | EnemyCmd_SetPartValue | 1 |  |
-| `00143D60` | EnemyCmd_GetVec660 | 0 |  |
+| `00143D10` | EnemyCmd_SetActionFlags | 2 | script command: packs six values into a motion set's action flags (Enemy_SetActionFlags) |
+| `00143D60` | EnemyCmd_GetHomePos | 2 | script command: returns home_pos |
 | `00143DF0` | EnemyCmd_UpdatePartStat | 1 |  |
-| `00143E00` | EnemyCmd_LoadPart | 1 |  |
+| `00143E00` | EnemyCmd_HidePart | 2 | script command: Enemy_HidePartWrap; loads nothing |
 | `00143E10` | EnemyCmd_InitPart | 1 |  |
-| `00143E20` | EnemyCmd_FindTargetInCone | 0 |  |
-| `001441B0` | EnemyCmd_GetTargetPos | 0 |  |
-| `001442F0` | EnemyCmd_BroadcastMotion | 1 |  |
+| `00143E20` | Enemy_PlaceOtherInFront | 1 | moves the enemy of the given spawn id in the area to a point ahead of the actor (stopped short of the map) and turns it to the actor's yaw plus an angle; not a script command |
+| `001441B0` | EnemyCmd_Reposition | 2 | script command: kind 0 places another enemy ahead (Enemy_PlaceOtherInFront), 1 moves the actor, 2 moves home_pos by an offset |
+| `001442F0` | EnemyCmd_SendMessage | 2 | script command: EnemyScr_SendMessage from the actor's area and spawn id |
 | `00144360` | EnemyCmd_Kill | 1 |  |
-| `00144370` | EnemyCmd_SetHiddenFlags | 0 |  |
+| `00144370` | EnemyCmd_DisableRewards | 2 | script command: sets no_drops and no_reward, which make Enemy_Kill skip the drops and the stat gain |
 | `001443D0` | EnemyCmd_ReturnToTitle | 1 |  |
-| `001443E0` | EnemyCmd_Set5B2b6w2 | 1 |  |
-| `001443F0` | EnemyCmd_Set5B2b2 | 1 |  |
-| `00144400` | EnemyCmd_Set5B2b1 | 1 |  |
-| `00144410` | EnemyCmd_Set5B0b2 | 1 |  |
+| `001443E0` | EnemyCmd_SetAirState | 2 | script command: Enemy_SetAirState |
+| `001443F0` | EnemyCmd_SetAlwaysActive | 2 | script command: Enemy_SetAlwaysActive |
+| `00144400` | EnemyCmd_SetNoWallCollision | 2 | script command: Enemy_SetNoWallCollision |
+| `00144410` | EnemyCmd_SetUnk0Bit2 | 1 | script command: Enemy_SetUnk0Bit2 |
 | `00144420` | EnemyCmd_ClampHpFromFlag | 1 |  |
 | `00144490` | EnemyCmd_StoreHpToFlag | 1 |  |
-| `001444E0` | EnemyCmd_Set5B1b4 | 1 |  |
+| `001444E0` | EnemyCmd_SetUnk1Bit4 | 1 | script command: Enemy_SetUnk1Bit4IfIdle(1) |
 | `001444F0` | EnemyCmd_ChooseAttack | 2 | picks one of the actor's attacks (Enemy_GetAttacks) whose [unk_34, unk_36) holds the argument, inside the attack's angle cone, off cooldown and passing its chance, lowest priority first, a random one of ties, and returns 0xFF when the map blocks the line to the player |
-| `00144960` | EnemyCmd_Set5B2b4 | 1 |  |
+| `00144960` | EnemyCmd_SetOneHitKill | 2 | script command: Enemy_SetOneHitKill(1) |
 | `00144970` | EnemyCmd_GetPosition | 2 |  |
 | `00144A00` | EnemyCmd_HoldItem | 3 | when the player holds nothing (Player_ThrowItem returns -1), makes the player hold item arg 0 (count arg 1) placed in front of, above and beside the actor by args 3-5 with the actor's rotation (Player_HoldItem); result arg 2 is 0 on success |
 | `00144B80` | EnemyCmd_GetItemCount | 3 | writes the held count of item arg 0 (Inventory_GetEntry(arg)->count), capped at 0x80, to result arg 1, as MapCmd_GetItemCount does |
 | `00144BE0` | EnemyCmd_PlaceItem | 3 | when the player holds nothing (Player_DropItem returns -1), places item arg 0 in front of, above and beside the actor by args 2-4 with the actor's rotation (Player_PlaceItem); result arg 1 is 0 on success |
-| `00144D50` | EnemyCmd_ResetState | 1 |  |
-| `00144D60` | EnemyCmd_Set5B3b3 | 1 |  |
-| `00144D70` | EnemyCmd_Set5B2b0 | 1 |  |
-| `00144D80` | EnemyCmd_BroadcastFrame | 1 |  |
-| `00144DF0` | EnemyCmd_Set5B1b7 | 1 |  |
-| `00144E00` | EnemyCmd_Set5B1b6 | 1 |  |
+| `00144D50` | EnemyCmd_StartDying | 2 | script command: Enemy_SetDying(1), the fade-out that ends in the removal |
+| `00144D60` | EnemyCmd_Remove | 2 | script command: Enemy_SetRemovePending(1) |
+| `00144D70` | EnemyCmd_SetNoActorCollision | 2 | script command: Enemy_SetNoActorCollision |
+| `00144D80` | EnemyCmd_BroadcastMessage | 2 | script command: EnemyScr_BroadcastMessage from the actor's area and spawn id |
+| `00144DF0` | EnemyCmd_SetNoObjectCollision | 2 | script command: Enemy_SetNoObjectCollision |
+| `00144E00` | EnemyCmd_SetImmovable | 2 | script command: Enemy_SetImmovable |
 | `00144E10` | EnemyCmd_BreakPart | 1 |  |
-| `00144E30` | EnemyCmd_Set5B0b0 | 1 |  |
+| `00144E30` | EnemyCmd_SetMotionSet | 2 | script command: Enemy_SetMotionSet |
 | `00144E40` | EnemyCmd_HealPercent | 1 |  |
-| `00144EE0` | EnemyCmd_Set5B1b5 | 1 |  |
-| `00144EF0` | EnemyCmd_Set5B1b3 | 1 |  |
-| `00144F00` | EnemyCmd_Set5B1b2Notify | 0 |  |
-| `00144F60` | EnemyCmd_GetParamIdx | 1 |  |
-| `00144FA0` | EnemyCmd_Set5B1b1 | 1 |  |
-| `00144FB0` | EnemyCmd_UpdateParamFlags | 1 |  |
+| `00144EE0` | EnemyCmd_SetInMotion | 2 | script command: Enemy_SetInMotion(1) |
+| `00144EF0` | EnemyCmd_SetUnk1Bit3 | 1 | script command: Enemy_SetUnk1Bit3IfIdle(1) |
+| `00144F00` | EnemyCmd_SetCameraFocus | 2 | script command: Enemy_SetCameraFocus, closing the message window when the focus starts |
+| `00144F60` | EnemyCmd_GetAreaSpawnId | 2 | script command: Enemy_GetAreaSpawnId |
+| `00144FA0` | EnemyCmd_SetTalkable | 2 | script command: Enemy_SetTalkable |
+| `00144FB0` | EnemyCmd_RecordDefeat | 1 | script command: Enemy_RecordDefeat |
 | `00144FC0` | EnemyCmd_RegisterKill | 0 |  |
 | `00145010` | EnemyCmd_RegisterSeen | 0 |  |
-| `00145060` | EnemyCmd_Set5B1b0 | 1 |  |
+| `00145060` | EnemyCmd_SetInvulnerable | 2 | script command: Enemy_SetInvulnerable |
 | `00145070` | EnemyCmd_SetGameFlag | 2 |  |
 | `00145080` | EnemyCmd_TestGameFlag | 2 |  |
-| `001450D0` | EnemyCmd_SetDead | 1 |  |
-| `001450E0` | EnemyCmd_Set5B0b7 | 1 |  |
+| `001450D0` | EnemyCmd_SetLookBlendRising | 2 | script command: Enemy_SetLookBlendRising (ActorBody bit 1, not the dead bit) |
+| `001450E0` | EnemyCmd_SetUnk0Bit7 | 1 | script command: Enemy_SetUnk0Bit7 |
 | `001450F0` | EnemyCmd_KillNow | 1 |  |
 | `00145100` | EnemyCmd_Random | 2 |  |
 | `00145140` | EnemyCmd_GetType | 1 |  |
-| `00145180` | EnemyCmd_Set5B0b1 | 1 |  |
+| `00145180` | EnemyCmd_SetUnk0Bit1 | 1 | script command: Enemy_SetUnk0Bit1 |
 | `00145190` | EnemyCmd_AddHp | 2 |  |
-| `001451A0` | EnemyCmd_Get5B0b0 | 1 |  |
-| `001451E0` | EnemyCmd_AddPartValue | 0 |  |
+| `001451A0` | EnemyCmd_GetMotionSet | 2 | script command: Enemy_GetMotionSet |
+| `001451E0` | EnemyCmd_SetMovement | 2 | script command: stores move_kind, turn_speed and move_interval and can restart the move timer; touches no part |
 | `00145250` | EnemyCmd_GetHpPercent | 2 |  |
 | `00145290` | EnemyCmd_SetMode | 1 |  |
 | `001452A0` | EnemyCmd_SelectMotionB | 1 |  |
-| `001452C0` | EnemyCmd_Set609 | 1 |  |
+| `001452C0` | EnemyCmd_SetHitMarker | 2 | script command: stores hit_marker, Hud_AddMarker's kind |
 | `001452E0` | EnemyCmd_RestoreHpMp | 3 | bit 0 of its argument sets the player's HP to the maximum, bit 1 the MP, then plays the level-up sound and spawns effects 0x1EA + bit |
 | `001453A0` | EnemyCmd_PlaySe | 1 |  |
-| `00145410` | EnemyCmd_GetModelPos | 0 |  |
+| `00145410` | EnemyCmd_GetAreaOffset | 2 | script command: returns Enemy_GetAreaOffset (or zero) |
 | `001454E0` | EnemyCmd_ShowMessage | 3 | looks up message arg 0 (area = arg / 1000, id = arg % 1000, Map_FindMessage) and shows it with Msg_ShowWrap (arg 2 picks 0 or -1), writing its result to arg 1, or 3 when the message does not exist |
 | `001455B0` | EnemyCmd_FadeScreen | 2 | builds a UiColorF with r, g, b 0 and alpha 256 times its argument and hands it to Menu_SetOverlayColor, whose colour Menu_Draw lays over the whole screen while its alpha is above 0: a fade to black, not a camera shake |
 | `00145610` | EnemyCmd_ResetVectors | 1 |  |
@@ -1996,30 +2176,30 @@ A certainty change without a rename is logged the same way.
 | `001A4890` | Title_PlayPrologue | 2 |  |
 | `001A4930` | Title_StartNewGame | 0 |  |
 | `001A4990` | EnemyMgr_Update | 0 |  |
-| `001A5070` | EnemyMgr_FreeSlot | 0 |  |
-| `001A51E0` | EnemyMgr_ReleaseData | 0 |  |
+| `001A5070` | EnemyMgr_ReleaseData | 2 | drops the actor's reference to its data table entry and frees the entry (and a load in progress) at zero |
+| `001A51E0` | EnemyMgr_RequestData | 2 | finds or claims the data table entry for the actor's id and marks the actor awaiting_data; releases nothing (EnemyData_Alloc) |
 | `001A5340` | EnemyMgr_Init | 0 |  |
-| `001A5430` | ActorList_GetCount | 1 |  |
-| `001A5440` | ActorList_SetCount | 1 |  |
+| `001A5430` | ActorList_GetCurrent | 2 | returns ActorList.current, the actor Actors_UpdateAll is updating (motion event 3 reads it); no count |
+| `001A5440` | ActorList_SetCurrent | 2 | stores ActorList.current and returns the previous one |
 | `001A5460` | ActorList_Next | 2 |  |
-| `001A5530` | ActorList_AllocSlot | 0 |  |
-| `001A55E0` | ActorList_FindFree | 0 |  |
-| `001A5660` | ActorList_NextTargetable | 0 |  |
-| `001A5710` | ActorList_NextB | 0 |  |
+| `001A5530` | ActorList_NextAllocated | 2 | continues the actor_list_cursor walk over handles whose actor is spawned or awaiting data; allocates nothing |
+| `001A55E0` | ActorList_FirstAllocated | 2 | starts the actor_list_cursor walk at 0 and returns the first handle whose actor is spawned or awaiting data; nothing free is found |
+| `001A5660` | ActorList_NextActive | 2 | continues the actor_list_cursor walk over spawned, active actors |
+| `001A5710` | ActorList_FirstActive | 2 | starts the actor_list_cursor walk at 0 and returns the first spawned, active actor |
 | `001A5790` | Actor_TransformRay | 0 |  |
-| `001A58A0` | Actor_ClosestOnSegment | 0 |  |
+| `001A58A0` | Actor_SegmentToRay | 2 | turns two points into a ray: the start with w = radius, and the unit direction with w = the length (Combat_UpdateAttack feeds it to Actor_TransformRay) |
 | `001A5970` | Actor_GetHandle | 2 | returns the actor list's handle for the actor's slot (enemy_list_bss_004A4570.handles[a->slot]); Enemy_Destroy and the effect owner fields take that handle |
 | `001A5990` | Enemy_DropItems | 0 |  |
 | `001A5AA0` | Enemy_GetAttachMatrix | 0 |  |
 | `001A5CD0` | ActorList_TranslateAll | 1 |  |
 | `001A5DE0` | Enemy_Draw | 1 |  |
 | `001A6770` | Enemies_DrawAll | 1 |  |
-| `001A6950` | Enemies_ResetFlags | 0 |  |
+| `001A6950` | Enemies_RebindData | 2 | recomputes every spawned actor's def, motion and part-def pointers from the offsets into its model file, and its body and part pointers; resets no flag |
 | `001A6A10` | Enemy_Destroy | 0 |  |
 | `001A6C10` | Enemy_Despawn | 0 |  |
 | `001A6C90` | Enemy_Respawn | 1 |  |
 | `001A6DC0` | Enemy_InitBody | 1 |  |
-| `001A6FF0` | Enemy_SetPartModel | 0 |  |
+| `001A6FF0` | Enemy_SetSpawn | 2 | stores the area, the spawn index and the spawn's light index override (Map_UpdateArea calls it per spawn); no model |
 | `001A7030` | Enemy_SetVisible | 1 |  |
 | `001A71B0` | Enemy_LoadSfx | 0 |  |
 | `001A7420` | Enemy_Spawn | 0 |  |
@@ -2033,7 +2213,7 @@ A certainty change without a rename is logged the same way.
 | `001A8360` | EnemyType_Get | 0 |  |
 | `001A83A0` | EnemyType_LoadTable | 0 |  |
 | `001A83E0` | Enemy_UpdateSfxTransform | 0 |  |
-| `001A8510` | Enemy_InitPartState | 1 |  |
+| `001A8510` | Enemy_ReattachPart | 2 | clears the detached flag of the part's bone in both frame buffers and removes the part from Actor.detached_parts |
 | `001A8670` | Enemy_ShowPart | 2 | clears hide_tree on the part's bone in both frames of the instance, the bit Enemy_HidePart sets |
 | `001A8700` | Enemy_ScatterPart | 0 |  |
 | `001A8B10` | Enemy_HidePart | 1 |  |

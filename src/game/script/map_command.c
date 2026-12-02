@@ -168,9 +168,9 @@ s32 Event_CheckTrigger(MapObjMsg *msg) {
         Actor *actor;
 
         for (actor = ActorList_Next(&it); actor; actor = ActorList_Next(&it)) {
-            ActorList_SetCount(actor);
-            if (Event_IsPlayerFacing(actor, &dist_to, &facing) && Enemy_Get5B1b1(actor) && msg->f &&
-                    EnemyScr_Event2014(actor) == 1) {
+            ActorList_SetCurrent(actor);
+            if (Event_IsPlayerFacing(actor, &dist_to, &facing) && Enemy_IsTalkable(actor) &&
+                    msg->f && EnemyScr_Event2014(actor) == 1) {
                 result = 1;
             }
         }

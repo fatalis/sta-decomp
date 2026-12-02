@@ -106,7 +106,7 @@ s32 Attack_TraceProjectile(FxParticle *o, f32 unused1) {
     idx = -1;
     fl = Attack_GetHitMask((void *)o);
     ba = 0;
-    for (a = ActorList_NextB(); a; a = ActorList_NextTargetable()) {
+    for (a = ActorList_FirstActive(); a; a = ActorList_NextActive()) {
         if (Attack_IsNull((void *)a) && !(fl & 1)) {
             continue;
         }
@@ -174,7 +174,7 @@ static s32 Attack_TestActor(FxParticle *o, Actor *a, CollSegment *ray, AttackHit
     for (i = 0; i < a->part_count; i++) {
         seg = (s8 *)&a->parts[i];
         ai = a->part_defs[i];
-        if (!ai->unk_2D_5) {
+        if (!ai->hittable) {
             continue;
         }
         if (a->id != 0 && ai->kind == 1) {

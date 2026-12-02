@@ -239,7 +239,7 @@ void Proj_UpdateHoming(FxParticle *fx, f32 dt) {
             if (sfx != 0) {
                 part = &target->parts[part_idx];
                 sceVu0CopyMatrix(&hit_mtx, &mtx_identity);
-                sceVu0CopyVector(hit_mtx.m[3], &part->unk_A0);
+                sceVu0CopyVector(hit_mtx.m[3], &part->detach_pos);
                 Sfx_SetTransform(sfx, target ? &target->body->m : &mtx_identity);
             }
         }

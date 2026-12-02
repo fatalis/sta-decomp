@@ -4,22 +4,22 @@ void Enemy_UpdateTimers(Actor *actor, f32 dt) {
     f32 time;
     u32 ticks;
     s32 damage;
-    s32 *hpSlot;
+    s32 *hp_ptr;
     s32 hp;
-    s32 remainingDamage;
-    s32 maxHp;
+    s32 remaining;
+    s32 max_hp;
 
-    if (actor->enemy.unk_5_0) {
-        time = actor->enemy.unk_08[3];
+    if (actor->enemy.status) {
+        time = actor->enemy.status_pulse;
         time += dt / 1.5f;
         if (time >= 2.0f) {
             do {
                 time -= 2.0f;
             } while (time >= 2.0f);
         }
-        actor->enemy.unk_08[3] = time;
-        if (actor->enemy.unk_5_0 & 1) {
-            time = actor->enemy.unk_08[6] + dt;
+        actor->enemy.status_pulse = time;
+        if (actor->enemy.status & 1) {
+            time = actor->enemy.poison_timer + dt;
             ticks = 0;
             if (time >= 3.0f) {
                 do {
@@ -27,11 +27,11 @@ void Enemy_UpdateTimers(Actor *actor, f32 dt) {
                     ticks = (u8)(ticks + 3);
                 } while (time >= 3.0f);
             }
-            actor->enemy.unk_08[6] = time;
+            actor->enemy.poison_timer = time;
             damage = (u8)ticks;
             if (damage > 0) {
-                hpSlot = &actor->body->hp;
-                hp = (u16)*hpSlot;
+                hp_ptr = &actor->body->hp;
+                hp = (u16)*hp_ptr;
                 if (hp > 1) {
                     if (damage + 1 < hp) {
                         s32 applied = damage;
@@ -41,27 +41,27 @@ void Enemy_UpdateTimers(Actor *actor, f32 dt) {
                             applied = damage;
                         }
                         hp -= applied;
-                        maxHp = actor->def->max_hp;
+                        max_hp = actor->def->max_hp;
                         if (hp < 0) {
                             hp = 0;
                         }
-                        if (maxHp < hp) {
-                            hp = maxHp;
+                        if (max_hp < hp) {
+                            hp = max_hp;
                         }
-                        *hpSlot = (u16)hp;
-                        actor->enemy.unk_10A = -damage;
+                        *hp_ptr = (u16)hp;
+                        actor->enemy.hp_change = -damage;
                     } else {
-                        remainingDamage = hp - 1;
-                        hp -= remainingDamage;
-                        maxHp = actor->def->max_hp;
+                        remaining = hp - 1;
+                        hp -= remaining;
+                        max_hp = actor->def->max_hp;
                         if (hp < 0) {
                             hp = 0;
                         }
-                        if (maxHp < hp) {
-                            hp = maxHp;
+                        if (max_hp < hp) {
+                            hp = max_hp;
                         }
-                        *hpSlot = (u16)hp;
-                        actor->enemy.unk_10A = -remainingDamage;
+                        *hp_ptr = (u16)hp;
+                        actor->enemy.hp_change = -remaining;
                     }
                     Enemy_StartIdleMotion(actor);
                 }

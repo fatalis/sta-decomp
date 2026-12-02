@@ -1,73 +1,74 @@
 #include "actor.h"
 #include "game/enemy.h"
 
-s8 enemy_global_sbss_00201F1C;
-s8 enemy_global_sbss_00201F18;
+s8 enemy_camera_focused;
+s8 enemy_ai_disabled;
 
-void Enemy_SetGlobalFlagF1C(s32 arg0) {
-    enemy_global_sbss_00201F1C = arg0;
+void Enemy_SetCameraFocused(s32 value) {
+    enemy_camera_focused = value;
 }
 
-u8 Enemy_GetGlobalFlagF1C(void) {
-    return enemy_global_sbss_00201F1C;
+u8 Enemy_IsCameraFocused(void) {
+    return enemy_camera_focused;
 }
 
-void Enemy_SetAiDisabled(s32 arg0) {
-    enemy_global_sbss_00201F18 = arg0;
+void Enemy_SetAiDisabled(s32 value) {
+    enemy_ai_disabled = value;
 }
 
 u8 Enemy_IsAiDisabled(void) {
-    return enemy_global_sbss_00201F18;
+    return enemy_ai_disabled;
 }
 
-f32 Enemy_CalcSpeedScale(Actor *a) {
-    f32 r;
+f32 Enemy_CalcAlpha(Actor *actor) {
+    f32 alpha;
 
     if (game_settings.unk_43_3) {
-        r = (1.0f - (1.0f - a->def->move.unk_0) * (1.0f - a->enemy.unk_08[7])) *
-            (a->enemy.unk_08[1] * a->enemy.unk_08[2]);
+        alpha = (1.0f - (1.0f - actor->def->move.unk_0) * (1.0f - actor->enemy.visibility)) *
+                (actor->enemy.alpha * actor->enemy.fade);
     } else {
-        r = a->enemy.unk_08[1] * a->enemy.unk_08[2];
+        alpha = actor->enemy.alpha * actor->enemy.fade;
     }
-    if (r > 1.0f) {
-        r = 1.0f;
+    if (alpha > 1.0f) {
+        alpha = 1.0f;
     }
-    if (r < 0.0f) {
-        r = 0.0f;
+    if (alpha < 0.0f) {
+        alpha = 0.0f;
     }
-    return r;
+    return alpha;
 }
 
-void Enemy_UpdateFade(Actor *o, f32 dt) {
-    f32 v;
-    f32 t;
-    f32 d;
+void Enemy_UpdateFade(Actor *actor, f32 dt) {
+    f32 visibility;
+    f32 timer;
+    f32 fade_time;
 
-    t = o->enemy.unk_08[8];
-    v = o->enemy.unk_08[7];
-    if (t > dt) {
-        t -= dt;
+    timer = actor->enemy.reveal_timer;
+    visibility = actor->enemy.visibility;
+    if (timer > dt) {
+        timer -= dt;
     } else {
-        t = 0.0f;
+        timer = 0.0f;
     }
-    o->enemy.unk_08[8] = t;
-    if (t > 0.0f) {
-        v = 1.0f;
-    } else if (o->enemy.unk_4_6 || o->enemy.unk_4_7 || !(u8)EnemyScr_Event2020(o)) {
-        v += dt / 1.5f;
-        if (v > 1.0f) {
-            v = 1.0f;
+    actor->enemy.reveal_timer = timer;
+    if (timer > 0.0f) {
+        visibility = 1.0f;
+    } else if (actor->enemy.force_visible || actor->enemy.revealed ||
+               !(u8)EnemyScr_Event2020(actor)) {
+        visibility += dt / 1.5f;
+        if (visibility > 1.0f) {
+            visibility = 1.0f;
         }
     } else {
-        d = o->def->move.fade_time;
-        if (d == 0.0f) {
-            v = 0.0f;
+        fade_time = actor->def->move.fade_time;
+        if (fade_time == 0.0f) {
+            visibility = 0.0f;
         } else {
-            v -= dt / d;
-            if (v < 0.0f) {
-                v = 0.0f;
+            visibility -= dt / fade_time;
+            if (visibility < 0.0f) {
+                visibility = 0.0f;
             }
         }
     }
-    o->enemy.unk_08[7] = v;
+    actor->enemy.visibility = visibility;
 }

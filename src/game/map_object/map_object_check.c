@@ -93,7 +93,7 @@ s32 MapObj_IsActorNear(Vec *center, s32 with_y, f32 radius) {
             return 1;
         }
     }
-    actor = ActorList_NextB();
+    actor = ActorList_FirstActive();
     if (actor != NULL) {
         do {
             if (actor->id != 0) {
@@ -108,7 +108,7 @@ s32 MapObj_IsActorNear(Vec *center, s32 with_y, f32 radius) {
                     }
                 }
             }
-            actor = ActorList_NextTargetable();
+            actor = ActorList_NextActive();
         } while (actor != NULL);
     }
     return 0;

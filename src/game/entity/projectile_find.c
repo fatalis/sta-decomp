@@ -36,7 +36,7 @@ s32 Proj_FindTarget(
     for (i = 0; i < target->part_count; i++) {
         part = &target->parts[i];
         part_def = ((u8 **)target)[i + 0x4B4 / 4];
-        if (((ActorPartDef *)part_def)->unk_2D_5) {
+        if (((ActorPartDef *)part_def)->hittable) {
             if (target->id != 0 && (part_def[0x2C] & 7) == 1) {
                 continue;
             }

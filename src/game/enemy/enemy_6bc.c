@@ -1,6 +1,6 @@
 #include "common.h"
 #include "game/enemy.h"
 
-f32 Enemy_Get6BC(Actor *arg0) {
-    return arg0->enemy.unk_10C;
+f32 Enemy_GetHomeExtent(Actor *actor) {
+    return actor->enemy.home_extent;
 }

@@ -493,7 +493,7 @@ static void Map_UpdateEnemySpawns(MapObjArea *area) {
             if (!(*spawned & bit) && Map_IsSpawnInRange(spawn, area, &spawn->spawn_range)) {
                 state->frame = Frame_IncCounter();
                 state->enemy = EnemyData_Alloc(spawn->enemy_id);
-                Enemy_SetPartModel(*state->enemy, map_areas[slot], i);
+                Enemy_SetSpawn(*state->enemy, map_areas[slot], i);
                 *spawned |= bit;
             }
         }
@@ -511,10 +511,10 @@ static void Map_UpdateEnemySpawns(MapObjArea *area) {
         if (enemy == 0) {
             continue;
         }
-        if (!enemy->unk_5A0_0) {
+        if (!enemy->spawned) {
             continue;
         }
-        if (enemy->unk_5A0_0 && enemy->unk_5A0_2) {
+        if (enemy->spawned && enemy->active) {
             if ((u8)Enemy_IsRemoved(enemy) == 1) {
                 Enemy_Despawn(enemy);
                 if (!re_spawn->flags.uncounted && area->enemies_active) {

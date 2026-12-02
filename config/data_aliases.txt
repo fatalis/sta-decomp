@@ -176,7 +176,7 @@ D_0048D078 = menu_item_image_elem + 0x18;
 /* arc_dir */
 /* combat_rodata_001FABD0 */
 combat_rodata_001FABD7 = combat_rodata_001FABD0 + 0x7;
-/* enemy_list_rodata_001FD910 */
+/* status_tint_colors */
 /* pieces joined to the object before them (cleanup/units/join_pieces.py) */
 save_parse_rodata_001FD999 = save_tag_system + 0x1;
 save_parse_rodata_001FD99A = save_tag_system + 0x2;

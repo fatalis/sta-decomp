@@ -81,7 +81,7 @@ void Actor_BuildLookMatrix(Actor *actor, Vec *mtx) {
     sceVu0ScaleVector(&look[0], &look[0], sqrtf(sceVu0InnerProduct(&mtx[0], &mtx[0])));
     sceVu0ScaleVector(&look[1], &look[1], sqrtf(sceVu0InnerProduct(&mtx[1], &mtx[1])));
     sceVu0ScaleVector(&look[2], &look[2], sqrtf(sceVu0InnerProduct(&mtx[2], &mtx[2])));
-    blend = Enemy_Get5CC(actor);
+    blend = Enemy_GetLookBlend(actor);
     sceVu0CopyVector(&look[3], &mtx[3]);
     Mtx_LerpScaled(mtx, mtx, look, 1.0f - blend);
 }
@@ -109,8 +109,8 @@ void Actor_UpdateBones(Actor *actor) {
     }
     sceVu0CopyMatrix(bones, &mtx_identity);
     sceVu0AddVector(&bones->m.m[3], &bones->m.m[3], &inst->unk_30);
-    sceVu0CopyVector(Enemy_Ptr6E0(actor), &bones->m.m[3]);
-    sceVu0CopyVector(Enemy_Ptr6F0(actor), &bones->m.m[3]);
+    sceVu0CopyVector(Enemy_GetHeadPosPtr(actor), &bones->m.m[3]);
+    sceVu0CopyVector(Enemy_GetBodyPosPtr(actor), &bones->m.m[3]);
     root_flags.w = bones->flags.w;
     root_flags.tree_hidden = 0;
     root_flags.unk_0_2 = 0;
@@ -146,19 +146,19 @@ void Actor_UpdateBones(Actor *actor) {
             }
             b->flags.w = flags.w;
             part_idx = b->index;
-            part_def = Enemy_GetPartValue(actor, actor->unk_9A[0][part_idx]);
+            part_def = Enemy_GetPartValue(actor, actor->bone_parts[part_idx]);
             if (part_def->bone == part_idx) {
                 if (part_def->kind == 2) {
                     if (done == 0) {
-                        sceVu0CopyVector(Enemy_Ptr6E0(actor), &b->m.m[3]);
+                        sceVu0CopyVector(Enemy_GetHeadPosPtr(actor), &b->m.m[3]);
                     }
-                    sceVu0CopyVector(Enemy_Ptr6F0(actor), &b->m.m[3]);
+                    sceVu0CopyVector(Enemy_GetBodyPosPtr(actor), &b->m.m[3]);
                 }
                 if (part_def->kind == 5) {
                     if (ctl->def->move.unk_1D.b3) {
                         Actor_BuildLookMatrix(actor, b);
                     }
-                    sceVu0CopyVector(Enemy_Ptr6E0(actor), &b->m.m[3]);
+                    sceVu0CopyVector(Enemy_GetHeadPosPtr(actor), &b->m.m[3]);
                     done = 1;
                 }
             }
@@ -169,9 +169,9 @@ void Actor_UpdateBones(Actor *actor) {
             sceVu0MulMatrix(b, &b->detached_parent, &b->base);
             b->flags.w = flags.w;
             part_idx = b->index;
-            part_def = Enemy_GetPartValue(actor, actor->unk_9A[0][part_idx]);
+            part_def = Enemy_GetPartValue(actor, actor->bone_parts[part_idx]);
             if (part_def->bone == part_idx && part_def->kind == 5) {
-                sceVu0CopyVector(Enemy_Ptr6E0(actor), &bones[b->parent].m.m[3]);
+                sceVu0CopyVector(Enemy_GetHeadPosPtr(actor), &bones[b->parent].m.m[3]);
                 done = 1;
             }
         }
@@ -207,7 +207,7 @@ void Actor_UpdateFog(Actor *actor, MapObjArea *area, MapPart *part, MapObjEntry 
         }
     }
     if (fog != NULL) {
-        if ((actor->enemy.unk_3_0) < 3) {
+        if ((actor->enemy.spawn_frames) < 3) {
             actor->fog_color.x = fog->color.x;
             actor->fog_color.y = fog->color.y;
             actor->fog_color.z = fog->color.z;
@@ -241,7 +241,7 @@ void Actor_OffsetColliders(Actor *actor, Vec *offset) {
     MdlInst *inst;
     MdlBone *bone;
 
-    count = Enemy_Get81(actor);
+    count = Enemy_GetColliderCount(actor);
     offset->w = 0.0f;
     for (i = 0; i < count; i++) {
         ends[0] = 0;
@@ -291,8 +291,8 @@ s32 Actor_CollideCapsules(Actor *a, Actor *b, CollisionVector out) {
     u8 i;
     u32 sample;
 
-    count_a = Enemy_Get81(a);
-    count_b = Enemy_Get81(b);
+    count_a = Enemy_GetColliderCount(a);
+    count_b = Enemy_GetColliderCount(b);
     for (i = 0; i < count_a; i++) {
         Enemy_GetCollider(a, i, a_end, a_start);
         sceVu0SubVector(&segment, a_end[0], a_start[0]);
@@ -420,8 +420,8 @@ s32 Actor_CollideCapsulesB(Actor *a, Actor *b, CollisionVector out) {
     f32 length;
     f32 value;
 
-    count_a = Enemy_Get81(a);
-    count_b = Enemy_Get81(b);
+    count_a = Enemy_GetColliderCount(a);
+    count_b = Enemy_GetColliderCount(b);
     for (i = 0; i < count_a; i++) {
         Enemy_GetCollider(a, i, a_end, a_start);
         sceVu0SubVector(&segment, a_end[0], a_start[0]);
@@ -546,8 +546,8 @@ s32 Actor_PushApart(Actor *a, Actor *b, Vec *out) {
     Vec *pos_a;
     Vec *pos_b;
 
-    count_a = Enemy_Get81(a);
-    count_b = Enemy_Get81(b);
+    count_a = Enemy_GetColliderCount(a);
+    count_b = Enemy_GetColliderCount(b);
     for (i = 0; i < count_a; i++) {
         Enemy_GetCollider(a, i, a_end, a_start);
         sceVu0SubVector(&segment, a_end[0], a_start[0]);
@@ -710,7 +710,7 @@ s32 Combat_TraceWeaponHit(
     if (Enemy_IsDead(target)) {
         return best;
     }
-    if (Enemy_Get5B6b3(target)) {
+    if (Enemy_IsFrameUnhittable(target)) {
         return best;
     }
     if (Enemy_IsAiDisabled()) {
@@ -728,7 +728,7 @@ s32 Combat_TraceWeaponHit(
     }
     for (i = 0; i < count; i++) {
         part_def = Enemy_GetPartValue(target, i);
-        if (!part_def->unk_2D_5) {
+        if (!part_def->hittable) {
             continue;
         }
         if (part_def->kind == 2) {
@@ -780,7 +780,7 @@ void Combat_ProcessHit(Actor *attacker, Attack *attack, Actor *target, s32 part)
         if (Actor_IsPlayer(attacker)) {
             return;
         }
-        Enemy_Set5B0b6(attacker, 0);
+        Enemy_SetAttackActive(attacker, 0);
         if (landed) {
             EnemyScr_Event200B(attacker, Ent_GetTypeByte(target));
         } else {
@@ -803,7 +803,7 @@ void Combat_ProcessHit(Actor *attacker, Attack *attack, Actor *target, s32 part)
                 Player_OnHitEnemy(target, damage, part, (u8)landed - 1);
             }
         } else {
-            Enemy_Set5B0b6(attacker, 0);
+            Enemy_SetAttackActive(attacker, 0);
             EnemyScr_Event200B(attacker, Ent_GetTypeByte(target));
         }
     }
@@ -850,7 +850,7 @@ void Combat_CheckAttackHits(Actor *attacker, ActorPart *weapon, Attack *attack) 
 }
 
 static inline ActorPart *Combat_GetBonePart(Actor *actor, u8 bone) {
-    return Enemy_GetPart(actor, actor->unk_82[bone + 0x18]);
+    return Enemy_GetPart(actor, actor->collider_parts[bone + 0x18]);
 }
 
 void Combat_UpdateAttack(MdlInst *inst, s32 motion, u8 bone, MdlMotionEvent *ev,
@@ -863,8 +863,8 @@ void Combat_UpdateAttack(MdlInst *inst, s32 motion, u8 bone, MdlMotionEvent *ev,
     Attack attack;
     DrawCapsule capsule;
 
-    actor = ActorList_GetCount();
-    part = Enemy_GetPart(actor, actor->unk_82[bone + 0x18]);
+    actor = ActorList_GetCurrent();
+    part = Enemy_GetPart(actor, actor->collider_parts[bone + 0x18]);
     frame = (MdlFrame *)((s32)inst->data + gs_dbuff_index * (inst->bone_count * 0x140 + 0x200));
     seg = &part->unk_20.m[2];
     values = &params[ev->param].f + ev->offset;
@@ -872,18 +872,17 @@ void Combat_UpdateAttack(MdlInst *inst, s32 motion, u8 bone, MdlMotionEvent *ev,
     sceVu0CopyVector(&part->unk_70, &part->unk_20.m[3]);
     if (Actor_IsPlayer(actor) != 0) {
         if (Player_GetWeaponSegment((CollSegment *)seg) == 0) {
-            Actor_ClosestOnSegment(
-                    (Vec *)(values + 1), (Vec *)(values + 4), seg, seg + 1, values[0]);
+            Actor_SegmentToRay((Vec *)(values + 1), (Vec *)(values + 4), seg, seg + 1, values[0]);
             seg[1].w = Player_ClampPitch(seg[1].w);
         }
         Actor_TransformRay(seg, seg + 1, &frame->bones[(u8)bone + 1].m, seg, seg + 1);
     } else {
-        Actor_ClosestOnSegment((Vec *)(values + 1), (Vec *)(values + 4), seg, seg + 1, values[0]);
+        Actor_SegmentToRay((Vec *)(values + 1), (Vec *)(values + 4), seg, seg + 1, values[0]);
         Actor_TransformRay(seg, seg + 1, &frame->bones[(u8)bone + 1].m, seg, seg + 1);
     }
     if (starting != 0) {
-        Enemy_Set5B0b6(actor, 1);
-    } else if ((u8)Enemy_Get5B0b6(actor) == 1) {
+        Enemy_SetAttackActive(actor, 1);
+    } else if ((u8)Enemy_GetAttackActive(actor) == 1) {
         if (Actor_IsPlayer(actor) != 0) {
             Player_InitAttack(&attack);
             Combat_CheckAttackHits(actor, part, &attack);
@@ -914,7 +913,7 @@ void Combat_UpdateProjectile(f32 t, MdlInst *inst, s32 motion, u8 bone, MdlMotio
     if (starting == 0) {
         return;
     }
-    actor = ActorList_GetCount();
+    actor = ActorList_GetCurrent();
     param = &params[ev->param];
     sfx_id = param[0].i;
     sfx = 0;
@@ -986,28 +985,28 @@ void Combat_UpdateProjectile(f32 t, MdlInst *inst, s32 motion, u8 bone, MdlMotio
         }
         return;
     }
-    if ((Enemy_Get5B5mF(actor) & 8) && sfx_id >= 100 && sfx_id <= 0x102) {
+    if ((Enemy_GetStatus(actor) & 8) && sfx_id >= 100 && sfx_id <= 0x102) {
         return;
     }
     if (sfx_id == 0x1E0 || sfx_id == 0x1F2 || sfx_id == 0x1F3) {
         variant = -1;
         if (sfx_id == 0x1E0) {
-            table_idx = Enemy_Get608(actor);
+            table_idx = Enemy_GetFloorType(actor);
             if (table_idx >= 0 && actor_data_001F1C30[table_idx] >= 0) {
                 variant = actor_data_001F1C30[table_idx];
             }
         } else if (sfx_id == 0x1F3) {
-            sfx_id = Enemy_Get609(actor);
+            sfx_id = Enemy_GetHitMarker(actor);
             if (sfx_id >= 0) {
-                table_idx = Enemy_Get60A(actor);
+                table_idx = Enemy_GetLastAttackKind(actor);
                 if (table_idx >= 0 && actor_data_001F1C50[table_idx] >= 0) {
                     variant = actor_data_001F1C50[table_idx] + sfx_id * 10;
                 }
             }
         } else if (sfx_id == 0x1F2) {
-            sfx_id = Enemy_Get609(actor);
+            sfx_id = Enemy_GetHitMarker(actor);
             if (sfx_id >= 0) {
-                table_idx = Enemy_Get60A(actor);
+                table_idx = Enemy_GetLastAttackKind(actor);
                 if (table_idx >= 0 && actor_data_001F1C60[table_idx] >= 0) {
                     variant = actor_data_001F1C60[table_idx] + sfx_id * 10;
                 }
@@ -1049,13 +1048,13 @@ void Combat_DispatchAttack(MdlInst *inst, s32 motion, u8 bone, MdlMotionEvent *e
         Combat_UpdateAttack(inst, motion, bone, ev, params, starting);
         break;
     case 3:
-        actor = ActorList_GetCount();
+        actor = ActorList_GetCurrent();
         params += ev->param;
         if (params->i == 0) {
-            Enemy_Set5B6b3(actor, 1);
+            Enemy_SetFrameUnhittable(actor, 1);
         }
         if (params->i == 1) {
-            Enemy_Set5B6b2(actor, 1);
+            Enemy_SetFrameInvulnerable(actor, 1);
         }
         break;
     }
@@ -1072,7 +1071,7 @@ void Actor_UpdateAttachedColliders(Actor *actor) {
     body = actor->body;
     ctl = &body->ctl;
     if (body->ctl.ground_hit.group_counts != 0 &&
-            Enemy_GetAttachMatrix(actor, ctl, attach_mtx) != 0 && Enemy_Get5B2b5(actor) != 0) {
+            Enemy_GetAttachMatrix(actor, ctl, attach_mtx) != 0 && Enemy_IsOnGround(actor) != 0) {
         sceVu0SubVector(&local, &ctl->pos, (void *)(((s32)ctl->base) + 0x100));
         local.w = 1.0f;
         sceVu0ApplyMatrix(&world, attach_mtx, &local);
@@ -1087,7 +1086,7 @@ void Actor_UpdateAttachedColliders(Actor *actor) {
         }
         Actor_OffsetColliders(actor, offset);
     }
-    if (Enemy_Get5B2b5(actor) != 0) {
+    if (Enemy_IsOnGround(actor) != 0) {
         ctl->velocity.y = 0;
     }
 }
@@ -1110,7 +1109,7 @@ void Actor_ProcessHitEvents(Actor *actor) {
     floor_state = 0;
     vertex = body->ctl.ground_hit.vertex;
     ground_hit = &ctl->ground_hit;
-    Enemy_Set608(actor, -1);
+    Enemy_SetFloorType(actor, -1);
     if (map_areas[0]) {
         area = *map_areas[0];
         part = MapObj_FindCollider(area, ground_hit);
@@ -1174,7 +1173,7 @@ void Actor_ProcessHitEvents(Actor *actor) {
     if (vertex) {
         switch (vertex->unk_0D_0) {
         case 2:
-            Enemy_Set608(actor, vertex->type);
+            Enemy_SetFloorType(actor, vertex->type);
             break;
         case 3:
             break;
@@ -1201,7 +1200,7 @@ void Actor_ResolveActorCollisionB(Actor *actor, f32 unused1) {
     other = ActorList_Next(&it);
     if (other != NULL) {
         do {
-            if (other != actor && !(Enemy_Get5B2m1(other) & 0xFF)) {
+            if (other != actor && !(Enemy_GetNoActorCollision(other) & 0xFF)) {
                 if (Actor_CollideCapsulesB(actor, other, vec)) {
                     if (*y > 0.0f) {
                         *y = 0.0f;
@@ -1223,15 +1222,15 @@ void Actor_ResolveActorCollision(Actor *actor, f32 unused1) {
 
     ctl = &actor->body->ctl;
     it = 0;
-    if ((Enemy_Get5B2m1(actor) & 0xFF) != 1 && (Enemy_Get5B1b6(actor) & 0xFF) != 1) {
+    if ((Enemy_GetNoActorCollision(actor) & 0xFF) != 1 && (Enemy_IsImmovable(actor) & 0xFF) != 1) {
         it = 0;
         other = ActorList_Next(&it);
         if (other != NULL) {
             do {
-                if (other != actor && !(Enemy_Get5B2m1(other) & 0xFF)) {
+                if (other != actor && !(Enemy_GetNoActorCollision(other) & 0xFF)) {
                     if (Actor_IsPlayer(other)) {
                         if (Actor_CollideCapsules(actor, other, vec)) {
-                            Enemy_Set5B4b0(actor, 1);
+                            Enemy_SetHitActor(actor, 1);
                             if (vec[0].y > 0.0f) {
                                 vec[0].y = 0.0f;
                             }
@@ -1263,12 +1262,12 @@ void Actor_ResolveWallCollision(Actor *actor, f32 unused1) {
     s32 ok;
     Vec push = { 0 };
 
-    sceVu0CopyVector(&actor->enemy.unk_F0, &push);
-    if (actor->def->move.unk_1C_5 && !Enemy_Get5B2b1(actor)) {
-        if (!Enemy_Get5B1b7(actor)) {
+    sceVu0CopyVector(&actor->enemy.wall_push, &push);
+    if (actor->def->move.unk_1C_5 && !Enemy_GetNoWallCollision(actor)) {
+        if (!Enemy_GetNoObjectCollision(actor)) {
             flags |= 2;
         }
-        if (!(u8)Enemy_Get5B2b6w2(actor)) {
+        if (!(u8)Enemy_GetAirState(actor)) {
             mask |= 0x10;
         }
         {
@@ -1277,7 +1276,7 @@ void Actor_ResolveWallCollision(Actor *actor, f32 unused1) {
             CollHit coll_hit;
 
             found = 0;
-            count = Enemy_Get81(actor);
+            count = Enemy_GetColliderCount(actor);
             if (count > 0) {
                 w_ptr = &push.w;
                 for (i = count - 1; i >= 0; i--) {
@@ -1287,8 +1286,8 @@ void Actor_ResolveWallCollision(Actor *actor, f32 unused1) {
                         *w_ptr = 0.0f;
                         sceVu0AddVector(((Vec *)(ctl + 0x40)), ((Vec *)(ctl + 0x40)), &push);
                         Actor_OffsetColliders(actor, &push);
-                        Enemy_Set5B4b1(actor, 1);
-                        sceVu0CopyVector(&actor->enemy.unk_F0, &push);
+                        Enemy_SetHitWall(actor, 1);
+                        sceVu0CopyVector(&actor->enemy.wall_push, &push);
                     }
                 }
             } else {
@@ -1315,7 +1314,7 @@ void Actor_ResolveWallCollision(Actor *actor, f32 unused1) {
                 floor_push.w = 0.0f;
                 sceVu0AddVector(((Vec *)(ctl + 0x40)), ((Vec *)(ctl + 0x40)), &floor_push);
                 Actor_OffsetColliders(actor, &floor_push);
-                Enemy_Set5B4b1(actor, 1);
+                Enemy_SetHitWall(actor, 1);
             }
         }
     }
@@ -1338,7 +1337,7 @@ void Actor_ResolveGround(Actor *actor, f32 unused1) {
     if (!actor->def->move.unk_1C_4) {
         return;
     }
-    if (!Enemy_Get5B1b7(actor)) {
+    if (!Enemy_GetNoObjectCollision(actor)) {
         flags |= 2;
     }
     sceVu0CopyVector(ctl->ground_ray.start, &ctl->pos);
@@ -1353,8 +1352,8 @@ void Actor_ResolveGround(Actor *actor, f32 unused1) {
     }
     {
         MdlFrame *frame = ctl->frame;
-        f32 bone_dy = frame->bones[ctl->body->unk_B5 + 1].m.m[3].y -
-                      frame->bones[ctl->body->unk_B4 + 1].m.m[3].y;
+        f32 bone_dy = frame->bones[ctl->body->body_bone + 1].m.m[3].y -
+                      frame->bones[ctl->body->base_bone + 1].m.m[3].y;
 
         if (bone_dy < -80.0f) {
             ctl->ground_ray.start[1] += bone_dy;
@@ -1389,9 +1388,9 @@ void Actor_ResolveGround(Actor *actor, f32 unused1) {
             drop.z = 0.0f;
             drop.w = 0.0f;
             sceVu0AddVector(&ctl->pos, &ctl->pos, &drop);
-            Enemy_Set5B2b5(actor, 1);
+            Enemy_SetOnGround(actor, 1);
             if (!(Enemy_GetHeightAboveFloor(actor) <= 100.0f)) {
-                floor_type = Enemy_Get608(actor);
+                floor_type = Enemy_GetFloorType(actor);
                 if (floor_type >= 0) {
                     sfx = actor_data_001F1C10[floor_type];
                     if (sfx >= 0 && Sfx_IsLoaded(sfx)) {
@@ -1407,10 +1406,10 @@ void Actor_ResolveGround(Actor *actor, f32 unused1) {
             }
             Actor_OffsetColliders(actor, &drop);
         } else {
-            Enemy_Set5B2b5(actor, 0);
+            Enemy_SetOnGround(actor, 0);
         }
     } else {
-        Enemy_Set5B2b5(actor, 0);
+        Enemy_SetOnGround(actor, 0);
     }
 }
 

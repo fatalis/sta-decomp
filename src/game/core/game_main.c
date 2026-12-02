@@ -450,7 +450,7 @@ static void Frame_UpdateGame(f32 dt) {
         Map_ResetArea(*map_areas[1]);
     }
     ItemObj_BindCaps();
-    Enemies_ResetFlags();
+    Enemies_RebindData();
     Snd_Update();
     Snd_UpdateBankLoad();
     Map_RecenterWorld();
@@ -609,8 +609,8 @@ static void Loading_Loop(s32 area_id) {
             step++;
             break;
         case 2:
-            if (player_sbss_002022E4 != NULL && player_sbss_002022E4->unk_5A0_0 &&
-                    !(player_sbss_002022E4->unk_5A0_0 && player_sbss_002022E4->unk_5A0_2)) {
+            if (player_sbss_002022E4 != NULL && player_sbss_002022E4->spawned &&
+                    !(player_sbss_002022E4->spawned && player_sbss_002022E4->active)) {
                 Player_Respawn();
                 if (game_from_save == 1) {
                     Save_ApplyLoaded();

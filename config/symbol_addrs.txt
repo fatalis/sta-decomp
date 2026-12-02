@@ -723,7 +723,7 @@ ignored_00460040 = 0x00460040; // ignore:True
 ignored_00474E49 = 0x00474E49; // ignore:True
 
 // game functions (names and certainty: docs/FUNCTION_NAMES.md)
-EnemyMgr_ReleaseData = 0x001A51E0; // type:func size:0x160
+EnemyMgr_RequestData = 0x001A51E0; // type:func size:0x160
 Vu0_CopyQword = 0x001DC328; // type:func
 Vu0_CopyQwordB = 0x001DC338; // type:func
 Vu0_LoadLightVf5 = 0x001DC360; // type:func

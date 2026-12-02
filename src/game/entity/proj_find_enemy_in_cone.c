@@ -35,7 +35,7 @@ Actor *Proj_FindEnemyInCone(Vec *pos, Vec *dir, s32 check_line_of_sight, f32 max
     if (enemy != NULL) {
         do {
             if (enemy->id != 0 && Enemy_IsBusy(enemy) == 0) {
-                sceVu0CopyVector(&enemy_pos, Enemy_Ptr6F0(enemy));
+                sceVu0CopyVector(&enemy_pos, Enemy_GetBodyPosPtr(enemy));
                 distance = Vec_Distance(&enemy_pos, pos);
                 if (!(range < distance)) {
                     sceVu0SubVector(&to_enemy, &enemy_pos, pos);

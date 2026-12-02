@@ -4,179 +4,177 @@
 #include "game/enemy.h"
 #include "game/player.h"
 
-u16 Enemy_AddPartValue(Actor *a, u8 i, s32 d) {
-    ActorPart *e = &a->parts[i];
-    s32 v = e->value + d;
-    s32 mx = a->part_defs[i]->max_value;
+u16 Enemy_AddPartValue(Actor *actor, u8 idx, s32 delta) {
+    ActorPart *part = &actor->parts[idx];
+    s32 value = part->value + delta;
+    s32 max = actor->part_defs[idx]->max_value;
 
-    if (v < 0) {
-        v = 0;
+    if (value < 0) {
+        value = 0;
     }
-    if (mx < v) {
-        v = mx;
+    if (max < value) {
+        value = max;
     }
-    e->value = v;
-    return (u16)v;
+    part->value = value;
+    return (u16)value;
 }
 
-u32 Enemy_GetHpPercent(Actor *o) {
-    f32 a = u2f((u16)o->body->hp);
-    f32 b = u2f(o->def->max_hp);
+u32 Enemy_GetHpPercent(Actor *actor) {
+    f32 hp = u2f((u16)actor->body->hp);
+    f32 max_hp = u2f(actor->def->max_hp);
 
-    return 0.5f + 100.0f * (a / b);
+    return 0.5f + 100.0f * (hp / max_hp);
 }
 
-u16 Enemy_GetMaxHp(Actor *arg0) {
-    return arg0->def->max_hp;
+u16 Enemy_GetMaxHp(Actor *actor) {
+    return actor->def->max_hp;
 }
 
-u16 Enemy_AddHp(Actor *o, s32 v) {
-    s32 *p;
-    s32 n;
-    s32 m;
+u16 Enemy_AddHp(Actor *actor, s32 delta) {
+    s32 *hp_ptr;
+    s32 hp;
+    s32 max_hp;
 
-    p = &o->body->hp;
-    n = (u16)*p + v;
-    m = o->def->max_hp;
-    if (n < 0) {
-        n = 0;
+    hp_ptr = &actor->body->hp;
+    hp = (u16)*hp_ptr + delta;
+    max_hp = actor->def->max_hp;
+    if (hp < 0) {
+        hp = 0;
     }
-    if (m < n) {
-        n = m;
+    if (max_hp < hp) {
+        hp = max_hp;
     }
-    *p = (u16)n;
-    o->enemy.unk_10A = v;
-    return n;
+    *hp_ptr = (u16)hp;
+    actor->enemy.hp_change = delta;
+    return hp;
 }
 
-u16 Enemy_GetHp(Actor *arg0) {
-    return arg0->body->hp;
+u16 Enemy_GetHp(Actor *actor) {
+    return actor->body->hp;
 }
 
-void Enemy_UpdateParamFlags(Actor *arg0, u8 a1) {
-    u8 flag;
-    u8 lo;
-    s32 hi;
-    u16 idx;
-    MapObjArea **pp;
-    MapSpawn *q;
+void Enemy_RecordDefeat(Actor *actor, u8 count_kill) {
+    u8 own;
+    u8 spawn;
+    s32 area;
+    u16 spawn_idx;
+    MapObjArea **area_ref;
+    MapSpawn *spawn_rec;
 
-    flag = arg0->own_ids;
-    if (flag) {
-        lo = arg0->spawn_id % 100;
+    own = actor->own_ids;
+    if (own) {
+        spawn = actor->spawn_id % 100;
     } else {
-        pp = arg0->area;
-        idx = arg0->spawn_index;
-        q = pp ? &(*pp)->spawns[idx] : NULL;
-        if (q) {
-            lo = q->id % 100;
+        area_ref = actor->area;
+        spawn_idx = actor->spawn_index;
+        spawn_rec = area_ref ? &(*area_ref)->spawns[spawn_idx] : NULL;
+        if (spawn_rec) {
+            spawn = spawn_rec->id % 100;
         } else {
-            lo = arg0->spawn_id % 100;
+            spawn = actor->spawn_id % 100;
         }
     }
-    if (flag) {
-        hi = arg0->area_id;
+    if (own) {
+        area = actor->area_id;
     } else {
-        pp = arg0->area;
-        if (pp) {
-            hi = (*pp)->id;
+        area_ref = actor->area;
+        if (area_ref) {
+            area = (*area_ref)->id;
         } else {
-            hi = 0;
+            area = 0;
         }
     }
-    MapState_IncCounter(hi, lo);
-    MapState_GetCounter(hi, lo);
-    if (a1) {
-        MapState_AddKill(hi);
+    MapState_IncCounter(area, spawn);
+    MapState_GetCounter(area, spawn);
+    if (count_kill) {
+        MapState_AddKill(area);
     }
 }
 
-u64 Enemy_Get5B6b5(Actor *arg0) {
-    return arg0->enemy.unk_6_5;
+u64 Enemy_IsOutOfRange(Actor *actor) {
+    return actor->enemy.out_of_range;
 }
 
-/* Bitfield setter on an object's flag byte at 0x5B6. */
-
-void Enemy_Set5B6b5(Actor *o, int v) {
-    o->enemy.unk_6_5 = v;
+void Enemy_SetOutOfRange(Actor *actor, int value) {
+    actor->enemy.out_of_range = value;
 }
 
-s32 Enemy_CheckReachable(Actor *a) {
-    f32 r;
-    Vec p;
-    Vec d;
-    Vec e;
+s32 Enemy_CheckOutOfRange(Actor *actor) {
+    f32 range;
+    Vec player_pos;
+    Vec ahead;
+    Vec delta;
 
-    if ((u8)(a->id == 0)) {
+    if ((u8)(actor->id == 0)) {
         return 0;
     }
-    if ((a->enemy.unk_3_0) < 3) {
+    if ((actor->enemy.spawn_frames) < 3) {
         return 0;
     }
-    if (a->enemy.unk_2_2) {
+    if (actor->enemy.always_active) {
         return 0;
     }
-    if (a->enemy.unk_2_6 == 2) {
+    if (actor->enemy.air_state == 2) {
         return 0;
     }
-    if (a->enemy.unk_2_6 == 1) {
+    if (actor->enemy.air_state == 1) {
         return 0;
     }
-    if (a->enemy.unk_2_6 == 0 && !a->enemy.unk_2_5) {
+    if (actor->enemy.air_state == 0 && !actor->enemy.on_ground) {
         return 0;
     }
-    if (a->body->ctl.base->dead) {
+    if (actor->body->ctl.base->dead) {
         return 0;
     }
-    if (EnemyScr_Event2021(a)) {
+    if (EnemyScr_Event2021(actor)) {
         return 0;
     }
-    if ((a->enemy.unk_3_0) == 3) {
-        r = 1000.0f;
-        if (a->area && *a->area) {
-            r = 100.0f * u2f((*a->area)->sys->unk_C3);
+    if ((actor->enemy.spawn_frames) == 3) {
+        range = 1000.0f;
+        if (actor->area && *actor->area) {
+            range = 100.0f * u2f((*actor->area)->sys->unk_C3);
         }
-        Player_GetPos(&p);
+        Player_GetPos(&player_pos);
         {
-            f32 dy = p.y - a->body->ctl.body->pos.y;
+            f32 dy = player_pos.y - actor->body->ctl.body->pos.y;
 
-            if (dy < -r || !(dy <= r)) {
+            if (dy < -range || !(dy <= range)) {
                 return 1;
             }
         }
-        r = 4000.0f;
-        if (a->area && *a->area) {
-            r = 100.0f * u2f((*a->area)->sys->unk_BD);
+        range = 4000.0f;
+        if (actor->area && *actor->area) {
+            range = 100.0f * u2f((*actor->area)->sys->unk_BD);
         }
-        Player_GetForwardVector(&d);
-        sceVu0ScaleVector(&d, &d, 0.5f * r);
-        sceVu0AddVector(&d, &d, &p);
-        sceVu0SubVector(&e, &a->body->ctl.body->pos, &d);
-        if (!(sceVu0InnerProduct(&e, &e) <= r * r)) {
+        Player_GetForwardVector(&ahead);
+        sceVu0ScaleVector(&ahead, &ahead, 0.5f * range);
+        sceVu0AddVector(&ahead, &ahead, &player_pos);
+        sceVu0SubVector(&delta, &actor->body->ctl.body->pos, &ahead);
+        if (!(sceVu0InnerProduct(&delta, &delta) <= range * range)) {
             return 1;
         }
     }
     return 0;
 }
 
-u8 Enemy_GetCollider(Actor *a0, u8 idx, Vec **end, Vec **start) {
-    u8 r = 0;
-    ActorPart *p;
+u8 Enemy_GetCollider(Actor *actor, u8 collider, Vec **end, Vec **start) {
+    u8 active = 0;
+    ActorPart *part;
 
-    if (a0->unk_81 == 0) {
+    if (actor->collider_count == 0) {
         *end = NULL;
         *start = NULL;
-        return r;
+        return active;
     }
-    p = &a0->parts[a0->unk_82[idx]];
-    *end = &p->unk_90;
-    *start = &p->unk_80;
-    if (!p->unk_160.f.b0) {
-        r = 1;
+    part = &actor->parts[actor->collider_parts[collider]];
+    *end = &part->collider_end;
+    *start = &part->collider_start;
+    if (!part->unk_160.f.b0) {
+        active = 1;
     }
-    return r;
+    return active;
 }
 
-u8 Enemy_Get81(Actor *arg0) {
-    return arg0->unk_81;
+u8 Enemy_GetColliderCount(Actor *actor) {
+    return actor->collider_count;
 }

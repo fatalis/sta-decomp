@@ -5,232 +5,236 @@
 
 void EnemyScr_Event200E(Actor *, u8);
 
-s32 Enemy_GetSpawnId(Actor *a) {
+s32 Enemy_GetSpawnId(Actor *actor) {
     MapObjArea **area;
     u16 idx;
-    MapSpawn *spawn;
+    MapSpawn *spawn_rec;
 
-    if (a->own_ids) {
-        return (a->spawn_id % 100) & 0xFF;
+    if (actor->own_ids) {
+        return (actor->spawn_id % 100) & 0xFF;
     }
-    area = a->area;
-    idx = a->spawn_index;
-    spawn = area != NULL ? &(*area)->spawns[idx] : NULL;
-    if (spawn != NULL) {
-        return (spawn->id % 100) & 0xFF;
+    area = actor->area;
+    idx = actor->spawn_index;
+    spawn_rec = area != NULL ? &(*area)->spawns[idx] : NULL;
+    if (spawn_rec != NULL) {
+        return (spawn_rec->id % 100) & 0xFF;
     }
-    return (a->spawn_id % 100) & 0xFF;
+    return (actor->spawn_id % 100) & 0xFF;
 }
 
-s32 Enemy_GetAreaId(Actor *o) {
-    s32 r;
+s32 Enemy_GetAreaId(Actor *actor) {
+    s32 area_id;
 
-    if (o->own_ids) {
-        r = o->area_id;
-    } else if (o->area) {
-        r = (*o->area)->id;
+    if (actor->own_ids) {
+        area_id = actor->area_id;
+    } else if (actor->area) {
+        area_id = (*actor->area)->id;
     } else {
-        r = 0;
+        area_id = 0;
     }
-    return r;
+    return area_id;
 }
 
-s32 Actor_IsPlayer(Actor *a) {
-    return a->id == 0;
+s32 Actor_IsPlayer(Actor *actor) {
+    return actor->id == 0;
 }
 
-s32 Enemy_IsBusy(Actor *o) {
-    u8 r = 0;
+s32 Enemy_IsBusy(Actor *actor) {
+    u8 busy = 0;
 
-    r |= o->body->ctl.base->dead;
-    r |= o->unk_5A1_5;
-    r |= o->enemy.unk_6_3;
-    return r;
+    busy |= actor->body->ctl.base->dead;
+    busy |= actor->unk_5A1_5;
+    busy |= actor->enemy.frame_unhittable;
+    return busy;
 }
 
-/* Bitfield setter on an object's flag byte at 0x5A1. */
-
-void Enemy_Set5A1b5(Actor *o, u8 v) {
-    o->unk_5A1_5 = v;
+void Enemy_SetUnk5A1Bit5(Actor *actor, u8 value) {
+    actor->unk_5A1_5 = value;
 }
 
-void Enemy_SetDeadFlag(Actor *o, u8 v) {
-    o->body->ctl.base->unk_120_1 = v;
+void Enemy_SetLookBlendRising(Actor *actor, u8 value) {
+    actor->body->ctl.base->look_blend_rising = value;
 }
 
-s32 Enemy_IsDead(Actor *arg0) {
-    return arg0->body->ctl.base->dead;
+s32 Enemy_IsDead(Actor *actor) {
+    return actor->body->ctl.base->dead;
 }
 
-s32 Enemy_Get6B9(Actor *arg0) {
-    return arg0->enemy.unk_109;
+s32 Enemy_GetHitsLanded(Actor *actor) {
+    return actor->enemy.hits_landed;
 }
 
-void Enemy_IncCounter6B9(Actor *o) {
-    o->enemy.unk_109++;
-    if (o->enemy.unk_109 > 0x80) {
-        o->enemy.unk_109 = 0x80;
+void Enemy_CountHitLanded(Actor *actor) {
+    actor->enemy.hits_landed++;
+    if (actor->enemy.hits_landed > 0x80) {
+        actor->enemy.hits_landed = 0x80;
     }
 }
 
-s32 Enemy_Get6B8(Actor *arg0) {
-    return arg0->enemy.unk_108;
+s32 Enemy_GetHitsTaken(Actor *actor) {
+    return actor->enemy.hits_taken;
 }
 
-void Enemy_IncCounter6B8(Actor *o) {
-    o->enemy.unk_108++;
-    if (o->enemy.unk_108 > 0x80) {
-        o->enemy.unk_108 = 0x80;
+void Enemy_CountHitTaken(Actor *actor) {
+    actor->enemy.hits_taken++;
+    if (actor->enemy.hits_taken > 0x80) {
+        actor->enemy.hits_taken = 0x80;
     }
 }
 
-void Enemy_Kill(Actor *a, s32 d) {
-    if (!a->body->ctl.base->dead) {
-        a->body->ctl.base->dead = 1;
-        EnemyScr_Event2017OnDeath(a, d);
-        if (a->body->ctl.base->dead) {
-            if (!a->enemy.unk_3_6) {
-                Enemy_DropItems(a);
+void Enemy_Kill(Actor *actor, s32 cause) {
+    if (!actor->body->ctl.base->dead) {
+        actor->body->ctl.base->dead = 1;
+        EnemyScr_Event2017OnDeath(actor, cause);
+        if (actor->body->ctl.base->dead) {
+            if (!actor->enemy.no_drops) {
+                Enemy_DropItems(actor);
             }
-            if (!a->enemy.unk_6_1) {
-                Player_AddBaseStats(a->def->reward.stats);
+            if (!actor->enemy.no_reward) {
+                Player_AddBaseStats(actor->def->reward.stats);
             }
         }
     }
 }
 
-f32 *Enemy_GetBoneMatrix(Actor *a, u8 i) {
-    MdlInst *o = *a->body->inst;
-    MdlFrame *cur = (MdlFrame *)((s32)o->data + gs_dbuff_index * (o->bone_count * 0x140 + 0x200));
-    MdlFrame *oth = (MdlFrame *)((s32)o->data + !gs_dbuff_index * (o->bone_count * 0x140 + 0x200));
+f32 *Enemy_GetBoneMatrix(Actor *actor, u8 idx) {
+    MdlInst *inst = *actor->body->inst;
+    MdlFrame *cur =
+            (MdlFrame *)((s32)inst->data + gs_dbuff_index * (inst->bone_count * 0x140 + 0x200));
+    MdlFrame *other =
+            (MdlFrame *)((s32)inst->data + !gs_dbuff_index * (inst->bone_count * 0x140 + 0x200));
 
-    return &oth->bones[(cur->bones + 1)[a->part_defs[i]->bone].parent].m.m[3].x;
+    return &other->bones[(cur->bones + 1)[actor->part_defs[idx]->bone].parent].m.m[3].x;
 }
 
-void Enemy_HidePartWrap(Actor *arg0, u8 arg1) {
-    Enemy_HidePart(arg0, arg1);
+void Enemy_HidePartWrap(Actor *actor, u8 idx) {
+    Enemy_HidePart(actor, idx);
 }
 
-static inline void upd5_Enemy_UpdatePartStat(ActorPart *e, s32 l1, s32 l2) {
-    e->value = clamp(e->value - l1, l2);
+static inline void Enemy_ClampPartValueInline(ActorPart *part, s32 sub, s32 max) {
+    part->value = clamp(part->value - sub, max);
 }
 
-void Enemy_UpdatePartStat(Actor *a, u8 k) {
-    ActorPart *e;
-    s32 m;
-    s32 v;
-    s32 mx;
-    s32 j;
+void Enemy_UpdatePartStat(Actor *actor, u8 idx) {
+    ActorPart *part;
+    s32 max;
+    s32 value;
+    s32 max_b;
+    s32 idx_b;
 
-    j = k;
-    e = &a->parts[k];
-    e->unk_160.f.b0 = 0;
-    e->unk_160.f.b2 = 0;
-    m = a->part_defs[k]->max_value;
-    upd5_Enemy_UpdatePartStat(&a->parts[k], m, m);
-    e = &a->parts[j];
-    mx = a->part_defs[k]->max_value;
-    v = e->value + ((u32)(u16)m >> 1);
-    if (v < 0) {
-        v = 0;
+    idx_b = idx;
+    part = &actor->parts[idx];
+    part->unk_160.f.b0 = 0;
+    part->unk_160.f.b2 = 0;
+    max = actor->part_defs[idx]->max_value;
+    Enemy_ClampPartValueInline(&actor->parts[idx], max, max);
+    part = &actor->parts[idx_b];
+    max_b = actor->part_defs[idx]->max_value;
+    value = part->value + ((u32)(u16)max >> 1);
+    if (value < 0) {
+        value = 0;
     }
-    if (mx < v) {
-        v = mx;
+    if (max_b < value) {
+        value = max_b;
     }
-    e->value = v;
+    part->value = value;
 }
 
-void Enemy_InitPart(Actor *o, u8 i) {
-    Enemy_InitPartState(o, i);
-    Enemy_ShowPart(o, i);
-    Enemy_UpdatePartStat(o, o->unk_9A[3][o->part_defs[i]->bone]);
+void Enemy_InitPart(Actor *actor, u8 idx) {
+    Enemy_ReattachPart(actor, idx);
+    Enemy_ShowPart(actor, idx);
+    Enemy_UpdatePartStat(actor, actor->bone_hp_parts[actor->part_defs[idx]->bone]);
 }
 
-/* Enemy_BreakPart: matched. upd3 passes the limit twice through a 3-param inline (upd5_Enemy_BreakPart), which avoids CSE of tbl[k] with pp. */
+/* Enemy_DrainPartIdxInline passes the limit twice through a 3-parameter inline: that keeps
+   CodeWarrior from sharing the part-def load with part_def_ref. */
 
-static inline void upd(ActorPart *e, s32 lim) {
-    e->value = clamp(e->value - lim, lim);
+static inline void Enemy_DrainPartInline(ActorPart *part, s32 max) {
+    part->value = clamp(part->value - max, max);
 }
 
-static inline void upd4(ActorPart *e, Actor *a, u8 k) {
-    e->value = clamp(e->value - a->part_defs[k]->max_value, a->part_defs[k]->max_value);
+static inline void Enemy_DrainPartDefInline(ActorPart *part, Actor *actor, u8 idx) {
+    part->value =
+            clamp(part->value - actor->part_defs[idx]->max_value, actor->part_defs[idx]->max_value);
 }
 
-static inline void upd5_Enemy_BreakPart(ActorPart *e, s32 l1, s32 l2) {
-    e->value = clamp(e->value - l1, l2);
+static inline void Enemy_DrainPartIdxInline(Actor *actor, u8 idx) {
+    Enemy_ClampPartValueInline(
+            &actor->parts[idx], actor->part_defs[idx]->max_value, actor->part_defs[idx]->max_value);
 }
 
-static inline void upd3(Actor *a, u8 k) {
-    upd5_Enemy_BreakPart(&a->parts[k], a->part_defs[k]->max_value, a->part_defs[k]->max_value);
-}
-
-void Enemy_BreakPart(Actor *a, u8 idx, s32 flag) {
-    u8 k;
-    ActorPartDef *p;
-    ActorPartDef **pp;
-    ActorPart *e;
+void Enemy_BreakPart(Actor *actor, u8 hit_part, s32 flag) {
+    u8 hp_part;
+    ActorPartDef *part_def;
+    ActorPartDef **part_def_ref;
+    ActorPart *part;
     u8 i;
-    MdlBone *base;
-    MdlBone *t;
-    u8 m, n;
-    s32 lim;
-    s32 neg;
-    s32 *f;
-    MdlInst *h;
-    MdlFrame *b0;
-    MdlFrame *b1;
+    MdlBone *bones;
+    MdlBone *bone;
+    u8 child_part, parent_part;
+    s32 unused;
+    s32 loss;
+    s32 *hp_ptr;
+    MdlInst *inst;
+    MdlFrame *cur_frame;
+    MdlFrame *other_frame;
 
-    k = a->unk_9A[3][a->part_defs[idx]->bone];
-    p = a->part_defs[k];
-    pp = &a->part_defs[k];
-    e = &a->parts[k];
-    a->enemy.unk_4_7 = 1;
-    e->unk_160.f.b0 = 1;
-    e->unk_160.f.b2 = 1;
-    base = a->body->ctl.frame->bones;
-    for (i = 1; i < (u32)a->unk_78 + 1; i++) {
-        t = &base[i];
-        m = a->unk_9A[0][t->index];
-        n = a->unk_9A[0][base[t->parent].index];
-        if (n != 0xFF && m != 0xFF && a->parts[n].unk_160.f.b0) {
-            e = &a->parts[m];
-            e->unk_160.f.b0 = 1;
-            e->unk_160.f.b2 = 1;
-            upd(&a->parts[m], a->part_defs[m]->max_value);
+    hp_part = actor->bone_hp_parts[actor->part_defs[hit_part]->bone];
+    part_def = actor->part_defs[hp_part];
+    part_def_ref = &actor->part_defs[hp_part];
+    part = &actor->parts[hp_part];
+    actor->enemy.revealed = 1;
+    part->unk_160.f.b0 = 1;
+    part->unk_160.f.b2 = 1;
+    bones = actor->body->ctl.frame->bones;
+    for (i = 1; i < (u32)actor->unk_78 + 1; i++) {
+        bone = &bones[i];
+        child_part = actor->bone_parts[bone->index];
+        parent_part = actor->bone_parts[bones[bone->parent].index];
+        if (parent_part != 0xFF && child_part != 0xFF && actor->parts[parent_part].unk_160.f.b0) {
+            part = &actor->parts[child_part];
+            part->unk_160.f.b0 = 1;
+            part->unk_160.f.b2 = 1;
+            Enemy_DrainPartInline(
+                    &actor->parts[child_part], actor->part_defs[child_part]->max_value);
         }
     }
     if (flag) {
-        upd3(a, k);
-        neg = -(*pp)->max_value;
-        f = &a->body->hp;
+        Enemy_DrainPartIdxInline(actor, hp_part);
+        loss = -(*part_def_ref)->max_value;
+        hp_ptr = &actor->body->hp;
         {
-            s32 v = (u16)*f + neg;
-            s32 hi = a->def->max_hp;
+            s32 hp = (u16)*hp_ptr + loss;
+            s32 max_hp = actor->def->max_hp;
 
-            if (v < 0) {
-                v = 0;
+            if (hp < 0) {
+                hp = 0;
             }
-            if (hi < v) {
-                v = hi;
+            if (max_hp < hp) {
+                hp = max_hp;
             }
-            *f = (u16)v;
+            *hp_ptr = (u16)hp;
         }
-        a->enemy.unk_10A = neg;
-        Enemy_HidePart(a, k);
-        if ((*pp)->unk_2D_1) {
-            a->enemy.unk_0_0 = 1;
-            EnemyScr_Event2010(a);
+        actor->enemy.hp_change = loss;
+        Enemy_HidePart(actor, hp_part);
+        if ((*part_def_ref)->switches_motion_set) {
+            actor->enemy.motion_set = 1;
+            EnemyScr_Event2010(actor);
         }
     } else {
-        h = *a->body->inst;
-        b0 = (MdlFrame *)((s32)h->data + gs_dbuff_index * (h->bone_count * 0x140 + 0x200));
-        b1 = (MdlFrame *)((s32)h->data + !gs_dbuff_index * (h->bone_count * 0x140 + 0x200));
-        Hud_AddHitMarker(&b1->bones[(b0->bones + 1)[(*pp)->bone].parent].m.m[3].x, a->enemy.unk_59);
-        if (p->unk_2D_2) {
-            Enemy_ScatterPart(a, k);
+        inst = *actor->body->inst;
+        cur_frame =
+                (MdlFrame *)((s32)inst->data + gs_dbuff_index * (inst->bone_count * 0x140 + 0x200));
+        other_frame = (MdlFrame *)((s32)inst->data +
+                                   !gs_dbuff_index * (inst->bone_count * 0x140 + 0x200));
+        Hud_AddHitMarker(
+                &other_frame->bones[(cur_frame->bones + 1)[(*part_def_ref)->bone].parent].m.m[3].x,
+                actor->enemy.hit_marker);
+        if (part_def->scatters) {
+            Enemy_ScatterPart(actor, hp_part);
         } else {
-            Enemy_HidePart(a, k);
+            Enemy_HidePart(actor, hp_part);
         }
     }
-    EnemyScr_Event200E(a, k);
+    EnemyScr_Event200E(actor, hp_part);
 }

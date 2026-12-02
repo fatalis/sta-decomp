@@ -1,6 +1,6 @@
 #include "game/enemy.h"
 
-void Enemy_Set5B3b7(Actor *, int);
+void Enemy_SetBonusStats(Actor *, int);
 
 static inline u8 Combat_ThresholdClass(f32 value) {
     if (!(value <= 0.5f)) {
@@ -21,8 +21,8 @@ void Combat_ApplyHitEffect(
 
     flag_b = 0;
     flag_a = 0;
-    part_mask = Enemy_GetSelPartValue(actor);
-    switch (Combat_ThresholdClass(Enemy_Get6BC(actor))) {
+    part_mask = Enemy_GetActionFlags(actor);
+    switch (Combat_ThresholdClass(Enemy_GetHomeExtent(actor))) {
     case 0:
         *out_motion = 0;
         *out_variant = 0;
@@ -67,6 +67,6 @@ void Combat_ApplyHitEffect(
         break;
     }
     Enemy_SelectMotion(actor, *out_motion, *out_variant, 1);
-    Enemy_Set5B1b5(actor, flag_a);
-    Enemy_Set5B3b7(actor, flag_b);
+    Enemy_SetInMotion(actor, flag_a);
+    Enemy_SetBonusStats(actor, flag_b);
 }

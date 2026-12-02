@@ -7,86 +7,86 @@ enum {
     LOAD_BUFFER_SIZE = 0x80000
 };
 
-#define CURRENT_ENTRY (enemy_data_tbl_004A43B0.entries[enemy_mgr_update_sdata_00201DA8])
+#define CURRENT_ENTRY (enemy_data_table.entries[enemy_data_loading])
 
-static inline void bindActors(u32 index) {
-    Actor **actorHandle;
+static inline void EnemyMgr_SpawnLoadedInline(u32 entry_idx) {
+    Actor **handle;
     Actor *actor;
-    u32 slotNumber;
+    u32 data_slot;
 
-    actorHandle = ActorList_FindFree();
-    while (actorHandle != NULL) {
-        actor = *actorHandle;
-        slotNumber = actor->data_slot;
-        if (!actor->unk_5A0_1) {
-            actorHandle = ActorList_AllocSlot();
+    handle = ActorList_FirstAllocated();
+    while (handle != NULL) {
+        actor = *handle;
+        data_slot = actor->data_slot;
+        if (!actor->awaiting_data) {
+            handle = ActorList_NextAllocated();
             continue;
         }
-        if (slotNumber - 1 == index) {
-            actor->data_handle = enemy_data_tbl_004A43B0.entries[index].dataHandle;
-            enemy_data_tbl_004A43B0.entries[index].refCount++;
-            EnemyData_ParseWrap(actorHandle, enemy_data_tbl_004A43B0.entries[index].textures);
-            Enemy_Spawn(actorHandle);
+        if (data_slot - 1 == entry_idx) {
+            actor->data_handle = enemy_data_table.entries[entry_idx].data_handle;
+            enemy_data_table.entries[entry_idx].ref_count++;
+            EnemyData_ParseWrap(handle, enemy_data_table.entries[entry_idx].textures);
+            Enemy_Spawn(handle);
         }
-        actorHandle = ActorList_AllocSlot();
+        handle = ActorList_NextAllocated();
     }
 }
 
 void EnemyMgr_Update(void) {
     char path[0x100];
     s32 i;
-    Actor **actorHandle;
+    Actor **handle;
     volatile EnemyDataEntry *entry;
     Actor *actor;
-    u32 slotNumber;
-    u8 *destination;
+    u32 data_slot;
+    u8 *dst;
 
-    if (enemy_list_sbss_00202278 == NULL) {
+    if (enemy_pool == NULL) {
         return;
     }
-    if (enemy_list_sbss_00202278->planned && enemy_list_sbss_00202278->dead_count != 0) {
+    if (enemy_pool->planned && enemy_pool->dead_count != 0) {
         return;
     }
-    if (enemy_mgr_update_sdata_00201DA8 == -1) {
+    if (enemy_data_loading == -1) {
         for (i = 0; i < ENEMY_DATA_CAPACITY; i++) {
-            entry = &enemy_data_tbl_004A43B0.entries[i];
+            entry = &enemy_data_table.entries[i];
             if (entry->key != -1 && entry->loaded != 0) {
-                actorHandle = ActorList_FindFree();
-                while (actorHandle != NULL) {
-                    actor = *actorHandle;
-                    slotNumber = actor->data_slot;
-                    if (!actor->unk_5A0_1) {
-                        actorHandle = ActorList_AllocSlot();
+                handle = ActorList_FirstAllocated();
+                while (handle != NULL) {
+                    actor = *handle;
+                    data_slot = actor->data_slot;
+                    if (!actor->awaiting_data) {
+                        handle = ActorList_NextAllocated();
                         continue;
                     }
-                    if (slotNumber - 1 == i) {
-                        actor->data_handle = entry->dataHandle;
-                        entry->refCount++;
-                        EnemyData_ParseWrap(actorHandle, entry->textures);
-                        Enemy_Spawn(actorHandle);
+                    if (data_slot - 1 == i) {
+                        actor->data_handle = entry->data_handle;
+                        entry->ref_count++;
+                        EnemyData_ParseWrap(handle, entry->textures);
+                        Enemy_Spawn(handle);
                     }
-                    actorHandle = ActorList_AllocSlot();
+                    handle = ActorList_NextAllocated();
                 }
             }
         }
     }
-    if (enemy_mgr_update_sdata_00201DA8 == -1) {
+    if (enemy_data_loading == -1) {
         for (i = 0; i < ENEMY_DATA_CAPACITY; i++) {
-            entry = &enemy_data_tbl_004A43B0.entries[i];
+            entry = &enemy_data_table.entries[i];
             if (entry->key != -1 && entry->loaded == 0) {
-                enemy_mgr_update_sdata_00201DA8 = i;
+                enemy_data_loading = i;
                 break;
             }
         }
-        if (enemy_mgr_update_sdata_00201DA8 == -1) {
+        if (enemy_data_loading == -1) {
             return;
         }
-        EnemyData_GetFile(CURRENT_ENTRY.key, path, (s32 *)&CURRENT_ENTRY.fileSize);
-        CURRENT_ENTRY.dataHandle = Pool_Alloc(enemy_list_sbss_00202278, CURRENT_ENTRY.fileSize);
+        EnemyData_GetFile(CURRENT_ENTRY.key, path, (s32 *)&CURRENT_ENTRY.file_size);
+        CURRENT_ENTRY.data_handle = Pool_Alloc(enemy_pool, CURRENT_ENTRY.file_size);
         CURRENT_ENTRY.textures = NULL;
-        CURRENT_ENTRY.fileOffset = 0;
+        CURRENT_ENTRY.file_offset = 0;
         CURRENT_ENTRY.task = Res_StartRead(path, 0x101, load_buf);
-        CURRENT_ENTRY.fileOffset = Res_GetPackedOffset(CURRENT_ENTRY.task);
+        CURRENT_ENTRY.file_offset = Res_GetPackedOffset(CURRENT_ENTRY.task);
         Res_SetContinuous(CURRENT_ENTRY.task, 0);
         return;
     }
@@ -94,25 +94,25 @@ void EnemyMgr_Update(void) {
     case 0:
         break;
     case 5: {
-        s32 chunkBytes;
-        s32 quadwords;
-        s32 alignedBytes;
-        s32 tailBytes;
+        s32 chunk_bytes;
+        s32 qwc;
+        s32 aligned_bytes;
+        s32 tail_bytes;
 
-        quadwords = ((u32)(CURRENT_ENTRY.fileSize - CURRENT_ENTRY.fileOffset) > LOAD_BUFFER_SIZE
-                                    ? (chunkBytes = LOAD_BUFFER_SIZE)
-                                    : (chunkBytes = CURRENT_ENTRY.fileSize -
-                                                    CURRENT_ENTRY.fileOffset)) >>
-                    4;
-        alignedBytes = quadwords << 4;
-        tailBytes = chunkBytes - alignedBytes;
+        qwc = ((u32)(CURRENT_ENTRY.file_size - CURRENT_ENTRY.file_offset) > LOAD_BUFFER_SIZE
+                              ? (chunk_bytes = LOAD_BUFFER_SIZE)
+                              : (chunk_bytes = CURRENT_ENTRY.file_size -
+                                               CURRENT_ENTRY.file_offset)) >>
+              4;
+        aligned_bytes = qwc << 4;
+        tail_bytes = chunk_bytes - aligned_bytes;
         FlushCache(0);
-        Dma_SprCopy(CURRENT_ENTRY.dataHandle->addr + CURRENT_ENTRY.fileOffset, load_buf, quadwords);
-        if (tailBytes > 0) {
-            memcpy(CURRENT_ENTRY.dataHandle->addr + CURRENT_ENTRY.fileOffset + alignedBytes,
-                    load_buf + alignedBytes, tailBytes);
+        Dma_SprCopy(CURRENT_ENTRY.data_handle->addr + CURRENT_ENTRY.file_offset, load_buf, qwc);
+        if (tail_bytes > 0) {
+            memcpy(CURRENT_ENTRY.data_handle->addr + CURRENT_ENTRY.file_offset + aligned_bytes,
+                    load_buf + aligned_bytes, tail_bytes);
         }
-        CURRENT_ENTRY.fileOffset += chunkBytes;
+        CURRENT_ENTRY.file_offset += chunk_bytes;
         Res_Resume(CURRENT_ENTRY.task);
         break;
     }
@@ -121,31 +121,31 @@ void EnemyMgr_Update(void) {
         if (CURRENT_ENTRY.loaded != 0) {
             break;
         }
-        destination = CURRENT_ENTRY.dataHandle->addr;
-        if (CURRENT_ENTRY.transferPending == 0 &&
-                Res_LzInit(CURRENT_ENTRY.task, destination, destination, CURRENT_ENTRY.fileSize)) {
-            CURRENT_ENTRY.transferPending = 1;
+        dst = CURRENT_ENTRY.data_handle->addr;
+        if (CURRENT_ENTRY.lz_pending == 0 &&
+                Res_LzInit(CURRENT_ENTRY.task, dst, dst, CURRENT_ENTRY.file_size)) {
+            CURRENT_ENTRY.lz_pending = 1;
         }
-        if (CURRENT_ENTRY.transferPending != 0 && Res_LzStep(CURRENT_ENTRY.task, 4)) {
+        if (CURRENT_ENTRY.lz_pending != 0 && Res_LzStep(CURRENT_ENTRY.task, 4)) {
             break;
         }
         {
-            u32 currentIndex = enemy_mgr_update_sdata_00201DA8;
+            u32 cur = enemy_data_loading;
 
-            enemy_data_tbl_004A43B0.entries[currentIndex].transferPending = 0;
-            enemy_data_tbl_004A43B0.entries[currentIndex].textures = EnemyData_LoadTextures(
-                    enemy_data_tbl_004A43B0.entries[currentIndex].dataHandle);
-            bindActors(currentIndex);
+            enemy_data_table.entries[cur].lz_pending = 0;
+            enemy_data_table.entries[cur].textures =
+                    EnemyData_LoadTextures(enemy_data_table.entries[cur].data_handle);
+            EnemyMgr_SpawnLoadedInline(cur);
         }
         CURRENT_ENTRY.loaded = 1;
-        if (CURRENT_ENTRY.refCount <= 0) {
+        if (CURRENT_ENTRY.ref_count <= 0) {
             CURRENT_ENTRY.key = -1;
         }
-        if (enemy_mgr_update_sdata_00201DA8 != -1 && CURRENT_ENTRY.task != 0) {
+        if (enemy_data_loading != -1 && CURRENT_ENTRY.task != 0) {
             Res_Free(CURRENT_ENTRY.task);
             CURRENT_ENTRY.task = 0;
         }
-        enemy_mgr_update_sdata_00201DA8 = -1;
+        enemy_data_loading = -1;
         break;
     case 1:
     case 2:
