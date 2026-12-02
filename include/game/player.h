@@ -111,7 +111,7 @@ void Player_CalcStats(u16 *stats, u16 *attack, s32 *weight, s32 *hp_max, s32 *mp
         s32 id, s32 saved);
 /* Functions the game's units call across files. */
 void Equip_CalcStatBars(u16 *bonus, u16 *damage, u16 *bonus_diff, u16 *damage_diff, s32 id);
-void Player_GetHandMatrix(f32 *out, s32 a1, s32 flag, u32 n);
+void Player_GetHandMatrix(f32 *out, struct Obj3D *obj, s32 flag, u32 n);
 u8 Player_IsHitTarget(u16 *a0);
 void Player_Nop(s8 *unused0, s32 unused1, s32 unused2, u8 unused3);
 s32 Player_TraceAttack(ActorPart *part, Attack *attack);
@@ -123,7 +123,7 @@ s32 Player_GetWeaponSegment(CollSegment *out);
 s32 Player_TakeMagicHit(Attack *attack);
 s32 Player_TakePhysicalHit(Attack *attack, Actor *by);
 void Player_AddStatus(s32 a, u32 b, s32 c);
-void Camera_SetPosition(s32 v_in, f32 f);
+void Camera_SetPosition(Vec *v, f32 f);
 void Camera_Update(Mtx *a0);
 void Player_Warp(Vec *arg0);
 void Player_SetPosition(Vec *arg0);

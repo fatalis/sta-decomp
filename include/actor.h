@@ -60,7 +60,7 @@ typedef struct ActorCtl {
     u8 pad_368[0x8];
     f32 unk_370;
     f32 unk_374;
-    s8 *unk_378;
+    struct FxInstance *unk_378;
     f32 unk_37C;
     f32 unk_380;
     f32 unk_384;

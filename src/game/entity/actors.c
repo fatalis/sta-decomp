@@ -46,7 +46,7 @@ void Actors_UpdateAll(f32 dt) {
         Enemy_SetGlobalFlagF1C(1);
         busy = 1;
         Game_SetBusy(1);
-        Camera_SetPosition((s32)Enemy_Ptr700(focus), 0.9f);
+        Camera_SetPosition(Enemy_Ptr700(focus), 0.9f);
     } else if (Enemy_GetGlobalFlagF1C()) {
         busy = 0;
         Game_SetBusy(0);

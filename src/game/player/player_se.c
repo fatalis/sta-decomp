@@ -213,7 +213,7 @@ s8 Player_ThrowItem(void) {
         player_se_sbss_002022F8 = 0;
         break;
     case 2:
-        Player_GetHandMatrix((f32 *)m, (s32)player_se_sbss_002022F0, 0, frame_counter);
+        Player_GetHandMatrix((f32 *)m, player_se_sbss_002022F0, 0, frame_counter);
         Mtx_Lerp(player_se_sbss_002022F0, player_se_sbss_002022F0, m,
                 1.0f - (f32)player_se_sbss_002022F8 / 15.0f);
         if (player_se_sbss_002022F8 < 0xF) {
@@ -252,7 +252,7 @@ s32 Player_HoldItem(s32 arg0, s32 arg1, Vec *arg2, Vec *arg3) {
     }
     player_se_sbss_002022F0 = ItemObj_SpawnAt(arg0, arg2, arg3);
     if (player_se_sbss_002022F0 != NULL) {
-        Player_GetHandMatrix((f32 *)sp50, (s32)player_se_sbss_002022F0, 1, frame_counter);
+        Player_GetHandMatrix((f32 *)sp50, player_se_sbss_002022F0, 1, frame_counter);
         sceVu0CopyVector(&player_se_sbss_002022F0->pos, sp80);
         ItemObj_GetMatrix(player_se_sbss_002022F0, player_se_sbss_002022F0);
         sceVu0CopyVector(player_held_item_pos, arg2);
@@ -289,7 +289,7 @@ s32 Player_DropItem(void) {
         if (player_se_sbss_002022F8 < 0xF) {
             player_se_sbss_002022F8++;
         }
-        Player_GetHandMatrix((f32 *)buf, (s32)player_se_sbss_002022F0, 0, frame_counter);
+        Player_GetHandMatrix((f32 *)buf, player_se_sbss_002022F0, 0, frame_counter);
         Mtx_Lerp(player_se_sbss_002022F0, player_se_sbss_002022F0, buf,
                 1.0f - (f32)player_se_sbss_002022F8 / 15.0f);
         if (input_ports[0].pressed & 0x2000) {
@@ -299,7 +299,7 @@ s32 Player_DropItem(void) {
         }
         break;
     case 3:
-        Player_GetHandMatrix((f32 *)buf, (s32)player_se_sbss_002022F0, 1, frame_counter);
+        Player_GetHandMatrix((f32 *)buf, player_se_sbss_002022F0, 1, frame_counter);
         Mtx_Lerp(player_se_sbss_002022F0, player_se_sbss_002022F0, buf,
                 1.0f - (f32)player_se_sbss_002022F8 / 15.0f);
         player_se_sbss_002022F8++;
