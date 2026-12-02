@@ -65,9 +65,9 @@ typedef struct {
  * first quadwords to VU1 as they are, then sets the GS state and texture from the rest. */
 typedef struct MdlMaterial {
     s16 unk_0[12]; /* 1.0 is 0x1000 */
-    s16 sprite_x; /* where the sprite effect is drawn, 1/4096 units */
-    s16 sprite_y;
-    s16 sprite_z;
+    s16 light_tex_r; /* the light texture's colour (LightTex_Bind), 1/4096 units */
+    s16 light_tex_g;
+    s16 light_tex_b;
     s16 unk_1E;
     f32 unk_20;
     union {
@@ -86,7 +86,7 @@ typedef struct MdlMaterial {
         };
     };
     u64 texture_hash; /* -1 for none */
-    u64 sprite_name; /* "TXFN" and four digits, the sprite effect drawn with it; -1 for none */
+    u64 light_tex_name; /* "TXFN" and four digits, the light texture's parameters; -1 for none */
     struct Texture *texture; /* found on first use */
     struct Texture *unk_3C;
 } MdlMaterial;
@@ -164,7 +164,7 @@ typedef struct {
     u8 alpha_ref : 2; /* index of Mdl_SetTestMode's alpha test reference */
     u8 skip_mesh_0 : 1; /* mesh 0 is neither drawn nor collided with */
     u8 translucent : 1; /* Mdl_DrawMeshesB: no alpha reference, no depth write */
-    u8 no_sprite : 1;
+    u8 no_light_tex : 1;
     u8 unk_0_6 : 2;
 } MdlBlend;
 

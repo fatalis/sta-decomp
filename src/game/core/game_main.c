@@ -282,9 +282,9 @@ static void Mdl_InitMaterial(MdlMaterial *mat) {
     mat->unk_0[9] = 0x1000;
     mat->unk_0[10] = 0x1000;
     mat->unk_0[11] = 0x1000;
-    mat->sprite_x = 0x1000;
-    mat->sprite_y = 0x1000;
-    mat->sprite_z = 0x1000;
+    mat->light_tex_r = 0x1000;
+    mat->light_tex_g = 0x1000;
+    mat->light_tex_b = 0x1000;
     mat->unk_1E = 0x1000;
     mat->unk_20 = 1.0f;
     mat->flags = 0;
@@ -299,7 +299,7 @@ static void Mdl_InitMaterial(MdlMaterial *mat) {
     mat->alpha_d = 1;
     mat->alpha_fix = 0x80;
     mat->texture_hash = -1;
-    mat->sprite_name = -1;
+    mat->light_tex_name = -1;
 }
 
 static void Frame_RenderGame(void) {

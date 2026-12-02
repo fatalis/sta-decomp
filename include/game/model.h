@@ -33,10 +33,10 @@ typedef union {
         u8 blend : 1; /* the material's blend, or always when translucent */
         u8 pabe : 1;
         u8 fog : 1;
-        u8 sprite_pass : 1; /* a second GIF tag from mdl_sprite_giftags */
+        u8 light_tex_pass : 1; /* a second pass with the GIF tags of mdl_light_tex_giftags */
         u8 antialias : 1; /* game_settings.unk_40_4, off when translucent */
         u8 translucent : 1;
-        u8 no_sprite : 1;
+        u8 no_light_tex : 1;
         u8 unk_1_1 : 7;
     };
     u32 w;
@@ -75,7 +75,7 @@ extern s32 tex_anim_tables_ready;
 extern u8 alpha_test_refs[4];
 /* GIF tags by draw flags (Gfx_InitGifTagTables fills them, the emitters point packets at them). */
 extern Qword mdl_giftags[0x500][2];
-extern Qword mdl_sprite_giftags[0x28][2];
+extern Qword mdl_light_tex_giftags[0x28][2];
 
 void Mdl_RegisterTexAnims(MdlRes **handle);
 

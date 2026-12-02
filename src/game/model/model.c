@@ -110,7 +110,7 @@ static void Mdl_BindMaterial(
 static s32 Mdl_Relocate(StamChunk *chunk, MdlRes *res);
 
 Qword mdl_giftags[0xa000 / sizeof(Qword[2])][2];
-Qword mdl_sprite_giftags[0x500 / sizeof(Qword[2])][2];
+Qword mdl_light_tex_giftags[0x500 / sizeof(Qword[2])][2];
 MdlRelocState mdl_reloc;
 s32 vu1_mesh_inside_addr;
 s32 mdl_layer_slot;
@@ -766,10 +766,10 @@ void Mdl_DrawMeshes(MdlRes *res, MdlInst *inst, MdlFrame *frame, MdlDrawMode mod
     flags.blend = 0;
     flags.pabe = 0;
     flags.fog = 1;
-    flags.sprite_pass = 0;
+    flags.light_tex_pass = 0;
     flags.antialias = 0;
     flags.translucent = 0;
-    flags.no_sprite = mode.blend.no_sprite;
+    flags.no_light_tex = mode.blend.no_light_tex;
     if (inst->hide_frames) {
         return;
     }
@@ -840,7 +840,7 @@ void Mdl_DrawMeshes(MdlRes *res, MdlInst *inst, MdlFrame *frame, MdlDrawMode mod
             if (geom->material != 0xFFFF || !inst->batch_materials) {
                 Mdl_BindMaterial(res, inst, &materials[geom->material], dma_offset, &flags);
                 flags_copy = flags;
-                if (mesh_vis < 2 && !flags_copy.sprite_pass) {
+                if (mesh_vis < 2 && !flags_copy.light_tex_pass) {
                     Mdl_EmitBatches(geom, (void *)ptr, verts, batch_count, dma_offset, flags_copy);
                 } else {
                     Mdl_EmitBatchesCulled(geom, (void *)ptr, verts, batch_count, &bones[mesh] + 1,
@@ -887,10 +887,10 @@ void Mdl_DrawMeshesB(MdlRes *res, MdlInst *inst, MdlFrame *frame, MdlDrawMode mo
     flags.blend = 0;
     flags.pabe = 0;
     flags.fog = 1;
-    flags.sprite_pass = 0;
+    flags.light_tex_pass = 0;
     flags.antialias = game_settings.unk_40_4;
     flags.translucent = 0;
-    flags.no_sprite = mode.blend.no_sprite;
+    flags.no_light_tex = mode.blend.no_light_tex;
     if (inst->hide_frames == 0) {
         mode_copy = mode;
         vu1_mesh_inside_addr = vu1_mesh_clip_addr;
@@ -962,7 +962,7 @@ void Mdl_DrawMeshesB(MdlRes *res, MdlInst *inst, MdlFrame *frame, MdlDrawMode mo
                 if (geom->material != 0xFFFF || !inst->batch_materials) {
                     Mdl_BindMaterial(res, inst, &materials[geom->material], dma_offset, &flags);
                     flags_copy = flags;
-                    if (mesh_vis < 2 && !flags_copy.sprite_pass) {
+                    if (mesh_vis < 2 && !flags_copy.light_tex_pass) {
                         Mdl_EmitBatches(
                                 geom, (void *)ptr, verts, batch_count, dma_offset, flags_copy);
                     } else {
@@ -1011,7 +1011,7 @@ void Mdl_DrawMesh(
     flags.blend = 0;
     flags.pabe = 0;
     flags.fog = 1;
-    flags.sprite_pass = 0;
+    flags.light_tex_pass = 0;
     flags.antialias = game_settings.unk_40_4;
     idx = translucent;
     flags.translucent = idx;
@@ -1068,7 +1068,7 @@ void Mdl_DrawMesh(
     if (material != 0xFFFF || !inst->batch_materials) {
         Mdl_BindMaterial(res, inst, &materials[(u16)material], dma_offset, &flags);
         flags_copy = flags;
-        if (vis < 2 && !flags_copy.sprite_pass) {
+        if (vis < 2 && !flags_copy.light_tex_pass) {
             Mdl_EmitBatches(geom, (void *)ptr, verts, batch_count, dma_offset, flags_copy);
         } else {
             Mdl_EmitBatchesCulled(geom, (void *)ptr, verts, batch_count, bones + idx + 1, vis,
@@ -1112,7 +1112,7 @@ void Mdl_DrawBoneMesh(MdlRes *res, MdlInst *inst, MdlFrame *frame, s32 bone, Mdl
     flags.blend = 0;
     flags.pabe = 0;
     flags.fog = 1;
-    flags.sprite_pass = 0;
+    flags.light_tex_pass = 0;
     flags.antialias = game_settings.unk_40_4;
     flags.translucent = 0;
     vis = 2;
@@ -1164,7 +1164,7 @@ void Mdl_DrawBoneMesh(MdlRes *res, MdlInst *inst, MdlFrame *frame, s32 bone, Mdl
     if ((material = geom->material) != 0xFFFF || !inst->batch_materials) {
         Mdl_BindMaterial(res, inst, &materials[material], dma_offset, &flags);
         flags_copy = flags;
-        if (vis < 2 && !flags_copy.sprite_pass) {
+        if (vis < 2 && !flags_copy.light_tex_pass) {
             Mdl_EmitBatches(geom, (void *)ptr, verts, batch_count, dma_offset, flags_copy);
         } else {
             Mdl_EmitBatchesCulled(geom, (void *)ptr, verts, batch_count, &bones[bone], vis,
@@ -1352,7 +1352,7 @@ static void Mdl_EmitBatchesPerMaterial(MdlMeshHeader *geom, MdlBoundedBatch *bat
         if (batch->material != 0xFFFF) {
             Mdl_BindMaterial(res, inst, &materials[batch->material], dma_offset, &flags);
         }
-        if (flags.sprite_pass) {
+        if (flags.light_tex_pass) {
             pkt = GsPkt_Alloc(4);
             tag.q = 0;
             tag.w[0] = 0x30000002;
@@ -1363,7 +1363,7 @@ static void Mdl_EmitBatchesPerMaterial(MdlMeshHeader *geom, MdlBoundedBatch *bat
             pkt[0].q = tag.q;
             tag.q = 0;
             tag.w[0] = 0x30000002;
-            tag.w[1] = (u32)&mdl_sprite_giftags[batch->nloop];
+            tag.w[1] = (u32)&mdl_light_tex_giftags[batch->nloop];
             tag.w[3] = 0x6C0200A6;
             pkt[1].q = tag.q;
             tag.q = 0;
@@ -1373,7 +1373,7 @@ static void Mdl_EmitBatchesPerMaterial(MdlMeshHeader *geom, MdlBoundedBatch *bat
             tag.q = 0;
             tag.w[0] = 0x10000000;
             tag.w[3] = 0x10000000;
-            tag.w[2] = vu1_mesh_sprite_addr | 0x15000000;
+            tag.w[2] = vu1_mesh_light_tex_addr | 0x15000000;
             pkt[3].q = tag.q;
             GsPkt_Commit();
         } else {
@@ -1440,7 +1440,7 @@ static void Mdl_EmitBatchesCulled(MdlMeshHeader *geom, MdlBoundedBatch *batches,
         } else {
             batch = &((MdlBatch *)batches)[i];
         }
-        if (flags.sprite_pass) {
+        if (flags.light_tex_pass) {
             u8 *vtx = verts + batch->vertex_offset * 16;
 
             pkt = GsPkt_Alloc(4);
@@ -1453,7 +1453,7 @@ static void Mdl_EmitBatchesCulled(MdlMeshHeader *geom, MdlBoundedBatch *batches,
             pkt[0].q = tag.q;
             tag.q = 0;
             tag.w[0] = 0x30000002;
-            tag.w[1] = (u32)mdl_sprite_giftags[batch->nloop];
+            tag.w[1] = (u32)mdl_light_tex_giftags[batch->nloop];
             tag.w[3] = 0x6C0200A6;
             pkt[1].q = tag.q;
             tag.q = 0;
@@ -1463,7 +1463,7 @@ static void Mdl_EmitBatchesCulled(MdlMeshHeader *geom, MdlBoundedBatch *batches,
             tag.q = 0;
             tag.w[0] = 0x10000000;
             tag.w[3] = 0x10000000;
-            tag.w[2] = vu1_mesh_sprite_addr | 0x15000000;
+            tag.w[2] = vu1_mesh_light_tex_addr | 0x15000000;
             pkt[3].q = tag.q;
             GsPkt_Commit();
         } else {
@@ -1600,7 +1600,7 @@ void Mdl_SetTextures(MdlRes *res, MemPoolBlock *textures, s32 owned) {
 static void Mdl_BindMaterial(
         MdlRes *res, MdlInst *inst, MdlMaterial *mat, s32 dma_offset, MdlDrawFlags *flags) {
     Qword tag;
-    Vec sprite_pos;
+    Vec light_tex_color;
     Qword fx_tag;
     union {
         u64 d;
@@ -1610,7 +1610,7 @@ static void Mdl_BindMaterial(
     union {
         u32 w;
         u8 b[4];
-    } sprite_id;
+    } light_tex_params;
     Qword *pkt;
 
     if (game_settings.use_override_material) {
@@ -1660,7 +1660,7 @@ static void Mdl_BindMaterial(
         GsPkt_EndAD();
     }
     if (inst->textured) {
-        flags->sprite_pass = 0;
+        flags->light_tex_pass = 0;
         if (mat->texture_hash != (u64)-1) {
             if (mat->texture == 0) {
                 if (res->textures) {
@@ -1681,21 +1681,21 @@ static void Mdl_BindMaterial(
                 flags->textured = 1;
             }
         }
-        if (!flags->no_sprite) {
-            if (mat->sprite_name != (u64)-1) {
-                name.d = mat->sprite_name;
+        if (!flags->no_light_tex) {
+            if (mat->light_tex_name != (u64)-1) {
+                name.d = mat->light_tex_name;
                 if (name.w[0] == (tex_prefix_txfn[0] | (tex_prefix_txfn[1] << 8) |
                                          (tex_prefix_txfn[2] << 16) | (tex_prefix_txfn[3] << 24))) {
-                    sprite_pos.x = 0.000244140625f * mat->sprite_x;
-                    sprite_pos.y = 0.000244140625f * mat->sprite_y;
-                    sprite_pos.z = 0.000244140625f * mat->sprite_z;
-                    sprite_pos.w = 0.0f;
-                    sprite_id.b[3] = name.b[4] - '0';
-                    sprite_id.b[2] = name.b[5] - '0';
-                    sprite_id.b[1] = name.b[6] - '0';
-                    sprite_id.b[0] = name.b[7] - '0';
-                    if (LightTex_Bind(sprite_id.w, mdl_cur_lights, &sprite_pos)) {
-                        flags->sprite_pass = 1;
+                    light_tex_color.x = 0.000244140625f * mat->light_tex_r;
+                    light_tex_color.y = 0.000244140625f * mat->light_tex_g;
+                    light_tex_color.z = 0.000244140625f * mat->light_tex_b;
+                    light_tex_color.w = 0.0f;
+                    light_tex_params.b[3] = name.b[4] - '0';
+                    light_tex_params.b[2] = name.b[5] - '0';
+                    light_tex_params.b[1] = name.b[6] - '0';
+                    light_tex_params.b[0] = name.b[7] - '0';
+                    if (LightTex_Bind(light_tex_params.w, mdl_cur_lights, &light_tex_color)) {
+                        flags->light_tex_pass = 1;
                     }
                 }
             }

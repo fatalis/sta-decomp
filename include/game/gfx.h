@@ -432,7 +432,7 @@ extern f32 gs_packet_sdata_00201C64, gs_packet_sdata_00201C68, gs_packet_sdata_0
         gs_packet_sdata_00201C70, gs_packet_sdata_00201C74, gs_packet_sdata_00201C78;
 /* Entry points of the VU1 microprogram Gfx_UploadVu1Program loads: byte addresses in VU1
  * micro memory, defined by the linker (MSCAL takes them >> 3). */
-extern u8 vu1_mesh_sprite_entry[];
+extern u8 vu1_mesh_light_tex_entry[];
 extern u8 vu1_mesh_clip_entry[];
 extern u8 vu1_mesh_noclip_entry[];
 extern u8 vu1_entry_2710[];
@@ -441,7 +441,7 @@ extern u8 vu1_prim_entry[];
 extern u8 vu1_entry_3C70[];
 extern u8 vu1_screen_model_entry[];
 extern u32 vu1_mesh_setup_addr;
-extern u32 vu1_mesh_sprite_addr;
+extern u32 vu1_mesh_light_tex_addr;
 extern u16 offscreen_w;
 extern u16 offscreen_h;
 extern s32 gs_dbuff_index;

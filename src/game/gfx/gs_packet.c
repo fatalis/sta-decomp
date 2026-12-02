@@ -39,7 +39,7 @@ f32 guard_x;
 f32 guard_yw;
 f32 guard_y;
 u32 vu1_mesh_setup_addr;
-u32 vu1_mesh_sprite_addr;
+u32 vu1_mesh_light_tex_addr;
 u32 vu1_mesh_clip_addr;
 s32 vu1_mesh_noclip_addr;
 u32 gs_packet_sbss_00201F44;
@@ -677,8 +677,8 @@ void Gfx_UploadVu1Program(s32 buf_in, s32 size_in) {
     sceDmaSend(ch, vu1_program);
     while (*D1_CHCR & 0x100) {
     }
-    vu1_mesh_setup_addr = (u32)(vu1_mesh_sprite_entry - 0x4A0) >> 3;
-    vu1_mesh_sprite_addr = (u32)vu1_mesh_sprite_entry >> 3;
+    vu1_mesh_setup_addr = (u32)(vu1_mesh_light_tex_entry - 0x4A0) >> 3;
+    vu1_mesh_light_tex_addr = (u32)vu1_mesh_light_tex_entry >> 3;
     vu1_mesh_clip_addr = (u32)vu1_mesh_clip_entry >> 3;
     vu1_mesh_noclip_addr = (u32)vu1_mesh_noclip_entry >> 3;
     gs_packet_sbss_00201F44 = (u32)vu1_entry_2710 >> 3;

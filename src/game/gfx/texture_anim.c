@@ -55,9 +55,9 @@ void Gfx_InitGifTagTables(void) {
                 }
             }
             giftag.d[0] = SET_TAG(i, 1, 1, 0x25C, 0, 3);
-            mdl_sprite_giftags[i][0] = giftag;
+            mdl_light_tex_giftags[i][0] = giftag;
             giftag.d[0] = SET_TAG(i, 1, 1, 0x25D, 0, 3);
-            mdl_sprite_giftags[i][1] = giftag;
+            mdl_light_tex_giftags[i][1] = giftag;
         }
         tex_anim_tables_ready = 1;
         vu1_mesh_inside_addr = vu1_mesh_noclip_addr;

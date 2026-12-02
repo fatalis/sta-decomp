@@ -445,7 +445,7 @@ static void ItemObj_DrawAll(Obj3D *o, s32 (*filter)(MdlInst **, MdlDrawMode), s3
             if (o->unk_A8.f.b2) {
                 GsPkt_SetLayer(5, 0);
                 if (o->item_id / 100 == 3) {
-                    blend->no_sprite = 1;
+                    blend->no_light_tex = 1;
                 }
             }
             fog = NULL;
