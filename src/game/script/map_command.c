@@ -250,7 +250,7 @@ void MapCmd_FadeTo(ScriptCmd *cmd) {
     color.y = u2f(cmd->args[1].v.uc);
     color.z = u2f(cmd->args[2].v.uc);
     color.w = u2f(cmd->args[3].v.uc);
-    ScreenFx_SetFadeTarget(&color, seconds);
+    ScreenFx_SetFilterTarget(&color, seconds);
 }
 
 void MapCmd_NotifyEnemies(ScriptCmd *cmd) {

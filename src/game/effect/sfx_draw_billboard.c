@@ -104,7 +104,7 @@ void Sfx_DrawBillboard(FxInstance *inst, FxNode *node, FxEmitter *emitter, FxDra
             *alpha_out = u2fScale(*alpha_out, fog_vis);
         }
         raised = emitter->b7;
-        ofs = sfx_draw_billboard_sbss_00201F40;
+        ofs = vu1_billboard_addr;
         prim = &prims[gs_dbuff_index];
         {
             Qword *q = (Qword *)GsPkt_Alloc(6);

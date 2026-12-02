@@ -434,7 +434,7 @@ void Enemy_Draw(Actor *o) {
         }
     }
     if (idx == -1 || g == NULL) {
-        r->lights = glow_init_bss_0030D0E0;
+        r->lights = default_lights;
     } else {
         r->lights = g->lights[idx];
     }
@@ -443,7 +443,7 @@ void Enemy_Draw(Actor *o) {
     if (low) {
         Mdl_SetLayerForMesh(h, o->def->draw_mode, 0);
         Mdl_DrawLitWrap(r, NULL, &x->center, &r->bones[1].base, 0, 2);
-        Light_CopyColor(&v, &o->fog_range);
+        Fog_RangeToParams(&v, &o->fog_range);
         Fog_SetReg(&v, &o->fog_color);
         for (i = 0; i < o->unk_78; i++) {
             k = o->unk_9A[1][i];
@@ -483,10 +483,10 @@ void Enemy_Draw(Actor *o) {
         pv.y = o->fog_range.y;
         pv.z = lp(enemy_list_rodata_001FD950[jj], o->fog_range.z, f, u);
         pv.w = lp(enemy_list_rodata_001FD950[jj], o->fog_range.w, f, u);
-        Light_CopyColor(&pv, &pv);
+        Fog_RangeToParams(&pv, &pv);
         Fog_SetReg(&pv, &q);
     } else {
-        Light_CopyColor(&pv, &o->fog_range);
+        Fog_RangeToParams(&pv, &o->fog_range);
         sceVu0CopyVector(&q, &o->fog_color);
         Fog_SetReg(&pv, &q);
     }
@@ -562,7 +562,7 @@ void Enemies_DrawAll(void) {
 
     if (!game_settings.unk_40_6) {
         GsPkt_SetLayerTop(4);
-        ScreenFx_Begin(0x15E, 0x100, 0x100);
+        ScreenFx_BeginOffscreen(0x15E, 0x100, 0x100);
         GsPkt_EndLayer();
     }
     i = 0;
@@ -592,7 +592,7 @@ void Enemies_DrawAll(void) {
     if (!game_settings.unk_40_6) {
         GsPkt_SetLayerTop(4);
         v.w = (f32)Player_CopyLightPos(0) / 255.0f;
-        ScreenFx_Draw(&v);
+        ScreenFx_EndOffscreen(&v);
         GsPkt_EndLayer();
     }
     Mdl_FlushLayer();

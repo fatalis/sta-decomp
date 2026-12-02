@@ -1,16 +1,16 @@
 #include "game/gfx.h"
 
 void Gfx_EndScene(void) {
-    Qword q;
-    Qword *p;
+    Qword tag;
+    Qword *dst;
 
-    q.q = 0;
-    GsPkt_EndLayerEx(0);
-    p = (Qword *)GsPkt_Alloc(1);
-    q.w[0] = 0x10000000;
-    q.w[2] = 0x30000C0;
-    q.w[3] = 0x2000144;
-    p[0] = q;
+    tag.q = 0;
+    GsPkt_PushLayer(0);
+    dst = (Qword *)GsPkt_Alloc(1);
+    tag.w[0] = 0x10000000;
+    tag.w[2] = 0x30000C0;
+    tag.w[3] = 0x2000144;
+    dst[0] = tag;
     GsPkt_CloseChain();
     GsPkt_EndLayer();
 }

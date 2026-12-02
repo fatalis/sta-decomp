@@ -57,7 +57,7 @@ void Map_FreeArea(MapObjArea **handle) {
         }
         Sfx_FreeStam(area->sfx_list, 0x20);
         for (i = 0; i < area->ltp_count; i++) {
-            Glow_Enable(area->glows[i]);
+            Glow_Release(area->glows[i]);
         }
         Mdl_ReleaseTexAnims(res);
         if ((*res)->b4) {

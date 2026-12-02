@@ -347,12 +347,12 @@ void Movie_Play(const char *path) {
     GsPkt_ResetLayer();
     Tex_UploadQueuedWrap();
     Gfx_FlipBuffers();
-    Gfx_WaitDraw();
-    Gfx_KickFrame();
+    Gfx_SendPacket();
+    Gfx_BeginFramePacket();
     GsPkt_DrawClearRect();
     GsPkt_ResetLayer();
     Gfx_FlipBuffers();
-    Gfx_WaitDraw();
+    Gfx_SendPacket();
     vol = (Option_GetSeVolume() & 0xFF) * 2;
     if (vol > 0x7F) {
         vol = 0x7F;
@@ -366,7 +366,7 @@ void Movie_Play(const char *path) {
     Pool_Free(&game_pool, blk);
     SndDrv_RestoreState();
     Gfx_Nop();
-    Gfx_KickFrame();
+    Gfx_BeginFramePacket();
     Tex_BeginFrame();
     GsPkt_SetLayer(5, -2);
     GsPkt_BeginAD();

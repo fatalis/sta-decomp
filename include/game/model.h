@@ -27,7 +27,7 @@ typedef struct {
 
 /* How a model's polygons are drawn, filled per batch by Mdl_BindTexture and passed on by value.
  * gouraud, textured, fog, blend and antialias are the GS PRIM bits IIP, TME, FGE, ABE and AA1:
- * they pick the GIF tag in model_emit_bss_0042DDC0 the way TexAnim_InitTables built it. */
+ * they pick the GIF tag in model_emit_bss_0042DDC0 the way Gfx_InitGifTagTables built it. */
 typedef union {
     struct {
         u8 gouraud : 1; /* the material's (MdlMaterial.unk_24_1) */
@@ -77,7 +77,7 @@ void Mdl_RunMotionEvents(MdlInst *o, s32 motion, f32 t0, f32 t1, MdlMotionEventF
 extern s32 model_emit_sbss_00202008;
 extern s32 tex_anim_tables_ready;
 extern u8 alpha_test_refs[4];
-/* GIF tags by draw mode (TexAnim_InitTables fills them, model_layer.c points its packets at them). */
+/* GIF tags by draw mode (Gfx_InitGifTagTables fills them, model_layer.c points its packets at them). */
 extern Qword model_emit_bss_0042DDC0[0x500][2];
 extern Qword model_emit_bss_0042D8C0[0x28][2];
 

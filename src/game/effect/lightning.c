@@ -36,15 +36,12 @@ static inline void LightTex_BuildInline(
 
     normals = light_tex_normals;
     for (light = 0; light < 4; light++) {
-        view_dirs[light].x = sound_emitter_bss_002F16C0.m[0].x * dirs[light].x +
-                             sound_emitter_bss_002F16C0.m[1].x * dirs[light].y +
-                             sound_emitter_bss_002F16C0.m[2].x * dirs[light].z;
-        view_dirs[light].y = sound_emitter_bss_002F16C0.m[0].y * dirs[light].x +
-                             sound_emitter_bss_002F16C0.m[1].y * dirs[light].y +
-                             sound_emitter_bss_002F16C0.m[2].y * dirs[light].z;
-        view_dirs[light].z = sound_emitter_bss_002F16C0.m[0].z * dirs[light].x +
-                             sound_emitter_bss_002F16C0.m[1].z * dirs[light].y +
-                             sound_emitter_bss_002F16C0.m[2].z * dirs[light].z;
+        view_dirs[light].x = frame_view.m[0].x * dirs[light].x + frame_view.m[1].x * dirs[light].y +
+                             frame_view.m[2].x * dirs[light].z;
+        view_dirs[light].y = frame_view.m[0].y * dirs[light].x + frame_view.m[1].y * dirs[light].y +
+                             frame_view.m[2].y * dirs[light].z;
+        view_dirs[light].z = frame_view.m[0].z * dirs[light].x + frame_view.m[1].z * dirs[light].y +
+                             frame_view.m[2].z * dirs[light].z;
         view_dirs[light].w = dirs[light].w;
         sceVu0CopyVector(&light_colors[light], &colors[light]);
         light_colors[light].w =

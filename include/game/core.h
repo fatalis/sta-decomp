@@ -443,8 +443,8 @@ typedef struct {
     s32 unk_14;
     s32 unk_18;
     s32 packet_used_qw; /* GsPkt_GetUsedQw at the top of each frame */
-    struct ScreenFxEcho *echo[2]; /* ScreenFx_GetParamsD / C */
-    struct ScreenFxBlur *blur[2]; /* ScreenFx_GetParamsB / A */
+    struct ScreenFxEcho *echo[2]; /* ScreenFx_EnableMotionBlur / C */
+    struct ScreenFxBlur *blur[2]; /* ScreenFx_EnableRadialBlur / A */
     f32 fov; /* degrees */
     f32 unk_34; /* set with the second projection, by screen ratio */
     f32 fog_blend; /* how far an actor's fog moves toward its area's each frame */

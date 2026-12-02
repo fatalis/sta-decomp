@@ -107,12 +107,12 @@ typedef struct {
     s16 hole_count;
     s16 busy_head; /* 0x1C VRAM blocks holding a texture, the last one used first */
     s16 busy_count;
-    s32 unk_20;
-    s32 unk_24;
-    s32 unk_28;
-    s32 unk_2C;
+    s32 uploads;
+    s32 uploads_total;
+    s32 binds;
+    s32 binds_total;
     s32 unk_30;
-    s32 unk_34;
+    s32 last_bind;
 } TexManager;
 
 /* One frame of a texture animation as the model file stores it (TexAnim_Register copies them):
@@ -181,10 +181,10 @@ typedef struct {
     TexAnim anims[4]; /* 0x008 */
 } TexAnimState;
 
-extern Texture texture_hash_bss_004800C0[0x100];
-extern VramBlock vram_blocks_0047F0C0[0x100];
-extern TexManager texture_bss_004830C0;
-extern TtixFile texture_hash_bss_0047F080[8];
+extern Texture tex_slots[0x100];
+extern VramBlock vram_blocks[0x100];
+extern TexManager tex_mgr;
+extern TtixFile tex_archives[8];
 
 Texture *Tex_Find(u64 hash, struct MemPoolBlock *file);
 Texture *Tex_FindByHash(u64 hash);
@@ -199,6 +199,6 @@ void TexAnim_Register(s32 id, u32 n, TexAnimFrame *src, struct MemPoolBlock *fil
 Texture *Tex_Resident(u16 size, const GsTexture0 *tex0, const GsTexture1 *tex1);
 void Tex_RegisterTtix(struct MemPoolBlock *file);
 void Tex_ReleaseList(struct MemPoolBlock *file);
-void Tex_SetTex0(Texture *tex, TtixTable *tbl, TtixEntry *e);
-u16 Vram_AllocForTex(Texture *tex, u16 size);
+void Tex_SetTex0(Texture *tex, TtixTable *tbl, TtixEntry *ent);
+u16 Vram_AllocForTex(Texture *tex, u16 qwc);
 #endif

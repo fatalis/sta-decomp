@@ -284,7 +284,7 @@ static void Map_DrawArea(MapObjArea *area, s32 (*filter)(MdlInst **, MdlDrawMode
         }
         fog = part->flags.f.b5 ? Map_FindFog(area, part->fog_id) : 0;
         if (fog != 0) {
-            Light_CopyColor(&fog_range, &fog->range);
+            Fog_RangeToParams(&fog_range, &fog->range);
             Fog_SetReg(&fog_range, &fog->color);
         } else {
             Fog_ApplyDefault();
@@ -304,7 +304,7 @@ static void Map_DrawArea(MapObjArea *area, s32 (*filter)(MdlInst **, MdlDrawMode
         }
         sceVu0CopyVector(&mtx.m[3], &translation);
         if ((s8)light == -1) {
-            Mdl_DrawLitWrap(frame, &glow_init_bss_0030D0E0, &pivot, &mtx, 0xC, 0);
+            Mdl_DrawLitWrap(frame, &default_lights, &pivot, &mtx, 0xC, 0);
         } else {
             Mdl_DrawLitWrap(frame, &area->lights[(s8)light], &pivot, &mtx, 0xC, 0);
         }
@@ -335,7 +335,7 @@ void Map_Draw(MapObjArea *area) {
     area->parts_drawn = 0;
     area->objects_drawn = 0;
     if (!area->flags.f.b2 && !area->flags.f.b3) {
-        Gfx_SetFogScale(u2f(area->sys->fog_scale));
+        Gfx_SetCullFar(u2f(area->sys->fog_scale));
         if (area->sys->flags & 1) {
             Map_DrawArea(area, Map_FilterOpaque);
         }
@@ -350,7 +350,7 @@ void Map_Draw(MapObjArea *area) {
 void Map_ApplyFogScale(MapObjArea *area) {
     u32 fog_scale = area->sys->fog_scale;
 
-    Gfx_SetFogScale(fog_scale);
+    Gfx_SetCullFar(fog_scale);
 }
 
 MapLightDef *Map_GetLightDef(MapObjArea *area, s32 i) {
@@ -363,8 +363,8 @@ void Map_UpdateFog(MapObjArea *area) {
     for (i = 0; i < area->ltd_count; i++) {
         MapLightDef *def = &area->ltd[i];
 
-        Fog_BuildPlanes(&area->lights[i], &def->v[0], &def->v[2], &vec_zero, &vec_zero, &def->v[1],
-                &def->v[3], &vec_zero, &vec_zero, &def->v[5], &def->v[4]);
+        Light_BuildModelLights(&area->lights[i], &def->v[0], &def->v[2], &vec_zero, &vec_zero,
+                &def->v[1], &def->v[3], &vec_zero, &vec_zero, &def->v[5], &def->v[4]);
     }
 }
 

@@ -80,7 +80,7 @@ void Font_DrawDebugText(void) {
                     ui_gauge_bss_004870B0[i], font_draw_sbss_00202068->color, &p);
         }
         q.q = 0;
-        q.w[3] = draw_sbss_00201F3C | 0x15000000;
+        q.w[3] = vu1_prim_addr | 0x15000000;
         *(Qword *)p = q;
         p += 2;
         GsPkt_Commit();

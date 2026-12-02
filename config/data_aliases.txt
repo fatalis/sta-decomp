@@ -5,7 +5,7 @@
 /* game_main */
 /* gs_packet_bss */
 D_002F15E8 = mdl_draw_with_overlay_bss_002F15C0 + 0x28;
-D_002F16E8 = sound_emitter_bss_002F16C0 + 0x28;
+D_002F16E8 = frame_view + 0x28;
 /* gs_packet_bss_002F1990 */
 /* item_menu_draw_bss */
 /* item_object */
@@ -127,7 +127,7 @@ D_004B6157 = stats_bss_004B5DD0 + 0x387;
 D_004B5F16 = stats_bss_004B5DD0 + 0x146;
 D_004B5F17 = stats_bss_004B5DD0 + 0x147;
 /* point_light */
-D_0030D0EC = glow_init_bss_0030D0E0 + 0xC;
+D_0030D0EC = default_lights + 0xC;
 /* save_byte_bss */
 /* save_system_start_bss */
 D_004BB128 = image_load_jobs + 0x18;
@@ -152,16 +152,16 @@ D_004B9F14 = snd_rpc_client + 0x24;
 /* sound_emitter */
 /* sound_start */
 /* texture_bss */
-D_0047F0C6 = vram_blocks_0047F0C0 + 0x6;
-D_0047F0CA = vram_blocks_0047F0C0 + 0xA;
-D_0047F0CC = vram_blocks_0047F0C0 + 0xC;
-D_00437DC8 = texture_anim_bss_00437DC0 + 0x8;
-D_004380D8 = texture_anim_bss_00437DC0 + 0x318;
-D_004383E8 = texture_anim_bss_00437DC0 + 0x628;
-D_004386F8 = texture_anim_bss_00437DC0 + 0x938;
-texture_hash_bss_004800DC = texture_hash_bss_004800C0 + 0x1C;
-D_0047F0C2 = vram_blocks_0047F0C0 + 0x2;
-D_0047F084 = texture_hash_bss_0047F080 + 0x4;
+D_0047F0C6 = vram_blocks + 0x6;
+D_0047F0CA = vram_blocks + 0xA;
+D_0047F0CC = vram_blocks + 0xC;
+D_00437DC8 = tex_anim_state + 0x8;
+D_004380D8 = tex_anim_state + 0x318;
+D_004383E8 = tex_anim_state + 0x628;
+D_004386F8 = tex_anim_state + 0x938;
+tex_slots_next = tex_slots + 0x1C;
+D_0047F0C2 = vram_blocks + 0x2;
+D_0047F084 = tex_archives + 0x4;
 D_004860FE = dma_zero_buf + 0x2FFE;
 /* title */
 /* ui_anim_bss */

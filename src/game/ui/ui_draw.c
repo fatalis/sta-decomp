@@ -41,7 +41,7 @@ void Ui_BeginSprites(void) {
             *p++ = ui_gauge_bss_0048C4B0[i];
         }
         q.q = 0;
-        q.w[2] = draw_sbss_00201F3C | 0x15000000;
+        q.w[2] = vu1_prim_addr | 0x15000000;
         q.w[3] = 0x11000000;
         *p = q;
         GsPkt_CloseChain();

@@ -437,26 +437,26 @@ void Player_UpdateArea(Actor *a) {
         } else {
             f = 1.0f / (60.0f - player_sbss_002022DC);
         }
-        col.w = gs_packet_sdata_00201C5C;
+        col.w = gs_clear_color;
         col.c.r = Lerpf(u2f(col.c.r), u2f(m->sys->bg_color[0]), f);
         col.c.g = Lerpf(u2f(col.c.g), u2f(m->sys->bg_color[1]), f);
         col.c.b = Lerpf(u2f(col.c.b), u2f(m->sys->bg_color[2]), f);
         col.c.a = Lerpf(u2f(col.c.a), u2f(m->sys->bg_color[3]), f);
-        gs_packet_sdata_00201C5C = col.w;
+        gs_clear_color = col.w;
         k = Map_GetLightDef(m, 0);
-        player_data_001F2080[0].x = Lerpf(player_data_001F2080[0].x, k->v[0].x, f);
-        player_data_001F2080[0].y = Lerpf(player_data_001F2080[0].y, k->v[0].y, f);
-        player_data_001F2080[0].w = Lerpf(player_data_001F2080[0].w, k->v[0].w, f);
-        player_data_001F2080[1].x = Lerpf(player_data_001F2080[1].x, k->v[2].x, f);
-        player_data_001F2080[1].y = Lerpf(player_data_001F2080[1].y, k->v[2].y, f);
-        player_data_001F2080[1].w = Lerpf(player_data_001F2080[1].w, k->v[2].w, f);
-        player_data_001F20C0[0].x = Lerpf(player_data_001F20C0[0].x, k->v[1].x, f);
-        player_data_001F20C0[0].y = Lerpf(player_data_001F20C0[0].y, k->v[1].y, f);
-        player_data_001F20C0[0].z = Lerpf(player_data_001F20C0[0].z, k->v[1].z, f);
-        player_data_001F20C0[1].x = Lerpf(player_data_001F20C0[1].x, k->v[1].x, f);
-        player_data_001F20C0[1].y = Lerpf(player_data_001F20C0[1].y, k->v[1].y, f);
-        player_data_001F20C0[1].z = Lerpf(player_data_001F20C0[1].z, k->v[1].z, f);
-        sceVu0InterVector(player_data_001F2070, &k->v[5], player_data_001F2070, f);
+        default_light_dirs[0].x = Lerpf(default_light_dirs[0].x, k->v[0].x, f);
+        default_light_dirs[0].y = Lerpf(default_light_dirs[0].y, k->v[0].y, f);
+        default_light_dirs[0].w = Lerpf(default_light_dirs[0].w, k->v[0].w, f);
+        default_light_dirs[1].x = Lerpf(default_light_dirs[1].x, k->v[2].x, f);
+        default_light_dirs[1].y = Lerpf(default_light_dirs[1].y, k->v[2].y, f);
+        default_light_dirs[1].w = Lerpf(default_light_dirs[1].w, k->v[2].w, f);
+        default_light_colors[0].x = Lerpf(default_light_colors[0].x, k->v[1].x, f);
+        default_light_colors[0].y = Lerpf(default_light_colors[0].y, k->v[1].y, f);
+        default_light_colors[0].z = Lerpf(default_light_colors[0].z, k->v[1].z, f);
+        default_light_colors[1].x = Lerpf(default_light_colors[1].x, k->v[1].x, f);
+        default_light_colors[1].y = Lerpf(default_light_colors[1].y, k->v[1].y, f);
+        default_light_colors[1].z = Lerpf(default_light_colors[1].z, k->v[1].z, f);
+        sceVu0InterVector(default_light_ambient, &k->v[5], default_light_ambient, f);
         sceVu0InterVector(&matrix_from_data_001F2100, &k->v[4], &matrix_from_data_001F2100, f);
         matrix_from_data_001F2100.w = 127.9f;
         v.x = 0.0f;
@@ -476,7 +476,7 @@ void Player_UpdateArea(Actor *a) {
             } else if (n->light_index != -1) {
                 e = &m->lights[n->light_index];
             } else {
-                e = &glow_init_bss_0030D0E0;
+                e = &default_lights;
             }
             sceVu0InterVector(player_lights.amb, e->amb, player_lights.amb, 0.2f);
             sceVu0InterVector(player_lights.dir[0], e->dir[0], player_lights.dir[0], 0.2f);

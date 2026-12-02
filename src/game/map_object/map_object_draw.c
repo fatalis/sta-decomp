@@ -84,7 +84,7 @@ void MapObj_DrawAll(MapObjArea *area, s32 (*filter)(MdlInst **, MdlDrawMode), u3
             fog = Map_FindFog(area, entry->fog_id);
         }
         if (fog != NULL) {
-            Light_CopyColor(&fog_range, &fog->range);
+            Fog_RangeToParams(&fog_range, &fog->range);
             Fog_SetReg(&fog_range, &fog->color);
         } else {
             Fog_ApplyDefault();
@@ -96,7 +96,7 @@ void MapObj_DrawAll(MapObjArea *area, s32 (*filter)(MdlInst **, MdlDrawMode), u3
             light = (s8)state->light_index;
         }
         if ((s8)light == -1) {
-            lights = &glow_init_bss_0030D0E0;
+            lights = &default_lights;
         } else {
             lights = &area->lights[(s8)light];
         }

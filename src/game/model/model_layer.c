@@ -218,7 +218,7 @@ s32 Mdl_SetLayerForBounds(void *a0, MdlDrawMode a1, s32 a2) {
     sceVu0CopyVector(&v, a0);
     w = &v.w;
     *w = 1.0f;
-    sceVu0ApplyMatrix(&v, game_main_bss_002F1840, &v);
+    sceVu0ApplyMatrix(&v, frame_world_screen, &v);
     if (*w < 0.0f) {
         *w = 0.0f;
     }
@@ -369,7 +369,7 @@ void Mdl_DrawLit(MdlFrame *o, MdlLights *m, Vec *v, Mtx *at, s32 t0, s32 t1, s32
         }
         if (cnt != 0) {
             if (t0) {
-                Glow_DrawList(cnt, buf);
+                Glow_UploadList(cnt, buf);
             } else {
                 dst = m ? m : &o->lights;
                 if ((u8)t1 < cnt) {
@@ -703,7 +703,7 @@ void Mdl_DrawWithOverlay(MdlRes *obj, MdlInst *oth, MdlFrame *ctx, Vec *src) {
         }
         u.w = u.w * (fr.t0 + fr.t1);
     }
-    ScreenFx_DrawRestore();
+    ScreenFx_TargetOffscreen();
     base = obj->file->addr;
     pe = obj->meshes;
     n = obj->mesh_count;
@@ -744,7 +744,7 @@ void Mdl_DrawWithOverlay(MdlRes *obj, MdlInst *oth, MdlFrame *ctx, Vec *src) {
             ScreenFx_DrawModelOverlay(&rec);
         }
     }
-    ScreenFx_DrawLetterbox();
+    ScreenFx_TargetFrame();
 }
 
 /* mdl_draw_meshes */
@@ -1696,10 +1696,8 @@ static void Mdl_BindTexture(MdlRes *a0, MdlInst *a1, MdlMaterial *a2, s32 a3, Md
         if (!f->unk_1_0) {
             if (a2->sprite_name != (u64)-1) {
                 n.d = a2->sprite_name;
-                if (n.w[0] ==
-                        (texture_find_rodata_001FB8F8[0] | (texture_find_rodata_001FB8F8[1] << 8) |
-                                (texture_find_rodata_001FB8F8[2] << 16) |
-                                (texture_find_rodata_001FB8F8[3] << 24))) {
+                if (n.w[0] == (tex_prefix_txfn[0] | (tex_prefix_txfn[1] << 8) |
+                                      (tex_prefix_txfn[2] << 16) | (tex_prefix_txfn[3] << 24))) {
                     p.x = 0.000244140625f * a2->sprite_x;
                     p.y = 0.000244140625f * a2->sprite_y;
                     p.z = 0.000244140625f * a2->sprite_z;
@@ -1862,7 +1860,7 @@ s32 Tex_FindAnim(MdlRes *arg0) {
 }
 
 /* .rodata */
-const s8 texture_find_rodata_001FB8F8[8] = "TXFN";
+const s8 tex_prefix_txfn[8] = "TXFN";
 const s8 texture_find_rodata_001FB900[8] = "TANI";
 
 MdlRes **Mdl_LoadChunk(MdlPool *mp, MemPoolBlock *file, StamChunk *hdr) {

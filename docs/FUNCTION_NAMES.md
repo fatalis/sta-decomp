@@ -12,9 +12,9 @@ How sure the name is accurate and representative:
 | certainty | meaning | functions |
 | ---: | --- | ---: |
 | 3 | clear evidence in the function itself (file-path strings, SDK calls, an unambiguous body) | 172 |
-| 2 | well supported by its callees and callers, or by the game data its body reads | 480 |
-| 1 | subsystem clear, exact role guessed; or a purely mechanical name (`Enemy_Get5B4b5`) | 657 |
-| 0 | best guess from shape and callees | 914 |
+| 2 | well supported by its callees and callers, or by the game data its body reads | 509 |
+| 1 | subsystem clear, exact role guessed; or a purely mechanical name (`Enemy_Get5B4b5`) | 655 |
+| 0 | best guess from shape and callees | 887 |
 
 Evidence is what this repository's code and the retail disc show. A name
 shared with another game's decompilation (King's Field IV) is not evidence on
@@ -491,6 +491,35 @@ A certainty change without a rename is logged the same way.
 | 2026-12-01 | `0014CEC0` | `FxProc_SlideOnSurface` -> `FxProc_InitOnGround`, 0 -> 2 | proc 5's init: puts the particle on the ground within parameter 0 and flattens its velocity, ending it when there is no ground |
 | 2026-12-01 | `0014CDC0` | `FxProc_StopAtWall` -> `FxProc_FollowGround`, 0 -> 2 | proc 5's update: keeps the particle on the ground within parameter 1, ending it when there is none |
 | 2026-12-01 | `00163D90` | `Fx_GetWorldPos` -> `Fx_GetWorldVel`, 1 -> 2 | returns the particle's velocity in world space (its vel through the matrices of up to three local parents); Fx_SpawnParticle adds a share of the parent's to the new particle's velocity |
+| 2026-12-01 | `001325F0` | `ScreenFx_DrawLetterbox` -> `ScreenFx_TargetFrame`, 0 -> 2 | sets FRAME, ZBUF and SCISSOR of both contexts back to the frame buffer of this frame and the default blend and test registers; it draws nothing |
+| 2026-12-01 | `00156F60` | `ScreenFx_DrawFade` -> `ScreenFx_DrawLetterbox`, 0 -> 2 | draws the black bars at the top and bottom of the screen while game_settings.screen_ratio is 2 |
+| 2026-12-01 | `00157110` | `ScreenFx_DrawBars` -> `ScreenFx_DrawFade`, 0 -> 2 | draws a full-screen fade: alpha |level - 0x80| with a blend that darkens below 0x80 and brightens above |
+| 2026-12-01 | `001327B0` | `ScreenFx_DrawRestore` -> `ScreenFx_TargetOffscreen`, 0 -> 2 | points FRAME, ZBUF and SCISSOR of both contexts at the offscreen buffer ScreenFx_BeginOffscreen set up (offscreen_fbp, offscreen_zbp, its size) |
+| 2026-12-01 | `001329D0` | `ScreenFx_Begin` -> `ScreenFx_BeginOffscreen`, 0 -> 2 | lays out an offscreen colour buffer of w x h at FBP n with its depth buffer after it, once, and clears it (ScreenFx_DrawCopy) |
+| 2026-12-01 | `00132930` | `ScreenFx_Draw` -> `ScreenFx_EndOffscreen`, 0 -> 2 | composites the offscreen buffer (ScreenFx_DrawBlurPasses with the colour), restores the default blend and marks the offscreen buffer free |
+| 2026-12-01 | `00157320` | `ScreenFx_DrawTint` -> `ScreenFx_ClearDepth`, 0 -> 2 | draws full-screen strips with z = the argument, the alpha test failing with AFAIL ZB_ONLY and the depth test ALWAYS: only the depth buffer is written |
+| 2026-12-01 | `00157FE0` | `Weather_RespawnParticle` -> `Weather_ResetGrid`, 0 -> 2 | zeroes the velocities of one 8x11 grid of the weather overlay and scatters its inner points randomly, the border at 0 |
+| 2026-12-01 | `00159340` | `ScreenFx_SetFlashParams` -> `ScreenFx_SetRadialBlur`, 0 -> 2 | fills blur[0], the first radial blur: tint, alpha, ring radius and angle step, two copies (PointLight_Update passes its blend) |
+| 2026-12-01 | `00159400` | `ScreenFx_SetFadeTarget` -> `ScreenFx_SetFilterTarget`, 0 -> 2 | starts blending ScreenFx.filter, the colour filter, from its value to the given colour over the duration |
+| 2026-12-01 | `00159480` | `ScreenFx_InitEntry` -> `ScreenFx_InitRadialBlur`, 0 -> 2 | sets a ScreenFxBlur's defaults (small buffer at FBP 0x182, 256x128, two copies, tint and angles) |
+| 2026-12-01 | `00159590` | `ScreenFx_GetParamsA` -> `ScreenFx_EnableRadialBlur2`, 0 -> 2 | sets flags.radial_blur2 and returns blur[1] |
+| 2026-12-01 | `001595C0` | `ScreenFx_GetParamsB` -> `ScreenFx_EnableRadialBlur`, 0 -> 2 | sets flags.radial_blur and returns blur[0] |
+| 2026-12-01 | `001595F0` | `ScreenFx_SetEnabledB` -> `ScreenFx_EnableShift`, 0 -> 2 | sets flags.shift, the screen shift that follows the camera's motion (ScreenFx_DrawShift) |
+| 2026-12-01 | `00159620` | `ScreenFx_GetParamsC` -> `ScreenFx_EnableMotionBlur2`, 0 -> 2 | sets flags.motion_blur2 and returns echo[1] |
+| 2026-12-01 | `00159650` | `ScreenFx_GetParamsD` -> `ScreenFx_EnableMotionBlur`, 0 -> 2 | sets flags.motion_blur and returns echo[0] |
+| 2026-12-01 | `001559C0` | `GsPkt_EndLayerEx` -> `GsPkt_PushLayer`, 0 -> 2 | pushes packet layer entry n on the layer stack and makes it current; it ends nothing (GsPkt_EndLayer pops) |
+| 2026-12-01 | `001552A0` | `Gfx_WaitDraw` -> `Gfx_SendPacket`, 1 -> 2 | waits for the previous transfer, starts DMA channel 1 (VIF1) on the frame's packet chain and swaps the two packet buffers |
+| 2026-12-01 | `00154B70` | `Gfx_KickFrame` -> `Gfx_BeginFramePacket`, 1 -> 2 | starts the frame's packet: copies the layer table in from scratchpad, opens layers, uploads the matrices and the VU1 constants, builds the frustum |
+| 2026-12-01 | `00154B00` | `GsPkt_SetBaseTex` -> `GsPkt_UploadMatrices`, 0 -> 2 | adds a DMA ref of 16 quadwords with VIF UNPACK to VU1 address 0: the four matrices at the argument (game_main.c passes matrix blocks) |
+| 2026-12-01 | `001541E0` | `Gfx_SetFogScale` -> `Gfx_SetCullFar`, 0 -> 2 | sets the far distance Gfx_SphereInFrustum culls beyond (game_main.c passes 20000) |
+| 2026-12-01 | `0015CD30` | `Fog_BuildPlanes` -> `Light_BuildModelLights`, 0 -> 2 | fills an MdlLights: four light directions from yaw/pitch angles in degrees with their intensities, the colours and the ambient; nothing about fog |
+| 2026-12-01 | `0015D300` | `Fog_UpdatePlanes` -> `Light_UpdateDefaultLights`, 0 -> 2 | fills default_lights, the MdlLights models fall back on, from the default angle, colour and ambient tables |
+| 2026-12-01 | `0015B360` | `Light_UpdateModel` -> `Light_UpdateFog`, 0 -> 2 | blends the colour and fog range of the lights in view by their intensity into this buffer's fog registers (VU1 fog parameters and FOGCOL), smoothed |
+| 2026-12-01 | `0015B6B0` | `Light_CopyColor` -> `Fog_RangeToParams`, 0 -> 2 | turns a fog range (near, far, the fade at each) into the VU1 fog parameters, as Light_UpdateFog does |
+| 2026-12-01 | `0015D900` | `Glow_DrawList` -> `Glow_UploadList`, 0 -> 2 | adds a DMA ref per glow id that unpacks its registers of this buffer to VU1 address 0x3C + 2n, for the models' lighting; it draws nothing |
+| 2026-12-01 | `0015DB60` | `Glow_Enable` -> `Glow_Release`, 0 -> 2 | marks the glow released and unused and puts its index back on the free list |
+| 2026-12-01 | `00176440` | `Tex_FlushLayer` -> `Tex_QueueUpload`, 0 -> 2 | queues the texture for upload at the current packet layer (one entry per texture and layer, with the DMA tag the layer continues from); Tex_Bind calls it, Tex_UploadQueued sends the queue |
+| 2026-12-01 | `001746A0` | `TexAnim_InitTables` -> `Gfx_InitGifTagTables`, 0 -> 2 | fills the GIFtag tables model_emit uses: per vertex count and PRIM bit combination (IIP, TME, FGE, ABE, AA1) the tags for triangle lists and strips; nothing about animated textures |
 
 ## Functions
 
@@ -609,10 +638,10 @@ A certainty change without a rename is logged the same way.
 | `00131970` | ScreenFx_DrawBlurPasses | 0 |  |
 | `00132190` | ScreenFx_DrawCopy | 0 |  |
 | `001323C0` | ScreenFx_DrawSprite | 0 |  |
-| `001325F0` | ScreenFx_DrawLetterbox | 0 |  |
-| `001327B0` | ScreenFx_DrawRestore | 0 |  |
-| `00132930` | ScreenFx_Draw | 0 |  |
-| `001329D0` | ScreenFx_Begin | 0 |  |
+| `001325F0` | ScreenFx_TargetFrame | 2 | sets FRAME, ZBUF and SCISSOR of both contexts back to the frame buffer of this frame and the default blend and test registers; it draws nothing |
+| `001327B0` | ScreenFx_TargetOffscreen | 2 | points FRAME, ZBUF and SCISSOR of both contexts at the offscreen buffer ScreenFx_BeginOffscreen set up (offscreen_fbp, offscreen_zbp, its size) |
+| `00132930` | ScreenFx_EndOffscreen | 2 | composites the offscreen buffer (ScreenFx_DrawBlurPasses with the colour), restores the default blend and marks the offscreen buffer free |
+| `001329D0` | ScreenFx_BeginOffscreen | 2 | lays out an offscreen colour buffer of w x h at FBP n with its depth buffer after it, once, and clears it (ScreenFx_DrawCopy) |
 | `00132A70` | ScreenFx_DrawModelOverlay | 0 |  |
 | `00132BA0` | Combat_ApplyHitEffect | 0 |  |
 | `00132DB0` | Combat_ChooseAction | 2 | scores seven candidate actions from the distance and angles to the player, the damage taken per hit and EnemyScr_Event2025's bias, takes the best and starts its motion with Enemy_SelectMotion; it computes no damage (Combat_ResolveHit's mode 0) |
@@ -1109,7 +1138,7 @@ A certainty change without a rename is logged the same way.
 | `00153B50` | GsPkt_DrawFadeRect | 0 |  |
 | `00153D80` | GsPkt_DrawClearRect | 0 |  |
 | `00153FA0` | Gfx_SphereInFrustum | 1 |  |
-| `001541E0` | Gfx_SetFogScale | 0 |  |
+| `001541E0` | Gfx_SetCullFar | 2 | sets the far distance Gfx_SphereInFrustum culls beyond (game_main.c passes 20000) |
 | `001541F0` | GsPkt_AddRegData | 1 |  |
 | `00154230` | GsPkt_EndADDirect | 1 |  |
 | `001542D0` | GsPkt_BeginADDirect | 1 |  |
@@ -1129,15 +1158,15 @@ A certainty change without a rename is logged the same way.
 | `00154A80` | GsPkt_Alloc | 3 |  |
 | `00154AC0` | GsPkt_GetUsedQw | 1 |  |
 | `00154AF0` | GsPkt_ResetLayer | 0 |  |
-| `00154B00` | GsPkt_SetBaseTex | 0 |  |
-| `00154B70` | Gfx_KickFrame | 1 |  |
+| `00154B00` | GsPkt_UploadMatrices | 2 | adds a DMA ref of 16 quadwords with VIF UNPACK to VU1 address 0: the four matrices at the argument (game_main.c passes matrix blocks) |
+| `00154B70` | Gfx_BeginFramePacket | 2 | starts the frame's packet: copies the layer table in from scratchpad, opens layers, uploads the matrices and the VU1 constants, builds the frustum |
 | `00155090` | Gfx_BuildViewMatrices | 0 |  |
-| `001552A0` | Gfx_WaitDraw | 1 |  |
+| `001552A0` | Gfx_SendPacket | 2 | waits for the previous transfer, starts DMA channel 1 (VIF1) on the frame's packet chain and swaps the two packet buffers |
 | `00155370` | Gfx_FlipBuffers | 2 |  |
 | `00155460` | Gfx_UploadVu1Program | 0 |  |
 | `001558F0` | Gfx_Nop | 2 |  |
 | `00155900` | GsPkt_EndLayer | 1 |  |
-| `001559C0` | GsPkt_EndLayerEx | 0 |  |
+| `001559C0` | GsPkt_PushLayer | 2 | pushes packet layer entry n on the layer stack and makes it current; it ends nothing (GsPkt_EndLayer pops) |
 | `00155A90` | GsPkt_GetLayerCount | 0 |  |
 | `00155AC0` | Draw_Rect | 1 |  |
 | `00155BD0` | Draw_Sprite | 1 |  |
@@ -1146,29 +1175,29 @@ A certainty change without a rename is logged the same way.
 | `00156920` | Draw_DebugCapsule | 2 | its only callers draw collider and weapon capsules under game_settings.debug_lines; it scales a unit ring by the radius (pos.w), aims it along dir and passes the length (dir.w) to Draw_SelectionRing |
 | `00156AF0` | ScreenFx_DrawFlash | 0 |  |
 | `00156CE0` | ScreenFx_DrawDistort | 0 |  |
-| `00156F60` | ScreenFx_DrawFade | 0 |  |
-| `00157110` | ScreenFx_DrawBars | 0 |  |
-| `00157320` | ScreenFx_DrawTint | 0 |  |
+| `00156F60` | ScreenFx_DrawLetterbox | 2 | draws the black bars at the top and bottom of the screen while game_settings.screen_ratio is 2 |
+| `00157110` | ScreenFx_DrawFade | 2 | draws a full-screen fade: alpha |level - 0x80| with a blend that darkens below 0x80 and brightens above |
+| `00157320` | ScreenFx_ClearDepth | 2 | draws full-screen strips with z = the argument, the alpha test failing with AFAIL ZB_ONLY and the depth test ALWAYS: only the depth buffer is written |
 | `00157620` | Weather_GetState | 0 |  |
 | `00157630` | Weather_Draw | 0 |  |
 | `00157D50` | Weather_Update | 0 |  |
-| `00157FE0` | Weather_RespawnParticle | 0 |  |
+| `00157FE0` | Weather_ResetGrid | 2 | zeroes the velocities of one 8x11 grid of the weather overlay and scatters its inner points randomly, the border at 0 |
 | `001580E0` | ScreenFx_DrawRadialBlur | 0 |  |
 | `00158900` | ScreenFx_DrawMotionBlur | 0 |  |
 | `00158BF0` | ScreenFx_DrawShift | 0 |  |
 | `00158EE0` | ScreenFx_DrawColorFilter | 0 |  |
 | `00159160` | ScreenFx_ProjectPoint | 0 |  |
 | `00159310` | ScreenFx_SetEnabled | 0 |  |
-| `00159340` | ScreenFx_SetFlashParams | 0 |  |
-| `00159400` | ScreenFx_SetFadeTarget | 0 |  |
+| `00159340` | ScreenFx_SetRadialBlur | 2 | fills blur[0], the first radial blur: tint, alpha, ring radius and angle step, two copies (PointLight_Update passes its blend) |
+| `00159400` | ScreenFx_SetFilterTarget | 2 | starts blending ScreenFx.filter, the colour filter, from its value to the given colour over the duration |
 | `00159460` | ScreenFx_SetFadeColor | 0 |  |
-| `00159480` | ScreenFx_InitEntry | 0 |  |
+| `00159480` | ScreenFx_InitRadialBlur | 2 | sets a ScreenFxBlur's defaults (small buffer at FBP 0x182, 256x128, two copies, tint and angles) |
 | `00159500` | ScreenFx_EnableWeather | 0 |  |
-| `00159590` | ScreenFx_GetParamsA | 0 |  |
-| `001595C0` | ScreenFx_GetParamsB | 0 |  |
-| `001595F0` | ScreenFx_SetEnabledB | 0 |  |
-| `00159620` | ScreenFx_GetParamsC | 0 |  |
-| `00159650` | ScreenFx_GetParamsD | 0 |  |
+| `00159590` | ScreenFx_EnableRadialBlur2 | 2 | sets flags.radial_blur2 and returns blur[1] |
+| `001595C0` | ScreenFx_EnableRadialBlur | 2 | sets flags.radial_blur and returns blur[0] |
+| `001595F0` | ScreenFx_EnableShift | 2 | sets flags.shift, the screen shift that follows the camera's motion (ScreenFx_DrawShift) |
+| `00159620` | ScreenFx_EnableMotionBlur2 | 2 | sets flags.motion_blur2 and returns echo[1] |
+| `00159650` | ScreenFx_EnableMotionBlur | 2 | sets flags.motion_blur and returns echo[0] |
 | `00159680` | ScreenFx_DrawAll | 2 |  |
 | `00159970` | ScreenFx_Update | 1 |  |
 | `00159A60` | ScreenFx_Init | 1 |  |
@@ -1187,8 +1216,8 @@ A certainty change without a rename is logged the same way.
 | `0015B110` | Light_OffsetAll | 0 |  |
 | `0015B1C0` | Fog_SetReg | 0 |  |
 | `0015B270` | Fog_ApplyDefault | 0 |  |
-| `0015B360` | Light_UpdateModel | 0 |  |
-| `0015B6B0` | Light_CopyColor | 0 |  |
+| `0015B360` | Light_UpdateFog | 2 | blends the colour and fog range of the lights in view by their intensity into this buffer's fog registers (VU1 fog parameters and FOGCOL), smoothed |
+| `0015B6B0` | Fog_RangeToParams | 2 | turns a fog range (near, far, the fade at each) into the VU1 fog parameters, as Light_UpdateFog does |
 | `0015B720` | Light_CalcIntensity | 0 |  |
 | `0015B890` | LightGroup_Clear | 0 |  |
 | `0015B900` | LightGroup_Get | 0 |  |
@@ -1206,16 +1235,16 @@ A certainty change without a rename is logged the same way.
 | `0015CB50` | Iop_Reboot | 3 |  |
 | `0015CC40` | Mdl_ScaleLightAlpha | 2 | multiplies the alpha (w) of the five colours of an MdlLights (col[0..3], unk_90) by a factor; every caller passes a light set, no matrix |
 | `0015CC80` | Mdl_LerpLightColors | 2 | lerps the five colours of an MdlLights (col[0..3], unk_90) towards a colour, keeping each alpha |
-| `0015CD30` | Fog_BuildPlanes | 0 |  |
-| `0015D300` | Fog_UpdatePlanes | 0 |  |
+| `0015CD30` | Light_BuildModelLights | 2 | fills an MdlLights: four light directions from yaw/pitch angles in degrees with their intensities, the colours and the ambient; nothing about fog |
+| `0015D300` | Light_UpdateDefaultLights | 2 | fills default_lights, the MdlLights models fall back on, from the default angle, colour and ambient tables |
 | `0015D580` | Glow_Get | 2 | returns &glows_0030D9A0[i], an entry of the 256 glows Glow_Add fills; its one caller (model_layer.c) reads the radius and frame position and colour of a glow Glow_FindNear returned |
 | `0015D5A0` | Glow_OffsetAll | 0 |  |
 | `0015D650` | Glow_Reset | 0 |  |
 | `0015D760` | Glow_GetParams | 0 |  |
 | `0015D800` | Glow_SetParams | 0 |  |
-| `0015D900` | Glow_DrawList | 0 |  |
+| `0015D900` | Glow_UploadList | 2 | adds a DMA ref per glow id that unpacks its registers of this buffer to VU1 address 0x3C + 2n, for the models' lighting; it draws nothing |
 | `0015DA00` | Glow_FindNear | 0 |  |
-| `0015DB60` | Glow_Enable | 0 |  |
+| `0015DB60` | Glow_Release | 2 | marks the glow released and unused and puts its index back on the free list |
 | `0015DBF0` | Glow_Add | 0 |  |
 | `0015DD90` | Glow_Init | 0 |  |
 | `0015DEB0` | Vec_DistSqXZ | 2 |  |
@@ -1405,7 +1434,7 @@ A certainty change without a rename is logged the same way.
 | `00174230` | Mdl_CreateInstance | 0 |  |
 | `001745D0` | Mdl_DestroyInstance | 0 |  |
 | `00174620` | Mdl_InitPool | 0 |  |
-| `001746A0` | TexAnim_InitTables | 0 |  |
+| `001746A0` | Gfx_InitGifTagTables | 2 | fills the GIFtag tables model_emit uses: per vertex count and PRIM bit combination (IIP, TME, FGE, ABE, AA1) the tags for triangle lists and strips; nothing about animated textures |
 | `00174980` | TexAnim_DrawFrame | 0 |  |
 | `00175150` | TexAnim_Draw | 0 |  |
 | `001752A0` | TexAnim_Update | 0 |  |
@@ -1420,7 +1449,7 @@ A certainty change without a rename is logged the same way.
 | `00175C80` | TexAnim_Init | 0 |  |
 | `00175CD0` | Tex_Upload | 0 |  |
 | `00176350` | Tex_UploadQueued | 1 |  |
-| `00176440` | Tex_FlushLayer | 0 |  |
+| `00176440` | Tex_QueueUpload | 2 | queues the texture for upload at the current packet layer (one entry per texture and layer, with the DMA tag the layer continues from); Tex_Bind calls it, Tex_UploadQueued sends the queue |
 | `00176550` | Tex_SetTex0 | 1 |  |
 | `00176710` | Tex_CalcVramSize | 0 |  |
 | `001769C0` | Vram_Reset | 0 |  |

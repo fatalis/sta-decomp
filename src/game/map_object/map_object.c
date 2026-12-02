@@ -136,9 +136,9 @@ static void Map_OnAreaLoaded(MapObjArea *area, MapObjArea **handle) {
     for (i = 0; i < area->ltd_count; i++) {
         MapLightDef *light_def = &area->ltd[i];
 
-        Fog_BuildPlanes(&area->lights[i], &light_def->v[0], &light_def->v[2], &vec_zero, &vec_zero,
-                &light_def->v[1], &light_def->v[3], &vec_zero, &vec_zero, &light_def->v[5],
-                &light_def->v[4]);
+        Light_BuildModelLights(&area->lights[i], &light_def->v[0], &light_def->v[2], &vec_zero,
+                &vec_zero, &light_def->v[1], &light_def->v[3], &vec_zero, &vec_zero,
+                &light_def->v[5], &light_def->v[4]);
     }
     if (area->scr_offset) {
         area->script = Pool_Alloc(map_area_pool, 0x963C);

@@ -231,7 +231,7 @@ typedef struct {
 } MdlBone;
 
 /* The light set Mdl_DrawLit lights a model with: an ambient colour, four directional lights and
- * their colours. Each frame carries a copy (the area's, or glow_init_bss_0030D0E0). */
+ * their colours. Each frame carries a copy (the area's, or default_lights). */
 typedef struct MdlLights {
     sceVu0FVECTOR amb; /* 0x00 */
     f32 dir[4][4]; /* 0x10 */
@@ -239,7 +239,7 @@ typedef struct MdlLights {
     f32 unk_90[4];
 } MdlLights;
 
-extern MdlLights glow_init_bss_0030D0E0;
+extern MdlLights default_lights;
 /* Mdl_BindTexture draws with it instead of a model's material while
  * game_settings.use_override_material is set; Mdl_InitMaterial fills it with the defaults. */
 extern MdlMaterial mdl_override_material;

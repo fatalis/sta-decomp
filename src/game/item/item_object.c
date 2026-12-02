@@ -457,7 +457,7 @@ static void ItemObj_DrawAll(Obj3D *o, s32 (*filter)(MdlInst **, MdlDrawMode), s3
                 fog = Map_FindFog(*o->area, o->fog_id);
             }
             if (fog != NULL) {
-                Light_CopyColor(&fog_range, &fog->range);
+                Fog_RangeToParams(&fog_range, &fog->range);
                 Fog_SetReg(&fog_range, &fog->color);
             } else {
                 Fog_ApplyDefault();
@@ -476,7 +476,7 @@ static void ItemObj_DrawAll(Obj3D *o, s32 (*filter)(MdlInst **, MdlDrawMode), s3
                     lights = Player_GetLights();
                 }
             } else if (o->light_index == -1 || o->area == NULL) {
-                lights = &glow_init_bss_0030D0E0;
+                lights = &default_lights;
             } else {
                 lights = &(*o->area)->lights[o->light_index];
             }

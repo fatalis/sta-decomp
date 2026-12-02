@@ -138,7 +138,7 @@ void SndEmit_Update(void) {
         return;
     }
     if ((*(u8 *)&snd_emit_enabled) != 0) {
-        sceVu0InversMatrix(snd_inv_view_matrix, &sound_emitter_bss_002F16C0);
+        sceVu0InversMatrix(snd_inv_view_matrix, &frame_view);
         count = 0x40;
         emitter = snd_emitters;
         while (count--) {
@@ -285,7 +285,7 @@ static void SndEmit_Update3D(SndEmitter *emitter) {
     f32 unused;
     f32 box_dist;
 
-    sceVu0ApplyMatrix(rel, &sound_emitter_bss_002F16C0, emitter->pos);
+    sceVu0ApplyMatrix(rel, &frame_view, emitter->pos);
     if (emitter->use_box == 0) {
         dist = sceVu0InnerProduct(rel, rel);
         factor = emitter->radius + emitter->falloff;
@@ -385,7 +385,7 @@ static void SndEmit_UpdateAmbientRandom(SndEmitter *emitter) {
     f32 a;
 
     if (emitter->ch == -1) {
-        sceVu0ApplyMatrix(rel, &sound_emitter_bss_002F16C0, emitter->pos);
+        sceVu0ApplyMatrix(rel, &frame_view, emitter->pos);
         a = sceVu0InnerProduct(rel, rel);
         if (a < emitter->radius * emitter->radius) {
             if (!(emitter->falloff <=
@@ -414,7 +414,7 @@ static void SndEmit_UpdateLooping(SndEmitter *emitter) {
     f32 dist_sq;
 
     if (emitter->ch != -1) {
-        sceVu0ApplyMatrix(rel, &sound_emitter_bss_002F16C0, emitter->pos);
+        sceVu0ApplyMatrix(rel, &frame_view, emitter->pos);
         dist_sq = sceVu0InnerProduct(rel, rel);
         if (!(dist_sq <=
                     (emitter->radius + emitter->falloff) * (emitter->radius + emitter->falloff))) {
@@ -422,7 +422,7 @@ static void SndEmit_UpdateLooping(SndEmitter *emitter) {
             emitter->ch = -1;
         }
     } else {
-        sceVu0ApplyMatrix(rel, &sound_emitter_bss_002F16C0, emitter->pos);
+        sceVu0ApplyMatrix(rel, &frame_view, emitter->pos);
         dist_sq = sceVu0InnerProduct(rel, rel);
         if (dist_sq < (emitter->radius + emitter->falloff) * (emitter->radius + emitter->falloff)) {
             emitter->ch = Snd_PlaySeAttached(emitter->sound_id, emitter->volume, emitter->pos);
@@ -567,7 +567,7 @@ void SndCh_Update3D(SndCh *ch) {
     } else if (ch->attach_pos != 0) {
         sceVu0CopyVector(&pos, ch->attach_pos);
     }
-    sceVu0ApplyMatrix(&rel, &sound_emitter_bss_002F16C0, &pos);
+    sceVu0ApplyMatrix(&rel, &frame_view, &pos);
     angle = atan2f(rel.z, rel.x);
     switch (snd_state.output_mode) {
     case 0:
@@ -696,7 +696,7 @@ void SndCh_Update3D(SndCh *ch) {
     ch->prev_dist = dist;
     if (!(ch->dir_power <= 0.0f)) {
         sceVu0Normalize(&dir, &ch->dir);
-        sceVu0ApplyMatrix(&dir, &sound_emitter_bss_002F16C0, &dir);
+        sceVu0ApplyMatrix(&dir, &frame_view, &dir);
         gain = sceVu0InnerProduct(&dir, &axis_z);
         gain = 1.0f - gain;
         ch->volume = ch->volume * powf(0.5f * gain, ch->dir_power);
@@ -962,7 +962,7 @@ static s32 Snd_StartRequest(void) {
     } else if (ch->attach_pos != 0) {
         sceVu0CopyVector(&pos, ch->attach_pos);
     }
-    sceVu0ApplyMatrix(&rel, &sound_emitter_bss_002F16C0, &pos);
+    sceVu0ApplyMatrix(&rel, &frame_view, &pos);
     ch->prev_dist = sqrtf(sceVu0InnerProduct(&rel, &rel));
     FlushCache(0);
     if (Se_SetVoiceParams(i, snd_state.port[ch->group], ch->unk_04, ch->unk_06, ch->looped) < 0) {

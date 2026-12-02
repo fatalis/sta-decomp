@@ -18,6 +18,6 @@ s32 Mdl_InitPool(MdlPool *mp, MemPool *pool) {
     mp->pool = pool;
     Pool_InitList(pool, &mp->models);
     Pool_InitList(pool, &mp->instances);
-    TexAnim_InitTables();
+    Gfx_InitGifTagTables();
     return 1;
 }

@@ -86,7 +86,7 @@ typedef struct {
 
 /* The options (Option_Get*; Save_BuildOptions sets the defaults). */
 typedef struct {
-    u8 brightness; /* 0..0x40, 0x20 neutral: ScreenFx_DrawBars brightens or darkens by it */
+    u8 brightness; /* 0..0x40, 0x20 neutral: ScreenFx_DrawFade brightens or darkens by it */
     u8 output_mode; /* Snd_SetOutputMode */
     u8 screen_ratio; /* 4:3, 16:9, 16:9 letterboxed */
     u8 vibration; /* on/off, Vibe_Update */

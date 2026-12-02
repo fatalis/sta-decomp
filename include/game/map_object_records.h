@@ -76,7 +76,7 @@ typedef struct {
 } MapGlow;
 
 /* What an area's light set is built from (MapObjArea.ltd, from the LTD chunk): Map_OnAreaLoaded
-   passes its vectors to Fog_BuildPlanes for MapObjArea.lights. */
+   passes its vectors to Light_BuildModelLights for MapObjArea.lights. */
 typedef struct {
     Vec v[8];
 } MapLightDef;
@@ -229,7 +229,7 @@ typedef struct {
 
 /* A fog record of an area (MapObjArea.fog, from the FOG chunk). Kind 0 records are lights
    (Map_LoadArea and Map_SetupLights pass them to Light_Add); kind 1 records are the fog settings
-   objects and parts select by id (Map_FindFog): Light_CopyColor and Fog_SetReg take color
+   objects and parts select by id (Map_FindFog): Fog_RangeToParams and Fog_SetReg take color
    and range. */
 typedef struct {
     Vec pos;
@@ -270,7 +270,7 @@ typedef struct {
     u8 pad_10[0x26];
     MapAreaLink links[16]; /* by MapPart.area_link and MapObjEntry.area_link */
     u8 bg_color[4]; /* r, g, b, a: the screen clear colour the player's area fades to */
-    u16 fog_scale; /* Gfx_SetFogScale's; Map_FindChunk makes 0 3000 */
+    u16 fog_scale; /* Gfx_SetCullFar's; Map_FindChunk makes 0 3000 */
     u8 flags; /* bit 0: Map_Draw draws the opaque parts */
     u8 unk_BD;
     u16 unk_BE;

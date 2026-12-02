@@ -494,7 +494,7 @@ void Menu_Draw(void) {
         Pause_Update(&menu_bss_004A0B20);
         Menu_DrawBackground(0);
         Ui_BeginSprites();
-        ScreenFx_DrawBars((Option_GetBrightness() - 0x20) * 2 + 0x80);
+        ScreenFx_DrawFade((Option_GetBrightness() - 0x20) * 2 + 0x80);
         if (!(menu_bss_004A0B10.a <= 0.0f)) {
             s.b[0] = (s32)(menu_bss_004A0B10.r / 2.0f);
             s.b[1] = (s32)(menu_bss_004A0B10.g / 2.0f);

@@ -45,12 +45,12 @@ static void Ending_StaffRoll(void) {
     GsPkt_EndLayer();
     GsPkt_ResetLayer();
     Gfx_FlipBuffers();
-    Gfx_WaitDraw();
-    Gfx_KickFrame();
+    Gfx_SendPacket();
+    Gfx_BeginFramePacket();
     GsPkt_DrawClearRect();
     GsPkt_ResetLayer();
     Gfx_FlipBuffers();
-    Gfx_WaitDraw();
+    Gfx_SendPacket();
     sceGsSyncV(0);
     sceGsResetGraph(0, 1, 2, 1);
     x = 0;
@@ -96,7 +96,7 @@ done:
     Pool_Free(&game_pool, ending_play_sbss_0020214C);
     Pool_Free(&game_pool, ending_play_sbss_00202150);
     Gfx_Nop();
-    Gfx_KickFrame();
+    Gfx_BeginFramePacket();
     GsPkt_SetLayer(5, -2);
     GsPkt_BeginAD();
     GsPkt_SetReg(0x40, 0x27F0000 | ((u64)0x1BF0000 << 32));

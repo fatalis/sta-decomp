@@ -2,45 +2,44 @@
 
 extern s8 D_33C0[];
 
-void ScreenFx_DrawModelOverlay(MdlOverlay *arg0) {
-    Qword a;
-    Qword b;
-    s8 *e = (s8 *)arg0->kagg;
-    s32 off;
-    u128 *p;
+void ScreenFx_DrawModelOverlay(MdlOverlay *ov) {
+    Qword ref_tag;
+    Qword mscal_tag;
+    s8 *rec = (s8 *)ov->kagg;
+    s32 reloc;
+    u128 *dst;
 
-    if (arg0->model->kagg_count != 0) {
-        if (*(s32 *)(e + 4) != 0) {
+    if (ov->model->kagg_count != 0) {
+        if (*(s32 *)(rec + 4) != 0) {
             goto setup;
         }
         return;
 loop:
         do {
-            off = arg0->reloc;
-            p = (u128 *)GsPkt_Alloc(1);
-            a.q = 0;
-            a.w[0] = *(u32 *)e | 0x30000000;
-            a.w[1] = (u32)(e + 0x10) + off;
-            *p = a.q;
+            reloc = ov->reloc;
+            dst = (u128 *)GsPkt_Alloc(1);
+            ref_tag.q = 0;
+            ref_tag.w[0] = *(u32 *)rec | 0x30000000;
+            ref_tag.w[1] = (u32)(rec + 0x10) + reloc;
+            *dst = ref_tag.q;
             GsPkt_Commit();
             Tex_FlushAll();
-            ScreenFx_DrawSprite((Word2 *)(e), screen_fx_begin_sbss_00201F04,
-                    screen_fx_begin_sbss_00201F08, arg0);
-            p = (u128 *)GsPkt_Alloc(1);
-            *p = b.q;
+            ScreenFx_DrawSprite((Word2 *)(rec), offscreen_w, offscreen_h, ov);
+            dst = (u128 *)GsPkt_Alloc(1);
+            *dst = mscal_tag.q;
             GsPkt_Commit();
             Tex_FlushAll();
-            if (*(s32 *)(e + 8) == 0) {
+            if (*(s32 *)(rec + 8) == 0) {
                 break;
             }
-            e += *(s32 *)(e + 8);
-        } while (*(s32 *)(e + 4) != 0);
+            rec += *(s32 *)(rec + 8);
+        } while (*(s32 *)(rec + 4) != 0);
         return;
 setup:
-        b.q = 0;
-        b.w[0] = 0x10000000;
-        b.w[3] = 0x10000000;
-        b.w[2] = ((u32)D_33C0 >> 3) | 0x15000000;
+        mscal_tag.q = 0;
+        mscal_tag.w[0] = 0x10000000;
+        mscal_tag.w[3] = 0x10000000;
+        mscal_tag.w[2] = ((u32)D_33C0 >> 3) | 0x15000000;
         goto loop;
     }
 end:;

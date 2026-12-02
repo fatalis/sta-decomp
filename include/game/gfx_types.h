@@ -21,7 +21,7 @@ typedef struct {
 } GlowFxSlot;
 
 /* A glow's position and colour as the VU1 program reads them, one copy per frame buffer
- * (Glow_DrawList). */
+ * (Glow_UploadList). */
 typedef struct {
     sceVu0FVECTOR pos; /* w: -1 / radius^2 */
     sceVu0FVECTOR color; /* w: the height, -1 while off */
@@ -35,7 +35,7 @@ typedef struct {
         s32 flags; /* 0x50 */
         struct {
             u8 used : 1;
-            u8 released : 1; /* Glow_Enable: Glow_Reset drops it from its kind's list */
+            u8 released : 1; /* Glow_Release: Glow_Reset drops it from its kind's list */
             u8 kind : 6;
         };
     };
@@ -58,7 +58,7 @@ typedef struct {
     GlowList lists[8]; /* 0x408 */
 } GlowPool;
 
-extern GlowPool glow_init_bss_0030D180;
+extern GlowPool glow_pool;
 extern Glow glows[0x100];
 
 Glow *Glow_Get(int i);
