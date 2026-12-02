@@ -24,7 +24,6 @@ typedef struct {
     Vec *p;
 } __attribute__((aligned(16))) PV;
 extern Mtx matrix_from_data_001F2170;
-void Mdl_RunMotionEvents(MdlInst *, u16, f32, f32, void *);
 void Enemy_Kill(Actor *, s32);
 s32 Ent_GetTypeByte(Actor *);
 u8 Enemy_IsAiDisabled(void);
@@ -374,8 +373,8 @@ void Actor_UpdateTransform(Actor *a, f32 f, s32 flag) {
 }
 
 void Combat_UpdateAttackWrap(
-        s32 arg0, s32 arg1, s32 arg2, Arg_PlayerProc_Collide *arg3, s32 arg4, s32 arg5) {
-    Combat_UpdateAttack((void *)arg0, arg1, (void *)arg2, arg3, arg4, arg5);
+        MdlInst *arg0, s32 arg1, u8 arg2, MdlMotionEvent *arg3, MdlMotionParam *arg4, s32 arg5) {
+    Combat_UpdateAttack(arg0, arg1, arg2, arg3, arg4, arg5);
 }
 
 void Actor_Translate(Actor *arg0, Vec *arg1) {

@@ -40,4 +40,5 @@ MapObjArea *MapObj_Find(s32 id);
 MapFog *Map_FindFog(MapObjArea *o, s32 id);
 f32 MapObj_GetAnimFrameB(s32 arg0, s32 arg1, s32 arg2);
 void MapObj_SetNodeMatrix(s32 arg0, s32 arg1, u32 arg2, Mtx *arg3);
+void Trap_Attack(MdlInst *a0, s32 a1, u8 a2, MdlMotionEvent *a3, f32 t, MdlMotionParam *t0, s32 t1);
 #endif

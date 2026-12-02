@@ -6,47 +6,33 @@
 #include "sdk/string.h"
 #include "game/math.h"
 #include "game/sound.h"
-
-typedef struct {
-    u8 pad[0xA];
-    u16 xA;
-    u8 xC;
-    u8 padD;
-    u16 xE;
-} S;
-
-typedef struct {
-    u8 pad[0xA];
-    u16 xA;
-    u8 xC;
-    u8 pad2;
-    u16 xE;
-} E;
+#include "game/player.h"
 
 typedef union {
     u16 h;
     Rec1e f;
 } FU;
 
-void Attack_PlaySe(MdlInst *m, u8 id, S *s, f32 *tbl, s32 unused) {
+void Attack_PlaySe(MdlInst *m, u8 bone, MdlMotionEvent *ev, MdlMotionParam *params, s32 starting) {
     Vec v;
     f32 *p;
     MdlFrame *base;
 
-    p = tbl + s->xE + s->xC;
+    p = &params[ev->param].f + ev->offset;
     base = (MdlFrame *)(sfx_all_sbss_00201F2C * (m->bone_count * 0x140 + 0x200) + (s32)m->data);
-    sceVu0CopyVector(&v, &base->bones[id + 1].m.m[3]);
-    Snd_PlaySeAt(s->xA, (s32)*p, &v);
+    sceVu0CopyVector(&v, &base->bones[bone + 1].m.m[3]);
+    Snd_PlaySeAt(ev->id, (s32)*p, &v);
 }
 
-s8 *Attack_SpawnSfx(MdlInst *a0, void *a1, s32 a2, u8 a3, E *e, s32 *tbl, s32 unused) {
+s8 *Attack_SpawnSfx(MdlInst *a0, MdlRes **list, s32 motion, f32 t, u8 a3, MdlMotionEvent *e,
+        MdlMotionParam *params, s32 starting) {
     FU fl;
     f32 mat[4][4];
     Attack d;
     f32 pos[4];
     f32 rot[4];
     f32 scl[4];
-    s32 *base;
+    MdlMotionParam *base;
     f32 *s5;
     MdlFrame *s4;
     s32 id;
@@ -55,17 +41,17 @@ s8 *Attack_SpawnSfx(MdlInst *a0, void *a1, s32 a2, u8 a3, E *e, s32 *tbl, s32 un
     s32 k;
 
     s4 = (MdlFrame *)((s32)a0->data + sfx_all_sbss_00201F2C * (a0->bone_count * 0x140 + 0x200));
-    base = &tbl[e->xE];
-    s5 = (f32 *)&base[e->xC];
-    id = base[0];
-    fl.h = base[1];
+    base = &params[e->param];
+    s5 = &base[e->offset].f;
+    id = base[0].i;
+    fl.h = base[1].i;
     if (id == 0) {
         return 0;
     }
     if (Sfx_IsLoaded(id)) {
         obj = (s8 *)Sfx_Spawn(id, fl.f.b0, fl.f.b1, fl.f.b2);
     } else {
-        obj = (s8 *)Sfx_SpawnFromStam(id, (*a0->res)->file, a1, fl.f.b0, fl.f.b1, fl.f.b2);
+        obj = (s8 *)Sfx_SpawnFromStam(id, (*a0->res)->file, list, fl.f.b0, fl.f.b1, fl.f.b2);
     }
     if (obj != 0) {
         pos[0] = s5[0];
@@ -80,7 +66,7 @@ s8 *Attack_SpawnSfx(MdlInst *a0, void *a1, s32 a2, u8 a3, E *e, s32 *tbl, s32 un
         Mtx_Compose(mat, pos, rot, scl);
         sceVu0MulMatrix(mat, &s4->bones[a3 + 1].m, mat);
         Sfx_SetTransform(obj, mat);
-        if ((k = e->xA) != 0) {
+        if ((k = e->id) != 0) {
             src = EnemyType_Get((u16)k);
             if (src != 0) {
                 memset(&d, 0, 0x40);

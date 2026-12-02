@@ -42,12 +42,6 @@ typedef struct {
 } Node_ItemObj_SetAnim;
 
 typedef struct {
-    u8 pad[8];
-    u16 x8;
-    u16 xA;
-} E;
-
-typedef struct {
     f32 p0[4];
     f32 p1[4];
 } Ray;
@@ -80,9 +74,6 @@ extern Tbl item_object_spawn_bss_004AC5A0;
 static void *ItemMdl_NextRequest(void);
 static void ItemMdl_Spawn(Obj3D *o, s32 *a1);
 static s32 ItemObj_TestVisible(MapObjArea **a0, s16 bit);
-void Attack_PlaySe(s32, s32, E *, s32, s32);
-s8 *Attack_SpawnSfx(s32, s32, s32, s32, E *, s32, s32);
-void Mdl_RunMotionEvents(MdlInst *, u16, f32, f32, void *);
 s32 MapColl_RayVsObjects(void *, void *, void *, void *, s32);
 
 /* .rodata */
@@ -690,20 +681,21 @@ void ItemObj_SetAnim(s32 o_in, s32 a1) {
     }
 }
 
-void ItemObj_SpawnProjectile(s32 a0, s32 a1, s32 a2, E *e, s32 t0, s32 t1) {
+void ItemObj_SpawnProjectile(
+        MdlInst *a0, s32 a1, u8 a2, MdlMotionEvent *e, f32 t, MdlMotionParam *t0, s32 t1) {
     Attack d;
     s8 *o;
 
     if (t1) {
-        switch (e->x8) {
+        switch (e->kind) {
         case 0:
             Attack_PlaySe(a0, a2, e, t0, t1);
             break;
         case 1:
-            o = Attack_SpawnSfx(a0, 0, a1, a2, e, t0, t1);
+            o = Attack_SpawnSfx(a0, NULL, a1, t, a2, e, t0, t1);
             if (o) {
                 Sfx_SetOwner(o, player_sbss_002022E4);
-                if (e->xA == 0xFFFF) {
+                if (e->id == 0xFFFF) {
                     Player_InitAttack(&d);
                     Sfx_SetAttack((void *)(o), &d);
                 }

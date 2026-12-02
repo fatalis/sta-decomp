@@ -9,21 +9,6 @@
 #include "game/fx.h"
 #include "game/collision_mesh.h"
 
-typedef struct {
-    u8 pad[0xA];
-    u16 hA;
-    u8 bC;
-    u8 pD;
-    u16 hE;
-} Key_Combat_UpdateAttack;
-
-typedef struct {
-    u8 pad[8];
-    u16 h8;
-    u8 pA[4];
-    u16 hE;
-} Key_Combat_DispatchAttack;
-
 extern u8 actor_bss_002704D0[];
 
 void Actor_BuildRotMatrix(Actor *a, Mtx *m);
@@ -49,8 +34,14 @@ void Actor_UpdateBones(Actor *a_in);
 void Actor_UpdateTransform(Actor *a, f32 f, s32 flag);
 s32 Combat_ApplyDamage(Actor *a0, s32 a1, Attack *attack, u8 a3, s32 *out);
 void Combat_ApplyHitEffect(Actor *a0, u8 a1_in, u8 *a2, u8 *a3, u8 *t0, u8 *t1);
-void Combat_DispatchAttack(
-        f32 f, s32 a0, s32 a1, u8 a2, Key_Combat_DispatchAttack *a3, s32 *t0, s32 t1);
+void Combat_DispatchAttack(MdlInst *inst, s32 motion, u8 bone, MdlMotionEvent *ev, f32 t,
+        MdlMotionParam *params, s32 starting);
+void Combat_UpdateProjectile(f32 t, MdlInst *inst, s32 motion, u8 bone, MdlMotionEvent *ev,
+        MdlMotionParam *params, s32 starting);
+void Combat_UpdateAttack(MdlInst *inst, s32 motion, u8 bone, MdlMotionEvent *ev,
+        MdlMotionParam *params, s32 starting);
+void Combat_UpdateAttackWrap(MdlInst *inst, s32 motion, u8 bone, MdlMotionEvent *ev,
+        MdlMotionParam *params, s32 starting);
 s32 Combat_RandomizeDamage(AttackDamage *hit, u16 *resist, s32 magic);
 void Combat_ResolveHit(Actor *a, u8 mm, u8 *b, u8 *c, u8 *d, u8 *e);
 s32 Combat_SumResist(u16 *damage, u16 *resist);

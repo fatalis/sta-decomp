@@ -42,11 +42,6 @@ typedef struct {
     f32 x0, x4, x8, xC, x10, x14, x18, x1C;
 } In_Player_UpdateFall;
 
-typedef struct {
-    u8 pad[8];
-    u16 mode;
-} Arg_PlayerProc_Collide;
-
 typedef union {
     u128 q[4];
     struct {
@@ -197,4 +192,7 @@ s32 Attack_TraceProjectile(FxParticle *o, f32 unused1);
 Vec *Player_GetPosition(void);
 void Attack_TriggerSfxEvent(FxParticle *o, s32 id);
 void Player_OnHitEnemy(Actor *a, u32 damage, s32 part, u8 a3);
+void Attack_PlaySe(MdlInst *m, u8 bone, MdlMotionEvent *ev, MdlMotionParam *params, s32 starting);
+s8 *Attack_SpawnSfx(MdlInst *inst, MdlRes **list, s32 motion, f32 t, u8 bone, MdlMotionEvent *ev,
+        MdlMotionParam *params, s32 starting);
 #endif

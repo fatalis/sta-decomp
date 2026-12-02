@@ -40,8 +40,6 @@ extern s16 actor_data_001F1C30[0x10] __attribute__((aligned(4)));
 extern s16 actor_data_001F1C10[0x10] __attribute__((aligned(4)));
 s32 Enemy_GetCollider(Actor *, u8, Vec **, Vec **);
 void Draw_ShadowDisc(void *);
-s8 *Attack_SpawnSfx(s32, s8 *, s32, f32, u8, Rec10a *, s32, s32);
-void Attack_PlaySe(void *, u8, void *, void *, s32);
 s32 Enemy_GetAttachMatrix(s8 *, ActorCtl *, void *);
 u8 Ent_GetTypeByte(u16 *);
 s32 Enemy_IsAiDisabled(void);
@@ -865,7 +863,7 @@ static inline ActorPart *getEnt(Actor *a, u8 i) {
 }
 
 void Combat_UpdateAttack(
-        MdlInst *arg0, s32 arg1, u8 arg2, Key_Combat_UpdateAttack *arg3, f32 *arg4, s32 arg5) {
+        MdlInst *arg0, s32 arg1, u8 arg2, MdlMotionEvent *arg3, MdlMotionParam *arg4, s32 arg5) {
     Actor *a;
     ActorPart *e;
     Vec *v;
@@ -879,7 +877,7 @@ void Combat_UpdateAttack(
     base = (MdlFrame *)((s32)arg0->data +
                         sfx_all_sbss_00201F2C * (arg0->bone_count * 0x140 + 0x200));
     v = &e->unk_20.m[2];
-    p = arg4 + arg3->hE + arg3->bC;
+    p = &arg4[arg3->param].f + arg3->offset;
     sceVu0CopyVector(&e->unk_60, v);
     sceVu0CopyVector(&e->unk_70, &e->unk_20.m[3]);
     if (Ent_IsNull0(a) != 0) {
@@ -899,7 +897,7 @@ void Combat_UpdateAttack(
             Player_InitAttack(&tmp);
             Combat_CheckAttackHits(a, e, &tmp);
         } else {
-            Combat_CheckAttackHits(a, e, &a->def->attacks[arg3->hA]);
+            Combat_CheckAttackHits(a, e, &a->def->attacks[arg3->id]);
         }
     }
     if (game_settings.debug_lines) {
@@ -912,9 +910,10 @@ void Combat_UpdateAttack(
 
 Vec D_001F1C70 = { 1.0f, 1.0f, 1.0f };
 
-void Combat_UpdateProjectile(f32 f, s32 a0, s32 a1, u8 a2, Rec10a *e, s32 *tbl, s32 t1) {
+void Combat_UpdateProjectile(
+        f32 f, MdlInst *a0, s32 a1, u8 a2, MdlMotionEvent *e, MdlMotionParam *tbl, s32 t1) {
     Actor *a;
-    s32 *base;
+    MdlMotionParam *base;
     s32 id;
     s8 *obj;
     s16 k;
@@ -925,14 +924,14 @@ void Combat_UpdateProjectile(f32 f, s32 a0, s32 a1, u8 a2, Rec10a *e, s32 *tbl, 
         return;
     }
     a = ActorList_GetCount();
-    base = &tbl[e->xE];
-    id = base[0];
+    base = &tbl[e->param];
+    id = base[0].i;
     obj = 0;
     if (!(u8)Game_GetFlag54b6() && id >= 0x1F2 && id <= 0x24B) {
         return;
     }
     if (id == 0x1D4) {
-        t1 = base[1];
+        t1 = base[1].i;
         {
             Vec v;
             f32 m[12];
@@ -1024,17 +1023,17 @@ void Combat_UpdateProjectile(f32 f, s32 a0, s32 a1, u8 a2, Rec10a *e, s32 *tbl, 
             }
         }
         if (k >= 0) {
-            Word12 g;
-            Rec10a h;
+            MdlMotionParam g[12];
+            MdlMotionEvent h;
 
-            memcpy(&g, &tbl[e->xE], 0x30);
+            memcpy(g, &tbl[e->param], 0x30);
             memcpy(&h, e, 0x10);
-            g.v[0] = k;
-            h.xE = 0;
-            obj = Attack_SpawnSfx(a0, a->sfx_list, a1, f, a2, (Rec10a *)&h, (s32)g.v, t1);
+            g[0].i = k;
+            h.param = 0;
+            obj = Attack_SpawnSfx(a0, a->sfx_list, a1, f, a2, &h, (MdlMotionParam *)(s32)g, t1);
         }
     } else {
-        obj = Attack_SpawnSfx(a0, a->sfx_list, a1, f, a2, e, (s32)tbl, t1);
+        obj = Attack_SpawnSfx(a0, a->sfx_list, a1, f, a2, e, tbl, t1);
     }
     if (obj) {
         Sfx_SetOwner(obj, a);
@@ -1042,28 +1041,28 @@ void Combat_UpdateProjectile(f32 f, s32 a0, s32 a1, u8 a2, Rec10a *e, s32 *tbl, 
 }
 
 void Combat_DispatchAttack(
-        f32 f, s32 a0, s32 a1, u8 a2, Key_Combat_DispatchAttack *a3, s32 *t0, s32 t1) {
+        MdlInst *a0, s32 a1, u8 a2, MdlMotionEvent *a3, f32 f, MdlMotionParam *t0, s32 t1) {
     Actor *a;
 
-    switch (a3->h8) {
+    switch (a3->kind) {
     case 0:
         if (t1 != 0) {
-            Attack_PlaySe((void *)(a0), a2, (void *)(a3), (void *)(t0), t1);
+            Attack_PlaySe(a0, a2, a3, t0, t1);
         }
         break;
     case 1:
         Combat_UpdateProjectile(f, a0, a1, a2, a3, t0, t1);
         break;
     case 2:
-        Combat_UpdateAttack((void *)a0, a1, a2, a3, t0, t1);
+        Combat_UpdateAttack(a0, a1, a2, a3, t0, t1);
         break;
     case 3:
         a = ActorList_GetCount();
-        t0 += a3->hE;
-        if (*t0 == 0) {
+        t0 += a3->param;
+        if (t0->i == 0) {
             Enemy_Set5B6b3(a, 1);
         }
-        if (*t0 == 1) {
+        if (t0->i == 1) {
             Enemy_Set5B6b2(a, 1);
         }
         break;

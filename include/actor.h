@@ -476,7 +476,7 @@ typedef struct Actor {
     ActorProc collide;
     ActorProc update;
     ActorProc update_move;
-    void *attack;
+    MdlMotionEventFn attack;
     u8 pad_54C[0x4];
     Vec fog_color; /* the fog Actor_UpdateFog takes from where the actor stands */
     Vec fog_range;

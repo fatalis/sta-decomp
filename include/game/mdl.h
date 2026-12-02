@@ -297,6 +297,28 @@ typedef struct {
     u8 data[1]; /* 0x40 two MdlFrame */
 } MdlInst;
 
+/* One event of a motion: fires while the frame (in 1/2400 s) passes [start, end). Its values
+ * are words of the motion's parameter table, which follows the events. */
+typedef struct {
+    s32 start;
+    s32 end;
+    u16 kind; /* Combat_DispatchAttack: 0 sound, 1 effect, 2 attack, 3 flags */
+    u16 id; /* sound, effect or enemy type */
+    u8 offset; /* of the transform within the event's values */
+    u8 pad_D;
+    u16 param; /* index of the event's values in the parameter table */
+} MdlMotionEvent;
+
+typedef union {
+    s32 i;
+    f32 f;
+} MdlMotionParam;
+
+/* Called by Mdl_RunMotionEvents for each event the frame is inside; starting is set on the
+ * frame its start was crossed. */
+typedef void (*MdlMotionEventFn)(MdlInst *inst, s32 motion, u8 bone, MdlMotionEvent *ev, f32 t,
+        MdlMotionParam *params, u8 starting);
+
 s32 Mdl_InitPool(MdlPool *mp, MemPool *pool);
 MdlRes **Mdl_LoadChunk(MdlPool *mp, MemPoolBlock *file, StamChunk *chunk);
 void Mdl_Free(MdlPool *mp, MdlRes **res);

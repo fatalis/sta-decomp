@@ -173,9 +173,6 @@ Obj3D *ItemObj_Spawn(s32);
 R *Chest_CheckOpen(void);
 s16 Player_UseItem(s32);
 s32 Player_PlayMoveSe(u8, u8);
-void Attack_PlaySe(s32, s32, Arg_PlayerProc_Collide *, s32, s32);
-s32 Attack_SpawnSfx(s32, s8 *, s32, s32, Arg_PlayerProc_Collide *, s32, s32);
-void Combat_UpdateAttackWrap(s32, s32, s32, Arg_PlayerProc_Collide *, s32, s32);
 void MapObj_SnapToGround(f32 *, f32 *, f32, f32);
 
 /* Player_DrawWeapon____ */
@@ -2554,13 +2551,14 @@ static inline ActorCtl *getsub_PlayerProc_Collide(void) {
     return &o->body->ctl;
 }
 
-void PlayerProc_Attack(s32 a0, s32 a1, s32 a2, Arg_PlayerProc_Collide *a3, s32 a4, s32 a5) {
+void PlayerProc_Attack(
+        MdlInst *a0, s32 a1, u8 a2, MdlMotionEvent *a3, f32 t, MdlMotionParam *a4, s32 a5) {
     ActorCtl *s = getsub_PlayerProc_Collide();
-    s32 v;
+    s8 *v;
     Vec pos;
 
     if (s != NULL) {
-        switch (a3->mode) {
+        switch (a3->kind) {
         case 0:
             if (a5 != 0) {
                 Attack_PlaySe(a0, a2, a3, a4, a5);
@@ -2568,9 +2566,9 @@ void PlayerProc_Attack(s32 a0, s32 a1, s32 a2, Arg_PlayerProc_Collide *a3, s32 a
             break;
         case 1:
             if (a5 != 0) {
-                v = Attack_SpawnSfx(a0, (s8 *)player_sbss_002022E4 + 0x580, a1, a2, a3, a4, a5);
+                v = Attack_SpawnSfx(a0, player_sbss_002022E4->sfx_list, a1, t, a2, a3, a4, a5);
                 if (v != 0) {
-                    Sfx_SetOwner((void *)v, player_sbss_002022E4);
+                    Sfx_SetOwner(v, player_sbss_002022E4);
                 }
             }
             break;

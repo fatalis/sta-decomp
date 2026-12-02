@@ -1,16 +1,10 @@
 #include "m2c.h"
 #include "game/map_object.h"
-
-typedef struct {
-    u8 pad[8];
-    u16 h8;
-} AttackRec;
+#include "game/player.h"
 
 extern u8 *map_object_all_sbss_002022D4;
 
 void MapObj_SetAnimFrame(MapObjArea *, u32, s32, s32, f32, f32);
-void Attack_PlaySe(s32, s32, AttackRec *, s32, s32);
-void Attack_SpawnSfx(s32, u8 *, s32, s32, AttackRec *, s32, s32);
 
 static inline MapObjNode *getT(MapObjArea *p, MapObjEntry *e30, MapObjState *e) {
     MapObjNode *base = p->nodes;
@@ -98,14 +92,15 @@ void Trap_SetState(MapObjArea *p, u32 i, f32 dt) {
     }
 }
 
-void Trap_Attack(s32 a0, s32 a1, s32 a2, AttackRec *a3, s32 t0, s32 t1) {
+void Trap_Attack(
+        MdlInst *a0, s32 a1, u8 a2, MdlMotionEvent *a3, f32 t, MdlMotionParam *t0, s32 t1) {
     if (t1 != 0) {
-        switch (a3->h8) {
+        switch (a3->kind) {
         case 0:
             Attack_PlaySe(a0, a2, a3, t0, t1);
             break;
         case 1:
-            Attack_SpawnSfx(a0, map_object_all_sbss_002022D4 + 0xB4, a1, a2, a3, t0, t1);
+            Attack_SpawnSfx(a0, map_object_all_sbss_002022D4 + 0xB4, a1, t, a2, a3, t0, t1);
             break;
         }
     }

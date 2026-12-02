@@ -135,8 +135,6 @@ typedef struct {
     u16 d;
 } E_Mdl_RunMotionEvents;
 
-typedef void (*CB)(MdlInst *, s32, u8, u8 *, f32, u8 *, u8);
-
 extern u8 game_main_bss_002F1840[];
 extern s32 model_emit_sbss_00202008;
 extern u32 model_emit_sbss_00201F4C;
@@ -2398,7 +2396,7 @@ void Mdl_ResetBones(MdlInst **h) {
     }
 }
 
-void Mdl_RunMotionEvents(MdlInst *o, s32 idx, f32 t0, f32 t1, CB cb) {
+void Mdl_RunMotionEvents(MdlInst *o, s32 idx, f32 t0, f32 t1, MdlMotionEventFn cb) {
     u8 *tbl;
     u8 *fp;
     s32 i;
@@ -2437,10 +2435,10 @@ void Mdl_RunMotionEvents(MdlInst *o, s32 idx, f32 t0, f32 t1, CB cb) {
             if (cnt != 0) {
                 end = p + cnt * 16;
                 for (j = 0; j < cnt; j++, p += 16) {
-                    s = 0.00041666668f * ((s32 *)p)[0];
-                    en = 0.00041666668f * ((s32 *)p)[1];
+                    s = 0.00041666668f * ((MdlMotionEvent *)p)->start;
+                    en = 0.00041666668f * ((MdlMotionEvent *)p)->end;
                     if (!(t0 <= t1) && !(t0 <= s) && t1 <= en) {
-                        cb(o, idx, i, p, t0, end, t1 <= s);
+                        cb(o, idx, i, (MdlMotionEvent *)p, t0, (MdlMotionParam *)end, t1 <= s);
                     }
                 }
             }
