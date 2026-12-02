@@ -10,38 +10,10 @@
 #include "game/model.h"
 #include "game/map_object.h"
 
-typedef struct {
-    u8 v : 2;
-} BF50;
-
-typedef struct {
-    u8 p : 1;
-    u8 v : 2;
-} BF51;
-
-typedef struct {
-    u8 p : 2;
-    u8 v : 2;
-} BF24;
-
-static void MapObj_InitAnim(s8 *p, u32 i);
+static void MapObj_InitAnim(MapObjArea *o, u32 i);
 void MapObj_SpawnContainedItem(MapObjArea *c, s32 f, s32 id, MapObjEntry *m, s32 lift);
 s32 Inventory_CountItem(s16, s32);
 void ItemObj_SpawnFromMap(MapObjArea **, s32, Vec *, Vec *, u16);
-
-static inline MapObjNode *getc(MapObjArea *o, s32 i, s32 ***hp) {
-    MapObjState *e = &o->states[i];
-    MapObjEntry *e30 = &o->entries[i];
-    MapObjNode *base = o->nodes;
-    MapObjNode *t = &base[e30->node_index];
-
-    if (e->status && t->flags.f.b3) {
-        *hp = e->alternate_model;
-        return &base[t->alternate_node_index];
-    }
-    *hp = e->model;
-    return t;
-}
 
 void MapObj_UpdateAll(MapObjArea *o, f32 dt) {
     s32 i;
@@ -201,96 +173,97 @@ void MapObj_UpdateAll(MapObjArea *o, f32 dt) {
     o->flags.f.b4 = 1;
 }
 
-static void MapObj_InitAnim(s8 *p, u32 i) {
-    s8 *t;
-    s8 *s;
-    s8 **m;
+static void MapObj_InitAnim(MapObjArea *o, u32 i) {
+    MapObjNode *t;
+    MdlInst *s;
+    MdlInst **m;
     s32 r;
-    s8 *e;
-    s8 *e30;
+    MapObjState *e;
+    MapObjEntry *ent;
     s32 mode;
-    s8 *q;
+    MdlRes **res;
 
-    e30 = *(s8 **)(p + 0x138) + i * 0x30;
-    e = *(s8 **)(p + 0x180) + (i << 7);
-    t = *(s8 **)(p + 0x170) + (*(u16 *)(e30 + 0x18) << 6);
-    if ((*(u8 *)(e + 0x50) & 3) && ((Bits8 *)(t + 0x12))->b3) {
-        t = *(s8 **)(p + 0x170) + (*(u16 *)(t + 6) << 6);
-        m = *(s8 ***)(e + 0x44);
+    ent = &o->entries[i];
+    e = &o->states[i];
+    t = &o->nodes[ent->node_index];
+    if (e->status && t->flags.f.b3) {
+        t = &o->nodes[t->alternate_node_index];
+        m = e->alternate_model;
     } else {
-        m = *(s8 ***)(e + 0x40);
+        m = e->model;
     }
     s = *m;
-    q = *(s8 **)s;
-    if ((*(u8 *)(t + 0x12) & 1) && *(u16 *)(*(s8 **)q + 0x16) != 0) {
-        mode = ((BF24 *)(e30 + 0x24))->v;
+    res = s->res;
+    if ((t->flags.b & 1) && (*res)->motion_count != 0) {
+        mode = ent->flags.mode;
         if (mode == 1) {
-            MapObj_SetAnimFrame(p, i, 0, 0x80, 0.0f, 1.0f);
+            MapObj_SetAnimFrame(o, i, 0, 0x80, 0.0f, 1.0f);
         } else if (mode == 2) {
-            MapObj_SetAnimFrame(p, i, 0, 0, 0.0f, 1.0f);
-            ((Bits8 *)(e + 0x52))->b7 = 1;
+            MapObj_SetAnimFrame(o, i, 0, 0, 0.0f, 1.0f);
+            e->b23 = 1;
         }
     }
-    r = MapState_GetField(*(s32 *)p, i);
-    switch (*(u16 *)(t + 4)) {
+    r = MapState_GetField(o->id, i);
+    switch (t->type) {
     case 0:
         break;
     case 1:
         if (r & 1) {
-            MapObj_SetAnimFrame(p, i, 0xB, 1, 0.0f, 1.0f);
-            ((Bits8 *)(e + 0x52))->b6 = 1;
+            MapObj_SetAnimFrame(o, i, 0xB, 1, 0.0f, 1.0f);
+            e->b22 = 1;
         }
         break;
     case 2:
         if (r & 1) {
-            s8 *e2;
-            s8 *t2;
+            MapObjState *e2;
+            MapObjNode *t2;
+            MapObjEntry *ent2;
 
-            ((BF50 *)(e + 0x50))->v = 3;
-            ((Bits8 *)(e + 0x52))->b4 = 1;
-            e2 = *(s8 **)(p + 0x180) + (i << 7);
-            t2 = *(s8 **)(p + 0x170) + (*(u16 *)(*(s8 **)(p + 0x138) + i * 0x30 + 0x18) << 6);
-            if ((*(u8 *)(e2 + 0x50) & 3) && ((Bits8 *)(t2 + 0x12))->b3) {
-                t2 = *(s8 **)(p + 0x170) + (*(u16 *)(t2 + 6) << 6);
-                m = *(s8 ***)(e2 + 0x44);
+            e->status = 3;
+            e->b20 = 1;
+            e2 = &o->states[i];
+            ent2 = &o->entries[i];
+            t2 = &o->nodes[ent2->node_index];
+            if (e2->status && t2->flags.f.b3) {
+                t2 = &o->nodes[t2->alternate_node_index];
+                m = e2->alternate_model;
             } else {
-                m = *(s8 ***)(e2 + 0x40);
+                m = e2->model;
             }
             s = *m;
-            MapObj_SetAnimFrame(p, i, 1, 1, 0.0f, 1.0f);
-            if (((Bits8 *)(t2 + 0x12))->b7) {
-                ((Bits8 *)(e + 0x52))->b3 = 0;
+            MapObj_SetAnimFrame(o, i, 1, 1, 0.0f, 1.0f);
+            if (t2->flags.f.b7) {
+                e->b19 = 0;
             }
             if (!(r & 2)) {
-                MapObj_SpawnContainedItem(p, i, *(s16 *)(e30 + 0x28), e30, 0);
+                MapObj_SpawnContainedItem(o, i, ent->item_id, ent, 0);
             }
         }
         break;
     case 3:
         if (r & 1) {
-            MapObj_SetAnimFrame(p, i, 0xA, 1, 0.0f, 1.0f);
-            ((Bits8 *)(e + 0x52))->b5 = 1;
+            MapObj_SetAnimFrame(o, i, 0xA, 1, 0.0f, 1.0f);
+            e->b21 = 1;
             if (!(r & 2)) {
-                MapObj_SpawnContainedItem(p, i, *(s16 *)(e30 + 0x28), e30, 1);
+                MapObj_SpawnContainedItem(o, i, ent->item_id, ent, 1);
             }
         }
         break;
     case 4:
-        ((Bits8 *)(e + 0x52))->b6 = 0;
+        e->b22 = 0;
         break;
     case 5:
         if (r & 1) {
-            MapObj_SetAnimFrame(p, i, 0xA, 1, 0.0f, 1.0f);
-            ((Bits8 *)(e + 0x53))->b3 = 1;
+            MapObj_SetAnimFrame(o, i, 0xA, 1, 0.0f, 1.0f);
+            e->b27 = 1;
         }
         break;
     }
-    if (((Bits8 *)(e + 0x50))->b2) {
-        Mdl_AnimateSel(
-                (MdlInst *)s, *(u16 *)(s + 8), !(sfx_all_sbss_00201F2C != 0), *(f32 *)(s + 0xC));
+    if (e->b2) {
+        Mdl_AnimateSel(s, s->motion, !(sfx_all_sbss_00201F2C != 0), s->frame);
         Mdl_ResetBones(m);
     }
-    ((BF51 *)(e + 0x51))->v = 2;
+    e->unk_9 = 2;
 }
 
 void MapObj_SpawnContainedItem(MapObjArea *c, s32 f, s32 id, MapObjEntry *m, s32 lift) {
@@ -328,8 +301,8 @@ void MapObj_Create(MdlPool *a0, MapObjArea *o, s32 a2) {
     Vec v0;
     Vec v1;
     Vec v2;
-    s32 *A[256];
-    s32 *B[256];
+    MdlRes ***A[256];
+    u32 *B[256];
     s32 *C[256];
     s32 i;
     MapObjEntry *s;
@@ -340,13 +313,13 @@ void MapObj_Create(MdlPool *a0, MapObjArea *o, s32 a2) {
 
     if (a2) {
         for (i = 0; i < o->animation_count; i++) {
-            A[i] = &((Word4B *)o->animations)[i].x0;
-            B[i] = &((Word4B *)o->animations)[i].x4;
-            C[i] = &((Word4B *)o->animations)[i].xC;
+            A[i] = &o->animations[i].res;
+            B[i] = &o->animations[i].count;
+            C[i] = &o->animations[i].motion_offset;
         }
         Tex_LoadAnimated(a0, (*o->res)->file, A, B, C);
         for (i = 0; i < o->animation_count; i++) {
-            Mdl_SetTextures(*(MdlRes **)*A[i], o->file, 0);
+            Mdl_SetTextures(**A[i], o->file, 0);
         }
     }
     for (i = 0; i < o->entry_count; i++) {
@@ -366,17 +339,15 @@ void MapObj_Create(MdlPool *a0, MapObjArea *o, s32 a2) {
         Map_DecodeTransform((MapTransform *)s, &v0, &v1, &v2);
         Mtx_Compose(e, &v0, &v1, &v2);
         e->unk_60 = MAX(MAX(v2.x, v2.y), v2.z);
-        e->model = Mdl_CreateInstance(
-                a0, (MdlRes **)(((Word4B *)o->animations)[id].x0), (s32)(-1), (s32)(-1));
+        e->model = Mdl_CreateInstance(a0, o->animations[id].res, -1, -1);
         (*e->model)->b2 = 0;
         for (k = 0; k < 2; k++) {
             sfx_all_sbss_00201F2C = k;
             Mdl_UpdateBoneMatricesCur(*e->model, e);
         }
         if (t->flags.f.b3 && o->nodes[t->alternate_node_index].id < o->animation_count) {
-            e->alternate_model = Mdl_CreateInstance(a0,
-                    (MdlRes **)(((Word4B *)o->animations)[o->nodes[t->alternate_node_index].id].x0),
-                    (s32)(-1), (s32)(-1));
+            e->alternate_model = Mdl_CreateInstance(
+                    a0, o->animations[o->nodes[t->alternate_node_index].id].res, -1, -1);
             (*e->alternate_model)->b2 = 0;
             for (k = 0; k < 2; k++) {
                 sfx_all_sbss_00201F2C = k;

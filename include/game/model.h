@@ -95,5 +95,5 @@ extern s32 model_layer_sbss_00202004;
    this type gives it. */
 typedef MdlPool MdlPoolArg[1] __attribute__((aligned(16)));
 
-void Tex_LoadAnimated(MdlPoolArg pool, MemPoolBlock *file, MdlRes ****a2, s32 **a3, s32 **a4);
+void Tex_LoadAnimated(MdlPoolArg pool, MemPoolBlock *file, MdlRes ****a2, u32 **a3, s32 **a4);
 #endif

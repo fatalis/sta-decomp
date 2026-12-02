@@ -1766,7 +1766,7 @@ MdlRes **Tex_LoadArchive(MdlPool *p, MemPoolBlock *file) {
 
 /* tex_load_animated */
 
-void Tex_LoadAnimated(MdlPoolArg pool, MemPoolBlock *file, MdlRes ****a2, s32 **a3, s32 **a4) {
+void Tex_LoadAnimated(MdlPoolArg pool, MemPoolBlock *file, MdlRes ****a2, u32 **a3, s32 **a4) {
     s8 *entry;
     u32 i;
     u32 j;
@@ -1776,7 +1776,7 @@ void Tex_LoadAnimated(MdlPoolArg pool, MemPoolBlock *file, MdlRes ****a2, s32 **
     MdlFileHeader *info;
     StamChunk *animation;
     StamChunk *root;
-    s32 **o1;
+    u32 **o1;
     s32 **o2;
     MdlRes ****o0;
     const s8 *d1;

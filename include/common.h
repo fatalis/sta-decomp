@@ -129,13 +129,6 @@ typedef struct {
 } Rec4B;
 
 typedef struct {
-    s32 x0;
-    s32 x4;
-    s32 x8;
-    s32 xC;
-} Word4B;
-
-typedef struct {
     u8 b[4];
 } Byte4;
 
