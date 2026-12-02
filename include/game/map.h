@@ -113,4 +113,6 @@ extern u32 sound_sbss_002022B8;
 s32 MapObj_CheckActivate(MapObjArea *o, s32 idx, s32 a2);
 s32 MapColl_RayVsObjects(MapObjArea *o, CollHit *h, CollLine *src, s32 mask, s32 flags);
 u16 Map_GetGlowIndex(s32 id, s32 key);
+void MapObj_SpawnItem(
+        s32 item_id, Vec *pos, Vec *rot, Vec *unused, u16 unused2, u16 area_id, s32 ground);
 #endif

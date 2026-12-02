@@ -170,9 +170,23 @@ typedef struct {
 
 extern ItemLoad item_object_bss_004B4B70;
 
+/* The item objects' spawn lists (item_object_spawn_bss_004AC5A0), per side: the high-water
+ * mark of item_object_bss_004AE370[side] and the objects listed by ItemObj_Spawn* (count of
+ * them in list). */
+typedef struct {
+    s16 pool_used[2];
+    s16 count[2];
+    Obj3D *list[2][16];
+} ItemSpawnLists;
+
+extern volatile ItemSpawnLists item_object_spawn_bss_004AC5A0;
+
 /* Functions the game's units call across files. */
-void ItemObj_SetRotation(s32 o_in, s32 id);
-void ItemObj_SetAnim(s32 o_in, s32 a1);
+void ItemObj_SetRotation(Obj3D *o, s32 id);
+void ItemObj_SetAnim(Obj3D *o, s32 a1);
+s32 ItemObj_FindGround(struct MapObjArea **area, Vec *pos, f32 *out);
+Obj3D *ItemObj_Drop(struct MapObjArea **owner, s16 id, Vec *pos, Vec *rot, s32 ground, s32 rel);
+Obj3D *ItemObj_SpawnThrown(struct MapObjArea **area, s16 id, Vec *pos, Vec *rot, Vec *offset);
 s32 Inventory_CanCarry(s32 i_in);
 s32 Item_GetMotionId(s16 i);
 s32 ItemType_GetRangedKind(s32 x);

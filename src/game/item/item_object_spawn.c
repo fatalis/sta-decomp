@@ -8,40 +8,19 @@
 #include "game/map.h"
 #include "game/effect.h"
 
+/* The item overlay file Item_LoadTables reads: a header, then count ItemOverlay records. */
 typedef struct {
-    Vec m[4];
-} Rec40;
-
-typedef struct {
-    f32 v[4];
-} __attribute__((aligned(16))) Vec_ItemObj_Drop;
-typedef struct {
-    u8 b0 : 1;
-    u8 b1 : 1;
-    u8 b2 : 4;
-    u8 b6 : 1;
-    u8 b7 : 1;
-} BF;
-typedef struct {
-    s16 a[2];
-    s16 n[2];
-    Obj3D *list[2][16];
-} G_ItemObj_Free;
-typedef union {
-    s16 raw[0x48];
-    volatile G_ItemObj_Free g;
-} U_SpawnLists;
-typedef struct {
-    s32 a;
+    s32 unk_00;
     u32 count;
-    s32 b;
-    s32 c;
-} Hdr;
+    s32 unk_08;
+    s32 unk_0C;
+} ItemOverlayFile;
+
 /* .bss, from the top down (CodeWarrior writes it in reverse) */
 /* .bss */
 Obj3D item_object_spawn_bss_004AC630[4];
 /* .bss */
-volatile U_SpawnLists item_object_spawn_bss_004AC5A0;
+volatile ItemSpawnLists item_object_spawn_bss_004AC5A0;
 ItemDefinition *item_object_sbss_002022B0;
 s32 item_object_sbss_002022AC;
 s32 item_object_sbss_002022A8;
@@ -54,16 +33,13 @@ MemPool *item_object_sbss_00202290;
 s32 item_object_spawn_sbss_0020228C;
 Obj3D *item_object_sbss_00202288;
 Vec D_001F3810 = { 1.0f, 1.0f, 1.0f, 1.0f };
-Vec item_object_spawn_data_001F3820 = { 1.0f, 1.0f, 1.0f, 1.0f };
-Vec item_object_spawn_data_001F3830 = { 1.0f, 1.0f, 1.0f, 1.0f };
-extern s16 D_004AC5A4[];
+Float4 item_object_spawn_data_001F3820 = { { 1.0f, 1.0f, 1.0f, 1.0f } };
+Float4 item_object_spawn_data_001F3830 = { { 1.0f, 1.0f, 1.0f, 1.0f } };
+
 /* Keep both banks in the same .bss block as their header when the data
  * moves into this unit. CodeWarrior emits .bss definitions in reverse. */
-extern Obj3D *D_004AC5A8[][16];
-extern s16 D_004AC5A2[];
-extern s16 D_004AC5A6[];
 static void ItemObj_ClearTables(void);
-s32 ItemObj_FindGround(MapObjArea **, Vec_ItemObj_Drop *, f32 *);
+
 Obj3D *ItemObj_SpawnAt(s16 id, Vec *a, Vec *b) {
     Obj3D *s = 0;
     ItemDefinition *t = item_object_sbss_002022B0;
@@ -148,15 +124,14 @@ static inline void upd(Obj3D *n) {
     }
 }
 
-Obj3D *ItemObj_Drop(
-        MapObjArea **owner, s16 id, Vec_ItemObj_Drop *a, Vec_ItemObj_Drop *b, s32 ground, s32 rel) {
-    Vec_ItemObj_Drop c;
+Obj3D *ItemObj_Drop(MapObjArea **owner, s16 id, Vec *a, Vec *b, s32 ground, s32 rel) {
+    Float4 c;
     ItemDefinition *t;
     Obj3D *s;
     s32 side;
 
     t = item_object_sbss_002022B0;
-    c = (*(Vec_ItemObj_Drop *)&item_object_spawn_data_001F3830);
+    c = item_object_spawn_data_001F3830;
     side = -1;
     if (map_areas[0] == owner) {
         side = 0;
@@ -202,7 +177,7 @@ Obj3D *ItemObj_Drop(
         }
         s->unk_B0 -= s->offset.y;
     }
-    D_004AC5A8[side][D_004AC5A4[side]++] = s;
+    item_object_spawn_bss_004AC5A0.list[side][item_object_spawn_bss_004AC5A0.count[side]++] = s;
     ItemObj_SaveState();
     if (item_object_sbss_00202288 == 0) {
         item_object_sbss_00202288 = s;
@@ -232,16 +207,15 @@ static inline void update_ItemObj_Drop(Obj3D *o) {
     sceVu0AddVector(&o->m.m[3], &o->m.m[3], &o->offset);
 }
 
-Obj3D *ItemObj_SpawnThrown(
-        MapObjArea **arg0, s16 id, Vec_ItemObj_Drop *a, Vec_ItemObj_Drop *b, Vec_ItemObj_Drop *d) {
+Obj3D *ItemObj_SpawnThrown(MapObjArea **arg0, s16 id, Vec *a, Vec *b, Vec *d) {
     ItemDefinition *ents;
     s32 side;
     Obj3D *o;
     s32 k;
-    Vec_ItemObj_Drop c;
+    Float4 c;
 
     ents = item_object_sbss_002022B0;
-    c = (*(Vec_ItemObj_Drop *)&item_object_spawn_data_001F3820);
+    c = item_object_spawn_data_001F3820;
     side = -1;
     if (map_areas[0] == player_sbss_002022BC) {
         side = 0;
@@ -271,7 +245,7 @@ Obj3D *ItemObj_SpawnThrown(
     sceVu0CopyVector(&o->scale, &c);
     sceVu0CopyVector(&o->offset, d);
     update_ItemObj_Drop(o);
-    D_004AC5A8[k][D_004AC5A4[k]++] = o;
+    item_object_spawn_bss_004AC5A0.list[k][item_object_spawn_bss_004AC5A0.count[k]++] = o;
     if (item_object_sbss_00202288 == NULL) {
         item_object_sbss_00202288 = o;
     }
@@ -279,7 +253,7 @@ Obj3D *ItemObj_SpawnThrown(
 }
 
 static inline void update_ItemObj_SpawnFromMap(Obj3D *o) {
-    Rec40 m;
+    Mtx m;
     ItemDefinition *e;
     ItemDefinition *ents = item_object_sbss_002022B0;
 
@@ -304,7 +278,7 @@ Obj3D *ItemObj_SpawnFromMap(MapObjArea **arg0, s16 id, Vec *a, Vec *b, s16 arg4)
     ItemDefinition *ents;
     s32 side;
     Obj3D *o;
-    s16 *cnt;
+    volatile s16 *cnt;
     Vec c;
 
     ents = item_object_sbss_002022B0;
@@ -316,11 +290,11 @@ Obj3D *ItemObj_SpawnFromMap(MapObjArea **arg0, s16 id, Vec *a, Vec *b, s16 arg4)
     if (map_areas[1] == arg0) {
         side = 1;
     }
-    cnt = (s16 *)&item_object_spawn_bss_004AC5A0.raw[side];
-    if (!(*(volatile s16 *)cnt < 0x40)) {
+    cnt = &item_object_spawn_bss_004AC5A0.pool_used[side];
+    if (!(*cnt < 0x40)) {
         return NULL;
     }
-    o = &item_object_bss_004AE370[side][*(volatile s16 *)cnt];
+    o = &item_object_bss_004AE370[side][*cnt];
     if (o->item_id != -1) {
         ItemObj_Free(o);
     }
@@ -354,7 +328,7 @@ Obj3D *ItemObj_SpawnFromMap(MapObjArea **arg0, s16 id, Vec *a, Vec *b, s16 arg4)
 }
 
 static inline void update_ItemObj_SpawnFromSource(Obj3D *o) {
-    Rec40 m;
+    Mtx m;
     ItemDefinition *e;
     ItemDefinition *ents = item_object_sbss_002022B0;
 
@@ -393,8 +367,8 @@ Obj3D *ItemObj_SpawnFromSource(MapObjArea **arg0, MapItem *arg1, u16 arg2, Vec *
     if (arg2 >= 0x40) {
         return NULL;
     }
-    if (arg2 >= item_object_spawn_bss_004AC5A0.raw[k]) {
-        item_object_spawn_bss_004AC5A0.raw[k] = arg2 + 1;
+    if (arg2 >= item_object_spawn_bss_004AC5A0.pool_used[k]) {
+        item_object_spawn_bss_004AC5A0.pool_used[k] = arg2 + 1;
     }
     o = &item_object_bss_004AE370[k][arg2];
     if (o->item_id != -1) {
@@ -478,24 +452,24 @@ void ItemObj_Free(Obj3D *o) {
         o->item_id = -1;
         o->pool = 1;
         for (t = 0; t < 2; t++) {
-            for (k = 0; k < item_object_spawn_bss_004AC5A0.g.n[t]; k++) {
-                if (item_object_spawn_bss_004AC5A0.g.list[t][k] == o) {
+            for (k = 0; k < item_object_spawn_bss_004AC5A0.count[t]; k++) {
+                if (item_object_spawn_bss_004AC5A0.list[t][k] == o) {
                     break;
                 }
             }
-            if (k >= item_object_spawn_bss_004AC5A0.g.n[t]) {
+            if (k >= item_object_spawn_bss_004AC5A0.count[t]) {
                 continue;
             }
             goto cond;
 body:
-            item_object_spawn_bss_004AC5A0.g.list[t][k] =
-                    item_object_spawn_bss_004AC5A0.g.list[t][k + 1];
+            item_object_spawn_bss_004AC5A0.list[t][k] =
+                    item_object_spawn_bss_004AC5A0.list[t][k + 1];
             k++;
 cond:
-            if (k < item_object_spawn_bss_004AC5A0.g.n[t] - 1) {
+            if (k < item_object_spawn_bss_004AC5A0.count[t] - 1) {
                 goto body;
             }
-            item_object_spawn_bss_004AC5A0.g.n[t]--;
+            item_object_spawn_bss_004AC5A0.count[t]--;
             break;
         }
         break;
@@ -528,8 +502,8 @@ void ItemObj_FreeOwned(s32 *a0) {
     for (i = 0, o = item_object_bss_004AC970[k]; i < 16; i++, o++) {
         ItemObj_Free(o);
     }
-    item_object_spawn_bss_004AC5A0.raw[k] = 0;
-    D_004AC5A4[k] = 0;
+    item_object_spawn_bss_004AC5A0.pool_used[k] = 0;
+    item_object_spawn_bss_004AC5A0.count[k] = 0;
 }
 
 void ItemObj_FreeAll(void) {
@@ -559,10 +533,10 @@ void ItemObj_FreeAll(void) {
     for (i = 0; i < 4; i++) {
         ItemObj_Free(&item_object_spawn_bss_004AC630[i]);
     }
-    item_object_spawn_bss_004AC5A0.raw[0] = 0;
-    *D_004AC5A2 = 0;
-    *D_004AC5A4 = 0;
-    *D_004AC5A6 = 0;
+    item_object_spawn_bss_004AC5A0.pool_used[0] = 0;
+    item_object_spawn_bss_004AC5A0.pool_used[1] = 0;
+    item_object_spawn_bss_004AC5A0.count[0] = 0;
+    item_object_spawn_bss_004AC5A0.count[1] = 0;
 }
 
 void ItemObj_SetPools(MemPool *pool, struct MdlPool *models) {
@@ -601,7 +575,7 @@ static inline void init(Obj3D *e, s16 t) {
 static void ItemObj_ClearTables(void) {
     u32 i;
 
-    memset((void *)&item_object_spawn_bss_004AC5A0, 0, 0x88);
+    memset((void *)&item_object_spawn_bss_004AC5A0, 0, sizeof(ItemSpawnLists));
     memset(item_object_bss_004AE370, 0, 0x6800);
     memset(item_object_bss_004AC970, 0, 0x1A00);
     memset(item_object_spawn_bss_004AC630, 0, 0x340);
@@ -652,8 +626,8 @@ static inline ItemDefinition *lookup(s16 id) {
 
 void Item_LoadTables(MemPool *pool) {
     u32 sz;
-    Hdr **hdr;
-    Hdr *t0;
+    ItemOverlayFile **hdr;
+    ItemOverlayFile *t0;
     ItemOverlay *e;
     u32 i;
     ItemDefinition *p;

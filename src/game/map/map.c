@@ -13,8 +13,6 @@
 /* .bss, from the top down (CodeWarrior writes it in reverse) */
 MapStream map_bss_004B4B90;
 
-void *ItemObj_Drop(void *, s16, void *, void *, s32, s32);
-
 void Map_StreamUpdate(void) {
     u8 buf[0x100];
     s32 n;
@@ -264,7 +262,7 @@ void MapObj_DropItem(u16 a0, u16 a1) {
     }
 }
 
-void MapObj_SpawnItem(s32 a0, s32 a1, s32 a2, s32 a3, s32 t0, u16 id, s32 t2) {
+void MapObj_SpawnItem(s32 a0, Vec *a1, Vec *a2, Vec *a3, u16 t0, u16 id, s32 t2) {
     MapObjArea **o;
     MapObjArea **p;
 
@@ -278,7 +276,7 @@ void MapObj_SpawnItem(s32 a0, s32 a1, s32 a2, s32 a3, s32 t0, u16 id, s32 t2) {
         o = p;
     }
     if (o && (u32)a0 < 0x400 && id < 200 && Inventory_CountItem(a0, 1)) {
-        ItemObj_Drop((void *)(o), a0, (void *)(a1), (void *)(a2), t2, (s32)(0));
+        ItemObj_Drop(o, a0, a1, a2, t2, 0);
     }
 }
 

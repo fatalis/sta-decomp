@@ -42,7 +42,6 @@ s32 Event_IsPlayerFacing(Actor *a0, f32 *a1, f32 *a2);
 s32 MapCmd_SetObjectTexture(s32 arg0, s32 id, s32 v);
 void Inventory_ChangeCount(s32 id, s32 n, s32 durability);
 void *Script_GetArgPtr(void *, s32);
-void MapObj_SpawnItem(s32, Vec *, Vec *, Vec *, u16, u16, s32);
 
 s32 map_command_sbss_00202038;
 u8 map_command_sbss_00202034;

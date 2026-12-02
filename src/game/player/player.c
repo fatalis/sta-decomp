@@ -2823,7 +2823,7 @@ void Player_UpdateSwitchState(Actor *a) {
     }
 }
 
-#define SEL(p) (((p)->status->flags.b & 1) ? (s32)(p)->unk_3C4 : (s32)(p)->unk_3C0)
+#define SEL(p) (((p)->status->flags.b & 1) ? (p)->unk_3C4 : (p)->unk_3C0)
 
 void Player_StartAttackMotion(u8 a0) {
     ActorCtl *p;
@@ -2886,12 +2886,12 @@ void Player_StartAttackMotion(u8 a0) {
             p->unk_3D5 = 5;
             if (p->status->flags.b & 1) {
                 if (p->unk_39C == 10) {
-                    ItemObj_SetAnim(*(s32 *)((s8 *)p + 0x3C4), 5);
+                    ItemObj_SetAnim(p->unk_3C4, 5);
                 } else {
-                    ItemObj_SetAnim(*(s32 *)((s8 *)p + 0x3C4), 4);
+                    ItemObj_SetAnim(p->unk_3C4, 4);
                 }
             } else {
-                ItemObj_SetAnim(*(s32 *)((s8 *)p + 0x3C0), 4);
+                ItemObj_SetAnim(p->unk_3C0, 4);
             }
             break;
         case 6:
@@ -2934,7 +2934,7 @@ void Player_StartAttackMotion(u8 a0) {
     }
 }
 
-#define SEL(p) (((p)->status->flags.b & 1) ? (s32)(p)->unk_3C4 : (s32)(p)->unk_3C0)
+#define SEL(p) (((p)->status->flags.b & 1) ? (p)->unk_3C4 : (p)->unk_3C0)
 
 void Player_StartMagicMotion(u8 a0) {
     ActorCtl *p;

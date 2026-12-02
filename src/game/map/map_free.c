@@ -13,8 +13,6 @@
 #include "game/texture.h"
 #include "game/enemy.h"
 
-void *ItemObj_SpawnThrown(MapObjArea **, s16, void *, void *, void *);
-
 MapObjArea **player_sbss_002022BC;
 u32 sound_sbss_002022B8;
 
@@ -205,7 +203,7 @@ void Map_SpawnItems(MapObjArea *a, MapObjArea **h) {
     for (i = 0; i < 0x10; i++) {
         r = MapState_GetObjectPos(a->id, i, a0, v90);
         if (r > 0 && Inventory_CountItem((s16)r, 0) != 0) {
-            ItemObj_SpawnThrown(h, r, (void *)(a0), (void *)(v90), (void *)(b0));
+            ItemObj_SpawnThrown(h, r, (Vec *)a0, (Vec *)v90, (Vec *)b0);
         }
     }
 }

@@ -15,56 +15,6 @@
 #include "game/map_object.h"
 #include "sdk/libvu0.h"
 
-typedef struct {
-    u8 p[0x10];
-    u8 **tbl;
-    u8 p14[2];
-    u16 n;
-} M;
-
-typedef struct {
-    u8 p[0x84];
-    M ****m;
-    u8 p88[8];
-    s32 x90;
-    u8 p94[0x14];
-    Flags8 f;
-} O_ItemObj_SetRotation;
-
-typedef struct {
-    u8 pad[0x84];
-    MdlInst **x84;
-    u8 pad88[8];
-    s32 x90;
-    u8 pad94[0x14];
-    Flags8 xA8;
-} Node_ItemObj_SetAnim;
-
-typedef struct {
-    f32 p0[4];
-    f32 p1[4];
-} Ray;
-
-typedef struct {
-    f32 x0;
-    f32 x4;
-    s32 pad8[7];
-    s32 hit;
-    s32 pad28[6];
-} Res;
-
-typedef struct {
-    u8 p : 6;
-    u8 v : 1;
-} BF6;
-
-typedef struct {
-    u8 pad[8];
-    Obj3D *t[2][16];
-} Tbl;
-
-extern Tbl item_object_spawn_bss_004AC5A0;
-
 static void *ItemMdl_NextRequest(void);
 static void ItemMdl_Spawn(Obj3D *o, s32 *a1);
 static s32 ItemObj_TestVisible(MapObjArea **a0, s16 bit);
@@ -631,47 +581,45 @@ void ItemObj_Draw(void) {
     Mdl_FlushLayer();
 }
 
-void ItemObj_SetRotation(s32 o_in, s32 id) {
-    O_ItemObj_SetRotation *o = (O_ItemObj_SetRotation *)o_in;
+void ItemObj_SetRotation(Obj3D *o, s32 id) {
     u8 v;
     s32 w;
 
-    if (o != NULL && (o->f.b & 1)) {
-        if (o->x90 != 0) {
+    if (o != NULL && (o->unk_A8.b & 1)) {
+        if (o->tex_anim != 0) {
             v = (u8)id;
         } else {
-            v = (*(***o->m)->tbl + o->x90 * 16)[id];
+            v = ((*(*o->mdl)->res)->file->addr + o->tex_anim * 16)[id];
         }
         w = v;
-        if ((***o->m)->n != 0) {
-            Mdl_SetBoneRotation(*o->m, w, 1.0f, 0.0f, 0.0f);
-            o->f.f.b3 = 1;
-            o->f.f.b4 = 0;
-            o->f.f.b5 = 0;
+        if ((*(*o->mdl)->res)->motion_count != 0) {
+            Mdl_SetBoneRotation(*o->mdl, w, 1.0f, 0.0f, 0.0f);
+            o->unk_A8.f.b3 = 1;
+            o->unk_A8.f.b4 = 0;
+            o->unk_A8.f.b5 = 0;
         }
     }
 }
 
-static inline u8 get(Node_ItemObj_SetAnim *o, s32 a1) {
-    if (o->x90 != 0) {
+static inline u8 get(Obj3D *o, s32 a1) {
+    if (o->tex_anim != 0) {
         return a1;
     }
-    return ((*(*o->x84)->res)->file->addr + o->x90 * 16)[a1];
+    return ((*(*o->mdl)->res)->file->addr + o->tex_anim * 16)[a1];
 }
 
-void ItemObj_SetAnim(s32 o_in, s32 a1) {
-    Node_ItemObj_SetAnim *o = (Node_ItemObj_SetAnim *)o_in;
+void ItemObj_SetAnim(Obj3D *o, s32 a1) {
     s32 v;
     MdlInst *a;
 
-    if (o != NULL && o->xA8.f.b0) {
+    if (o != NULL && o->unk_A8.f.b0) {
         v = get(o, a1);
-        a = *o->x84;
+        a = *o->mdl;
         if ((*a->res)->motion_count != 0) {
             Mdl_SetBoneRotation(a, v, 1.0f, 0.0f, 0.0f);
-            o->xA8.f.b3 = 0;
-            o->xA8.f.b4 = 1;
-            o->xA8.f.b5 = 0;
+            o->unk_A8.f.b3 = 0;
+            o->unk_A8.f.b4 = 1;
+            o->unk_A8.f.b5 = 0;
         }
     }
 }
@@ -955,8 +903,8 @@ void ItemObj_BindCaps(void) {
 }
 
 void ItemObj_DropToGround(MapObjArea **arg0, Obj3D *obj, MapObjArea *unused2) {
-    Res res;
-    Ray ray;
+    CollHit res;
+    CollLine ray;
     s32 i;
     s32 side;
 
@@ -967,12 +915,12 @@ void ItemObj_DropToGround(MapObjArea **arg0, Obj3D *obj, MapObjArea *unused2) {
     if (obj->item_id == -1) {
         return;
     }
-    sceVu0CopyVector(ray.p0, &obj->m.m[3]);
-    ray.p0[3] = 1.0f;
-    sceVu0CopyVector(ray.p1, &obj->m.m[3]);
-    ray.p1[3] = 1.0f;
-    ray.p1[1] += 60000.0f;
-    memset(&res, 0, 0x40);
+    sceVu0CopyVector(ray.start, &obj->m.m[3]);
+    ray.start[3] = 1.0f;
+    sceVu0CopyVector(ray.end, &obj->m.m[3]);
+    ray.end[3] = 1.0f;
+    ray.end[1] += 60000.0f;
+    memset(&res, 0, sizeof(CollHit));
     if (arg0 == map_areas[0]) {
         side = 0;
     }
@@ -983,33 +931,33 @@ void ItemObj_DropToGround(MapObjArea **arg0, Obj3D *obj, MapObjArea *unused2) {
         MapObjArea **p = map_areas[side];
 
         if (p != 0) {
-            MapColl_RayVsObjects(*p, (void *)(&res), (void *)(&ray), 6, 3);
-            if (res.hit != 0) {
+            MapColl_RayVsObjects(*p, &res, &ray, 6, 3);
+            if (res.group_counts != 0) {
                 break;
             }
         }
         side = !side;
     }
-    if (res.hit != 0) {
-        obj->unk_B0 = res.x4 - obj->offset.y;
+    if (res.group_counts != 0) {
+        obj->unk_B0 = res.contact[0][1] - obj->offset.y;
     } else {
         obj->unk_B0 = 50000.0f;
     }
     obj->unk_A8.f.b6 = 1;
 }
 
-s32 ItemObj_FindGround(MapObjArea **arg0, f32 *pos, f32 *out) {
-    Res res;
-    Ray ray;
+s32 ItemObj_FindGround(MapObjArea **arg0, Vec *pos, f32 *out) {
+    CollHit res;
+    CollLine ray;
     s32 i;
     s32 side;
 
     side = 0;
-    sceVu0CopyVector(ray.p0, pos);
-    ray.p0[3] = 1.0f;
-    sceVu0CopyVector(ray.p1, ray.p0);
-    ray.p1[1] += 60000.0f;
-    memset(&res, 0, 0x40);
+    sceVu0CopyVector(ray.start, pos);
+    ray.start[3] = 1.0f;
+    sceVu0CopyVector(ray.end, ray.start);
+    ray.end[1] += 60000.0f;
+    memset(&res, 0, sizeof(CollHit));
     if (arg0 == map_areas[0]) {
         side = 0;
     }
@@ -1020,9 +968,9 @@ s32 ItemObj_FindGround(MapObjArea **arg0, f32 *pos, f32 *out) {
         MapObjArea **p = map_areas[side];
 
         if (p != 0) {
-            MapColl_RayVsObjects(*p, (void *)(&res), (void *)(&ray), 6, 3);
-            if (res.hit != 0) {
-                *out = res.x4;
+            MapColl_RayVsObjects(*p, &res, &ray, 6, 3);
+            if (res.group_counts != 0) {
+                *out = res.contact[0][1];
                 return 1;
             }
         }
@@ -1045,9 +993,8 @@ Obj3D *ItemObj_AllocSlot(s16 id, u8 side) {
     }
     for (k = 0; k < ents[id].unk_08; k++) {
         for (i = 0; i < 16; i++) {
-            if (ents[item_object_spawn_bss_004AC5A0.t[side][i]->item_id].unk_08 <= k) {
-                ItemObj_Free(
-                        (void *)(*(Obj3D *volatile *)&item_object_spawn_bss_004AC5A0.t[side][i]));
+            if (ents[item_object_spawn_bss_004AC5A0.list[side][i]->item_id].unk_08 <= k) {
+                ItemObj_Free(item_object_spawn_bss_004AC5A0.list[side][i]);
                 for (m = 0; m < 16; m++) {
                     if (item_object_bss_004AC970[side][m].item_id == -1) {
                         return &item_object_bss_004AC970[side][m];
