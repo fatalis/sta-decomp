@@ -253,8 +253,6 @@ segments:
       - [0x02F0F0, c, game/sound/snd_bank_iop_transfer_b]
       - [0x02F3A0, c, game/sound/sound_emitter]
       - [0x031970, c, game/gfx/screen_fx_draw]
-      - [0x0329D0, c, game/gfx/screen_fx_begin]
-      - [0x032A70, c, game/gfx/screen_fx_model]
       - [0x032BA0, c, game/entity/combat_home_action]
       - [0x032DB0, c, game/entity/combat]
       - [0x036400, c, game/enemy/enemy_ai]
@@ -290,7 +288,6 @@ segments:
       - [0x046B90, c, game/math/cos_table_lookup]
       - [0x046C00, c, game/math/cos_table]
       - [0x046C70, c, game/entity/projectile_find]
-      - [0x046EF0, c, game/entity/proj_find_enemy_in_cone]
       - [0x0470F0, c, game/map/map_line]
       - [0x0472A0, c, game/entity/projectile_target]
       - [0x048120, c, game/effect/fx_proc]
@@ -302,12 +299,10 @@ segments:
       - [0x050020, c, game/collision/collision]
       - [0x0520E0, c, game/collision/collision_test]
       - [0x0531A0, c, game/core/pool_list]
-      - [0x053740, c, game/gfx/gs_packet_begin]
-      - [0x053770, c, game/gfx/gs_packet]
+      - [0x053740, c, game/gfx/gs_packet]
       - [0x055AC0, c, game/gfx/draw]
       - [0x056AF0, c, game/gfx/screen_fx_flash]
       - [0x057320, c, game/gfx/screen_fx]
-      - [0x059970, c, game/gfx/screen_fx_update]
       - [0x059D10, c, game/core/archive]
       - [0x05A080, c, game/core/file]
       - [0x05B110, c, game/gfx/light]
@@ -318,8 +313,6 @@ segments:
       - [0x05CD30, c, game/gfx/light_default]
       - [0x05D580, c, game/ui/glow_get]
       - [0x05D5A0, c, game/gfx/glow]
-      - [0x05DBF0, c, game/gfx/glow_add]
-      - [0x05DD90, c, game/gfx/glow_init]
       - [0x05DEB0, c, game/math/vec_dist_sq_xz]
       - [0x05DF90, c, game/math/lerpf]
       - [0x05DFA0, c, game/math/quat_slerp]
@@ -328,9 +321,7 @@ segments:
       - [0x05ED20, c, game/core/random_next]
       - [0x05ED70, c, game/math/noise_eval]
       - [0x05F040, c, game/math/noise_fbm]
-      - [0x05F540, c, game/input/input_update]
-      - [0x05FC10, c, game/input/input]
-      - [0x05FC60, c, game/input/input_init]
+      - [0x05F540, c, game/input/input]
       - [0x05FD90, c, game/input/vibration]
       - [0x060370, c, game/effect/fx_update_particle]
       - [0x061030, c, game/math/deg_to_rad]
@@ -357,7 +348,6 @@ segments:
       - [0x0745D0, c, game/model/model_destroy]
       - [0x0746A0, c, game/gfx/texture_anim]
       - [0x075CD0, c, game/gfx/texture]
-      - [0x0777C0, c, game/gfx/tex_resident]
       - [0x077AF0, c, game/gfx/texture_hash]
       - [0x0781A0, c, game/gfx/vram_init]
       - [0x078760, c, game/core/timer]
@@ -767,7 +757,7 @@ segments:
       - { start: 0x101E80, type: .sbss, vram: 0x00201E88, name: game/core/game_main }
       - { start: 0x101E80, type: .sbss, vram: 0x00201EBC, name: game/sound/sound }
       - { start: 0x101E80, type: .sbss, vram: 0x00201ED8, name: game/sound/sound_emitter }
-      - { start: 0x101E80, type: .sbss, vram: 0x00201EEC, name: game/gfx/screen_fx_begin }
+      - { start: 0x101E80, type: .sbss, vram: 0x00201EEC, name: game/gfx/screen_fx_draw }
       - { start: 0x101E80, type: .sbss, vram: 0x00201F10, name: game/enemy/enemy_ai }
       - { start: 0x101E80, type: .sbss, vram: 0x00201F14, name: game/entity/actors }
       - { start: 0x101E80, type: .sbss, vram: 0x00201F18, name: game/enemy/enemy_global }
@@ -784,7 +774,6 @@ segments:
       - { start: 0x101E80, type: .sbss, vram: 0x00201FE8, name: game/effect/sfx_system }
       - { start: 0x101E80, type: .sbss, vram: 0x00201FEC, name: game/model/model }
       - { start: 0x101E80, type: .sbss, vram: 0x0020200C, name: game/gfx/texture }
-      - { start: 0x101E80, type: .sbss, vram: 0x00202018, name: game/gfx/tex_resident }
       - { start: 0x101E80, type: .sbss, vram: 0x0020201C, name: game/core/timer }
       - { start: 0x101E80, type: .sbss, vram: 0x00202028, name: game/core/lz }
       - { start: 0x101E80, type: .sbss, vram: 0x00202030, name: game/script/map_command }
@@ -870,10 +859,10 @@ segments:
       - { start: 0x101E80, type: .bss, vram: 0x0030A290, name: game/gfx/light }
       - { start: 0x101E80, type: .bss, vram: 0x0030C3E0, name: game/gfx/point_light }
       - { start: 0x101E80, type: .bss, vram: 0x0030D0E0, name: game/gfx/light_default }
-      - { start: 0x101E80, type: .bss, vram: 0x0030D180, name: game/gfx/glow_init }
+      - { start: 0x101E80, type: .bss, vram: 0x0030D180, name: game/gfx/glow }
       - { start: 0x101E80, type: .bss, vram: 0x003139A0, name: game/math/quat }
       - { start: 0x101E80, type: .bss, vram: 0x003139B0, name: game/math/noise_fbm }
-      - { start: 0x101E80, type: .bss, vram: 0x00317230, name: game/input/input_update }
+      - { start: 0x101E80, type: .bss, vram: 0x00317230, name: game/input/input }
       - { start: 0x101E80, type: .bss, vram: 0x003172E0, name: game/input/vibration }
       - { start: 0x101E80, type: .bss, vram: 0x003174F0, name: game/effect/fx }
       - { start: 0x101E80, type: .bss, vram: 0x0033E500, name: game/effect/light_tex }

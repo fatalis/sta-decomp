@@ -200,8 +200,6 @@ src/game/sound/sound_bank_step.c
 src/game/sound/snd_bank_iop_transfer_b.c
 src/game/sound/sound_emitter.c
 src/game/gfx/screen_fx_draw.c
-src/game/gfx/screen_fx_begin.c
-src/game/gfx/screen_fx_model.c
 src/game/entity/combat_home_action.c
 src/game/entity/combat.c
 src/game/enemy/enemy_ai.c
@@ -237,7 +235,6 @@ src/game/entity/projectile_spawn.c
 src/game/math/cos_table_lookup.c
 src/game/math/cos_table.c
 src/game/entity/projectile_find.c
-src/game/entity/proj_find_enemy_in_cone.c
 src/game/map/map_line.c
 src/game/entity/projectile_target.c
 src/game/effect/fx_proc.c
@@ -249,12 +246,10 @@ src/game/collision/coll_ray_vs_model.c
 src/game/collision/collision.c
 src/game/collision/collision_test.c
 src/game/core/pool_list.c
-src/game/gfx/gs_packet_begin.c
 src/game/gfx/gs_packet.c
 src/game/gfx/draw.c
 src/game/gfx/screen_fx_flash.c
 src/game/gfx/screen_fx.c
-src/game/gfx/screen_fx_update.c
 src/game/core/archive.c
 src/game/core/file.c
 src/game/gfx/light.c
@@ -266,8 +261,6 @@ src/game/gfx/light_default.c
 src/game/math/vec_constants.c
 src/game/ui/glow_get.c
 src/game/gfx/glow.c
-src/game/gfx/glow_add.c
-src/game/gfx/glow_init.c
 src/game/math/vec_dist_sq_xz.c
 src/game/math/lerpf.c
 src/game/math/quat_slerp.c
@@ -276,9 +269,7 @@ src/game/math/matrix_lerp.c
 src/game/core/random_next.c
 src/game/math/noise_eval.c
 src/game/math/noise_fbm.c
-src/game/input/input_update.c
 src/game/input/input.c
-src/game/input/input_init.c
 src/game/input/vibration.c
 src/game/effect/fx_update_particle.c
 src/game/math/deg_to_rad.c
@@ -305,7 +296,6 @@ src/game/model/mdl_create_instance.c
 src/game/model/model_destroy.c
 src/game/gfx/texture_anim.c
 src/game/gfx/texture.c
-src/game/gfx/tex_resident.c
 src/game/gfx/texture_hash.c
 src/game/effect/sfx_tag.c
 src/game/model/alpha_test_refs.c

@@ -1,6 +1,7 @@
 #include "game/gfx.h"
 #include "game/gfx_types.h"
 #include "game/math.h"
+#include "sdk/string.h"
 
 void Glow_OffsetAll(Vec *offset) {
     s32 i;
@@ -159,3 +160,47 @@ void Glow_Release(s32 id) {
     glow_pool.free[glow_pool.free_count++] = id;
     glow_pool.count--;
 }
+
+s32 Glow_Add(s32 kind, Vec *pos, Vec *color, f32 radius, f32 height) {
+    f32 pos_reg[4];
+    f32 color_reg[4];
+    Glow *glow;
+    s32 i;
+    s32 idx;
+
+    idx = glow_pool.free[--glow_pool.free_count];
+    glow = &glows[idx];
+    memset(glow, 0, sizeof(*glow));
+    sceVu0CopyVector(pos_reg, pos);
+    sceVu0CopyVector(color_reg, color);
+    color_reg[3] = height;
+    pos_reg[3] = -1.0f / (radius * radius);
+    glow->radius = radius;
+    glow->height = height;
+    glow->flags = 0;
+    glow->used = 1;
+    glow->kind = kind;
+    glow_pool.lists[kind].idx[glow_pool.lists[kind].n++] = idx;
+    for (i = 0; i < 2; i++) {
+        sceVu0CopyVector(glow->regs[i].pos, pos_reg);
+        sceVu0CopyVector(glow->regs[i].color, color_reg);
+    }
+    sceVu0CopyVector(glow->pos, pos_reg);
+    return idx;
+}
+
+void Glow_Init(void) {
+    s32 i;
+
+    glow_pool.count = 0;
+    glow_pool.free_count = 0x100;
+    for (i = 7; i >= 0; i--) {
+        glow_pool.lists[i].n = 0;
+    }
+    for (i = 0; i < 0x100; i++) {
+        glow_pool.free[0xFF - i] = i;
+    }
+}
+
+Glow glows[0x100];
+GlowPool glow_pool;

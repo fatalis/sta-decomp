@@ -8,6 +8,11 @@
 #include "sdk/libdma.h"
 #include "sdk/eeregs.h"
 
+void GsPkt_BeginFrame(void) {
+    GsPkt_ResetFrame();
+    GsPkt_Flush();
+}
+
 static void Gfx_BuildViewMatrices(void);
 
 GsPacket gs_pkt;
