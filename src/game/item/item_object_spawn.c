@@ -3,6 +3,7 @@
 #include "sdk/string.h"
 #include "game/map.h"
 #include "game/effect.h"
+#include "game/file_hash.h"
 
 /* The item overlay file Item_LoadTables reads: a header, then count ItemOverlay records. */
 typedef struct {
@@ -645,7 +646,7 @@ void Item_LoadTables(MemPool *pool) {
     s16 unused_id;
 
     size = 0;
-    Arc_LoadFile(0x0DBC359C, pool, &hdr, &size);
+    Arc_LoadFile(FILE_ITEM_OVERLAY, pool, &hdr, &size);
     file = *hdr;
     rec = (ItemOverlay *)(file + 1);
     for (i = 0; i < file->count; i++, rec++) {
@@ -738,7 +739,7 @@ s32 Item_LoadTableB(MemPool *pool) {
     u32 *file;
     s32 body;
 
-    Arc_LoadFile(0x48F91304, pool, &hdr, &size);
+    Arc_LoadFile(FILE_ITEM_TABLE, pool, &hdr, &size);
     file = *hdr;
     switch (file[0]) {
     case 0x4D505449:

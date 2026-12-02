@@ -2,6 +2,7 @@
 #include "sdk/string.h"
 #include "game/core.h"
 #include "game/save.h"
+#include "game/file_hash.h"
 
 /* The icon files the card browser shows for the save: normal, being copied, being deleted. */
 typedef struct {
@@ -25,11 +26,11 @@ void Game_InitSaveIcon(void) {
     FileHandle *file;
     s32 size;
 
-    file = Arc_FindByHash(0x943CDF5F);
+    file = Arc_FindByHash(FILE_SAVE_ICON);
     buf_size = File_GetBufSize(file);
     size = File_GetSize(file);
     File_Close(file);
-    Arc_LoadFileTo(0x943CDF5F, save_icon_data, buf_size);
+    Arc_LoadFileTo(FILE_SAVE_ICON, save_icon_data, buf_size);
     files = save_icon_files;
     sceVu0Normalize(save_icon_light_dir, save_icon_light_dir);
     memset(&icon, 0, sizeof(icon));

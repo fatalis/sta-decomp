@@ -1,5 +1,6 @@
 #include "game/ui.h"
 #include "game/ee.h"
+#include "game/file_hash.h"
 
 /* A glyph of the font file: GsGlyph's layout, its sizes read unsigned here. */
 typedef struct {
@@ -206,8 +207,8 @@ void Font_Load(MemPool *pool) {
     u32 size;
 
     font_pool = pool;
-    Arc_LoadFile(0x84A34CE9, pool, &font_tex_file, &size);
-    Arc_LoadFile(0x84A23D27, pool, &font_file, &size);
+    Arc_LoadFile(FILE_FONT_TDC, pool, &font_tex_file, &size);
+    Arc_LoadFile(FILE_FONT_GLYPHS, pool, &font_file, &size);
     font_textures[0] = Tex_Find(Tex_HashName("sta_font_00"), font_tex_file);
     font_textures[1] = Tex_Find(Tex_HashName("sta_font_01"), font_tex_file);
     font_textures[2] = Tex_Find(Tex_HashName("sta_font_02"), font_tex_file);

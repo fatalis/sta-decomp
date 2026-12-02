@@ -13,6 +13,7 @@
 #include "game/enemy.h"
 #include "sdk/stdlib.h"
 #include "game/item_id.h"
+#include "game/file_hash.h"
 
 PlayerData player_data_storage;
 Vec player_climb_normal;
@@ -4601,7 +4602,7 @@ void Player_InitActor(Actor *actor, f32 dt) {
     ctl->body->ctl.weapon_r_id = -1;
     ctl->body->ctl.weapon_l_id = -1;
     ctl->weapon_type = 0;
-    Arc_LoadFile(0x374169A, enemy_pool, &ctl->textures, (u32 *)&size);
+    Arc_LoadFile(FILE_PLAYER_TEX, enemy_pool, &ctl->textures, (u32 *)&size);
     ctl->scope_tex = Tex_Find(Tex_HashName("RIFLE01"), ctl->textures);
     ctl->status_tex = Tex_Find(Tex_HashName("JYO"), ctl->textures);
     ctl->tex[0] = Tex_Find(Tex_HashName("DM_09"), ctl->textures);
