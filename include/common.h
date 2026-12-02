@@ -23,11 +23,6 @@ typedef union {
     Vec v;
 } Qword;
 
-typedef union {
-    u128 q[2];
-    u32 w[8];
-} Qword2;
-
 typedef struct {
     f32 x, y;
 } Vec2;
@@ -39,11 +34,6 @@ typedef struct {
 typedef struct {
     u8 r, g, b, a;
 } Color;
-
-typedef union {
-    u32 w;
-    u8 b[4];
-} ColorWord;
 
 /* One flag byte; bN is the bitfield declared after N bits. */
 typedef union {
@@ -59,19 +49,6 @@ typedef union {
         u8 b7 : 1;
     } f;
 } Flags8;
-
-typedef union {
-    u8 b;
-    struct {
-        u8 b0 : 1;
-        u8 b1 : 1;
-        u8 b2 : 1;
-        u8 b3 : 1;
-        u8 b4 : 1;
-        u8 b5 : 1;
-        u8 b6 : 2;
-    } f;
-} Flags8_6x2;
 
 /* One byte of single-bit flags (Flags8 is the same in a union with the byte). */
 typedef struct {
@@ -129,35 +106,9 @@ typedef struct {
 } Word2;
 
 typedef struct {
-    s32 a;
-    s32 b;
-    s32 c8;
-    s32 c;
-} Word4;
-
-typedef struct {
     Vec p;
     Vec d;
 } Rec20;
-
-typedef struct {
-    u128 q[4];
-} Quad4;
-
-typedef struct {
-    s32 w[16];
-} Word16;
-
-typedef struct {
-    unsigned char : 2;
-    unsigned char f : 1;
-    char pad[15];
-} Rec10;
-
-typedef struct {
-    unsigned char f : 1;
-    char pad[15];
-} Rec10B;
 
 typedef union {
     u128 q;
@@ -178,23 +129,6 @@ typedef struct {
 } Rec4B;
 
 typedef struct {
-    unsigned char : 4;
-    unsigned char f : 1;
-    char pad[15];
-} Rec10G;
-
-typedef struct {
-    unsigned char : 1;
-    unsigned char f : 1;
-    char pad[15];
-} Rec10H;
-
-typedef struct {
-    s32 a;
-    s32 b;
-} Word2B;
-
-typedef struct {
     s32 x0;
     s32 x4;
     s32 x8;
@@ -202,23 +136,8 @@ typedef struct {
 } Word4B;
 
 typedef struct {
-    unsigned char : 1;
-    unsigned char f : 1;
-} Rec1;
-
-/* Plain records the units spelled alike, named by their shape (rename when the use is clear). */
-typedef struct {
-    f32 a[4];
-    f32 b[4];
-} Float8;
-
-typedef struct {
     u8 b[4];
 } Byte4;
-
-typedef struct {
-    u8 a, b, c, d;
-} Rec4a;
 
 typedef struct {
     f32 x, y, z;
@@ -231,38 +150,14 @@ typedef struct {
 } Rec40a;
 
 typedef struct {
-    u8 p : 1;
-    u8 v : 1;
-} Rec1a;
-
-typedef struct {
-    u8 pad[0x22];
-    s16 x22;
-} Rec24;
-
-typedef struct {
     u8 pad[0x16];
     u16 x16;
 } Rec18;
 
 typedef struct {
-    u8 pad[2];
-    u8 x2;
-} Byte3;
-
-typedef struct {
     f32 a;
     f32 b;
 } Float2;
-
-typedef struct {
-    u8 pad[0xE];
-    u16 xE;
-} Rec10a;
-
-typedef struct {
-    f32 v[8];
-} Float8a;
 
 typedef struct {
     u8 b0 : 1;
@@ -272,30 +167,9 @@ typedef struct {
 
 typedef struct {
     u8 b0 : 1;
-} Rec1c;
-
-typedef struct {
-    u8 b[0x40];
-} Byte64;
-
-typedef struct {
-    u8 b0 : 1;
-    u8 b1 : 1;
-    u8 b2 : 1;
-    u8 b3 : 1;
-    u8 b4 : 1;
-} Rec1d;
-
-typedef struct {
-    u8 b0 : 1;
     u8 b1 : 1;
     u8 b2 : 1;
 } Rec1e;
-
-typedef struct {
-    u8 p : 2;
-    u8 v : 1;
-} Rec1f;
 
 typedef struct {
     u16 v[8];

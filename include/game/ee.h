@@ -7,6 +7,11 @@
 
 /* The memory-card driver state. Mc_Start* fill the request fields and set cmd,
  * Mc_Step* advance step. */
+typedef union {
+    u32 w;
+    u8 b[4];
+} ColorWord;
+
 typedef struct {
     s32 type[2][4]; /* 0x00 [port][slot] */
     s32 free[2][4]; /* 0x20 */

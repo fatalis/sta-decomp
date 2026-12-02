@@ -5,6 +5,10 @@
 #include "common.h"
 
 /* The damage part of an attack (GAME.md, Damage): copied in two rows (head, tail). */
+typedef struct {
+    f32 v[8];
+} Float8a;
+
 typedef struct AttackDamage {
     union {
         struct {

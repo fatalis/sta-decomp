@@ -8,6 +8,19 @@
 #include "game/math.h"
 
 /* A colour as a word, as bytes and as channels. */
+typedef union {
+    u8 b;
+    struct {
+        u8 b0 : 1;
+        u8 b1 : 1;
+        u8 b2 : 1;
+        u8 b3 : 1;
+        u8 b4 : 1;
+        u8 b5 : 1;
+        u8 b6 : 2;
+    } f;
+} Flags8_6x2;
+
 typedef struct {
     union {
         u32 w;

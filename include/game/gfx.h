@@ -237,7 +237,6 @@ typedef struct {
 } GsPacket;
 
 extern GsPacket gs_packet_002F1940;
-extern f32 D_002F1AD4[];
 /* The display's double buffer (Gfx_FlipBuffers swaps it each frame), and a copy of it set up for
    drawing context 2. */
 extern sceGsDBuff gs_dbuff;
@@ -253,7 +252,6 @@ extern Mtx game_main_bss_002F1880;
 extern Mtx game_main_bss_002F18C0;
 extern Mtx game_main_bss_002F1900;
 extern Mtx mdl_draw_with_overlay_bss_002F15C0;
-extern u8 screen_fx_bss_002F2078[];
 extern const s8 texture_find_rodata_001FB8F8[];
 extern const s8 texture_find_rodata_001FB908[];
 
