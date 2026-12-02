@@ -71,7 +71,7 @@ static inline s32 release(s32 i) {
     return 1;
 }
 
-s32 GlowFx_Stop(s32 i, s32 unused, f32 t) {
+s32 GlowFx_Stop(f32 t, s32 i) {
     if (!valid_GlowFx_Stop(i)) {
         return 0;
     }

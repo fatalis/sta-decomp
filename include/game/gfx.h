@@ -279,6 +279,7 @@ void Gfx_SetFogScale(f32);
 void Gfx_WaitDraw(void);
 void GlowFx_Init(void);
 s32 GlowFx_Start(void);
+s32 GlowFx_Stop(f32 t, s32 i);
 s32 GlowFx_StopAll(void);
 void GlowFx_Update(f32);
 s32 Glow_DrawList(s32, s32 *);

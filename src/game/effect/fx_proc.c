@@ -336,7 +336,6 @@ extern const f32 fx_proc_rodata_001FB738[0x2];
 void Proj_SpawnAttack(void *, void *, u8, u32);
 void Combat_ProcessHitWrap(s32, void *, s8 *, s32);
 f64 dpadd(f64, f64);
-void GlowFx_Stop(f32, s32);
 
 /* FxProc_InitChase____ */
 /* FxProc_InitChase____ */
