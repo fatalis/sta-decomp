@@ -11,10 +11,10 @@ How sure the name is accurate and representative:
 
 | certainty | meaning | functions |
 | ---: | --- | ---: |
-| 3 | clear evidence in the function itself (file-path strings, SDK calls, an unambiguous body) | 156 |
-| 2 | well supported by its callees and callers, or by the game data its body reads | 302 |
-| 1 | subsystem clear, exact role guessed; or a purely mechanical name (`Enemy_Get5B4b5`) | 688 |
-| 0 | best guess from shape and callees | 1077 |
+| 3 | clear evidence in the function itself (file-path strings, SDK calls, an unambiguous body) | 171 |
+| 2 | well supported by its callees and callers, or by the game data its body reads | 330 |
+| 1 | subsystem clear, exact role guessed; or a purely mechanical name (`Enemy_Get5B4b5`) | 684 |
+| 0 | best guess from shape and callees | 1038 |
 
 Evidence is what this repository's code and the retail disc show. A name
 shared with another game's decompilation (King's Field IV) is not evidence on
@@ -277,6 +277,50 @@ A certainty change without a rename is logged the same way.
 | 2026-12-01 | `001D6FE8` | `Mc_GetCardTypeRaw` -> `Mc_GetInfoResult`, 0 -> 2 | returns McState.res[port][slot], the sceMcGetInfo result Mc_StepGetInfo stores; not the card type |
 | 2026-12-01 | `001D7078` | `Mc_GetFormatRaw` -> `Mc_GetCardType`, 0 -> 2 | returns McState.type[port][slot], the card type sceMcGetInfo reports (2 PS2 card, 3 PocketStation in Mc_GetCardStatus); not the format |
 | 2026-12-01 | `001D70A8` | `Mc_GetState` -> `Mc_GetError`, 1 -> 2 | returns McState.err, the error code each Mc_Step* sets (100 on a failed SDK call); SaveSys compares it with 100 |
+| 2026-12-01 | `00165260` | `Script_StoreLocal` -> `Script_StoreStack`, 0 -> 3 | writes the value at off in the slot's stack window (stack_base + 0x158), the mirror of Script_LoadStack; Script_OpArith calls it for destination kind 2 |
+| 2026-12-01 | `00165400` | `Script_LoadLocal` -> `Script_StoreTable`, 1 -> 3 | writes the value into variable table key & 0xFF (script_local_ptrs, the enemy and map tables) at off; Script_OpArith calls it for destination kind 1, it loads nothing |
+| 2026-12-01 | `00165770` | `Script_LoadLocalB` -> `Script_LoadTable`, 1 -> 3 | reads variable table key & 0xFF at off into the operand; Script_FetchOperand calls it for kind 1 beside Script_LoadStack (2) and Script_LoadGlobal (3) |
+| 2026-12-01 | `0017ECD0` | `MapCmd_GetItemName` -> `MapCmd_ShowMessage`, 0 -> 2 | shows Msg_GetText(arg 0) with Msg_ShowWrap and stores its result in arg 1 |
+| 2026-12-01 | `0017ED20` | `MapCmd_GetObjectName` -> `MapCmd_ShowMapMessage`, 0 -> 2 | shows the area's message Map_FindMessage(id / 1000, id % 1000) with Msg_ShowWrap and stores its result in arg 1 |
+| 2026-12-01 | `0017A850` | `MapCmd_SetMapVar` -> `MapCmd_SetGroupOverride`, 0 -> 2 | calls Map_SetGroupOverride(arg 0, arg 1) for areas below 201 |
+| 2026-12-01 | `0017A890` | `MapCmd_GetFlagWord` -> `MapCmd_GetFlagByte`, 0 -> 2 | returns byte arg 1 of map state arg 0's flag words (MapState_GetWord(map, byte / 4) >> byte % 4 * 8) as a u8 |
+| 2026-12-01 | `0017A920` | `MapCmd_SetFlagBits` -> `MapCmd_SetFlagByte`, 0 -> 2 | replaces byte arg 1 of map state arg 0's flag words with arg 2 (mask and shift by byte % 4) |
+| 2026-12-01 | `0017AA40` | `MapCmd_GetPlayerStat` -> `MapCmd_GetButtonPressed`, 0 -> 3 | returns input_ports[0].pressed masked with one of twelve button bits picked by arg 0; no player stat is read |
+| 2026-12-01 | `0017B730` | `MapCmd_GetDoorState` -> `MapCmd_GetAnimState`, 0 -> 2 | returns MapObj_GetAnimState(arg 0, arg 1) |
+| 2026-12-01 | `0017B780` | `MapCmd_SetDoor` -> `MapCmd_SetAnimState`, 0 -> 2 | calls MapObj_SetAnimState(arg 0, arg 1, arg 2) |
+| 2026-12-01 | `0017B7A0` | `MapCmd_GetValue` -> `MapCmd_GetPlayerAreaId`, 0 -> 3 | stores the id of player_map_area's area, 0 when the player stands in none |
+| 2026-12-01 | `0017C490` | `MapCmd_SetCameraPath` -> `MapCmd_SetBgColor`, 0 -> 2 | passes its five arguments to MapObj_SetBgColor |
+| 2026-12-01 | `0017C4B0` | `MapCmd_GetCameraState` -> `MapCmd_GetBgColor`, 0 -> 2 | calls MapObj_GetBgColor(arg 0, &arg 1..4) |
+| 2026-12-01 | `0017C6D0` | `MapCmd_SetObjParam` -> `MapCmd_SetNodeFlag`, 0 -> 2 | calls MapObj_SetNodeFlag(arg 0, arg 1, arg 2) |
+| 2026-12-01 | `0017C6F0` | `MapCmd_FadeLight` -> `MapCmd_LerpLight`, 0 -> 3 | sets light arg 1 to light arg 2 * (1 - t) + light arg 3 * t (colour, range, intensity, exponent), as MapCmd_LerpFog does for fogs |
+| 2026-12-01 | `0017C930` | `MapCmd_ResetObjects` -> `MapCmd_SetRespawn`, 0 -> 3 | sets or clears the spawn's bit in MapObjArea.respawn_enabled (clearing respawn_held when set) for spawn id arg 1 of area arg 0 |
+| 2026-12-01 | `0017C2A0` | `MapCmd_WaitEvent` -> `MapCmd_AdjustBusy`, 0 -> 2 | moves map_busy_count down (mode 0) or up (mode 1) within limits picked by arg 1, reports in arg 2 whether it moved, and calls Game_SetBusy(count > 0) |
+| 2026-12-01 | `0017CC80` | `MapCmd_SetItemFlag` -> `MapCmd_DropItem`, 0 -> 2 | calls MapObj_DropItem(arg 0, arg 1) |
+| 2026-12-01 | `0017CE80` | `MapCmd_GetPlayerPos` -> `MapCmd_GetPlayerRotation`, 1 -> 3 | stores the player body's rot x, y, z in degrees; the position is MapCmd_GetPlayerPosB's |
+| 2026-12-01 | `0017CF40` | `MapCmd_SetPlayerPos` -> `MapCmd_SetPlayerRotation`, 1 -> 3 | sets the player body's rot x, y, z from three angles in degrees |
+| 2026-12-01 | `0017CFB0` | `MapCmd_SetPlayerPosVec` -> `MapCmd_SetPlayerPos`, 0 -> 3 | sets the player position to (arg 0, arg 1, arg 2) with Player_SetPosAndGround (runs after MapCmd_SetPlayerPos has become MapCmd_SetPlayerRotation) |
+| 2026-12-01 | `0017D350` | `MapCmd_GetPlayerPosB` -> `MapCmd_GetPlayerPos`, 0 -> 3 | stores Player_GetPosB's x, y, z (runs after MapCmd_GetPlayerPos has become MapCmd_GetPlayerRotation) |
+| 2026-12-01 | `0017D240` | `MapCmd_GetPlayerRot` -> `MapCmd_GetPlayerYaw`, 1 -> 3 | stores the player body's rot y, wrapped to -180..180 degrees |
+| 2026-12-01 | `0017D300` | `MapCmd_GetPlayerVarB` -> `MapCmd_GetHp`, 0 -> 3 | stores PlayerData summary.hp, beside MapCmd_GetMaxHp's hp_max |
+| 2026-12-01 | `0017D0E0` | `MapCmd_GetPlayerFlag` -> `MapCmd_IsPlayerRunning`, 0 -> 3 | stores ActorCtl.running of Player_GetBodyState, 0 without one |
+| 2026-12-01 | `0017D930` | `MapCmd_GetGlobal` -> `MapCmd_GetNewGamePlus`, 0 -> 3 | stores Save_GetNewGamePlus() |
+| 2026-12-01 | `0017CD50` | `MapCmd_SetPlayerFlags` -> `MapCmd_RollStatusEffect`, 0 -> 2 | fills a seven-entry rate array with arg 1 (or 1000000 when arg 2 is 1) at status arg 0 and passes it to Player_RollStatusEffect |
+| 2026-12-01 | `0017D1C0` | `MapCmd_CopyVar` -> `MapCmd_ConvertIntFloat`, 0 -> 2 | mode 0 stores the float arg 1 as an int in arg 0, mode 1 the int arg 0 as a float in arg 1 |
+| 2026-12-01 | `0017E050` | `MapCmd_PlayBgm` -> `MapCmd_RunAction`, 0 -> 2 | runs one of eight actions picked by arg 0 (clear a status, add an item, clear an item's new flag, close the message, set a part's light, play or stop a sound, open the map sheet); no music |
+| 2026-12-01 | `0017E150` | `MapCmd_SetObjectTexture` -> `MapCmd_SetPartLight`, 0 -> 2 | sets MapPart.light_index to v (-1..31) on every part of the area whose id matches; MapCmd_RunAction's mode 6 |
+| 2026-12-01 | `0017E5B0` | `MapCmd_SetSfxParamA` -> `MapCmd_SetSfxAlpha`, 0 -> 2 | calls Sfx_SetAlpha on the effect of the area's sfx entry arg 1 |
+| 2026-12-01 | `0017E760` | `MapCmd_GetSfxParamA` -> `MapCmd_GetSfxAlpha`, 0 -> 2 | stores Sfx_GetAlpha of the area's sfx entry arg 1, -1 when there is none |
+| 2026-12-01 | `0017E940` | `MapCmd_SetSfxParamB` -> `MapCmd_SetSfxScale`, 0 -> 2 | calls Sfx_SetScale on the effect of the area's sfx entry arg 1 |
+| 2026-12-01 | `0017EAF0` | `MapCmd_GetSfxParamB` -> `MapCmd_GetSfxScale`, 0 -> 2 | stores Sfx_GetScale of the area's sfx entry arg 1, -1 when there is none |
+| 2026-12-01 | `0017E260` | `MapCmd_GetSfxState` -> `MapCmd_SetSfxPos`, 0 -> 2 | reads the sfx matrix, puts its translation at args 3-5 (mode 1) or at a node's matrix (mode 2) and writes it back with MapObj_SetSfxMatrix |
+| 2026-12-01 | `0017DD90` | `MapCmd_GetObjectFlag` -> `MapCmd_GetObjectPos`, 0 -> 1 | stores the translation row of the matrix MapObj_SetNodeMatrix(arg 0, arg 1, arg 2, &m) fills in args 3-5; no flag is read |
+| 2026-12-01 | `0017DC00` | `MapCmd_SetLightPos` -> `MapCmd_SpawnSfx`, 0 -> 2 | calls MapObj_SpawnSfx(arg 0, arg 1, &pos, &dir) with two vectors from args 2-7 |
+| 2026-12-01 | `0017DB40` | `MapCmd_SetCameraTarget` -> `MapCmd_SetCameraParams`, 0 -> 2 | passes its four float arguments to Camera_SetParams |
+| 2026-12-01 | `0017DEA0` | `MapCmd_SetObjectAnimB` -> `MapCmd_StartObjectAnim`, 0 -> 2 | calls MapObj_PlayAnim(arg 0, arg 1) |
+| 2026-12-01 | `0017DEB0` | `MapCmd_SetObjectAnimC` -> `MapCmd_StopObjectAnim`, 0 -> 2 | calls MapObj_StopAnim(arg 0, arg 1) |
+| 2026-12-01 | `0017DE40` | `MapCmd_PlayObjectAnim` -> `MapCmd_SetObjectAnimFrame`, 0 -> 2 | calls MapObj_SetAnimFrame on the node with anim, flags, frame and speed from args 2-5 |
+| 2026-12-01 | `0017DEC0` | `MapCmd_GetObjectAnim` -> `MapCmd_GetObjectAnimFrame`, 0 -> 2 | stores MapObj_GetAnimFrameB(arg 0, arg 1, arg 2) |
+| 2026-12-01 | `0017E370` | `MapCmd_SetSfx` -> `MapCmd_SetSfxFlag`, 0 -> 2 | calls MapObj_SetSfxFlag(arg 0, arg 1, arg 2) |
 
 ## Functions
 
@@ -1078,12 +1122,12 @@ A certainty change without a rename is logged the same way.
 | `001650F0` | Script_SetArgU16 | 1 |  |
 | `00165130` | Script_GetArgPtr | 2 |  |
 | `00165150` | Script_ResolveOperand | 1 |  |
-| `00165260` | Script_StoreLocal | 0 |  |
+| `00165260` | Script_StoreStack | 3 | writes the value at off in the slot's stack window (stack_base + 0x158), the mirror of Script_LoadStack; Script_OpArith calls it for destination kind 2 |
 | `00165340` | Script_StoreGlobal | 0 |  |
-| `00165400` | Script_LoadLocal | 1 |  |
+| `00165400` | Script_StoreTable | 3 | writes the value into variable table key & 0xFF (script_local_ptrs, the enemy and map tables) at off; Script_OpArith calls it for destination kind 1, it loads nothing |
 | `001655C0` | Script_LoadStack | 0 |  |
 | `001656B0` | Script_LoadGlobal | 0 |  |
-| `00165770` | Script_LoadLocalB | 1 |  |
+| `00165770` | Script_LoadTable | 3 | reads variable table key & 0xFF at off into the operand; Script_FetchOperand calls it for kind 1 beside Script_LoadStack (2) and Script_LoadGlobal (3) |
 | `00165940` | Script_FetchOperand | 2 |  |
 | `00165A30` | Script_OpArith | 1 |  |
 | `00165DF0` | Script_OpCompare | 1 |  |
@@ -1251,10 +1295,10 @@ A certainty change without a rename is logged the same way.
 | `0017A640` | MapCmd_SetFlag2034 | 0 |  |
 | `0017A650` | MapCmd_FadeTo | 1 |  |
 | `0017A790` | MapCmd_NotifyEnemies | 0 |  |
-| `0017A850` | MapCmd_SetMapVar | 0 |  |
-| `0017A890` | MapCmd_GetFlagWord | 0 |  |
-| `0017A920` | MapCmd_SetFlagBits | 0 |  |
-| `0017AA40` | MapCmd_GetPlayerStat | 0 |  |
+| `0017A850` | MapCmd_SetGroupOverride | 2 | calls Map_SetGroupOverride(arg 0, arg 1) for areas below 201 |
+| `0017A890` | MapCmd_GetFlagByte | 2 | returns byte arg 1 of map state arg 0's flag words (MapState_GetWord(map, byte / 4) >> byte % 4 * 8) as a u8 |
+| `0017A920` | MapCmd_SetFlagByte | 2 | replaces byte arg 1 of map state arg 0's flag words with arg 2 (mask and shift by byte % 4) |
+| `0017AA40` | MapCmd_GetButtonPressed | 3 | returns input_ports[0].pressed masked with one of twelve button bits picked by arg 0; no player stat is read |
 | `0017ABB0` | MapCmd_NopA | 2 |  |
 | `0017ABC0` | MapCmd_NopB | 2 |  |
 | `0017ABD0` | MapCmd_GetLight | 0 |  |
@@ -1265,9 +1309,9 @@ A certainty change without a rename is logged the same way.
 | `0017B410` | MapCmd_SetLightDefB | 2 | writes args 2-5 into row 4 of light definition arg 1 (Map_GetLightDef) and arg 6 into row 5's x unless it is -100, then rebuilds the area's lights (Map_UpdateFog); a second, shorter setter beside MapCmd_SetLightDef |
 | `0017B4D0` | MapCmd_SetLightDef | 3 | writes args 2-15 into rows 1, 3, 4 and 5 (x, y) of light definition arg 1 (Map_GetLightDef), then rebuilds the area's lights (Map_UpdateFog) |
 | `0017B5A0` | MapCmd_GetLightDef | 3 | copies rows 1, 3, 4 and 5 (x, y) of light definition arg 1 (Map_GetLightDef) to result args 2-15, the same fields MapCmd_SetLightDef writes |
-| `0017B730` | MapCmd_GetDoorState | 0 |  |
-| `0017B780` | MapCmd_SetDoor | 0 |  |
-| `0017B7A0` | MapCmd_GetValue | 0 |  |
+| `0017B730` | MapCmd_GetAnimState | 2 | returns MapObj_GetAnimState(arg 0, arg 1) |
+| `0017B780` | MapCmd_SetAnimState | 2 | calls MapObj_SetAnimState(arg 0, arg 1, arg 2) |
+| `0017B7A0` | MapCmd_GetPlayerAreaId | 3 | stores the id of player_map_area's area, 0 when the player stands in none |
 | `0017B800` | MapCmd_ShowObject | 0 |  |
 | `0017B8A0` | MapCmd_HideObject | 0 |  |
 | `0017B930` | MapCmd_FindObjectNode | 0 |  |
@@ -1282,73 +1326,73 @@ A certainty change without a rename is logged the same way.
 | `0017BF50` | MapCmd_GetFog | 2 | finds a fog record of an area by id (Map_FindFog) and copies its fields into the script's arguments |
 | `0017C150` | MapCmd_SetFog | 2 | finds a fog record of an area by id (Map_FindFog) and writes the script's arguments into its fields |
 | `0017C270` | MapCmd_GetTimer | 0 |  |
-| `0017C2A0` | MapCmd_WaitEvent | 0 |  |
-| `0017C490` | MapCmd_SetCameraPath | 0 |  |
-| `0017C4B0` | MapCmd_GetCameraState | 0 |  |
+| `0017C2A0` | MapCmd_AdjustBusy | 2 | moves map_busy_count down (mode 0) or up (mode 1) within limits picked by arg 1, reports in arg 2 whether it moved, and calls Game_SetBusy(count > 0) |
+| `0017C490` | MapCmd_SetBgColor | 2 | passes its five arguments to MapObj_SetBgColor |
+| `0017C4B0` | MapCmd_GetBgColor | 2 | calls MapObj_GetBgColor(arg 0, &arg 1..4) |
 | `0017C540` | MapCmd_GetEnemyRotation | 1 |  |
 | `0017C620` | MapCmd_GetEnemyPosition | 1 |  |
-| `0017C6D0` | MapCmd_SetObjParam | 0 |  |
-| `0017C6F0` | MapCmd_FadeLight | 0 |  |
+| `0017C6D0` | MapCmd_SetNodeFlag | 2 | calls MapObj_SetNodeFlag(arg 0, arg 1, arg 2) |
+| `0017C6F0` | MapCmd_LerpLight | 3 | sets light arg 1 to light arg 2 * (1 - t) + light arg 3 * t (colour, range, intensity, exponent), as MapCmd_LerpFog does for fogs |
 | `0017C890` | MapCmd_RequestEvent | 0 |  |
-| `0017C930` | MapCmd_ResetObjects | 0 |  |
+| `0017C930` | MapCmd_SetRespawn | 3 | sets or clears the spawn's bit in MapObjArea.respawn_enabled (clearing respawn_held when set) for spawn id arg 1 of area arg 0 |
 | `0017CA10` | MapCmd_IsBusy | 0 |  |
 | `0017CA60` | MapCmd_Sqrt | 3 | writes sqrtf(arg 0) to result arg 1 |
 | `0017CAA0` | MapCmd_SetTexScroll | 1 |  |
 | `0017CAC0` | MapCmd_SetEffectPos | 0 |  |
 | `0017CB50` | MapCmd_Random | 2 |  |
 | `0017CBA0` | MapCmd_GetWeather | 0 |  |
-| `0017CC80` | MapCmd_SetItemFlag | 0 |  |
+| `0017CC80` | MapCmd_DropItem | 2 | calls MapObj_DropItem(arg 0, arg 1) |
 | `0017CC90` | MapCmd_GetMaxHp | 3 | writes PlayerData_Get()->summary.hp_max to result arg 0 |
 | `0017CCE0` | MapCmd_DamagePlayer | 3 | calls Player_ApplyDamage with its four arguments |
 | `0017CD00` | MapCmd_AddPlayerStatus | 3 | calls Player_AddStatus with its three arguments |
 | `0017CD10` | MapCmd_GetStatusLevel | 3 | writes PlayerData_GetStatusLevel(arg 0) to result arg 1 |
-| `0017CD50` | MapCmd_SetPlayerFlags | 0 |  |
+| `0017CD50` | MapCmd_RollStatusEffect | 2 | fills a seven-entry rate array with arg 1 (or 1000000 when arg 2 is 1) at status arg 0 and passes it to Player_RollStatusEffect |
 | `0017CE20` | MapCmd_WarpPlayer | 0 |  |
 | `0017CE60` | MapCmd_RemoveItem | 0 |  |
 | `0017CE70` | MapCmd_AddItem | 0 |  |
-| `0017CE80` | MapCmd_GetPlayerPos | 1 |  |
-| `0017CF40` | MapCmd_SetPlayerPos | 1 |  |
-| `0017CFB0` | MapCmd_SetPlayerPosVec | 0 |  |
+| `0017CE80` | MapCmd_GetPlayerRotation | 3 | stores the player body's rot x, y, z in degrees; the position is MapCmd_GetPlayerPosB's |
+| `0017CF40` | MapCmd_SetPlayerRotation | 3 | sets the player body's rot x, y, z from three angles in degrees |
+| `0017CFB0` | MapCmd_SetPlayerPos | 3 | sets the player position to (arg 0, arg 1, arg 2) with Player_SetPosAndGround (runs after MapCmd_SetPlayerPos has become MapCmd_SetPlayerRotation) |
 | `0017D000` | MapCmd_GetDistToObject | 0 |  |
-| `0017D0E0` | MapCmd_GetPlayerFlag | 0 |  |
+| `0017D0E0` | MapCmd_IsPlayerRunning | 3 | stores ActorCtl.running of Player_GetBodyState, 0 without one |
 | `0017D130` | MapCmd_GetEquip | 0 |  |
 | `0017D170` | MapCmd_GetItemCount | 3 | writes Inventory_GetEntry(argument 0)->count, the held count of that item, to the result argument (0 for a bad id) |
-| `0017D1C0` | MapCmd_CopyVar | 0 |  |
-| `0017D240` | MapCmd_GetPlayerRot | 1 |  |
-| `0017D300` | MapCmd_GetPlayerVarB | 0 |  |
-| `0017D350` | MapCmd_GetPlayerPosB | 0 |  |
+| `0017D1C0` | MapCmd_ConvertIntFloat | 2 | mode 0 stores the float arg 1 as an int in arg 0, mode 1 the int arg 0 as a float in arg 1 |
+| `0017D240` | MapCmd_GetPlayerYaw | 3 | stores the player body's rot y, wrapped to -180..180 degrees |
+| `0017D300` | MapCmd_GetHp | 3 | stores PlayerData summary.hp, beside MapCmd_GetMaxHp's hp_max |
+| `0017D350` | MapCmd_GetPlayerPos | 3 | stores Player_GetPosB's x, y, z (runs after MapCmd_GetPlayerPos has become MapCmd_GetPlayerRotation) |
 | `0017D3D0` | MapCmd_SetObjectAlpha | 0 |  |
 | `0017D480` | MapCmd_SetObjectsAlpha | 0 |  |
 | `0017D5B0` | MapCmd_RotateNode | 0 |  |
 | `0017D6E0` | MapCmd_RotateNodeRel | 0 |  |
 | `0017D810` | MapCmd_TranslateNode | 0 |  |
-| `0017D930` | MapCmd_GetGlobal | 0 |  |
+| `0017D930` | MapCmd_GetNewGamePlus | 3 | stores Save_GetNewGamePlus() |
 | `0017D960` | MapCmd_TranslateNodeRel | 0 |  |
 | `0017DA60` | MapCmd_GetNodePos | 0 |  |
-| `0017DB40` | MapCmd_SetCameraTarget | 0 |  |
+| `0017DB40` | MapCmd_SetCameraParams | 2 | passes its four float arguments to Camera_SetParams |
 | `0017DB60` | MapCmd_Vibrate | 1 |  |
-| `0017DC00` | MapCmd_SetLightPos | 0 |  |
+| `0017DC00` | MapCmd_SpawnSfx | 2 | calls MapObj_SpawnSfx(arg 0, arg 1, &pos, &dir) with two vectors from args 2-7 |
 | `0017DC70` | MapCmd_GetObjectVar | 0 |  |
 | `0017DCD0` | MapCmd_GetObjectVarB | 0 |  |
 | `0017DD10` | MapCmd_SetObjectFlag | 0 |  |
-| `0017DD90` | MapCmd_GetObjectFlag | 0 |  |
-| `0017DE40` | MapCmd_PlayObjectAnim | 0 |  |
-| `0017DEA0` | MapCmd_SetObjectAnimB | 0 |  |
-| `0017DEB0` | MapCmd_SetObjectAnimC | 0 |  |
-| `0017DEC0` | MapCmd_GetObjectAnim | 0 |  |
+| `0017DD90` | MapCmd_GetObjectPos | 1 | stores the translation row of the matrix MapObj_SetNodeMatrix(arg 0, arg 1, arg 2, &m) fills in args 3-5; no flag is read |
+| `0017DE40` | MapCmd_SetObjectAnimFrame | 2 | calls MapObj_SetAnimFrame on the node with anim, flags, frame and speed from args 2-5 |
+| `0017DEA0` | MapCmd_StartObjectAnim | 2 | calls MapObj_PlayAnim(arg 0, arg 1) |
+| `0017DEB0` | MapCmd_StopObjectAnim | 2 | calls MapObj_StopAnim(arg 0, arg 1) |
+| `0017DEC0` | MapCmd_GetObjectAnimFrame | 2 | stores MapObj_GetAnimFrameB(arg 0, arg 1, arg 2) |
 | `0017DF20` | MapCmd_SpawnItem | 0 |  |
-| `0017E050` | MapCmd_PlayBgm | 0 |  |
-| `0017E150` | MapCmd_SetObjectTexture | 0 |  |
+| `0017E050` | MapCmd_RunAction | 2 | runs one of eight actions picked by arg 0 (clear a status, add an item, clear an item's new flag, close the message, set a part's light, play or stop a sound, open the map sheet); no music |
+| `0017E150` | MapCmd_SetPartLight | 2 | sets MapPart.light_index to v (-1..31) on every part of the area whose id matches; MapCmd_RunAction's mode 6 |
 | `0017E220` | MapCmd_QueryEnemies | 0 |  |
-| `0017E260` | MapCmd_GetSfxState | 0 |  |
-| `0017E370` | MapCmd_SetSfx | 0 |  |
+| `0017E260` | MapCmd_SetSfxPos | 2 | reads the sfx matrix, puts its translation at args 3-5 (mode 1) or at a node's matrix (mode 2) and writes it back with MapObj_SetSfxMatrix |
+| `0017E370` | MapCmd_SetSfxFlag | 2 | calls MapObj_SetSfxFlag(arg 0, arg 1, arg 2) |
 | `0017E390` | MapCmd_SetSfxTransform | 0 |  |
-| `0017E5B0` | MapCmd_SetSfxParamA | 0 |  |
-| `0017E760` | MapCmd_GetSfxParamA | 0 |  |
-| `0017E940` | MapCmd_SetSfxParamB | 0 |  |
-| `0017EAF0` | MapCmd_GetSfxParamB | 0 |  |
-| `0017ECD0` | MapCmd_GetItemName | 0 |  |
-| `0017ED20` | MapCmd_GetObjectName | 0 |  |
+| `0017E5B0` | MapCmd_SetSfxAlpha | 2 | calls Sfx_SetAlpha on the effect of the area's sfx entry arg 1 |
+| `0017E760` | MapCmd_GetSfxAlpha | 2 | stores Sfx_GetAlpha of the area's sfx entry arg 1, -1 when there is none |
+| `0017E940` | MapCmd_SetSfxScale | 2 | calls Sfx_SetScale on the effect of the area's sfx entry arg 1 |
+| `0017EAF0` | MapCmd_GetSfxScale | 2 | stores Sfx_GetScale of the area's sfx entry arg 1, -1 when there is none |
+| `0017ECD0` | MapCmd_ShowMessage | 2 | shows Msg_GetText(arg 0) with Msg_ShowWrap and stores its result in arg 1 |
+| `0017ED20` | MapCmd_ShowMapMessage | 2 | shows the area's message Map_FindMessage(id / 1000, id % 1000) with Msg_ShowWrap and stores its result in arg 1 |
 | `0017EDB0` | MapCmd_NopC | 2 |  |
 | `0017EDC0` | Ui_DrawItemIconEx | 0 |  |
 | `0017F0D0` | Ui_DrawItemIcon | 0 |  |

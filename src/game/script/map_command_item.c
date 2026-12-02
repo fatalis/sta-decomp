@@ -1,13 +1,13 @@
 #include "game/script.h"
 #include "game/ui.h"
 
-void MapCmd_GetItemName(ScriptCmd *a0) {
-    char *p = Script_GetArgPtr(a0, 1);
-    const char *q = Msg_GetText(a0->args[0].v.i);
-    int v = 3;
+void MapCmd_ShowMessage(ScriptCmd *cmd) {
+    char *out = Script_GetArgPtr(cmd, 1);
+    const char *text = Msg_GetText(cmd->args[0].v.i);
+    int result = 3;
 
-    if (q) {
-        v = Msg_ShowWrap(q, 0);
+    if (text) {
+        result = Msg_ShowWrap(text, 0);
     }
-    *p = v;
+    *out = result;
 }

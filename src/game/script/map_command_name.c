@@ -2,16 +2,16 @@
 #include "game/script.h"
 #include "game/ui.h"
 
-void MapCmd_GetObjectName(ScriptCmd *o) {
-    u8 *p = Script_GetArgPtr(o, 1);
-    s32 v = o->args[0].v.i;
-    void *x = Map_FindMessage(v / 1000, v % 1000);
-    s32 r = 5;
+void MapCmd_ShowMapMessage(ScriptCmd *cmd) {
+    u8 *out = Script_GetArgPtr(cmd, 1);
+    s32 id = cmd->args[0].v.i;
+    void *text = Map_FindMessage(id / 1000, id % 1000);
+    s32 result = 5;
 
-    if (x) {
-        r = Msg_ShowWrap(x, 0);
+    if (text) {
+        result = Msg_ShowWrap(text, 0);
     }
-    *p = r;
+    *out = result;
 }
 
 void MapCmd_NopC(void) {}

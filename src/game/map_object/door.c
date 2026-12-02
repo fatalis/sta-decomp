@@ -33,7 +33,7 @@ s32 Door_CheckOpen(s16 arg0) {
                         if (m == 0) {
                             r = 0;
                         } else {
-                            door_sbss_00202030[0] = arg0;
+                            trigger_item[0] = arg0;
                             memset(&msg, 0, 0x30);
                             msg.type = 3;
                             msg.a = m;
