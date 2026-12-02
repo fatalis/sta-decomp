@@ -42,7 +42,7 @@ void ScreenFx_Init(void) {
     ScreenFx_InitEntry(&screen_fx_002F19B0.blur[0]);
     ScreenFx_InitEntry(&screen_fx_002F19B0.blur[1]);
     screen_fx_002F19B0.blur[1].buffer = 1;
-    sceVu0CopyVector(&v, &zero_vec_003139A0);
+    sceVu0CopyVector(&v, &vec_zero);
     v.w = 128.0f;
     sceVu0CopyVector(&screen_fx_002F19B0.filter, &v);
     sceVu0CopyVector(&screen_fx_002F19B0.filter_to, &v);

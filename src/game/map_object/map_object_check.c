@@ -43,7 +43,7 @@ s32 MapObj_CheckFacing(MapObjArea *a, s32 idx) {
         return 0;
     }
     sceVu0CopyMatrix(&m, &s2->bones[1].m);
-    sceVu0CopyVector(m.m[3], &zero_vec_003139A0);
+    sceVu0CopyVector(m.m[3], &vec_zero);
     m.m[3][3] = 1.0f;
     sceVu0InversMatrix(&m, &m);
     sceVu0ApplyMatrix(v130, &m, v120);

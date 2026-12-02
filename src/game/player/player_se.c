@@ -340,6 +340,6 @@ void Player_ReleaseHeldItem(void) {
     player_se_sbss_002022F0 = NULL;
     player_se_sbss_002022F4 = 0;
     player_se_sbss_002022F8 = 0;
-    sceVu0CopyVector(player_held_item_pos, &zero_vec_003139A0);
-    sceVu0CopyVector(player_held_item_rot, &zero_vec_003139A0);
+    sceVu0CopyVector(player_held_item_pos, &vec_zero);
+    sceVu0CopyVector(player_held_item_rot, &vec_zero);
 }

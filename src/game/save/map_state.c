@@ -104,7 +104,7 @@ void MapState_OffsetObjects(s32 k) {
     if (i != -1) {
         for (j = 0; j < 16; j++) {
             save_map_00201DC4->states[i].items.ids[j] = -1;
-            sceVu0CopyVector(&save_map_00201DC4->states[i].items.pos[j], &zero_vec_003139A0);
+            sceVu0CopyVector(&save_map_00201DC4->states[i].items.pos[j], &vec_zero);
         }
     }
 }

@@ -705,7 +705,7 @@ s32 Snd_Init(void) {
     snd_state_0022EBC0.spu_addr[1] = 0x12C010;
     snd_state_0022EBC0.spu_addr[2] = 0x5010;
     snd_state_0022EBC0.spu_addr[3] = 0x102010;
-    sceVu0CopyVector(&snd_state_0022EBC0.unk_40, &zero_vec_003139A0);
+    sceVu0CopyVector(&snd_state_0022EBC0.unk_40, &vec_zero);
     snd_state_0022EBC0.unk_50 = 0;
     snd_state_0022EBC0.unk_58 = -1;
     snd_state_0022EBC0.bgm_fade_volume = 0;

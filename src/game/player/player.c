@@ -838,7 +838,7 @@ void PlayerProc_Update(Actor *a0, f32 dt) {
     s->unk_3AE = 0;
     if (game_settings.unk_43_4 && s->unk_3A2_4) {
         q = &a0->body->ctl;
-        sceVu0CopyVector(&q->unk_50, &zero_vec_003139A0);
+        sceVu0CopyVector(&q->unk_50, &vec_zero);
         q->unk_50.y -= 3920.0f * dt;
         reset_Player_DrawWeapon_();
         q->body->rot.x = Lerpf(
@@ -905,7 +905,7 @@ void PlayerProc_Update(Actor *a0, f32 dt) {
         Player_ReadStick(a0, &buf);
         Player_UpdateInput(a0, &buf);
     } else {
-        sceVu0CopyVector(&s->unk_50, &zero_vec_003139A0);
+        sceVu0CopyVector(&s->unk_50, &vec_zero);
         s->unk_50.y -= 3920.0f * dt;
     }
     if (s->body->rot.x < -1.0471976f) {
@@ -943,7 +943,7 @@ void PlayerProc_Update(Actor *a0, f32 dt) {
     if (!Game_GetBusy() && !mode()) {
         sceVu0AddVector(&s->unk_50, &s->unk_50, &s->unk_3F0);
     }
-    sceVu0CopyVector(&s->unk_3F0, &zero_vec_003139A0);
+    sceVu0CopyVector(&s->unk_3F0, &vec_zero);
     if (s->unk_3BE) {
         s->unk_3BE--;
     }
@@ -1203,7 +1203,7 @@ void Player_GetHandMatrix(f32 *out, s32 a1, s32 flag, u32 n) {
 
     ang = -12.0f * (PI * n) / 180.0f;
     sceVu0InversMatrix(m1, &view_matrix);
-    sceVu0CopyVector(w, (f32 *)&zero_vec_003139A0);
+    sceVu0CopyVector(w, (f32 *)&vec_zero);
     w[2] = 180.0f;
     w[1] = 30.0f;
     sceVu0ApplyMatrix(w, m1, w);
@@ -2078,7 +2078,7 @@ static void Player_UpdateWalk(Actor *a, PlayerInput *in) {
     p->unk_50.y = 0.0f;
     d = sqrtf(sceVu0InnerProduct(&p->unk_50, &p->unk_50));
     if (d < 40.0f) {
-        sceVu0CopyVector(&p->unk_50, &zero_vec_003139A0);
+        sceVu0CopyVector(&p->unk_50, &vec_zero);
     }
     p->unk_428 = Lerpf(p->unk_428, p->running ? 0.8f * sc : 0.5f * sc, 0.2f);
     u = 600.0f * (p->status->status[6] ? 0.5f : 1.0f);
@@ -2194,7 +2194,7 @@ static void Player_UpdateFall(Actor *a, PlayerInput *in, f32 dt) {
     p->unk_50.y = p->unk_50.y - 3920.0f * dt;
     sceVu0ScaleVector(&p->unk_50, &p->unk_50, 0.9f);
     if (sqrtf(sceVu0InnerProduct(&p->unk_50, &p->unk_50)) < 50.0f) {
-        sceVu0CopyVector(&p->unk_50, &zero_vec_003139A0);
+        sceVu0CopyVector(&p->unk_50, &vec_zero);
     }
     sceVu0ScaleVector(&t1, &p->unk_50, dt);
     sceVu0AddVector(&p->pos, &t1, &p->pos);
@@ -3276,7 +3276,7 @@ static void Player_SetArmMotion(f32 t, f32 b, u16 idx, s32 flags, f32 c) {
     q = &e->unk_2;
     Mdl_SetBoneRotation(s->inst, a, c * (0.0078125f * u2f(e->unk_1)),
             0.033333335f * (b + u2f(q->unk_0)), 0.033333335f * u2f(q->unk_5));
-    sceVu0CopyVector(&s->body->unk_A0, (u8 *)&zero_vec_003139A0);
+    sceVu0CopyVector(&s->body->unk_A0, (u8 *)&vec_zero);
     if (flags & 2) {
         s->unk_3D6_7 = 1;
     } else {
@@ -4091,7 +4091,7 @@ void Player_SetPosAndGround(Vec *a0_in) {
     sceVu0CopyVector(((s8 *)p->body) + 0x10, a0);
     sceVu0CopyVector(((s8 *)p->body) + 0x20, &v);
     sceVu0CopyVector(((s8 *)p->body) + 0x30, &v);
-    sceVu0CopyVector(((s8 *)p->body) + 0x40, (s8 *)&zero_vec_003139A0);
+    sceVu0CopyVector(((s8 *)p->body) + 0x40, (s8 *)&vec_zero);
 }
 
 void Player_SetStartPos(Vec *a, Vec *b) {
@@ -4113,7 +4113,7 @@ void Player_SetStartPos(Vec *a, Vec *b) {
         sceVu0CopyVector((((f32 *)t->body) + 4), a);
         sceVu0CopyVector((((f32 *)t->body) + 8), b);
         sceVu0CopyVector((((f32 *)t->body) + 12), b);
-        sceVu0CopyVector((((f32 *)t->body) + 16), (s8 *)&zero_vec_003139A0);
+        sceVu0CopyVector((((f32 *)t->body) + 16), (s8 *)&vec_zero);
     }
 }
 
@@ -4134,7 +4134,7 @@ void Player_LoadStartPos(MapObjArea *a0) {
             sceVu0CopyVector(&((Vec *)s->body)[1], r);
             sceVu0CopyVector(&((Vec *)s->body)[2], &v);
             sceVu0CopyVector(&((Vec *)s->body)[3], &v);
-            sceVu0CopyVector(&((Vec *)s->body)[4], ((s8 *)&zero_vec_003139A0));
+            sceVu0CopyVector(&((Vec *)s->body)[4], ((s8 *)&vec_zero));
         }
     }
 }

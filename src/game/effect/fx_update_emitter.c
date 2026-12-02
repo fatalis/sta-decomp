@@ -230,10 +230,10 @@ s32 Fx_UpdateEmitter(FxParticle *o, FxPrim *r, f32 dt) {
     if (a->draw.type != 2) {
         ang = TWO_PI - o->angle;
         if ((s32)(0.31830987f * ang) % 2) {
-            r->angle = -Angle_Wrap2PiB(ang);
+            r->angle = -CosTable_Lookup(ang);
             r->b12 = 0;
         } else {
-            r->angle = Angle_Wrap2PiB(ang);
+            r->angle = CosTable_Lookup(ang);
             r->b12 = 1;
         }
     }

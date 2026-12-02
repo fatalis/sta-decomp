@@ -159,13 +159,13 @@ void Fx_EvalCurveVec(f32 t, Vec *out, FxCurveVec *h, FxMod *mods, f32 *keys, s32
     if (idx != 0xF) {
         m = &mods[idx];
         b = m->f.b3 ? (u8)Rand_Next() : m->x0;
-        p.f4 = m->f.b0;
-        p.f5 = 0;
-        p.w1 = 0.0f;
-        p.w2 = 0.0f;
+        p.fbm = m->f.b0;
+        p.fade_ends = 0;
+        p.fade_in = 0.0f;
+        p.fade_out = 0.0f;
         p.scale = m->x4;
         p.amp = m->x8;
-        p.f1C = m->xC;
+        p.roughness = m->xC;
         p.base = m->x10;
         if (m->f.b1) {
             p.idx[0] = b;
@@ -284,13 +284,13 @@ void Fx_EvalCurve(f32 t, f32 *out, FxCurve *h, FxMod *mods, f32 *keys, s32 loop,
             p.idx[2] = b;
             p.idx[3] = b;
         }
-        p.f4 = m->f.b0;
-        p.f5 = 0;
-        p.w1 = 0.0f;
-        p.w2 = 0.0f;
+        p.fbm = m->f.b0;
+        p.fade_ends = 0;
+        p.fade_in = 0.0f;
+        p.fade_out = 0.0f;
         p.scale = m->x4;
         p.amp = m->x8;
-        p.f1C = m->xC;
+        p.roughness = m->xC;
         p.base = m->x10;
         if (m->f.b2) {
             Noise_Eval(&p, 1, &res, t + 0.033333335f * u2f(frame_counter), 0.0f, 1000000.0f);

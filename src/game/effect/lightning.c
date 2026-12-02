@@ -55,7 +55,7 @@ static inline void body(FxStrip *P, u32 **po, Vec *L, Vec *dir, Vec *c) {
     L2 = L;
     for (i = 0; i < 256; i++) {
         sceVu0CopyVector(&n, tbl++);
-        sceVu0CopyVector(&col, &zero_vec_003139A0);
+        sceVu0CopyVector(&col, &vec_zero);
         for (k = 0; k < 2; k++) {
             sum = 0.0f;
             d = sceVu0InnerProduct(&tr[k], &n);

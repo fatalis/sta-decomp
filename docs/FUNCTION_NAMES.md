@@ -11,8 +11,8 @@ How sure the name is accurate and representative:
 
 | certainty | meaning | functions |
 | ---: | --- | ---: |
-| 3 | clear evidence in the function itself (file-path strings, SDK calls, an unambiguous body) | 139 |
-| 2 | well supported by its callees and callers, or by the game data its body reads | 275 |
+| 3 | clear evidence in the function itself (file-path strings, SDK calls, an unambiguous body) | 140 |
+| 2 | well supported by its callees and callers, or by the game data its body reads | 274 |
 | 1 | subsystem clear, exact role guessed; or a purely mechanical name (`Enemy_Get5B4b5`) | 703 |
 | 0 | best guess from shape and callees | 1106 |
 
@@ -230,6 +230,7 @@ A certainty change without a rename is logged the same way.
 | 2026-12-02 | `001AA750` | `Save_GetByte2F` -> `Save_GetLocation`, 0 -> 3 | returns save_data->player.summary.location |
 | 2026-12-02 | `001C99C0` | `Player_GetHpS16` -> `Player_GetHp`, 0 -> 3 | returns the player's status summary hp (0 without a player) |
 | 2026-12-02 | `0013E830` | `Enemy_Get5B2b3` -> `Enemy_IsRemoved`, 1 -> 2 | reads EnemyState.removed: set by Enemy_UpdateDeath, blocks Enemy_CanAct, despawns the enemy in Map_UpdateEnemySpawns and hides it from ActorList_Next |
+| 2026-12-01 | `00146B90` | `Angle_Wrap2PiB` -> `CosTable_Lookup`, 2 -> 3 | wraps the angle to [0, 2pi) and returns cosine_table[100 * angle], the table CosTable_Init fills with cosf(i * 2pi / 629): a cosine lookup |
 
 ## Functions
 
@@ -736,7 +737,7 @@ A certainty change without a rename is logged the same way.
 | `00146940` | Vec_Distance | 3 |  |
 | `00146980` | Proj_SpawnFromSource | 0 |  |
 | `00146A70` | Proj_SpawnAttack | 0 |  |
-| `00146B90` | Angle_Wrap2PiB | 2 |  |
+| `00146B90` | CosTable_Lookup | 3 | wraps the angle to [0, 2pi) and returns cosine_table[100 * angle], the table CosTable_Init fills with cosf(i * 2pi / 629): a cosine lookup |
 | `00146C00` | CosTable_Init | 3 |  |
 | `00146C70` | Proj_FindTarget | 0 |  |
 | `00146EF0` | Proj_FindEnemyInCone | 0 |  |

@@ -53,7 +53,7 @@ void Enemy_UpdateModelMatrix(Actor *a_in) {
     p->body->m.m[3].w = 1.0f;
     sceVu0CopyVector(&p->pos, &p->base->pos);
     sceVu0CopyVector(&p->unk_50, &p->base->unk_40);
-    sceVu0CopyVector(&p->unk_A0, &zero_vec_003139A0);
+    sceVu0CopyVector(&p->unk_A0, &vec_zero);
     p->ground_hit.group_counts = 0;
 }
 

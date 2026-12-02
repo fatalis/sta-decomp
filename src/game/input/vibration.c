@@ -58,18 +58,18 @@ void Vibe_Update(s32 on, f32 dt) {
     f32 v;
 
     vibration_bss_003172E0.flags.f.b0 = on != 0;
-    nz.f4 = 1;
-    nz.f5 = 1;
+    nz.fbm = 1;
+    nz.fade_ends = 1;
     nz.idx[0] = 0;
     nz.base = 0;
     for (i = 0; i < 16; i++) {
         if (vibration_bss_003172E0.ch[i].active != 0) {
-            nz.w1 = 0.25f * vibration_bss_003172E0.ch[i].duration;
-            nz.w2 = 0.25f * vibration_bss_003172E0.ch[i].duration;
+            nz.fade_in = 0.25f * vibration_bss_003172E0.ch[i].duration;
+            nz.fade_out = 0.25f * vibration_bss_003172E0.ch[i].duration;
             nz.amp = vibration_bss_003172E0.ch[i].amp;
             nz.base = vibration_bss_003172E0.ch[i].base;
             nz.scale = vibration_bss_003172E0.ch[i].scale;
-            nz.f1C = vibration_bss_003172E0.ch[i].rate;
+            nz.roughness = vibration_bss_003172E0.ch[i].rate;
             Noise_Eval(&nz, 1, &r, vibration_bss_003172E0.ch[i].time, 0.0f,
                     vibration_bss_003172E0.ch[i].duration);
             acc[vibration_bss_003172E0.ch[i].motor] += r;

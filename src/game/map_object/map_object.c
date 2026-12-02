@@ -135,10 +135,9 @@ static void Map_OnAreaLoaded(MapObjArea *a, MapObjArea **h) {
     for (i = 0; i < a->ltd_count; i++) {
         MapLightDef *q = &a->ltd[i];
 
-        Fog_BuildPlanes(&a->lights[i], (Vec *)(&q->v[0]), (Vec *)(&q->v[2]),
-                (Vec *)(&zero_vec_003139A0), (Vec *)(&zero_vec_003139A0), (Vec *)(&q->v[1]),
-                (Vec *)(&q->v[3]), (Vec *)(&zero_vec_003139A0), (Vec *)(&zero_vec_003139A0),
-                (Vec *)(&q->v[5]), (Vec *)(&q->v[4]));
+        Fog_BuildPlanes(&a->lights[i], (Vec *)(&q->v[0]), (Vec *)(&q->v[2]), (Vec *)(&vec_zero),
+                (Vec *)(&vec_zero), (Vec *)(&q->v[1]), (Vec *)(&q->v[3]), (Vec *)(&vec_zero),
+                (Vec *)(&vec_zero), (Vec *)(&q->v[5]), (Vec *)(&q->v[4]));
     }
     if (a->scr_offset) {
         a->script = Pool_Alloc(map_area_pool, 0x963C);
@@ -164,7 +163,7 @@ void Map_LoadTextures(MapObjArea **arg0) {
     a = *arg0;
     h = Tex_LoadArchive(map_area_load_sbss_002022D0, a->file);
     a->res = h;
-    sceVu0CopyVector(&a->offset, &zero_vec_003139A0);
+    sceVu0CopyVector(&a->offset, &vec_zero);
     res = *h;
     if (res->b4 != 0) {
         ttix = res->file;

@@ -52,7 +52,7 @@ void Sfx_ClearAll(void) {
     Sfx_UpdateAll(1.0f);
     Sfx_UpdateAll(1.0f);
     GlowFx_StopAll();
-    sceVu0CopyVector(sfx_bss_003406D0, &zero_vec_003139A0);
+    sceVu0CopyVector(sfx_bss_003406D0, &vec_zero);
     memset(sfx_system_sbss_00201FC0, 0, sfx_system_sbss_00201FAC * 0x120);
     sfx_system_sbss_00201FD8 = sfx_system_sbss_00201FAC;
     for (j = 0; j < sfx_system_sbss_00201FAC; j++) {

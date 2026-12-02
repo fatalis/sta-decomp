@@ -144,7 +144,7 @@ found:
 
 void PointLight_Init(void) {
     memset(&point_light_bss_0030C420, 0, sizeof(point_light_bss_0030C420));
-    sceVu0CopyVector(point_light_bss_0030C420.base.pos, &zero_vec_003139A0);
+    sceVu0CopyVector(point_light_bss_0030C420.base.pos, &vec_zero);
     point_light_bss_0030C420.base.pos[3] = 40000.0f;
     point_light_bss_0030C420.base.unk_18 = 100.0f;
     point_light_bss_0030C420.base.intensity = 1.0f;

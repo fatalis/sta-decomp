@@ -78,12 +78,12 @@ void Enemy_ScatterPart(Actor *a, u8 idx) {
         e->unk_C0.y = sqrtf(sceVu0InnerProduct(m1, m1));
         m2 = &m.m[2];
         e->unk_C0.z = sqrtf(sceVu0InnerProduct(m2, m2));
-        sceVu0CopyVector(&e->unk_D0, &zero_vec_003139A0);
+        sceVu0CopyVector(&e->unk_D0, &vec_zero);
         sceVu0Normalize(&e->unk_E0.m[0], &m.m[0]);
         sceVu0Normalize(&e->unk_E0.m[1], m1);
         sceVu0Normalize(&e->unk_E0.m[2], m2);
         sceVu0CopyVector(&e->unk_E0.m[3], &vec_origin);
-        sceVu0CopyVector(&e->unk_120, &zero_vec_003139A0);
+        sceVu0CopyVector(&e->unk_120, &vec_zero);
         sceVu0CopyVector(&e->unk_130, &vec_origin);
         sceVu0CopyMatrix((Mtx *)((s32)na + off + 0x100), &m);
         sceVu0CopyMatrix((Mtx *)(b + 0x100), &m);

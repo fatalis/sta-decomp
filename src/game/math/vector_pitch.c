@@ -3,37 +3,37 @@
 #include "sdk/math.h"
 #include "game/math.h"
 
-void Vec_GetYawPitchBetween(Vec *p0_in, Vec *p1_in, Vec *p2_in, f32 *o1, f32 *o2) {
-    f32 *p0 = (f32 *)p0_in;
-    f32 *p1 = (f32 *)p1_in;
-    f32 *p2 = (f32 *)p2_in;
-    Vec r;
-    f32 a, c, b, e, d, w;
+void Vec_GetYawPitchBetween(Vec *from, Vec *dir, Vec *to, f32 *out_yaw, f32 *out_pitch) {
+    f32 *from_f = (f32 *)from;
+    f32 *dir_f = (f32 *)dir;
+    f32 *to_f = (f32 *)to;
+    Vec delta;
+    f32 dir_yaw, dir_pitch, yaw, pitch, diff, wrapped;
 
-    sceVu0SubVector(&r, p2, p0);
-    sceVu0Normalize(&r, &r);
-    a = atan2f(p1[0], p1[2]);
-    c = -asinf(p1[1]);
-    b = atan2f(r.x, r.z);
-    e = -asinf(r.y);
-    if (o1 != NULL) {
-        d = b - a;
-        w = d - TWO_PI * (s32)(d / TWO_PI);
-        if (w > PI) {
-            w -= TWO_PI;
-        } else if (w < -PI) {
-            w += TWO_PI;
+    sceVu0SubVector(&delta, to_f, from_f);
+    sceVu0Normalize(&delta, &delta);
+    dir_yaw = atan2f(dir_f[0], dir_f[2]);
+    dir_pitch = -asinf(dir_f[1]);
+    yaw = atan2f(delta.x, delta.z);
+    pitch = -asinf(delta.y);
+    if (out_yaw != NULL) {
+        diff = yaw - dir_yaw;
+        wrapped = diff - TWO_PI * (s32)(diff / TWO_PI);
+        if (wrapped > PI) {
+            wrapped -= TWO_PI;
+        } else if (wrapped < -PI) {
+            wrapped += TWO_PI;
         }
-        *o1 = w;
+        *out_yaw = wrapped;
     }
-    if (o2 != NULL) {
-        d = e - c;
-        w = d - TWO_PI * (s32)(d / TWO_PI);
-        if (w > PI) {
-            w -= TWO_PI;
-        } else if (w < -PI) {
-            w += TWO_PI;
+    if (out_pitch != NULL) {
+        diff = pitch - dir_pitch;
+        wrapped = diff - TWO_PI * (s32)(diff / TWO_PI);
+        if (wrapped > PI) {
+            wrapped -= TWO_PI;
+        } else if (wrapped < -PI) {
+            wrapped += TWO_PI;
         }
-        *o2 = w;
+        *out_pitch = wrapped;
     }
 }

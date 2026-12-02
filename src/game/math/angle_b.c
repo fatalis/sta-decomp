@@ -1,13 +1,12 @@
 #include "common.h"
 #include "game/math.h"
 
-f32 Angle_Wrap2PiB(f32 a) {
-    a -= TWO_PI * (s32)(a / TWO_PI);
-    if (a < 0.0f) {
-        a += TWO_PI;
+f32 CosTable_Lookup(f32 angle) {
+    angle -= TWO_PI * (s32)(angle / TWO_PI);
+    if (angle < 0.0f) {
+        angle += TWO_PI;
     }
-    return angle_b_bss_00270560[(s32)(100.0f * a)];
+    return cosine_table[(s32)(100.0f * angle)];
 }
 
-/* .bss */
-f32 angle_b_bss_00270560[0x278];
+f32 cosine_table[0x278];

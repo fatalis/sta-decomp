@@ -282,7 +282,7 @@ s32 ItemObj_OffsetAll(s32 arg0, u16 arg1, Vec *out) {
     s32 i;
     Obj3D *row;
 
-    sceVu0CopyVector(out, &zero_vec_003139A0);
+    sceVu0CopyVector(out, &vec_zero);
     if (arg1 == 0) {
         return 0;
     }

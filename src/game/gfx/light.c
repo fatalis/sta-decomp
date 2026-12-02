@@ -78,8 +78,8 @@ void Light_UpdateModel(void *a0, s32 mask) {
 
     h = &light_bss_0030A2D0.fog[sfx_all_sbss_00201F2C].params;
     h2 = &light_bss_0030A2D0.fog[sfx_all_sbss_00201F2C].color;
-    sceVu0CopyVector(light_bss_0030A2D0.accum.color, &zero_vec_003139A0);
-    sceVu0CopyVector(light_bss_0030A2D0.accum.range, &zero_vec_003139A0);
+    sceVu0CopyVector(light_bss_0030A2D0.accum.color, &vec_zero);
+    sceVu0CopyVector(light_bss_0030A2D0.accum.range, &vec_zero);
     sceVu0CopyMatrix(light_bss_0030A290, a0);
     sum = Light_CalcIntensity((Vec *)light_bss_0030A2D0.accum.pos, &light_bss_0030A2D0.ambient);
     for (i = 0; i < 2; i++) {
@@ -231,12 +231,12 @@ s32 Light_Add(s32 idx, Vec *a, Vec *b, Vec *c, f32 f0, f32 f1, f32 f2, f32 f3) {
 }
 
 void Light_SetAmbient(Vec *a, Vec *b, f32 f) {
-    sceVu0CopyVector(light_bss_0030A2D0.ambient.pos, &zero_vec_003139A0);
+    sceVu0CopyVector(light_bss_0030A2D0.ambient.pos, &vec_zero);
     light_bss_0030A2D0.ambient.pos[3] = 30000.0f;
     if (b != NULL) {
         sceVu0ScaleVector(light_bss_0030A2D0.ambient.color, b, 1.0f / 255.0f);
     } else {
-        sceVu0CopyVector(light_bss_0030A2D0.ambient.color, &zero_vec_003139A0);
+        sceVu0CopyVector(light_bss_0030A2D0.ambient.color, &vec_zero);
         light_bss_0030A2D0.ambient.color[0] = 0.0f;
     }
     light_bss_0030A2D0.ambient.color[3] = 100.0f;
@@ -259,9 +259,9 @@ void Light_SetAmbient(Vec *a, Vec *b, f32 f) {
 
 void Light_Init(void) {
     memset(&light_bss_0030A2D0, 0, sizeof(light_bss_0030A2D0));
-    sceVu0CopyVector(light_bss_0030A2D0.ambient.pos, &zero_vec_003139A0);
+    sceVu0CopyVector(light_bss_0030A2D0.ambient.pos, &vec_zero);
     light_bss_0030A2D0.ambient.pos[3] = 30000.0f;
-    sceVu0CopyVector(light_bss_0030A2D0.ambient.color, &zero_vec_003139A0);
+    sceVu0CopyVector(light_bss_0030A2D0.ambient.color, &vec_zero);
     light_bss_0030A2D0.ambient.color[0] = 0.0f;
     light_bss_0030A2D0.ambient.color[3] = 100.0f;
     light_bss_0030A2D0.ambient.range[0] = 1000.0f;

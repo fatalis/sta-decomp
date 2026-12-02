@@ -82,7 +82,7 @@ s32 Coll_RayVsModel(CollHit *out, MdlInst *h, CollLine *ray, u8 mask, MapObjArea
             }
             sceVu0CopyMatrix(&M2, &frame->bones[j + 1].m);
             sceVu0CopyMatrix(&M1, &frame->bones[j + 1].m);
-            sceVu0CopyVector(&M1.m[3], &zero_vec_003139A0);
+            sceVu0CopyVector(&M1.m[3], &vec_zero);
             hh = &hd[c];
             if (!hh->hitg_offset) {
                 continue;

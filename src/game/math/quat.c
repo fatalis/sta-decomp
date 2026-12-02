@@ -39,24 +39,24 @@ static inline f32 hs(f32 *d, f32 x) {
     return 1.0f / (4.0f * *d);
 }
 
-void Mtx_ToQuat(f32 *out, f32 (*a)[4]) {
+void Mtx_ToQuat(f32 *out, f32 (*mtx)[4]) {
     f32 m[4][4];
     f32 q[4];
-    f32 t;
+    f32 trace;
     f32 s;
     f32 f;
     s32 i;
     s32 j;
     s32 k;
 
-    sceVu0Normalize(m[0], a[0]);
-    sceVu0Normalize(m[1], a[1]);
-    sceVu0Normalize(m[2], a[2]);
-    sceVu0CopyVector(m[3], &zero_vec_003139A0);
+    sceVu0Normalize(m[0], mtx[0]);
+    sceVu0Normalize(m[1], mtx[1]);
+    sceVu0Normalize(m[2], mtx[2]);
+    sceVu0CopyVector(m[3], &vec_zero);
     m[3][3] = 1.0f;
-    t = m[0][0] + m[1][1] + m[2][2] + 1.0f;
-    if (!(t < 1.0f)) {
-        f = hs(&q[3], t);
+    trace = m[0][0] + m[1][1] + m[2][2] + 1.0f;
+    if (!(trace < 1.0f)) {
+        f = hs(&q[3], trace);
         q[0] = f * (m[1][2] - m[2][1]);
         q[1] = f * (m[2][0] - m[0][2]);
         q[2] = f * (m[0][1] - m[1][0]);
@@ -138,4 +138,4 @@ void Quat_ToMatrixB(f32 *m, Vec *q) {
     m[15] = 1.0f;
 }
 
-Vec zero_vec_003139A0;
+Vec vec_zero;

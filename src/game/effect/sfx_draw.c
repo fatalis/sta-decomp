@@ -99,11 +99,11 @@ body: {
         sceVu0CopyVector(lt.dir[0], &axis_x);
         sceVu0CopyVector(lt.dir[1], &axis_y);
         sceVu0CopyVector(lt.dir[2], &axis_z);
-        sceVu0CopyVector(lt.dir[3], &zero_vec_003139A0);
-        sceVu0CopyVector(lt.col[0], &zero_vec_003139A0);
-        sceVu0CopyVector(lt.col[1], &zero_vec_003139A0);
-        sceVu0CopyVector(lt.col[2], &zero_vec_003139A0);
-        sceVu0CopyVector(lt.col[3], &zero_vec_003139A0);
+        sceVu0CopyVector(lt.dir[3], &vec_zero);
+        sceVu0CopyVector(lt.col[0], &vec_zero);
+        sceVu0CopyVector(lt.col[1], &vec_zero);
+        sceVu0CopyVector(lt.col[2], &vec_zero);
+        sceVu0CopyVector(lt.col[3], &vec_zero);
         lt.unk_90[0] = 1.0f;
         lt.unk_90[1] = 1.0f;
         lt.unk_90[2] = 1.0f;

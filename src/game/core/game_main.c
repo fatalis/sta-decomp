@@ -623,7 +623,7 @@ static void Loading_Loop(s32 arg0) {
             break;
         case 3:
             map_slot = 0;
-            Map_RequestArea(arg0, &zero_vec_003139A0, 0);
+            Map_RequestArea(arg0, &vec_zero, 0);
             st++;
             break;
         case 4:
@@ -704,7 +704,7 @@ static void Game_StartSession(s32 arg0) {
     Light_Init();
     PointLight_Init();
     ScreenFx_Init();
-    ScreenFx_SetFadeTarget(&zero_vec_003139A0, 3.0f);
+    ScreenFx_SetFadeTarget(&vec_zero, 3.0f);
     game_settings.echo[0] = ScreenFx_GetParamsD(1);
     game_settings.echo[1] = ScreenFx_GetParamsC(0);
     game_settings.blur[0] = ScreenFx_GetParamsB(1);

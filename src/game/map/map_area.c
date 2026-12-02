@@ -136,7 +136,7 @@ static void Map_GetNodeTransform(MdlRes *h, MdlFrame *base, s32 i, Vec *v, Mtx *
     p = h->file->addr;
     b = el->index;
     if (b == 0xFF) {
-        sceVu0CopyVector(v, &zero_vec_003139A0);
+        sceVu0CopyVector(v, &vec_zero);
         sceVu0CopyMatrix(m, &mtx_identity);
     } else {
         e = (s32)p + t[b].geom;
@@ -144,7 +144,7 @@ static void Map_GetNodeTransform(MdlRes *h, MdlFrame *base, s32 i, Vec *v, Mtx *
             sceVu0CopyVector(v, (void *)(e + 0x10));
             sceVu0CopyMatrix(m, el);
         } else {
-            sceVu0CopyVector(v, &zero_vec_003139A0);
+            sceVu0CopyVector(v, &vec_zero);
             sceVu0CopyMatrix(m, &mtx_identity);
         }
     }
@@ -291,7 +291,7 @@ static void Map_DrawArea(MapObjArea *o, s32 (*cb)(MdlInst **, MdlDrawMode)) {
         s4 = e->unk_21;
         Map_GetNodeTransform(c0, s1, i + 1, &A, &B);
         sceVu0CopyVector(&C, &B.m[3]);
-        sceVu0CopyVector(&B.m[3], &zero_vec_003139A0);
+        sceVu0CopyVector(&B.m[3], &vec_zero);
         {
             f32 w;
 
@@ -362,8 +362,8 @@ void Map_UpdateFog(MapObjArea *a) {
     for (i = 0; i < a->ltd_count; i++) {
         MapLightDef *q = &a->ltd[i];
 
-        Fog_BuildPlanes(&a->lights[i], &q->v[0], &q->v[2], &zero_vec_003139A0, &zero_vec_003139A0,
-                &q->v[1], &q->v[3], &zero_vec_003139A0, &zero_vec_003139A0, &q->v[5], &q->v[4]);
+        Fog_BuildPlanes(&a->lights[i], &q->v[0], &q->v[2], &vec_zero, &vec_zero, &q->v[1], &q->v[3],
+                &vec_zero, &vec_zero, &q->v[5], &q->v[4]);
     }
 }
 
@@ -627,8 +627,8 @@ void Map_RecenterWorld(void) {
     if (gfx_build_view_matrices_sbss_002022C0 != 0) {
         sceVu0CopyVector(v, &gfx_build_view_matrices_bss_004B4BD0);
         o = *map_areas[side];
-        if (diff_Map_RecenterWorld((f32 *)&o->offset, (f32 *)&zero_vec_003139A0) != 0.0f) {
-            sceVu0CopyVector((f32 *)&o->offset, (f32 *)&zero_vec_003139A0);
+        if (diff_Map_RecenterWorld((f32 *)&o->offset, (f32 *)&vec_zero) != 0.0f) {
+            sceVu0CopyVector((f32 *)&o->offset, (f32 *)&vec_zero);
             o->offset.w = 0.0f;
             o->unk_20 = 2;
             if (o->flags.b & 1) {

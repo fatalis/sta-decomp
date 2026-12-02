@@ -4,70 +4,70 @@
 #include "sdk/libvu0.h"
 
 void Mtx_FromTransform(Mtx *out, Mtx *in) {
-    f32 m[4][4];
-    f32 t[4];
+    f32 flip[4][4];
+    f32 pos[4];
 
-    sceVu0CopyVector(t, &in->m[3]);
-    Mtx_AxisAngle(m, &in->m[1], PI);
-    sceVu0MulMatrix(out, m, in);
-    sceVu0CopyVector(&out->m[3], t);
+    sceVu0CopyVector(pos, &in->m[3]);
+    Mtx_AxisAngle(flip, &in->m[1], PI);
+    sceVu0MulMatrix(out, flip, in);
+    sceVu0CopyVector(&out->m[3], pos);
 }
 
 void Mtx_LookDir(Mtx *m, f32 x, f32 y, f32 z) {
-    Vec u;
-    Vec s;
-    Vec d;
+    Vec side;
+    Vec up;
+    Vec dir;
 
     if (x == 0.0f && y == 0.0f && z == 0.0f) {
         sceVu0CopyMatrix(m, &mtx_identity);
         return;
     }
-    d.x = x;
-    d.y = y;
-    d.z = z;
-    *(s32 *)&d.w = 0;
-    sceVu0Normalize(&d, &d);
-    if (0.9999f < fabsf(d.y)) {
-        sceVu0CopyVector(&u, &axis_x);
+    dir.x = x;
+    dir.y = y;
+    dir.z = z;
+    *(s32 *)&dir.w = 0;
+    sceVu0Normalize(&dir, &dir);
+    if (0.9999f < fabsf(dir.y)) {
+        sceVu0CopyVector(&side, &axis_x);
     } else {
-        sceVu0OuterProduct(&u, &axis_y, &d);
+        sceVu0OuterProduct(&side, &axis_y, &dir);
     }
-    sceVu0Normalize(&u, &u);
-    sceVu0OuterProduct(&s, &d, &u);
-    sceVu0CopyVector(&m->m[0], &u);
-    sceVu0CopyVector(&m->m[1], &s);
-    sceVu0CopyVector(&m->m[2], &d);
+    sceVu0Normalize(&side, &side);
+    sceVu0OuterProduct(&up, &dir, &side);
+    sceVu0CopyVector(&m->m[0], &side);
+    sceVu0CopyVector(&m->m[1], &up);
+    sceVu0CopyVector(&m->m[2], &dir);
     sceVu0CopyVector(&m->m[3], &vec_origin);
 }
 
 void Mtx_RotateToward(Mtx *m, f32 x, f32 z) {
-    volatile f32 d2;
-    Vec v;
-    Vec r;
-    f32 a;
-    f32 b;
-    f32 d;
-    f32 e;
+    volatile f32 diff_copy;
+    Vec target;
+    Vec dir;
+    f32 ref_yaw;
+    f32 yaw;
+    f32 diff;
+    f32 angle;
 
-    v.x = x;
-    v.w = 1.0f;
-    v.z = z;
-    v.y = 0.0f;
-    sceVu0SubVector(&r, &v, &vec_origin);
-    sceVu0Normalize(&r, &r);
-    a = atan2f(axis_z.x, axis_z.z);
+    target.x = x;
+    target.w = 1.0f;
+    target.z = z;
+    target.y = 0.0f;
+    sceVu0SubVector(&dir, &target, &vec_origin);
+    sceVu0Normalize(&dir, &dir);
+    ref_yaw = atan2f(axis_z.x, axis_z.z);
     asinf(axis_z.y);
-    b = atan2f(r.x, r.z);
-    asinf(r.y);
-    d = b - a;
-    d = d - TWO_PI * (s32)(d / TWO_PI);
-    if (d > PI) {
-        d -= TWO_PI;
-    } else if (d < -PI) {
-        d += TWO_PI;
+    yaw = atan2f(dir.x, dir.z);
+    asinf(dir.y);
+    diff = yaw - ref_yaw;
+    diff = diff - TWO_PI * (s32)(diff / TWO_PI);
+    if (diff > PI) {
+        diff -= TWO_PI;
+    } else if (diff < -PI) {
+        diff += TWO_PI;
     }
-    d2 = d;
-    e = PI + d;
+    diff_copy = diff;
+    angle = PI + diff;
     sceVu0RotMatrixY(m, &mtx_identity,
-            (e - TWO_PI * (s32)(INV_TWO_PI * e)) + (e < 0.0f ? TWO_PI : 0.0f) - PI);
+            (angle - TWO_PI * (s32)(INV_TWO_PI * angle)) + (angle < 0.0f ? TWO_PI : 0.0f) - PI);
 }

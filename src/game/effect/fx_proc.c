@@ -222,7 +222,7 @@ static inline void orbit(Vec *v, f32 t, Actor *p, FxParticle *o) {
     Mtx m;
     f32 a = PI * t;
 
-    v->y = 100.0f * Angle_Wrap2PiB(a);
+    v->y = 100.0f * CosTable_Lookup(a);
     v->z = 0.0f;
     v->w = 1.0f;
     sceVu0RotMatrixY(&m, &mtx_identity, wrapAngle(a));
@@ -269,7 +269,7 @@ void FxProc_ChaseEnemy(FxParticle *o, f32 dt) {
         o->vel.w = 0.0f;
         done = 2.0f < o->unk_B0.y;
         if (done) {
-            sceVu0CopyVector(&o->vel, &zero_vec_003139A0);
+            sceVu0CopyVector(&o->vel, &vec_zero);
         }
         break;
     case 1:
@@ -302,7 +302,7 @@ void FxProc_ChaseEnemy(FxParticle *o, f32 dt) {
             sceVu0ScaleVector(&d, &d, sp);
         }
         sceVu0AddVector(&o->pos, &o->pos, &d);
-        sceVu0CopyVector(&o->vel, &zero_vec_003139A0);
+        sceVu0CopyVector(&o->vel, &vec_zero);
         if (s == 1) {
             done = Vec_Distance((Vec *)(&v), &o->pos) < 300.0f;
         }
@@ -351,7 +351,7 @@ void FxProc_InitChase(FxParticle *o) {
 
     o->state.w = 0;
     o->life = 600.0f;
-    sceVu0CopyVector(&o->vel, &zero_vec_003139A0);
+    sceVu0CopyVector(&o->vel, &vec_zero);
     it = 0;
     do {
         e = ActorList_Next(&it);
@@ -1725,7 +1725,7 @@ void FxProc_NopB(FxParticle *o, f32 dt) {}
 void FxProc_NopC(FxParticle *o, f32 dt) {}
 
 void FxProc_InitAtOrigin(FxParticle *o) {
-    sceVu0CopyVector(o->hit_ids, (f32 *)&zero_vec_003139A0);
+    sceVu0CopyVector(o->hit_ids, (f32 *)&vec_zero);
     o->state.w = 0;
 }
 
