@@ -2,7 +2,6 @@
 #include "game/script.h"
 
 enum {
-    OP_LABEL = 0x190,
     LABEL_END = 0x7FFE,
     LABEL_CACHE_SIZE = 32
 };
@@ -11,19 +10,19 @@ enum {
 static inline u32 *Script_SkipCommand(u32 *p, u32 op, s32 arg) {
     p++;
     switch (op) {
-    case 0x190:
-    case 0x191:
-    case 0x194:
-    case 0x195:
-    case 0x197:
+    case SCR_OP_LABEL:
+    case SCR_OP_RETURN:
+    case SCR_OP_194:
+    case SCR_OP_YIELD:
+    case SCR_OP_JUMP:
         break;
-    case 0x192:
+    case SCR_OP_IF:
         p += (arg >> 8) * 5 + 1;
         break;
-    case 0x196:
+    case SCR_OP_ARITH:
         p += arg;
         break;
-    case 0x19D:
+    case SCR_OP_DATA:
         p += arg + 1;
         break;
     default:
@@ -46,7 +45,7 @@ static inline s32 Script_CacheLabel(ScriptMgr *mgr, u16 key, s32 off) {
 
 /* The offset of label `key` in the script file, or -1. A script either
  * starts with a table (0xFFFF, count; then one id/offset word per label)
- * or is scanned for its OP_LABEL commands. */
+ * or is scanned for its SCR_OP_LABEL commands. */
 s32 Script_FindLabel(ScriptMgr *mgr, u16 key) {
     u32 *p;
     u16 i;
@@ -87,7 +86,7 @@ s32 Script_FindLabel(ScriptMgr *mgr, u16 key) {
             word = *p;
             arg = word & 0xFFFF;
             op = (word & 0xFFFF0000) >> 16;
-            if (op == OP_LABEL) {
+            if (op == SCR_OP_LABEL) {
                 if (arg == key) {
                     break;
                 }

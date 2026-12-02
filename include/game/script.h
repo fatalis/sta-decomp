@@ -4,6 +4,27 @@
 #include "common.h"
 
 /* Message the map, player and script code pass each other. */
+/* A script word is op << 16 | arg (Script_Exec). The ops below are the interpreter's own; any other
+   op is a command: 0-99 scr_cmd_table, 100-199 script_cmd_table_100, 200-299 enemy_cmd_table,
+   300-399 map_cmd_table, each called with the op minus its table's base. arg counts the words that
+   follow (Script_SkipCommand). */
+typedef enum ScriptOp {
+    SCR_OP_WAIT = 1, /* wait args[0] frames */
+    SCR_OP_CALL = 2, /* call the label args[0] */
+    SCR_OP_END = 7,
+    SCR_CMD_BASE_100 = 100,
+    SCR_CMD_BASE_ENEMY = 200,
+    SCR_CMD_BASE_MAP = 300,
+    SCR_OP_LABEL = 0x190, /* a label (Script_FindLabel) */
+    SCR_OP_RETURN = 0x191,
+    SCR_OP_IF = 0x192, /* Script_OpCompare: (arg >> 8) comparisons of five words */
+    SCR_OP_194 = 0x194, /* steps over its word */
+    SCR_OP_YIELD = 0x195, /* stop until the next frame */
+    SCR_OP_ARITH = 0x196, /* Script_OpArith, over arg words */
+    SCR_OP_JUMP = 0x197, /* pc += arg */
+    SCR_OP_DATA = 0x19D /* arg + 1 words of data, skipped */
+} ScriptOp;
+
 typedef struct {
     s32 type;
     s32 a;
