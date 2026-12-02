@@ -11,7 +11,7 @@ typedef char *va_list;
 /* .bss */
 sceSifRpcClientData sound_driver_call_bss_004B9EF0;
 /* .bss, from the top down (CodeWarrior writes it in reverse) */
-u8 D_004B7EF0[0x2000];
+u8 snd_drv_thread_stack[0x2000];
 /* .bss */
 SndDrvRpcHandler sound_driver_call_bss_004B7EB0[0x10];
 u8 sound_driver_call_bss_004B7CB0[0x200];
@@ -24,10 +24,10 @@ s32 sound_driver_call_sbss_00202300[2];
 s32 sound_driver_call_sbss_002022FC;
 s32 sound_driver_call_sdata_00201E38 = -1;
 
-const char D_001FE6C0[0x30] = { 0x3c, 0x43, 0x61, 0x6c, 0x6c, 0x52, 0x70, 0x63, 0x53, 0x79, 0x6e,
-    0x63, 0x57, 0x61, 0x69, 0x74, 0x3e, 0x20, 0x73, 0x63, 0x65, 0x53, 0x69, 0x66, 0x43, 0x68, 0x65,
-    0x63, 0x6b, 0x53, 0x74, 0x61, 0x74, 0x52, 0x70, 0x63, 0x28, 0x29, 0x20, 0x3d, 0x3d, 0x20, 0x31,
-    0xa, 0, 0, 0, 0 };
+const char snd_rpc_busy_msg[0x30] = { 0x3c, 0x43, 0x61, 0x6c, 0x6c, 0x52, 0x70, 0x63, 0x53, 0x79,
+    0x6e, 0x63, 0x57, 0x61, 0x69, 0x74, 0x3e, 0x20, 0x73, 0x63, 0x65, 0x53, 0x69, 0x66, 0x43, 0x68,
+    0x65, 0x63, 0x6b, 0x53, 0x74, 0x61, 0x74, 0x52, 0x70, 0x63, 0x28, 0x29, 0x20, 0x3d, 0x3d, 0x20,
+    0x31, 0xa, 0, 0, 0, 0 };
 
 static s32 SndDrv_CallRpc(s32 a, s32 b, s32 c, s32 d, u32 e);
 static void SndDrv_RpcServerThread(void);
@@ -44,7 +44,7 @@ void SndDrv_CallRpcSyncWait(void) {
     goto check;
 loop:
     if (n < 0) {
-        printf(D_001FE6C0);
+        printf(snd_rpc_busy_msg);
         r = -1;
         goto out;
     }
@@ -76,7 +76,7 @@ void SndDrv_CallRpcSyncWaitB(void) {
     goto check;
 loop:
     if (n < 0) {
-        printf(D_001FE6C0);
+        printf(snd_rpc_busy_msg);
         r = -1;
         goto out;
     }
@@ -110,7 +110,7 @@ s32 SndDrv_AllocIopBuffer(s32 size) {
     goto check;
 loop:
     if (n < 0) {
-        printf(D_001FE6C0);
+        printf(snd_rpc_busy_msg);
         r = -1;
         goto out;
     }
@@ -134,7 +134,7 @@ out:
         goto check2;
 loop2:
         if (n < 0) {
-            printf(D_001FE6C0);
+            printf(snd_rpc_busy_msg);
             r = -1;
             goto out2;
         }
@@ -159,7 +159,7 @@ static inline s32 st(void) {
 
     tp.entry = SndDrv_RpcServerThread;
     tp.initPriority = 0x30;
-    tp.stack = D_004B7EF0;
+    tp.stack = snd_drv_thread_stack;
     tp.stackSize = 0x2000;
     tp.gpReg = &_gp;
     id = CreateThread(&tp);
@@ -181,7 +181,7 @@ s32 SndDrv_StartThread(void) {
             goto check;
 loop:
             if (n < 0) {
-                printf(D_001FE6C0);
+                printf(snd_rpc_busy_msg);
                 r = -1;
                 goto out;
             }
@@ -222,7 +222,7 @@ s32 SndDrv_CallWithData(s32 a, s32 b, s32 c, s32 d, s32 e, void *src) {
     goto cond;
 body:
     if (n < 0) {
-        printf(D_001FE6C0);
+        printf(snd_rpc_busy_msg);
         r = -1;
         goto out;
     }
@@ -254,7 +254,7 @@ s32 SndDrv_Call1(s32 a, s32 b, s32 c, s32 d) {
     goto cond;
 body:
     if (n < 0) {
-        printf(D_001FE6C0);
+        printf(snd_rpc_busy_msg);
         r = -1;
         goto out;
     }
@@ -283,7 +283,7 @@ s32 SndDrv_Call(s32 a0, s32 a1, s32 a2) {
     goto check;
 loop:
     if (n < 0) {
-        printf(D_001FE6C0);
+        printf(snd_rpc_busy_msg);
         r = -1;
         goto out;
     }
@@ -317,7 +317,7 @@ s32 SndDrv_CallArgs(s32 a, s32 b, s32 c, ...) {
     goto chk;
 top:
     if (cnt < 0) {
-        printf(D_001FE6C0);
+        printf(snd_rpc_busy_msg);
         r = -1;
         goto out;
     }
@@ -378,7 +378,7 @@ s32 SndDrv_Bind(void) {
     goto cond;
 body:
     if (i < 0) {
-        printf(D_001FE6C0);
+        printf(snd_rpc_busy_msg);
         r = -1;
         goto done;
     }
@@ -416,7 +416,7 @@ static s32 SndDrv_CallRpc(s32 a, s32 b, s32 c, s32 d, u32 e) {
     goto cond;
 body:
     if (n < 0) {
-        printf(D_001FE6C0);
+        printf(snd_rpc_busy_msg);
         r = -1;
         goto out;
     }

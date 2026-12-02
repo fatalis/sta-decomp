@@ -65,9 +65,9 @@ void Map_FreeArea(MapObjArea **a0) {
         }
         Mdl_DestroyInstance(map_area_load_sbss_002022D0, s->part_states->model);
         if (s->script) {
-            Pool_Free(D_002022C4, s->script);
+            Pool_Free(map_area_pool, s->script);
         }
-        Pool_Free(D_002022C4, s->work);
+        Pool_Free(map_area_pool, s->work);
     } else if (o) {
         Mdl_ReleaseTexAnims(o);
         if ((*o)->b4) {
@@ -75,9 +75,9 @@ void Map_FreeArea(MapObjArea **a0) {
         }
         Mdl_Free(map_area_load_sbss_002022D0, o);
     } else if (s->file) {
-        Pool_Free(D_002022C4, s->file);
+        Pool_Free(map_area_pool, s->file);
     }
-    Pool_Free(D_002022C4, a0);
+    Pool_Free(map_area_pool, a0);
 }
 
 void Map_FreeAll(void) {

@@ -19,7 +19,7 @@ typedef struct {
     s8 data[1];
 } H_SndBank_UploadIndexed;
 
-extern f32 D_00201EC4;
+extern f32 snd_default_inner_radius;
 extern u8 sound_sbss_00201ED4[4];
 extern SeBankDma se_bss_004BA2E0;
 extern BgmState bgm_bss_004B9FA0;

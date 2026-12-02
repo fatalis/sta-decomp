@@ -891,7 +891,7 @@ void Combat_UpdateAttack(
     }
 }
 
-Vec D_001F1C70 = { 1.0f, 1.0f, 1.0f };
+Vec combat_update_projectile_ones = { 1.0f, 1.0f, 1.0f };
 
 void Combat_UpdateProjectile(
         f32 f, MdlInst *a0, s32 a1, u8 a2, MdlMotionEvent *e, MdlMotionParam *tbl, s32 t1) {
@@ -925,7 +925,7 @@ void Combat_UpdateProjectile(
             Vec *pv;
             Vec *q;
 
-            s = D_001F1C70;
+            s = combat_update_projectile_ones;
             p.x = ((f32 *)base)[2];
             p.y = ((f32 *)base)[3];
             p.z = ((f32 *)base)[4];

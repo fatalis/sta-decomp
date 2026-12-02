@@ -11,8 +11,8 @@
 extern f32 ui_gauge_bss_004869D0[];
 extern Float2 *ui_gauge_bss_0048699C[];
 extern s32 ui_gauge_bss_004869B4[];
-extern f32 D_004869B8[];
-extern f32 D_004869D4[];
+extern f32 ui_gauge_bss_004869B8[];
+extern f32 ui_gauge_bss_004869D4[];
 
 static void UiAnim_Bind(UiAnimDraw *o, UiAnimList *d);
 static void UiAnim_Draw(UiAnimDraw *s);
@@ -579,15 +579,15 @@ static void UiAnim_Step(s32 i) {
     UiAnimFlags *fl;
     s32 k = i * 19;
 
-    cur = &D_004869B8[k];
+    cur = &ui_gauge_bss_004869B8[k];
     dst = &ui_gauge_bss_004869D0[k];
     d = fabsf(*dst - *cur);
-    D_004869D4[k] = 0.25f * (*dst - *cur);
+    ui_gauge_bss_004869D4[k] = 0.25f * (*dst - *cur);
     fl = (UiAnimFlags *)((u8 *)&((s32 *)ui_anims)[k] + 0x48);
     switch (fl->state) {
     case 0:
         if (!(d <= ui_gauge_bss_004869A0[k] / 2.0f) && !fl->direct) {
-            if (D_004869D4[k] < 0.0f) {
+            if (ui_gauge_bss_004869D4[k] < 0.0f) {
                 *dst = (f32)ui_gauge_bss_004869B4[k] +
                        ui_gauge_bss_0048699C[k][ui_gauge_bss_004869A0[k] - 1].a - 1.0f;
             } else {
@@ -595,7 +595,7 @@ static void UiAnim_Step(s32 i) {
             }
             fl->state = 1;
         } else if (!(d <= 0.01f)) {
-            st = D_004869D4[k];
+            st = ui_gauge_bss_004869D4[k];
             if (d <= st) {
                 *cur = *dst;
             } else if (!(d <= 0.0f)) {
@@ -607,7 +607,7 @@ static void UiAnim_Step(s32 i) {
         break;
     case 1:
         if (!(d <= 0.01f)) {
-            st = D_004869D4[k];
+            st = ui_gauge_bss_004869D4[k];
             if (d <= st) {
                 *cur = *dst;
             } else if (!(d <= 0.0f)) {
@@ -628,7 +628,7 @@ static void UiAnim_Step(s32 i) {
         break;
     case 2:
         if (!(d <= 1.0f)) {
-            st = D_004869D4[k];
+            st = ui_gauge_bss_004869D4[k];
             if (d <= st) {
                 *cur = *dst;
             } else {
@@ -641,7 +641,7 @@ static void UiAnim_Step(s32 i) {
         break;
     case 3:
         if (!(d <= 1.0f)) {
-            st = D_004869D4[k];
+            st = ui_gauge_bss_004869D4[k];
             if (d <= st) {
                 *cur = *dst;
             } else if (!(d <= 0.0f)) {
@@ -655,7 +655,7 @@ static void UiAnim_Step(s32 i) {
     }
 }
 
-Mtx2 D_001F2590 = { { 1.0f, 0.0f, 0.0f, 1.0f }, 0.0f, 0.0f };
+Mtx2 ui_proc_draw_text_identity = { { 1.0f, 0.0f, 0.0f, 1.0f }, 0.0f, 0.0f };
 
 static inline s32 get(s32 *tbl, s32 i) {
     if (tbl != 0 && i > 0) {
@@ -671,7 +671,7 @@ static void UiProc_DrawText(UiSpriteDraw *o, s32 a1, u32 mode, UiAnimEntry *p) {
     UiSprite *r;
 
     str = p->data;
-    buf = D_001F2590;
+    buf = ui_proc_draw_text_identity;
     if (str == 0) {
         return;
     }

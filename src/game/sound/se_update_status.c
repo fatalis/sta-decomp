@@ -2,7 +2,7 @@
 
 /* .bss, from the top down (CodeWarrior writes it in reverse) */
 u8 se_flush_bss_004BA0E0[0x200];
-SeDriverStatus D_004BA040;
+SeDriverStatus se_driver_status;
 u32 bgm_bss_004BA000[0x10];
 s32 se_flush_sdata_00201E3C = 1;
 
@@ -32,7 +32,7 @@ void Se_StopGroup(s32 arg0) {
 }
 
 s32 Se_GetFlag(void) {
-    return D_004BA040.unk_04;
+    return se_driver_status.unk_04;
 }
 
 s32 Se_ReadStatus(void) {
@@ -43,7 +43,7 @@ s32 Se_ReadStatus(void) {
 
     r = SndDrv_CallWithData(4, 1, 0, 0xA0, 0x810200, NULL);
     s = (u8 *)(s32)SndDrv_GetRecvBuffer();
-    d = (u8 *)&D_004BA040;
+    d = (u8 *)&se_driver_status;
     for (i = 0; i < 0xA0; i++) {
         *d = *s;
         s = s + 1;

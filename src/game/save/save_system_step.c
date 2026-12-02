@@ -9,7 +9,7 @@
 /* .bss */
 u8 save_system_step_bss_004BCF40[0x3d0];
 u8 save_system_step_bss_004BCBC0[0x380];
-char D_004BCB80[0x40];
+char save_path_buf[0x40];
 /* .bss */
 SaveCard save_cards[2];
 u8 save_system_step_bss_004BC370[0x10];
@@ -127,12 +127,12 @@ void SaveSys_StepSave(s32 arg0) {
         r = Mc_GetResult() > 0;
         save_cards[save_system_step_sbss_002023E4].dir_exists = r;
         if (r) {
-            sprintf(D_004BCB80, "/%s/*", "BISLPS-25217");
+            sprintf(save_path_buf, "/%s/*", "BISLPS-25217");
             save_system_step_sbss_002023D8 = 8;
         } else {
-            sprintf(D_004BCB80, "%s", "BISLPS-25217");
+            sprintf(save_path_buf, "%s", "BISLPS-25217");
             Mc_StartChdir(
-                    save_system_step_sbss_002023E4, save_system_step_sbss_002023E0, D_004BCB80);
+                    save_system_step_sbss_002023E4, save_system_step_sbss_002023E0, save_path_buf);
             save_system_step_sbss_002023D8++;
         }
         break;
@@ -146,12 +146,12 @@ void SaveSys_StepSave(s32 arg0) {
             return;
         }
         save_cards[save_system_step_sbss_002023E4].dir_exists = 1;
-        sprintf(D_004BCB80, "/%s/*", "BISLPS-25217");
+        sprintf(save_path_buf, "/%s/*", "BISLPS-25217");
         save_system_step_sbss_002023D8++;
         break;
     case 5:
         if (chk(Mc_StartRead(save_system_step_sbss_002023E4, save_system_step_sbss_002023E0,
-                    D_004BCB80, 0, 0xE, save_cards[save_system_step_sbss_002023E4].dir)) == 2) {
+                    save_path_buf, 0, 0xE, save_cards[save_system_step_sbss_002023E4].dir)) == 2) {
             FAIL();
             return;
         }
@@ -173,9 +173,9 @@ void SaveSys_StepSave(s32 arg0) {
     case 7:
         f4 = save_system_step_sbss_002023C0 & 4;
         if (!(save_system_step_sbss_002023C0 & 1)) {
-            sprintf(D_004BCB80, "/%s/%s", "BISLPS-25217", "BISLPS-25217");
+            sprintf(save_path_buf, "/%s/%s", "BISLPS-25217", "BISLPS-25217");
             Mc_StartWriteChecked(save_system_step_sbss_002023E4, save_system_step_sbss_002023E0,
-                    D_004BCB80, 0, 0);
+                    save_path_buf, 0, 0);
             while (0 < (r = Mc_Update())) {
             }
             if (r < 0) {
@@ -186,9 +186,9 @@ void SaveSys_StepSave(s32 arg0) {
             return;
         }
         if (!f4) {
-            sprintf(D_004BCB80, "/%s/%s", "BISLPS-25217", "sta_abyss.ico");
+            sprintf(save_path_buf, "/%s/%s", "BISLPS-25217", "sta_abyss.ico");
             Mc_StartWrite(save_system_step_sbss_002023E4, save_system_step_sbss_002023E0,
-                    D_004BCB80, save_system_step_sbss_002023C8, save_system_step_sbss_002023C4);
+                    save_path_buf, save_system_step_sbss_002023C8, save_system_step_sbss_002023C4);
             while (0 < (r = Mc_Update())) {
             }
             if (r < 0) {
@@ -202,16 +202,16 @@ void SaveSys_StepSave(s32 arg0) {
         break;
     case 8:
         if (save_system_step_sbss_002023D4 < 0) {
-            sprintf(D_004BCB80, "/%s/%s", "BISLPS-25217", "SYSTEMDATA",
+            sprintf(save_path_buf, "/%s/%s", "BISLPS-25217", "SYSTEMDATA",
                     save_system_step_sbss_002023D4);
         } else {
-            sprintf(D_004BCB80, "/%s/%s%d", "BISLPS-25217", "GAMEDATA",
+            sprintf(save_path_buf, "/%s/%s%d", "BISLPS-25217", "GAMEDATA",
                     save_system_step_sbss_002023D4);
         }
         save_system_step_sbss_002023D8++;
     case 9:
         if (chk(Mc_StartWriteChecked(save_system_step_sbss_002023E4, save_system_step_sbss_002023E0,
-                    D_004BCB80, save_system_start_sbss_002023D0,
+                    save_path_buf, save_system_start_sbss_002023D0,
                     save_system_start_sbss_002023CC)) == 2) {
             FAIL();
             return;
@@ -232,21 +232,21 @@ void SaveSys_StepSave(s32 arg0) {
             FAIL();
             return;
         }
-        sprintf(D_004BCB80, "/%s/*", "BISLPS-25217");
+        sprintf(save_path_buf, "/%s/*", "BISLPS-25217");
         save_system_step_sbss_002023D8++;
         break;
     case 11:
         if (chk(Mc_StartRead(save_system_step_sbss_002023E4, save_system_step_sbss_002023E0,
-                    D_004BCB80, 0, 0xE, save_cards[save_system_step_sbss_002023E4].dir)) == 2) {
+                    save_path_buf, 0, 0xE, save_cards[save_system_step_sbss_002023E4].dir)) == 2) {
             FAIL();
             return;
         }
         break;
     case 12:
         if (!(save_system_step_sbss_002023C0 & 2)) {
-            sprintf(D_004BCB80, "/%s/icon.sys", "BISLPS-25217");
+            sprintf(save_path_buf, "/%s/icon.sys", "BISLPS-25217");
             Mc_StartWrite(save_system_step_sbss_002023E4, save_system_step_sbss_002023E0,
-                    D_004BCB80, save_system_step_bss_004BCF40, 0x3C4);
+                    save_path_buf, save_system_step_bss_004BCF40, 0x3C4);
             while (0 < (r = Mc_Update())) {
             }
             if (r < 0) {
@@ -353,12 +353,12 @@ void SaveSys_StepLoad(s32 arg0) {
     case 3:
         r = Mc_GetResult() > 0;
         save_cards[save_system_step_sbss_002023E4].dir_exists = r;
-        sprintf(D_004BCB80, "/%s/*", "BISLPS-25217", r);
+        sprintf(save_path_buf, "/%s/*", "BISLPS-25217", r);
         save_system_step_sbss_002023D8++;
         break;
     case 4:
         if (retry(Mc_StartRead(save_system_step_sbss_002023E4, save_system_step_sbss_002023E0,
-                    D_004BCB80, 0, 0xE, save_cards[save_system_step_sbss_002023E4].dir)) == 2) {
+                    save_path_buf, 0, 0xE, save_cards[save_system_step_sbss_002023E4].dir)) == 2) {
             save_system_step_sbss_002023D8 = -1;
             save_cards[save_system_step_sbss_002023E4].status = 1;
         }
@@ -381,10 +381,10 @@ void SaveSys_StepLoad(s32 arg0) {
             break;
         }
         if (save_system_step_sbss_002023D4 < 0) {
-            sprintf(D_004BCB80, "/%s/%s", "BISLPS-25217", "SYSTEMDATA",
+            sprintf(save_path_buf, "/%s/%s", "BISLPS-25217", "SYSTEMDATA",
                     save_system_step_sbss_002023D4);
         } else {
-            sprintf(D_004BCB80, "/%s/%s%d", "BISLPS-25217", "GAMEDATA",
+            sprintf(save_path_buf, "/%s/%s%d", "BISLPS-25217", "GAMEDATA",
                     save_system_step_sbss_002023D4);
         }
         save_system_step_sbss_002023D8++;
@@ -392,7 +392,7 @@ void SaveSys_StepLoad(s32 arg0) {
     case 6:
         r = *(volatile s32 *)&save_system_start_sbss_002023CC;
         if (retry(Mc_StartReadChecked(save_system_step_sbss_002023E4,
-                    save_system_step_sbss_002023E0, (s32)D_004BCB80,
+                    save_system_step_sbss_002023E0, (s32)save_path_buf,
                     save_system_start_sbss_002023D0, r)) == 2) {
             save_system_step_sbss_002023D8 = -1;
             save_cards[save_system_step_sbss_002023E4].status = 1;
@@ -470,9 +470,9 @@ void SaveSys_StepScan(s32 unused0) {
             save_cards[save_system_step_sbss_002023E4].status = 0;
             break;
         }
-        sprintf(D_004BCB80, "/%s/*", "BISLPS-25217");
-        Mc_StartRead(save_system_step_sbss_002023E4, save_system_step_sbss_002023E0, D_004BCB80, 0,
-                0xE, save_cards[save_system_step_sbss_002023E4].dir);
+        sprintf(save_path_buf, "/%s/*", "BISLPS-25217");
+        Mc_StartRead(save_system_step_sbss_002023E4, save_system_step_sbss_002023E0, save_path_buf,
+                0, 0xE, save_cards[save_system_step_sbss_002023E4].dir);
         save_system_step_sbss_002023D8++;
         break;
     case 3:

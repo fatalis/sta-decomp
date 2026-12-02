@@ -17,8 +17,8 @@
 #include "game/effect.h"
 #include "game/texture.h"
 
-const char D_001FDA80[0x20] = { 0x6d, 0x61, 0x70, 0x2f, 0x6d, 0x25, 0x34, 0x2e, 0x30, 0x34, 0x64,
-    0x6d, 0x2e, 0x73, 0x74, 0x6d, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
+const char map_stm_path_fmt[0x20] = { 0x6d, 0x61, 0x70, 0x2f, 0x6d, 0x25, 0x34, 0x2e, 0x30, 0x34,
+    0x64, 0x6d, 0x2e, 0x73, 0x74, 0x6d, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
 
 MapFog map_default_fog = {
     { 0.0f, 0.0f, 0.0f, 30000.0f },
@@ -31,7 +31,7 @@ MapFog map_default_fog = {
 struct MdlPool *map_area_load_sbss_002022D0;
 s32 map_object_sbss_002022CC;
 s32 map_object_sbss_002022C8;
-struct MemPool *D_002022C4;
+struct MemPool *map_area_pool;
 s32 gfx_build_view_matrices_sbss_002022C0;
 
 static void Map_OnAreaLoaded(MapObjArea *a, MapObjArea **h) {
@@ -60,7 +60,7 @@ static void Map_OnAreaLoaded(MapObjArea *a, MapObjArea **h) {
     sz = (sz + a->entry_count * 0x80 + 15) & ~15;
     sz += a->ltd_count * 0xA0;
     sz += a->animation_count * 0x10 + (a->ltp_count * 4 + a->sfx_count * 8);
-    ((s32 *)((s8 *)a->work)) = Pool_Alloc(D_002022C4, sz);
+    ((s32 *)((s8 *)a->work)) = Pool_Alloc(map_area_pool, sz);
     memset((void *)*((s32 *)((s8 *)a->work)), 0, sz);
     Map_ResetArea(a);
     saved = sfx_all_sbss_00201F2C;
@@ -141,7 +141,7 @@ static void Map_OnAreaLoaded(MapObjArea *a, MapObjArea **h) {
                 (Vec *)(&q->v[5]), (Vec *)(&q->v[4]));
     }
     if (a->scr_offset) {
-        a->script = Pool_Alloc(D_002022C4, 0x963C);
+        a->script = Pool_Alloc(map_area_pool, 0x963C);
         Script_InitContext(a->script, a->file, a->scr_offset, 0x3F);
         Script_SendEvent(*a->script, 0x7FFF, 0);
     }
@@ -179,7 +179,7 @@ void Map_GetFile(s32 n, u8 *name, s32 *size) {
     char buf[0x100];
     FileHandle *h;
 
-    sprintf(buf, D_001FDA80, n);
+    sprintf(buf, map_stm_path_fmt, n);
     if (name) {
         strcpy(name, buf);
     }
@@ -194,7 +194,7 @@ static inline void ld(s32 n, s32 *size) {
     char buf[0x100];
     FileHandle *h;
 
-    sprintf(buf, D_001FDA80, n);
+    sprintf(buf, map_stm_path_fmt, n);
     if (size) {
         h = Arc_FindByHash((s32)File_HashName((s8 *)(buf)));
         *size = File_GetBufSize(h);
@@ -209,10 +209,10 @@ MapObjArea **Map_AllocAreaBuf(s32 n) {
 
     ld(n, &size);
     map_area_load_sbss_002022B4 = n;
-    r = Pool_Alloc(D_002022C4, 0x1E0);
+    r = Pool_Alloc(map_area_pool, 0x1E0);
     p = *r;
     memset(p, 0, 0x1E0);
-    p->file = Pool_Alloc(D_002022C4, size);
+    p->file = Pool_Alloc(map_area_pool, size);
     p->id = n;
     return r;
 }
@@ -297,7 +297,7 @@ void Map_SetupLights(MapObjArea *o, s32 idx) {
 }
 
 void Map_SetPools(MemPool *pool, struct MdlPool *models) {
-    D_002022C4 = pool;
+    map_area_pool = pool;
     map_area_load_sbss_002022D0 = models;
 }
 

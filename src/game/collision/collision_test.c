@@ -151,8 +151,8 @@ out:
     }
 }
 
-EdgeDists D_001F2020 = { 2.0f, 2.0f, 2.0f };
-EdgeDists D_001F2030 = { 2.0f, 2.0f, 2.0f };
+EdgeDists coll_test_triangle_dists_init = { 2.0f, 2.0f, 2.0f };
+EdgeDists coll_test_cell_dists_init = { 2.0f, 2.0f, 2.0f };
 
 static s32 Coll_TestCellTriangles(CollHit *h, MdlInst *inst, CollSegment *ray, s32 a3, s32 *cnt,
         s32 max, CollHit **cur, Vec *out, Vec *out1, Vec *tri, CollMeshGroups *groups,
@@ -238,7 +238,7 @@ static s32 Coll_TestCellTriangles(CollHit *h, MdlInst *inst, CollSegment *ray, s
             return 1;
         }
     } else {
-        d = D_001F2030;
+        d = coll_test_cell_dists_init;
         sum = 2.0f;
         k = -1;
         Coll_CapsuleVsRay(ray, a, &E[0], &R[0], &S[0], &d.v[0]);
@@ -347,7 +347,7 @@ s32 Coll_TestTriangle(CollHit *hit, CollSegment *ray, Vec *tri, CollMeshVertex *
         vertex->hit_frame = frame_counter - 1;
         return 1;
     }
-    d = D_001F2020;
+    d = coll_test_triangle_dists_init;
     k = -1;
     best = 2.0f;
     a = &tri[idx % 3];

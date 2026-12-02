@@ -42,14 +42,14 @@ static void Menu_WaitLoad(MenuEvent *ev);
 /* .bss */
 MenuEvent menu_bss_004A0B20;
 UiColorF menu_bss_004A0B10;
-MenuClock D_004A0AF0;
-s32 D_004A0AE0[0x4];
+MenuClock menu_clock;
+s32 menu_bss_004A0AE0[0x4];
 /* the option image of each memory card port */
 SaveOptions card_options_004A0900[2];
 u8 menu_bss_004A08D0[0x30]; /* unreferenced */
 MenuLayout menu_layouts[7];
-s32 D_00497C80[0x1f08];
-s32 D_00497B80[0x40];
+s32 menu_state_buf[0x1f08];
+s32 menu_state_buf_small[0x40];
 /* .bss */
 s32 menu_bss_00497B60[0x8];
 f32 menu_sbss_00202114;
@@ -67,8 +67,8 @@ f32 menu_sbss_002020D8;
 f32 hud_draw_sbss_002020D4;
 
 void Menu_ResetTimers(void) {
-    D_004A0AF0.fps = 60;
-    hud_draw_sbss_002020D4 += 60.0f / D_004A0AF0.fps;
+    menu_clock.fps = 60;
+    hud_draw_sbss_002020D4 += 60.0f / menu_clock.fps;
     Menu_Update();
 }
 
@@ -80,9 +80,9 @@ s8 *Save_GetSlotInfo(s32 unused) {
 
 s32 *Menu_GetStateBuf(s32 arg0) {
     if (arg0 != 0) {
-        return D_00497B80;
+        return menu_state_buf_small;
     }
-    return D_00497C80;
+    return menu_state_buf;
 }
 
 UiSpriteGroup *MenuLayout_GetGroups(s32 i) {
@@ -470,8 +470,8 @@ void Menu_Draw(void) {
             0.0f, 64.0f, 4.0f);
     Menu_DrawSlider(menu_bss_004A0B20.unk_14.f.b4, &menu_sbss_00202114, 0.0f, 128.0f, 2.0f);
     if (menu_bg_handlers_001F2930[menu_sdata_00201CF0] != NULL) {
-        D_004A0AE0[2] = 0;
-        D_004A0AE0[3] = 0;
+        menu_bss_004A0AE0[2] = 0;
+        menu_bss_004A0AE0[3] = 0;
         menu_bg_handlers_001F2930[menu_sdata_00201CF0](&menu_bss_004A0B20);
         Ui_BeginSprites();
     }
@@ -479,8 +479,8 @@ void Menu_Draw(void) {
     Menu_DrawHelpText(menu_sdata_00201CF0, menu_bss_004A0B20.unk_C);
     Ui_BeginSprites();
     if (menu_draw_handlers_001F2880[menu_sdata_00201CF0] != NULL) {
-        D_004A0AE0[2] = 0;
-        D_004A0AE0[3] = 0;
+        menu_bss_004A0AE0[2] = 0;
+        menu_bss_004A0AE0[3] = 0;
         menu_draw_handlers_001F2880[menu_sdata_00201CF0](&menu_bss_004A0B20);
         Ui_BeginSprites();
     }
@@ -584,8 +584,8 @@ static void Menu_HandleEvent(MenuEvent *ev) {
         break;
     case 0x19:
         if (menu_sdata_00201CF4 != ev->event) {
-            D_004A0AE0[0] = 0;
-            D_004A0AF0.unk_0 = 3;
+            menu_bss_004A0AE0[0] = 0;
+            menu_clock.unk_0 = 3;
             menu_sbss_002020D8 = hud_draw_sbss_002020D4;
         }
         ev->event = 0x1B;

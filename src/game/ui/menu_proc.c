@@ -69,7 +69,7 @@ void MenuProc_Run(MenuDialog *d) {
     }
 }
 
-Mtx2 D_001F29F0 = { { 1.0f, 0.0f, 0.0f, 1.0f }, 0.0f, 0.0f };
+Mtx2 menu_proc_draw_confirm_identity = { { 1.0f, 0.0f, 0.0f, 1.0f }, 0.0f, 0.0f };
 
 static inline void cat(char *d, const char *s) {
     s32 n = strlen(s);
@@ -86,7 +86,7 @@ static void MenuProc_DrawConfirm(UiSpriteDraw *a0, s32 a1, u32 a2, MenuDialog *a
     col.w = 0x80808080;
     col.b[3] = col.b[3] * a3->alpha / 127;
     if (a2 < 500) {
-        t = D_001F29F0;
+        t = menu_proc_draw_confirm_identity;
         t.x = a0->x;
         t.y = a0->y;
         col = a0->color;

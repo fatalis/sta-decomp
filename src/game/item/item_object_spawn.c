@@ -19,7 +19,7 @@ typedef struct {
 ItemDefinition *item_object_sbss_002022B0;
 s32 item_object_sbss_002022AC;
 s32 item_object_sbss_002022A8;
-struct Obj3D *D_002022A4;
+struct Obj3D *item_event_obj;
 struct MdlPool *item_object_sbss_002022A0;
 s32 item_object_sbss_0020229C;
 s32 item_object_sbss_00202298;
@@ -27,7 +27,7 @@ s32 item_object_sbss_00202294;
 MemPool *item_object_sbss_00202290;
 s32 item_object_spawn_sbss_0020228C;
 Obj3D *item_object_sbss_00202288;
-Vec D_001F3810 = { 1.0f, 1.0f, 1.0f, 1.0f };
+Vec item_spawn_from_map_ones = { 1.0f, 1.0f, 1.0f, 1.0f };
 Float4 item_object_spawn_data_001F3820 = { { 1.0f, 1.0f, 1.0f, 1.0f } };
 Float4 item_object_spawn_data_001F3830 = { { 1.0f, 1.0f, 1.0f, 1.0f } };
 
@@ -275,7 +275,7 @@ Obj3D *ItemObj_SpawnFromMap(MapObjArea **arg0, s16 id, Vec *a, Vec *b, s16 arg4)
     Vec c;
 
     ents = item_object_sbss_002022B0;
-    c = D_001F3810;
+    c = item_spawn_from_map_ones;
     side = -1;
     if (map_areas[0] == arg0) {
         side = 0;

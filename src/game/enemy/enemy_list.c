@@ -24,12 +24,12 @@ extern const f32 enemy_list_rodata_001FD914[];
 extern const f32 enemy_list_rodata_001FD918[];
 extern Vec enemy_list_data_001F37A0;
 extern f32 enemy_list_sdata_00201DAC;
-extern const f32 D_001FD91C[];
+extern const f32 enemy_list_rodata_001FD91C[];
 
 const f32 enemy_list_rodata_001FD910[0x10] = { 128.0f, 0.0f, 128.0f, 100.0f, 0.0f, 0.0f, 0.0f,
     100.0f, 128.0f, 128.0f, 128.0f, 100.0f, 128.0f, 128.0f, 0.0f, 100.0f };
 
-const f32 D_001FD950[0x4] = { 0.3f, 0.4f, 0.3f, 0.3f };
+const f32 enemy_list_rodata_001FD950[0x4] = { 0.3f, 0.4f, 0.3f, 0.3f };
 
 extern s32 enemy_list_data_001F33A0[0x100];
 
@@ -483,11 +483,11 @@ void Enemy_Draw(Actor *o) {
         q.x = lp(enemy_list_rodata_001FD910[jj * 4], o->fog_color.x, f, u);
         q.y = lp(enemy_list_rodata_001FD914[jj * 4], o->fog_color.y, f, u);
         q.z = lp(enemy_list_rodata_001FD918[jj * 4], o->fog_color.z, f, u);
-        q.w = lp(D_001FD91C[jj * 4], o->fog_color.w, f, u);
+        q.w = lp(enemy_list_rodata_001FD91C[jj * 4], o->fog_color.w, f, u);
         pv.x = o->fog_range.x;
         pv.y = o->fog_range.y;
-        pv.z = lp(D_001FD950[jj], o->fog_range.z, f, u);
-        pv.w = lp(D_001FD950[jj], o->fog_range.w, f, u);
+        pv.z = lp(enemy_list_rodata_001FD950[jj], o->fog_range.z, f, u);
+        pv.w = lp(enemy_list_rodata_001FD950[jj], o->fog_range.w, f, u);
         Light_CopyColor(&pv, &pv);
         Fog_SetReg(&pv, &q);
     } else {

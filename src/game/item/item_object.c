@@ -314,7 +314,7 @@ static void ItemObj_TestPickRay(Obj3D *o, Obj3D **best, f32 *dist) {
         } else {
             sceVu0CopyVector(v, &o->m.m[3]);
         }
-        sceVu0ApplyMatrix(v, &D_00222850, v);
+        sceVu0ApplyMatrix(v, &view_matrix, v);
         z = v[2];
         x = v[0];
         y = v[1];
@@ -777,7 +777,7 @@ static void ItemObj_Animate(Obj3D *o0, f32 dt) {
         Mdl_UpdateBoneMatricesCur(*o->mdl, o);
     }
     if (played && o->unk_A8.f.b7) {
-        D_002022A4 = o;
+        item_event_obj = o;
         Mdl_RunMotionEvents(a, a->motion, a->frame, a->prev_frame, ItemObj_SpawnProjectile);
     }
     if (o->sfx) {

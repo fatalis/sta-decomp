@@ -10,7 +10,7 @@ static void Se_CalcVoiceParam(s32 *x, s32 *y, s32 k, s32 a, s32 lim);
    uninitialised objects in reverse order) */
 /* .bss */
 SeState se_state_004BA500;
-SeVoiceBatch D_004BA300;
+SeVoiceBatch se_voice_batch;
 /* .bss */
 SeBankDma se_bss_004BA2E0;
 s32 se_sbss_00202324;
@@ -32,8 +32,8 @@ void Se_SendVoiceParams(s32 n0, SeVoiceParam *r0) {
         cb = se_state_004BA500.voices - 0xA0;
         do {
             cnt = 0;
-            memset(&D_004BA300, 0, 0x1FC);
-            p = D_004BA300.param[0];
+            memset(&se_voice_batch, 0, 0x1FC);
+            p = se_voice_batch.param[0];
             while (cnt < 63 && n > 0) {
                 c = cb + 0xA0;
                 if (c->state == 1) {
@@ -44,7 +44,7 @@ void Se_SendVoiceParams(s32 n0, SeVoiceParam *r0) {
                     p[63] = se_sbss_00202324;
                     p[126] = ((u16)c->bit << 8) | (u16)se_state_004BA500.ports[c->port].channel;
                     p[189] = r->pitch;
-                    D_004BA300.count = cnt;
+                    se_voice_batch.count = cnt;
                     p++;
                 }
                 r++;
@@ -52,7 +52,7 @@ void Se_SendVoiceParams(s32 n0, SeVoiceParam *r0) {
                 n--;
             }
             if (cnt > 0) {
-                SndDrv_CallWithData(4, 0, 0x1FC, 0, 0x411C00, &D_004BA300);
+                SndDrv_CallWithData(4, 0, 0x1FC, 0, 0x411C00, &se_voice_batch);
             }
         } while (n > 0);
     }

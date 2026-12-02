@@ -55,7 +55,7 @@ void MapObj_StopAnim(s32 id, s32 key);
 void MapObj_SnapToGround(f32 *pos, f32 *rot, f32 scale, f32 max_height);
 
 extern s32 gfx_build_view_matrices_sbss_002022C0;
-extern struct MemPool *D_002022C4;
+extern struct MemPool *map_area_pool;
 extern struct MdlPool *map_area_load_sbss_002022D0;
 extern struct MapObjArea *map_object_all_sbss_002022D4;
 #endif

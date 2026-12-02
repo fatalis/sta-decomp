@@ -3,7 +3,7 @@
 typedef ScrVal Val;
 
 /* .bss, from the top down (CodeWarrior writes it in reverse) */
-s8 *D_0033F500[0x10];
+s8 *script_local_ptrs[0x10];
 ScriptSlot *enemy_script_sbss_00201FA8;
 s32 script_event_sbss_00201FA4;
 
@@ -102,7 +102,7 @@ static inline s8 *get(u8 i, s32 v) {
         } else if (i >= 0x10) {
             r = (s8 *)(enemy_script_data_001F1C90[i - 0x10] + v);
         } else {
-            r = (s8 *)(D_0033F500[i] + v);
+            r = (s8 *)(script_local_ptrs[i] + v);
         }
     }
     return r;
@@ -229,7 +229,7 @@ void Script_LoadLocal(ScrVar *a0_in, s32 a1, s32 a2) {
     } else if (t >= 0x10) {
         dst = enemy_script_data_001F1C90[t - 0x10] + a2;
     } else {
-        dst = D_0033F500[t] + a2;
+        dst = script_local_ptrs[t] + a2;
     }
     switch (k) {
     case 0:
@@ -356,7 +356,7 @@ void Script_LoadLocalB(u8 *a0, s32 a1, s32 a2) {
     } else if (t >= 0x10) {
         src = enemy_script_data_001F1C90[t - 0x10] + a2;
     } else {
-        src = D_0033F500[t] + a2;
+        src = script_local_ptrs[t] + a2;
     }
     switch (k) {
     case 0:

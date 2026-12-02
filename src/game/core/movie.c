@@ -47,9 +47,9 @@ MovieArena movie_arena;
 MovieVideoDec video_dec;
 MovieAudioDec audio_dec;
 VoBuf vo_buf;
-s32 D_004BD6C0[0x200];
-u32 D_004BD540[0x60];
-u32 D_004BD380[0x70];
+s32 movie_bss_004BD6C0[0x200];
+u32 movie_disp_packet[0x60];
+u32 movie_clear_packet[0x70];
 MovieFade movie_fade;
 s32 movie_sbss_00202400;
 s32 movie_sbss_002023FC;
@@ -336,7 +336,7 @@ static void Movie_ClearScreen(MovieDisplay *o, s32 n) {
     s.y = 0;
     s.w = o->w * 16;
     s.h = ((o->h * 2 + 31) / 32) << 9;
-    a = (u32)D_004BD380 & 0x0FFFFFFF;
+    a = (u32)movie_clear_packet & 0x0FFFFFFF;
     p = (Qword *)(a | 0x20000000);
     p = tag_Movie_ClearScreen(p);
     p = Packet_PutReg(p, ((u64)(u32)(o->h << 1) << 48) | ((u64)(u32)o->w << 16), 0x40);
@@ -479,8 +479,8 @@ static void Movie_InitDisplay(MovieDisplay *o, s32 a1, s32 a2, s32 w, s32 h, s32
     FlushCache(0);
     sceGsSyncV(0);
     sceGsPutDispEnv(&o->disp);
-    a = (u32)D_004BD540 & 0x0FFFFFFF;
-    p = (u32 *)(((u32)D_004BD540 & 0x0FFFFFFF) | 0x20000000);
+    a = (u32)movie_disp_packet & 0x0FFFFFFF;
+    p = (u32 *)(((u32)movie_disp_packet & 0x0FFFFFFF) | 0x20000000);
     p = tag_Movie_InitDisplay(p);
     p = setreg_Movie_InitDisplay(p, 1, 0x1A);
     p = setreg_Movie_InitDisplay(
@@ -1228,9 +1228,9 @@ static s32 MovieAudio_Create(MovieAudioDec *a, s32 a1, s32 a2, s32 a3) {
     if (a->iop_zero < 0) {
         return 0;
     }
-    memset(D_004BD6C0, 0, 0x800);
+    memset(movie_bss_004BD6C0, 0, 0x800);
     v = a->iop_zero;
-    d.src = (u32)D_004BD6C0;
+    d.src = (u32)movie_bss_004BD6C0;
     d.dest = v;
     d.size = 0x800;
     d.u.attr = 0;

@@ -5,7 +5,7 @@
 #include "game/effect.h"
 
 /* .bss, from the top down (CodeWarrior writes it in reverse) */
-Vec D_0033E500[0x100];
+Vec lightning_points[0x100];
 
 static void Lightning_ResetPoints(void);
 
@@ -34,7 +34,7 @@ static inline void body(FxStrip *P, u32 **po, Vec *L, Vec *dir, Vec *c) {
     f32 h;
     f32 s;
 
-    tbl = D_0033E500;
+    tbl = lightning_points;
     for (k = 0; k < 4; k++) {
         tr[k].x = sound_emitter_bss_002F16C0.m[0].x * L[k].x +
                   sound_emitter_bss_002F16C0.m[1].x * L[k].y +
@@ -113,7 +113,7 @@ static void Lightning_ResetPoints(void) {
     f32 l;
     f32 s;
 
-    p = D_0033E500;
+    p = lightning_points;
     for (i = 0; i < 16; i++) {
         x = 2.0f * ((f32)i / 16.0f) - 1.0f;
         xx = x * x;

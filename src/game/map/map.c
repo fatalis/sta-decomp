@@ -20,10 +20,10 @@ static void Map_StreamUpdate(void) {
     s32 r;
     u8 *x;
 
-    if (D_002022C4 == 0) {
+    if (map_area_pool == 0) {
         return;
     }
-    if (D_002022C4->planned && D_002022C4->dead_count != 0) {
+    if (map_area_pool->planned && map_area_pool->dead_count != 0) {
         return;
     }
     if (map_bss_004B4B90.request != -1) {

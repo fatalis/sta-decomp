@@ -42,8 +42,8 @@ static void Hud_RandomizeMarker(u8 *col) {
     }
 }
 
-s32 D_001F38C0[0xc] = { -0x7fffdfc0, -0x7fffcdce, -0x7fffbfce, -0x7fffd800, -0x7fcdf000,
-    -0x7fd5fff0, -0x80000000, -0x7fbfbfc0, -0x80000000 };
+s32 hud_marker_data_001F38C0[0xc] = { -0x7fffdfc0, -0x7fffcdce, -0x7fffbfce, -0x7fffd800,
+    -0x7fcdf000, -0x7fd5fff0, -0x80000000, -0x7fbfbfc0, -0x80000000 };
 
 void Hud_AddMarker(f32 *a0, s32 a1) {
     ActorCtl *p;
@@ -75,7 +75,7 @@ void Hud_AddMarker(f32 *a0, s32 a1) {
         v.y = 0.0f;
         t = atan2f(-y, sqrtf(sceVu0InnerProduct(&v, &v))) - p->body->rot.x;
         if (fabsf(WRAP(t)) <= 0.69813174f) {
-            Hud_RandomizeMarker(&D_001F38C0[a1]);
+            Hud_RandomizeMarker(&hud_marker_data_001F38C0[a1]);
         }
     }
 }

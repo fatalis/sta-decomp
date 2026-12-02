@@ -31,7 +31,7 @@ u8 equip_draw_bss_004A1A50[0xe70] __attribute__((aligned(4)));
 unsigned char item_menu_draw_bss_004A1A4C[0x4] __attribute__((section(".bss")));
 
 /* .bss, from the top down (CodeWarrior writes it in reverse) */
-s32 D_004A18C0[0x63];
+s32 equip_draw_bss_004A18C0[0x63];
 f32 equip_draw_sbss_002021BC;
 f32 equip_draw_sbss_002021B8;
 s32 equip_draw_sbss_002021B4;
@@ -344,16 +344,16 @@ void Equip_SelectBest(s32 arg0) {
     s32 i;
 
     for (i = 99; i >= 0; i--) {
-        D_004A18C0[i] = 0;
+        equip_draw_bss_004A18C0[i] = 0;
     }
     for (i = 100; i < 0x400; i++) {
         Item_GetTable();
-        D_004A18C0[i] = 0;
+        equip_draw_bss_004A18C0[i] = 0;
         if (DbItem_GetName(i) && Item_GetStatValue(i, arg0)) {
-            D_004A18C0[i] = 1;
+            equip_draw_bss_004A18C0[i] = 1;
         }
     }
-    Ui_SetOffsetA((s32)D_004A18C0, 0);
+    Ui_SetOffsetA((s32)equip_draw_bss_004A18C0, 0);
 }
 
 static void Equip_BuildList(s32 arg0) {

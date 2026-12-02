@@ -26,7 +26,7 @@ u8 sound_sbss_00201ED4[4];
 SndCh *snd_request_00201ED0;
 s32 sound_sbss_00201ECC;
 s32 sound_sbss_00201EC8;
-f32 D_00201EC4;
+f32 snd_default_inner_radius;
 f32 sound_bank_load_sbss_00201EC0;
 u8 **sound_start_sbss_00201EBC;
 
@@ -747,7 +747,7 @@ s32 Snd_Init(void) {
     snd_bank_load_0022F040[0].unk_08 = 0;
     snd_bank_load_0022F040[0].flags.f.b0 = 0;
     sound_bank_load_sbss_00201EC0 = 5000.0f;
-    D_00201EC4 = 800.0f;
+    snd_default_inner_radius = 800.0f;
     bzero(&snd_load_0022EC40, 0xC);
     SndEmit_Init();
     SndDrv_CallRpcSyncWaitB();

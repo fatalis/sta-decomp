@@ -16,7 +16,7 @@ extern const s8 texture_find_rodata_001FB90A[];
 
 const s8 texture_hash_rodata_001FB910[0x10] = "TXMI";
 
-extern const s8 D_001FB913[];
+extern const s8 texture_hash_rodata_001FB913[];
 
 static Texture *Tex_Lookup(u64 key, MemPoolBlock *file, s32 off);
 
@@ -132,7 +132,8 @@ static Texture *Tex_Lookup(u64 key, MemPoolBlock *file, s32 off) {
     }
     k.d = key;
     if (k.s.w == (texture_hash_rodata_001FB910[0] | (texture_hash_rodata_001FB911[0] << 8) |
-                         (texture_hash_rodata_001FB912[0] << 16) | (D_001FB913[0] << 24)) &&
+                         (texture_hash_rodata_001FB912[0] << 16) |
+                         (texture_hash_rodata_001FB913[0] << 24)) &&
             k.s.c[0] == 'X') {
         n = (k.s.c[1] - '0') * 100 + (k.s.c[2] - '0') * 10;
         n += k.s.c[3] - '0';

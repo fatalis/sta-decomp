@@ -738,7 +738,7 @@ void Menu_DrawItemFrame(f32 f, s32 a0) {
     }
 }
 
-Mtx2 D_001F3A30 = { { 1.0f, 0.0f, 0.0f, 1.0f }, 0.0f, 0.0f };
+Mtx2 menu_proc_draw_label_identity = { { 1.0f, 0.0f, 0.0f, 1.0f }, 0.0f, 0.0f };
 
 static void MenuProc_DrawLabel(UiSpriteDraw *o, s32 a1, u32 mode, MsgId arg) {
     Mtx2 buf;
@@ -746,7 +746,7 @@ static void MenuProc_DrawLabel(UiSpriteDraw *o, s32 a1, u32 mode, MsgId arg) {
     s32 id = arg.id;
 
     if (mode < 0x2BC) {
-        buf = D_001F3A30;
+        buf = menu_proc_draw_label_identity;
         buf.x = o->x;
         buf.y = o->y;
         Ui_DrawSprite(o->tex, o->rect.f, o->uv.v, &o->color, &buf, mode);

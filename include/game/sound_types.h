@@ -305,7 +305,7 @@ typedef struct {
     s32 pad_1C;
 } SeBankDma;
 
-/* The voice parameters Se_SendVoiceParams sends (D_004BA300): up to 63 voices, one row each for the
+/* The voice parameters Se_SendVoiceParams sends (se_voice_batch): up to 63 voices, one row each for the
  * two volumes, the voice and port, and the pitch. */
 typedef struct {
     s16 param[4][63];
@@ -313,7 +313,7 @@ typedef struct {
     s32 pad_1FC;
 } SeVoiceBatch;
 
-/* The sound driver's status block (D_004BA040), copied from its reply by Se_ReadStatus; Se_GetFlag
+/* The sound driver's status block (se_driver_status), copied from its reply by Se_ReadStatus; Se_GetFlag
  * returns unk_04. */
 typedef struct {
     s32 unk_00;

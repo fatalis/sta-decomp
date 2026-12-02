@@ -23,7 +23,7 @@ typedef struct {
 
 /* .bss, from the top down (CodeWarrior writes it in reverse) */
 SndEmitter snd_emit_0026F0D0[0x40];
-f32 D_0026F090[0x10];
+f32 snd_inv_view_matrix[0x10];
 s32 sound_emitter_sbss_00201EE8;
 StrmState sound_emitter_sbss_00201EE0;
 s32 sound_emitter_sbss_00201EDC;
@@ -139,7 +139,7 @@ void SndEmit_Update(void) {
         return;
     }
     if ((*(u8 *)&sound_emitter_sdata_00201C38) != 0) {
-        sceVu0InversMatrix(D_0026F090, &sound_emitter_bss_002F16C0);
+        sceVu0InversMatrix(snd_inv_view_matrix, &sound_emitter_bss_002F16C0);
         n = 0x40;
         p = snd_emit_0026F0D0;
         while (n--) {
@@ -292,7 +292,7 @@ static void SndEmit_Update3D(SndEmitter *o) {
         g = o->radius + o->falloff;
         in = dist < g * g;
     } else {
-        sceVu0ApplyMatrix(e, D_0026F090, &matrix_from_data_001F2160);
+        sceVu0ApplyMatrix(e, snd_inv_view_matrix, &matrix_from_data_001F2160);
         d[0] = fabsf(o->pos[0] - e[0]);
         d[1] = fabsf(o->pos[1] - e[1]);
         d[2] = fabsf(o->pos[2] - e[2]);
@@ -397,7 +397,7 @@ static void SndEmit_UpdateAmbientRandom(SndEmitter *o) {
                 o->unk_30[1] = o->pos[1];
                 o->unk_30[2] = o->unk_18 * sinf(a);
                 o->unk_30[3] = 1.0f;
-                sceVu0ApplyMatrix(o->unk_30, D_0026F090, o->unk_30);
+                sceVu0ApplyMatrix(o->unk_30, snd_inv_view_matrix, o->unk_30);
                 o->ch = Snd_PlaySeAttached(o->sound_id, o->volume, o->unk_30);
             }
         }
@@ -937,7 +937,7 @@ static s32 Snd_StartRequest(void) {
     s->base_volume = snd_request_00201ED0->base_volume;
     s->volume = snd_request_00201ED0->volume;
     s->pan = -0x100;
-    s->inner_radius = D_00201EC4;
+    s->inner_radius = snd_default_inner_radius;
     s->falloff = sound_bank_load_sbss_00201EC0;
     s->unk_04 = e->unk_00;
     s->unk_06 = e->unk_01;

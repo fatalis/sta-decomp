@@ -20,7 +20,7 @@ static s32 mc_step_copy_file_bss_004B63B0;
 static s32 mc_step_read_bss_004B63B4;
 static McState mc_state_004B63B8;
 static s32 mc_step_read_checked_bss_004B6474;
-static u8 D_004B6478[0x448];
+static u8 mc_bss_004B6478[0x448];
 static sceMcTblGetDir mc_dir_buf_004B68C0[1];
 
 s32 Mc_StepGetInfo(s32 a0, s32 a1, s32 *type, s32 *free, s32 *format, u32 st) {
@@ -406,10 +406,10 @@ s32 Mc_StepWriteChecked(void) {
         break;
     case 14:
         mc_state_004B63B8.retry = 0;
-        memset(D_004B6478, 0, 0x20);
+        memset(mc_bss_004B6478, 0, 0x20);
         mc_state_004B63B8.step++;
     case 15:
-        status = sceMcWrite(mc_step_read_checked_bss_004B6474, D_004B6478, 0x20);
+        status = sceMcWrite(mc_step_read_checked_bss_004B6474, mc_bss_004B6478, 0x20);
         if (status != 0) {
             if (mc_state_004B63B8.retry == 2) {
                 mc_state_004B63B8.err = 0x3D;
@@ -469,10 +469,10 @@ s32 Mc_StepWriteChecked(void) {
         break;
     case 19:
         if ((u32)mc_state_004B63B8.size >= mc_step_write_checked_bss_004B6384) {
-            memset(D_004B6478, 0, 0x420);
+            memset(mc_bss_004B6478, 0, 0x420);
             bytes = mc_state_004B63B8.size - mc_step_write_checked_bss_004B6384;
             if (mc_step_write_checked_bss_004B6384 == 0) {
-                *(u32 *)D_004B6478 = mc_state_004B63B8.size;
+                *(u32 *)mc_bss_004B6478 = mc_state_004B63B8.size;
                 if (bytes > 0x3FA) {
                     bytes = 0x3FB;
                 }
@@ -488,7 +488,7 @@ s32 Mc_StepWriteChecked(void) {
             if (bytes != 0) {
                 sourceOffset = mc_step_write_checked_bss_004B6384;
                 source = mc_state_004B63B8.data;
-                data = D_004B6478 + dataStart;
+                data = mc_bss_004B6478 + dataStart;
                 memcpy(data, source + sourceOffset, bytes);
                 if (bytes > 0) {
                     cursor = data;
@@ -499,15 +499,15 @@ s32 Mc_StepWriteChecked(void) {
                         count--;
                     } while (count != 0);
                 }
-                D_004B6478[used++] = checksum;
+                mc_bss_004B6478[used++] = checksum;
             }
             if (mc_step_write_checked_bss_004B6384 == 0) {
                 if (bytes < 0x3FB) {
-                    D_004B6478[used++] = 1;
+                    mc_bss_004B6478[used++] = 1;
                     mc_step_write_checked_bss_004B6384 = 1;
                 }
             } else if (bytes < 0x3FF) {
-                D_004B6478[used++] = 1;
+                mc_bss_004B6478[used++] = 1;
                 mc_step_write_checked_bss_004B6384++;
             }
             mc_step_write_checked_bss_004B6384 += bytes;
@@ -522,8 +522,8 @@ s32 Mc_StepWriteChecked(void) {
         }
         break;
     case 20:
-        status = sceMcWrite(
-                mc_step_read_checked_bss_004B6474, D_004B6478, mc_step_write_checked_bss_004B6388);
+        status = sceMcWrite(mc_step_read_checked_bss_004B6474, mc_bss_004B6478,
+                mc_step_write_checked_bss_004B6388);
         if (status != 0) {
             if (mc_state_004B63B8.retry == 2) {
                 mc_state_004B63B8.err = 0x3D;
@@ -770,7 +770,7 @@ s32 Mc_StepReadChecked(void) {
         }
         break;
     case 9:
-        v = sceMcRead(mc_step_read_checked_bss_004B6474, D_004B6478, 0x20);
+        v = sceMcRead(mc_step_read_checked_bss_004B6474, mc_bss_004B6478, 0x20);
         if (v != 0) {
             if (mc_state_004B63B8.retry == 2) {
                 mc_state_004B63B8.err = 0x47;
@@ -793,7 +793,7 @@ s32 Mc_StepReadChecked(void) {
                     mc_state_004B63B8.step--;
                 }
             } else {
-                if (D_004B6478[mc_step_read_checked_bss_004B6394] != 1) {
+                if (mc_bss_004B6478[mc_step_read_checked_bss_004B6394] != 1) {
                     mc_state_004B63B8.err = 0x47;
                     mc_state_004B63B8.step = 100;
                 } else {
@@ -828,14 +828,14 @@ s32 Mc_StepReadChecked(void) {
                 }
             } else {
                 mc_state_004B63B8.step++;
-                memset(D_004B6478, 0, 0x400);
+                memset(mc_bss_004B6478, 0, 0x400);
                 mc_state_004B63B8.retry = 0;
             }
         }
         break;
     case 13:
         len = mc_step_read_checked_bss_004B638C == 0 ? 0x3FC : 0x400;
-        v = sceMcRead(mc_step_read_checked_bss_004B6474, D_004B6478, len);
+        v = sceMcRead(mc_step_read_checked_bss_004B6474, mc_bss_004B6478, len);
         if (v != 0) {
             if (mc_state_004B63B8.retry == 2) {
                 mc_state_004B63B8.err = 0x47;
@@ -873,9 +873,9 @@ s32 Mc_StepReadChecked(void) {
                 if (len != 0) {
                     sum = 0;
                     for (i = 0; i < len; i++) {
-                        sum += ~D_004B6478[i];
+                        sum += ~mc_bss_004B6478[i];
                     }
-                    if (sum == D_004B6478[len]) {
+                    if (sum == mc_bss_004B6478[len]) {
                         if (mc_state_004B63B8.size < (u32)mc_step_read_checked_bss_004B6390) {
                             len = mc_state_004B63B8.size - mc_step_read_checked_bss_004B638C;
                         } else {
@@ -886,7 +886,7 @@ s32 Mc_StepReadChecked(void) {
                             len = max;
                         }
                         memcpy((void *)(mc_state_004B63B8.buf + mc_step_read_checked_bss_004B638C),
-                                D_004B6478, len);
+                                mc_bss_004B6478, len);
                         if (len < max) {
                             mc_state_004B63B8.step++;
                             break;
@@ -1352,7 +1352,7 @@ s32 Mc_StepCopyFile(void) {
         break;
     case 10:
         if ((mc_step_copy_file_bss_004B63A8 =
-                            sceRead(mc_step_copy_file_bss_004B63A4, D_004B6478, 0x400)) <= 0) {
+                            sceRead(mc_step_copy_file_bss_004B63A4, mc_bss_004B6478, 0x400)) <= 0) {
             mc_state_004B63B8.step = 13;
             break;
         }
@@ -1361,7 +1361,7 @@ s32 Mc_StepCopyFile(void) {
         break;
     case 11:
         w = sceMcWrite(
-                mc_step_read_checked_bss_004B6474, D_004B6478, mc_step_copy_file_bss_004B63A8);
+                mc_step_read_checked_bss_004B6474, mc_bss_004B6478, mc_step_copy_file_bss_004B63A8);
         if (w != 0) {
             if (mc_state_004B63B8.retry == 2) {
                 mc_state_004B63B8.status = -1;
@@ -1529,12 +1529,12 @@ s32 Mc_StepRead(void) {
         mc_state_004B63B8.step++;
         break;
     case 4:
-        memset(D_004B6478, 0, 0x400);
+        memset(mc_bss_004B6478, 0, 0x400);
         mc_state_004B63B8.retry = 0;
         mc_state_004B63B8.step++;
         break;
     case 5:
-        if (sceMcRead(mc_step_read_checked_bss_004B6474, D_004B6478, 0x400) != 0) {
+        if (sceMcRead(mc_step_read_checked_bss_004B6474, mc_bss_004B6478, 0x400) != 0) {
             if (mc_state_004B63B8.retry == 2) {
                 mc_state_004B63B8.step = 100;
                 break;
@@ -1561,11 +1561,11 @@ s32 Mc_StepRead(void) {
         mc_state_004B63B8.retry = 0;
         if (mc_state_004B63B8.size < mc_step_read_bss_004B63B4 + r) {
             r = mc_state_004B63B8.size - mc_step_read_bss_004B63B4;
-            memcpy(mc_state_004B63B8.buf + mc_step_read_bss_004B63B4, D_004B6478, r);
+            memcpy(mc_state_004B63B8.buf + mc_step_read_bss_004B63B4, mc_bss_004B6478, r);
             mc_state_004B63B8.step--;
             break;
         }
-        memcpy(mc_state_004B63B8.buf + mc_step_read_bss_004B63B4, D_004B6478, r);
+        memcpy(mc_state_004B63B8.buf + mc_step_read_bss_004B63B4, mc_bss_004B6478, r);
         mc_step_read_bss_004B63B4 += r;
         mc_state_004B63B8.step++;
         break;

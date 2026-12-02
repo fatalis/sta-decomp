@@ -5,7 +5,7 @@ static u32 Bits_Read(u32 **pp, s32 n);
 u8 mdl_create_instance_bss_00486940[0x40];
 u8 mdl_create_instance_bss_00486900[0x40];
 /* .bss, from the top down (CodeWarrior writes it in reverse) */
-u16 D_00486100[0x400];
+u16 lz_mtf_table[0x400];
 u32 lz_decompress_b_sbss_0020202C;
 u8 lz_decompress_b_sbss_00202028;
 
@@ -51,11 +51,11 @@ static inline void mtf(u32 idx) {
     u32 v;
 
     half = idx >> 1;
-    v = D_00486100[idx];
+    v = lz_mtf_table[idx];
     for (; idx != half; idx--) {
-        D_00486100[idx] = D_00486100[idx - 1];
+        lz_mtf_table[idx] = lz_mtf_table[idx - 1];
     }
-    D_00486100[half] = v;
+    lz_mtf_table[half] = v;
 }
 
 s32 Lz_Decompress(u8 *dst0, u8 *in, s32 a2, u32 size) {
@@ -79,7 +79,7 @@ s32 Lz_Decompress(u8 *dst0, u8 *in, s32 a2, u32 size) {
     lz_decompress_b_sbss_00202028 = 0;
     lz_decompress_b_sbss_0020202C = 0;
     for (i = 0; i < 0x400; i++) {
-        D_00486100[i] = i + 1;
+        lz_mtf_table[i] = i + 1;
     }
     while (n < size) {
         f = gb(&src, 1);
@@ -96,7 +96,7 @@ s32 Lz_Decompress(u8 *dst0, u8 *in, s32 a2, u32 size) {
             }
             t = len;
             while (len--) {
-                *dst = dst[-D_00486100[idx]];
+                *dst = dst[-lz_mtf_table[idx]];
                 dst++;
                 n++;
             }

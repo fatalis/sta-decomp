@@ -115,13 +115,13 @@ void Databook_UpdateWrap(MenuEvent *ev) {
     Databook_Update(ev);
 }
 
-const char *D_001F2E70[0x4] = { "MAP", "CREATURE", "ITEM" };
+const char *databook_tab_names[0x4] = { "MAP", "CREATURE", "ITEM" };
 
 static const char *Databook_GetTab(s32 i) {
     if (i < 0 || i > 3) {
         return NULL;
     }
-    return D_001F2E70[i];
+    return databook_tab_names[i];
 }
 
 static void Databook_Update(MenuEvent *arg0) {

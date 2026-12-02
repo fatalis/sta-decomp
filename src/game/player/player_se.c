@@ -7,8 +7,8 @@
 #include "game/sound.h"
 
 /* .bss, from the top down (CodeWarrior writes it in reverse) */
-f32 D_004B5DC0[0x4];
-f32 D_004B5DB0[0x4];
+f32 player_held_item_rot[0x4];
+f32 player_held_item_pos[0x4];
 s32 player_se_sbss_002022F8;
 s32 player_se_sbss_002022F4;
 struct Obj3D *player_se_sbss_002022F0;
@@ -225,7 +225,7 @@ s8 Player_ThrowItem(void) {
         break;
     case 3:
         ItemObj_GetScale(player_se_sbss_002022F0, v);
-        Mtx_Compose(m, D_004B5DB0, D_004B5DC0, v);
+        Mtx_Compose(m, player_held_item_pos, player_held_item_rot, v);
         Mtx_Lerp(player_se_sbss_002022F0, player_se_sbss_002022F0, m,
                 1.0f - (f32)player_se_sbss_002022F8 / 15.0f);
         player_se_sbss_002022F8++;
@@ -255,8 +255,8 @@ s32 Player_HoldItem(s32 arg0, s32 arg1, Vec *arg2, Vec *arg3) {
         Player_GetHandMatrix((f32 *)sp50, (s32)player_se_sbss_002022F0, 1, frame_counter);
         sceVu0CopyVector(&player_se_sbss_002022F0->pos, sp80);
         ItemObj_GetMatrix(player_se_sbss_002022F0, player_se_sbss_002022F0);
-        sceVu0CopyVector(D_004B5DB0, arg2);
-        sceVu0CopyVector(D_004B5DC0, arg3);
+        sceVu0CopyVector(player_held_item_pos, arg2);
+        sceVu0CopyVector(player_held_item_rot, arg3);
         {
             MapObjArea **t = player_sbss_002022BC;
 
@@ -340,6 +340,6 @@ void Player_ReleaseHeldItem(void) {
     player_se_sbss_002022F0 = NULL;
     player_se_sbss_002022F4 = 0;
     player_se_sbss_002022F8 = 0;
-    sceVu0CopyVector(D_004B5DB0, &zero_vec_003139A0);
-    sceVu0CopyVector(D_004B5DC0, &zero_vec_003139A0);
+    sceVu0CopyVector(player_held_item_pos, &zero_vec_003139A0);
+    sceVu0CopyVector(player_held_item_rot, &zero_vec_003139A0);
 }

@@ -14,8 +14,8 @@ void Status_Draw(MenuEvent *e) {
     if (e->unk_8 == 0x14) {
         status_sdata_00201D78 = Approachf(status_sdata_00201D78, -0.02f, 3.5f);
         c.w = 0x80FFFFFF;
-        if (D_004A32B0.cursor >= 0) {
-            Text_Draw(622.0f, 17.0f, Msg_GetText(D_004A32B0.cursor + 0xA), 2, c, 1.0f);
+        if (pause_menu_state.cursor >= 0) {
+            Text_Draw(622.0f, 17.0f, Msg_GetText(pause_menu_state.cursor + 0xA), 2, c, 1.0f);
         }
     } else {
         status_sdata_00201D78 = Approachf(status_sdata_00201D78, -2.99f, 3.5f);
@@ -53,7 +53,7 @@ static void Status_DrawStats(f32 f, MenuEvent *ev) {
     Menu_DrawRingD(f, &t70);
     Menu_DrawRingE(f, s);
     UiAnim_UpdateAll();
-    Menu_DrawFrame(f, 1, 5, D_004A32B0.cursor);
+    Menu_DrawFrame(f, 1, 5, pause_menu_state.cursor);
 }
 
 f32 status_sdata_00201D78 = -2.99f;

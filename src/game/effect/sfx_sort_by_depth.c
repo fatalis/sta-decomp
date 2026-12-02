@@ -35,7 +35,7 @@ void Sfx_SortByDepth(u16 id) {
     }
     Actor_BuildRotMatrix(player_sbss_002022E4, &inverseRotation);
     sceVu0InversMatrix(&inverseRotation, &inverseRotation);
-    sceVu0MulMatrix(&transform, &D_002229D0, &inverseRotation);
+    sceVu0MulMatrix(&transform, &game_main_bss_002229D0, &inverseRotation);
     cursor = sfx_all_sdata_00201CA4;
     do {
         swapped = 0;

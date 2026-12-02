@@ -46,7 +46,7 @@ FxProc fx_proc_table_001F1EA0[29] = { { FxProc_InitAtOrigin, FxProc_NopC, FxProc
     { Proj_Update, Proj_UpdateHoming, Proj_ReleaseEffect },
     { Proj_AttachToBoneB, Proj_AttachToBone, FxProc_NopA } };
 
-Vec D_001F2000 = { 0.0f, 980.0f };
+Vec fx_orient_gravity = { 0.0f, 980.0f };
 
 void FxProc_OrientToVelocity(FxParticle *o, f32 dt) {
     Vec A;
@@ -74,7 +74,7 @@ void FxProc_OrientToVelocity(FxParticle *o, f32 dt) {
     kD = 18.849556f * *(volatile f32 *)&o->unk_B0.y;
     kB0 = o->unk_B0.x;
     sceVu0Normalize(&A, &o->vel);
-    B = D_001F2000;
+    B = fx_orient_gravity;
     sceVu0ScaleVector(&C, &B, dt);
     l = spd + sqrtf(sceVu0InnerProduct(&C, &C));
     d = sceVu0InnerProduct(&A, &o->m.m[1]);

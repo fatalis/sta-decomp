@@ -20,7 +20,7 @@
     } while (0)
 
 UiSprite ui_gauge_bss_0048D170[10];
-UiColor D_0048D140[12];
+UiColor ui_elem_colors[12];
 ImageSlot *ui_gauge_bss_0048D110[0xc];
 UiSprite ui_gauge_bss_0048D0E0;
 UiElem ui_gauge_bss_0048D0A0;
@@ -126,7 +126,7 @@ Mtx2 ui_gauge_data_001F26D0 = { { 1.0f, 0.0f, 0.0f, 1.0f }, 0.0f, 0.0f };
 Qword ui_gauge_data_001F26F0[0x1] = { { .f = { 615.0f, 275.0f, 619.0f, 399.0f } } };
 Mtx2 ui_gauge_data_001F2700 = { { 1.0f, 0.0f, 0.0f, 1.0f }, 0.0f, 0.0f };
 Mtx2 menu_proc_draw_item_stats_data_001F2720 = { { 1.0f, 0.0f, 0.0f, 1.0f }, 0.0f, 0.0f };
-s32 D_001F2740[0xc] = { -0x1 };
+s32 item_image_small_ids[0xc] = { -0x1 };
 
 void Ui_DrawGauge(s32 x0, s32 y0, s32 x1, s32 y1, f32 u0, f32 u1, f32 alpha) {
     Mtx2 t = { { 1.0f, 0.0f, 0.0f, 1.0f }, 0.0f, 0.0f };
@@ -207,23 +207,23 @@ static void Ui_DrawElemAt(UiElem *e, s32 i, s32 mode) {
     sp = &ui_gauge_bss_0048D170[i];
     sp->mode = mode;
     s.count = 1;
-    c = &D_0048D140[i];
+    c = &ui_elem_colors[i];
     s.sprites = sp;
     e->zoom_x = 1.0f;
     e->zoom_y = 1.0f;
     c->c.r = 0xFF;
-    D_0048D140[i].c.g = 0xFF;
-    D_0048D140[i].c.b = 0xFF;
-    if (D_0048D140[i].c.a > 0xD0) {
-        D_0048D140[i].c.a = 0xFF;
+    ui_elem_colors[i].c.g = 0xFF;
+    ui_elem_colors[i].c.b = 0xFF;
+    if (ui_elem_colors[i].c.a > 0xD0) {
+        ui_elem_colors[i].c.a = 0xFF;
     } else {
-        D_0048D140[i].c.a += 0x20;
+        ui_elem_colors[i].c.a += 0x20;
     }
-    e->color = D_0048D140[i];
+    e->color = ui_elem_colors[i];
     if (sp->tex != 0) {
         Ui_DrawElem(e, &s);
     } else {
-        D_0048D140[i].w = 0;
+        ui_elem_colors[i].w = 0;
     }
 }
 
@@ -245,13 +245,13 @@ void Ui_LoadItemImageSmall(s32 arg0, s32 arg1) {
             if (e->tex != 0) {
                 Tex_Release(e->tex);
                 e->tex = 0;
-                D_001F2740[arg1] = -1;
+                item_image_small_ids[arg1] = -1;
                 *pp = NULL;
             }
         }
         return;
     }
-    cur = &D_001F2740[arg1];
+    cur = &item_image_small_ids[arg1];
     if (arg0 != *cur) {
         pp = getp(arg1);
         o = *pp;

@@ -195,7 +195,7 @@ void Option_DrawFrame(MenuEvent *ev) {
     }
 }
 
-const char *D_001F2B40[0x4] = { "SOUND SETTING", "SCREEN SETTING",
+const char *option_menu_labels[0x4] = { "SOUND SETTING", "SCREEN SETTING",
     "CONTROLLER\012          SETTING", "QUIT GAME" };
 
 const char *option_data_001F2B50[0x4] = { "MONO", "STEREO", "Dolby ProLogic II", 0 };
@@ -889,7 +889,7 @@ static const char *Option_MapKeyTypeF(s32 x) {
     case 1:
     case 2:
     case 3:
-        return D_001F2B40[x];
+        return option_menu_labels[x];
     }
     return 0;
 }

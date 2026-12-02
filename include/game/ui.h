@@ -263,7 +263,7 @@ extern HudGauge hud_draw_data_001F3060;
 extern HudGauge hud_draw_data_001F3070;
 extern SlotMenuState load_menu_bss_004A1120;
 extern MenuDialog load_menu_bss_004A1150;
-extern PauseMenuState D_004A32B0;
+extern PauseMenuState pause_menu_state;
 extern CardMenuState load_menu_bss_004A1180;
 extern f32 option_lerp_bss_004A10B0[];
 extern SlotMenuState save_menu_slot_bss_004A0FF0;
@@ -639,8 +639,6 @@ extern Qword ui_anim_data_001F25E0[0x1];
 extern Qword ui_anim_data_001F25D0[0x1];
 extern f32 option_lerp_bss_004A10B0[0x4];
 extern u16 item_menu_draw_bss_004A32A0[];
-
 extern Mtx2 db_item_proc_draw_info_data_001F2F60;
-
 extern UiElem item_menu_proc_draw_info_bss_004A3250;
 #endif
