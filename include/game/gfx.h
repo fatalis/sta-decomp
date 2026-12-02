@@ -357,6 +357,8 @@ void ScreenFx_SetFlashParams(u8 a0, u8 a1, u8 a2, u8 a3, u16 a4, u8 a5);
 void Weather_RespawnParticle(s32 a0_in);
 
 extern Vec player_data_001F2070[];
+extern Vec player_data_001F2080[4];
+extern Vec player_data_001F20C0[4];
 
 /* Functions the game's units call across files. */
 void ScreenFx_DrawModelOverlay(MdlOverlay *arg0);

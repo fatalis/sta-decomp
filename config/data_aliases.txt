@@ -194,18 +194,6 @@ texture_find_rodata_001FB903 = texture_find_rodata_001FB900 + 0x3;
 equip_draw_bss_004A28C4 = equip_draw_bss_004A28C0 + 0x4;
 equip_draw_bss_004A28C8 = equip_draw_bss_004A28C0 + 0x8;
 equip_draw_bss_004A28CC = equip_draw_bss_004A28C0 + 0xC;
-/* player_data_001F2080 */
-player_data_001F2084 = player_data_001F2080 + 0x4;
-player_data_001F208C = player_data_001F2080 + 0xC;
-player_data_001F2090 = player_data_001F2080 + 0x10;
-player_data_001F2094 = player_data_001F2080 + 0x14;
-player_data_001F209C = player_data_001F2080 + 0x1C;
-/* player_data_001F20C0 */
-player_data_001F20C4 = player_data_001F20C0 + 0x4;
-player_data_001F20C8 = player_data_001F20C0 + 0x8;
-player_data_001F20D0 = player_data_001F20C0 + 0x10;
-player_data_001F20D4 = player_data_001F20C0 + 0x14;
-player_data_001F20D8 = player_data_001F20C0 + 0x18;
 /* pieces joined to the object before them (cleanup/units/join_pieces.py) */
 texture_find_rodata_001FB909 = texture_find_rodata_001FB908 + 0x1;
 texture_find_rodata_001FB90A = texture_find_rodata_001FB908 + 0x2;

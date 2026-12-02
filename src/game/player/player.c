@@ -26,18 +26,6 @@
 #include "sdk/libvu0.h"
 #include "sdk/stdlib.h"
 
-extern f32 player_data_001F2080[];
-extern f32 player_data_001F2084[];
-extern f32 player_data_001F208C[];
-extern f32 player_data_001F2090[];
-extern f32 player_data_001F2094[];
-extern f32 player_data_001F209C[];
-extern f32 player_data_001F20C0[];
-extern f32 player_data_001F20C4[];
-extern f32 player_data_001F20C8[];
-extern f32 player_data_001F20D0[];
-extern f32 player_data_001F20D4[];
-extern f32 player_data_001F20D8[];
 extern u8 player_bss_004B4CE0[0x10];
 extern f32 player_bss_004B4CEC[];
 extern Vec player_bss_004B4CF0;
@@ -459,18 +447,18 @@ void Player_UpdateArea(Actor *a) {
         col.c.a = Lerpf(u2f(col.c.a), u2f(m->sys->bg_color[3]), f);
         gs_packet_sdata_00201C5C = col.w;
         k = Map_GetLightDef(m, 0);
-        player_data_001F2080[0] = Lerpf(player_data_001F2080[0], k->v[0].x, f);
-        player_data_001F2084[0] = Lerpf(player_data_001F2084[0], k->v[0].y, f);
-        player_data_001F208C[0] = Lerpf(player_data_001F208C[0], k->v[0].w, f);
-        player_data_001F2090[0] = Lerpf(player_data_001F2090[0], k->v[2].x, f);
-        player_data_001F2094[0] = Lerpf(player_data_001F2094[0], k->v[2].y, f);
-        player_data_001F209C[0] = Lerpf(player_data_001F209C[0], k->v[2].w, f);
-        player_data_001F20C0[0] = Lerpf(player_data_001F20C0[0], k->v[1].x, f);
-        player_data_001F20C4[0] = Lerpf(player_data_001F20C4[0], k->v[1].y, f);
-        player_data_001F20C8[0] = Lerpf(player_data_001F20C8[0], k->v[1].z, f);
-        player_data_001F20D0[0] = Lerpf(player_data_001F20D0[0], k->v[1].x, f);
-        player_data_001F20D4[0] = Lerpf(player_data_001F20D4[0], k->v[1].y, f);
-        player_data_001F20D8[0] = Lerpf(player_data_001F20D8[0], k->v[1].z, f);
+        player_data_001F2080[0].x = Lerpf(player_data_001F2080[0].x, k->v[0].x, f);
+        player_data_001F2080[0].y = Lerpf(player_data_001F2080[0].y, k->v[0].y, f);
+        player_data_001F2080[0].w = Lerpf(player_data_001F2080[0].w, k->v[0].w, f);
+        player_data_001F2080[1].x = Lerpf(player_data_001F2080[1].x, k->v[2].x, f);
+        player_data_001F2080[1].y = Lerpf(player_data_001F2080[1].y, k->v[2].y, f);
+        player_data_001F2080[1].w = Lerpf(player_data_001F2080[1].w, k->v[2].w, f);
+        player_data_001F20C0[0].x = Lerpf(player_data_001F20C0[0].x, k->v[1].x, f);
+        player_data_001F20C0[0].y = Lerpf(player_data_001F20C0[0].y, k->v[1].y, f);
+        player_data_001F20C0[0].z = Lerpf(player_data_001F20C0[0].z, k->v[1].z, f);
+        player_data_001F20C0[1].x = Lerpf(player_data_001F20C0[1].x, k->v[1].x, f);
+        player_data_001F20C0[1].y = Lerpf(player_data_001F20C0[1].y, k->v[1].y, f);
+        player_data_001F20C0[1].z = Lerpf(player_data_001F20C0[1].z, k->v[1].z, f);
         sceVu0InterVector(player_data_001F2070, &k->v[5], player_data_001F2070, f);
         sceVu0InterVector(&matrix_from_data_001F2100, &k->v[4], &matrix_from_data_001F2100, f);
         matrix_from_data_001F2100.w = 127.9f;

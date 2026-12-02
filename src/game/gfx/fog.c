@@ -2,9 +2,14 @@
 #include "game/gfx.h"
 #include "sdk/libvu0.h"
 
-extern f32 fog_data_001F2060[4];
-extern Vec player_data_001F2080[0x4];
-extern Vec player_data_001F20C0[0x4];
+Vec fog_data_001F2060 = { 1.0f, 0.0f, 0.0f, 0.0f };
+Vec player_data_001F2070[1] = { { 2.0f, 0.0f, 1.0f, 0.0f } };
+
+Vec player_data_001F2080[0x4] = { 0.0f, -90.0f, 0.0f, 0.7f, 0.0f, 0.0f, 0.0f, 0.7f, 0.0f, 0.0f,
+    0.0f, -1.0f, 0.0f, 0.0f, 0.0f, -1.0f };
+
+Vec player_data_001F20C0[0x4] = { 128.0f, 128.0f, 128.0f, 128.0f, 1.0f, 1.0f, 1.0f, 128.0f, 0.0f,
+    0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f };
 
 #define DEG(d) (PI * (d) / 180.0f)
 
@@ -64,28 +69,16 @@ void Fog_UpdatePlanes(void) {
         glow_init_bss_0030D0E0.col[i][1] = player_data_001F20C0[i].y;
         glow_init_bss_0030D0E0.col[i][2] = player_data_001F20C0[i].z;
     }
-    matrix_from_data_001F2110.x = ((Vec *)fog_data_001F2060)[0].x;
-    matrix_from_data_001F2110.y = ((Vec *)fog_data_001F2060)[0].y;
-    matrix_from_data_001F2110.z = ((Vec *)fog_data_001F2060)[0].z;
-    matrix_from_data_001F2110.w = ((Vec *)fog_data_001F2060)[0].w;
+    matrix_from_data_001F2110.x = fog_data_001F2060.x;
+    matrix_from_data_001F2110.y = fog_data_001F2060.y;
+    matrix_from_data_001F2110.z = fog_data_001F2060.z;
+    matrix_from_data_001F2110.w = fog_data_001F2060.w;
     glow_init_bss_0030D0E0.amb[0] = player_data_001F2070[0].x;
     glow_init_bss_0030D0E0.amb[1] = player_data_001F2070[0].y;
     glow_init_bss_0030D0E0.amb[2] = player_data_001F2070[0].z;
     glow_init_bss_0030D0E0.amb[3] = player_data_001F2070[0].w;
     sceVu0CopyVector(&glow_init_bss_0030D0E0.unk_90, &matrix_from_data_001F2100);
 }
-
-/* .data */
-f32 fog_data_001F2060[4] = { 1.0f, 0.0f, 0.0f, 0.0f };
-/* .data */
-Vec player_data_001F2070[1] = { { 2.0f, 0.0f, 1.0f, 0.0f } };
-
-/* .data */
-Vec player_data_001F2080[0x4] = { 0.0f, -90.0f, 0.0f, 0.7f, 0.0f, 0.0f, 0.0f, 0.7f, 0.0f, 0.0f,
-    0.0f, -1.0f, 0.0f, 0.0f, 0.0f, -1.0f };
-
-Vec player_data_001F20C0[0x4] = { 128.0f, 128.0f, 128.0f, 128.0f, 1.0f, 1.0f, 1.0f, 128.0f, 0.0f,
-    0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f };
 
 Vec matrix_from_data_001F2100 = { 1.0f, 0.0f, 0.0f, 128.0f };
 Vec matrix_from_data_001F2110 = { 1.0f, 0.0f, 1.0f, 0.0f };
