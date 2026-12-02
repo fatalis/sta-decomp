@@ -2,7 +2,7 @@
 #include "game/gfx.h"
 #include "sdk/string.h"
 
-s32 Glow_Add(s32 kind, f32 *pos, f32 *color, f32 radius, f32 height) {
+s32 Glow_Add(s32 kind, Vec *pos, Vec *color, f32 radius, f32 height) {
     f32 pos_reg[4];
     f32 color_reg[4];
     Glow *glow;

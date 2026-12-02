@@ -354,7 +354,7 @@ void Color_Double(f32 unused, u8 *c);
 void Color_Pulse(f32 t, u8 *c);
 void Color_PulseB(f32 t, u8 *c);
 void Fog_SetReg(Vec *params, Vec *color);
-s32 Glow_Add(s32 kind, f32 *pos, f32 *color, f32 radius, f32 height);
+s32 Glow_Add(s32 kind, Vec *pos, Vec *color, f32 radius, f32 height);
 void Fog_RangeToParams(Vec *dst, Vec *range);
 void Light_OffsetAll(f32 *offset);
 s32 PointLight_Add(s32 group, Vec *pos, f32 reach, f32 facing, f32 intensity, f32 exponent,

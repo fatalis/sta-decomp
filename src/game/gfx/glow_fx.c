@@ -161,7 +161,7 @@ static inline void GlowFx_ResetSlot(s32 slot) {
         sceVu0CopyVector(&entry->color, &vec_zero);
         glow_fx_slots[slot].radius = 0.0f;
         glow_fx_slots[slot].height = 0.0f;
-        Glow_SetParams(entry->glow, &vec_origin, &vec_zero, (f32)(0.0f), (f32)(0.0f));
+        Glow_SetParams(entry->glow, &vec_origin, &vec_zero, 0.0f, 0.0f);
     }
 }
 
@@ -169,8 +169,7 @@ s32 GlowFx_Start(void) {
     s32 slot = GlowFx_FindFree();
 
     if (slot != -1) {
-        s32 glow = Glow_Add(
-                (s32)(0), (f32 *)(&vec_origin), (f32 *)(&vec_zero), (f32)(0.0f), (f32)(0.0f));
+        s32 glow = Glow_Add(0, &vec_origin, &vec_zero, 0.0f, 0.0f);
         GlowFxSlot *entry = &glow_fx_slots[slot];
 
         entry->glow = glow;

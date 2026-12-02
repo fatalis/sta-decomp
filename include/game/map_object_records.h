@@ -68,8 +68,7 @@ typedef struct {
 /* A glow of an area (MapObjArea.ltp, from the LTP chunk); Map_OnAreaLoaded passes it to Glow_Add. */
 typedef struct {
     Vec pos; /* w: Glow_Add's radius */
-    f32 unk_10[3];
-    f32 unk_1C;
+    Vec color; /* w: Glow_Add's height */
     u16 id; /* scripts address it by id % 100 */
     u8 kind;
     u8 pad_23[0xD];

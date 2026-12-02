@@ -27,7 +27,7 @@ s32 recenter_state;
 
 static void Map_OnAreaLoaded(MapObjArea *area, MapObjArea **handle) {
     f32 offset[4];
-    f32 glow_pos[4];
+    Vec glow_pos;
     f32 base_pos[4];
     f32 base_rot[4];
     f32 base_scale[4];
@@ -119,10 +119,10 @@ static void Map_OnAreaLoaded(MapObjArea *area, MapObjArea **handle) {
     for (i = 0; i < area->ltp_count; i++) {
         glow = &area->ltp[i];
         glow_handle = &area->glows[i];
-        sceVu0CopyVector(glow_pos, glow);
-        sceVu0AddVector(glow_pos, glow_pos, offset);
-        glow_pos[3] = glow->pos.w;
-        *glow_handle = Glow_Add(glow->kind, glow_pos, glow->unk_10, glow_pos[3], glow->unk_1C);
+        sceVu0CopyVector(&glow_pos, &glow->pos);
+        sceVu0AddVector(&glow_pos, &glow_pos, offset);
+        glow_pos.w = glow->pos.w;
+        *glow_handle = Glow_Add(glow->kind, &glow_pos, &glow->color, glow_pos.w, glow->color.w);
     }
     for (i = 0; i < area->ltd_count; i++) {
         MapLightDef *light_def = &area->ltd[i];
