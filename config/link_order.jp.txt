@@ -374,7 +374,6 @@ src/game/ui/databook_char_draw.c
 src/game/ui/databook_char_update.c
 src/game/ui/databook_item_draw.c
 src/game/ui/databook_map.c
-src/game/player/equip_reset.c
 src/game/player/equip_draw.c
 src/game/ui/hud_draw.c
 src/game/ui/item_menu_draw.c
@@ -404,7 +403,6 @@ src/game/core/game_splatter_switch.c
 src/game/ui/option_mode.c
 src/game/item/item_clear.c
 src/game/save/map_state.c
-src/game/player/player_new_game_plus.c
 src/game/save/save_build.c
 src/game/save/save_options.c
 src/game/save/save_start.c
@@ -439,7 +437,6 @@ src/game/ui/hud_splatter.c
 src/game/ui/hud_draw_quad.c
 src/game/player/player.c
 src/game/player/player_level_up.c
-src/game/player/player_status.c
 src/game/player/player_se.c
 src/game/player/player_use_item.c
 src/game/player/player_base_stats.c
@@ -456,7 +453,6 @@ src/game/player/stats.c
 src/game/item/item_stat_block.c
 src/game/player/player_data.c
 src/game/player/attack_play.c
-src/game/player/attack_trigger_sfx_event.c
 src/game/player/attack_trace.c
 src/game/player/attack_spawn_hit_effect.c
 src/game/player/attack_ricochet.c

@@ -1,6 +1,16 @@
 #include "game/player.h"
 #include "sdk/string.h"
 
+void Player_SetNewGamePlus(s32 value) {
+    PlayerData *pd;
+
+    pd = PlayerData_Get();
+    if (pd != NULL) {
+        pd->summary.new_game_plus = value;
+    }
+    save_data->player.summary.new_game_plus = value;
+}
+
 s32 Save_GetNewGamePlus(void) {
     return save_data->player.summary.new_game_plus;
 }
