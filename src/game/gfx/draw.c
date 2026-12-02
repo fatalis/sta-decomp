@@ -135,7 +135,7 @@ static void Draw_Prim(DrawTri *tri) {
     qw.q = 0;
     prim = tri->prim;
     if (prim & 0x10) {
-        dst = (Qword *)GsPkt_Alloc(12);
+        dst = GsPkt_Alloc(12);
         qw.w[0] = 0x1000000B;
         qw.w[3] = 0x6C0AC000;
         dst[0] = qw;
@@ -244,7 +244,7 @@ static void Draw_Prim(DrawTri *tri) {
             dst += 11;
         }
     } else {
-        dst = (Qword *)GsPkt_Alloc(9);
+        dst = GsPkt_Alloc(9);
         qw.w[0] = 0x10000008;
         qw.w[3] = 0x6C07C000;
         dst[0] = qw;

@@ -20,7 +20,7 @@ void ScreenFx_DrawFlash(void) {
     GsPkt_SetReg(0x14, 0x60);
     GsPkt_SetReg(1, 5);
     GsPkt_EndAD();
-    dst = (Qword *)GsPkt_Alloc(6);
+    dst = GsPkt_Alloc(6);
     qw.q = 0;
     qw.w[0] = 0x10000005;
     qw.w[3] = 0x50000005;
@@ -62,7 +62,7 @@ void ScreenFx_DrawDistort(void) {
     GsPkt_SetReg(0x47, 0x31001);
     GsPkt_SetReg(0x40, ((u64)0xDF0000 << 32) | 0x13F0000);
     GsPkt_EndAD();
-    dst = (Qword *)GsPkt_Alloc(9);
+    dst = GsPkt_Alloc(9);
     qw.q = 0;
     qw.w[0] = 0x10000008;
     qw.w[3] = 0x50000008;
@@ -118,7 +118,7 @@ void ScreenFx_DrawLetterbox(void) {
         GsPkt_SetReg(0x40, 0x027F0000 | ((s64)0x01BF0000 << 32));
         GsPkt_SetReg(0x47, 0x31001);
         GsPkt_EndAD();
-        dst = (Qword *)GsPkt_Alloc(7);
+        dst = GsPkt_Alloc(7);
         qw.q = 0;
         qw.w[0] = 0x10000006;
         qw.w[3] = 0x50000006;
@@ -173,7 +173,7 @@ void ScreenFx_DrawFade(u8 level) {
             GsPkt_SetReg(0x42, 0x46 | ((s64)0x80 << 32));
         }
         GsPkt_EndAD();
-        dst = (Qword *)(Qword *)GsPkt_Alloc(0x20);
+        dst = GsPkt_Alloc(0x20);
         qw.q = 0;
         qw.w[0] = 0x1000001F;
         qw.w[3] = 0x5000001F;

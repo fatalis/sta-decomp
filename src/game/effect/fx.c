@@ -150,7 +150,7 @@ s32 LightTex_Bind(u32 params, s32 lights_in, Vec *color_in) {
         if (light_tex_bound != tex) {
             Qword tag;
 
-            pkt = (Qword *)GsPkt_Alloc(1);
+            pkt = GsPkt_Alloc(1);
             tag.q = 0;
             tag.w[0] = 0x50000000;
             tag.w[1] = (u32)((u8 *)tex + 0x20);
@@ -178,7 +178,7 @@ s32 LightTex_Bind(u32 params, s32 lights_in, Vec *color_in) {
                 tex, tex->texels, (Vec *)(lights + 0x10), (Vec *)(lights + 0x50), (Vec *)color);
         light_tex_cache.count[gs_dbuff_index]++;
         tex->id = key;
-        pkt = (Qword *)GsPkt_Alloc(1);
+        pkt = GsPkt_Alloc(1);
         tag.q = 0;
         tag.w[0] = 0x50000000;
         tag.w[1] = (u32)((u8 *)tex + 0x20);

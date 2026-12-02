@@ -362,7 +362,7 @@ void GsPkt_DrawFadeRect(s32 color);
 s32 Gfx_SphereInFrustum(Vec *sphere_in);
 void GsPkt_PushTag(DmaTag *pkt);
 void GsPkt_AddRegData(u32 reg, u64 data);
-s32 GsPkt_AllocDirect(s32 qwc);
+void *GsPkt_AllocDirect(s32 qwc);
 void GsPkt_SetReg(s32 reg_in, u64 data);
 void *GsPkt_Alloc(s32 qwc);
 void GsPkt_UploadMatrices(void *src_in);

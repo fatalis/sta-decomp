@@ -30,7 +30,7 @@ void Fog_SetReg(Vec *params, Vec *color) {
     Qword *dst;
 
     tag.q = 0;
-    dst = (Qword *)GsPkt_Alloc(2);
+    dst = GsPkt_Alloc(2);
     tag.w[0] = 0x10000001;
     tag.w[3] = 0x6C010059;
     dst[0].q = tag.q;
@@ -50,7 +50,7 @@ void Fog_ApplyDefault(void) {
     u64 b;
 
     tag.q = 0;
-    dst = (Qword *)GsPkt_Alloc(1);
+    dst = GsPkt_Alloc(1);
     tag.w[0] = 0x30000001;
     tag.w[1] = (u32)&light_state.fog[gs_dbuff_index];
     tag.w[3] = 0x6C010059;

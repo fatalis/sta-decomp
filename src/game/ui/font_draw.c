@@ -60,7 +60,7 @@ void Font_DrawDebugText(void) {
         GsPkt_SetReg(9, 5);
         GsPkt_EndAD();
         end = batch * 5;
-        out = (void *)GsPkt_Alloc(end + 3);
+        out = GsPkt_Alloc(end + 3);
         q.q = 0;
         q.w[0] = (end + 2) | 0x10000000;
         q.w[3] = ((end + 1) << 16) | 0x6C00C000;

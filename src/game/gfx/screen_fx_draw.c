@@ -21,7 +21,7 @@ void ScreenFx_DrawBlurPasses(s32 w, s32 h, f32 *color) {
     GsPkt_SetReg(0x40, ((s64)((u16)w - 1) << 16) | ((s64)((u16)h - 1) << 48));
     GsPkt_SetReg(0x41, ((s64)((u16)w - 1) << 16) | ((s64)((u16)h - 1) << 48));
     GsPkt_EndAD();
-    dst = (Qword *)GsPkt_Alloc(4);
+    dst = GsPkt_Alloc(4);
     q1.q = 0;
     q1.w[0] = 0x10000003;
     q1.w[3] = 0x50000003;
@@ -45,7 +45,7 @@ void ScreenFx_DrawBlurPasses(s32 w, s32 h, f32 *color) {
     GsPkt_SetReg(0x4E, (u64)offscreen_fbp | 0x3A000000);
     GsPkt_SetReg(0x47, 0x71001);
     GsPkt_EndAD();
-    dst = (Qword *)GsPkt_Alloc(5);
+    dst = GsPkt_Alloc(5);
     q2.q = 0;
     q2.w[0] = 0x10000004;
     q2.w[3] = 0x50000004;
@@ -74,7 +74,7 @@ void ScreenFx_DrawBlurPasses(s32 w, s32 h, f32 *color) {
     GsPkt_SetReg(0x4E, (u64)offscreen_zbp | 0x3A000000);
     GsPkt_SetReg(0x47, 0x31001);
     GsPkt_EndAD();
-    dst = (Qword *)GsPkt_Alloc(5);
+    dst = GsPkt_Alloc(5);
     q3.q = 0;
     q3.w[0] = 0x10000004;
     q3.w[3] = 0x50000004;
@@ -103,7 +103,7 @@ void ScreenFx_DrawBlurPasses(s32 w, s32 h, f32 *color) {
     GsPkt_SetReg(0x4E, (u64)offscreen_zbp | 0x3A000000);
     GsPkt_SetReg(0x47, 0x71001);
     GsPkt_EndAD();
-    dst = (Qword *)GsPkt_Alloc(5);
+    dst = GsPkt_Alloc(5);
     q4.q = 0;
     q4.w[0] = 0x10000004;
     q4.w[3] = 0x50000004;
@@ -135,7 +135,7 @@ void ScreenFx_DrawBlurPasses(s32 w, s32 h, f32 *color) {
     GsPkt_SetReg(0x47, 0x31001);
     GsPkt_SetReg(0x42, ((u64)0x80 << 32) | 0x44);
     GsPkt_EndAD();
-    dst = (Qword *)GsPkt_Alloc(10);
+    dst = GsPkt_Alloc(10);
     q5.q = 0;
     q5.w[0] = 0x10000009;
     q5.w[3] = 0x50000009;
@@ -192,7 +192,7 @@ void ScreenFx_DrawCopy(s32 w, s32 h) {
     GsPkt_SetReg(0x3B, (u64)0x80 << 32);
     GsPkt_SetReg(0x40, ((s64)((u16)w - 1) << 16) | ((s64)((u16)h - 1) << 48));
     GsPkt_EndAD();
-    dst = (Qword *)GsPkt_Alloc(9);
+    dst = GsPkt_Alloc(9);
     qw.q = 0;
     qw.w[0] = 0x10000008;
     qw.w[3] = 0x50000008;
@@ -240,7 +240,7 @@ void ScreenFx_DrawSprite(Word2 *rec, u32 width, u32 height, MdlOverlay *overlay)
     Qword qw;
     f32 depth;
 
-    dst = (Qword *)(Qword *)GsPkt_Alloc(0x23);
+    dst = GsPkt_Alloc(0x23);
     memset((void *)((s32)dst), 0, 0x230);
     qw.q = 0;
     qw.w[0] = 0x10000022;

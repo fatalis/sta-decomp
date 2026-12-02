@@ -109,7 +109,7 @@ body: {
         lights.unk_90[2] = 1.0f;
         lights.unk_90[3] = 1.0f;
         frame->lights = lights;
-        pkt = (Qword *)GsPkt_Alloc(2);
+        pkt = GsPkt_Alloc(2);
         tag.q = 0;
         tag.w[0] = 0x10000001;
         tag.w[1] = 0;

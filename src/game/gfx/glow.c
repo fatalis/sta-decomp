@@ -106,7 +106,7 @@ s32 Glow_UploadList(s32 count, s32 *ids) {
         vu_addr = 0x3C;
         do {
             glow = &glows[*id_ptr];
-            dst = (Qword *)GsPkt_Alloc(1);
+            dst = GsPkt_Alloc(1);
             tag.q = 0;
             tag.w[0] = 0x30000002;
             tag.w[1] = (u32)&glow->regs[gs_dbuff_index];

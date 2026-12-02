@@ -17,7 +17,7 @@ void ScreenFx_DrawModelOverlay(MdlOverlay *ov) {
 loop:
         do {
             reloc = ov->reloc;
-            dst = (u128 *)GsPkt_Alloc(1);
+            dst = GsPkt_Alloc(1);
             ref_tag.q = 0;
             ref_tag.w[0] = *(u32 *)rec | 0x30000000;
             ref_tag.w[1] = (u32)(rec + 0x10) + reloc;
@@ -25,7 +25,7 @@ loop:
             GsPkt_Commit();
             Tex_FlushAll();
             ScreenFx_DrawSprite((Word2 *)(rec), offscreen_w, offscreen_h, ov);
-            dst = (u128 *)GsPkt_Alloc(1);
+            dst = GsPkt_Alloc(1);
             *dst = mscal_tag.q;
             GsPkt_Commit();
             Tex_FlushAll();

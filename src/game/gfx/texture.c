@@ -131,7 +131,7 @@ void Tex_Upload(TexUpload *entry) {
             dbw = image_bitbltbuf.DBW;
             GsPkt_AddRegData(0x50, image_bitbltbuf.word);
             GsPkt_EndADDirect();
-            dst = (DmaTag *)GsPkt_AllocDirect(1);
+            dst = GsPkt_AllocDirect(1);
             tag.s.id = 0x50000000;
             tag.s.addr = reloc + (table + ent->level_off[0]);
             tag.d[1] = 0;
@@ -153,7 +153,7 @@ void Tex_Upload(TexUpload *entry) {
                 level_bitbltbuf.DBW = dbw;
                 GsPkt_AddRegData(0x50, level_bitbltbuf.word);
                 GsPkt_EndADDirect();
-                dst = (DmaTag *)GsPkt_AllocDirect(1);
+                dst = GsPkt_AllocDirect(1);
                 tag.s.id = 0x50000000;
                 tag.s.addr = reloc + (table + ent->level_off[i + 1]);
                 tag.d[1] = 0;
@@ -166,7 +166,7 @@ void Tex_Upload(TexUpload *entry) {
                 palette_bitbltbuf.DBP = vram;
                 GsPkt_AddRegData(0x50, palette_bitbltbuf.word);
                 GsPkt_EndADDirect();
-                dst = (DmaTag *)GsPkt_AllocDirect(1);
+                dst = GsPkt_AllocDirect(1);
                 tag.s.id = 0x50000000;
                 tag.s.addr = reloc + (table + ent->palette_off);
                 tag.d[1] = 0;
@@ -230,7 +230,7 @@ void Tex_QueueUpload(Texture *tex) {
         entry = &tex_uploads[tex_upload_count];
         tex_upload_groups[layer >> 6] = 1;
         GsPkt_CloseChain();
-        dst = (DmaTag *)GsPkt_Alloc(1);
+        dst = GsPkt_Alloc(1);
         tag.q = 0;
         tag.d[0] = 0x10000000;
         *dst = tag;

@@ -18,7 +18,7 @@ void Ui_FlushSprites(void) {
         if (ui_sprite_tex != 0) {
             Tex_BindFlush(ui_sprite_tex);
         }
-        out = (Qword *)(s32)GsPkt_Alloc(ui_sprite_count * 9 + 3);
+        out = GsPkt_Alloc(ui_sprite_count * 9 + 3);
         q.q = 0;
         q.w[0] = (ui_sprite_count * 9 + 2) | 0x10000000;
         q.w[3] = ((ui_sprite_count * 9 + 1) << 16) | 0x6C00C000;

@@ -28,7 +28,7 @@ void ScreenFx_ClearDepth(s32 depth) {
     GsPkt_SetReg(0x40, scissor | ((u64)(448.0f - top - 1.0f) << 48));
     GsPkt_SetReg(0x47, 0x32001);
     GsPkt_EndAD();
-    dst = (Qword *)GsPkt_Alloc(0x20);
+    dst = GsPkt_Alloc(0x20);
     qw.q = 0;
     qw.w[0] = 0x1000001F;
     qw.w[3] = 0x5000001F;
@@ -98,7 +98,7 @@ void Weather_Draw(void) {
     GsPkt_SetReg(0x47, 0x31001);
     GsPkt_SetReg(0x40, ((u64)0xDF0000 << 32) | 0x27F0000);
     GsPkt_EndAD();
-    dst = (Qword *)GsPkt_Alloc(9);
+    dst = GsPkt_Alloc(9);
     qw.q = 0;
     qw.w[0] = 0x10000008;
     qw.w[3] = 0x50000008;
@@ -149,7 +149,7 @@ void Weather_Draw(void) {
         for (j = 0; j < 10; j++) {
             Qword tag;
 
-            dst = (Qword *)GsPkt_Alloc(0xB);
+            dst = GsPkt_Alloc(0xB);
             tag.q = 0;
             tag.w[0] = 0x1000000A;
             tag.w[3] = 0x5000000A;

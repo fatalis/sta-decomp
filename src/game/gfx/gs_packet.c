@@ -306,7 +306,7 @@ void GsPkt_PushTag(DmaTag *pkt) {
 
 void GsPkt_Nop(void) {}
 
-s32 GsPkt_AllocDirect(s32 qwc) {
+void *GsPkt_AllocDirect(s32 qwc) {
     s32 ptr = gs_pkt.wp;
 
     if (ptr == 0) {
@@ -314,7 +314,7 @@ s32 GsPkt_AllocDirect(s32 qwc) {
         gs_pkt.wp = ptr;
     }
     gs_pkt.wp += qwc * 0x10;
-    return ptr;
+    return (void *)ptr;
 }
 
 void GsPkt_SetReg(s32 reg_in, u64 data) {

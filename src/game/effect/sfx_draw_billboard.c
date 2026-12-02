@@ -107,7 +107,7 @@ void Sfx_DrawBillboard(FxInstance *inst, FxNode *node, FxEmitter *emitter, FxDra
         ofs = vu1_billboard_addr;
         prim = &prims[gs_dbuff_index];
         {
-            Qword *q = (Qword *)GsPkt_Alloc(6);
+            Qword *q = GsPkt_Alloc(6);
 
             tag.q = 0;
             tag.w[0] = 0x10000001;
