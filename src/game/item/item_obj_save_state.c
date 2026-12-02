@@ -13,7 +13,7 @@ void ItemObj_SaveState(void) {
     maps = map_areas;
     for (bank = 0; bank < 2; bank++) {
         if (maps[bank] != NULL && (map = *maps[bank]) != NULL && (map->flags.b & 1)) {
-            MapState_OffsetObjects(map->id);
+            MapState_ClearItems(map->id);
             for (index = 0; index < item_spawn_lists.count[bank]; index++) {
                 Obj3D *item = item_spawn_lists.list[bank][index];
 

@@ -380,7 +380,7 @@ s32 Movie_Stop(void) {
     s32 r = 0;
 
     SaveSys_SetPort(0);
-    switch (SaveSys_IsCardReady()) {
+    switch (SaveSys_GetCurCardKind()) {
     case 1:
         r &= ~0xF;
         break;
@@ -392,7 +392,7 @@ s32 Movie_Stop(void) {
         break;
     }
     SaveSys_SetPort(1);
-    switch (SaveSys_IsCardReady()) {
+    switch (SaveSys_GetCurCardKind()) {
     case 1:
         r &= ~0xF0;
         break;
@@ -421,7 +421,7 @@ s32 Movie_Update(s32 arg0) {
             break;
         }
     case 1:
-        if (SaveSys_StartRead(0, 0) == 0) {
+        if (SaveSys_StartScan(0, 0) == 0) {
             r = 0;
             ui_anim_sbss_0020203C++;
         } else {
@@ -437,7 +437,7 @@ s32 Movie_Update(s32 arg0) {
         if (s == 2) {
             r = 0;
         } else if (s == 0) {
-            SaveSys_GetSlotCount(&st);
+            SaveSys_GetFileStates(&st);
             if (st.slots[0] != 0 || st.slots[1] != 0 || st.slots[2] != 0 || st.slots[3] != 0 ||
                     st.slots[4] != 0 || st.slots[5] != 0 || st.slots[6] != 0) {
                 r = 2;

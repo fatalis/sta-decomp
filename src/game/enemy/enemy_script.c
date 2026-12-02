@@ -1138,7 +1138,7 @@ void EnemyCmd_GetFlag(ScriptCmd *o) {
 void EnemyCmd_GetGlobal(ScriptCmd *a) {
     s8 *p = Script_GetArgPtr((void *)a, 0);
 
-    *p = Save_GetByte2E();
+    *p = Save_GetNewGamePlus();
 }
 
 void EnemyCmd_Set5B4b6(ScriptCmd *arg0) {

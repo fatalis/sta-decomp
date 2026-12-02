@@ -2,43 +2,43 @@
 #include "game/save.h"
 #include "sdk/string.h"
 
-s32 Save_GetByte2E(void) {
-    return save_data_00201DC0->player.summary.unk_E;
+s32 Save_GetNewGamePlus(void) {
+    return save_data->player.summary.new_game_plus;
 }
 
 u8 Save_GetLocation(void) {
-    return save_data_00201DC0->player.summary.location;
+    return save_data->player.summary.location;
 }
 
-static inline StockEntry *slot(s16 id) {
-    StockEntry *s;
+static inline StockEntry *Inventory_GetSlotInline(s16 item_id) {
+    StockEntry *entry;
 
-    if (0 > id || id >= 0x400) {
-        s = NULL;
+    if (0 > item_id || item_id >= 0x400) {
+        entry = NULL;
     } else {
-        s = &save_data_00201DC0->stock[id];
+        entry = &save_data->stock[item_id];
     }
-    return s;
+    return entry;
 }
 
-void Save_InitNewGame(void) {
-    PlayerData *sv;
+void Save_InitNewGamePlus(void) {
+    PlayerData *pd;
     s32 i;
 
-    sv = PlayerData_Get();
+    pd = PlayerData_Get();
     for (i = 0; i < 0x2A; i++) {
-        memset(save_map_00201DC4->states[i].flags, 0, sizeof(save_map_00201DC4->states[i].flags));
-        memset(save_map_00201DC4->states[i].kills, 0, sizeof(save_map_00201DC4->states[i].kills));
-        memset(save_map_00201DC4->states[i].bits, 0, sizeof(save_map_00201DC4->states[i].bits));
-        memset(&save_map_00201DC4->states[i].items, 0, sizeof(save_map_00201DC4->states[i].items));
-        memset(save_map_00201DC4->states[i].fields, 0, sizeof(save_map_00201DC4->states[i].fields));
+        memset(save_map->states[i].flags, 0, sizeof(save_map->states[i].flags));
+        memset(save_map->states[i].kills, 0, sizeof(save_map->states[i].kills));
+        memset(save_map->states[i].bits, 0, sizeof(save_map->states[i].bits));
+        memset(&save_map->states[i].items, 0, sizeof(save_map->states[i].items));
+        memset(save_map->states[i].fields, 0, sizeof(save_map->states[i].fields));
     }
-    memset(save_map_00201DC4->area_kills, 0, sizeof(save_map_00201DC4->area_kills));
-    save_data_00201DC0->player.summary.unk_E = 1;
-    save_data_00201DC0->player.summary.location = 10;
+    memset(save_map->area_kills, 0, sizeof(save_map->area_kills));
+    save_data->player.summary.new_game_plus = 1;
+    save_data->player.summary.location = 10;
     for (i = 0x1F; i <= 0x31; i++) {
-        memset(&sv->inventory[i], 0, 4);
-        memset(slot(i), 0, sizeof(StockEntry));
+        memset(&pd->inventory[i], 0, 4);
+        memset(Inventory_GetSlotInline(i), 0, sizeof(StockEntry));
     }
     for (i = 3; i <= 0xB; i++) {
         if ((u32)(i - 4) > 1) {
@@ -85,36 +85,37 @@ void Save_InitNewGame(void) {
     Inventory_AddItem(0x3A9, 1);
     Inventory_AddItem(0x3C6, 1);
     Inventory_AddItem(0x3CC, 1);
-    sv->summary.unk_E = 1;
-    sv->summary.location = 10;
+    pd->summary.new_game_plus = 1;
+    pd->summary.location = 10;
 }
 
 #define FCC(s) ((s)[0] | ((s)[1] << 8) | ((s)[2] << 16) | ((s)[3] << 24))
 
-static inline void init_Save_BuildGame(SaveChunk *p, const s8 *s, u32 x4, u32 x10, u32 x14) {
-    p->tag = FCC(s);
-    p->size = x4;
-    p->unk_8 = 0x43;
-    p->unk_8_8 = 0;
-    p->unk_C = 1;
-    p->unk_E = 0;
-    p->copy_size = x10;
-    p->data_size = x14;
-    p->unk_18 = 0;
-    p->unk_1C = 0;
+static inline void SaveChunk_Init(
+        SaveChunk *chunk, const s8 *tag, u32 size, u32 copy_size, u32 data_size) {
+    chunk->tag = FCC(tag);
+    chunk->size = size;
+    chunk->unk_8 = 0x43;
+    chunk->unk_8_8 = 0;
+    chunk->unk_C = 1;
+    chunk->unk_E = 0;
+    chunk->copy_size = copy_size;
+    chunk->data_size = data_size;
+    chunk->unk_18 = 0;
+    chunk->unk_1C = 0;
 }
 
-void Save_BuildGame(SaveData *b) {
+void Save_BuildGame(SaveData *save) {
     s32 i;
     s32 j;
 
-    memset(b, 0, sizeof(SaveData));
+    memset(save, 0, sizeof(SaveData));
     for (i = 0; i < 0x2A; i++) {
         for (j = 0; j < 16; j++) {
-            b->map.states[i].items.ids[j] = -1;
+            save->map.states[i].items.ids[j] = -1;
         }
     }
-    b->player.summary.location = 0xFF;
+    save->player.summary.location = 0xFF;
     Inventory_AddItem(0x3, 1);
     Inventory_AddItem(0x4, 7);
     Inventory_AddItem(0x5, 5);
@@ -162,48 +163,33 @@ void Save_BuildGame(SaveData *b) {
     Inventory_AddItem(0x3B7, 1);
     Inventory_AddItem(0x3C7, 1);
     Inventory_AddItem(0x3C9, 1);
-    init_Save_BuildGame(&b->player_chunk, save_parse_rodata_001FD9A0, 0x10C0, 0x10B0, 0x10A0);
-    init_Save_BuildGame(&b->map_chunk, save_parse_rodata_001FD9A8, 0x49E0, 0x49D0, 0x49C0);
-    init_Save_BuildGame(&b->enemy_chunk, save_parse_rodata_001FD9B0, 0xA0, 0x90, 0x80);
-    init_Save_BuildGame(&b->item_chunk, save_parse_rodata_001FD9B8, 0xA0, 0x90, 0x80);
-    init_Save_BuildGame(&b->stock_chunk, save_parse_rodata_001FD9C0, 0x2020, 0x2010, 0x2000);
-    init_Save_BuildGame(&b->end_chunk, save_parse_rodata_001FD988, 0x20, 0x10, 0);
+    SaveChunk_Init(&save->player_chunk, save_tag_player, 0x10C0, 0x10B0, 0x10A0);
+    SaveChunk_Init(&save->map_chunk, save_tag_map, 0x49E0, 0x49D0, 0x49C0);
+    SaveChunk_Init(&save->enemy_chunk, save_tag_enemy, 0xA0, 0x90, 0x80);
+    SaveChunk_Init(&save->item_chunk, save_tag_item, 0xA0, 0x90, 0x80);
+    SaveChunk_Init(&save->stock_chunk, save_tag_stock, 0x2020, 0x2010, 0x2000);
+    SaveChunk_Init(&save->end_chunk, save_tag_end, 0x20, 0x10, 0);
 }
 
-#define FCC(s) ((s)[0] | ((s)[1] << 8) | ((s)[2] << 16) | ((s)[3] << 24))
-
-static inline void init_Save_BuildOptions(SaveChunk *p, const s8 *s, u32 x4, u32 x10, u32 x14) {
-    p->tag = FCC(s);
-    p->size = x4;
-    p->unk_8 = 0x43;
-    p->unk_8_8 = 0;
-    p->unk_C = 1;
-    p->unk_E = 0;
-    p->copy_size = x10;
-    p->data_size = x14;
-    p->unk_18 = 0;
-    p->unk_1C = 0;
+void Save_BuildOptions(SaveOptions *opts) {
+    memset(opts, 0, sizeof(SaveOptions));
+    opts->options.brightness = 0x20;
+    opts->options.output_mode = 1;
+    opts->options.screen_ratio = 0;
+    opts->options.vibration = 1;
+    opts->options.se_volume = 0x40;
+    opts->options.bgm_volume = 0x40;
+    opts->options.unk_6 = 0x40;
+    opts->options.control_type = 0;
+    opts->options.move_effect = 1;
+    opts->options.unk_9 = 1;
+    SaveChunk_Init(&opts->options_chunk, save_tag_options, 0x30, 0x20, 0x10);
+    SaveChunk_Init(&opts->system_chunk, save_tag_system, 0xA0, 0x90, 0x80);
+    SaveChunk_Init(&opts->end_chunk, save_tag_end, 0x20, 0x10, 0);
 }
 
-void Save_BuildOptions(SaveOptions *o) {
-    memset(o, 0, sizeof(SaveOptions));
-    o->options.brightness = 0x20;
-    o->options.output_mode = 1;
-    o->options.screen_ratio = 0;
-    o->options.vibration = 1;
-    o->options.se_volume = 0x40;
-    o->options.bgm_volume = 0x40;
-    o->options.unk_6 = 0x40;
-    o->options.control_type = 0;
-    o->options.move_effect = 1;
-    o->options.unk_9 = 1;
-    init_Save_BuildOptions(&o->options_chunk, save_parse_rodata_001FD990, 0x30, 0x20, 0x10);
-    init_Save_BuildOptions(&o->system_chunk, save_parse_rodata_001FD998, 0xA0, 0x90, 0x80);
-    init_Save_BuildOptions(&o->end_chunk, save_parse_rodata_001FD988, 0x20, 0x10, 0);
-}
-
-const s8 save_parse_rodata_001FD9A0[0x8] = "PCSa";
-const s8 save_parse_rodata_001FD9A8[0x8] = "MAPa";
-const s8 save_parse_rodata_001FD9B0[0x8] = "ENEa";
-const s8 save_parse_rodata_001FD9B8[0x8] = "ITMa";
-const s8 save_parse_rodata_001FD9C0[0x10] = "SCHa";
+const s8 save_tag_player[0x8] = "PCSa";
+const s8 save_tag_map[0x8] = "MAPa";
+const s8 save_tag_enemy[0x8] = "ENEa";
+const s8 save_tag_item[0x8] = "ITMa";
+const s8 save_tag_stock[0x10] = "SCHa";

@@ -194,7 +194,7 @@ void Map_SpawnItems(MapObjArea *area, MapObjArea **handle) {
         item = &area->items[i];
         state = &area->item_states[i];
         item_id = (s16)item->item_id;
-        if ((!item->b0 || Save_GetByte2E() != 0) && MapState_TestBit(area->id, i) == 0 &&
+        if ((!item->b0 || Save_GetNewGamePlus() != 0) && MapState_TestBit(area->id, i) == 0 &&
                 Inventory_CountItem((s16)item_id, 0) != 0) {
             state->frame = Frame_IncCounter();
             state->object = ItemObj_SpawnFromSource(handle, item, i, (Vec *)offset);

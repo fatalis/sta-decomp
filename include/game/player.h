@@ -85,7 +85,7 @@ s32 Stats_CalcWeight(void);
 void Equip_Draw(MenuEvent *ev);
 InventoryEntry *Equip_GetSlotEntry(s32 slot);
 InventoryEntry *Inventory_GetEntry(s16 item_id);
-StockEntry *Inventory_GetSlot(s16 i);
+StockEntry *Inventory_GetSlot(s16 item_id);
 s32 Equip_GetSlotItem(s32 slot);
 void Equip_Open(MenuEvent *ev);
 void Equip_Reset(MenuEvent *ev);
@@ -98,7 +98,7 @@ ActorBody *Player_GetBody(void);
 void Player_GetForwardVector(Vec *arg0);
 void Player_CopyVec(Vec *v);
 void Player_GetRightVector(f32 *v);
-void Player_SetStatByte(s32 arg0);
+void Player_SetNewGamePlus(s32 arg0);
 void Stats_CalcBase(u16 *stats, u32 *resist, s16 *equip, InventoryEntry *entries);
 void Stats_CalcDefense(
         u16 *attack, u32 *inflict, u16 *stats, s16 *equip, InventoryEntry *entries, u32 hands);

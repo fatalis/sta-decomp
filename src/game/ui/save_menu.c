@@ -8,7 +8,7 @@ static void SaveMenu_DrawSlot(UiSpriteDraw *o, s32 sel, u32 id);
 static void SaveMenu_SelectDevice(MenuEvent *ev);
 
 void SaveMenu_ConfirmLoad(MenuEvent *o) {
-    if (SaveSys_IsCardReady() != 0) {
+    if (SaveSys_GetCurCardKind() != 0) {
         MenuProc_Set(&save_menu_slot_bss_004A0FC0, 0x79, 2, MenuProc_BackOnCancel, 0, 1.0f);
         MenuProc_Run(&save_menu_slot_bss_004A0FC0);
         o->unk_A = 1;

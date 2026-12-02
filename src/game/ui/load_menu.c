@@ -135,13 +135,13 @@ void LoadMenu_DrawSlotInfo(UiSpriteDraw *o, s32 unused, u32 kind, s32 idx) {
     s32 f;
 
     s = load_menu_data_001F2DA0;
-    e = &card_options_004A0900[SaveSys_GetPort()].slots[idx];
+    e = &card_options[SaveSys_GetPort()].slots[idx];
     c = Save_GetSlotInfo(0)[idx];
     {
         s8 buf[0x100] = { 0 };
         CardFiles b = { 0 };
 
-        SaveSys_GetSlotCount(&b);
+        SaveSys_GetFileStates(&b);
         col.w = 0x80808080;
         col.b[3] = o->color.b[3] * 2;
         if (kind < 2000) {
@@ -156,7 +156,7 @@ void LoadMenu_DrawSlotInfo(UiSpriteDraw *o, s32 unused, u32 kind, s32 idx) {
             case 2001:
                 break;
             case 2002:
-                if (e->unk_E) {
+                if (e->new_game_plus) {
                     col.b[0] = 0x20;
                     col.b[1] = 0x20;
                 }
@@ -298,7 +298,7 @@ static void LoadMenu_SelectSlot(MenuEvent *o) {
         }
     } else if (fl & 0x2000) {
         Snd_PlaySe(0x67, o->se_volume);
-        SaveSys_GetSlotCount(&buf);
+        SaveSys_GetFileStates(&buf);
         switch (buf.slots[load_menu_bss_004A1120.slot]) {
         case 2:
             if ((buf.sys[0] == 1) & (buf.sys[1] == 1) & (buf.sys[2] == 1) & (buf.sys[3] == 1)) {
@@ -359,7 +359,7 @@ static void LoadMenu_CheckCard(MenuEvent *o, s32 a1) {
     s32 k;
 
     k = 0;
-    if (SaveSys_IsCardReady() != 0) {
+    if (SaveSys_GetCurCardKind() != 0) {
         if (a1 == 0) {
             k = 0x79;
         } else if (a1 == 1) {
@@ -419,7 +419,7 @@ static void LoadMenu_Load(MenuEvent *o) {
     load_menu_bss_004A1120.flags.f.b1 = 0;
     switch (load_menu_bss_004A1120.step) {
     case 0:
-        if (SaveSys_StartRead(0, 0) == 0) {
+        if (SaveSys_StartScan(0, 0) == 0) {
             load_menu_bss_004A1120.step++;
         }
         break;
@@ -432,7 +432,7 @@ static void LoadMenu_Load(MenuEvent *o) {
         break;
     case 2:
         Save_GetSlotInfo(0)[load_menu_bss_004A1120.slot] = 1;
-        if (SaveSys_StartLoad(7, Save_GetSlotInfo(0), 8) == 0) {
+        if (SaveSys_StartWriteFile(7, Save_GetSlotInfo(0), 8) == 0) {
             load_menu_bss_004A1120.step++;
             break;
         }
@@ -450,8 +450,9 @@ static void LoadMenu_Load(MenuEvent *o) {
         break;
     case 4:
         Save_WriteOptions();
-        Save_ParseGame();
-        if (SaveSys_StartLoad(load_menu_bss_004A1120.slot, Save_GetData(), sizeof(SaveData)) == 0) {
+        Save_StoreGame();
+        if (SaveSys_StartWriteFile(load_menu_bss_004A1120.slot, Save_GetData(), sizeof(SaveData)) ==
+                0) {
             load_menu_bss_004A1120.step++;
             break;
         }
@@ -468,10 +469,10 @@ static void LoadMenu_Load(MenuEvent *o) {
         start(o, s);
         break;
     case 6:
-        Option_Store(&card_options_004A0900[n].options);
+        Option_Store(&card_options[n].options);
         src = PlayerData_Get();
-        card_options_004A0900[n].slots[load_menu_bss_004A1120.slot] = src->summary;
-        if (SaveSys_StartLoad(-1, &card_options_004A0900[n], sizeof(SaveOptions)) == 0) {
+        card_options[n].slots[load_menu_bss_004A1120.slot] = src->summary;
+        if (SaveSys_StartWriteFile(-1, &card_options[n], sizeof(SaveOptions)) == 0) {
             load_menu_bss_004A1120.step++;
             break;
         }
@@ -489,7 +490,7 @@ static void LoadMenu_Load(MenuEvent *o) {
         break;
     case 8:
         Save_GetSlotInfo(0)[load_menu_bss_004A1120.slot] = 0;
-        if (SaveSys_StartLoad(7, Save_GetSlotInfo(0), 8) == 0) {
+        if (SaveSys_StartWriteFile(7, Save_GetSlotInfo(0), 8) == 0) {
             load_menu_bss_004A1120.step++;
             break;
         }
@@ -710,7 +711,7 @@ static void LoadMenu_SelectSlotB(MenuEvent *o) {
     idx = SaveSys_GetPort();
     LoadMenu_UpdateCardFlags(0, &load_menu_bss_004A1180.card[0].flags);
     LoadMenu_UpdateCardFlags(1, &load_menu_bss_004A1180.card[1].flags);
-    st = SaveSys_IsCardReady();
+    st = SaveSys_GetCurCardKind();
     LoadMenu_UpdateCardFlags(0, &load_menu_bss_004A1180.card[0].flags);
     LoadMenu_UpdateCardFlags(1, &load_menu_bss_004A1180.card[1].flags);
     if (st == 1) {
@@ -725,7 +726,7 @@ static void LoadMenu_SelectSlotB(MenuEvent *o) {
         r = 0;
     }
     if (r == 0 && (o->buttons & 0x2000)) {
-        Save_BuildOptions(&card_options_004A0900[idx]);
+        Save_BuildOptions(&card_options[idx]);
         memset(Save_GetSlotInfo(0), 0, 8);
         load_menu_bss_004A1180.unk_4 = 0;
         load_menu_bss_004A1180.alpha = 128.0f;
@@ -780,7 +781,7 @@ static void LoadMenu_WaitCard(MenuEvent *ev) {
 
     LoadMenu_UpdateCardFlags(0, &load_menu_bss_004A1180.card[0].flags);
     LoadMenu_UpdateCardFlags(1, &load_menu_bss_004A1180.card[1].flags);
-    st = SaveSys_IsCardReady();
+    st = SaveSys_GetCurCardKind();
     LoadMenu_UpdateCardFlags(0, &load_menu_bss_004A1180.card[0].flags);
     LoadMenu_UpdateCardFlags(1, &load_menu_bss_004A1180.card[1].flags);
     if (st == 1) {

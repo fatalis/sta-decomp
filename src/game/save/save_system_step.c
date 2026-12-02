@@ -4,136 +4,130 @@
 #include "sdk/libmc.h"
 #include "game/save.h"
 
-/* .bss, from the top down (CodeWarrior writes it in reverse) */
-/* .rodata */
-/* .bss */
-u8 save_system_step_bss_004BCF40[0x3d0];
-u8 save_system_step_bss_004BCBC0[0x380];
+/* Declared top down: CodeWarrior emits .bss in reverse. */
+u8 save_icon_sys[0x3d0];
+u8 save_dir_probe[0x380];
 char save_path_buf[0x40];
-/* .bss */
 SaveCard save_cards[2];
 u8 save_system_step_bss_004BC370[0x10];
-s32 save_system_step_sbss_002023D8;
-s32 save_system_step_sbss_002023D4;
-s32 save_system_start_sbss_002023D0;
-s32 save_system_start_sbss_002023CC;
-s8 *save_system_step_sbss_002023C8;
-s32 save_system_step_sbss_002023C4;
-s32 save_system_step_sbss_002023C0;
-s32 save_system_step_sbss_002023BC;
-s32 save_system_start_sbss_002023B8;
-s32 save_system_step_sbss_002023B4;
+s32 save_step;
+s32 save_file_no;
+s32 save_io_buf;
+s32 save_io_size;
+s8 *save_icon_file;
+s32 save_icon_size;
+s32 save_files_found;
+s32 load_files_found;
+s32 save_sys_ready;
+s32 save_retries;
 
-static void SaveSys_ClassifyEntry(s32 idx, s32 *pa, s32 *pb);
+static void SaveSys_ClassifyEntry(s32 port, s32 *out_files, s32 *out_empty);
 
-#define FAIL()                                                 \
-    {                                                          \
-        save_system_step_sbss_002023D8 = -1;                   \
-        save_cards[save_system_step_sbss_002023E4].status = 1; \
+#define FAIL()                            \
+    {                                     \
+        save_step = -1;                   \
+        save_cards[save_port].status = 1; \
     }
 
-static inline s32 chk(s32 r) {
-    s32 s = save_system_step_sbss_002023D8;
+static inline s32 SaveSys_Advance(s32 mc_result) {
+    s32 step = save_step;
 
-    if (r != 0) {
-        if (!(++save_system_step_sbss_002023B4 < 5)) {
+    if (mc_result != 0) {
+        if (!(++save_retries < 5)) {
             return 2;
         }
         return 1;
     }
-    save_system_step_sbss_002023D8 = s + 1;
-    save_system_step_sbss_002023B4 = 0;
+    save_step = step + 1;
+    save_retries = 0;
     return 0;
 }
 
-static inline void clean(void) {
+static inline void SaveSys_DropWrittenFile(void) {
     s32 len;
-    s32 d;
+    s32 file_no;
     s32 i;
-    s32 n;
-    sceMcTblGetDir *e;
+    s32 count;
+    sceMcTblGetDir *dir;
 
-    d = save_system_step_sbss_002023D4;
-    e = save_cards[save_system_step_sbss_002023E4].dir;
-    n = save_cards[save_system_step_sbss_002023E4].dir_count;
-    for (i = 2; i < n; i++) {
-        s32 c;
+    file_no = save_file_no;
+    dir = save_cards[save_port].dir;
+    count = save_cards[save_port].dir_count;
+    for (i = 2; i < count; i++) {
+        s32 file_digit;
 
         len = strlen("GAMEDATA");
-        if (strncmp((char *)e[i].EntryName, "GAMEDATA", len) == 0) {
-            c = e[i].EntryName[len] - '0';
-            if (c == d) {
-                e[i].FileSizeByte = 0;
+        if (strncmp((char *)dir[i].EntryName, "GAMEDATA", len) == 0) {
+            file_digit = dir[i].EntryName[len] - '0';
+            if (file_digit == file_no) {
+                dir[i].FileSizeByte = 0;
             }
         }
     }
-    SaveSys_ClassifyEntry(save_system_step_sbss_002023E4,
-            &save_cards[save_system_step_sbss_002023E4].files,
-            &save_cards[save_system_step_sbss_002023E4].empty_files);
+    SaveSys_ClassifyEntry(
+            save_port, &save_cards[save_port].files, &save_cards[save_port].empty_files);
 }
 
-void SaveSys_StepSave(s32 arg0) {
-    s32 r;
-    s32 e;
-    s32 r2;
-    s32 f, f4;
+void SaveSys_StepSave(s32 result) {
+    s32 status;
+    s32 port;
+    s32 state;
+    s32 state_b, has_icon;
 
-    switch (save_system_step_sbss_002023D8) {
+    switch (save_step) {
     case 0:
-        Mc_StartFormat(save_system_step_sbss_002023E4, save_system_step_sbss_002023E0);
-        save_system_step_sbss_002023D8++;
+        Mc_StartFormat(save_port, save_mc_slot);
+        save_step++;
         break;
     case 1:
-        r = Mc_GetCardStatus(save_system_step_sbss_002023E4, 0);
-        if (r < 0) {
-            save_cards[save_system_step_sbss_002023E4].present = 0;
-            save_cards[save_system_step_sbss_002023E4].formatted = 0;
-        } else if (r == 2) {
-            save_cards[save_system_step_sbss_002023E4].present = 1;
-            save_cards[save_system_step_sbss_002023E4].formatted = 0;
+        status = Mc_GetCardStatus(save_port, 0);
+        if (status < 0) {
+            save_cards[save_port].present = 0;
+            save_cards[save_port].formatted = 0;
+        } else if (status == 2) {
+            save_cards[save_port].present = 1;
+            save_cards[save_port].formatted = 0;
         }
-        if (r == 0) {
-            save_cards[save_system_step_sbss_002023E4].present = 1;
-            r2 = Mc_GetState();
-            save_cards[save_system_step_sbss_002023E4].formatted = 1;
-            switch (r2) {
+        if (status == 0) {
+            save_cards[save_port].present = 1;
+            state = Mc_GetState();
+            save_cards[save_port].formatted = 1;
+            switch (state) {
             case 3:
-                save_cards[save_system_step_sbss_002023E4].formatted = 0;
+                save_cards[save_port].formatted = 0;
                 break;
             }
         } else {
-            save_cards[save_system_step_sbss_002023E4].present = 0;
-            save_cards[save_system_step_sbss_002023E4].formatted = 0;
+            save_cards[save_port].present = 0;
+            save_cards[save_port].formatted = 0;
         }
-        e = *(volatile s32 *)&save_system_step_sbss_002023E4;
-        save_cards[e].free_clusters =
-                Mc_GetFreeClusters(save_system_step_sbss_002023E4, save_system_step_sbss_002023E0);
-        save_cards[e].unk_00 = 1;
-        if (save_cards[e].formatted == 0) {
-            save_system_step_sbss_002023D8 = -1;
-            save_cards[e].status = 1;
+        port = *(volatile s32 *)&save_port;
+        save_cards[port].free_clusters = Mc_GetFreeClusters(save_port, save_mc_slot);
+        save_cards[port].info_valid = 1;
+        if (save_cards[port].formatted == 0) {
+            save_step = -1;
+            save_cards[port].status = 1;
             return;
         }
-        save_system_step_sbss_002023D8++;
+        save_step++;
         break;
     case 2:
-        if (chk(Mc_StartRead(save_system_step_sbss_002023E4, save_system_step_sbss_002023E0,
-                    "BISLPS-25217", 0, 0xE, save_system_step_bss_004BCBC0)) == 2) {
+        if (SaveSys_Advance(Mc_StartRead(
+                    save_port, save_mc_slot, "BISLPS-25217", 0, 0xE, save_dir_probe)) == 2) {
             FAIL();
             return;
         }
         break;
     case 3:
-        r = Mc_GetResult() > 0;
-        save_cards[save_system_step_sbss_002023E4].dir_exists = r;
-        if (r) {
+        status = Mc_GetResult() > 0;
+        save_cards[save_port].dir_exists = status;
+        if (status) {
             sprintf(save_path_buf, "/%s/*", "BISLPS-25217");
-            save_system_step_sbss_002023D8 = 8;
+            save_step = 8;
         } else {
             sprintf(save_path_buf, "%s", "BISLPS-25217");
-            Mc_StartChdir(
-                    save_system_step_sbss_002023E4, save_system_step_sbss_002023E0, save_path_buf);
-            save_system_step_sbss_002023D8++;
+            Mc_StartChdir(save_port, save_mc_slot, save_path_buf);
+            save_step++;
         }
         break;
     case 4:
@@ -141,17 +135,17 @@ void SaveSys_StepSave(s32 arg0) {
             FAIL();
             return;
         }
-        if (arg0 != 0) {
+        if (result != 0) {
             FAIL();
             return;
         }
-        save_cards[save_system_step_sbss_002023E4].dir_exists = 1;
+        save_cards[save_port].dir_exists = 1;
         sprintf(save_path_buf, "/%s/*", "BISLPS-25217");
-        save_system_step_sbss_002023D8++;
+        save_step++;
         break;
     case 5:
-        if (chk(Mc_StartRead(save_system_step_sbss_002023E4, save_system_step_sbss_002023E0,
-                    save_path_buf, 0, 0xE, save_cards[save_system_step_sbss_002023E4].dir)) == 2) {
+        if (SaveSys_Advance(Mc_StartRead(save_port, save_mc_slot, save_path_buf, 0, 0xE,
+                    save_cards[save_port].dir)) == 2) {
             FAIL();
             return;
         }
@@ -161,136 +155,130 @@ void SaveSys_StepSave(s32 arg0) {
             FAIL();
             return;
         }
-        if (arg0 != 0) {
+        if (result != 0) {
             FAIL();
             return;
         }
-        e = save_system_step_sbss_002023E4;
-        save_cards[e].dir_count = Mc_GetResult();
-        SaveSys_ClassifyEntry(e, &save_system_step_sbss_002023C0, &save_cards[e].empty_files);
-        save_cards[save_system_step_sbss_002023E4].files = save_system_step_sbss_002023C0;
-        save_system_step_sbss_002023D8++;
+        port = save_port;
+        save_cards[port].dir_count = Mc_GetResult();
+        SaveSys_ClassifyEntry(port, &save_files_found, &save_cards[port].empty_files);
+        save_cards[save_port].files = save_files_found;
+        save_step++;
     case 7:
-        f4 = save_system_step_sbss_002023C0 & 4;
-        if (!(save_system_step_sbss_002023C0 & 1)) {
+        has_icon = save_files_found & 4;
+        if (!(save_files_found & 1)) {
             sprintf(save_path_buf, "/%s/%s", "BISLPS-25217", "BISLPS-25217");
-            Mc_StartWriteChecked(save_system_step_sbss_002023E4, save_system_step_sbss_002023E0,
-                    save_path_buf, 0, 0);
-            while (0 < (r = Mc_Update())) {
+            Mc_StartWriteChecked(save_port, save_mc_slot, save_path_buf, 0, 0);
+            while (0 < (status = Mc_Update())) {
             }
-            if (r < 0) {
+            if (status < 0) {
                 FAIL();
                 return;
             }
-            save_system_step_sbss_002023C0 |= 1;
+            save_files_found |= 1;
             return;
         }
-        if (!f4) {
+        if (!has_icon) {
             sprintf(save_path_buf, "/%s/%s", "BISLPS-25217", "sta_abyss.ico");
-            Mc_StartWrite(save_system_step_sbss_002023E4, save_system_step_sbss_002023E0,
-                    save_path_buf, save_system_step_sbss_002023C8, save_system_step_sbss_002023C4);
-            while (0 < (r = Mc_Update())) {
+            Mc_StartWrite(save_port, save_mc_slot, save_path_buf, save_icon_file, save_icon_size);
+            while (0 < (status = Mc_Update())) {
             }
-            if (r < 0) {
+            if (status < 0) {
                 FAIL();
                 return;
             }
-            save_system_step_sbss_002023C0 |= 4;
+            save_files_found |= 4;
             return;
         }
-        save_system_step_sbss_002023D8++;
+        save_step++;
         break;
     case 8:
-        if (save_system_step_sbss_002023D4 < 0) {
-            sprintf(save_path_buf, "/%s/%s", "BISLPS-25217", "SYSTEMDATA",
-                    save_system_step_sbss_002023D4);
+        if (save_file_no < 0) {
+            sprintf(save_path_buf, "/%s/%s", "BISLPS-25217", "SYSTEMDATA", save_file_no);
         } else {
-            sprintf(save_path_buf, "/%s/%s%d", "BISLPS-25217", "GAMEDATA",
-                    save_system_step_sbss_002023D4);
+            sprintf(save_path_buf, "/%s/%s%d", "BISLPS-25217", "GAMEDATA", save_file_no);
         }
-        save_system_step_sbss_002023D8++;
+        save_step++;
     case 9:
-        if (chk(Mc_StartWriteChecked(save_system_step_sbss_002023E4, save_system_step_sbss_002023E0,
-                    save_path_buf, save_system_start_sbss_002023D0,
-                    save_system_start_sbss_002023CC)) == 2) {
+        if (SaveSys_Advance(Mc_StartWriteChecked(
+                    save_port, save_mc_slot, save_path_buf, save_io_buf, save_io_size)) == 2) {
             FAIL();
             return;
         }
         break;
     case 10:
-        r = Mc_GetState();
-        if (r != 0x3E) {
+        status = Mc_GetState();
+        if (status != 0x3E) {
             FAIL();
         }
-        if (r == 0x64) {
-            clean();
+        if (status == 0x64) {
+            SaveSys_DropWrittenFile();
             FAIL();
             return;
         }
-        if (arg0 != 0) {
-            clean();
+        if (result != 0) {
+            SaveSys_DropWrittenFile();
             FAIL();
             return;
         }
         sprintf(save_path_buf, "/%s/*", "BISLPS-25217");
-        save_system_step_sbss_002023D8++;
+        save_step++;
         break;
     case 11:
-        if (chk(Mc_StartRead(save_system_step_sbss_002023E4, save_system_step_sbss_002023E0,
-                    save_path_buf, 0, 0xE, save_cards[save_system_step_sbss_002023E4].dir)) == 2) {
+        if (SaveSys_Advance(Mc_StartRead(save_port, save_mc_slot, save_path_buf, 0, 0xE,
+                    save_cards[save_port].dir)) == 2) {
             FAIL();
             return;
         }
         break;
     case 12:
-        if (!(save_system_step_sbss_002023C0 & 2)) {
+        if (!(save_files_found & 2)) {
             sprintf(save_path_buf, "/%s/icon.sys", "BISLPS-25217");
-            Mc_StartWrite(save_system_step_sbss_002023E4, save_system_step_sbss_002023E0,
-                    save_path_buf, save_system_step_bss_004BCF40, 0x3C4);
-            while (0 < (r = Mc_Update())) {
+            Mc_StartWrite(save_port, save_mc_slot, save_path_buf, save_icon_sys, 0x3C4);
+            while (0 < (status = Mc_Update())) {
             }
-            if (r < 0) {
+            if (status < 0) {
                 FAIL();
                 return;
             }
-            save_system_step_sbss_002023C0 |= 2;
+            save_files_found |= 2;
             return;
         }
-        save_system_step_sbss_002023D8++;
+        save_step++;
         break;
     case 13:
-        f = Mc_GetState();
-        e = save_system_step_sbss_002023E4;
-        save_cards[e].free_clusters = Mc_GetFreeClusters(e, save_system_step_sbss_002023E0);
-        save_cards[e].dir_count = Mc_GetResult();
-        SaveSys_ClassifyEntry(e, &save_cards[e].files, &save_cards[e].empty_files);
-        if (f == 0x64) {
-            clean();
+        state_b = Mc_GetState();
+        port = save_port;
+        save_cards[port].free_clusters = Mc_GetFreeClusters(port, save_mc_slot);
+        save_cards[port].dir_count = Mc_GetResult();
+        SaveSys_ClassifyEntry(port, &save_cards[port].files, &save_cards[port].empty_files);
+        if (state_b == 0x64) {
+            SaveSys_DropWrittenFile();
             FAIL();
             return;
         }
-        if (arg0 != 0) {
-            clean();
+        if (result != 0) {
+            SaveSys_DropWrittenFile();
             FAIL();
             return;
         }
-        save_cards[save_system_step_sbss_002023E4].status = 0;
-        save_system_step_sbss_002023D8 = -1;
+        save_cards[save_port].status = 0;
+        save_step = -1;
         break;
     }
 }
 
-static inline s32 retry(s32 r) {
-    s32 s = save_system_step_sbss_002023D8;
+static inline s32 SaveSys_AdvanceB(s32 mc_result) {
+    s32 step = save_step;
 
-    if (r != 0) {
-        if (++save_system_step_sbss_002023B4 >= 5) {
+    if (mc_result != 0) {
+        if (++save_retries >= 5) {
             return 2;
         }
         return 1;
     }
-    save_system_step_sbss_002023D8 = s + 1;
-    save_system_step_sbss_002023B4 = 0;
+    save_step = step + 1;
+    save_retries = 0;
     return 0;
 }
 
@@ -303,413 +291,402 @@ extern s32 save_system_step_bss_004BC39C[];
 extern s32 save_system_step_bss_004BC3A0[];
 extern s32 save_system_step_bss_004BC740[];
 
-void SaveSys_StepLoad(s32 arg0) {
-    s32 r;
-    s32 t;
-    s32 i;
+void SaveSys_StepLoad(s32 result) {
+    s32 status;
+    s32 card_word;
+    s32 port;
 
-    switch (save_system_step_sbss_002023D8) {
+    switch (save_step) {
     case 0:
-        Mc_StartFormat(save_system_step_sbss_002023E4, save_system_step_sbss_002023E0);
-        save_system_step_sbss_002023D8++;
+        Mc_StartFormat(save_port, save_mc_slot);
+        save_step++;
         break;
     case 1:
-        r = Mc_GetCardStatus(save_system_step_sbss_002023E4, 0);
-        if (r < 0) {
-            t = save_system_step_sbss_002023E4 << 8;
-            save_system_step_bss_004BC384[t] = 0;
-            save_system_step_bss_004BC388[t] = 0;
-        } else if (r == 2) {
-            t = save_system_step_sbss_002023E4 << 8;
-            save_system_step_bss_004BC384[t] = 1;
-            save_system_step_bss_004BC388[t] = 0;
+        status = Mc_GetCardStatus(save_port, 0);
+        if (status < 0) {
+            card_word = save_port << 8;
+            save_system_step_bss_004BC384[card_word] = 0;
+            save_system_step_bss_004BC388[card_word] = 0;
+        } else if (status == 2) {
+            card_word = save_port << 8;
+            save_system_step_bss_004BC384[card_word] = 1;
+            save_system_step_bss_004BC388[card_word] = 0;
         }
-        if (r == 0) {
-            t = save_system_step_sbss_002023E4 << 8;
-            save_system_step_bss_004BC384[t] = 1;
-            save_system_step_bss_004BC388[t] = 1;
+        if (status == 0) {
+            card_word = save_port << 8;
+            save_system_step_bss_004BC384[card_word] = 1;
+            save_system_step_bss_004BC388[card_word] = 1;
         } else {
-            t = save_system_step_sbss_002023E4 << 8;
-            save_system_step_bss_004BC384[t] = 0;
-            save_system_step_bss_004BC388[t] = 0;
+            card_word = save_port << 8;
+            save_system_step_bss_004BC384[card_word] = 0;
+            save_system_step_bss_004BC388[card_word] = 0;
         }
-        save_system_step_bss_004BC394[t] =
-                Mc_GetFreeClusters(save_system_step_sbss_002023E4, save_system_step_sbss_002023E0);
-        ((s32 *)save_cards)[t] = 1;
-        if (*(s32 *)((s32)save_system_step_bss_004BC388 + t * 4) == 0) {
-            save_system_step_sbss_002023D8 = -1;
-            save_system_step_bss_004BC39C[t] = 1;
+        save_system_step_bss_004BC394[card_word] = Mc_GetFreeClusters(save_port, save_mc_slot);
+        ((s32 *)save_cards)[card_word] = 1;
+        if (*(s32 *)((s32)save_system_step_bss_004BC388 + card_word * 4) == 0) {
+            save_step = -1;
+            save_system_step_bss_004BC39C[card_word] = 1;
         } else {
-            save_system_step_sbss_002023D8++;
+            save_step++;
         }
         break;
     case 2:
-        if (retry(Mc_StartRead(save_system_step_sbss_002023E4, save_system_step_sbss_002023E0,
-                    "BISLPS-25217", 0, 0xE, save_system_step_bss_004BCBC0)) == 2) {
-            save_system_step_sbss_002023D8 = -1;
-            save_cards[save_system_step_sbss_002023E4].status = 1;
+        if (SaveSys_AdvanceB(Mc_StartRead(
+                    save_port, save_mc_slot, "BISLPS-25217", 0, 0xE, save_dir_probe)) == 2) {
+            save_step = -1;
+            save_cards[save_port].status = 1;
         }
         break;
     case 3:
-        r = Mc_GetResult() > 0;
-        save_cards[save_system_step_sbss_002023E4].dir_exists = r;
-        sprintf(save_path_buf, "/%s/*", "BISLPS-25217", r);
-        save_system_step_sbss_002023D8++;
+        status = Mc_GetResult() > 0;
+        save_cards[save_port].dir_exists = status;
+        sprintf(save_path_buf, "/%s/*", "BISLPS-25217", status);
+        save_step++;
         break;
     case 4:
-        if (retry(Mc_StartRead(save_system_step_sbss_002023E4, save_system_step_sbss_002023E0,
-                    save_path_buf, 0, 0xE, save_cards[save_system_step_sbss_002023E4].dir)) == 2) {
-            save_system_step_sbss_002023D8 = -1;
-            save_cards[save_system_step_sbss_002023E4].status = 1;
+        if (SaveSys_AdvanceB(Mc_StartRead(save_port, save_mc_slot, save_path_buf, 0, 0xE,
+                    save_cards[save_port].dir)) == 2) {
+            save_step = -1;
+            save_cards[save_port].status = 1;
         }
         break;
     case 5:
         Mc_GetState();
-        i = save_system_step_sbss_002023E4;
-        t = i << 8;
-        save_system_step_bss_004BC3A0[t] = Mc_GetResult();
-        SaveSys_ClassifyEntry(i, &save_system_step_sbss_002023BC,
-                (s32 *)((s32) & ((s32 *)save_cards)[t] + 0x3C4));
-        t = save_system_step_sbss_002023E4 << 8;
-        save_system_step_bss_004BC740[t] = save_system_step_sbss_002023BC;
-        if ((save_system_step_sbss_002023D4 < 0
-                            ? (save_system_step_sbss_002023BC & 8) != 0
-                            : (save_system_step_sbss_002023BC &
-                                      (1 << (save_system_step_sbss_002023D4 + 4))) != 0) == 0) {
-            save_system_step_sbss_002023D8 = -1;
-            save_system_step_bss_004BC39C[t] = 1;
+        port = save_port;
+        card_word = port << 8;
+        save_system_step_bss_004BC3A0[card_word] = Mc_GetResult();
+        SaveSys_ClassifyEntry(
+                port, &load_files_found, (s32 *)((s32) & ((s32 *)save_cards)[card_word] + 0x3C4));
+        card_word = save_port << 8;
+        save_system_step_bss_004BC740[card_word] = load_files_found;
+        if ((save_file_no < 0 ? (load_files_found & 8) != 0
+                              : (load_files_found & (1 << (save_file_no + 4))) != 0) == 0) {
+            save_step = -1;
+            save_system_step_bss_004BC39C[card_word] = 1;
             break;
         }
-        if (save_system_step_sbss_002023D4 < 0) {
-            sprintf(save_path_buf, "/%s/%s", "BISLPS-25217", "SYSTEMDATA",
-                    save_system_step_sbss_002023D4);
+        if (save_file_no < 0) {
+            sprintf(save_path_buf, "/%s/%s", "BISLPS-25217", "SYSTEMDATA", save_file_no);
         } else {
-            sprintf(save_path_buf, "/%s/%s%d", "BISLPS-25217", "GAMEDATA",
-                    save_system_step_sbss_002023D4);
+            sprintf(save_path_buf, "/%s/%s%d", "BISLPS-25217", "GAMEDATA", save_file_no);
         }
-        save_system_step_sbss_002023D8++;
+        save_step++;
         break;
     case 6:
-        r = *(volatile s32 *)&save_system_start_sbss_002023CC;
-        if (retry(Mc_StartReadChecked(save_system_step_sbss_002023E4,
-                    save_system_step_sbss_002023E0, (s32)save_path_buf,
-                    save_system_start_sbss_002023D0, r)) == 2) {
-            save_system_step_sbss_002023D8 = -1;
-            save_cards[save_system_step_sbss_002023E4].status = 1;
+        status = *(volatile s32 *)&save_io_size;
+        if (SaveSys_AdvanceB(Mc_StartReadChecked(
+                    save_port, save_mc_slot, (s32)save_path_buf, save_io_buf, status)) == 2) {
+            save_step = -1;
+            save_cards[save_port].status = 1;
         }
         break;
     case 7:
-        r = Mc_GetState();
-        if (r == 0x64) {
-            save_system_step_sbss_002023D8 = -1;
-            save_cards[save_system_step_sbss_002023E4].status = 1;
-        } else if (r == 1) {
-            t = save_system_step_sbss_002023E4 << 8;
-            save_system_step_bss_004BC384[t] = 0;
-            save_system_step_sbss_002023D8 = -1;
-            save_system_step_bss_004BC39C[t] = 1;
-        } else if (arg0 != 0) {
-            save_system_step_sbss_002023D8 = -1;
-            save_cards[save_system_step_sbss_002023E4].status = 1;
+        status = Mc_GetState();
+        if (status == 0x64) {
+            save_step = -1;
+            save_cards[save_port].status = 1;
+        } else if (status == 1) {
+            card_word = save_port << 8;
+            save_system_step_bss_004BC384[card_word] = 0;
+            save_step = -1;
+            save_system_step_bss_004BC39C[card_word] = 1;
+        } else if (result != 0) {
+            save_step = -1;
+            save_cards[save_port].status = 1;
         } else {
-            save_cards[save_system_step_sbss_002023E4].status = 0;
-            save_system_step_sbss_002023D8 = -1;
+            save_cards[save_port].status = 0;
+            save_step = -1;
         }
         break;
     }
 }
 
-void SaveSys_StepScan(s32 unused0) {
-    s32 r;
-    s32 c;
+void SaveSys_StepScan(s32 result) {
+    s32 status;
+    s32 dir_found;
 
-    switch (save_system_step_sbss_002023D8) {
+    switch (save_step) {
     case 0:
-        Mc_StartFormat(save_system_step_sbss_002023E4, save_system_step_sbss_002023E0);
-        save_system_step_sbss_002023D8++;
+        Mc_StartFormat(save_port, save_mc_slot);
+        save_step++;
         break;
     case 1:
-        r = Mc_GetState();
-        save_cards[save_system_step_sbss_002023E4].present = 1;
-        save_cards[save_system_step_sbss_002023E4].formatted = 1;
-        switch (r) {
+        status = Mc_GetState();
+        save_cards[save_port].present = 1;
+        save_cards[save_port].formatted = 1;
+        switch (status) {
         case 3:
-            save_cards[save_system_step_sbss_002023E4].formatted = 0;
+            save_cards[save_port].formatted = 0;
         }
-        r = Mc_GetCardStatus(save_system_step_sbss_002023E4, 0);
-        if (r < 0) {
-            save_cards[save_system_step_sbss_002023E4].present = 0;
-            save_cards[save_system_step_sbss_002023E4].formatted = 0;
-        } else if (r == 2) {
-            save_cards[save_system_step_sbss_002023E4].present = 1;
-            save_cards[save_system_step_sbss_002023E4].formatted = 0;
+        status = Mc_GetCardStatus(save_port, 0);
+        if (status < 0) {
+            save_cards[save_port].present = 0;
+            save_cards[save_port].formatted = 0;
+        } else if (status == 2) {
+            save_cards[save_port].present = 1;
+            save_cards[save_port].formatted = 0;
         }
-        save_cards[save_system_step_sbss_002023E4].free_clusters =
-                Mc_GetFreeClusters(save_system_step_sbss_002023E4, save_system_step_sbss_002023E0);
-        save_cards[save_system_step_sbss_002023E4].unk_00 = 1;
-        if (save_cards[save_system_step_sbss_002023E4].formatted == 0) {
-            save_system_step_sbss_002023D8 = -1;
-            save_cards[save_system_step_sbss_002023E4].status = 1;
+        save_cards[save_port].free_clusters = Mc_GetFreeClusters(save_port, save_mc_slot);
+        save_cards[save_port].info_valid = 1;
+        if (save_cards[save_port].formatted == 0) {
+            save_step = -1;
+            save_cards[save_port].status = 1;
             break;
         }
-        Mc_StartRead(save_system_step_sbss_002023E4, save_system_step_sbss_002023E0, "BISLPS-25217",
-                0, 0xE, save_system_step_bss_004BCBC0);
-        save_system_step_sbss_002023D8++;
+        Mc_StartRead(save_port, save_mc_slot, "BISLPS-25217", 0, 0xE, save_dir_probe);
+        save_step++;
         break;
     case 2:
         if (Mc_GetState() == 0x64) {
-            save_system_step_sbss_002023D8 = -1;
-            save_cards[save_system_step_sbss_002023E4].status = 1;
+            save_step = -1;
+            save_cards[save_port].status = 1;
             break;
         }
-        c = Mc_GetResult() > 0;
-        save_cards[save_system_step_sbss_002023E4].dir_exists = c;
-        if (c == 0) {
-            save_system_step_sbss_002023D8 = -1;
-            save_cards[save_system_step_sbss_002023E4].unk_10 = 1;
-            save_cards[save_system_step_sbss_002023E4].status = 0;
+        dir_found = Mc_GetResult() > 0;
+        save_cards[save_port].dir_exists = dir_found;
+        if (dir_found == 0) {
+            save_step = -1;
+            save_cards[save_port].dir_valid = 1;
+            save_cards[save_port].status = 0;
             break;
         }
         sprintf(save_path_buf, "/%s/*", "BISLPS-25217");
-        Mc_StartRead(save_system_step_sbss_002023E4, save_system_step_sbss_002023E0, save_path_buf,
-                0, 0xE, save_cards[save_system_step_sbss_002023E4].dir);
-        save_system_step_sbss_002023D8++;
+        Mc_StartRead(save_port, save_mc_slot, save_path_buf, 0, 0xE, save_cards[save_port].dir);
+        save_step++;
         break;
     case 3:
         if (Mc_GetState() == 0x64) {
-            save_system_step_sbss_002023D8 = -1;
-            save_cards[save_system_step_sbss_002023E4].status = 1;
+            save_step = -1;
+            save_cards[save_port].status = 1;
             break;
         }
-        r = Mc_GetResult();
-        save_cards[save_system_step_sbss_002023E4].dir_count = r;
-        save_cards[save_system_step_sbss_002023E4].unk_10 = 1;
-        SaveSys_ClassifyEntry(save_system_step_sbss_002023E4,
-                &save_cards[save_system_step_sbss_002023E4].files,
-                &save_cards[save_system_step_sbss_002023E4].empty_files);
-        save_cards[save_system_step_sbss_002023E4].status = 0;
-        save_system_step_sbss_002023D8 = -1;
+        status = Mc_GetResult();
+        save_cards[save_port].dir_count = status;
+        save_cards[save_port].dir_valid = 1;
+        SaveSys_ClassifyEntry(
+                save_port, &save_cards[save_port].files, &save_cards[save_port].empty_files);
+        save_cards[save_port].status = 0;
+        save_step = -1;
         break;
     }
 }
 
-void SaveSys_StepCheckSpace(s32 unused0) {
-    s32 r;
+void SaveSys_StepPollCards(s32 result) {
+    s32 state;
 
-    switch (save_system_step_sbss_002023D8) {
+    switch (save_step) {
     case 0:
-        Mc_StartFormat(save_system_step_sbss_002023E8, save_system_step_sbss_002023E0);
-        save_system_step_sbss_002023D8++;
+        Mc_StartFormat(save_poll_port, save_mc_slot);
+        save_step++;
         break;
     case 1:
-        r = Mc_GetState();
-        if (r == 1) {
-            save_cards[save_system_step_sbss_002023E8].present = 0;
-            save_cards[save_system_step_sbss_002023E8].formatted = 0;
-            save_cards[save_system_step_sbss_002023E8].unk_10 = 0;
-            save_cards[save_system_step_sbss_002023E8].dir_count = 0;
-            save_cards[save_system_step_sbss_002023E8].files = 0;
-            save_cards[save_system_step_sbss_002023E8].empty_files = 0;
-        } else if (r == 3 || r == 4 || r == 0x15) {
-            save_cards[save_system_step_sbss_002023E8].present = 1;
-            save_cards[save_system_step_sbss_002023E8].formatted = 0;
-            save_cards[save_system_step_sbss_002023E8].unk_10 = 0;
-            save_cards[save_system_step_sbss_002023E8].dir_count = 0;
-            save_cards[save_system_step_sbss_002023E8].files = 0;
-            save_cards[save_system_step_sbss_002023E8].empty_files = 0;
+        state = Mc_GetState();
+        if (state == 1) {
+            save_cards[save_poll_port].present = 0;
+            save_cards[save_poll_port].formatted = 0;
+            save_cards[save_poll_port].dir_valid = 0;
+            save_cards[save_poll_port].dir_count = 0;
+            save_cards[save_poll_port].files = 0;
+            save_cards[save_poll_port].empty_files = 0;
+        } else if (state == 3 || state == 4 || state == 0x15) {
+            save_cards[save_poll_port].present = 1;
+            save_cards[save_poll_port].formatted = 0;
+            save_cards[save_poll_port].dir_valid = 0;
+            save_cards[save_poll_port].dir_count = 0;
+            save_cards[save_poll_port].files = 0;
+            save_cards[save_poll_port].empty_files = 0;
         } else {
-            save_cards[save_system_step_sbss_002023E8].present = 1;
-            save_cards[save_system_step_sbss_002023E8].formatted = 1;
+            save_cards[save_poll_port].present = 1;
+            save_cards[save_poll_port].formatted = 1;
         }
-        save_cards[save_system_step_sbss_002023E8].free_clusters =
-                Mc_GetFreeClusters(save_system_step_sbss_002023E8, save_system_step_sbss_002023E0);
-        save_cards[save_system_step_sbss_002023E8].unk_00 = 1;
-        save_system_step_sbss_002023D8 = -1;
-        save_system_step_sbss_002023E8 = !(save_system_step_sbss_002023E8 != 0);
+        save_cards[save_poll_port].free_clusters = Mc_GetFreeClusters(save_poll_port, save_mc_slot);
+        save_cards[save_poll_port].info_valid = 1;
+        save_step = -1;
+        save_poll_port = !(save_poll_port != 0);
         break;
     }
 }
 
-void SaveSys_StepUnformat(s32 unused0) {
-    s32 sp1C;
-    s32 temp_11;
-    s32 temp_12;
+void SaveSys_StepUnformat(s32 result) {
+    s32 status;
+    s32 port;
+    s32 port_b;
 
-    switch (save_system_step_sbss_002023D8) { /* irregular */
+    switch (save_step) {
     case 0:
-        Mc_StartFormat(save_system_step_sbss_002023E4, save_system_step_sbss_002023E0);
-        save_system_step_sbss_002023D8 += 1;
+        Mc_StartFormat(save_port, save_mc_slot);
+        save_step += 1;
         break;
     case 1:
-        sp1C = Mc_GetCardStatus(save_system_step_sbss_002023E4, 0);
-        if (sp1C < 0) {
-            temp_11 = save_system_step_sbss_002023E4;
-            save_cards[temp_11].present = 0;
-            save_cards[temp_11].formatted = 0;
-            save_cards[temp_11].unk_00 = 0;
-            save_cards[temp_11].unk_10 = 0;
-            save_cards[temp_11].free_clusters = -1;
-            save_cards[temp_11].status = 1;
-            save_system_step_sbss_002023D8 = -1;
+        status = Mc_GetCardStatus(save_port, 0);
+        if (status < 0) {
+            port = save_port;
+            save_cards[port].present = 0;
+            save_cards[port].formatted = 0;
+            save_cards[port].info_valid = 0;
+            save_cards[port].dir_valid = 0;
+            save_cards[port].free_clusters = -1;
+            save_cards[port].status = 1;
+            save_step = -1;
             break;
         }
-        sceMcUnformat(save_system_step_sbss_002023E4, save_system_step_sbss_002023E0);
-        sceMcSync(0, 0, &sp1C);
-        save_system_step_sbss_002023D8 += 1;
+        sceMcUnformat(save_port, save_mc_slot);
+        sceMcSync(0, 0, &status);
+        save_step += 1;
         break;
     case 2:
-        temp_12 = save_system_step_sbss_002023E4;
-        save_cards[temp_12].present = 1;
-        save_cards[temp_12].formatted = 0;
-        save_cards[temp_12].unk_10 = 0;
-        save_cards[temp_12].dir_count = 0;
-        save_cards[temp_12].files = 0;
-        save_cards[temp_12].empty_files = 0;
-        save_cards[temp_12].status = 0;
-        save_system_step_sbss_002023D8 = -1;
+        port_b = save_port;
+        save_cards[port_b].present = 1;
+        save_cards[port_b].formatted = 0;
+        save_cards[port_b].dir_valid = 0;
+        save_cards[port_b].dir_count = 0;
+        save_cards[port_b].files = 0;
+        save_cards[port_b].empty_files = 0;
+        save_cards[port_b].status = 0;
+        save_step = -1;
         break;
     }
 }
 
-void SaveSys_StepCheckCard(s32 unused0) {
-    s32 r;
-    s32 t;
+void SaveSys_StepCheckCard(s32 result) {
+    s32 state;
+    s32 port;
 
-    switch (save_system_step_sbss_002023D8) {
+    switch (save_step) {
     case 0:
-        Mc_StartFormat(save_system_step_sbss_002023E4, save_system_step_sbss_002023E0);
-        save_system_step_sbss_002023D8 += 1;
+        Mc_StartFormat(save_port, save_mc_slot);
+        save_step += 1;
         break;
     case 1:
         switch (Mc_GetState()) {
         case 3:
-            if (++save_system_step_sbss_002023B4 >= 5) {
-                save_system_step_sbss_002023B4 = 0;
-                save_system_step_sbss_002023D8 += 1;
+            if (++save_retries >= 5) {
+                save_retries = 0;
+                save_step += 1;
             }
             break;
         default:
-            t = save_system_step_sbss_002023E4;
-            save_cards[t].present = 0;
-            save_cards[t].formatted = 0;
-            save_cards[t].unk_00 = 0;
-            save_cards[t].unk_10 = 0;
-            save_cards[t].free_clusters = -1;
-            save_cards[t].status = 1;
-            save_system_step_sbss_002023D8 = -1;
+            port = save_port;
+            save_cards[port].present = 0;
+            save_cards[port].formatted = 0;
+            save_cards[port].info_valid = 0;
+            save_cards[port].dir_valid = 0;
+            save_cards[port].free_clusters = -1;
+            save_cards[port].status = 1;
+            save_step = -1;
             break;
         }
         break;
     case 2:
-        if (Mc_GetCardStatus(save_system_step_sbss_002023E4, 0) < 0) {
-            t = save_system_step_sbss_002023E4;
-            save_cards[t].present = 0;
-            save_cards[t].formatted = 0;
-            save_cards[t].unk_00 = 0;
-            save_cards[t].unk_10 = 0;
-            save_cards[t].free_clusters = -1;
-            save_cards[t].status = 1;
-            save_system_step_sbss_002023D8 = -1;
+        if (Mc_GetCardStatus(save_port, 0) < 0) {
+            port = save_port;
+            save_cards[port].present = 0;
+            save_cards[port].formatted = 0;
+            save_cards[port].info_valid = 0;
+            save_cards[port].dir_valid = 0;
+            save_cards[port].free_clusters = -1;
+            save_cards[port].status = 1;
+            save_step = -1;
             break;
         }
-        Mc_StartCheck(save_system_step_sbss_002023E4, save_system_step_sbss_002023E0);
-        save_system_step_sbss_002023D8 += 1;
+        Mc_StartCheck(save_port, save_mc_slot);
+        save_step += 1;
         break;
     case 3:
-        r = Mc_GetState();
-        if (r == 0x32) {
-            t = save_system_step_sbss_002023E4;
-            save_cards[t].formatted = 0;
-            save_system_step_sbss_002023D8 = -1;
-            save_cards[t].status = 1;
-        } else if (r != 0x33) {
-            t = save_system_step_sbss_002023E4;
-            save_cards[t].unk_00 = 1;
-            save_cards[t].present = 1;
-            save_cards[t].formatted = 1;
-            save_cards[t].dir_exists = 0;
-            save_cards[t].unk_10 = 1;
-            save_cards[t].status = 0;
-            save_cards[t].dir_count = 0;
-            save_cards[t].files = 0;
-            save_cards[t].empty_files = 0;
-            save_system_step_sbss_002023D8 = -1;
+        state = Mc_GetState();
+        if (state == 0x32) {
+            port = save_port;
+            save_cards[port].formatted = 0;
+            save_step = -1;
+            save_cards[port].status = 1;
+        } else if (state != 0x33) {
+            port = save_port;
+            save_cards[port].info_valid = 1;
+            save_cards[port].present = 1;
+            save_cards[port].formatted = 1;
+            save_cards[port].dir_exists = 0;
+            save_cards[port].dir_valid = 1;
+            save_cards[port].status = 0;
+            save_cards[port].dir_count = 0;
+            save_cards[port].files = 0;
+            save_cards[port].empty_files = 0;
+            save_step = -1;
         }
         break;
     }
 }
 
 s32 SaveSys_GetPort(void) {
-    return save_system_step_sbss_002023E4;
+    return save_port;
 }
 
-s32 SaveSys_SetPort(s32 a) {
-    volatile s32 t;
+s32 SaveSys_SetPort(s32 port) {
+    volatile s32 status;
 
-    if (a < 0 || a > 1) {
+    if (port < 0 || port > 1) {
         return 0;
     }
-    t = save_cards[save_system_step_sbss_002023E4].status;
-    if (t == 2) {
+    status = save_cards[save_port].status;
+    if (status == 2) {
         return 0;
     }
-    save_system_step_sbss_002023E4 = a;
+    save_port = port;
     return 1;
 }
 
-static void SaveSys_ClassifyEntry(s32 idx, s32 *pa, s32 *pb) {
-    s32 n;
+static void SaveSys_ClassifyEntry(s32 port, s32 *out_files, s32 *out_empty) {
+    s32 count;
     s32 i;
-    s32 a;
-    s32 b;
+    s32 files;
+    s32 empty;
     s32 len;
-    s32 z;
-    s32 c;
+    s32 is_empty;
+    s32 file_no;
 
     i = 2;
-    a = 0;
-    n = save_cards[idx].dir_count;
-    b = 0;
-    for (; i < n; i++) {
-        z = save_cards[idx].dir[i].FileSizeByte == 0;
-        if (strcmp(save_cards[idx].dir[i].EntryName, "BISLPS-25217") == 0) {
-            a |= 1;
+    files = 0;
+    count = save_cards[port].dir_count;
+    empty = 0;
+    for (; i < count; i++) {
+        is_empty = save_cards[port].dir[i].FileSizeByte == 0;
+        if (strcmp(save_cards[port].dir[i].EntryName, "BISLPS-25217") == 0) {
+            files |= 1;
         }
-        if (strcmp(save_cards[idx].dir[i].EntryName, "icon.sys") == 0) {
-            if (z) {
-                b |= 2;
+        if (strcmp(save_cards[port].dir[i].EntryName, "icon.sys") == 0) {
+            if (is_empty) {
+                empty |= 2;
             } else {
-                a |= 2;
+                files |= 2;
             }
         }
-        if (strcmp(save_cards[idx].dir[i].EntryName, "sta_abyss.ico") == 0) {
-            if (z) {
-                b |= 4;
+        if (strcmp(save_cards[port].dir[i].EntryName, "sta_abyss.ico") == 0) {
+            if (is_empty) {
+                empty |= 4;
             } else {
-                a |= 4;
+                files |= 4;
             }
         }
-        if (strcmp(save_cards[idx].dir[i].EntryName, "SYSTEMDATA") == 0) {
-            if (z) {
-                b |= 8;
+        if (strcmp(save_cards[port].dir[i].EntryName, "SYSTEMDATA") == 0) {
+            if (is_empty) {
+                empty |= 8;
             } else {
-                a |= 8;
+                files |= 8;
             }
         }
         len = strlen("GAMEDATA");
-        if (strncmp(save_cards[idx].dir[i].EntryName, "GAMEDATA", len) == 0) {
-            c = save_cards[idx].dir[i].EntryName[len] - '0';
-            if (z) {
-                b |= 1 << (c + 4);
+        if (strncmp(save_cards[port].dir[i].EntryName, "GAMEDATA", len) == 0) {
+            file_no = save_cards[port].dir[i].EntryName[len] - '0';
+            if (is_empty) {
+                empty |= 1 << (file_no + 4);
             } else {
-                a |= 1 << (c + 4);
+                files |= 1 << (file_no + 4);
             }
         }
     }
-    if (pa != NULL) {
-        *pa = a;
+    if (out_files != NULL) {
+        *out_files = files;
     }
-    if (pb != NULL) {
-        *pb = b;
+    if (out_empty != NULL) {
+        *out_empty = empty;
     }
 }

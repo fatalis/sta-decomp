@@ -470,7 +470,7 @@ static s32 Title_CheckSaveData(void) {
         }
         break;
     case 2:
-        if (SaveSys_StartRead(0, 0) == 0) {
+        if (SaveSys_StartScan(0, 0) == 0) {
             title_sbss_0020226C++;
         } else {
             title_sbss_0020226C = 0;
@@ -482,7 +482,7 @@ static s32 Title_CheckSaveData(void) {
         if (s == 2) {
             r = 0;
         } else if (s == 0) {
-            SaveSys_GetSlotCount(&st);
+            SaveSys_GetFileStates(&st);
             if ((st.slots[0] == 1) | (st.slots[1] == 1) | (st.slots[2] == 1) | (st.slots[3] == 1) |
                     (st.slots[4] == 1) | (st.slots[5] == 1) | (st.slots[6] == 1)) {
                 title_sbss_0020226C = 0;
@@ -509,7 +509,7 @@ static s32 Title_CheckSaveData(void) {
         }
         break;
     case 4:
-        if (SaveSys_StartWrite(7, Save_GetSlotInfo(0), 8) != -1) {
+        if (SaveSys_StartReadFile(7, Save_GetSlotInfo(0), 8) != -1) {
             title_sbss_0020226C++;
         } else {
             r = 1;

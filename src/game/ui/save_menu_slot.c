@@ -129,7 +129,7 @@ void MenuProc_DrawItemList(MenuEvent *o) {
 
 static void SaveMenu_DrawSlotInfo(UiSpriteDraw *o, s32 unused, u32 id, s32 n) {
     Mtx2 t = { { 1.0f, 0.0f, 0.0f, 1.0f }, 0.0f, 0.0f };
-    PlayerSummary *e = &card_options_004A0900[SaveSys_GetPort()].slots[n];
+    PlayerSummary *e = &card_options[SaveSys_GetPort()].slots[n];
     s32 s0 = Save_GetSlotInfo(0)[n];
     char buf[0x100] = { 0 };
     CardFiles b = { 0 };
@@ -138,7 +138,7 @@ static void SaveMenu_DrawSlotInfo(UiSpriteDraw *o, s32 unused, u32 id, s32 n) {
 
     col.w = 0x80808080;
     col.c.a = o->color.b[3] * 2;
-    SaveSys_GetSlotCount(&b);
+    SaveSys_GetFileStates(&b);
     if (id < 2000) {
         t.x = o->x;
         t.y = o->y;
@@ -150,7 +150,7 @@ static void SaveMenu_DrawSlotInfo(UiSpriteDraw *o, s32 unused, u32 id, s32 n) {
         case 2001:
             break;
         case 2002:
-            if (e->unk_E) {
+            if (e->new_game_plus) {
                 col.c.r = 0x20;
                 col.c.g = 0x20;
             }
@@ -259,7 +259,7 @@ static void SaveMenu_SelectSlot(MenuEvent *o) {
     s32 i;
     s32 fl;
 
-    if (SaveSys_IsCardReady() != 0) {
+    if (SaveSys_GetCurCardKind() != 0) {
         MenuProc_Set(&save_menu_slot_bss_004A0FC0, 0x79, 2, MenuProc_BackOnCancel, 0, 1.0f);
         MenuProc_Run(&save_menu_slot_bss_004A0FC0);
         o->unk_A = 1;
@@ -286,9 +286,9 @@ static void SaveMenu_SelectSlot(MenuEvent *o) {
             save_menu_slot_bss_004A0FF0.flags.f.b0 = 0;
         }
     } else if (fl & 0x2000) {
-        SaveSys_GetSlotCount(&buf);
+        SaveSys_GetFileStates(&buf);
         i = save_menu_slot_bss_004A0FF0.slot;
-        if (buf.slots[i] != 1 || card_options_004A0900[SaveSys_GetPort()].slots[i].location == 0 ||
+        if (buf.slots[i] != 1 || card_options[SaveSys_GetPort()].slots[i].location == 0 ||
                 Save_GetSlotInfo(0)[save_menu_slot_bss_004A0FF0.slot] != 0) {
             Snd_PlaySe(0x6B, o->se_volume);
         } else {
@@ -307,7 +307,7 @@ static void SaveMenu_SelectSlot(MenuEvent *o) {
 }
 
 static void SaveMenu_ConfirmOverwrite(MenuEvent *o) {
-    if (SaveSys_IsCardReady() != 0) {
+    if (SaveSys_GetCurCardKind() != 0) {
         MenuProc_Set(&save_menu_slot_bss_004A0FC0, 0x79, 2, MenuProc_BackOnCancel, 0, 1.0f);
         MenuProc_Run(&save_menu_slot_bss_004A0FC0);
         o->unk_A = 1;
@@ -334,7 +334,8 @@ static void SaveMenu_ConfirmOverwrite(MenuEvent *o) {
 
 static inline s32 diff(PlayerSummary *a, PlayerSummary *b) {
     if (a->hp != b->hp || a->mp != b->mp || a->hp_max != b->hp_max || a->mp_max != b->mp_max ||
-            a->unk_E != b->unk_E || a->cunes != b->cunes || a->location != b->location) {
+            a->new_game_plus != b->new_game_plus || a->cunes != b->cunes ||
+            a->location != b->location) {
         return 1;
     }
     return 0;
@@ -349,7 +350,7 @@ static void SaveMenu_Save(MenuEvent *o) {
     SaveSys_GetPort();
     s1 = (SaveData *)Menu_GetStateBuf(0);
     s0 = (SaveOptions *)Menu_GetStateBuf(1);
-    if (SaveSys_IsCardReady() != 0) {
+    if (SaveSys_GetCurCardKind() != 0) {
         MenuProc_Set(&save_menu_slot_bss_004A0FC0, 0x79, 2, MenuProc_BackOnCancel, 0, 1.0f);
         MenuProc_Run(&save_menu_slot_bss_004A0FC0);
         o->unk_A = 1;
@@ -360,7 +361,7 @@ static void SaveMenu_Save(MenuEvent *o) {
     save_menu_slot_bss_004A0FF0.flags.f.b1 = 0;
     switch (save_menu_slot_bss_004A0FF0.step) {
     case 0:
-        if (!SaveSys_StartRead(0, 0)) {
+        if (!SaveSys_StartScan(0, 0)) {
             save_menu_slot_bss_004A0FF0.step++;
         }
         break;
@@ -379,7 +380,7 @@ static void SaveMenu_Save(MenuEvent *o) {
         }
         break;
     case 2:
-        SaveSys_GetSlotCount(&buf);
+        SaveSys_GetFileStates(&buf);
         switch (buf.slots[save_menu_slot_bss_004A0FF0.slot]) {
         case 2:
             MenuProc_Set(&save_menu_slot_bss_004A0FC0, 0x6C, 2, SaveMenu_ConfirmLoad, 0, 1.0f);
@@ -393,7 +394,7 @@ static void SaveMenu_Save(MenuEvent *o) {
             break;
         }
         if (buf.sys[3] == 1) {
-            if (!SaveSys_StartWrite(-1, s0, 0xF0)) {
+            if (!SaveSys_StartReadFile(-1, s0, 0xF0)) {
                 save_menu_slot_bss_004A0FF0.step++;
             }
         } else {
@@ -419,7 +420,7 @@ static void SaveMenu_Save(MenuEvent *o) {
         }
         break;
     case 4:
-        if (!SaveSys_StartWrite(save_menu_slot_bss_004A0FF0.slot, s1, 0x7C20)) {
+        if (!SaveSys_StartReadFile(save_menu_slot_bss_004A0FF0.slot, s1, 0x7C20)) {
             save_menu_slot_bss_004A0FF0.step++;
         }
         break;

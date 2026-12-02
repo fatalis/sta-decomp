@@ -13,7 +13,7 @@ void LoadMenu_LoadB(MenuEvent *ev) {
     s32 done;
 
     idx = SaveSys_GetPort();
-    st = SaveSys_IsCardReady();
+    st = SaveSys_GetCurCardKind();
     LoadMenu_UpdateCardFlags(0, &load_menu_bss_004A1180.card[0].flags);
     LoadMenu_UpdateCardFlags(1, &load_menu_bss_004A1180.card[1].flags);
     if (st == 1) {
@@ -32,8 +32,8 @@ void LoadMenu_LoadB(MenuEvent *ev) {
     }
     switch (load_menu_bss_004A1180.step) {
     case 0:
-        if (SaveSys_StartRead(0, 0) == 0) {
-            Save_BuildOptions(&card_options_004A0900[idx]);
+        if (SaveSys_StartScan(0, 0) == 0) {
+            Save_BuildOptions(&card_options[idx]);
             memset(Save_GetSlotInfo(0), 0, 8);
             load_menu_bss_004A1180.step++;
         }
@@ -53,7 +53,7 @@ void LoadMenu_LoadB(MenuEvent *ev) {
         }
         break;
     case 2:
-        SaveSys_GetSlotCount(&buf);
+        SaveSys_GetFileStates(&buf);
         if (!((buf.sys[0] != 0) | (buf.sys[1] != 0) | (buf.sys[2] != 0) | (buf.sys[3] != 0) |
                     (buf.slots[0] != 0) | (buf.slots[1] != 0) | (buf.slots[2] != 0) |
                     (buf.slots[3] != 0) | (buf.slots[4] != 0) | (buf.slots[5] != 0) |
@@ -65,7 +65,7 @@ void LoadMenu_LoadB(MenuEvent *ev) {
             load_menu_bss_004A1180.unk_4 = 0;
             load_menu_bss_004A1180.step = 0;
         } else if (buf.sys[3] == 1) {
-            if (SaveSys_StartWrite(-1, &card_options_004A0900[idx], sizeof(SaveOptions)) != -1) {
+            if (SaveSys_StartReadFile(-1, &card_options[idx], sizeof(SaveOptions)) != -1) {
                 load_menu_bss_004A1180.step++;
             } else {
                 load_menu_bss_004A1180.step = 0;
@@ -99,9 +99,9 @@ void LoadMenu_LoadB(MenuEvent *ev) {
         }
         break;
     case 4:
-        SaveSys_GetSlotCount(&buf);
+        SaveSys_GetFileStates(&buf);
         if (buf.slots[7] == 1) {
-            if (SaveSys_StartWrite(7, Save_GetSlotInfo(0), 8) != -1) {
+            if (SaveSys_StartReadFile(7, Save_GetSlotInfo(0), 8) != -1) {
                 load_menu_bss_004A1180.step++;
             } else {
                 load_menu_bss_004A1180.step = 0;
@@ -168,7 +168,7 @@ static void LoadMenu_CheckCardB(MenuEvent *o) {
 
     LoadMenu_UpdateCardFlags(0, &load_menu_bss_004A1180.card[0].flags);
     LoadMenu_UpdateCardFlags(1, &load_menu_bss_004A1180.card[1].flags);
-    st = SaveSys_IsCardReady();
+    st = SaveSys_GetCurCardKind();
     LoadMenu_UpdateCardFlags(0, &load_menu_bss_004A1180.card[0].flags);
     LoadMenu_UpdateCardFlags(1, &load_menu_bss_004A1180.card[1].flags);
     if (st == 1) {

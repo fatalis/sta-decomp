@@ -297,7 +297,7 @@ typedef struct {
 } ArrowSwing;
 
 /* The slot list of the load and save menus: the selected slot (0..6, the card file
-   SaveSys_StartLoad / SaveSys_StartWrite use), the step of the load or save in progress, the
+   SaveSys_StartWriteFile / SaveSys_StartReadFile use), the step of the load or save in progress, the
    list's scroll state and its timer (10 frames a step), the list's fade alpha (+8 a frame)
    and flags. */
 typedef struct {

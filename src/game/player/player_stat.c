@@ -2,12 +2,12 @@
 #include "game/save.h"
 #include "game/player.h"
 
-void Player_SetStatByte(s32 arg0) {
+void Player_SetNewGamePlus(s32 arg0) {
     PlayerData *p;
 
     p = PlayerData_Get();
     if (p != NULL) {
-        p->summary.unk_E = arg0;
+        p->summary.new_game_plus = arg0;
     }
-    save_data_00201DC0->player.summary.unk_E = arg0;
+    save_data->player.summary.new_game_plus = arg0;
 }

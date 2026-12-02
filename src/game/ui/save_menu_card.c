@@ -24,7 +24,7 @@ void SaveMenu_Load(MenuEvent *ev) {
     s32 r;
 
     n = SaveSys_GetPort();
-    r = SaveSys_IsCardReady();
+    r = SaveSys_GetCurCardKind();
     SaveMenu_UpdateCardFlags(0, &option_bss_004A1050.card[0].flags);
     SaveMenu_UpdateCardFlags(1, &option_bss_004A1050.card[1].flags);
     if (start_SaveMenu_Load(ev, r)) {
@@ -32,8 +32,8 @@ void SaveMenu_Load(MenuEvent *ev) {
     }
     switch (option_bss_004A1050.step) {
     case 0:
-        if (SaveSys_StartRead(0, 0) == 0) {
-            Save_BuildOptions(&card_options_004A0900[n]);
+        if (SaveSys_StartScan(0, 0) == 0) {
+            Save_BuildOptions(&card_options[n]);
             memset(Save_GetSlotInfo(0), 0, 8);
             option_bss_004A1050.step++;
         }
@@ -46,11 +46,11 @@ void SaveMenu_Load(MenuEvent *ev) {
         start_SaveMenu_Load(ev, s);
         break;
     case 2:
-        SaveSys_GetSlotCount(&buf);
+        SaveSys_GetFileStates(&buf);
         if ((buf.slots[0] == 1) | (buf.slots[1] == 1) | (buf.slots[2] == 1) | (buf.slots[3] == 1) |
                 (buf.slots[4] == 1) | (buf.slots[5] == 1) | (buf.slots[6] == 1)) {
             if (buf.sys[3] == 1) {
-                if (SaveSys_StartWrite(-1, &card_options_004A0900[n], sizeof(SaveOptions)) != -1) {
+                if (SaveSys_StartReadFile(-1, &card_options[n], sizeof(SaveOptions)) != -1) {
                     option_bss_004A1050.step++;
                 }
             } else {
@@ -81,9 +81,9 @@ void SaveMenu_Load(MenuEvent *ev) {
         start_SaveMenu_Load(ev, s);
         break;
     case 4:
-        SaveSys_GetSlotCount(&buf);
+        SaveSys_GetFileStates(&buf);
         if (buf.slots[7] == 1) {
-            if (SaveSys_StartWrite(7, Save_GetSlotInfo(0), 0xF0) != -1) {
+            if (SaveSys_StartReadFile(7, Save_GetSlotInfo(0), 0xF0) != -1) {
                 option_bss_004A1050.step++;
             } else {
                 option_bss_004A1050.step = 0;
@@ -139,7 +139,7 @@ void SaveMenu_CheckCard(MenuEvent *ev) {
 
     SaveMenu_UpdateCardFlags(0, &option_bss_004A1050.card[0].flags);
     SaveMenu_UpdateCardFlags(1, &option_bss_004A1050.card[1].flags);
-    r = SaveSys_IsCardReady();
+    r = SaveSys_GetCurCardKind();
     SaveMenu_UpdateCardFlags(0, &option_bss_004A1050.card[0].flags);
     SaveMenu_UpdateCardFlags(1, &option_bss_004A1050.card[1].flags);
     if (!start_SaveMenu_CheckCard(ev, r) && (ev->buttons & 0x2000)) {

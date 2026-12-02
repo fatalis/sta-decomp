@@ -558,7 +558,7 @@ static void Game_Shutdown(void) {
         Save_InitOptions();
         break;
     case 2:
-        Save_InitNewGame();
+        Save_InitNewGamePlus();
         break;
     }
 }
@@ -635,9 +635,9 @@ static void Loading_Loop(s32 arg0) {
                 Map_SetupLights(*map_areas[i], i);
                 Map_SetupPointLights(*map_areas[map_slot], map_slot);
                 if (game_main_sbss_00201EA4 == 1) {
-                    if ((u8)Save_GetByte2E() == 1) {
+                    if ((u8)Save_GetNewGamePlus() == 1) {
                         Player_LoadStartPos(*map_areas[map_slot]);
-                        Player_SetStatByte(2);
+                        Player_SetNewGamePlus(2);
                     }
                 } else {
                     Player_LoadStartPos(*map_areas[map_slot]);

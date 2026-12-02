@@ -12,9 +12,9 @@ How sure the name is accurate and representative:
 | certainty | meaning | functions |
 | ---: | --- | ---: |
 | 3 | clear evidence in the function itself (file-path strings, SDK calls, an unambiguous body) | 140 |
-| 2 | well supported by its callees and callers, or by the game data its body reads | 280 |
-| 1 | subsystem clear, exact role guessed; or a purely mechanical name (`Enemy_Get5B4b5`) | 702 |
-| 0 | best guess from shape and callees | 1101 |
+| 2 | well supported by its callees and callers, or by the game data its body reads | 295 |
+| 1 | subsystem clear, exact role guessed; or a purely mechanical name (`Enemy_Get5B4b5`) | 700 |
+| 0 | best guess from shape and callees | 1088 |
 
 Evidence is what this repository's code and the retail disc show. A name
 shared with another game's decompilation (King's Field IV) is not evidence on
@@ -237,6 +237,21 @@ A certainty change without a rename is logged the same way.
 | 2026-12-01 | `00187130` | `Item_GetStatValue` -> `Item_IsDurabilityLow`, 0 -> 2 | returns 1 when the item's durability, in the inventory (flag 0) or in storage (Inventory_GetSlot), is at most 20% of max_durability or below 5; the shop and the equipment screens test it per item |
 | 2026-12-01 | `001B0B30` | `Map_SetVar` -> `Map_SetGroupOverride`, 0 -> 2 | stores its second argument in the group override (MapObjArea + 0x8E) of the active loaded area with the given id; Map_DrawArea, Map_UpdateSfxVisibility and the item and enemy visibility tests use it instead of the stood-on group unless it is -2 |
 | 2026-12-01 | `001B2160` | `MapColl_ClampIndex` -> `MapColl_QueryHit`, 0 -> 2 | clamps the mode to -1 and up and runs MapObj_QueryColliders with no result list: only the CollHit is filled |
+| 2026-12-01 | `001A9810` | `MapState_OffsetObjects` -> `MapState_ClearItems`, 0 -> 2 | sets the map's 16 lying-item ids to -1 and their positions to zero; it offsets nothing |
+| 2026-12-01 | `001AA650` | `Inventory_FindItem` -> `MapState_CountItem`, 0 -> 2 | counts the lying-item ids equal to the item id over the 42 map states; Inventory_CountItem adds it to the count, stock and deposit |
+| 2026-12-01 | `001AA6B0` | `Inventory_GetSlotFlag` -> `Inventory_GetDeposit`, 0 -> 2 | returns StockEntry.deposit of the item, the count the player stored with the merchant |
+| 2026-12-01 | `001AA6D0` | `Inventory_GetSlotCount` -> `Inventory_GetStock`, 0 -> 2 | returns StockEntry.stock of the item while it is listed (state nonzero), else 0 |
+| 2026-12-01 | `001AA740` | `Save_GetByte2E` -> `Save_GetNewGamePlus`, 0 -> 2 | returns PlayerSummary.new_game_plus of the save image: 1 after Save_InitNewGamePlus, 2 once the start position was loaded; map items with flag b0 are only placed while it is set (GAME.md: items only in the second run) |
+| 2026-12-01 | `001AA760` | `Save_InitNewGame` -> `Save_InitNewGamePlus`, 1 -> 2 | clears the map states and the key items 31-49 but keeps the rest of the player's items, stats and equipment, stocks the shop, sets new_game_plus to 1 and the location to 10 |
+| 2026-12-01 | `001AA700` | `Player_SetStatByte` -> `Player_SetNewGamePlus`, 0 -> 2 | stores its argument in PlayerSummary.new_game_plus of the player data and of the save image; the game loop sets 2 after placing the player at the start of a New Game+ |
+| 2026-12-01 | `001E62A0` | `SaveSys_StartLoad` -> `SaveSys_StartWriteFile`, 0 -> 2 | sets request 5, which SaveSys_Update runs as SaveSys_StepSave (Mc_StartWriteChecked of SYSTEMDATA or GAMEDATAn); when the file is absent it first checks the free clusters |
+| 2026-12-01 | `001E6170` | `SaveSys_StartWrite` -> `SaveSys_StartReadFile`, 0 -> 2 | sets request 6, which SaveSys_Update runs as SaveSys_StepLoad (Mc_StartReadChecked); returns -2 when the file is not on the card |
+| 2026-12-01 | `001E5F30` | `SaveSys_StartRead` -> `SaveSys_StartScan`, 0 -> 2 | sets request 2, which SaveSys_Update runs as SaveSys_StepScan (reads the game directory); hands out the card's dir and dir_count |
+| 2026-12-01 | `001E7C10` | `SaveSys_StepCheckSpace` -> `SaveSys_StepPollCards`, 0 -> 2 | request 1, what SaveSys_Update runs when idle: refreshes present, formatted and free_clusters of one port and switches to the other port for the next call |
+| 2026-12-01 | `001E5E80` | `SaveSys_GetSlotCount` -> `SaveSys_GetFileStates`, 0 -> 2 | fills CardFiles with 0, 1 or 2 per file (absent, present, empty) from the current card's files and empty_files bits |
+| 2026-12-01 | `001E6110` | `SaveSys_IsCardReady` -> `SaveSys_GetCurCardKind`, 0 -> 2 | the body of SaveSys_GetCardKind for the current port: 1 no card, 2 unformatted, 0 ready (the name read the other way round) |
+| 2026-12-01 | `001A8F00` | `Save_ParseOptionsB` -> `Save_ParseGameImage`, 0 -> 2 | walks the save image's chunks until END_ and copies PCSa, MAPa, ENEa, ITMa and SCHa into the game's save data |
+| 2026-12-01 | `001A9080` | `Save_ParseGame` -> `Save_StoreGame`, 1 -> 2 | copies the player data, with the play time, into the save image and writes its six chunk headers: the image to be written |
 
 ## Functions
 
@@ -1698,8 +1713,8 @@ A certainty change without a rename is logged the same way.
 | `001A8B90` | Save_ParseOptions | 1 |  |
 | `001A8CA0` | Save_WriteOptions | 1 |  |
 | `001A8E30` | Save_ApplyLoaded | 0 |  |
-| `001A8F00` | Save_ParseOptionsB | 0 |  |
-| `001A9080` | Save_ParseGame | 1 |  |
+| `001A8F00` | Save_ParseGameImage | 2 | walks the save image's chunks until END_ and copies PCSa, MAPa, ENEa, ITMa and SCHa into the game's save data |
+| `001A9080` | Save_StoreGame | 2 | copies the player data, with the play time, into the save image and writes its six chunk headers: the image to be written |
 | `001A9400` | Save_GetData | 1 |  |
 | `001A9410` | Game_GetFlag54b6 | 0 |  |
 | `001A9430` | Option_GetBrightness | 2 | returns GameOptions byte 0, which the option screen shows as BRIGHTNESS (0..0x40, default 0x20) and menu.c passes to ScreenFx_DrawBars as (v - 0x20) * 2 + 0x80, a full-screen add or subtract around 0x80 |
@@ -1715,7 +1730,7 @@ A certainty change without a rename is logged the same way.
 | `001A9510` | Item_ClearNewFlag | 0 |  |
 | `001A95A0` | Inventory_AddItem | 1 |  |
 | `001A97D0` | Inventory_GetSlot | 1 |  |
-| `001A9810` | MapState_OffsetObjects | 0 |  |
+| `001A9810` | MapState_ClearItems | 2 | sets the map's 16 lying-item ids to -1 and their positions to zero; it offsets nothing |
 | `001A9900` | MapState_GetObjectPos | 0 |  |
 | `001A9A20` | MapState_SetObjectPos | 0 |  |
 | `001A9B40` | Save_TestItemBit | 1 |  |
@@ -1737,13 +1752,13 @@ A certainty change without a rename is logged the same way.
 | `001AA4C0` | MapState_SetVisited | 0 |  |
 | `001AA540` | MapState_GetWord | 1 |  |
 | `001AA5D0` | MapState_SetWord | 1 |  |
-| `001AA650` | Inventory_FindItem | 0 |  |
-| `001AA6B0` | Inventory_GetSlotFlag | 0 |  |
-| `001AA6D0` | Inventory_GetSlotCount | 0 |  |
-| `001AA700` | Player_SetStatByte | 0 |  |
-| `001AA740` | Save_GetByte2E | 0 |  |
+| `001AA650` | MapState_CountItem | 2 | counts the lying-item ids equal to the item id over the 42 map states; Inventory_CountItem adds it to the count, stock and deposit |
+| `001AA6B0` | Inventory_GetDeposit | 2 | returns StockEntry.deposit of the item, the count the player stored with the merchant |
+| `001AA6D0` | Inventory_GetStock | 2 | returns StockEntry.stock of the item while it is listed (state nonzero), else 0 |
+| `001AA700` | Player_SetNewGamePlus | 2 | stores its argument in PlayerSummary.new_game_plus of the player data and of the save image; the game loop sets 2 after placing the player at the start of a New Game+ |
+| `001AA740` | Save_GetNewGamePlus | 2 | returns PlayerSummary.new_game_plus of the save image: 1 after Save_InitNewGamePlus, 2 once the start position was loaded; map items with flag b0 are only placed while it is set (GAME.md: items only in the second run) |
 | `001AA750` | Save_GetLocation | 3 | returns save_data->player.summary.location |
-| `001AA760` | Save_InitNewGame | 1 |  |
+| `001AA760` | Save_InitNewGamePlus | 2 | clears the map states and the key items 31-49 but keeps the rest of the player's items, stats and equipment, stocks the shop, sets new_game_plus to 1 and the location to 10 |
 | `001AAAE0` | Save_BuildGame | 1 |  |
 | `001AB0A0` | Save_BuildOptions | 1 |  |
 | `001AB280` | Save_InitOptions | 1 |  |
@@ -2395,20 +2410,20 @@ A certainty change without a rename is logged the same way.
 | `001E5C60` | Sjis_ToWide | 2 |  |
 | `001E5D78` | Sjis_Length | 1 |  |
 | `001E5E40` | Sjis_IsLead | 1 |  |
-| `001E5E80` | SaveSys_GetSlotCount | 0 |  |
-| `001E5F30` | SaveSys_StartRead | 0 |  |
+| `001E5E80` | SaveSys_GetFileStates | 2 | fills CardFiles with 0, 1 or 2 per file (absent, present, empty) from the current card's files and empty_files bits |
+| `001E5F30` | SaveSys_StartScan | 2 | sets request 2, which SaveSys_Update runs as SaveSys_StepScan (reads the game directory); hands out the card's dir and dir_count |
 | `001E6040` | SaveSys_GetFreeClusters | 2 | returns save_cards[port].free_clusters (Mc_GetFreeClusters' result), not a slot state |
 | `001E6060` | SaveSys_GetCurFreeClusters | 2 | returns save_cards[current port].free_clusters |
 | `001E6080` | SaveSys_GetRequest | 1 | returns the current card's request (what SaveSys_Start* set: 2 read, 3 format, 5 load, 6 write) and its status through the argument |
 | `001E60C0` | SaveSys_GetCardKind | 0 |  |
-| `001E6110` | SaveSys_IsCardReady | 0 |  |
-| `001E6170` | SaveSys_StartWrite | 0 |  |
-| `001E62A0` | SaveSys_StartLoad | 0 |  |
+| `001E6110` | SaveSys_GetCurCardKind | 2 | the body of SaveSys_GetCardKind for the current port: 1 no card, 2 unformatted, 0 ready (the name read the other way round) |
+| `001E6170` | SaveSys_StartReadFile | 2 | sets request 6, which SaveSys_Update runs as SaveSys_StepLoad (Mc_StartReadChecked); returns -2 when the file is not on the card |
+| `001E62A0` | SaveSys_StartWriteFile | 2 | sets request 5, which SaveSys_Update runs as SaveSys_StepSave (Mc_StartWriteChecked of SYSTEMDATA or GAMEDATAn); when the file is absent it first checks the free clusters |
 | `001E6410` | SaveSys_StartFormat | 0 |  |
 | `001E64E0` | SaveSys_StepSave | 2 |  |
 | `001E72A0` | SaveSys_StepLoad | 2 |  |
 | `001E7880` | SaveSys_StepScan | 1 |  |
-| `001E7C10` | SaveSys_StepCheckSpace | 0 |  |
+| `001E7C10` | SaveSys_StepPollCards | 2 | request 1, what SaveSys_Update runs when idle: refreshes present, formatted and free_clusters of one port and switches to the other port for the next call |
 | `001E7DF0` | SaveSys_StepUnformat | 1 |  |
 | `001E7FA0` | SaveSys_StepCheckCard | 0 |  |
 | `001E8290` | SaveSys_GetPort | 1 |  |

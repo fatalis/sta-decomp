@@ -213,10 +213,10 @@ s32 Inventory_CountItem(s32 item_id, s32 with_found) {
             return 1;
         }
         sum += pd->inventory[item_id].count;
-        sum += Inventory_GetSlotCount(item_id);
-        sum += Inventory_GetSlotFlag(item_id);
+        sum += Inventory_GetStock(item_id);
+        sum += Inventory_GetDeposit(item_id);
         if (with_found) {
-            sum += Inventory_FindItem(item_id);
+            sum += MapState_CountItem(item_id);
         }
         if (sum < *max_count) {
             return 1;
@@ -226,13 +226,13 @@ s32 Inventory_CountItem(s32 item_id, s32 with_found) {
     if (pd->inventory[item_id].count > 0) {
         return 0;
     }
-    if (Inventory_GetSlotCount(item_id)) {
+    if (Inventory_GetStock(item_id)) {
         return 0;
     }
-    if (Inventory_GetSlotFlag(item_id)) {
+    if (Inventory_GetDeposit(item_id)) {
         return 0;
     }
-    if (with_found && Inventory_FindItem(item_id)) {
+    if (with_found && MapState_CountItem(item_id)) {
         return 0;
     }
     return 1;

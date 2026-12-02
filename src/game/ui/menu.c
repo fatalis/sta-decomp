@@ -45,7 +45,7 @@ UiColorF menu_bss_004A0B10;
 MenuClock menu_clock;
 s32 menu_bss_004A0AE0[0x4];
 /* the option image of each memory card port */
-SaveOptions card_options_004A0900[2];
+SaveOptions card_options[2];
 u8 menu_bss_004A08D0[0x30]; /* unreferenced */
 MenuLayout menu_layouts[7];
 s32 menu_state_buf[0x1f08];
@@ -653,7 +653,7 @@ static void Pause_Update(MenuEvent *arg0) {
         if (menu_sbss_00202104 > 128.0f) {
             MenuStack_Clear();
             Save_ParseOptions((s32)Menu_GetStateBuf(1));
-            Save_ParseOptionsB((s32)Menu_GetStateBuf(0));
+            Save_ParseGameImage((s32)Menu_GetStateBuf(0));
             Game_RequestMode12A();
             Strm_Stop();
             menu_data_001F29E0[3] = -2.89f;

@@ -214,7 +214,7 @@ typedef struct {
     s32 item_id;
     u16 id; /* MapObj_DropItem's id */
     u8 pad_1E[2];
-    u8 b0 : 1; /* only placed while Save_GetByte2E() is set */
+    u8 b0 : 1; /* only placed while Save_GetNewGamePlus() is set */
     u8 b1 : 1;
     u8 b2 : 6;
     u8 pad_21;
