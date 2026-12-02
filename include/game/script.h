@@ -230,6 +230,7 @@ s32 Script_RunAll(s32 o_in);
 /* Functions the game's units call across files. */
 f32 Script_GetResultF32(ScriptMgr *o, u8 i, s32 j_in);
 s8 Script_GetResultS8(ScriptMgr *o, u8 i, s32 j_in);
+s32 Script_GetResultU8(ScriptMgr *o, u8 i, u8 j);
 void Script_SetArgF32(ScriptMgr *o, u8 i, s32 j_in, f32 f);
 void Script_SetArgS8(ScriptMgr *o, u8 i, s32 j_in, s32 v_in);
 void Script_SetArgU8(ScriptMgr *o, u8 i, s32 j_in, u32 v_in);

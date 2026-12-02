@@ -34,7 +34,7 @@ s8 Script_GetResultS8(ScriptMgr *o, u8 i, s32 j_in) {
     return row[j].v.c;
 }
 
-u8 Script_GetResultU8(ScriptMgr *o, u8 i, u8 j) {
+s32 Script_GetResultU8(ScriptMgr *o, u8 i, u8 j) {
     ScrVar *row = o->slots[i].vars;
 
     return row[j].v.uc;
