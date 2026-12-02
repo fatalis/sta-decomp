@@ -13,7 +13,7 @@ typedef enum {
 void MapObj_SpawnContainedItem(
         MapObjArea *area, s32 idx, s16 item_id, MapObjEntry *entry, s32 lift);
 
-void MapObj_PlayAnimImpl(s32 area_id, s32 index, s32 reverse) {
+void MapObj_TriggerEx(s32 area_id, s32 index, s32 reverse) {
     MapObjArea *area;
     MapObjEntry *entry;
     MapObjState *sel_state;

@@ -210,9 +210,9 @@ void Actor_UpdateCollision(Actor *actor, f32 dt, s32 skip) {
     }
     Enemy_SetFrameInvulnerable(actor, 0);
     Enemy_SetFrameUnhittable(actor, 0);
-    if (actor->attack) {
+    if (actor->motion_event) {
         Mdl_RunMotionEvents(ctl->inst, ctl->inst->motion, ctl->inst->frame, ctl->inst->prev_frame,
-                actor->attack);
+                actor->motion_event);
     } else {
         Mdl_RunMotionEvents(ctl->inst, ctl->inst->motion, ctl->inst->frame, ctl->inst->prev_frame,
                 Combat_DispatchAttack);
@@ -237,7 +237,7 @@ void Actor_UpdateCollision(Actor *actor, f32 dt, s32 skip) {
         }
     }
     if (Actor_IsPlayer(actor)) {
-        sceVu0SubVector(&delta, &ctl->pos, &ctl->base->unk_10);
+        sceVu0SubVector(&delta, &ctl->pos, &ctl->base->prev_pos);
         Actor_OffsetColliders(actor, &delta);
         Actor_ResolveActorCollisionB(actor, dt);
         sceVu0CopyVector(&delta, &ctl->pos);
@@ -270,7 +270,7 @@ void Actor_UpdateCollision(Actor *actor, f32 dt, s32 skip) {
         Enemy_UpdateSfxTransform(actor);
     }
     sceVu0CopyVector(ctl->body, &ctl->pos);
-    sceVu0CopyVector(&ctl->body->unk_40, &ctl->velocity);
+    sceVu0CopyVector(&ctl->body->velocity, &ctl->velocity);
 }
 
 void Actor_UpdateTransform(Actor *actor, f32 dt, s32 skip) {

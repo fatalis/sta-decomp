@@ -37,7 +37,7 @@ typedef struct {
     f32 x, y, z;
     u8 type : 4; /* surface type */
     u8 unk_0C_4 : 4;
-    u8 unk_0D_0 : 3; /* Player_UpdateClimb tests 1 with type 12 or 13 */
+    u8 kind : 3; /* 1 wall (Player_UpdateClimb), 2 floor (its type is the floor type) */
     u8 unk_0D_3 : 5;
     s16 hit_frame; /* frame_counter - 1 when a collision test last hit this triangle */
     Vec normal;

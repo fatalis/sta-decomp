@@ -303,7 +303,7 @@ void ActorList_TranslateAll(Vec *delta) {
             if ((actor->spawned) && actor->active) {
                 body = actor->body;
                 sceVu0AddVector(&body->pos, &body->pos, delta);
-                vec = &(*handle)->body->unk_10;
+                vec = &(*handle)->body->prev_pos;
                 sceVu0AddVector(vec, vec, delta);
                 vec = &(*handle)->body->ctl.pos;
                 sceVu0AddVector(vec, vec, delta);
@@ -702,8 +702,8 @@ void Enemy_Respawn(Actor *actor) {
             body = actor->body;
             Map_DecodeTransform(&area->spawns[actor->spawn_index], body, &body->rot, &body->scale);
             sceVu0AddVector(body, body, &area->offset);
-            sceVu0CopyVector(&body->unk_10, body);
-            sceVu0CopyVector(&body->unk_30, &body->rot);
+            sceVu0CopyVector(&body->prev_pos, body);
+            sceVu0CopyVector(&body->prev_rot, &body->rot);
         }
         Enemy_InitBody(actor);
         if (actor->id != 0) {
@@ -757,7 +757,7 @@ void Enemy_SetSpawn(Actor *actor, MapObjArea **area, u16 spawn_idx) {
 
     actor->area = area;
     actor->spawn_index = spawn_idx;
-    actor->light_index = spawn->part_model;
+    actor->light_index = spawn->light_index;
 }
 
 static void Enemy_SetVisible(Actor *actor, s32 visible, s32 show_hidden) {
@@ -927,8 +927,8 @@ void Enemy_Spawn(Actor **handle) {
         Map_DecodeTransform(&area->spawns[actor->spawn_index], &spawn_body->pos, &spawn_body->rot,
                 &spawn_body->scale);
         sceVu0AddVector(&spawn_body->pos, &spawn_body->pos, &area->offset);
-        sceVu0CopyVector(&spawn_body->unk_10, &spawn_body->pos);
-        sceVu0CopyVector(&spawn_body->unk_30, &spawn_body->rot);
+        sceVu0CopyVector(&spawn_body->prev_pos, &spawn_body->pos);
+        sceVu0CopyVector(&spawn_body->prev_rot, &spawn_body->rot);
     }
     actor->unk_49C = 0;
     actor->script = 0;

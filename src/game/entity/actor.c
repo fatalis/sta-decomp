@@ -1171,7 +1171,7 @@ void Actor_ProcessHitEvents(Actor *actor) {
         }
     }
     if (vertex) {
-        switch (vertex->unk_0D_0) {
+        switch (vertex->kind) {
         case 2:
             Enemy_SetFloorType(actor, vertex->type);
             break;
@@ -1344,7 +1344,7 @@ void Actor_ResolveGround(Actor *actor, f32 unused1) {
     ctl->ground_ray.start[3] = 1.0f;
     sceVu0CopyVector(ctl->ground_ray.end, &ctl->pos);
     ctl->ground_ray.end[3] = 1.0f;
-    ctl->ground_ray.start[1] = ctl->base->unk_10.y;
+    ctl->ground_ray.start[1] = ctl->base->prev_pos.y;
     if (!(ctl->ground_ray.start[1] <= ctl->ground_ray.end[1])) {
         sceVu0CopyVector(&tmp, ctl->ground_ray.start);
         sceVu0CopyVector(ctl->ground_ray.start, ctl->ground_ray.end);

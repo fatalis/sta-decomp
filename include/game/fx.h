@@ -188,7 +188,7 @@ typedef struct FxHitRule {
             u8 enemy_1 : 1; /* hits enemies (Attack_SpawnHitEffect) */
             u8 enemy_2 : 1;
             u8 enemy_3 : 1; /* hits enemies whose ActorMoveParams.unk_1D.b2 is set */
-            u8 kind_1 : 1; /* kind_n: map vertices whose CollMeshVertex.unk_0D_0 is n */
+            u8 kind_1 : 1; /* kind_n: map vertices whose CollMeshVertex.kind is n */
             u8 kind_2 : 1;
             u8 kind_3 : 1;
             u8 kind_4 : 1;

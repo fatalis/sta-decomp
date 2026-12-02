@@ -40,8 +40,8 @@ typedef struct Attack {
             u8 unk_31_4 : 4;
         };
     };
-    u16 unk_34; /* EnemyCmd_ChooseAttack: the script's argument must be in [unk_34, unk_36) */
-    u16 unk_36;
+    u16 min_range; /* EnemyCmd_ChooseAttack: the distance must be in [min_range, max_range) */
+    u16 max_range;
     u8 angle; /* degrees: the cone the script's cosine is tested against */
     u8 priority; /* the lowest of the attacks that pass is chosen */
     u8 chance; /* percent */

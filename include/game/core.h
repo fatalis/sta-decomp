@@ -477,11 +477,11 @@ typedef struct {
     u8 unk_43_1 : 1;
     u8 unk_43_2 : 1;
     u8 unk_43_3 : 1;
-    u8 unk_43_4 : 1;
+    u8 death_enabled : 1;
     u8 unk_43_5 : 1;
     u8 unk_43_6 : 1;
-    u8 unk_43_7 : 1;
-    u8 unk_44_0 : 1; /* skips the overweight penalty and the worst-status checks */
+    u8 no_status_effects : 1;
+    u8 no_overweight : 1; /* skips the overweight penalty and the worst-status checks */
     u8 unk_44_1 : 1;
     u8 unk_44_2 : 1;
     u8 loading

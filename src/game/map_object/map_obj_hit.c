@@ -50,7 +50,7 @@ s32 MapObj_Hit(u16 *attack, CollHit *hit) {
             resistance[6] = node->resistance[4];
             resistance[7] = node->resistance[5];
             if (Combat_SumDamage(attack, resistance) >= node->threshold) {
-                MapObj_PlayAnimImpl(area_id, index, 0);
+                MapObj_TriggerEx(area_id, index, 0);
                 cur_area = MapObj_Find(area_id);
                 if (cur_area != NULL) {
                     entry = &cur_area->entries[(u32)index];

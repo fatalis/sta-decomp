@@ -144,7 +144,7 @@ static inline u32 Player_StatusLevelInline(s32 status) {
 }
 
 static inline s32 Player_OverweightStageInline(void) {
-    ActorCtl *ctl = Player_GetBodyState();
+    ActorCtl *ctl = Player_GetCtl();
     u16 limit;
     u16 carried;
 
@@ -191,7 +191,7 @@ s32 Player_GetWorstStatus(s8 *status, s8 *level) {
         *status = 3;
         return 1;
     }
-    if (!game_settings.unk_44_0) {
+    if (!game_settings.no_overweight) {
         *level = Player_OverweightStageInline();
         if (*level >= 2) {
             *status = 7;
@@ -223,7 +223,7 @@ s32 Player_GetWorstStatus(s8 *status, s8 *level) {
         *status = 3;
         return 1;
     }
-    if (!game_settings.unk_44_0) {
+    if (!game_settings.no_overweight) {
         *level = Player_OverweightStageInline();
         if (*level > 0) {
             *status = 7;
@@ -234,7 +234,7 @@ s32 Player_GetWorstStatus(s8 *status, s8 *level) {
 }
 
 s32 Player_GetOverweightStage(void) {
-    ActorCtl *ctl = Player_GetBodyState();
+    ActorCtl *ctl = Player_GetCtl();
     u16 limit, carried;
 
     if (ctl == NULL) {
@@ -275,7 +275,7 @@ void Player_UpdateStatusDamage(void) {
     s16 mp_loss;
     PlayerData *pd;
 
-    ctl = Player_GetBodyState();
+    ctl = Player_GetCtl();
     hp_loss = 0;
     mp_loss = 0;
     if (frame_counter % 30 == 0 && ctl != NULL) {
@@ -291,7 +291,7 @@ void Player_UpdateStatusDamage(void) {
             hp_loss = (hp_loss <= 0) ? 1 : hp_loss;
             mp_loss = 1;
         }
-        if (!game_settings.unk_44_0) {
+        if (!game_settings.no_overweight) {
             switch (Player_OverweightStageInline()) {
             case 2:
                 hp_loss = (hp_loss < 5) ? 5 : hp_loss;
@@ -570,7 +570,7 @@ void Player_SetupAttackGauge(ActorCtl *ctl, s32 reset) {
 void Player_SetupGauges(s32 reset) {
     ActorCtl *ctl;
 
-    ctl = Player_GetBodyState();
+    ctl = Player_GetCtl();
     if (ctl != NULL) {
         Player_SetupAttackGauge(ctl, reset);
         Player_SetupMagicGauge(ctl, reset);
@@ -582,7 +582,7 @@ void Player_AddHp(s32 amount) {
     ActorCtl *ctl;
 
     pd = PlayerData_Get();
-    ctl = Player_GetBodyState();
+    ctl = Player_GetCtl();
     if (ctl && pd->summary.hp > 0 && !Game_GetBusy()) {
         pd->summary.hp += (s16)amount;
         if (pd->summary.hp < 0) {
@@ -618,7 +618,7 @@ void Player_CalcAttack(Attack *attack, u32 *inflict, s32 attack_kind) {
     s32 i;
 
     pd = PlayerData_Get();
-    ctl = Player_GetBodyState();
+    ctl = Player_GetCtl();
     if (ctl == NULL) {
         return;
     }
@@ -680,7 +680,7 @@ void Player_RecalcStats(s32 hands) {
     InventoryEntry entries[10];
 
     pd = PlayerData_Get();
-    ctl = Player_GetBodyState();
+    ctl = Player_GetCtl();
     if (ctl == NULL) {
         return;
     }

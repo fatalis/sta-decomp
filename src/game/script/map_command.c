@@ -1343,7 +1343,7 @@ void MapCmd_RollStatusEffect(ScriptCmd *cmd) {
     Player_RollStatusEffect(rates);
 }
 
-void MapCmd_WarpPlayer(ScriptCmd *cmd) {
+void MapCmd_PushPlayer(ScriptCmd *cmd) {
     Vec pos;
     f32 y = cmd->args[1].v.f;
     f32 z = cmd->args[2].v.f;
@@ -1432,7 +1432,7 @@ void MapCmd_GetDistToObject(ScriptCmd *cmd) {
 
 void MapCmd_IsPlayerRunning(ScriptCmd *cmd) {
     u8 *out = Script_GetArgPtr((void *)cmd, 0);
-    ActorCtl *ctl = Player_GetBodyState();
+    ActorCtl *ctl = Player_GetCtl();
 
     if (ctl) {
         *out = ctl->running;
@@ -1879,12 +1879,12 @@ void MapCmd_SetObjectAnimFrame(ScriptCmd *cmd) {
             cmd->args[2].v.i, cmd->args[3].v.i, cmd->args[4].v.f, cmd->args[5].v.f);
 }
 
-void MapCmd_StartObjectAnim(ScriptCmd *cmd) {
-    MapObj_PlayAnim((u32)cmd->args[0].v.i, (u32)cmd->args[1].v.i);
+void MapCmd_TriggerObject(ScriptCmd *cmd) {
+    MapObj_TriggerById((u32)cmd->args[0].v.i, (u32)cmd->args[1].v.i);
 }
 
-void MapCmd_StopObjectAnim(ScriptCmd *cmd) {
-    MapObj_StopAnim((u32)cmd->args[0].v.i, (u32)cmd->args[1].v.i);
+void MapCmd_ResetObject(ScriptCmd *cmd) {
+    MapObj_ResetById((u32)cmd->args[0].v.i, (u32)cmd->args[1].v.i);
 }
 
 void MapCmd_GetObjectAnimLength(ScriptCmd *cmd) {
@@ -2191,7 +2191,7 @@ Fn map_cmd_table[0x64] = { (Fn)MapCmd_ShowMapMessage, (Fn)MapCmd_ShowMessage,
     (Fn)MapCmd_GetSfxScale, (Fn)MapCmd_SetSfxScale, (Fn)MapCmd_SetSfxAlpha,
     (Fn)MapCmd_SetSfxTransform, (Fn)MapCmd_SetSfxPos, (Fn)MapCmd_SetSfxVisible,
     (Fn)MapCmd_GetSfxAlpha, (Fn)MapCmd_QueryEnemies, (Fn)MapCmd_RunAction,
-    (Fn)MapCmd_GetObjectAnimLength, (Fn)MapCmd_StopObjectAnim, (Fn)MapCmd_StartObjectAnim,
+    (Fn)MapCmd_GetObjectAnimLength, (Fn)MapCmd_ResetObject, (Fn)MapCmd_TriggerObject,
     (Fn)MapCmd_SetObjectAnimFrame, (Fn)MapCmd_GetBonePos, (Fn)MapCmd_SetObjectFlag,
     (Fn)MapCmd_GetFloorEntry, (Fn)MapCmd_GetFloorPart, (Fn)MapCmd_SpawnSfx, (Fn)MapCmd_Vibrate,
     (Fn)MapCmd_SetCameraParams, (Fn)MapCmd_GetObjectPos, (Fn)MapCmd_SetObjectPos,
@@ -2201,7 +2201,7 @@ Fn map_cmd_table[0x64] = { (Fn)MapCmd_ShowMapMessage, (Fn)MapCmd_ShowMessage,
     (Fn)MapCmd_GetItemCount, (Fn)MapCmd_GetEquip, (Fn)MapCmd_IsPlayerRunning,
     (Fn)MapCmd_GetDistToObject, (Fn)MapCmd_SetPlayerPos, (Fn)MapCmd_SetPlayerRotation,
     (Fn)MapCmd_NopC, (Fn)MapCmd_GetPlayerRotation, (Fn)MapCmd_AddItem, (Fn)MapCmd_RemoveItem,
-    (Fn)MapCmd_WarpPlayer, (Fn)MapCmd_RollStatusEffect, (Fn)MapCmd_GetStatusLevel,
+    (Fn)MapCmd_PushPlayer, (Fn)MapCmd_RollStatusEffect, (Fn)MapCmd_GetStatusLevel,
     (Fn)MapCmd_AddPlayerStatus, (Fn)MapCmd_DamagePlayer, (Fn)MapCmd_GetMaxHp, (Fn)MapCmd_DropItem,
     (Fn)MapCmd_GetWeather, (Fn)MapCmd_Random, (Fn)MapCmd_SpawnItem, (Fn)MapCmd_SetTexScroll,
     (Fn)MapCmd_Sqrt, (Fn)MapCmd_IsBusy, (Fn)MapCmd_SetRespawn, (Fn)MapCmd_RequestEvent,

@@ -68,7 +68,7 @@ s16 Player_UseItem(s16 id) {
     s32 item_id;
     Flags8 *buff_flags;
 
-    Player_GetBodyState();
+    Player_GetCtl();
     pd = PlayerData_Get();
     items = Item_GetTable();
     if (id < 0 || id >= 0x400) {

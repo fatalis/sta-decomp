@@ -957,8 +957,8 @@ static void Game_Boot(void) {
     game_settings.unk_42_1 = 0;
     game_settings.unk_43_2 = 1;
     game_settings.unk_43_3 = 1;
-    game_settings.unk_43_4 = 1;
-    game_settings.unk_44_0 = 0;
+    game_settings.death_enabled = 1;
+    game_settings.no_overweight = 0;
     game_settings.unk_44_1 = 0;
     game_settings.unk_44_2 = 0;
     game_settings.unk_44_6 = 1;
@@ -1057,7 +1057,7 @@ s32 Game_IsPaused(void) {
 }
 
 s32 Game_TryRequestEvent(s32 mode) {
-    if (game_settings.unk_43_4 && (Player_GetHp() <= 0) && (mode != 0x28)) {
+    if (game_settings.death_enabled && (Player_GetHp() <= 0) && (mode != 0x28)) {
         return 0;
     }
     if (game_busy != 0) {

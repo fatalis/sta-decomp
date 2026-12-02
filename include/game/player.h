@@ -135,7 +135,7 @@ s32 Player_IsAttacking(void);
 s32 Player_IsCasting(void);
 u32 Player_IsActionLocked(void);
 MdlLights *Player_GetLights(void);
-ActorCtl *Player_GetBodyState(void);
+ActorCtl *Player_GetCtl(void);
 void PlayerData_Load(PlayerData *src);
 u8 Player_CopyLightPos(Vec *v);
 void Player_InitActor(Actor *actor, f32 dt);

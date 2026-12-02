@@ -17,7 +17,7 @@ void Player_AddBaseStats(u16 *add) {
         }
     }
     Player_RecalcStats(3);
-    ctl = Player_GetBodyState();
+    ctl = Player_GetCtl();
     if (ctl != NULL) {
         Player_SetupAttackGauge(ctl, 0);
         Player_SetupMagicGauge(ctl, 0);

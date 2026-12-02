@@ -35,7 +35,7 @@ static void Status_DrawStats(f32 angle, MenuEvent *ev) {
     s32 i;
 
     PlayerData_Get();
-    ctl = Player_GetBodyState();
+    ctl = Player_GetCtl();
     summary = PlayerData_Get()->summary;
     if (Player_Exists()) {
         stats_diff = *(Half8 *)ctl->stats;

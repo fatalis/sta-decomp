@@ -462,7 +462,7 @@ void FxProc_AreaDamage(FxParticle *part, f32 dt) {
                         state = &area->states[j];
                         if (!state->status) {
                             if (Vec_Distance(&state->transform.m[3], &pos) < part->params[0]) {
-                                MapObj_PlayAnimWrap(area->id, j);
+                                MapObj_Trigger(area->id, j);
                             }
                         }
                     }

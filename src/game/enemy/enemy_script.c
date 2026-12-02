@@ -1493,7 +1493,7 @@ void EnemyCmd_ChooseAttack(ScriptCmd *cmd) {
             ready = 0;
             flags = &actor->enemy.attack_flags[i];
             *flags |= 1;
-            if (dist < attack->unk_36 && !(dist < attack->unk_34)) {
+            if (dist < attack->max_range && !(dist < attack->min_range)) {
                 if (!(facing <= cosf(PI * (attack->angle / 180.0f)))) {
                     *flags |= 2;
                     if (actor->enemy.attack_cooldown[i] == 0.0f) {

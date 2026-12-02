@@ -67,7 +67,7 @@ static void Equip_DrawStatus(MenuEvent *ev, f32 fade) {
 
     pd = PlayerData_Get();
     pd2 = PlayerData_Get();
-    ctl = Player_GetBodyState();
+    ctl = Player_GetCtl();
     item_id = equip_menu_items[equip_menu.cursor];
     if (equip_menu_item_count <= 0) {
         item_id = -1;

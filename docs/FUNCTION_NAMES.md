@@ -12,9 +12,9 @@ How sure the name is accurate and representative:
 | certainty | meaning | functions |
 | ---: | --- | ---: |
 | 3 | clear evidence in the function itself (file-path strings, SDK calls, an unambiguous body) | 173 |
-| 2 | well supported by its callees and callers, or by the game data its body reads | 922 |
-| 1 | subsystem clear, exact role guessed; or a purely mechanical name (`Enemy_Get5B4b5`) | 503 |
-| 0 | best guess from shape and callees | 625 |
+| 2 | well supported by its callees and callers, or by the game data its body reads | 930 |
+| 1 | subsystem clear, exact role guessed; or a purely mechanical name (`Enemy_Get5B4b5`) | 500 |
+| 0 | best guess from shape and callees | 620 |
 
 Evidence is what this repository's code and the retail disc show. A name
 shared with another game's decompilation (King's Field IV) is not evidence on
@@ -976,6 +976,17 @@ A certainty change without a rename is logged the same way.
 | 2026-12-01 | `001A4420` | `TitleMenu_Open` -> `TitleMenu_Open`, 1 -> 2 | on the title menu's entry event only: resets its state, sets up the NEW GAME / LOAD GAME list animation (TitleMenu_GetLabel) and starts the title music STA_TI.ADX |
 | 2026-12-01 | `001A4570` | `Title_CheckSaveData` -> `Title_CheckSaveData`, 1 -> 2 | scans the cards in port 0, then port 1 (SaveSys_SetPort, SaveSys_StartScan, SaveSys_GetFileStates) and returns 2 when one has a save file, 1 when neither has, 0 while busy; the title menu uses it to start on LOAD GAME |
 | 2026-12-01 | `001A4930` | `Title_StartNewGame` -> `Title_StartNewGame`, 0 -> 2 | the update handler of menu 7: on entry arms the prologue (Title_PlayPrologue plays it), afterwards calls Game_RequestNewGame and opens menu 18, the HUD |
+| 2026-12-02 | `0017CE20` | `MapCmd_WarpPlayer` -> `MapCmd_PushPlayer`, 0 -> 2 | builds a vector from its three float arguments and hands it to Player_Push, which only stores an impulse that the next player update adds to the velocity once |
+| 2026-12-02 | `001B8350` | `MapObj_PlayAnimImpl` -> `MapObj_TriggerEx`, 1 -> 2 | starts a type-2 object at rest (status 0 -> 1): plays motion 1 forward or reversed or starts its fade, spawns its contained item the first time and records it in MapState; MapObj_Hit calls it when a hit reaches the node's threshold, as MapObj_TriggerBySwing does for type 4 |
+| 2026-12-02 | `001B7CC0` | `MapObj_PlayAnimWrap` -> `MapObj_Trigger`, 0 -> 2 | MapObj_TriggerEx(area, index, 0); the fx procs call it for each object at rest within an effect's radius |
+| 2026-12-02 | `001B7CD0` | `MapObj_PlayAnim` -> `MapObj_TriggerById`, 1 -> 2 | MapObj_TriggerEx on the entry whose id % 100 is the script's object id |
+| 2026-12-02 | `001B80B0` | `MapObj_StopAnimImpl` -> `MapObj_Reset`, 0 -> 2 | undoes MapObj_TriggerEx on a type-2 object: status 0, visible, alpha 1, clears MapState bit 0 and restores its rest frame or idle motion |
+| 2026-12-02 | `001B7C10` | `MapObj_StopAnim` -> `MapObj_ResetById`, 1 -> 2 | MapObj_Reset on the entry whose id % 100 is the script's object id |
+| 2026-12-02 | `0017DEA0` | `MapCmd_StartObjectAnim` -> `MapCmd_TriggerObject`, 2 -> 2 | calls MapObj_TriggerById(arg 0, arg 1) |
+| 2026-12-02 | `0017DEB0` | `MapCmd_StopObjectAnim` -> `MapCmd_ResetObject`, 2 -> 2 | calls MapObj_ResetById(arg 0, arg 1) |
+| 2026-12-02 | `001B9360` | `Chest_CheckOpen` -> `MapObj_OpenFacingChest`, 0 -> 1 | for the type-5 object the player faces: plays motion 10 and records it opened the first time, shows message 0xCA when it was emptied or its item cannot be obtained (0xCC when it cannot be carried), else spawns the item at it and returns it as Player_TryPickup's pickup target |
+| 2026-12-02 | `001BC7A0` | `Hud_DrawWarning` -> `Hud_DrawStatusTint`, 0 -> 2 | Hud_DrawOverlay passes the worst status and its level; each status (0 Poison, 1 Paralyze, 3 Gravity, 4 Curse, 5 Seal, 7 overweight) picks a colour drawn over the whole screen, pulsing every 60 or 20 frames by level |
+| 2026-12-02 | `001C9B60` | `Player_GetBodyState` -> `Player_GetCtl`, 1 -> 2 | returns &player_actor->body->ctl, the player's ActorCtl, or NULL; the static inline copy in actor.h that carried this name is now Player_GetCtlInline |
 
 ## Functions
 
@@ -2002,7 +2013,7 @@ A certainty change without a rename is logged the same way.
 | `0017CD00` | MapCmd_AddPlayerStatus | 3 | calls Player_AddStatus with its three arguments |
 | `0017CD10` | MapCmd_GetStatusLevel | 3 | writes PlayerData_GetStatusLevel(arg 0) to result arg 1 |
 | `0017CD50` | MapCmd_RollStatusEffect | 2 | fills a seven-entry rate array with arg 1 (or 1000000 when arg 2 is 1) at status arg 0 and passes it to Player_RollStatusEffect |
-| `0017CE20` | MapCmd_WarpPlayer | 0 |  |
+| `0017CE20` | MapCmd_PushPlayer | 2 | builds a vector from its three float arguments and hands it to Player_Push, which only stores an impulse that the next player update adds to the velocity once |
 | `0017CE60` | MapCmd_RemoveItem | 0 |  |
 | `0017CE70` | MapCmd_AddItem | 0 |  |
 | `0017CE80` | MapCmd_GetPlayerRotation | 3 | stores the player body's rot x, y, z in degrees; the position is MapCmd_GetPlayerPosB's |
@@ -2032,8 +2043,8 @@ A certainty change without a rename is logged the same way.
 | `0017DD10` | MapCmd_SetObjectFlag | 0 |  |
 | `0017DD90` | MapCmd_GetBonePos | 2 | stores the translation row of MapObj_GetBoneMatrix(arg 0, arg 1, arg 2): the world position of mesh arg 2 of the object's model, not the object's own transform |
 | `0017DE40` | MapCmd_SetObjectAnimFrame | 2 | calls MapObj_SetAnimFrame on the node with anim, flags, frame and speed from args 2-5 |
-| `0017DEA0` | MapCmd_StartObjectAnim | 2 | calls MapObj_PlayAnim(arg 0, arg 1) |
-| `0017DEB0` | MapCmd_StopObjectAnim | 2 | calls MapObj_StopAnim(arg 0, arg 1) |
+| `0017DEA0` | MapCmd_TriggerObject | 2 | calls MapObj_TriggerById(arg 0, arg 1) |
+| `0017DEB0` | MapCmd_ResetObject | 2 | calls MapObj_ResetById(arg 0, arg 1) |
 | `0017DEC0` | MapCmd_GetObjectAnimLength | 2 | stores MapObj_GetAnimLengthById(arg 0, arg 1, arg 2): the length of the object's motion, not its current frame |
 | `0017DF20` | MapCmd_MoveMapItem | 1 | mode 1 finds the map item arg 2 of area arg 1 (ItemObj_OffsetAll), adds the offset args 4, 9, 10 to its position and sets it with ItemMdl_SetTransform; mode 0 only stores Save_TestItemBit(arg 1); nothing is spawned |
 | `0017E050` | MapCmd_RunAction | 2 | runs one of eight actions picked by arg 0 (clear a status, add an item, clear an item's new flag, close the message, set a part's light, play or stop a sound, open the map sheet); no music |
@@ -2613,21 +2624,21 @@ A certainty change without a rename is logged the same way.
 | `001B78D0` | MapObj_GetBoneMatrix | 2 | copies the world matrix of mesh n of the object's model (bones[n + 1].m) into the caller's matrix; it writes nothing into the object |
 | `001B7A30` | MapObj_SetTransform | 2 | copies the caller's matrix into MapObjState.transform and marks the bones for a refresh |
 | `001B7B30` | MapObj_GetTransform | 2 | copies MapObjState.transform of the object into the caller's matrix |
-| `001B7C10` | MapObj_StopAnim | 1 |  |
-| `001B7CC0` | MapObj_PlayAnimWrap | 0 |  |
-| `001B7CD0` | MapObj_PlayAnim | 1 |  |
+| `001B7C10` | MapObj_ResetById | 2 | MapObj_Reset on the entry whose id % 100 is the script's object id |
+| `001B7CC0` | MapObj_Trigger | 2 | MapObj_TriggerEx(area, index, 0); the fx procs call it for each object at rest within an effect's radius |
+| `001B7CD0` | MapObj_TriggerById | 2 | MapObj_TriggerEx on the entry whose id % 100 is the script's object id |
 | `001B7D80` | MapObj_GetLight | 2 | returns MapObjState.light_index of the object whose id % 100 is the key, the light set MapObj_DrawAll uses instead of the entry's when it is not 0xFF |
 | `001B7E80` | MapObj_SetLight | 2 | stores its third argument in MapObjState.light_index of the object whose id % 100 is the key: the light set MapObj_DrawAll draws it with |
 | `001B7F90` | MapObj_CheckProximity | 0 |  |
-| `001B80B0` | MapObj_StopAnimImpl | 0 |  |
-| `001B8350` | MapObj_PlayAnimImpl | 1 |  |
+| `001B80B0` | MapObj_Reset | 2 | undoes MapObj_TriggerEx on a type-2 object: status 0, visible, alpha 1, clears MapState bit 0 and restores its rest frame or idle motion |
+| `001B8350` | MapObj_TriggerEx | 2 | starts a type-2 object at rest (status 0 -> 1): plays motion 1 forward or reversed or starts its fade, spawns its contained item the first time and records it in MapState; MapObj_Hit calls it when a hit reaches the node's threshold, as MapObj_TriggerBySwing does for type 4 |
 | `001B85B0` | MapObj_Hit | 0 |  |
 | `001B87C0` | MapObj_SetAnimFrame | 0 |  |
 | `001B8A60` | MapObj_DrawAll | 0 |  |
 | `001B8F30` | MapObj_GetMaterial | 2 | returns the low three bits of the entry's node byte 0x13; Player_OnHitObject passes it to Equip_WearWeaponOnHit (wear x1 for 1, x2 for 0, x4 otherwise) and Player_PlayHitObjectSe (SE 0x952 + it; 2 for the area's own mesh), so it is the object's material |
 | `001B8F70` | MapObj_UseItem | 2 | Player_UseItem calls it with the item id before using the item: for each object the player faces it stores the id where a map script command reads it and sends event 3, and a nonzero result means the item went to the object; nothing in it is about doors |
 | `001B90F0` | MapObj_Interact | 2 | the action button calls it when Player_TryPickup took nothing: on each faced object it opens a type-1 object with open mode 1 (motion 11), opens a type-3 object (motion 10) and drops its item, and sends event 7 |
-| `001B9360` | Chest_CheckOpen | 0 |  |
+| `001B9360` | MapObj_OpenFacingChest | 1 | for the type-5 object the player faces: plays motion 10 and records it opened the first time, shows message 0xCA when it was emptied or its item cannot be obtained (0xCC when it cannot be carried), else spawns the item at it and returns it as Player_TryPickup's pickup target |
 | `001B9610` | MapObj_CheckFacing | 0 |  |
 | `001B9E00` | MapObj_IsActorNear | 0 |  |
 | `001B9F10` | MapObj_TriggerBySwing | 2 | the player's attack step calls it with the player's position raised by 220 and the body's rotation: it starts (status 1, motion 1) each type-4 object within reach in front of that position, about 80 degrees either side, and marks it struck; it moves nothing to the ground |
@@ -2645,7 +2656,7 @@ A certainty change without a rename is logged the same way.
 | `001BC170` | Hud_StartHitMarkers | 2 | starts both markers (life 60, staggered delay) at random offsets, scales and flips in the colour given |
 | `001BC320` | Hud_AddHitMarker | 1 | combat.c calls it at the position of a hit enemy (by a damage-based chance); starts the markers in colour hud_marker_colors[kind] when the point is within 400 units and 40 degrees of the view and the player is not on a ladder |
 | `001BC610` | Hud_DrawQuad | 1 |  |
-| `001BC7A0` | Hud_DrawWarning | 0 |  |
+| `001BC7A0` | Hud_DrawStatusTint | 2 | Hud_DrawOverlay passes the worst status and its level; each status (0 Poison, 1 Paralyze, 3 Gravity, 4 Curse, 5 Seal, 7 overweight) picks a colour drawn over the whole screen, pulsing every 60 or 20 frames by level |
 | `001BCB60` | Hud_DrawOverlay | 0 |  |
 | `001BCFF0` | Player_DrawArms | 2 | draws the player actor's own model (the first-person arms) with the player's lights, its meshes by part draw mode, and places the parts' sfx; the weapons are item objects drawn elsewhere |
 | `001BD350` | Player_IsArmMeshShown | 2 | PlayerProc_Update hides each bone of the arm model where it returns 0: the arms armour in slot 4 (300-311, 340-343, 331/332, 338/339) covers those meshes |
@@ -2721,7 +2732,7 @@ A certainty change without a rename is logged the same way.
 | `001C9AE0` | Player_IsActionLocked | 0 |  |
 | `001C9B40` | Player_GetLights | 3 | returns the address of player_lights, the MdlLights the player is drawn with (Player_UpdateArea eases it towards the area light set under the player, Player_DrawWeapon copies it into the weapon model's frame); ItemObj_DrawAll uses it for a held item |
 | `001C9B50` | Player_GetAreaSlot | 2 | returns which of the two loaded map areas (0 or 1) the player stands in (PlayerProc_Collide); game_main turns it into the fog mask |
-| `001C9B60` | Player_GetBodyState | 1 |  |
+| `001C9B60` | Player_GetCtl | 2 | returns &player_actor->body->ctl, the player's ActorCtl, or NULL; the static inline copy in actor.h that carried this name is now Player_GetCtlInline |
 | `001C9BA0` | PlayerData_Get | 2 |  |
 | `001C9BB0` | PlayerData_Load | 1 |  |
 | `001C9BF0` | Player_Exists | 3 |  |

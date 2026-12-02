@@ -36,7 +36,7 @@ static void Merchant_DrawStatus(MenuEvent *ev, f32 slide) {
     PlayerData *pd;
 
     PlayerData_Get();
-    ctl = Player_GetBodyState();
+    ctl = Player_GetCtl();
     pd = PlayerData_Get();
     if (Player_Exists()) {
         stats = ctl->stats;

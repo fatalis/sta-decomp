@@ -469,5 +469,5 @@ typedef struct {
     s32 id[2];
     u8 mode;
     u8 pad_9[7];
-} HudShortcut;
+} HudEquipSlot;
 #endif

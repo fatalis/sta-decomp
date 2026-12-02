@@ -244,7 +244,7 @@ void Map_SetupAmbient(void) {
     map_default_fog.intensity = light->intensity;
 }
 
-static void MapObj_StopAnimImpl(s32 area_id, u32 idx);
+static void MapObj_Reset(s32 area_id, u32 idx);
 
 MapFog *Map_GetDefaultFog(void) {
     return &map_default_fog;
@@ -532,12 +532,12 @@ static inline s32 MapObj_FindEntryIndexInlineB(s32 area_id, s32 id) {
     return -1;
 }
 
-void MapObj_StopAnim(s32 area_id, s32 id) {
-    MapObj_StopAnimImpl(area_id, MapObj_FindEntryIndexInlineB(area_id, id));
+void MapObj_ResetById(s32 area_id, s32 id) {
+    MapObj_Reset(area_id, MapObj_FindEntryIndexInlineB(area_id, id));
 }
 
-void MapObj_PlayAnimWrap(s32 area_id, s32 idx) {
-    MapObj_PlayAnimImpl(area_id, idx, 0);
+void MapObj_Trigger(s32 area_id, s32 idx) {
+    MapObj_TriggerEx(area_id, idx, 0);
 }
 
 static inline s32 MapObj_FindEntryIndexInlineC(s32 area_id, s32 id) {
@@ -565,8 +565,8 @@ static inline s32 MapObj_FindEntryIndexInlineC(s32 area_id, s32 id) {
     return -1;
 }
 
-void MapObj_PlayAnim(s32 area_id, s32 id) {
-    MapObj_PlayAnimImpl(area_id, MapObj_FindEntryIndexInlineC(area_id, id), 0);
+void MapObj_TriggerById(s32 area_id, s32 id) {
+    MapObj_TriggerEx(area_id, MapObj_FindEntryIndexInlineC(area_id, id), 0);
 }
 
 u16 MapObj_GetLight(s32 area_id, s32 id) {
@@ -624,7 +624,7 @@ void MapObj_CheckProximity(MapObjEntry *entry, MapObjState *state, s32 area_id, 
     Event_CheckTrigger(&msg);
 }
 
-static void MapObj_StopAnimImpl(s32 area_id, u32 idx) {
+static void MapObj_Reset(s32 area_id, u32 idx) {
     MapObjArea *area;
     MapObjEntry *entry;
     MapObjState *state;

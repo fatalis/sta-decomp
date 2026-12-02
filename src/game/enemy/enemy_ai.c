@@ -164,8 +164,8 @@ void Enemy_InitState(Actor *actor) {
     state->wall_push.z = 0.0f;
     state->wall_push.w = 0.0f;
     attacks = Enemy_GetAttacks(actor);
-    state->near_range = attacks[7].unk_34;
-    state->far_range = attacks[7].unk_36;
+    state->near_range = attacks[7].min_range;
+    state->far_range = attacks[7].max_range;
     state->action_flags[0] = 0;
     state->action_flags[1] = 0;
     state->hits_taken = 0;

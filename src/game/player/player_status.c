@@ -13,7 +13,7 @@ void Player_UpdateStatusSounds(void) {
     s32 hp;
     s32 vol;
 
-    ctl = Player_GetBodyState();
+    ctl = Player_GetCtl();
     intervals = status_se_intervals;
     if (ctl != 0) {
         pd = PlayerData_Get();

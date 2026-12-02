@@ -37,8 +37,8 @@ void Enemy_UpdateModelMatrix(Actor *actor) {
     *angle = WRAPV(ctl->base->rot.y, *angle);
     angle = &ctl->base->rot.z;
     *angle = WRAPV(ctl->base->rot.z, *angle);
-    sceVu0CopyVector(&ctl->base->unk_10, &ctl->base->pos);
-    sceVu0CopyVector(&ctl->base->unk_30, &ctl->base->rot);
+    sceVu0CopyVector(&ctl->base->prev_pos, &ctl->base->pos);
+    sceVu0CopyVector(&ctl->base->prev_rot, &ctl->base->rot);
     sceVu0CopyMatrix(&ctl->body->m, &mtx_identity);
     ctl->scale[0] = (f32)(u32)actor->def->scale_x * ctl->body->scale.x / 4096.0f;
     ctl->scale[1] = (f32)(u32)actor->def->scale_y * ctl->body->scale.y / 4096.0f;
@@ -51,7 +51,7 @@ void Enemy_UpdateModelMatrix(Actor *actor) {
     sceVu0CopyVector(&ctl->body->m.m[3], &ctl->body->pos);
     ctl->body->m.m[3].w = 1.0f;
     sceVu0CopyVector(&ctl->pos, &ctl->base->pos);
-    sceVu0CopyVector(&ctl->velocity, &ctl->base->unk_40);
+    sceVu0CopyVector(&ctl->velocity, &ctl->base->velocity);
     sceVu0CopyVector(&ctl->root_motion, &vec_zero);
     ctl->ground_hit.group_counts = 0;
 }

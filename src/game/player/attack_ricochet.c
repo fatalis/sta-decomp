@@ -106,7 +106,7 @@ s32 Attack_Ricochet(FxParticle *o, CollHit *hit) {
         if (rule->kind_7) {
             kinds |= 0x80;
         }
-        if (!((1 << hit->vertex->unk_0D_0) & kinds)) {
+        if (!((1 << hit->vertex->kind) & kinds)) {
             continue;
         }
         ev = Attack_EventsInline(Attack_EmitterInlineB(inst, node));

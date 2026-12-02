@@ -4,7 +4,7 @@
 #include "game/map_object.h"
 #include "game/item.h"
 
-Obj3D *Chest_CheckOpen(void) {
+Obj3D *MapObj_OpenFacingChest(void) {
     MapObjArea *area;
     s32 i;
     s32 slot;

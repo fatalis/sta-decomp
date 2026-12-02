@@ -192,7 +192,7 @@ typedef struct {
     u16 respawn_range[2];
     u16 respawn_chance; /* percent */
     u8 max_count;
-    s8 part_model;
+    s8 light_index;
     u8 pad_2E;
     u8 unk_2F;
     struct {

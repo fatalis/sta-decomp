@@ -114,7 +114,7 @@ static void Shop_DrawStatus(MenuEvent *ev, f32 angle) {
     page = shop_screen.page;
     player = PlayerData_Get();
     player_b = PlayerData_Get();
-    ctl = Player_GetBodyState();
+    ctl = Player_GetCtl();
     item = shop_items[shop_list.cursor];
     if (shop_item_count <= 0) {
         item = -1;

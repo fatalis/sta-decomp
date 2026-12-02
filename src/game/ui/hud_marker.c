@@ -51,7 +51,7 @@ void Hud_AddHitMarker(f32 *pos, s32 kind) {
     f32 ang;
     Vec rel;
 
-    ctl = Player_GetCtl();
+    ctl = Player_GetCtlInline();
     if (ctl == 0) {
         return;
     }

@@ -25,7 +25,7 @@ s32 MapObj_CheckFacing(MapObjArea *area, s32 idx) {
     entry = &area->entries[idx];
     node = &area->nodes[entry->node_index];
     frame = Mdl_GetFrameData(state->model);
-    ctl = Player_GetBodyState();
+    ctl = Player_GetCtl();
     if (ctl == 0) {
         return 0;
     }

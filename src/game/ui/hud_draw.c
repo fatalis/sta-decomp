@@ -18,7 +18,7 @@ static void Hud_DrawEquipSlot(UiElem *elem, UiSpriteGroup *group, s32 id);
 static void Hud_UpdateEquipSprites(void);
 static void Hud_UpdateEquipWear(void);
 
-HudShortcut hud_equip_slots[7];
+HudEquipSlot hud_equip_slots[7];
 HudFade hud_attack_pips[64];
 HudFade hud_magic_pips[64];
 s32 hud_shown_mp;
@@ -433,7 +433,7 @@ static void Hud_DrawEquipSlot(UiElem *elem, UiSpriteGroup *group, s32 id) {
     u32 slot;
     PlayerData *pd;
     s32 item;
-    HudShortcut *entry;
+    HudEquipSlot *entry;
     ItemDefinition *def;
     UiElem copy;
 
@@ -728,7 +728,7 @@ static void Hud_UpdateEquipWear(void) {
     s32 max;
     InventoryEntry *inv;
     const s16 *slot;
-    HudShortcut *entry;
+    HudEquipSlot *entry;
     ItemDefinition *def;
     u8 durability;
 

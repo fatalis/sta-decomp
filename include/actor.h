@@ -161,10 +161,10 @@ typedef struct ActorCtl {
 
 typedef struct ActorBody {
     Vec pos; /* 0x000 */
-    Vec unk_10;
+    Vec prev_pos;
     Vec rot; /* 0x020 .y is the yaw */
-    Vec unk_30;
-    Vec unk_40;
+    Vec prev_rot;
+    Vec velocity;
     Vec scale; /* 0x050 */
     Mtx m; /* 0x060 */
     Vec prev_root_pos;
@@ -301,7 +301,7 @@ typedef struct ActorDef {
     u16 max_hp;
     u8 unk_2[8];
     u16 radius; /* 0x00A */
-    u8 unk_C_0 : 3; /* Equip_WearArmor's wear factor: 0 doubles it, 1 keeps it, others x4 */
+    u8 material : 3; /* Equip_WearArmor's wear factor: 0 doubles it, 1 keeps it, others x4 */
     u8 unk_C_3 : 3;
     u8 has_effects : 1; /* effects[] are spawned, placed and released */
     u8 unk_C_7 : 1;
@@ -331,7 +331,7 @@ typedef struct {
     u8 bone;
     u8 unk_2B;
     u32 kind : 3; /* 0x02C */
-    u32 unk_2C_3 : 3;
+    u32 material : 3;
     u32 unk_2C_6 : 2;
     u32 unk_2D_0 : 1;
     u32 switches_motion_set : 1;
@@ -503,7 +503,7 @@ typedef struct Actor {
     ActorProc collide;
     ActorProc update;
     ActorProc update_move;
-    MdlMotionEventFn attack;
+    MdlMotionEventFn motion_event;
     u8 pad_54C[0x4];
     Vec fog_color; /* the fog Actor_UpdateFog takes from where the actor stands */
     Vec fog_range;
@@ -528,7 +528,7 @@ typedef struct Actor {
 
 extern Actor *player_actor;
 
-static inline ActorCtl *Player_GetCtl(void) {
+static inline ActorCtl *Player_GetCtlInline(void) {
     if (player_actor == 0) {
         return 0;
     }
