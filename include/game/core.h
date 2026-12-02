@@ -370,6 +370,7 @@ typedef struct {
     u16 unk_1C_10 : 6;
 } ResQueue;
 
+extern s32 _gp; /* the small data base the linker sets, for a thread's gpReg */
 extern u32 frame_counter; /* frames run since boot (Game_MainLoop, Loading_Loop) */
 extern ResQueue res_queue;
 extern ResIo res_io;

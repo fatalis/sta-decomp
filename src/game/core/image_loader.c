@@ -1,8 +1,7 @@
+#include "game/data.h"
 #include "game/core.h"
 #include "sdk/string.h"
 #include "game/sound.h"
-
-extern s32 load_buf_00270F40[];
 
 ImageLoadJob map_se_stream_bss_004BB110[16];
 ImageSlot map_se_stream_bss_004BB050[0xc0 / sizeof(ImageSlot)];

@@ -8,8 +8,6 @@
 typedef char *va_list;
 
 extern s16 se_dma_data_001F38F0[0x80];
-extern s16 se_dma_data_001F38F2[];
-extern s16 se_dma_data_001F39EE[];
 
 sceSifDmaData se_dma_bss_004BAA60;
 SeUpload se_dma_bss_004BAA40;
@@ -232,7 +230,7 @@ s32 Se_Init(void) {
         t++;
     }
     se_dma_bss_004BAA40.busy = 0;
-    bzero(se_bss_004BA2E0, 0x1C);
+    bzero(&se_bss_004BA2E0, 0x1C);
     se_flush_sbss_00202328 = &se_flush_bss_004BA0E0[1];
     se_dma_sbss_00202330 = 0;
     se_sbss_0020232C = 0;
@@ -277,7 +275,7 @@ void Se_QueueCommand(u8 c, s32 n, ...) {
     {
         i = n;
         while (i--) {
-            if (se_flush_sbss_00202328 >= (u8 *)se_bss_004BA2E0) {
+            if (se_flush_sbss_00202328 >= &se_flush_bss_004BA0E0[0x200]) {
                 break;
             }
             ap += 8;
@@ -303,28 +301,28 @@ s16 Se_VolumeCurveA(s32 a) {
     switch (a / 0x200) {
     case 0:
         if (i < 0x7F) {
-            t = se_dma_data_001F38F2[i];
+            t = se_dma_data_001F38F0[i + 1];
             return t + f * (se_dma_data_001F38F0[i] - t) / 4;
         }
-        return *se_dma_data_001F39EE;
+        return se_dma_data_001F38F0[0x7F];
     case 1:
         if (i > 0) {
             t = se_dma_data_001F38F0[0x7F - i];
             return t + f * (se_dma_data_001F38F0[0x80 - i] - t) / 4;
         }
-        return *se_dma_data_001F39EE;
+        return se_dma_data_001F38F0[0x7F];
     case 2:
         if (i < 0x7F) {
-            t = se_dma_data_001F38F2[i];
+            t = se_dma_data_001F38F0[i + 1];
             return -(t + f * (se_dma_data_001F38F0[i] - t) / 4);
         }
-        return -*se_dma_data_001F39EE;
+        return -se_dma_data_001F38F0[0x7F];
     case 3:
         if (i > 0) {
             t = se_dma_data_001F38F0[0x7F - i];
             return -(t + f * (se_dma_data_001F38F0[0x80 - i] - t) / 4);
         }
-        return -*se_dma_data_001F39EE;
+        return -se_dma_data_001F38F0[0x7F];
     }
     return 0;
 }
@@ -338,28 +336,28 @@ s16 Se_VolumeCurveB(s32 a) {
     switch (a / 512) {
     case 0:
         if (i < 0x7F) {
-            b = se_dma_data_001F38F2[i];
+            b = se_dma_data_001F38F0[i + 1];
             return b + w * (se_dma_data_001F38F0[i] - b) / 4;
         }
-        return se_dma_data_001F39EE[0];
+        return se_dma_data_001F38F0[0x7F];
     case 1:
         if (i > 0) {
             b = se_dma_data_001F38F0[0x7F - i];
             return b + w * (se_dma_data_001F38F0[0x80 - i] - b) / 4;
         }
-        return se_dma_data_001F39EE[0];
+        return se_dma_data_001F38F0[0x7F];
     case 2:
         if (i < 0x7F) {
-            b = se_dma_data_001F38F2[i];
+            b = se_dma_data_001F38F0[i + 1];
             return -(b + w * (se_dma_data_001F38F0[i] - b) / 4);
         }
-        return -se_dma_data_001F39EE[0];
+        return -se_dma_data_001F38F0[0x7F];
     case 3:
         if (i > 0) {
             b = se_dma_data_001F38F0[0x7F - i];
             return -(b + w * (se_dma_data_001F38F0[0x80 - i] - b) / 4);
         }
-        return -se_dma_data_001F39EE[0];
+        return -se_dma_data_001F38F0[0x7F];
     }
     return 0;
 }

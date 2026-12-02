@@ -5,24 +5,15 @@
 #include "sdk/sifdev.h"
 #include "sdk/sifrpc.h"
 
-extern s32 D_004BA4F8[];
-extern s32 se_bss_004BA2F8[];
-extern u32 se_bss_004BA2E4[];
-extern u32 se_bss_004BA2E8[];
-extern s32 se_bss_004BA2EC[];
-extern u32 se_bss_004BA2F4[];
-extern s32 se_bss_004BA2F0[0x4];
-
 static void Se_CalcVoiceParam(s32 *x, s32 *y, s32 k, s32 a, s32 lim);
 
 /* .bss from 0x004BA300, defined from the top down (CodeWarrior writes
    uninitialised objects in reverse order) */
 /* .bss */
 SeState se_state_004BA500;
-s16 D_004BA300[0x100];
+SeVoiceBatch D_004BA300;
 /* .bss */
-s32 se_bss_004BA2F0[0x4];
-s32 se_bss_004BA2E0[0x4];
+SeBankDma se_bss_004BA2E0;
 s32 se_sbss_00202324;
 s32 se_sbss_00202320;
 
@@ -42,8 +33,8 @@ void Se_SendVoiceParams(s32 n0, SeVoiceParam *r0) {
         cb = se_state_004BA500.voices - 0xA0;
         do {
             cnt = 0;
-            memset(D_004BA300, 0, 0x1FC);
-            p = D_004BA300;
+            memset(&D_004BA300, 0, 0x1FC);
+            p = D_004BA300.param[0];
             while (cnt < 63 && n > 0) {
                 c = cb + 0xA0;
                 if (c->state == 1) {
@@ -54,7 +45,7 @@ void Se_SendVoiceParams(s32 n0, SeVoiceParam *r0) {
                     p[63] = se_sbss_00202324;
                     p[126] = ((u16)c->bit << 8) | (u16)se_state_004BA500.ports[c->port].channel;
                     p[189] = r->pitch;
-                    D_004BA4F8[0] = cnt;
+                    D_004BA300.count = cnt;
                     p++;
                 }
                 r++;
@@ -62,7 +53,7 @@ void Se_SendVoiceParams(s32 n0, SeVoiceParam *r0) {
                 n--;
             }
             if (cnt > 0) {
-                SndDrv_CallWithData(4, 0, 0x1FC, 0, 0x411C00, D_004BA300);
+                SndDrv_CallWithData(4, 0, 0x1FC, 0, 0x411C00, &D_004BA300);
             }
         } while (n > 0);
     }
@@ -400,7 +391,7 @@ s32 Se_SetChannel(s32 v, s32 i, s32 c) {
 }
 
 s32 Se_WaitDma(void) {
-    if (sceSifDmaStat(se_bss_004BA2F8[0]) >= 0) {
+    if (sceSifDmaStat(se_bss_004BA2E0.dma_id) >= 0) {
         return 1;
     }
     if (!SndDrv_CallArgs(4, 1, 0x800, 0, 0)) {
@@ -409,7 +400,7 @@ s32 Se_WaitDma(void) {
     if (!SndDrv_CallArgs(4, 1, 0x800, 1, 0)) {
         return 1;
     }
-    se_bss_004BA2E0[0] = 0;
+    se_bss_004BA2E0.state = 0;
     return 0;
 }
 
@@ -422,17 +413,17 @@ s32 Se_TransferBank(s32 arg0, void *buf, u32 arg2) {
     s32 r;
 
     ret = -1;
-    if (se_bss_004BA2EC[0] == 0) {
+    if (se_bss_004BA2E0.iop_buf[0] == 0) {
         return ret;
     }
     if (arg0 < 0 || arg0 >= 0x10) {
         return -1;
     }
     p = &se_state_004BA500.banks[arg0];
-    switch (se_bss_004BA2E0[0]) {
+    switch (se_bss_004BA2E0.state) {
     case 0:
         arg2 = (arg2 + 0xF) & ~0xF;
-        se_bss_004BA2E4[0] = arg2;
+        se_bss_004BA2E0.remaining = arg2;
         p->spu_size += arg2;
         if (p->spu_addr == 0) {
             p->spu_addr = se_dma_bss_004BAA20.next;
@@ -445,68 +436,69 @@ s32 Se_TransferBank(s32 arg0, void *buf, u32 arg2) {
         } else if (y < x + arg2) {
             se_dma_bss_004BAA20.next = x + arg2;
         }
-        se_bss_004BA2E8[0] = p->spu_addr;
+        se_bss_004BA2E0.spu_addr = p->spu_addr;
         if (0x1F8800 - p->spu_addr >= (u32)arg2) {
             se_dma_bss_004BAA60.src = (u32)buf;
             se_dma_bss_004BAA60.u.attr = 0;
-            se_bss_004BA2E0[0] = 1;
+            se_bss_004BA2E0.state = 1;
             ret = 0;
         }
         break;
     case 1:
-        se_dma_bss_004BAA60.size =
-                (se_bss_004BA2E4[0] > se_bss_004BA2F4[0]) ? se_bss_004BA2F4[0] : se_bss_004BA2E4[0];
-        se_dma_bss_004BAA60.dest = se_bss_004BA2EC[p->unk_16];
-        se_bss_004BA2E0[0] = 2;
+        se_dma_bss_004BAA60.size = (se_bss_004BA2E0.remaining > se_bss_004BA2E0.chunk)
+                                           ? se_bss_004BA2E0.chunk
+                                           : se_bss_004BA2E0.remaining;
+        se_dma_bss_004BAA60.dest = se_bss_004BA2E0.iop_buf[p->unk_16];
+        se_bss_004BA2E0.state = 2;
     case 2:
         switch (SndDrv_CallArgs(4, 1, 0x800, p->unk_16, 0)) {
         case 1:
-            se_bss_004BA2E0[0] = 3;
+            se_bss_004BA2E0.state = 3;
             break;
         case 0:
             return 0;
         }
     case 3:
-        se_bss_004BA2F8[0] = sceSifSetDma(&se_dma_bss_004BAA60, 1);
-        if (se_bss_004BA2F8[0] == 0) {
-            se_bss_004BA2E0[0] = 0;
+        se_bss_004BA2E0.dma_id = sceSifSetDma(&se_dma_bss_004BAA60, 1);
+        if (se_bss_004BA2E0.dma_id == 0) {
+            se_bss_004BA2E0.state = 0;
             break;
         }
-        se_bss_004BA2E0[0] = 4;
+        se_bss_004BA2E0.state = 4;
     case 4:
-        if (sceSifDmaStat(se_bss_004BA2F8[0]) >= 0) {
+        if (sceSifDmaStat(se_bss_004BA2E0.dma_id) >= 0) {
             ret = 0;
             break;
         }
-        se_bss_004BA2E0[0] = 5;
+        se_bss_004BA2E0.state = 5;
     case 5:
         n = se_dma_bss_004BAA60.size;
-        r = SndDrv_CallArgs(
-                4, 1, 0x900, p->unk_16, 0, se_bss_004BA2EC[p->unk_16], se_bss_004BA2E8[0], n);
+        r = SndDrv_CallArgs(4, 1, 0x900, p->unk_16, 0, se_bss_004BA2E0.iop_buf[p->unk_16],
+                se_bss_004BA2E0.spu_addr, n);
         if (-(r != ((n + 0x3F) & ~0x3F)) < 0) {
-            se_bss_004BA2E0[0] = 0;
+            se_bss_004BA2E0.state = 0;
             break;
         }
         se_dma_bss_004BAA60.src = (s32)se_dma_bss_004BAA60.src + se_dma_bss_004BAA60.size;
-        se_bss_004BA2E8[0] += se_dma_bss_004BAA60.size;
-        se_bss_004BA2E4[0] -= se_dma_bss_004BAA60.size;
-        if ((s32)se_bss_004BA2E4[0] > 0) {
+        se_bss_004BA2E0.spu_addr += se_dma_bss_004BAA60.size;
+        se_bss_004BA2E0.remaining -= se_dma_bss_004BAA60.size;
+        if ((s32)se_bss_004BA2E0.remaining > 0) {
             ret = 0;
-            se_bss_004BA2E0[0] = 1;
+            se_bss_004BA2E0.state = 1;
             break;
         }
-        se_bss_004BA2E0[0] = 6;
+        se_bss_004BA2E0.state = 6;
     case 6:
         switch (SndDrv_CallArgs(4, 1, 0x800, p->unk_16, 0)) {
         case 1:
-            se_bss_004BA2E0[0] = 7;
+            se_bss_004BA2E0.state = 7;
             break;
         case 0:
             return 0;
         }
     case 7:
     case 8:
-        se_bss_004BA2E0[0] = 0;
+        se_bss_004BA2E0.state = 0;
         ret = 1;
         break;
     }
@@ -515,21 +507,21 @@ s32 Se_TransferBank(s32 arg0, void *buf, u32 arg2) {
 }
 
 s32 Se_AllocIopHeap(void) {
-    if ((*se_bss_004BA2EC) != 0) {
+    if (se_bss_004BA2E0.iop_buf[0] != 0) {
         return -1;
     }
-    (*se_bss_004BA2F4) = 0x80000;
+    se_bss_004BA2E0.chunk = 0x80000;
 loop_3:
-    (*se_bss_004BA2F4) = (u32)(*se_bss_004BA2F4) >> 1;
-    (*se_bss_004BA2EC) = sceSifAllocIopHeap((*se_bss_004BA2F4));
-    if (((*se_bss_004BA2EC) == 0) && ((u32)(*se_bss_004BA2F4) < 0x4000U)) {
+    se_bss_004BA2E0.chunk = se_bss_004BA2E0.chunk >> 1;
+    se_bss_004BA2E0.iop_buf[0] = sceSifAllocIopHeap(se_bss_004BA2E0.chunk);
+    if ((se_bss_004BA2E0.iop_buf[0] == 0) && (se_bss_004BA2E0.chunk < 0x4000U)) {
         return -1;
     }
-    if ((*se_bss_004BA2EC) != 0) {
-        (*se_bss_004BA2F0) = 0;
-        (*se_bss_004BA2F8) = -1;
-        (*se_bss_004BA2E0) = 0;
-        (*se_bss_004BA2E8) = 0;
+    if (se_bss_004BA2E0.iop_buf[0] != 0) {
+        se_bss_004BA2E0.iop_buf[1] = 0;
+        se_bss_004BA2E0.dma_id = -1;
+        se_bss_004BA2E0.state = 0;
+        se_bss_004BA2E0.spu_addr = 0;
         return 0;
     }
     goto loop_3;

@@ -3,17 +3,7 @@
 #include "sdk/eekernel.h"
 #include "sdk/stdlib.h"
 
-typedef struct {
-    s32 a;
-    s32 b;
-    char pad[0x18];
-} E;
-
-extern s16 stream_sbss_0020230C[2];
-extern E bgm_bss_004B9F20[4];
-extern s32 bgm_bss_004B9FA0[];
-
-s16 stream_sbss_0020230C[2];
+u16 stream_sbss_0020230C;
 volatile s32 sound_driver_flush_sbss_00202308;
 
 s32 SndDrv_FlushEffects(void) {
@@ -24,7 +14,7 @@ s32 SndDrv_FlushEffects(void) {
 
         SndDrv_CallArgs(5, 1, 0x50000, v, v);
     }
-    stream_sbss_0020230C[0] = 0;
+    stream_sbss_0020230C = 0;
     FlushCache(0);
     return 1;
 }
@@ -34,8 +24,8 @@ void SndDrv_SetPortParam(s32 i, s32 a, s32 b) {
         return;
     }
     if (a) {
-        bgm_bss_004B9F20[i].a = a;
-        bgm_bss_004B9F20[i].b = b;
+        bgm_bss_004B9F20[i].unk_00 = a;
+        bgm_bss_004B9F20[i].unk_04 = b;
     }
 }
 
@@ -48,9 +38,9 @@ void SndDrv_AllocBuffer(void) {
         return;
     }
     sound_driver_flush_sbss_00202318 = (s32)malloc(0x8040);
-    bgm_sbss_00202310 = (sound_driver_flush_sbss_00202318 + 0x3F) & ~0x3F;
-    bgm_bss_004B9FA0[0] = 0x40000;
-    bgm_bss_004B9FB0[0] = 0x8000;
-    D_004B9FB4[0] = 0x2000;
+    bgm_sbss_00202310 = (u8 *)((sound_driver_flush_sbss_00202318 + 0x3F) & ~0x3F);
+    bgm_bss_004B9FA0.unk_00 = 0x40000;
+    bgm_bss_004B9FA0.unk_10 = 0x8000;
+    bgm_bss_004B9FA0.unk_14 = 0x2000;
     bgm_sbss_00202314 = 0x8000;
 }

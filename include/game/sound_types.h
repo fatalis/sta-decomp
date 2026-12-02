@@ -264,16 +264,74 @@ typedef struct {
     u16 vol_l;
 } BgmTrack;
 
-/* Streamed music (bgm_bss_004B9FA0). */
+/* Streamed music (bgm_bss_004B9FA0): dma_id is the transfer Bgm_DmaChunk started (0 when none),
+ * volume what Bgm_SetVolume sent, state what Bgm_GetState returns. */
 typedef struct {
-    s32 x0;
-    s32 x4;
-    s32 x8;
-    u8 xC;
-    u8 xD;
-    u8 xE;
-    u8 xF;
-    s32 x10;
-    s32 x14;
+    s32 unk_00;
+    s32 dma_id;
+    u16 volume[2];
+    u8 state;
+    u8 unk_0D;
+    u8 unk_0E;
+    u8 unk_0F;
+    s32 unk_10;
+    s32 unk_14;
+    u8 pad_18[8];
 } BgmState;
+
+/* The map's sound stream load (map_se_load_bss_004BC2D0): MapSe_Request sets request (and unk_08),
+ * MapSe_LoadTask moves it to id, reads the file through task (size bytes, copied so far) and sets
+ * ready, which MapSe_GetState returns. */
+typedef struct {
+    s32 request;
+    s32 id;
+    s32 unk_08;
+    s32 ready;
+    s32 task;
+    u32 size;
+    u32 copied;
+    s32 pad_1C;
+} MapSeLoad;
+
+/* Se_TransferBank's upload of a bank to sound RAM (se_bss_004BA2E0): the step it is at, the bytes
+ * left, where the next piece goes, the IOP buffers it sends through, the piece size and the DMA. */
+typedef struct {
+    s32 state;
+    u32 remaining;
+    u32 spu_addr;
+    s32 iop_buf[2];
+    u32 chunk;
+    s32 dma_id;
+    s32 pad_1C;
+} SeBankDma;
+
+/* The voice parameters Se_SendVoiceParams sends (D_004BA300): up to 63 voices, one row each for the
+ * two volumes, the voice and port, and the pitch. */
+typedef struct {
+    s16 param[4][63];
+    s32 count;
+    s32 pad_1FC;
+} SeVoiceBatch;
+
+/* The sound driver's status block (D_004BA040), copied from its reply by Se_ReadStatus; Se_GetFlag
+ * returns unk_04. */
+typedef struct {
+    s32 unk_00;
+    s32 unk_04;
+    u8 pad_08[0x98];
+} SeDriverStatus;
+
+/* A music port (bgm_bss_004B9F20[4]): SndDrv_SetPortParam sets unk_00 / unk_04, Bgm_SetTrackParam
+ * the rest; unk_08 is the offset Bgm_DmaChunk copies the port's data from. */
+typedef struct {
+    s32 unk_00;
+    s32 unk_04;
+    s32 unk_08;
+    s32 unk_0C;
+    s32 unk_10;
+    u16 unk_14;
+    u16 unk_16;
+    u8 unk_18;
+    u8 pad_19[7];
+} BgmPort;
 #endif

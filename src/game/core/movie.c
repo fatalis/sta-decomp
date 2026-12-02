@@ -192,7 +192,6 @@ extern s32 D_004BDF24[];
 extern s32 D_004BDFF4[];
 extern s32 D_004BE044[];
 extern s32 D_004BE04C[];
-extern s32 _gp;
 extern u8 *movie_bss_004BE02C[];
 extern u8 *movie_bss_004BE038[];
 extern s16 movie_bss_004BE0D8[];

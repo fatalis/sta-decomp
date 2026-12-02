@@ -10,7 +10,6 @@
 #include "game/math.h"
 #include "game/effect.h"
 
-extern u8 load_buf_00270F40[0x80000];
 extern f32 map_bss_004B4B90[0x8];
 extern s16 map_bss_004B4BBC[];
 extern s16 D_004B4BBE[];

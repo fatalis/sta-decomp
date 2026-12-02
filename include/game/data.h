@@ -12,9 +12,6 @@
 #include "game/ui_types.h"
 
 extern u8 actors_sbss_00201F14;
-extern s32 bgm_bss_004B9FB0[];
-extern s32 bgm_sbss_00202310;
-extern s32 bgm_sbss_00202314;
 extern s32 cd_sbss_00201F84;
 extern u8 combat_sdata_00201C48;
 extern f32 credits_cb_draw_text_sdata_00201B90;
@@ -22,6 +19,7 @@ extern u16 credits_cb_draw_text_sdata_00201E68[];
 extern volatile f32 credits_load_sdata_00201B88;
 extern volatile f32 credits_load_sdata_00201B8C;
 extern u8 enemy_ai_sbss_00201F10;
+extern u8 load_buf_00270F40[0x80000];
 extern s8 enemy_global_sbss_00201F18;
 extern s8 enemy_global_sbss_00201F1C;
 extern s32 enemy_list_sbss_00202274;
@@ -150,7 +148,6 @@ extern s32 save_system_step_sbss_002023E4;
 extern s32 save_system_step_sbss_002023E8;
 extern u16 screen_fx_begin_sbss_00201F04;
 extern u16 screen_fx_begin_sbss_00201F08;
-extern s32 se_bss_004BA2E0[];
 extern s32 se_dma_sbss_00202330;
 extern u8 se_flush_bss_004BA0E0[];
 extern u8 *se_flush_sbss_00202328;
@@ -175,7 +172,6 @@ extern s32 sfx_system_sdata_00201CB0;
 extern s32 sound_bank_load_bss_00222B54[];
 extern f32 sound_bank_load_sbss_00201EC0;
 extern volatile s32 sound_driver_flush_sbss_00202308;
-extern s32 sound_driver_flush_sbss_00202318;
 extern SndCh *snd_request_00201ED0;
 extern s32 sound_emitter_sbss_00201ED8;
 extern s32 sound_emitter_sbss_00201EE8;

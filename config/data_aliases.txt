@@ -1,7 +1,6 @@
 /* Names code uses inside a data object, for ld: written by
    tools/data_to_c.py, one block per unit. */
 /* bgm */
-D_004B9FAA = bgm_bss_004B9FA0 + 0xA;
 /* file */
 /* game_main */
 D_00222A68 = D_00222A60 + 0x8;
@@ -195,10 +194,8 @@ D_002023A7 = play_time_sbss_002023A0 + 0x7;
 /* screen_fx_bss */
 /* screen_fx_bss_0030A0D0 */
 /* se */
-D_004BA4F8 = D_004BA300 + 0x1F8;
 /* se_dma */
 /* se_flush */
-D_004BA044 = D_004BA040 + 0x4;
 D_004BA0E1 = se_flush_bss_004BA0E0 + 0x1;
 /* shop_bss */
 /* sound_bank_load */
@@ -210,15 +207,7 @@ D_004B7EAF = sound_driver_call_bss_004B7CB0 + 0x1FF;
 D_004B7C3F = sound_driver_call_bss_004B7A40 + 0x1FF;
 D_004B9F14 = sound_driver_call_bss_004B9EF0 + 0x24;
 /* sound_driver_flush */
-D_004B9FB4 = bgm_bss_004B9FB0 + 0x4;
-D_004B9F24 = bgm_bss_004B9F20 + 0x4;
-D_004B9F44 = bgm_bss_004B9F20 + 0x24;
-D_004B9F64 = bgm_bss_004B9F20 + 0x44;
-D_004B9F84 = bgm_bss_004B9F20 + 0x64;
 /* sound_emitter */
-D_00201ED5 = sound_sbss_00201ED4 + 0x1;
-D_00201ED6 = sound_sbss_00201ED4 + 0x2;
-D_00201ED7 = sound_sbss_00201ED4 + 0x3;
 /* sound_start */
 /* texture_bss */
 D_0047F0C6 = vram_blocks_0047F0C0 + 0x6;
@@ -242,10 +231,6 @@ D_0048D078 = ui_gauge_bss_0048D060 + 0x18;
 /* vibration_bss */
 D_00317258 = menu_bss_00317230 + 0x28;
 D_00317278 = menu_bss_00317230 + 0x48;
-/* bgm_bss_004B9FA0 */
-bgm_bss_004B9FA4 = bgm_bss_004B9FA0 + 0x4;
-bgm_bss_004B9FA8 = bgm_bss_004B9FA0 + 0x8;
-bgm_bss_004B9FAC = bgm_bss_004B9FA0 + 0xC;
 /* save_cards */
 /* menu_bss_00317230 */
 map_command_bss_00317238 = menu_bss_00317230 + 0x8;
@@ -275,19 +260,8 @@ enemy_manager_bss_004A43B8 = enemy_data_tbl_004A43B0 + 0x8;
 enemy_manager_bss_004A43BC = enemy_data_tbl_004A43B0 + 0xC;
 /* enemy_list_bss_004A4570 */
 enemy_list_bss_004A4774 = enemy_list_bss_004A4570 + 0x204;
-/* se_bss_004BA2E0 */
-se_bss_004BA2E4 = se_bss_004BA2E0 + 0x4;
-se_bss_004BA2E8 = se_bss_004BA2E0 + 0x8;
-se_bss_004BA2EC = se_bss_004BA2E0 + 0xC;
-/* map_se_load_bss_004BC2D0 */
-map_se_load_bss_004BC2D4 = map_se_load_bss_004BC2D0 + 0x4;
-map_se_load_bss_004BC2D8 = map_se_load_bss_004BC2D0 + 0x8;
-map_se_load_bss_004BC2DC = map_se_load_bss_004BC2D0 + 0xC;
 /* D_004BDEE0 */
 D_004BDF14 = D_004BDEE0 + 0x34;
-/* se_dma_data_001F38F0 */
-se_dma_data_001F38F2 = se_dma_data_001F38F0 + 0x2;
-se_dma_data_001F39EE = se_dma_data_001F38F0 + 0xFE;
 /* combat_rodata_001FABD0 */
 combat_rodata_001FABD7 = combat_rodata_001FABD0 + 0x7;
 /* game_main_bss_00222730 */
@@ -316,12 +290,6 @@ player_bss_004B4CEC = player_bss_004B4CE0 + 0xC;
 player_bss_004B4D04 = player_bss_004B4D00 + 0x4;
 player_bss_004B4D08 = player_bss_004B4D00 + 0x8;
 player_bss_004B4D0C = player_bss_004B4D00 + 0xC;
-/* se_bss_004BA2F0 */
-se_bss_004BA2F4 = se_bss_004BA2F0 + 0x4;
-se_bss_004BA2F8 = se_bss_004BA2F0 + 0x8;
-/* map_se_load_bss_004BC2E0 */
-map_se_load_bss_004BC2E4 = map_se_load_bss_004BC2E0 + 0x4;
-map_se_load_bss_004BC2E8 = map_se_load_bss_004BC2E0 + 0x8;
 /* game_main_data_001F1BC0 */
 game_main_data_001F1BC4 = game_main_data_001F1BC0 + 0x4;
 game_main_data_001F1BC8 = game_main_data_001F1BC0 + 0x8;

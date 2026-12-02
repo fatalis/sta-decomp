@@ -14,8 +14,6 @@
 #include "sdk/libsdr.h"
 #include "game/core.h"
 
-extern s8 D_00201ED7;
-
 /* .bss, from the top down (CodeWarrior writes it in reverse) */
 u8 snd_upload_buf_0022F090[0x40000];
 SndBankUpload snd_upload_0022F080;
@@ -149,7 +147,7 @@ s32 Snd_UpdateStreams(void) {
             } else {
                 goto skip;
             }
-            D_00201ED5 = 0;
+            sound_sbss_00201ED4[1] = 0;
         }
 skip:
         snd_state_0022EBC0.unk_58 = 0;
@@ -160,7 +158,7 @@ skip:
         if (snd_state_0022EBC0.unk_58 > 0) {
             SndBank_UploadIndexed(
                     sound_bank_load_bss_00222B54[0] + snd_bank_load_0022F040[1].offset + 0x10, 1);
-            D_00201ED5 = 0;
+            sound_sbss_00201ED4[1] = 0;
         }
         snd_state_0022EBC0.unk_57 = 0;
         snd_state_0022EBC0.unk_58 = sound_sbss_002022B8 / 10;
@@ -332,7 +330,7 @@ s32 Snd_UpdateBgm(void) {
         r = SndBank_LoadStep((StamBlock *)d, 3);
         if (r == 1) {
             DONE(snd_load_0022EC40.flags[3]);
-            D_00201ED7 = 1;
+            sound_sbss_00201ED4[3] = 1;
             v = Option_GetBgmVolume() * 2;
             if (v > 0x7F) {
                 v = 0x7F;
@@ -374,7 +372,7 @@ s32 Snd_UpdateBgm(void) {
         r = SndBank_LoadStep((StamBlock *)d, 1);
         if (r == 1) {
             DONE(snd_load_0022EC40.flags[1]);
-            D_00201ED5 = 1;
+            sound_sbss_00201ED4[1] = 1;
             v = Option_GetBgmVolume() * 2;
             if (v > 0x7F) {
                 v = 0x7F;
@@ -421,7 +419,7 @@ s32 Snd_UpdateBgm(void) {
         r = SndBank_TransferStep((s32)d, 2);
         if (r == 1) {
             DONE(snd_load_0022EC40.flags[2]);
-            D_00201ED6 = 1;
+            sound_sbss_00201ED4[2] = 1;
             Snd_SetMasterVolume(snd_state_0022EBC0.bgm_volume);
         } else if (r == -1) {
             FAIL(snd_load_0022EC40.flags[2]);
@@ -593,7 +591,7 @@ s32 Snd_BindMapSe(void) {
         }
         break;
     }
-    D_00201ED7 = 0;
+    sound_sbss_00201ED4[3] = 0;
     Se_StopGroup(3);
     if (snd_load_0022EC40.flags[3].f.b1) {
         snd_bank_load_0022F040[3].state = 0;
@@ -607,7 +605,7 @@ s32 Snd_BindMapSe(void) {
 }
 
 void Snd_StartStream1(s32 a0) {
-    D_00201ED5 = 0;
+    sound_sbss_00201ED4[1] = 0;
     Se_StopGroup(1);
     if (snd_load_0022EC40.flags[1].f.b1) {
         snd_bank_load_0022F040[1].state = 0;
@@ -622,7 +620,7 @@ void Snd_StartStream1(s32 a0) {
 
 void Snd_StartStream2(void) {
     if (snd_state_0022EBC0.unk_57 == 0 && sound_sbss_002022B8 == snd_state_0022EBC0.unk_50) {
-        D_00201ED6 = 0;
+        sound_sbss_00201ED4[2] = 0;
         Se_StopGroup(2);
         if (snd_load_0022EC40.flags[2].f.b1) {
             snd_bank_load_0022F040[2].state = 0;

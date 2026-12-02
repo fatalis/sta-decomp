@@ -20,9 +20,14 @@ typedef struct {
 } H_SndBank_UploadIndexed;
 
 extern f32 D_00201EC4;
-extern s8 D_00201ED5;
-extern s8 D_00201ED6;
-extern s32 D_004B9FB4[];
+extern u8 sound_sbss_00201ED4[4];
+extern SeBankDma se_bss_004BA2E0;
+extern BgmState bgm_bss_004B9FA0;
+extern BgmPort bgm_bss_004B9F20[4];
+extern u8 *bgm_sbss_00202310;
+extern s32 bgm_sbss_00202314;
+extern s32 sound_driver_flush_sbss_00202318;
+extern u16 stream_sbss_0020230C;
 extern SeSpuHeap se_dma_bss_004BAA20;
 extern SeOutput se_dma_bss_004BAA30;
 extern SeUpload se_dma_bss_004BAA40;

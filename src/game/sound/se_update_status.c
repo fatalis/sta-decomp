@@ -1,12 +1,11 @@
 #include "game/data.h"
 #include "game/sound.h"
 
-extern s32 D_004BA044[];
-
 /* .bss, from the top down (CodeWarrior writes it in reverse) */
-/* .bss */
 u8 se_flush_bss_004BA0E0[0x200];
-u8 D_004BA040[0xa0];
+SeDriverStatus D_004BA040;
+u32 bgm_bss_004BA000[0x10];
+s32 se_flush_sdata_00201E3C = 1;
 
 void Se_FlushQueue(void) {
     s32 n = se_flush_sbss_00202328 - se_flush_bss_004BA0E0;
@@ -34,7 +33,7 @@ void Se_StopGroup(s32 arg0) {
 }
 
 s32 Se_GetFlag(void) {
-    return (*D_004BA044);
+    return D_004BA040.unk_04;
 }
 
 s32 Se_ReadStatus(void) {
@@ -45,7 +44,7 @@ s32 Se_ReadStatus(void) {
 
     r = SndDrv_CallWithData(4, 1, 0, 0xA0, 0x810200, NULL);
     s = (u8 *)(s32)SndDrv_GetRecvBuffer();
-    d = D_004BA040;
+    d = (u8 *)&D_004BA040;
     for (i = 0; i < 0xA0; i++) {
         *d = *s;
         s = s + 1;
@@ -56,8 +55,6 @@ s32 Se_ReadStatus(void) {
 
 /* The driver's reply: eight status words, one bit per sounding voice. */
 #define SE_STATUS_SIZE (8 * sizeof(u32))
-
-extern u32 bgm_bss_004BA000[];
 
 /* Fetch the driver's voice status and mark every voice that was playing
  * (state 1) and whose status bit has dropped as finished (-1). */
@@ -95,6 +92,3 @@ void Se_UpdateStatus(void) {
         }
     }
 }
-
-s32 se_flush_sdata_00201E3C = 1;
-u32 bgm_bss_004BA000[0x10];

@@ -19,8 +19,6 @@ typedef struct {
     s16 vol;
 } St_Strm_Update;
 
-extern u8 sound_sbss_00201ED4[4];
-
 /* .bss, from the top down (CodeWarrior writes it in reverse) */
 SndEmitter snd_emit_0026F0D0[0x40];
 f32 D_0026F090[0x10];

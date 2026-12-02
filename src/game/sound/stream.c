@@ -1,8 +1,6 @@
 #include "game/sound.h"
 #include "sdk/string.h"
 
-extern u16 stream_sbss_0020230C;
-
 s32 Strm_DrvGetStatus(void) {
     SndDrv_Call(5, 1, 0x03030000);
 }

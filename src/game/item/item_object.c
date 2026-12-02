@@ -66,7 +66,6 @@ typedef struct {
 
 extern Obj3D *item_object_sbss_00202288;
 extern u8 **item_object_bss_004B4B80[];
-extern s8 load_buf_00270F40[];
 extern s32 item_object_bss_004B4B78[];
 extern s32 item_object_bss_004B4B7C[];
 extern Tbl item_object_spawn_bss_004AC5A0;
