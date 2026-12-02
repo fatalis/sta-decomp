@@ -30,13 +30,13 @@ static inline void setRect(Rect *rect, s32 x0, s32 y0, s32 x1, s32 y1) {
 void CreditsCb_DrawRect(CreditsNode *node) {
     Rect rect;
 
-    setRect(&rect, node->image.position[0].x, node->image.position[0].y, node->image.position[3].x,
-            node->image.position[3].y);
+    setRect(&rect, node->u.image.position[0].x, node->u.image.position[0].y,
+            node->u.image.position[3].x, node->u.image.position[3].y);
     {
         UvPacket uv;
 
-        uv.corners = (UvCorners){ { node->image.uv[0].x, node->image.uv[0].y },
-            { node->image.uv[3].x, node->image.uv[3].y } };
+        uv.corners = (UvCorners){ { node->u.image.uv[0].x, node->u.image.uv[0].y },
+            { node->u.image.uv[3].x, node->u.image.uv[3].y } };
         Gs_DrawSpriteDirect(&rect, uv.words, node);
     }
 }

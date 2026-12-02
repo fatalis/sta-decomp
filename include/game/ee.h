@@ -4,23 +4,6 @@
 
 #include "common.h"
 
-typedef struct {
-    f32 x;
-    f32 y;
-    f32 z;
-    f32 w;
-    s32 x10;
-    s32 x14;
-    s32 x18;
-    s32 x1C;
-} V;
-
-typedef struct {
-    u32 start;
-    char p[0x1C];
-    u32 end;
-} EaseSpan;
-
 /* The memory-card driver state. Mc_Start* fill the request fields and set cmd,
  * Mc_Step* advance step. */
 typedef struct {
@@ -212,51 +195,141 @@ void GsText_SetScale(Vec2 *scale);
 void GsText_SetScaleUniform(f32 height);
 void GsText_SetRubyScale(Vec2 *scale);
 void GsText_SetClip(f32 left, f32 right, f32 top, f32 bottom);
+/* The credits file: this header, entry_count entries from 0x20, then the keys, texts, fonts
+ * and font textures the entries and the resource table point to. */
 typedef struct {
-    u16 rectKeyCount, colorKeyCount;
-    u8 type;
-    u8 pad05[3];
-    s32 rectOffset;
-    u8 *relativeColorKeys; /* Stored relative to the start of this entry. */
+    u8 pad_0[4];
+    u32 length; /* the time the credits end at */
+    u16 entry_count; /* Credits_GetWorkSize: one CreditsNode each */
+    u8 unk_A;
+    u8 unk_B; /* Credits_Load: 0-3 picks CreditsState.step */
+    u32 res_offset; /* a table of three font texture offsets, a word, three font offsets */
+    u8 pad_10[0x10];
+} CreditsFile;
+/* One animation key of an entry. From `time` the entry moves towards the next key's value,
+ * eased by credits_ease_funcs[ease]. The rectangle keys and the colour keys hold their value
+ * in different places. */
+typedef struct {
+    u32 time;
+    u32 unk_4;
+    u8 unk_8; /* 1: the entry is not drawn until the next key */
+    u8 ease;
+    u8 pad_A[6];
     union {
-        s32 textOffset;
-        s32 imageOffset;
-    };
-    u8 pad14[0xC];
-    struct {
-        u16 x, y, width, height;
-    } imageUv; /* Image entries, in thousandths. */
-    u8 pad28[0x18];
+        Vec rect; /* x, y, width, height */
+        struct {
+            u8 pad_10[0xC];
+            Color color;
+        } c;
+    } value;
+} CreditsKey;
+/* One entry of the credits file: a text (type 0 or 1) or an image (type 2). */
+typedef struct {
+    u16 key_count[2]; /* the rectangle keys, the colour keys */
+    u8 type;
+    u8 align; /* low nibble: 0 centre, 1 left, 2 right; high nibble: 0 centre vertically */
+    u8 pad_6[2];
+    u8 *keys[2]; /* the rectangle and the colour keys, relative to the entry */
+    s32 data_offset; /* the text or the image, from the entry */
+    u32 start; /* the time the entry appears at */
+    u8 pad_18[8];
+    union {
+        struct {
+            u16 x, y, width, height; /* thousandths */
+        } image_uv;
+        struct {
+            u32 font;
+            u8 pad_24[4];
+            f32 line_spacing;
+            s8 key_pos; /* nonzero: the position comes from the keys, else it follows the pen */
+        } text;
+    } u;
+    u8 pad_30[0x10];
 } CreditsEntry;
 typedef struct {
     f32 x, y;
 } CreditsPoint;
+/* A CreditsPoint copied as 8 bytes: the text nodes' position copies are unaligned (ldl/sdl). */
+typedef struct {
+    u8 b[8];
+} CreditsPointBytes;
+/* A text position: copied as doublewords (ld/sd). */
+typedef struct {
+    f32 x, y;
+    s32 end[0];
+} __attribute__((aligned(8))) CreditsPen;
+/* One corner Credits_EvalAnim writes (four per entry). */
+typedef struct {
+    CreditsPoint pos;
+    f32 z, w;
+    u32 color; /* 0xAARRGGBB */
+    u8 pad_14[8];
+} CreditsVertex;
 typedef struct CreditsNode {
     struct CreditsNode *next;
     CreditsEntry *entry;
     void (*update)(struct CreditsNode *);
     void (*draw)(struct CreditsNode *);
-    u8 *rectKeys, *colorKeys;
+    u8 *rect_keys;
+    u8 *color_keys;
     union {
         u16 *text;
-        u8 *imageResource;
-    };
-    s32 skipDraw;
-    /* Image nodes use this area for four corners. Text nodes have their own layout. */
-    struct {
-        CreditsPoint position[4]; /* 0x20 */
-        u8 color[4][4]; /* 0x40 */
-        CreditsPoint uv[4]; /* 0x50 */
-    } image;
-    u8 pad70[0x10];
+        u8 *tim;
+    } data;
+    s32 hidden;
+    union {
+        struct {
+            CreditsPoint position[4];
+            u8 color[4][4];
+            CreditsPoint uv[4];
+        } image;
+        struct {
+            union {
+                CreditsPoint pt;
+                CreditsPointBytes bytes;
+            } pos;
+            u8 pad_28[8];
+            u8 color[4];
+            u8 flags; /* 1: trail filled */
+            u8 pad_35[0xB];
+            CreditsPointBytes trail[8]; /* the positions of the last frames, newest first */
+        } text;
+    } u;
 } CreditsNode;
+/* credits_load_bss_004BC2F0, the credits player. */
+typedef struct {
+    f32 time;
+    f32 step; /* added to time by each Credits_Step */
+    CreditsFile *file;
+    CreditsEntry *entries;
+    s32 unk_10;
+    s32 heap; /* Credits_Alloc's cursor in the work area */
+    CreditsNode *nodes;
+    GsFont *fonts[3];
+    void *tims[3]; /* the font textures */
+    u8 pad_34[4];
+    u64 tex0[3];
+    u64 tex1[3];
+    u8 pad_68[8];
+    CreditsPen pen; /* where the last text ended */
+    u32 speed; /* Credits_SetSpeed (0-8): the trail drawn behind the texts */
+    u8 pad_7C[4];
+} CreditsState;
+extern CreditsState credits_load_bss_004BC2F0;
+typedef f32 (*CreditsEaseFunc)(CreditsKey *key, u32 time);
+extern CreditsEaseFunc credits_ease_funcs[6];
 typedef struct {
     s32 x0, y0, x1, y1;
 } Rect;
 void Gs_DrawSpriteDirect(Rect *, u32 *, CreditsNode *);
-s32 Credits_Alloc(s32 arg0, s32 arg1);
+void *Credits_Alloc(s32 size, s32 align);
 void Credits_BindCallbacks(CreditsNode *);
 void Credits_ParseHeader(CreditsNode *);
+s32 Credits_EvalAnim(u32 time, CreditsEntry *entry, CreditsVertex *v);
+void Credits_EvalColor(u32 time, CreditsKey *key, CreditsVertex *v);
+Color Credits_InterpColor(u32 time, CreditsKey *key);
+Vec Credits_InterpRect(u32 time, CreditsKey *key);
+void Credits_Nop(void);
 /* Below: generated by tools/headers.py from the units' own declarations. */
 
 extern s32 AlignUpB(s32, s32);
@@ -297,14 +370,16 @@ void Vu0_LoadMatrixVf1(Mtx *);
 void Vu0_ProjectToScreen(void *, Vec *);
 /* Declared here by their owner, for the units that call them (the definition's spelling). */
 CreditsNode *Credits_AllocNode(CreditsEntry *a);
-void Credits_EvalRect(s32 a, s32 b, V *v, u8 flags);
-s32 Credits_InitText(s32 arg0);
+void Credits_EvalRect(u32 time, CreditsKey *key, CreditsVertex *v, u8 align);
+s32 Credits_GetWorkSize(s32 arg0);
 s32 Credits_Load(s32 data_in, s32 size);
-f32 Ease_InOut(EaseSpan *r, u32 x);
-f32 Ease_In(EaseSpan *r, u32 x);
-f32 Ease_Linear(EaseSpan *r, u32 x);
-f32 Ease_Out(EaseSpan *r, u32 x);
-f32 Ease_Smooth(EaseSpan *r, u32 x);
+f32 Ease_InOut(CreditsKey *key, u32 time);
+f32 Ease_In(CreditsKey *key, u32 time);
+f32 Ease_Linear(CreditsKey *key, u32 time);
+f32 Ease_Out(CreditsKey *key, u32 time);
+f32 Ease_Smooth(CreditsKey *key, u32 time);
+extern const u16 sjis_table81_001FE998[31][0xBD];
+extern u16 sjis_table_e0_001F3AE0[11][0xBD];
 u32 *GifTag_Build(void *p, s32 nloop, s32 eop, s32 prim, s32 flg, s32 nreg, u64 regs);
 u32 *GifTag_SetAd(u64 *p, u16 a, s32 b);
 u64 *GifTag_SetReg(u64 *p, u64 addr, u64 data);

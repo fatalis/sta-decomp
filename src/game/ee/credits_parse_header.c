@@ -2,26 +2,27 @@
 
 void Credits_ParseHeader(CreditsNode *node) {
     CreditsEntry *entry = node->entry;
-    u8 *rectKeys, *imageResource;
+    u8 *rect_keys;
+    u8 *tim;
     f32 coord;
 
-    rectKeys = (u8 *)entry + entry->rectOffset;
-    imageResource = (u8 *)entry + entry->imageOffset;
+    rect_keys = (u8 *)entry + (s32)entry->keys[0];
+    tim = (u8 *)entry + entry->data_offset;
     node->update = CreditsCb_DrawImage;
     node->draw = CreditsCb_DrawRect;
-    node->skipDraw = 1;
-    node->rectKeys = rectKeys;
-    node->imageResource = imageResource;
-    coord = (f32)entry->imageUv.x / 1000.0f;
-    node->image.uv[2].x = coord;
-    node->image.uv[0].x = coord;
-    coord = (f32)(entry->imageUv.x + entry->imageUv.width) / 1000.0f;
-    node->image.uv[3].x = coord;
-    node->image.uv[1].x = coord;
-    coord = (f32)entry->imageUv.y / 1000.0f;
-    node->image.uv[1].y = coord;
-    node->image.uv[0].y = coord;
-    coord = (f32)(entry->imageUv.y + entry->imageUv.height) / 1000.0f;
-    node->image.uv[3].y = coord;
-    node->image.uv[2].y = coord;
+    node->hidden = 1;
+    node->rect_keys = rect_keys;
+    node->data.tim = tim;
+    coord = (f32)entry->u.image_uv.x / 1000.0f;
+    node->u.image.uv[2].x = coord;
+    node->u.image.uv[0].x = coord;
+    coord = (f32)(entry->u.image_uv.x + entry->u.image_uv.width) / 1000.0f;
+    node->u.image.uv[3].x = coord;
+    node->u.image.uv[1].x = coord;
+    coord = (f32)entry->u.image_uv.y / 1000.0f;
+    node->u.image.uv[1].y = coord;
+    node->u.image.uv[0].y = coord;
+    coord = (f32)(entry->u.image_uv.y + entry->u.image_uv.height) / 1000.0f;
+    node->u.image.uv[3].y = coord;
+    node->u.image.uv[2].y = coord;
 }

@@ -1,65 +1,29 @@
 #include "game/ee.h"
-#include "game/ee_types.h"
-
-typedef struct {
-    u8 b[8];
-} B8;
-
-typedef struct {
-    u8 pad[0x2C];
-    s8 x2C;
-} O;
-
-typedef struct {
-    u8 p0[4];
-    O *x4;
-    u8 p8[0x10];
-    u16 *x18;
-    s32 x1C;
-    f32 x20;
-    f32 x24;
-    u8 p28[8];
-    u8 x30[4];
-    u8 x34;
-    u8 p35[0xB];
-    B8 x40[8];
-} T;
-
-typedef struct {
-    f32 x0;
-    u8 p4[0xC];
-    u32 x10;
-    u8 p14[0x5C];
-} Buf;
-
-extern CreditsState credits_load_bss_004BC2F0;
-
-s32 Credits_EvalAnim(u32, void *, s32);
 
 void CreditsCb_DrawSprites(CreditsNode *node) {
-    T *p = (T *)node;
-    Buf buf;
+    CreditsVertex v[4];
     s32 i;
 
-    if (Credits_EvalAnim(credits_load_bss_004BC2F0.x0, (void *)(p->x4), &buf) == 0) {
-        p->x1C = 1;
+    if (Credits_EvalAnim(credits_load_bss_004BC2F0.time, node->entry, v) == 0) {
+        node->hidden = 1;
         return;
     }
-    p->x1C = 0;
-    if (p->x4->x2C != 0) {
-        *(B8 *)&p->x20 = *(B8 *)&buf;
+    node->hidden = 0;
+    if (node->entry->u.text.key_pos != 0) {
+        node->u.text.pos.bytes = *(CreditsPointBytes *)&v[0].pos;
     } else {
-        p->x20 = (*p->x18 == 10) ? buf.x0 : credits_load_bss_004BC2F0.x70;
-        p->x24 = credits_load_bss_004BC2F0.x74;
+        node->u.text.pos.pt.x =
+                (*node->data.text == '\n') ? v[0].pos.x : credits_load_bss_004BC2F0.pen.x;
+        node->u.text.pos.pt.y = credits_load_bss_004BC2F0.pen.y;
     }
-    if (!(p->x34 & 1)) {
-        p->x34 |= 1;
+    if (!(node->u.text.flags & 1)) {
+        node->u.text.flags |= 1;
         for (i = 0; i < 8; i++) {
-            p->x40[i] = *(B8 *)&p->x20;
+            node->u.text.trail[i] = node->u.text.pos.bytes;
         }
     }
-    p->x30[0] = buf.x10;
-    p->x30[1] = buf.x10 >> 8;
-    p->x30[2] = buf.x10 >> 16;
-    p->x30[3] = buf.x10 >> 24;
+    node->u.text.color[0] = v[0].color;
+    node->u.text.color[1] = v[0].color >> 8;
+    node->u.text.color[2] = v[0].color >> 16;
+    node->u.text.color[3] = v[0].color >> 24;
 }

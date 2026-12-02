@@ -1,26 +1,13 @@
-#include "common.h"
+#include "game/ee.h"
 
-typedef struct {
-    u8 p[0x10];
-    u32 x10;
-    u8 p2[0x18];
-    u32 x2C;
-    u8 p3[0x18];
-    u32 x48;
-    u8 p4[0x18];
-    u32 x64;
-} O;
-
-Byte4 Credits_InterpColor(void *, void *);
-
-void Credits_EvalColor(void *a0, void *a1, O *a2) {
-    Byte4 t;
+void Credits_EvalColor(u32 time, CreditsKey *key, CreditsVertex *v) {
+    Color t;
     u32 c;
 
-    t = Credits_InterpColor(a0, a1);
-    c = (t.b[3] << 24) | (t.b[0] << 16) | (t.b[1] << 8) | t.b[2];
-    a2->x64 = c;
-    a2->x48 = c;
-    a2->x2C = c;
-    a2->x10 = c;
+    t = Credits_InterpColor(time, key);
+    c = (t.a << 24) | (t.r << 16) | (t.g << 8) | t.b;
+    v[3].color = c;
+    v[2].color = c;
+    v[1].color = c;
+    v[0].color = c;
 }

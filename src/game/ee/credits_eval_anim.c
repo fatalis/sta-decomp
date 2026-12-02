@@ -1,57 +1,38 @@
 #include "game/ee.h"
 
-typedef struct {
-    u32 start;
-    u32 x4;
-    u8 x8;
-    u8 pad[0x17];
-} E;
-
-typedef struct {
-    u16 cnt[2];
-    u8 x4;
-    u8 x5;
-    u8 pad6[2];
-    s32 off[2];
-    u8 pad10[4];
-    u32 x14;
-} H;
-
-void Credits_EvalColor(void *, void *, void *);
-
-s32 Credits_EvalAnim(u32 x, H *h, s32 a2) {
+s32 Credits_EvalAnim(u32 time, CreditsEntry *entry, CreditsVertex *v) {
     s32 i;
     s32 n;
-    E *e;
+    CreditsKey *key;
     s32 o;
 
-    if (x < h->x14) {
+    if (time < entry->start) {
         return 0;
     }
-    x -= h->x14;
+    time -= entry->start;
     for (i = 0; i < 2; i++) {
-        o = h->off[i];
+        o = (s32)entry->keys[i];
         if (o == 0) {
             continue;
         }
-        e = (E *)((u8 *)h + o);
-        e++;
-        n = h->cnt[i] - 1;
-        while (n != 0 && x >= e->start) {
+        key = (CreditsKey *)((u8 *)entry + o);
+        key++;
+        n = entry->key_count[i] - 1;
+        while (n != 0 && time >= key->time) {
             n--;
-            e++;
+            key++;
         }
-        e--;
+        key--;
         if (n == 0) {
             return 0;
         }
-        if (e->x8 == 1) {
+        if (key->unk_8 == 1) {
             return 0;
         }
         if (i == 0) {
-            Credits_EvalRect(x, e, a2, h->x5);
+            Credits_EvalRect(time, key, v, entry->align);
         } else {
-            Credits_EvalColor((void *)(x), (void *)(e), (void *)(a2));
+            Credits_EvalColor(time, key, v);
         }
     }
     return 1;

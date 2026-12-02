@@ -1,13 +1,13 @@
 #include "game/ee.h"
 #include "sdk/string.h"
 
-CreditsNode *Credits_AllocNode(CreditsEntry *a) {
-    Word2 *p = Credits_Alloc(0x80, 1);
+CreditsNode *Credits_AllocNode(CreditsEntry *entry) {
+    CreditsNode *node = Credits_Alloc(sizeof(CreditsNode), 1);
 
-    if (!p) {
+    if (!node) {
         return NULL;
     }
-    memset(p, 0, 0x80);
-    p->x4 = a;
-    return p;
+    memset(node, 0, sizeof(CreditsNode));
+    node->entry = entry;
+    return node;
 }

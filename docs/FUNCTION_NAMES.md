@@ -12,9 +12,9 @@ How sure the name is accurate and representative:
 | certainty | meaning | functions |
 | ---: | --- | ---: |
 | 3 | clear evidence in the function itself (file-path strings, SDK calls, an unambiguous body) | 135 |
-| 2 | well supported by its callees and callers, or by the game data its body reads | 263 |
+| 2 | well supported by its callees and callers, or by the game data its body reads | 264 |
 | 1 | subsystem clear, exact role guessed; or a purely mechanical name (`Enemy_Get5B4b5`) | 708 |
-| 0 | best guess from shape and callees | 1117 |
+| 0 | best guess from shape and callees | 1116 |
 
 Evidence is what this repository's code and the retail disc show. A name
 shared with another game's decompilation (King's Field IV) is not evidence on
@@ -213,6 +213,7 @@ A certainty change without a rename is logged the same way.
 | 2026-12-01 | `00156450` | `Draw_SelectionRing` -> `Draw_CapsuleWire`, 0 -> 1 | Draw_DebugCapsule calls it with the capsule matrix and length / radius: it projects rings of a unit circle and two arcs per segment, raised by that height |
 | 2026-12-01 | `001E8C50` | `Movie_VblankHandler` -> `Movie_EndImageHandler`, 0 -> 3 | Movie_Init installs it with AddDmacHandler(2, ...) (GIF DMA end) as video_dec.hid_endimage, and it counts the decoded-picture ring (vo_buf.count) down once a picture has gone out |
 | 2026-12-01 | `001E8CB0` | `Movie_DisplayHandler` -> `Movie_VblankHandler`, 0 -> 3 | Movie_Init installs it with AddIntcHandler(2, ...) (INTC vblank start) as video_dec.hid_vblank; it reads the field from GS_CSR, rewrites the fade colour registers and flips the display to the next picture |
+| 2026-12-01 | `001E3AF8` | `Credits_InitText` -> `Credits_GetWorkSize`, 0 -> 2 | it returns the text renderer's two buffer sizes plus 0x80 bytes (one CreditsNode) per entry of the file; Ending_* pass a block of that size to Credits_Load, whose Credits_Alloc carves the nodes and buffers out of it |
 
 ## Functions
 
@@ -2335,7 +2336,7 @@ A certainty change without a rename is logged the same way.
 | `001E3758` | GsText_SetVertex | 0 |  |
 | `001E3790` | GsText_EmitQuad | 1 |  |
 | `001E39F8` | GsText_EmitTag | 0 |  |
-| `001E3AF8` | Credits_InitText | 0 |  |
+| `001E3AF8` | Credits_GetWorkSize | 2 | it returns the text renderer's two buffer sizes plus 0x80 bytes (one CreditsNode) per entry of the file; Ending_* pass a block of that size to Credits_Load, whose Credits_Alloc carves the nodes and buffers out of it |
 | `001E3B48` | Credits_Load | 1 |  |
 | `001E3CA0` | Credits_Step | 0 |  |
 | `001E3DB8` | Credits_SetSpeed | 0 |  |

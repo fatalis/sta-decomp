@@ -2,15 +2,15 @@
 
 void Credits_BindCallbacks(CreditsNode *node) {
     CreditsEntry *entry = node->entry;
-    u8 *rectKeys;
-    u16 **textField = &node->text;
-    u16 *text = (u16 *)((u8 *)entry + entry->textOffset);
+    u8 *rect_keys;
+    u16 **text_field = &node->data.text;
+    u16 *text = (u16 *)((u8 *)entry + entry->data_offset);
 
     node->update = CreditsCb_DrawSprites;
-    *textField = text;
+    *text_field = text;
     node->draw = CreditsCb_DrawText;
-    rectKeys = (u8 *)entry + entry->rectOffset;
-    node->skipDraw = 1;
-    node->rectKeys = rectKeys;
-    node->colorKeys = (u8 *)entry + (s32)entry->relativeColorKeys;
+    rect_keys = (u8 *)entry + (s32)entry->keys[0];
+    node->hidden = 1;
+    node->rect_keys = rect_keys;
+    node->color_keys = (u8 *)entry + (s32)entry->keys[1];
 }

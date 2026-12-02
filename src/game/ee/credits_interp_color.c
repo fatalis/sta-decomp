@@ -1,26 +1,19 @@
-#include "common.h"
+#include "game/ee.h"
 
-typedef struct {
-    u8 pad[9];
-    u8 type;
-    u8 pada[0x12];
-    Color a;
-    u8 pad2[0x1C];
-    Color b;
-} O;
-
-extern f32 (*credits_interp_color_data_001F3AC8[])(O *, s32);
-
-Color Credits_InterpColor(s32 a1, O *o) {
+Color Credits_InterpColor(u32 time, CreditsKey *key) {
     Color r;
 
-    if (credits_interp_color_data_001F3AC8[o->type]) {
-        f32 t = credits_interp_color_data_001F3AC8[o->type](o, a1);
+    if (credits_ease_funcs[key->ease]) {
+        f32 t = credits_ease_funcs[key->ease](key, time);
 
-        r.r = o->a.r + t * ((f32)o->b.r - (f32)o->a.r);
-        r.g = o->a.g + t * ((f32)o->b.g - (f32)o->a.g);
-        r.b = o->a.b + t * ((f32)o->b.b - (f32)o->a.b);
-        r.a = o->a.a + t * ((f32)o->b.a - (f32)o->a.a);
+        r.r = key[0].value.c.color.r +
+              t * ((f32)key[1].value.c.color.r - (f32)key[0].value.c.color.r);
+        r.g = key[0].value.c.color.g +
+              t * ((f32)key[1].value.c.color.g - (f32)key[0].value.c.color.g);
+        r.b = key[0].value.c.color.b +
+              t * ((f32)key[1].value.c.color.b - (f32)key[0].value.c.color.b);
+        r.a = key[0].value.c.color.a +
+              t * ((f32)key[1].value.c.color.a - (f32)key[0].value.c.color.a);
     }
     return r;
 }

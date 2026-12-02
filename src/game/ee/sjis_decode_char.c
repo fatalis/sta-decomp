@@ -1,7 +1,4 @@
-#include "common.h"
-
-extern const u16 sjis_table81_001FE998[31][0xBD];
-extern const u16 sjis_table_e0_001F3AE0[11][0xBD];
+#include "game/ee.h"
 
 /* Decodes one Shift-JIS character at s into *out (0xFFFF when the trail byte
  * is not in a table) and returns the next character, or 0 at the end. */

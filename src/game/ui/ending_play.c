@@ -58,7 +58,7 @@ static void Ending_StaffRoll(void) {
     Arc_LoadFile(0xC6EE908E, &game_main_bss_00222AF0, &ending_play_sbss_00202150, &x);
     ending_play_sbss_00202148 = *ending_play_sbss_00202150;
     ending_play_sbss_0020214C =
-            Pool_Alloc(&game_main_bss_00222AF0, Credits_InitText(ending_play_sbss_00202148));
+            Pool_Alloc(&game_main_bss_00222AF0, Credits_GetWorkSize(ending_play_sbss_00202148));
     ending_play_sbss_00202144 = *ending_play_sbss_0020214C;
     Credits_Load(ending_play_sbss_00202148, ending_play_sbss_00202144);
     Credits_SetSpeed(2);

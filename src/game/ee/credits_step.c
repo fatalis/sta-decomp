@@ -1,35 +1,25 @@
 #include "game/ee.h"
-#include "game/ee_types.h"
-
-typedef struct {
-    u8 pad0[4];
-    u32 x4;
-} Obj;
-
-extern CreditsState credits_load_bss_004BC2F0;
-extern s64 save_system_step_bss_004BC360[];
 
 s32 Credits_Step(void) {
     CreditsNode *n;
 
-    if (((CreditsNode *)credits_load_bss_004BC2F0.x18) != 0 &&
-            ((Obj *)credits_load_bss_004BC2F0.x8) != 0 &&
-            ((Obj *)credits_load_bss_004BC2F0.x8)->x4 >= (u32)credits_load_bss_004BC2F0.x4) {
-        save_system_step_bss_004BC360[0] = 0;
-        n = ((CreditsNode **)save_system_step_bss_004BC360)[-0x58 / 4];
+    if (credits_load_bss_004BC2F0.nodes != NULL && credits_load_bss_004BC2F0.file != NULL &&
+            credits_load_bss_004BC2F0.file->length >= (u32)credits_load_bss_004BC2F0.step) {
+        *(s64 *)&credits_load_bss_004BC2F0.pen = 0;
+        n = credits_load_bss_004BC2F0.nodes;
         goto check;
 loop:
         n->update(n);
-        if (n->skipDraw == 0) {
+        if (n->hidden == 0) {
             n->draw(n);
         }
         n = n->next;
 check:
-        if (n != 0) {
+        if (n != NULL) {
             goto loop;
         }
-        credits_load_bss_004BC2F0.x0 += credits_load_bss_004BC2F0.x4;
-        return ((Obj *)credits_load_bss_004BC2F0.x8)->x4 < (u32)credits_load_bss_004BC2F0.x0;
+        credits_load_bss_004BC2F0.time += credits_load_bss_004BC2F0.step;
+        return credits_load_bss_004BC2F0.file->length < (u32)credits_load_bss_004BC2F0.time;
     }
     return -1;
 }
