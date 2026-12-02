@@ -76,7 +76,6 @@ s32 Coll_RayVsAabb(Vec *a, Vec *b, f32 r, CollBounds *box);
 s32 Coll_SphereVsPlane(CollSegment *s, Vec *p, Vec *n, Vec *out, f32 *t, f32 *d);
 void Coll_SweepCapsules(CollSweepHit *t, CollCapsuleEnd *a1, CollCapsuleEnd *a2, CollCapsuleEnd *b1,
         CollCapsuleEnd *b2, f32 f);
-void Seg_ClosestPoints(CollClosestPoints *arg0, CollSegment *arg1, CollSegment *arg2);
 extern s32 coll_sweep_segments_init_sbss_00201F24;
 /* Functions the game's units call across files. */
 s32 Coll_CylinderVsSegment(void *c_in, void *v_in, f32 r, f32 h);

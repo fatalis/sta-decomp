@@ -10,6 +10,7 @@
 #include "sdk/eekernel.h"
 #include "sdk/libgraph.h"
 #include "sdk/libdma.h"
+#include "sdk/eeregs.h"
 
 extern u64 gs_packet_bss_002F1140[], gs_packet_bss_002F1148[], gs_packet_bss_002F1150[],
         gs_packet_bss_002F1158[];
@@ -716,13 +717,13 @@ void Gfx_WaitDraw(void) {
     if (gs_packet_002F1940.next != 0) {
         FlushCache(0);
         sceGsSyncPath(0, 0);
-        while (*(volatile u32 *)0x10009000 & 0x100) {
+        while (*D1_CHCR & 0x100) {
         }
         FlushCache(0);
-        *(volatile u32 *)0x10009020 = 0;
-        *(volatile u32 *)0x10009010 = 0;
-        *(volatile u32 *)0x10009030 = gs_packet_002F1940.base & 0x0FFFFFFF;
-        *(volatile u32 *)0x10009000 = 0x145;
+        *D1_QWC = 0;
+        *D1_MADR = 0;
+        *D1_TADR = gs_packet_002F1940.base & 0x0FFFFFFF;
+        *D1_CHCR = 0x145;
         if (gs_packet_002F1940.base == gs_packet_002F1940.bufs[0]) {
             gs_packet_002F1940.base = gs_packet_002F1940.bufs[1];
         } else {
@@ -737,7 +738,7 @@ void Gfx_FlipBuffers(void) {
     if (gs_packet_sdata_00201C58 == 1) {
         gs_packet_sdata_00201C58 = 0;
         sceGsSyncPath(0, 0);
-        while (*(volatile u32 *)0x10009000 & 0x100) {
+        while (*D1_CHCR & 0x100) {
         }
         sceGsSyncPath(0, 0);
         Timer_GetTicks();
@@ -796,7 +797,7 @@ void Gfx_UploadVu1Program(s32 buf_in, s32 size_in) {
     ch = sceDmaGetChan(1);
     ch->chcr.TTE = 1;
     sceDmaSend(ch, gfx_upload_data_001F4B80);
-    while (*(volatile u32 *)0x10009000 & 0x100) {
+    while (*D1_CHCR & 0x100) {
     }
     mdl_emit_strip_d_sbss_00201F54 = (u32)(D_4A0 - 0x4A0) >> 3;
     model_emit_sbss_00201F50 = (u32)D_4A0 >> 3;

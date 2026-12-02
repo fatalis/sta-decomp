@@ -253,6 +253,5 @@ s8 Script_Exec(void *o_in, void *s_in) {
 Fn script_op_bss_0033F540[0x190 / sizeof(Fn)];
 
 /* .data */
-void MapCmd_SetLight(void);
 
 extern Fn script_op_data_001F2400[0x64];
