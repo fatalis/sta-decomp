@@ -372,4 +372,32 @@ typedef struct {
     u8 pad_3[9];
     Flags8 flags;
 } TitleExit;
+
+/* The databook's item pages (DbItem_Open / DbItem_Update): the selected entry, the state
+   (1: switch to the list next_list, from ItemSort_GetEntry, once delay has run out), the
+   page's fade-in alpha (+8 a frame up to 128) and flags. */
+typedef struct {
+    s32 cursor;
+    s32 state;
+    s32 next_list;
+    f32 delay;
+    f32 alpha;
+    Flags8 flags;
+} DbItemPage;
+
+/* The databook's map page: the selected area; unk_8 is set to 10 when it changes. */
+typedef struct {
+    s32 cursor;
+    u8 pad_4[4];
+    f32 unk_8;
+} DbMapPage;
+
+/* The item menu: the selected item, the state of the action in progress (-1, 1, 2), a
+   15-frame delay before it runs, and flags (b0: the delay has run out). */
+typedef struct {
+    s32 cursor;
+    s32 state;
+    f32 delay;
+    Flags8 flags;
+} ItemMenuState;
 #endif

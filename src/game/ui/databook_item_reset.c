@@ -31,9 +31,7 @@ typedef struct {
 } P_DbMap_ResetLayout;
 
 extern s32 databook_item_reset_bss_004A1450[0xc8];
-extern s32 databook_item_reset_bss_004A18B0[0x4];
 extern s8 databook_item_reset_bss_004A1770[0x100];
-extern f32 databook_item_reset_bss_004A18B8[];
 
 static void DbMap_DrawRing(s32 arg, f32 ang);
 static void DbMapProc_DrawInfo(UiSpriteDraw *o, s32 mode, u32 kind);
@@ -46,7 +44,7 @@ static void DbMapProc_Pos(s32 arg0, UiAnimDraw *arg1, UiAnimList *arg2);
 /* .rodata */
 
 /* .bss */
-s32 databook_item_reset_bss_004A18B0[0x4];
+DbMapPage databook_item_reset_bss_004A18B0;
 UiElem databook_item_reset_bss_004A1870;
 s8 databook_item_reset_bss_004A1770[0x100];
 s32 databook_item_reset_bss_004A1450[0xc8];
@@ -93,7 +91,8 @@ void DbItem_ResetLayout(void) {
         a.count = databook_item_draw_sbss_00202198;
         UiAnim_Set(databook_item_draw_sdata_00201D38, &q, &a);
         UiAnim_SetVisible(databook_item_draw_sdata_00201D38, 1, 1);
-        UiAnim_SetTarget(databook_item_draw_sdata_00201D38, 1, databook_item_draw_bss_004A1430[0]);
+        UiAnim_SetTarget(
+                databook_item_draw_sdata_00201D38, 1, databook_item_draw_bss_004A1430.cursor);
     }
 }
 
@@ -150,7 +149,7 @@ void DbMap_Draw(MenuEvent *ev) {
     UiColor c;
     s32 s;
 
-    s = databook_item_reset_bss_004A1450[databook_item_reset_bss_004A18B0[0]];
+    s = databook_item_reset_bss_004A1450[databook_item_reset_bss_004A18B0.cursor];
     Menu_SetFlags(0xE);
     if (ev->unk_8 == 0x19) {
         databook_item_reset_sdata_00201D44 =
@@ -170,7 +169,7 @@ void DbMap_Draw(MenuEvent *ev) {
     }
     UiAnim_UpdateAll();
     Menu_DrawFrame(databook_item_reset_sdata_00201D44, 1, databook_item_reset_sbss_002021A8,
-            databook_item_reset_bss_004A18B0[0]);
+            databook_item_reset_bss_004A18B0.cursor);
 }
 
 static void DbMap_DrawRing(s32 arg, f32 ang) {
@@ -240,7 +239,7 @@ static void DbMapProc_DrawInfo(UiSpriteDraw *o, s32 mode, u32 kind) {
     UiSprite *b;
 
     s = databook_item_reset_data_001F2FE0;
-    n = databook_item_reset_bss_004A1450[databook_item_reset_bss_004A18B0[0]] * 10;
+    n = databook_item_reset_bss_004A1450[databook_item_reset_bss_004A18B0.cursor] * 10;
     {
         s8 buf[0x100] = { 0 };
 
@@ -349,12 +348,12 @@ static void DbMap_Update(MenuEvent *m) {
 
     switch (m->event) {
     case 0x19:
-        databook_item_reset_bss_004A18B0[0] = 0;
+        databook_item_reset_bss_004A18B0.cursor = 0;
         DbMap_BuildList();
         DbMap_ResetLayout();
         break;
     case 0x16:
-        old = databook_item_reset_bss_004A18B0[0];
+        old = databook_item_reset_bss_004A18B0.cursor;
         sel = old;
         if (m->buttons & 0x4000) {
             Ui_SetOffset(-2, -2);
@@ -374,16 +373,17 @@ static void DbMap_Update(MenuEvent *m) {
             sel = (sel + databook_item_reset_sbss_002021A8) % databook_item_reset_sbss_002021A8;
         }
         if (UiAnim_SetTarget(0, 0, old)) {
-            if (databook_item_reset_bss_004A18B0[0] != sel) {
+            if (databook_item_reset_bss_004A18B0.cursor != sel) {
                 Snd_PlaySe(0x66, m->se_volume);
             }
-            databook_item_reset_bss_004A18B0[0] = sel;
+            databook_item_reset_bss_004A18B0.cursor = sel;
         } else {
-            databook_item_reset_bss_004A18B8[0] = 10.0f;
+            databook_item_reset_bss_004A18B0.unk_8 = 10.0f;
         }
         break;
     }
-    Ui_LoadAreaImage(databook_item_reset_bss_004A1450[databook_item_reset_bss_004A18B0[0]] * 10);
+    Ui_LoadAreaImage(
+            databook_item_reset_bss_004A1450[databook_item_reset_bss_004A18B0.cursor] * 10);
 }
 
 static void DbMap_ResetLayout(void) {
@@ -421,7 +421,7 @@ static void DbMap_ResetLayout(void) {
         a.count = databook_item_reset_sbss_002021A8;
         UiAnim_Set(0, &q, &a);
         UiAnim_SetVisible(0, 1, 1);
-        UiAnim_SetTarget(0, 1, databook_item_reset_bss_004A18B0[0]);
+        UiAnim_SetTarget(0, 1, databook_item_reset_bss_004A18B0.cursor);
     }
 }
 

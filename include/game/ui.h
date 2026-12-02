@@ -252,8 +252,8 @@ const u16 *Text_ParseEscape(const u16 *s, u8 *out);
 
 extern s32 databook_char_update_wrap_bss_004A11A0[];
 extern s32 databook_char_update_wrap_bss_004A13E0[];
-extern s32 databook_item_draw_bss_004A1430[];
-extern f32 databook_item_draw_bss_004A1440[];
+extern DbItemPage databook_item_draw_bss_004A1430;
+extern ItemMenuState item_menu_draw_bss_004A3290;
 extern SlotMenuState load_menu_bss_004A1120;
 extern MenuDialog load_menu_bss_004A1150;
 extern PauseMenuState D_004A32B0;
