@@ -15,6 +15,7 @@
 #include "sdk/libgraph.h"
 #include "sdk/libmpeg.h"
 #include "sdk/sifrpc.h"
+#include "sdk/eeregs.h"
 
 typedef struct {
     u32 x, y, w, h;
@@ -209,16 +210,16 @@ static inline VoTag *VoBuf_GetTag(VoBuf *b) {
 }
 
 static inline void VoTag_StartDma(u8 *p) {
-    *(volatile u32 *)0x1000A030 = (u32)p & 0x0FFFFFFF;
-    *(volatile u32 *)0x1000A020 = 0;
-    *(volatile u32 *)0x1000A000 = 0x105;
+    *D2_TADR = (u32)p & 0x0FFFFFFF;
+    *D2_QWC = 0;
+    *D2_CHCR = 0x105;
 }
 
 s32 Movie_DisplayHandler(void) {
     VoTag *t;
     s32 i;
 
-    movie_sbss_002023F8 = (*(volatile u64 *)0x12001000 >> 13) & 1;
+    movie_sbss_002023F8 = (*GS_CSR >> 13) & 1;
     for (i = 0; i < 5; i++) {
         if (movie_fade.colour_regs[i][0]) {
             setreg_Movie_DisplayHandler(
@@ -376,9 +377,9 @@ void Movie_ClearScreen(MovieDisplay *o, s32 n) {
     p = setreg_Movie_ClearScreen(p, ((u64)(u32)(o->h << 1) << 48) | ((u64)(u32)o->w << 16), 0x40);
     p = (u32 *)Movie_BuildClearPacket((void *)p, (void *)&s, n);
     setreg_Movie_ClearScreen(p, ((u64)(u32)(o->h - 1) << 48) | ((u64)(u32)(o->w - 1) << 16), 0x40);
-    *(volatile u32 *)0x1000A010 = a;
-    *(volatile u32 *)0x1000A020 = 7;
-    *(volatile u32 *)0x1000A000 = 0x101;
+    *D2_MADR = a;
+    *D2_QWC = 7;
+    *D2_CHCR = 0x101;
     sceGsSyncPath(0, 0);
 }
 
@@ -536,9 +537,9 @@ void Movie_InitDisplay(MovieDisplay *o, s32 a1, s32 a2, s32 w, s32 h, s32 a5, s3
     p = setreg_Movie_InitDisplay(
             p, ((u64)(u32)(o->h - 1) << 48) | ((u64)(u32)(o->w - 1) << 16), 0x40);
     setreg_Movie_InitDisplay(p, 5, 8);
-    *(volatile u32 *)0x1000A010 = a;
-    *(volatile u32 *)0x1000A020 = 8;
-    *(volatile u32 *)0x1000A000 = 0x101;
+    *D2_MADR = a;
+    *D2_QWC = 8;
+    *D2_CHCR = 0x101;
     sceGsSyncPath(0, 0);
 }
 
@@ -686,9 +687,9 @@ static s32 MovieVideo_GetFrame(MovieViBuf *p, MovieTimeStamp *out) {
     u32 t;
 
     found = 0;
-    madr = *(volatile s32 *)0x1000B410;
+    madr = *D4_MADR;
     cnt = 0;
-    ctrl = *(volatile u32 *)0x10002020;
+    ctrl = *IPU_BP;
     a = p->env.ipubp & 0x7F;
     size = p->n << 11;
     WaitSema(p->sema);
@@ -801,9 +802,6 @@ static s32 MovieVideo_CheckTs(MovieViBuf *a0, s32 a1) {
     return r;
 }
 
-#define R(a) (*(volatile u32 *)(a))
-#define OR(a, b) ((a) | (b))
-
 static s32 MovieVideo_DmaHandler(MovieViBuf *s) {
     s32 v;
     u32 cmd;
@@ -831,7 +829,7 @@ static s32 MovieVideo_DmaHandler(MovieViBuf *s) {
     madr = s->env.d4madr - fifo * 16;
     qwc = s->env.d4qwc + fifo;
     tadr = s->env.d4tadr;
-    chcr = OR(s->env.d4chcr, 0x100);
+    chcr = s->env.d4chcr | 0x100;
     WaitSema(s->sema);
     if (madr < s->data) {
         qwc = (s->data - madr) >> 4;
@@ -872,69 +870,65 @@ static s32 MovieVideo_DmaHandler(MovieViBuf *s) {
         }
     }
     if (s->env.d3madr && s->env.d3qwc) {
-        R(0x1000B010) = s->env.d3madr;
-        R(0x1000B020) = s->env.d3qwc;
+        *D3_MADR = s->env.d3madr;
+        *D3_QWC = s->env.d3qwc;
         v = s->env.d3chcr | 0x100;
         DIntr();
-        R(0x1000F590) = R(0x1000F520) | 0x10000;
-        R(0x1000B000) = v;
-        R(0x1000F590) = R(0x1000F520) & ~0x10000;
+        *D_ENABLEW = *D_ENABLER | 0x10000;
+        *D3_CHCR = v;
+        *D_ENABLEW = *D_ENABLER & ~0x10000;
         EIntr();
     }
     if (s->dma_n) {
-        while ((s32)R(0x10002010) < 0)
+        while (*IPU_CTRL < 0)
             ;
-        R(0x10002000) = cmd;
-        while ((s32)R(0x10002010) < 0)
+        *IPU_CMD = cmd;
+        while (*IPU_CTRL < 0)
             ;
     }
-    R(0x1000B410) = madr;
-    R(0x1000B430) = tadr;
-    R(0x1000B420) = qwc;
+    *D4_MADR = madr;
+    *D4_TADR = tadr;
+    *D4_QWC = qwc;
     if (s->dma_n) {
         DIntr();
-        R(0x1000F590) = R(0x1000F520) | 0x10000;
-        R(0x1000B400) = chcr;
-        R(0x1000F590) = R(0x1000F520) & ~0x10000;
+        *D_ENABLEW = *D_ENABLER | 0x10000;
+        *D4_CHCR = chcr;
+        *D_ENABLEW = *D_ENABLER & ~0x10000;
         EIntr();
     }
-    R(0x10002010) = s->env.ipuctrl;
+    *IPU_CTRL = s->env.ipuctrl;
     s->is_active = 1;
     SignalSema(s->sema);
     return 1;
 }
 
-#define R(a) (*(volatile u32 *)(a))
-
 static s32 MovieVideo_Reset(MovieViBuf *s) {
     WaitSema(s->sema);
     s->is_active = 0;
     DIntr();
-    R(0x1000F590) = R(0x1000F520) | 0x10000;
-    R(0x1000B400) = 5;
-    R(0x1000F590) = R(0x1000F520) & ~0x10000;
+    *D_ENABLEW = *D_ENABLER | 0x10000;
+    *D4_CHCR = 5;
+    *D_ENABLEW = *D_ENABLER & ~0x10000;
     EIntr();
-    s->env.d4madr = R(0x1000B410);
-    s->env.d4tadr = R(0x1000B430);
-    s->env.d4qwc = R(0x1000B420);
-    s->env.d4chcr = R(0x1000B400);
-    while (R(0x10002010) & 0xF0)
+    s->env.d4madr = *D4_MADR;
+    s->env.d4tadr = *D4_TADR;
+    s->env.d4qwc = *D4_QWC;
+    s->env.d4chcr = *D4_CHCR;
+    while (*IPU_CTRL & 0xF0)
         ;
     DIntr();
-    R(0x1000F590) = R(0x1000F520) | 0x10000;
-    R(0x1000B000) = 0;
-    R(0x1000F590) = R(0x1000F520) & ~0x10000;
+    *D_ENABLEW = *D_ENABLER | 0x10000;
+    *D3_CHCR = 0;
+    *D_ENABLEW = *D_ENABLER & ~0x10000;
     EIntr();
-    s->env.d3madr = R(0x1000B010);
-    s->env.d3qwc = R(0x1000B020);
-    s->env.d3chcr = R(0x1000B000);
-    s->env.ipubp = R(0x10002020);
-    s->env.ipuctrl = R(0x10002010);
+    s->env.d3madr = *D3_MADR;
+    s->env.d3qwc = *D3_QWC;
+    s->env.d3chcr = *D3_CHCR;
+    s->env.ipubp = *IPU_BP;
+    s->env.ipuctrl = *IPU_CTRL;
     SignalSema(s->sema);
     return 1;
 }
-
-#define R(a) (*(volatile u32 *)(a))
 
 static s32 MovieVideo_IpuHandler(MovieViBuf *f) {
     u32 chcr, madr;
@@ -948,12 +942,12 @@ static s32 MovieVideo_IpuHandler(MovieViBuf *f) {
         return 0;
     }
     DIntr();
-    R(0x1000F590) = R(0x1000F520) | 0x10000;
-    R(0x1000B400) = 5;
-    R(0x1000F590) = R(0x1000F520) & ~0x10000;
+    *D_ENABLEW = *D_ENABLER | 0x10000;
+    *D4_CHCR = 5;
+    *D_ENABLEW = *D_ENABLER & ~0x10000;
     EIntr();
-    chcr = R(0x1000B400);
-    madr = R(0x1000B410);
+    chcr = *D4_CHCR;
+    madr = *D4_MADR;
     if (madr == ((f->tag + (f->n + 1) * 16) & 0x0FFFFFFF)) {
         id = 0;
     } else {
@@ -986,9 +980,9 @@ static s32 MovieVideo_IpuHandler(MovieViBuf *f) {
             chcr = (chcr & 0x0FFFFFFF) | 0x30000000;
         }
         DIntr();
-        R(0x1000F590) = R(0x1000F520) | 0x10000;
-        R(0x1000B400) = chcr | 0x100;
-        R(0x1000F590) = R(0x1000F520) & ~0x10000;
+        *D_ENABLEW = *D_ENABLER | 0x10000;
+        *D4_CHCR = chcr | 0x100;
+        *D_ENABLEW = *D_ENABLER & ~0x10000;
         EIntr();
     }
     SignalSema(f->sema);
@@ -1033,13 +1027,13 @@ static s32 MovieVideo_Clear(MovieViBuf *p) {
         ((u64 *)p->tag)[i * 2] = ((u64)(p->data + i * 0x800) << 32) | 0x30000080;
     }
     ((u64 *)p->tag)[i * 2] = ((u64)(p->tag & 0x0FFFFFFF) << 32) | 0x20000000;
-    *(volatile s32 *)0x1000B420 = 0;
-    *(volatile s32 *)0x1000B410 = p->data & 0x0FFFFFFF;
-    *(volatile s32 *)0x1000B430 = p->tag & 0x0FFFFFFF;
+    *D4_QWC = 0;
+    *D4_MADR = p->data & 0x0FFFFFFF;
+    *D4_TADR = p->tag & 0x0FFFFFFF;
     DIntr();
-    *(volatile s32 *)0x1000F590 = *(volatile s32 *)0x1000F520 | 0x10000;
-    *(volatile s32 *)0x1000B400 = 5;
-    *(volatile s32 *)0x1000F590 = *(volatile s32 *)0x1000F520 & ~0x10000;
+    *D_ENABLEW = *D_ENABLER | 0x10000;
+    *D4_CHCR = 5;
+    *D_ENABLEW = *D_ENABLER & ~0x10000;
     EIntr();
     return 1;
 }
@@ -1085,9 +1079,9 @@ s32 MovieVideo_Create(void *o0, u32 addr0, void *tags0, s32 n, MovieTimeStamp *e
         addr += 0x800;
     }
     tags[i].a = ((u64)t << 32) | 0x20000000;
-    *(volatile s32 *)0x1000B420 = 0;
-    *(volatile s32 *)0x1000B410 = o->data & 0x0FFFFFFF;
-    *(volatile s32 *)0x1000B430 = o->tag & 0x0FFFFFFF;
+    *D4_QWC = 0;
+    *D4_MADR = o->data & 0x0FFFFFFF;
+    *D4_TADR = o->tag & 0x0FFFFFFF;
     DIntr();
     b = *(s32 *)0x1000F520;
     a = b | 0x10000;
@@ -1503,8 +1497,8 @@ void Movie_Init(const char *path) {
     s32 i;
     TP tp;
 
-    *(volatile s32 *)0x1000E000 |= 3;
-    *(volatile s32 *)0x1000E010 = 4;
+    *D_CTRL |= 3;
+    *D_STAT = 4;
     rb = movie_bufs.read_buf;
     rb->count = 0;
     rb->put = 0;
