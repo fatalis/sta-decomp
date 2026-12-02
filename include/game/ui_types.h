@@ -282,22 +282,40 @@ typedef struct {
     f32 dx_neg;
 } OptionSwing;
 
-/* One memory card port as the save menu sees it (SaveMenu_UpdateCardFlags). */
+/* The slot list of the load and save menus: the selected slot (0..6, the card file
+   SaveSys_StartLoad / SaveSys_StartWrite use), the step of the load or save in progress, the
+   list's scroll state and its timer (10 frames a step), the list's fade alpha (+8 a frame)
+   and flags. */
+typedef struct {
+    s32 slot;
+    s32 unk_4;
+    s32 step;
+    s32 scroll;
+    s32 unk_10;
+    u8 pad_14[4];
+    f32 alpha;
+    f32 scroll_time;
+    Flags8 flags;
+} SlotMenuState;
+
+/* One memory card port as the load and save menus see it (SaveMenu_UpdateCardFlags,
+   LoadMenu_UpdateCardFlags). */
 typedef struct {
     Flags8 flags;
     u8 pad_1[3];
 } SaveMenuCard;
 
-/* The save menu's device select state: the selected port (SaveSys_SetPort), the step of the
-   load in progress, the fade alpha of the slots, the phase of the cursor's pulse (0.1 a frame)
-   and each port's card flags. */
+/* The device select state of the load and save menus: the selected port (SaveSys_SetPort),
+   the step of the card operation in progress, the fade alpha of the slots, the phase of the
+   cursor's pulse (0.1 a frame), flags and each port's card flags. */
 typedef struct {
     s32 port;
     s32 unk_4;
     s32 step;
     f32 alpha;
     f32 phase;
-    s32 unk_14;
+    Flags8 flags;
+    u8 pad_15[3];
     SaveMenuCard card[2];
-} SaveMenuState;
+} CardMenuState;
 #endif

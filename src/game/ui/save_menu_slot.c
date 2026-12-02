@@ -26,10 +26,6 @@ typedef struct {
     s32 arr[8];
 } Buf_SaveMenu_HandleEvent;
 
-extern f32 save_menu_slot_bss_004A1008[];
-extern s32 save_menu_slot_bss_004A0FFC[];
-extern f32 save_menu_slot_bss_004A100C[];
-extern s32 save_menu_slot_bss_004A0FF8[];
 extern Tbl save_menu_slot_data_001F2A30;
 
 static void SaveMenu_DrawSlotInfo(UiSpriteDraw *o, s32 unused, u32 id, s32 n);
@@ -39,9 +35,7 @@ static void SaveMenu_ConfirmOverwrite(MenuEvent *o);
 static void SaveMenu_Save(MenuEvent *o);
 
 /* .bss */
-Flags8 save_menu_slot_bss_004A1010[0x10 / sizeof(Flags8)];
-s32 save_menu_slot_bss_004A1000[0x4];
-s32 save_menu_slot_bss_004A0FF0[0x4];
+SlotMenuState save_menu_slot_bss_004A0FF0;
 MenuDialog save_menu_slot_bss_004A0FC0;
 s32 menu_proc_sbss_00202120[0x2];
 f32 save_menu_slot_sbss_0020211C;
@@ -68,46 +62,46 @@ void MenuProc_DrawItemList(MenuEvent *o) {
     Menu_SetFlags(8);
     Ui_BeginSprites();
     if (o->event == 0x16) {
-        save_menu_slot_bss_004A1008[0] += 8.0f;
+        save_menu_slot_bss_004A0FF0.alpha += 8.0f;
     }
-    Ui_SetAlphaClamped((s32)save_menu_slot_bss_004A1008[0]);
-    switch (save_menu_slot_bss_004A0FFC[0]) {
+    Ui_SetAlphaClamped((s32)save_menu_slot_bss_004A0FF0.alpha);
+    switch (save_menu_slot_bss_004A0FF0.scroll) {
     case 1:
         save_menu_slot_sbss_0020211C = Approachf(save_menu_slot_sbss_0020211C, 2.0f, 2.0f);
-        if (save_menu_slot_bss_004A100C[0] < 0.0f) {
-            save_menu_slot_bss_004A100C[0] = 10.0f;
-            save_menu_slot_bss_004A0FFC[0] = 10;
-            save_menu_slot_bss_004A0FF0[0] = 6;
+        if (save_menu_slot_bss_004A0FF0.scroll_time < 0.0f) {
+            save_menu_slot_bss_004A0FF0.scroll_time = 10.0f;
+            save_menu_slot_bss_004A0FF0.scroll = 10;
+            save_menu_slot_bss_004A0FF0.slot = 6;
             save_menu_slot_sbss_0020211C = 15.0f;
         } else {
-            save_menu_slot_bss_004A100C[0] -= 1.0f;
+            save_menu_slot_bss_004A0FF0.scroll_time -= 1.0f;
         }
         break;
     case 3:
         save_menu_slot_sbss_0020211C = Approachf(save_menu_slot_sbss_0020211C, 13.0f, 2.0f);
-        if (save_menu_slot_bss_004A100C[0] < 0.0f) {
-            save_menu_slot_bss_004A100C[0] = 10.0f;
+        if (save_menu_slot_bss_004A0FF0.scroll_time < 0.0f) {
+            save_menu_slot_bss_004A0FF0.scroll_time = 10.0f;
             save_menu_slot_sbss_0020211C = 0.0f;
-            save_menu_slot_bss_004A0FFC[0] = 10;
-            save_menu_slot_bss_004A0FF0[0] = 0;
+            save_menu_slot_bss_004A0FF0.scroll = 10;
+            save_menu_slot_bss_004A0FF0.slot = 0;
         } else {
-            save_menu_slot_bss_004A100C[0] -= 1.0f;
+            save_menu_slot_bss_004A0FF0.scroll_time -= 1.0f;
         }
         break;
     case 10:
         save_menu_slot_sbss_0020211C =
-                Approachf(save_menu_slot_sbss_0020211C, save_menu_slot_bss_004A0FF0[0] + 4, 5.0f);
-        if (save_menu_slot_bss_004A100C[0] < 0.0f) {
-            save_menu_slot_bss_004A0FFC[0] = 0;
-            save_menu_slot_bss_004A1010[0].f.b0 = 1;
+                Approachf(save_menu_slot_sbss_0020211C, save_menu_slot_bss_004A0FF0.slot + 4, 5.0f);
+        if (save_menu_slot_bss_004A0FF0.scroll_time < 0.0f) {
+            save_menu_slot_bss_004A0FF0.scroll = 0;
+            save_menu_slot_bss_004A0FF0.flags.f.b0 = 1;
         } else {
-            save_menu_slot_bss_004A100C[0] -= 1.0f;
+            save_menu_slot_bss_004A0FF0.scroll_time -= 1.0f;
         }
         break;
     default:
         save_menu_slot_sbss_0020211C =
                 save_menu_slot_sbss_0020211C -
-                (save_menu_slot_sbss_0020211C - (f32)(save_menu_slot_bss_004A0FF0[0] + 4)) / 4.0f;
+                (save_menu_slot_sbss_0020211C - (f32)(save_menu_slot_bss_004A0FF0.slot + 4)) / 4.0f;
         break;
     }
     i = 0;
@@ -139,8 +133,8 @@ void MenuProc_DrawItemList(MenuEvent *o) {
             j++;
         } while (j < l->count);
     }
-    Ui_DrawItemIconEx(o->unk_8 == 0xB, save_menu_slot_bss_004A1010[0].f.b1, 1, 7,
-            save_menu_slot_bss_004A0FF0[0]);
+    Ui_DrawItemIconEx(o->unk_8 == 0xB, save_menu_slot_bss_004A0FF0.flags.f.b1, 1, 7,
+            save_menu_slot_bss_004A0FF0.slot);
     Ui_BeginSprites();
     Ui_SetAlphaClamped(0x80);
 }
@@ -260,13 +254,13 @@ void SaveMenu_HandleEvent(MenuEvent *ev) {
     switch (ev->event) {
     case 0x19:
         save_menu_slot_sbss_0020211C = 0.0f;
-        save_menu_slot_bss_004A0FF0[0] = menu_proc_sbss_00202120[SaveSys_GetPort()];
-        save_menu_slot_bss_004A1010[0].f.b0 = 1;
-        save_menu_slot_bss_004A1008[0] = 0;
-        save_menu_slot_sbss_0020211C = save_menu_slot_bss_004A0FF0[0] + 1;
+        save_menu_slot_bss_004A0FF0.slot = menu_proc_sbss_00202120[SaveSys_GetPort()];
+        save_menu_slot_bss_004A0FF0.flags.f.b0 = 1;
+        save_menu_slot_bss_004A0FF0.alpha = 0;
+        save_menu_slot_sbss_0020211C = save_menu_slot_bss_004A0FF0.slot + 1;
         break;
     case 0x16:
-        if (save_menu_slot_bss_004A1010[0].f.b0) {
+        if (save_menu_slot_bss_004A0FF0.flags.f.b0) {
             SaveMenu_SelectSlot(ev);
             ev->buttons = 0;
         }
@@ -283,40 +277,40 @@ static void SaveMenu_SelectSlot(MenuEvent *o) {
         MenuProc_Set(&save_menu_slot_bss_004A0FC0, 0x79, 2, MenuProc_BackOnCancel, 0, 1.0f);
         MenuProc_Run(&save_menu_slot_bss_004A0FC0);
         o->unk_A = 1;
-        save_menu_slot_bss_004A0FF4[0] = 0;
-        save_menu_slot_bss_004A1000[0] = 0;
-        save_menu_slot_bss_004A1010[0].f.b0 = 0;
+        save_menu_slot_bss_004A0FF0.unk_4 = 0;
+        save_menu_slot_bss_004A0FF0.unk_10 = 0;
+        save_menu_slot_bss_004A0FF0.flags.f.b0 = 0;
     }
-    save_menu_slot_bss_004A1010[0].f.b1 = 1;
+    save_menu_slot_bss_004A0FF0.flags.f.b1 = 1;
     fl = o->buttons;
     if (fl & 0x10) {
-        save_menu_slot_bss_004A0FF0[0]--;
+        save_menu_slot_bss_004A0FF0.slot--;
         Snd_PlaySe(0x66, o->se_volume);
-        if (save_menu_slot_bss_004A0FF0[0] < 0) {
-            save_menu_slot_bss_004A100C[0] = 10.0f;
-            save_menu_slot_bss_004A0FFC[0] = 1;
-            save_menu_slot_bss_004A1010[0].f.b0 = 0;
+        if (save_menu_slot_bss_004A0FF0.slot < 0) {
+            save_menu_slot_bss_004A0FF0.scroll_time = 10.0f;
+            save_menu_slot_bss_004A0FF0.scroll = 1;
+            save_menu_slot_bss_004A0FF0.flags.f.b0 = 0;
         }
     } else if (fl & 0x40) {
-        save_menu_slot_bss_004A0FF0[0]++;
+        save_menu_slot_bss_004A0FF0.slot++;
         Snd_PlaySe(0x66, o->se_volume);
-        if (save_menu_slot_bss_004A0FF0[0] > 6) {
-            save_menu_slot_bss_004A100C[0] = 10.0f;
-            save_menu_slot_bss_004A0FFC[0] = 3;
-            save_menu_slot_bss_004A1010[0].f.b0 = 0;
+        if (save_menu_slot_bss_004A0FF0.slot > 6) {
+            save_menu_slot_bss_004A0FF0.scroll_time = 10.0f;
+            save_menu_slot_bss_004A0FF0.scroll = 3;
+            save_menu_slot_bss_004A0FF0.flags.f.b0 = 0;
         }
     } else if (fl & 0x2000) {
         SaveSys_GetSlotCount(&buf);
-        i = save_menu_slot_bss_004A0FF0[0];
+        i = save_menu_slot_bss_004A0FF0.slot;
         if (buf.arr[i] != 1 || card_options_004A0900[SaveSys_GetPort()].slots[i].location == 0 ||
-                Save_GetSlotInfo(0)[save_menu_slot_bss_004A0FF0[0]] != 0) {
+                Save_GetSlotInfo(0)[save_menu_slot_bss_004A0FF0.slot] != 0) {
             Snd_PlaySe(0x6B, o->se_volume);
         } else {
             Snd_PlaySe(0x67, o->se_volume);
             MenuProc_Set(&save_menu_slot_bss_004A0FC0, 0x71, 3, SaveMenu_ConfirmOverwrite, 0, 1.0f);
             MenuProc_Run(&save_menu_slot_bss_004A0FC0);
             o->unk_A = 1;
-            save_menu_slot_bss_004A1010[0].f.b0 = 0;
+            save_menu_slot_bss_004A0FF0.flags.f.b0 = 0;
         }
     } else if (fl & 0x4000) {
         o->unk_8 = MenuStack_Pop();
@@ -331,22 +325,22 @@ static void SaveMenu_ConfirmOverwrite(MenuEvent *o) {
         MenuProc_Set(&save_menu_slot_bss_004A0FC0, 0x79, 2, MenuProc_BackOnCancel, 0, 1.0f);
         MenuProc_Run(&save_menu_slot_bss_004A0FC0);
         o->unk_A = 1;
-        save_menu_slot_bss_004A0FF4[0] = 0;
-        save_menu_slot_bss_004A1000[0] = 0;
-        save_menu_slot_bss_004A1010[0].f.b0 = 0;
+        save_menu_slot_bss_004A0FF0.unk_4 = 0;
+        save_menu_slot_bss_004A0FF0.unk_10 = 0;
+        save_menu_slot_bss_004A0FF0.flags.f.b0 = 0;
     }
     if (o->buttons & 0x2000) {
         MenuProc_Set(&save_menu_slot_bss_004A0FC0, 0x6B, 0, SaveMenu_Save, 0, 1.0f);
         MenuProc_Run(&save_menu_slot_bss_004A0FC0);
         o->unk_A = 1;
-        save_menu_slot_bss_004A0FF4[0] = 0;
-        save_menu_slot_bss_004A0FF8[0] = 0;
-        save_menu_slot_bss_004A1000[0] = 0;
-        save_menu_slot_bss_004A1010[0].f.b0 = 0;
+        save_menu_slot_bss_004A0FF0.unk_4 = 0;
+        save_menu_slot_bss_004A0FF0.step = 0;
+        save_menu_slot_bss_004A0FF0.unk_10 = 0;
+        save_menu_slot_bss_004A0FF0.flags.f.b0 = 0;
         Snd_PlaySe(0x67, o->se_volume);
     }
     if (o->buttons & 0x4000) {
-        save_menu_slot_bss_004A1010[0].f.b0 = 1;
+        save_menu_slot_bss_004A0FF0.flags.f.b0 = 1;
         o->unk_A = 2;
         Snd_PlaySe(0x68, o->se_volume);
     }
@@ -373,39 +367,39 @@ static void SaveMenu_Save(MenuEvent *o) {
         MenuProc_Set(&save_menu_slot_bss_004A0FC0, 0x79, 2, MenuProc_BackOnCancel, 0, 1.0f);
         MenuProc_Run(&save_menu_slot_bss_004A0FC0);
         o->unk_A = 1;
-        save_menu_slot_bss_004A0FF4[0] = 0;
-        save_menu_slot_bss_004A1000[0] = 0;
-        save_menu_slot_bss_004A1010[0].f.b0 = 0;
+        save_menu_slot_bss_004A0FF0.unk_4 = 0;
+        save_menu_slot_bss_004A0FF0.unk_10 = 0;
+        save_menu_slot_bss_004A0FF0.flags.f.b0 = 0;
     }
-    save_menu_slot_bss_004A1010[0].f.b1 = 0;
-    switch (save_menu_slot_bss_004A0FF8[0]) {
+    save_menu_slot_bss_004A0FF0.flags.f.b1 = 0;
+    switch (save_menu_slot_bss_004A0FF0.step) {
     case 0:
         if (!SaveSys_StartRead(0, 0)) {
-            save_menu_slot_bss_004A0FF8[0]++;
+            save_menu_slot_bss_004A0FF0.step++;
         }
         break;
     case 1:
         SaveSys_GetRequest(&st);
         if (st == 0) {
-            save_menu_slot_bss_004A0FF8[0]++;
+            save_menu_slot_bss_004A0FF0.step++;
         }
         if (st == 1) {
             MenuProc_Set(&save_menu_slot_bss_004A0FC0, 0x79, 2, MenuProc_BackOnCancel, 0, 1.0f);
             MenuProc_Run(&save_menu_slot_bss_004A0FC0);
             o->unk_A = 1;
-            save_menu_slot_bss_004A0FF4[0] = 0;
-            save_menu_slot_bss_004A1000[0] = 0;
-            save_menu_slot_bss_004A1010[0].f.b0 = 0;
+            save_menu_slot_bss_004A0FF0.unk_4 = 0;
+            save_menu_slot_bss_004A0FF0.unk_10 = 0;
+            save_menu_slot_bss_004A0FF0.flags.f.b0 = 0;
         }
         break;
     case 2:
         SaveSys_GetSlotCount(&buf);
-        switch (buf.arr[save_menu_slot_bss_004A0FF0[0]]) {
+        switch (buf.arr[save_menu_slot_bss_004A0FF0.slot]) {
         case 2:
             MenuProc_Set(&save_menu_slot_bss_004A0FC0, 0x6C, 2, SaveMenu_ConfirmLoad, 0, 1.0f);
             MenuProc_Run(&save_menu_slot_bss_004A0FC0);
             o->unk_A = 1;
-            save_menu_slot_bss_004A1010[0].f.b0 = 0;
+            save_menu_slot_bss_004A0FF0.flags.f.b0 = 0;
             return;
         case 0:
             break;
@@ -414,11 +408,11 @@ static void SaveMenu_Save(MenuEvent *o) {
         }
         if (buf.xC == 1) {
             if (!SaveSys_StartWrite(-1, s0, 0xF0)) {
-                save_menu_slot_bss_004A0FF8[0]++;
+                save_menu_slot_bss_004A0FF0.step++;
             }
         } else {
-            save_menu_slot_bss_004A0FF8[0]++;
-            save_menu_slot_bss_004A0FF8[0]++;
+            save_menu_slot_bss_004A0FF0.step++;
+            save_menu_slot_bss_004A0FF0.step++;
         }
         break;
     case 3:
@@ -427,20 +421,20 @@ static void SaveMenu_Save(MenuEvent *o) {
             SaveSys_GetRequest(&st);
         } while (st == 2);
         if (st == 0) {
-            save_menu_slot_bss_004A0FF8[0]++;
+            save_menu_slot_bss_004A0FF0.step++;
         }
         if (st == 1) {
             MenuProc_Set(&save_menu_slot_bss_004A0FC0, 0x79, 2, MenuProc_BackOnCancel, 0, 1.0f);
             MenuProc_Run(&save_menu_slot_bss_004A0FC0);
             o->unk_A = 1;
-            save_menu_slot_bss_004A0FF4[0] = 0;
-            save_menu_slot_bss_004A1000[0] = 0;
-            save_menu_slot_bss_004A1010[0].f.b0 = 0;
+            save_menu_slot_bss_004A0FF0.unk_4 = 0;
+            save_menu_slot_bss_004A0FF0.unk_10 = 0;
+            save_menu_slot_bss_004A0FF0.flags.f.b0 = 0;
         }
         break;
     case 4:
-        if (!SaveSys_StartWrite(save_menu_slot_bss_004A0FF0[0], s1, 0x7C20)) {
-            save_menu_slot_bss_004A0FF8[0]++;
+        if (!SaveSys_StartWrite(save_menu_slot_bss_004A0FF0.slot, s1, 0x7C20)) {
+            save_menu_slot_bss_004A0FF0.step++;
         }
         break;
     case 5:
@@ -449,11 +443,11 @@ static void SaveMenu_Save(MenuEvent *o) {
             SaveSys_GetRequest(&st);
         } while (st == 2);
         if (st == 0) {
-            if (diff(&s0->slots[save_menu_slot_bss_004A0FF0[0]], &s1->player.summary)) {
+            if (diff(&s0->slots[save_menu_slot_bss_004A0FF0.slot], &s1->player.summary)) {
                 MenuProc_Set(&save_menu_slot_bss_004A0FC0, 0x6C, 2, SaveMenu_ConfirmLoad, 0, 1.0f);
                 MenuProc_Run(&save_menu_slot_bss_004A0FC0);
                 o->unk_A = 1;
-                save_menu_slot_bss_004A1010[0].f.b0 = 0;
+                save_menu_slot_bss_004A0FF0.flags.f.b0 = 0;
             } else {
                 MenuProc_Set(&save_menu_slot_bss_004A0FC0, 0x6D, 2, SaveMenu_Exit, 0, 1.0f);
                 MenuProc_Run(&save_menu_slot_bss_004A0FC0);
@@ -464,9 +458,9 @@ static void SaveMenu_Save(MenuEvent *o) {
             MenuProc_Set(&save_menu_slot_bss_004A0FC0, 0x79, 2, MenuProc_BackOnCancel, 0, 1.0f);
             MenuProc_Run(&save_menu_slot_bss_004A0FC0);
             o->unk_A = 1;
-            save_menu_slot_bss_004A0FF4[0] = 0;
-            save_menu_slot_bss_004A1000[0] = 0;
-            save_menu_slot_bss_004A1010[0].f.b0 = 0;
+            save_menu_slot_bss_004A0FF0.unk_4 = 0;
+            save_menu_slot_bss_004A0FF0.unk_10 = 0;
+            save_menu_slot_bss_004A0FF0.flags.f.b0 = 0;
         }
         break;
     }

@@ -64,7 +64,7 @@ f32 option_lerp_bss_004A10B0[0x4];
 /* .bss */
 MenuDialog option_bss_004A1080;
 GameOptions option_bss_004A1070;
-SaveMenuState option_bss_004A1050;
+CardMenuState option_bss_004A1050;
 s32 option_sbss_00202130;
 UiColor option_sbss_0020212C;
 s32 option_sbss_00202128;

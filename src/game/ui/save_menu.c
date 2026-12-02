@@ -14,13 +14,13 @@ void SaveMenu_ConfirmLoad(MenuEvent *o) {
         MenuProc_Set(&save_menu_slot_bss_004A0FC0, 0x79, 2, MenuProc_BackOnCancel, 0, 1.0f);
         MenuProc_Run(&save_menu_slot_bss_004A0FC0);
         o->unk_A = 1;
-        save_menu_slot_bss_004A0FF4[0] = 0;
-        save_menu_slot_bss_004A1000[0] = 0;
-        save_menu_slot_bss_004A1010[0].f.b0 = 0;
+        save_menu_slot_bss_004A0FF0.unk_4 = 0;
+        save_menu_slot_bss_004A0FF0.unk_10 = 0;
+        save_menu_slot_bss_004A0FF0.flags.f.b0 = 0;
     }
     if (o->buttons & 0x2000) {
         o->unk_A = 2;
-        save_menu_slot_bss_004A1010[0].f.b0 = 1;
+        save_menu_slot_bss_004A0FF0.flags.f.b0 = 1;
         Snd_PlaySe(0x67, o->se_volume);
     }
 }
@@ -29,9 +29,9 @@ void SaveMenu_Exit(MenuEvent *o) {
     if (o->buttons & 0x2000) {
         o->unk_A = 2;
         o->unk_14.f.b2 = 1;
-        save_menu_slot_bss_004A1010[0].f.b0 = 0;
+        save_menu_slot_bss_004A0FF0.flags.f.b0 = 0;
         Strm_SetFadeStep(-0x666);
-        menu_proc_sbss_00202120[SaveSys_GetPort()] = save_menu_slot_bss_004A0FF0[0];
+        menu_proc_sbss_00202120[SaveSys_GetPort()] = save_menu_slot_bss_004A0FF0.slot;
         Snd_PlaySe(0x67, o->se_volume);
     }
 }

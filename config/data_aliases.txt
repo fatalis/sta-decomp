@@ -291,10 +291,6 @@ glow_init_bss_0030D588 = glow_init_bss_0030D180 + 0x408;
 /* ui_anim_bss_00486980 */
 ui_anim_bss_00486984 = ui_anim_bss_00486980 + 0x4;
 ui_anim_bss_00486988 = ui_anim_bss_00486980 + 0x8;
-/* load_menu_bss_004A1120 */
-load_menu_bss_004A1124 = load_menu_bss_004A1120 + 0x4;
-load_menu_bss_004A1128 = load_menu_bss_004A1120 + 0x8;
-load_menu_bss_004A112C = load_menu_bss_004A1120 + 0xC;
 /* D_004A32B0 */
 pause_menu_entry_bss_004A32C8 = D_004A32B0 + 0x18;
 /* shop_bss_004A3310 */
@@ -345,24 +341,6 @@ menu_bss_004A0B0C = D_004A0AF0 + 0x1C;
 message_bss_004A0F54 = message_bss_004A0B50 + 0x404;
 message_bss_004A0F58 = message_bss_004A0B50 + 0x408;
 message_bss_004A0F5C = message_bss_004A0B50 + 0x40C;
-/* save_menu_slot_bss_004A0FF0 */
-save_menu_slot_bss_004A0FF4 = save_menu_slot_bss_004A0FF0 + 0x4;
-save_menu_slot_bss_004A0FF8 = save_menu_slot_bss_004A0FF0 + 0x8;
-save_menu_slot_bss_004A0FFC = save_menu_slot_bss_004A0FF0 + 0xC;
-/* save_menu_slot_bss_004A1000 */
-save_menu_slot_bss_004A1008 = save_menu_slot_bss_004A1000 + 0x8;
-save_menu_slot_bss_004A100C = save_menu_slot_bss_004A1000 + 0xC;
-/* load_menu_bss_004A1130 */
-load_menu_bss_004A1138 = load_menu_bss_004A1130 + 0x8;
-load_menu_bss_004A113C = load_menu_bss_004A1130 + 0xC;
-/* load_menu_bss_004A1180 */
-load_menu_bss_004A1184 = load_menu_bss_004A1180 + 0x4;
-load_menu_bss_004A1188 = load_menu_bss_004A1180 + 0x8;
-load_menu_bss_004A118C = load_menu_bss_004A1180 + 0xC;
-/* load_menu_bss_004A1190 */
-load_menu_bss_004A1194 = load_menu_bss_004A1190 + 0x4;
-load_menu_bss_004A1198 = load_menu_bss_004A1190 + 0x8;
-load_menu_bss_004A119C = load_menu_bss_004A1190 + 0xC;
 /* databook_item_draw_bss_004A1430 */
 databook_item_draw_bss_004A1434 = databook_item_draw_bss_004A1430 + 0x4;
 databook_item_draw_bss_004A1438 = databook_item_draw_bss_004A1430 + 0x8;
