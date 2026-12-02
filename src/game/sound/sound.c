@@ -457,7 +457,7 @@ void Snd_Update(void) {
             snd_state.bgm_playing = 0;
         }
     }
-    Bgm_UpdateWrap();
+    Bgm_TickWrap();
     ch = snd_channels;
     i = 0;
     params = snd_voice_params;

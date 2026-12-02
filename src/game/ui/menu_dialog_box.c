@@ -69,7 +69,7 @@ void MenuDialog_Open(MenuDialog *d) {
     }
 }
 
-Mtx2 menu_proc_draw_confirm_identity = { { 1.0f, 0.0f, 0.0f, 1.0f }, 0.0f, 0.0f };
+Mtx2 menu_dialog_sprite_identity = { { 1.0f, 0.0f, 0.0f, 1.0f }, 0.0f, 0.0f };
 
 static inline void Str_Append(char *dst, const char *src) {
     s32 len = strlen(src);
@@ -86,7 +86,7 @@ static void MenuDialog_DrawSprite(UiSpriteDraw *sprite, s32 id, u32 mode, MenuDi
     col.w = 0x80808080;
     col.b[3] = col.b[3] * dlg->alpha / 127;
     if (mode < 500) {
-        m = menu_proc_draw_confirm_identity;
+        m = menu_dialog_sprite_identity;
         m.x = sprite->x;
         m.y = sprite->y;
         col = sprite->color;

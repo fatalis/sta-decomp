@@ -167,7 +167,7 @@ void MapCmd_RotateObject(ScriptCmd *cmd);
 void MapCmd_SetLightDefB(ScriptCmd *cmd);
 void *Script_GetArgPtr(ScriptCmd *cmd, s32 i);
 void MapCmd_SetBgColor(ScriptCmd *cmd);
-void MapCmd_SetCameraParams(ScriptCmd *cmd);
+void MapCmd_ShakeCamera(ScriptCmd *cmd);
 void MapCmd_SetObjectLight(ScriptCmd *cmd);
 void MapCmd_SpawnItem(ScriptCmd *cmd);
 void MapCmd_SetFlag2034(ScriptCmd *cmd);

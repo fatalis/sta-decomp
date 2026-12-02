@@ -396,7 +396,7 @@ s32 Bgm_SetTrackParam(s32 port, void *data_in, s32 size, s32 param, u16 vol_r, u
     return 1;
 }
 
-void Bgm_UpdateWrap(void) {
+void Bgm_TickWrap(void) {
     Bgm_Tick();
 }
 

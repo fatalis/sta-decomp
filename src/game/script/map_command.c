@@ -1774,7 +1774,7 @@ void MapCmd_GetObjectPos(ScriptCmd *cmd) {
     *out_z = mtx[3][2];
 }
 
-void MapCmd_SetCameraParams(ScriptCmd *cmd) {
+void MapCmd_ShakeCamera(ScriptCmd *cmd) {
     Camera_StartShake(cmd->args[0].v.f, cmd->args[1].v.f, cmd->args[2].v.f, cmd->args[3].v.f);
 }
 
@@ -2194,7 +2194,7 @@ Fn map_cmd_table[0x64] = { (Fn)MapCmd_ShowMapMessage, (Fn)MapCmd_ShowMessage,
     (Fn)MapCmd_GetObjectAnimLength, (Fn)MapCmd_ResetObject, (Fn)MapCmd_TriggerObject,
     (Fn)MapCmd_SetObjectAnimFrame, (Fn)MapCmd_GetBonePos, (Fn)MapCmd_SetObjectFlag,
     (Fn)MapCmd_GetFloorEntry, (Fn)MapCmd_GetFloorPart, (Fn)MapCmd_SpawnSfx, (Fn)MapCmd_Vibrate,
-    (Fn)MapCmd_SetCameraParams, (Fn)MapCmd_GetObjectPos, (Fn)MapCmd_SetObjectPos,
+    (Fn)MapCmd_ShakeCamera, (Fn)MapCmd_GetObjectPos, (Fn)MapCmd_SetObjectPos,
     (Fn)MapCmd_GetNewGamePlus, (Fn)MapCmd_MoveObject, (Fn)MapCmd_RotateObjectRel,
     (Fn)MapCmd_RotateObject, (Fn)MapCmd_SetObjectsAlpha, (Fn)MapCmd_SetObjectAlpha,
     (Fn)MapCmd_GetPlayerPos, (Fn)MapCmd_GetHp, (Fn)MapCmd_GetPlayerYaw, (Fn)MapCmd_ConvertIntFloat,

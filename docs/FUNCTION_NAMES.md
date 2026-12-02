@@ -13,8 +13,8 @@ How sure the name is accurate and representative:
 | ---: | --- | ---: |
 | 3 | clear evidence in the function itself (file-path strings, SDK calls, an unambiguous body) | 173 |
 | 2 | well supported by its callees and callers, or by the game data its body reads | 930 |
-| 1 | subsystem clear, exact role guessed; or a purely mechanical name (`Enemy_Get5B4b5`) | 500 |
-| 0 | best guess from shape and callees | 620 |
+| 1 | subsystem clear, exact role guessed; or a purely mechanical name (`Enemy_Get5B4b5`) | 501 |
+| 0 | best guess from shape and callees | 619 |
 
 Evidence is what this repository's code and the retail disc show. A name
 shared with another game's decompilation (King's Field IV) is not evidence on
@@ -987,6 +987,8 @@ A certainty change without a rename is logged the same way.
 | 2026-12-02 | `001B9360` | `Chest_CheckOpen` -> `MapObj_OpenFacingChest`, 0 -> 1 | for the type-5 object the player faces: plays motion 10 and records it opened the first time, shows message 0xCA when it was emptied or its item cannot be obtained (0xCC when it cannot be carried), else spawns the item at it and returns it as Player_TryPickup's pickup target |
 | 2026-12-02 | `001BC7A0` | `Hud_DrawWarning` -> `Hud_DrawStatusTint`, 0 -> 2 | Hud_DrawOverlay passes the worst status and its level; each status (0 Poison, 1 Paralyze, 3 Gravity, 4 Curse, 5 Seal, 7 overweight) picks a colour drawn over the whole screen, pulsing every 60 or 20 frames by level |
 | 2026-12-02 | `001C9B60` | `Player_GetBodyState` -> `Player_GetCtl`, 1 -> 2 | returns &player_actor->body->ctl, the player's ActorCtl, or NULL; the static inline copy in actor.h that carried this name is now Player_GetCtlInline |
+| 2026-12-02 | `0017DB40` | `MapCmd_SetCameraParams` -> `MapCmd_ShakeCamera`, 2 -> 2 | passes its four float arguments to Camera_StartShake (amplitudes x and y, decay, frames); its name was given when that callee was still Camera_SetParams |
+| 2026-12-02 | `001D9990` | `Bgm_UpdateWrap` -> `Bgm_TickWrap`, 0 -> 1 | its body is a call of Bgm_Tick; the name it wrapped, Bgm_Update, is now Bgm_StopAfterFade, a different function |
 
 ## Functions
 
@@ -2035,7 +2037,7 @@ A certainty change without a rename is logged the same way.
 | `0017D930` | MapCmd_GetNewGamePlus | 3 | stores Save_GetNewGamePlus() |
 | `0017D960` | MapCmd_SetObjectPos | 2 | sets the translation of the object's transform (MapObj_GetTransform/SetTransform) to args 2-4: an absolute position, not a relative move |
 | `0017DA60` | MapCmd_GetObjectPos | 2 | stores the translation row of MapObj_GetTransform(arg 0, arg 1), the object's MapObjState.transform (runs after MapCmd_GetObjectPos became MapCmd_GetBonePos) |
-| `0017DB40` | MapCmd_SetCameraParams | 2 | passes its four float arguments to Camera_SetParams |
+| `0017DB40` | MapCmd_ShakeCamera | 2 | passes its four float arguments to Camera_StartShake (amplitudes x and y, decay, frames); its name was given when that callee was still Camera_SetParams |
 | `0017DB60` | MapCmd_Vibrate | 1 |  |
 | `0017DC00` | MapCmd_SpawnSfx | 2 | calls MapObj_SpawnSfx(arg 0, arg 1, &pos, &dir) with two vectors from args 2-7 |
 | `0017DC70` | MapCmd_GetFloorPart | 2 | stores MapObj_GetFloorPart(&area_id), the part the player stands on, or -1 when the player's area is not arg 1 |
@@ -2933,7 +2935,7 @@ A certainty change without a rename is logged the same way.
 | `001D97A0` | Bgm_Resume | 0 |  |
 | `001D9820` | Bgm_ApplyVolume | 0 |  |
 | `001D98D0` | Bgm_SetTrackParam | 0 |  |
-| `001D9990` | Bgm_UpdateWrap | 0 |  |
+| `001D9990` | Bgm_TickWrap | 1 | its body is a call of Bgm_Tick; the name it wrapped, Bgm_Update, is now Bgm_StopAfterFade, a different function |
 | `001D99A0` | Bgm_Init | 0 |  |
 | `001D9A80` | Bgm_Tick | 0 |  |
 | `001D9BC0` | Bgm_DmaChunk | 0 |  |

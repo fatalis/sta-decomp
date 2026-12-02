@@ -36,7 +36,7 @@ s32 Bgm_Poll(void);
 s32 Bgm_Resume(void);
 void Bgm_SetVolume(u16 volume0, u16 volume1);
 s32 Bgm_Stop(void);
-void Bgm_UpdateWrap(void);
+void Bgm_TickWrap(void);
 s32 Bgm_StopAfterFade(void);
 void MapSe_Flush(void);
 s32 MapSe_IsReady(void);
