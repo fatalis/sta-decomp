@@ -49,6 +49,8 @@ struct Obj3D *Chest_CheckOpen(void);
 void MapObj_GetNodeMatrix(s32 id, s32 key, Mtx *out);
 void MapObj_SetNodeMatrixB(s32 id, s32 key, Mtx *m);
 void MapObj_PlayAnim(s32 id, s32 key);
+void MapObj_SetAnimState(s32 arg0, s32 arg1, s32 arg2);
+s32 MapObj_SetNodeFlag(s32 arg0, s32 arg1, s32 arg2);
 void MapObj_StopAnim(s32 id, s32 key);
 void MapObj_SnapToGround(f32 *pos, f32 *rot, f32 scale, f32 max_height);
 

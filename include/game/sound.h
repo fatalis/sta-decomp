@@ -122,6 +122,7 @@ void Snd_SetOutputMode(s32);
 void Snd_SetSeVolume(s32 arg0);
 void Snd_SetStreamId(s32);
 void Snd_StartStream1(s32);
+void Snd_StartStream2(void);
 void Snd_StopAll(void);
 void Snd_StopStream3(void);
 s32 Snd_StopStream(s32);

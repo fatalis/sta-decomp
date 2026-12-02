@@ -53,6 +53,7 @@ extern MapObjArea *
 
 s16 Map_GetLightIndex(s32 id, s32 base);
 void Map_RecenterWorld(void);
+void Map_SetVar(s32 arg0, s32 arg1);
 void Map_SetupAmbient(void);
 void Map_StreamFlush(void);
 void Map_FreeAll(void);

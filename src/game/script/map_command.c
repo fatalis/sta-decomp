@@ -656,7 +656,7 @@ void MapCmd_GetDoorState(ScriptCmd *o) {
 }
 
 void MapCmd_SetDoor(ScriptCmd *arg0) {
-    MapObj_SetAnimState((s32)arg0->args[0].v.uc, (s32)arg0->args[1].v.uc, (s32)arg0->args[2].v.uc);
+    MapObj_SetAnimState(arg0->args[0].v.uc, arg0->args[1].v.uc, arg0->args[2].v.uc);
 }
 
 void MapCmd_GetValue(ScriptCmd *a) {

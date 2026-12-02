@@ -298,7 +298,7 @@ MapObjArea **Map_FindLoaded(MapObjArea *arg0) {
     return NULL;
 }
 
-void Map_SetVar(s32 arg0, s16 arg1) {
+void Map_SetVar(s32 arg0, s32 arg1) {
     MapObjArea *r = 0;
 
     if ((map_areas[0] ? (*map_areas[0])->flags.f.b0 != 0 : 0) && (*map_areas[0])->id == arg0) {

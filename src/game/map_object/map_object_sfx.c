@@ -230,7 +230,7 @@ static inline MapPart *findE(MapObjArea *obj, s32 key) {
     return NULL;
 }
 
-s32 MapObj_SetNodeFlag(s32 arg0, s32 arg1, s8 arg2) {
+s32 MapObj_SetNodeFlag(s32 arg0, s32 arg1, s32 arg2) {
     MapPart *e = findE(findObj_MapObj_SetNodeFlag(arg0), arg1);
 
     if (e == NULL) {
