@@ -4,11 +4,7 @@
 #include "sdk/math.h"
 #include "game/ui.h"
 
-typedef struct {
-    Qword q[9];
-} E;
-
-Qword ui_gauge_bss_0048C4B0[0x990 / sizeof(Qword)];
+Qword ui_gauge_bss_0048C4B0[17 * 9];
 s32 ui_draw_sbss_0020206C;
 
 // mwcc=mwcps2-3.0b38-030307
@@ -127,7 +123,7 @@ void Ui_DrawSprite(
         Ui_BeginSprites();
         ui_draw_sdata_00201CD4 = tex;
     }
-    p = ((Qword(*)[9])ui_gauge_bss_0048C4B0)[ui_draw_sbss_0020206C];
+    p = &ui_gauge_bss_0048C4B0[ui_draw_sbss_0020206C * 9];
     q.w[0] = (((color->b[3] * ui_draw_sdata_00201CD8) / 128) << 24) | (color->b[2] << 16) |
              (color->b[1] << 8) | color->b[0];
     q.w[1] = 0;
@@ -190,7 +186,7 @@ void Ui_SetAlphaClamped(s32 v) {
 void Ui_DrawSpriteRotated(
         Texture *tex, const f32 *r, const f32 *uv, const UiColor *color, f32 ang, s32 unused) {
     f32 cx, cy, hw, hh, s, c;
-    E *e;
+    Qword *e;
     Qword q;
 
     if (color->b[3] < 2) {
@@ -200,7 +196,7 @@ void Ui_DrawSpriteRotated(
         Ui_BeginSprites();
         ui_draw_sdata_00201CD4 = tex;
     }
-    e = ((E *)ui_gauge_bss_0048C4B0) + ui_draw_sbss_0020206C;
+    e = &ui_gauge_bss_0048C4B0[ui_draw_sbss_0020206C * 9];
     hw = 0.5f * (r[2] - r[0]);
     hh = 0.5f * (r[3] - r[1]);
     cx = r[0] + hw;
@@ -213,47 +209,47 @@ void Ui_DrawSpriteRotated(
     q.w[1] = 0;
     q.w[2] = 1;
     q.w[3] = 0;
-    e->q[0] = q;
+    e[0] = q;
     q.w[0] = (u32)(16.0f * uv[0]) + 8;
     q.w[1] = (u32)(16.0f * uv[1]) + 8;
     q.w[2] = 0;
     q.w[3] = 0;
-    e->q[1] = q;
+    e[1] = q;
     q.w[0] = (u32)(16.0f * (cx + (c * -hw - s * -hh))) + 0x6C00;
     q.w[1] = (u32)(16.0f * (cy + (s * -hw + c * -hh))) + 0x7200;
     q.w[2] = 0x10;
     q.w[3] = -1;
-    e->q[2] = q;
+    e[2] = q;
     q.w[0] = (u32)(16.0f * uv[0]) + 8;
     q.w[1] = (u32)(16.0f * (uv[1] + uv[3])) + 8;
     q.w[2] = 0;
     q.w[3] = 0;
-    e->q[3] = q;
+    e[3] = q;
     q.w[0] = (u32)(16.0f * (cx + (c * -hw - s * hh))) + 0x6C00;
     q.w[1] = (u32)(16.0f * (cy + (s * -hw + c * hh))) + 0x7200;
     q.w[2] = 0x10;
     q.w[3] = -1;
-    e->q[4] = q;
+    e[4] = q;
     q.w[0] = (u32)(16.0f * (uv[2] + uv[0])) + 8;
     q.w[1] = (u32)(16.0f * uv[1]) + 8;
     q.w[2] = 0;
     q.w[3] = 0;
-    e->q[5] = q;
+    e[5] = q;
     q.w[0] = (u32)(16.0f * (cx + (c * hw - s * -hh))) + 0x6C00;
     q.w[1] = (u32)(16.0f * (cy + (s * hw + c * -hh))) + 0x7200;
     q.w[2] = 0x10;
     q.w[3] = 0;
-    e->q[6] = q;
+    e[6] = q;
     q.w[0] = (u32)(16.0f * (uv[2] + uv[0])) + 8;
     q.w[1] = (u32)(16.0f * (uv[3] + uv[1])) + 8;
     q.w[2] = 0;
     q.w[3] = 0;
-    e->q[7] = q;
+    e[7] = q;
     q.w[0] = (u32)(16.0f * (cx + (c * hw - s * hh))) + 0x6C00;
     q.w[1] = (u32)(16.0f * (cy + (s * hw + c * hh))) + 0x7200;
     q.w[2] = 0x10;
     q.w[3] = 0;
-    e->q[8] = q;
+    e[8] = q;
     ui_draw_sbss_0020206C++;
 }
 

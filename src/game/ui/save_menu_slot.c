@@ -5,16 +5,12 @@
 #include "sdk/stdio.h"
 #include "game/sound.h"
 
-typedef union {
-    u32 w;
-    u8 c[4];
-} Col_MenuProc_DrawItemList;
-
+/* The save slot each row of the slot list shows (-1: none). */
 typedef struct {
-    s32 v[8];
-} Tbl;
+    s32 slot[8];
+} SlotRows;
 
-extern Tbl save_menu_slot_data_001F2A30;
+extern SlotRows save_menu_slot_data_001F2A30;
 
 static void SaveMenu_DrawSlotInfo(UiSpriteDraw *o, s32 unused, u32 id, s32 n);
 static void Menu_LerpLayout(f32 *a0, f32 *a1, u8 *a2, f32 f);
@@ -32,7 +28,7 @@ void MenuProc_DrawItemList(MenuEvent *o) {
     f32 x;
     f32 y;
     UiColor c;
-    Tbl tbl;
+    SlotRows rows;
     UiElem it;
     UiList *l;
     UiSpriteGroup *base;
@@ -44,7 +40,7 @@ void MenuProc_DrawItemList(MenuEvent *o) {
     s32 t;
     u32 k;
 
-    tbl = save_menu_slot_data_001F2A30;
+    rows = save_menu_slot_data_001F2A30;
     l = MenuLayout_Get(4)->lists[1];
     base = MenuLayout_GetGroups(4);
     Menu_SetFlags(8);
@@ -94,7 +90,7 @@ void MenuProc_DrawItemList(MenuEvent *o) {
     }
     i = 0;
     v = (s32)save_menu_slot_sbss_0020211C;
-    p = tbl.v;
+    p = rows.slot;
     for (; i < 5; i++) {
         if (v - 5 >= 0 && v - 5 < 7) {
             *p = v - 5;
@@ -113,7 +109,7 @@ void MenuProc_DrawItemList(MenuEvent *o) {
             it.x = x;
             it.y = y;
             it.color = c;
-            t = tbl.v[((s32)save_menu_slot_sbss_0020211C + j) % l->count];
+            t = rows.slot[((s32)save_menu_slot_sbss_0020211C + j) % l->count];
             if (t != -1) {
                 Ui_DrawList(&it, &base[it.group], SaveMenu_DrawSlotInfo, t);
             }
@@ -465,4 +461,4 @@ void MenuProc_BackOnCancel(MenuEvent *o) {
 }
 
 /* .data */
-Tbl save_menu_slot_data_001F2A30 = { -1, 0, 0, 0, 0, 0, 0, 0 };
+SlotRows save_menu_slot_data_001F2A30 = { -1, 0, 0, 0, 0, 0, 0, 0 };

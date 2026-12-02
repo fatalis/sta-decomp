@@ -111,7 +111,7 @@ static void MenuProc_DrawScrolled(UiSpriteDraw *a0, s32 a1, u32 n);
 static void MenuProc_DrawGauge(UiSpriteDraw *o, s32 a1, u32 mode, u32 a3);
 static void MenuProc_DrawHpMp(UiSpriteDraw *o, s32 a1, u32 mode, s16 *a3);
 static void MenuProc_DrawItemStats(UiSpriteDraw *o, s32 a1, u32 mode, s32 id);
-static void MenuProc_DrawWeight(UiSpriteDraw *o, s32 a1, u32 mode, Stats_MenuProc_DrawWeight *a3);
+static void MenuProc_DrawWeight(UiSpriteDraw *o, s32 a1, u32 mode, ActorCtl *a3);
 
 Mtx2 ui_gauge_data_001F2630 = { { 1.0f, 0.0f, 0.0f, 1.0f }, 0.0f, 0.0f };
 Mtx2 ui_gauge_data_001F2650 = { { 1.0f, 0.0f, 0.0f, 1.0f }, 0.0f, 0.0f };
@@ -1121,7 +1121,7 @@ static inline f32 d2d_Menu_DrawRingE(f32 x, f32 y, f32 cx, f32 cy) {
     return sqrtf(u * u + v * v);
 }
 
-void Menu_DrawRingE(f32 f, Stats_MenuProc_DrawWeight *w) {
+void Menu_DrawRingE(f32 f, ActorCtl *w) {
     UiElem el;
     u32 i;
     UiList *list;
@@ -1182,7 +1182,7 @@ static inline void txt_MenuProc_DrawWeight(s8 *s, UiColor c, UiSpriteDraw *o, s3
     }
 }
 
-static void MenuProc_DrawWeight(UiSpriteDraw *o, s32 a1, u32 mode, Stats_MenuProc_DrawWeight *a3) {
+static void MenuProc_DrawWeight(UiSpriteDraw *o, s32 a1, u32 mode, ActorCtl *a3) {
     Mtx2 buf;
     UiColor col;
     s32 i;
@@ -1245,19 +1245,19 @@ static void MenuProc_DrawWeight(UiSpriteDraw *o, s32 a1, u32 mode, Stats_MenuPro
         Ui_DrawSprite(g->tex, g->rect, g->uv.v, &col, &buf, 0);
         break;
     case 302:
-        if (a3->max < 0) {
-            a3->max = 0;
+        if ((s16)a3->weight < 0) {
+            a3->weight = 0;
         }
-        if (a3->max > 999) {
-            a3->max = 999;
+        if ((s16)a3->weight > 999) {
+            a3->weight = 999;
         }
-        if (a3->hp < 0) {
-            a3->hp = 0;
+        if ((s16)a3->weight_limit < 0) {
+            a3->weight_limit = 0;
         }
-        if (a3->hp > 999) {
-            a3->hp = 999;
+        if ((s16)a3->weight_limit > 999) {
+            a3->weight_limit = 999;
         }
-        if ((u16)a3->max > (u16)a3->hp) {
+        if (a3->weight > a3->weight_limit) {
             col.w = 0x80404080;
         } else {
             col.w = 0x80808080;
@@ -1265,24 +1265,24 @@ static void MenuProc_DrawWeight(UiSpriteDraw *o, s32 a1, u32 mode, Stats_MenuPro
         /* float to double: fptodp calls generated with stale argument registers
          * (tools/mwcc_state.py, config/game_cflags.txt); here that reaches back
          * to the function's entry, where a0 and a1 stay unused */
-        sprintf(ui_gauge_bss_0048CE40, ("%3.1f"), (u16)a3->max / 10.0f);
+        sprintf(ui_gauge_bss_0048CE40, ("%3.1f"), a3->weight / 10.0f);
         txt_MenuProc_DrawWeight(ui_gauge_bss_0048CE40, col, o, 2, 0.8f);
         break;
     case 303:
-        if (a3->max < 0) {
-            a3->max = 0;
+        if ((s16)a3->weight < 0) {
+            a3->weight = 0;
         }
-        if (a3->max > 999) {
-            a3->max = 999;
+        if ((s16)a3->weight > 999) {
+            a3->weight = 999;
         }
-        if (a3->hp < 0) {
-            a3->hp = 0;
+        if ((s16)a3->weight_limit < 0) {
+            a3->weight_limit = 0;
         }
-        if (a3->hp > 999) {
-            a3->hp = 999;
+        if ((s16)a3->weight_limit > 999) {
+            a3->weight_limit = 999;
         }
         col.w = 0x80808080;
-        sprintf(ui_gauge_bss_0048CE40, "/%3.1f", (u16)a3->hp / 10.0f);
+        sprintf(ui_gauge_bss_0048CE40, "/%3.1f", a3->weight_limit / 10.0f);
         txt_MenuProc_DrawWeight(ui_gauge_bss_0048CE40, col, o, 0, 0.8f);
         break;
     case 304:

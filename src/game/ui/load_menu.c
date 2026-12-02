@@ -8,12 +8,7 @@
 #include "game/sound.h"
 #include "game/math.h"
 
-typedef struct {
-    s32 v[5];
-} T5;
-
 Mtx2 load_menu_data_001F2DA0 = { { 1.0f, 0.0f, 0.0f, 1.0f }, 0.0f, 0.0f };
-T5 D_001F2DC0 = { -1, 0, 0, 0, 0 };
 CardMenuState load_menu_bss_004A1180;
 MenuDialog load_menu_bss_004A1150;
 SlotMenuState load_menu_bss_004A1120;
@@ -25,7 +20,7 @@ void LoadMenu_DrawList(MenuEvent *o) {
     f32 x;
     f32 y;
     UiColor z;
-    T5 tbl;
+    s32 tbl[5] = { -1, 0, 0, 0, 0 };
     UiElem ob;
     UiList *l;
     UiSpriteGroup *t;
@@ -35,7 +30,6 @@ void LoadMenu_DrawList(MenuEvent *o) {
     s32 n;
     s32 v;
 
-    tbl = D_001F2DC0;
     l = MenuLayout_Get(4)->lists[1];
     t = MenuLayout_GetGroups(4);
     Menu_SetFlags(8);
@@ -87,9 +81,9 @@ void LoadMenu_DrawList(MenuEvent *o) {
     for (i = 0; i < 5; i++) {
         v = n - 5;
         if (v >= 0 && v < 7) {
-            tbl.v[i] = v;
+            tbl[i] = v;
         } else {
-            tbl.v[i] = -1;
+            tbl[i] = -1;
         }
         n++;
     }
@@ -105,8 +99,8 @@ void LoadMenu_DrawList(MenuEvent *o) {
                 ob.x = x;
                 ob.y = y;
                 ob.color = z;
-                if (tbl.v[k = ((s32)load_menu_draw_sbss_0020213C + j) % l->count] != -1) {
-                    Ui_DrawList(&ob, &t[ob.group], LoadMenu_DrawSlotInfo, tbl.v[k]);
+                if (tbl[k = ((s32)load_menu_draw_sbss_0020213C + j) % l->count] != -1) {
+                    Ui_DrawList(&ob, &t[ob.group], LoadMenu_DrawSlotInfo, tbl[k]);
                 }
             }
             j++;
@@ -118,11 +112,6 @@ void LoadMenu_DrawList(MenuEvent *o) {
     Menu_DrawBackground(0);
     Ui_SetAlphaClamped(0x80);
 }
-
-typedef struct {
-    Flags8 f;
-    u8 pad[3];
-} Rec4b;
 
 static void LoadMenu_SelectSlot(MenuEvent *o);
 static void LoadMenu_CheckCard(MenuEvent *o, s32 a1);

@@ -14,7 +14,13 @@ s32 PlayerData_GetCunes(void);
 static void ShopProc_DrawItemInfo(UiSpriteDraw *o, s32 kind, u32 id, s32 a3);
 static void ShopProc_DrawItemStats(UiSpriteDraw *o, s32 a1, u32 mode, s32 id);
 static void ShopProc_DrawCommand(UiSpriteDraw *o, s32 sel, u32 id, u32 n);
-static void MenuProc_DrawLabel(UiSpriteDraw *o, s32 a1, u32 mode, Rec4c a3);
+
+/* What Menu_DrawItemFrame hands its label proc, by value: a message id. */
+typedef struct {
+    s32 id;
+} MsgId;
+
+static void MenuProc_DrawLabel(UiSpriteDraw *o, s32 a1, u32 mode, MsgId arg);
 
 /* .bss */
 UiElem shop_menu_bss_004BABE0;
@@ -734,10 +740,10 @@ void Menu_DrawItemFrame(f32 f, s32 a0) {
 
 Mtx2 D_001F3A30 = { { 1.0f, 0.0f, 0.0f, 1.0f }, 0.0f, 0.0f };
 
-static void MenuProc_DrawLabel(UiSpriteDraw *o, s32 a1, u32 mode, Rec4c a3) {
+static void MenuProc_DrawLabel(UiSpriteDraw *o, s32 a1, u32 mode, MsgId arg) {
     Mtx2 buf;
     UiColor col;
-    s32 id = a3.w;
+    s32 id = arg.id;
 
     if (mode < 0x2BC) {
         buf = D_001F3A30;

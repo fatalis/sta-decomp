@@ -32,7 +32,7 @@ typedef struct {
 } ActorMotion;
 
 /* Motion/collision state inside ActorBody. The player's goes on from 0x360. */
-typedef struct {
+typedef struct ActorCtl {
     f32 scale[3]; /* 0x000 Enemy_UpdateModelMatrix puts them on the matrix diagonal */
     MdlRes **model; /* 0x00C the actor's unk_4 */
     struct ActorBody *base; /* 0x010 */

@@ -2834,7 +2834,6 @@ option_data_001F2D60 = 0x001F2D60; // size:0x20
 option_data_001F2D80 = 0x001F2D80; // size:0x10
 option_data_001F2D90 = 0x001F2D90; // size:0x10
 load_menu_data_001F2DA0 = 0x001F2DA0; // size:0x18
-D_001F2DC0 = 0x001F2DC0; // size:0x14
 databook_data_001F2E00 = 0x001F2E00; // size:0x40
 databook_data_001F2E40 = 0x001F2E40; // size:0x20
 databook_data_001F2E60 = 0x001F2E60; // size:0x10
