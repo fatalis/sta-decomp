@@ -28,7 +28,6 @@ static void MapObj_InitAnim(s8 *p, u32 i);
 void MapObj_SpawnContainedItem(MapObjArea *c, s32 f, s32 id, MapObjEntry *m, s32 lift);
 s32 Inventory_CountItem(s16, s32);
 void ItemObj_SpawnFromMap(MapObjArea **, s32, Vec *, Vec *, u16);
-void Tex_LoadAnimated(MdlPool *, MemPoolBlock *, s32 **, s32 **, s32 **);
 
 static inline MapObjNode *getc(MapObjArea *o, s32 i, s32 ***hp) {
     MapObjState *e = &o->states[i];

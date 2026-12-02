@@ -92,4 +92,10 @@ extern s32 model_layer_sbss_00201FF8;
 extern s32 model_layer_sbss_00201FFC;
 extern s32 model_layer_sbss_00202000;
 extern s32 model_layer_sbss_00202004;
+
+/* Tex_LoadAnimated only matches with the pool parameter spilled to a 16-byte aligned slot, as
+   this type gives it. */
+typedef MdlPool MdlPoolArg[1] __attribute__((aligned(16)));
+
+void Tex_LoadAnimated(MdlPoolArg pool, MemPoolBlock *file, MdlRes ****a2, s32 **a3, s32 **a4);
 #endif

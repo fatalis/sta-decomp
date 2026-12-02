@@ -1769,14 +1769,8 @@ MdlRes **Tex_LoadArchive(MdlPool *p, MemPoolBlock *file) {
 
 /* tex_load_animated */
 
-/* Only matches with the pool parameter spilled to a 16-byte aligned slot, as the type below
-   gives it. */
-typedef MdlPool MdlPoolArg[1] __attribute__((aligned(16)));
-
-void Tex_LoadAnimated(
-        MdlPoolArg pool, StamChunk **sourceHandle, MdlRes ****a2, s32 **a3, s32 **a4) {
+void Tex_LoadAnimated(MdlPoolArg pool, MemPoolBlock *file, MdlRes ****a2, s32 **a3, s32 **a4) {
     s8 *entry;
-    s32 sourceAddress;
     u32 i;
     u32 j;
     StamChunk *chunk;
@@ -1793,9 +1787,8 @@ void Tex_LoadAnimated(
     const s8 *d3;
     s32 size;
 
-    sourceAddress = (s32)sourceHandle;
     i = 0;
-    root = *(StamChunk **)sourceAddress;
+    root = (StamChunk *)file->addr;
     chunk = (StamChunk *)((s8 *)root + root->child_offset);
     if (i < root->child_count) {
         o0 = a2;
@@ -1823,7 +1816,7 @@ void Tex_LoadAnimated(
                         entry = (s8 *)texture;
                         Pool_ListAppend(&pool->models, entry);
                         memset((*texture), 0, size);
-                        (*texture)->file = (MemPoolBlock *)sourceAddress;
+                        (*texture)->file = file;
                         (*texture)->mesh_count = info->mesh_count;
                         (*texture)->motion_count = info->motion_count;
                         (*texture)->track_count = info->track_count;
@@ -1844,8 +1837,7 @@ void Tex_LoadAnimated(
                         **o0 = texture;
                         if (animation != NULL) {
                             **o1 = animation->block.count;
-                            **o2 = (s32)Stam_GetChunkData(animation) -
-                                   (s32) * (StamChunk **)sourceAddress;
+                            **o2 = (s32)Stam_GetChunkData(animation) - (s32)file->addr;
                         } else {
                             **o1 = 0;
                             **o2 = 0;

@@ -576,7 +576,7 @@ void Map_UpdateArea(MapObjArea *area, f32 f) {
     Map_UpdateSfxVisibility(area);
     t = area->script;
     if (t != NULL) {
-        Script_RunAll((s32)*t);
+        Script_RunAll(*t);
     }
 }
 

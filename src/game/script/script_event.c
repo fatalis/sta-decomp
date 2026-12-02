@@ -32,8 +32,7 @@ s32 Script_RunEvent(ScriptMgr *o, s32 i) {
     return r;
 }
 
-s32 Script_RunAll(s32 o_in) {
-    ScriptMgr *o = (ScriptMgr *)o_in;
+s32 Script_RunAll(ScriptMgr *o) {
     u32 i;
     ScriptMgr *save;
     ScriptSlot *save2;

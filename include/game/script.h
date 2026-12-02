@@ -226,7 +226,7 @@ void Script_ResetSlot(ScriptSlot *a);
 /* Declared here by their owner, for the units that call them (the definition's spelling). */
 s8 Script_Exec(void *o_in, void *s_in);
 void Script_OpArith(ScriptMgr *o_in, ScriptSlot *s_in);
-s32 Script_RunAll(s32 o_in);
+s32 Script_RunAll(ScriptMgr *o);
 /* Functions the game's units call across files. */
 f32 Script_GetResultF32(ScriptMgr *o, u8 i, s32 j_in);
 s8 Script_GetResultS8(ScriptMgr *o, u8 i, s32 j_in);
