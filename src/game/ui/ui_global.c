@@ -4,11 +4,6 @@
 #include "game/data.h"
 #include "game/ui.h"
 
-typedef struct {
-    u32 n;
-    UiSprite *items;
-} List;
-
 void Ui_SetGlobalFlag(s32 *arg0_in) {
     s32 arg0 = (s32)arg0_in;
 

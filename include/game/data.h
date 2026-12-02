@@ -172,7 +172,6 @@ extern s32 sfx_create_sdata_00201CAC;
 extern u32 sfx_system_sbss_00201FAC;
 extern u16 sfx_system_sdata_00201CA0;
 extern s32 sfx_system_sdata_00201CB0;
-extern Flags8_6x2 shop_draw_bss_004A4340[];
 extern s32 sound_bank_load_bss_00222B54[];
 extern f32 sound_bank_load_sbss_00201EC0;
 extern volatile s32 sound_driver_flush_sbss_00202308;

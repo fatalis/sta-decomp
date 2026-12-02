@@ -421,13 +421,15 @@ typedef struct {
     Flags8 flags;
 } ShopScreen;
 
-/* The shop's item list: the selected row, a state (1 after the list is rebuilt) and a
-   countdown (10 or 15 frames). */
+/* The shop's item list: the selected row, a state (1 after the list is rebuilt), a
+   countdown (10 or 15 frames) and flags (b2 the list is shown; b6 is a 2-bit field
+   Shop_ResetPrices tests and clears). */
 typedef struct {
     s32 cursor;
     s32 state;
     u8 pad_8[4];
     f32 delay;
+    Flags8_6x2 flags;
 } ShopList;
 
 /* A HUD gauge's number (Hud_UpdateGauges): it fades in (+8 a frame to 128) when the value

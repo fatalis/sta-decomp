@@ -75,10 +75,6 @@ typedef struct {
 } Rec30e;
 
 typedef struct {
-    u8 b[256];
-} Byte256;
-
-typedef struct {
     u8 pad[5];
     u8 kind;
 } Byte6a;

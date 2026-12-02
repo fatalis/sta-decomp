@@ -108,11 +108,6 @@ void Ui_DrawElem(UiElem *e, UiSpriteGroup *g) {
 }
 
 __attribute__((aligned(16)));
-
-typedef struct {
-    u8 b[0x100];
-} Buf_Ui_LoadItemImageSmall;
-
 static void MenuProc_DrawScrolled(UiSpriteDraw *a0, s32 a1, u32 n);
 static void MenuProc_DrawGauge(UiSpriteDraw *o, s32 a1, u32 mode, u32 a3);
 static void MenuProc_DrawHpMp(UiSpriteDraw *o, s32 a1, u32 mode, s16 *a3);
@@ -271,10 +266,10 @@ void Ui_LoadItemImageSmall(s32 arg0, s32 arg1) {
             }
         }
         {
-            Buf_Ui_LoadItemImageSmall s = { 0 };
+            char s[0x100] = { 0 };
 
-            sprintf(&s, ("item/imgs%04d.tdc"), *cur);
-            *pp = ImageLoader_Request((char *)s.b, arg1);
+            sprintf(s, "item/imgs%04d.tdc", *cur);
+            *pp = ImageLoader_Request(s, arg1);
         }
         e->rect[0] = 4.0f;
         e->rect[1] = 4.0f;
@@ -350,10 +345,10 @@ void Ui_LoadMapSheet(s32 arg0) {
         ui_gauge_sdata_00201CDC = -1;
         ui_gauge_sdata_00201CE4 = -1;
         {
-            Byte256 s = { 0 };
+            char s[0x100] = { 0 };
 
-            sprintf(s.b, "mapsheet/ms%04d.tdc", ui_gauge_sdata_00201CE8);
-            ui_gauge_sbss_002020AC = ImageLoader_Request((char *)s.b, 10);
+            sprintf(s, "mapsheet/ms%04d.tdc", ui_gauge_sdata_00201CE8);
+            ui_gauge_sbss_002020AC = ImageLoader_Request(s, 10);
             ui_gauge_bss_0048D0E0.rect[0] = 0.0f;
             ui_gauge_bss_0048D0E0.rect[1] = 0.0f;
             ui_gauge_sbss_002020A8.w = 0;
@@ -408,10 +403,10 @@ void Ui_LoadAreaImage(s32 arg0) {
         ui_gauge_sdata_00201CDC = -1;
         ui_gauge_sdata_00201CE8 = -1;
         {
-            Byte256 s = { 0 };
+            char s[0x100] = { 0 };
 
-            sprintf(s.b, "area/m%04d.tdc", ui_gauge_sdata_00201CE4);
-            ui_gauge_sbss_002020AC = ImageLoader_Request((char *)s.b, 10);
+            sprintf(s, "area/m%04d.tdc", ui_gauge_sdata_00201CE4);
+            ui_gauge_sbss_002020AC = ImageLoader_Request(s, 10);
             ui_gauge_bss_0048D0E0.rect[0] = 0.0f;
             ui_gauge_bss_0048D0E0.rect[1] = 0.0f;
             ui_gauge_sbss_002020A8.w = 0;
@@ -518,10 +513,10 @@ void Ui_LoadItemImage(s32 arg0) {
         ui_gauge_sdata_00201CE0 = -1;
         ui_gauge_sdata_00201CE8 = -1;
         {
-            Byte256 s = { 0 };
+            char s[0x100] = { 0 };
 
-            sprintf(s.b, "item/img%04d.tdc", ui_gauge_sdata_00201CDC);
-            ui_gauge_sbss_002020AC = ImageLoader_Request((char *)s.b, 10);
+            sprintf(s, "item/img%04d.tdc", ui_gauge_sdata_00201CDC);
+            ui_gauge_sbss_002020AC = ImageLoader_Request(s, 10);
             ui_gauge_bss_0048D0E0.rect[0] = 0.0f;
             ui_gauge_bss_0048D0E0.rect[1] = 0.0f;
             ui_gauge_sbss_002020A8.w = 0;

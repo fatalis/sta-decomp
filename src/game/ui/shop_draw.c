@@ -7,11 +7,6 @@
 #include "sdk/string.h"
 #include "game/sound.h"
 
-typedef struct {
-    u64 a : 6;
-    u64 b : 2;
-} BF;
-
 /* .data */
 UiAnimKey pause_menu_open_data_001F3220[8] = { { -3.0f, 4006 }, { -2.0f, 4005 }, { -1.0f, 4004 },
     { 0.0f, 4003 }, { 1.0f, 4002 }, { 2.0f, 4001 }, { 3.0f, 4000 }, { 0.0f, 0 } };
@@ -25,7 +20,6 @@ static void Shop_BuildList(s32 a0, s32 a1);
 static void Shop_LoadIcons(u32 a0);
 static void ShopProc_Pos(s32 i, UiAnimDraw *o, UiAnimList *p);
 
-Flags8_6x2 shop_draw_bss_004A4340[0x10 / sizeof(Flags8_6x2)];
 ShopList shop_draw_bss_004A4330;
 s32 shop_draw_bss_004A3330[0x400];
 /* .bss */
@@ -45,7 +39,7 @@ void Shop_Draw(MenuEvent *ev) {
     } else {
         shop_draw_sdata_00201D8C = Approachf(shop_draw_sdata_00201D8C, -2.99f, 3.5f);
     }
-    if (!((Flags8 *)shop_draw_bss_004A4340)[0].f.b2) {
+    if (!shop_draw_bss_004A4330.flags.f.b2) {
         UiAnim_UpdateAll();
     }
     if (!(shop_draw_sdata_00201D8C <= -2.99f)) {
@@ -131,7 +125,7 @@ static void Shop_DrawStatus(MenuEvent *ev, f32 f) {
         id = -1;
     }
     if (ev->unk_8 == 0x22) {
-        if (((Flags8 *)shop_draw_bss_004A4340)[0].f.b2) {
+        if (shop_draw_bss_004A4330.flags.f.b2) {
             hi = 3.5f;
             shop_draw_sdata_00201D84 = Approachf(shop_draw_sdata_00201D84, -0.02f, hi);
             lo = -2.99f;
@@ -149,11 +143,11 @@ static void Shop_DrawStatus(MenuEvent *ev, f32 f) {
         shop_draw_sdata_00201D88 = Approachf(shop_draw_sdata_00201D88, -2.99f, 3.5f);
     }
     ShopMenu_DrawRingA(id, mode, shop_draw_sdata_00201D84);
-    Menu_DrawItemDesc(((Flags8 *)shop_draw_bss_004A4340)[0].f.b2, id);
+    Menu_DrawItemDesc(shop_draw_bss_004A4330.flags.f.b2, id);
     ShopMenu_DrawRingC(shop_draw_sbss_00202238, mode, -shop_draw_sdata_00201D88 / 2.0f);
     Menu_DrawRingB(s2->equip, -shop_draw_sdata_00201D88 / 2.0f);
     ShopMenu_DrawRingB(id, shop_draw_sdata_00201D88);
-    if (((Flags8 *)shop_draw_bss_004A4340)[0].f.b3) {
+    if (shop_draw_bss_004A4330.flags.f.b3) {
         Equip_CalcStatBars(m90.v, m80.v, b0.v, a0_.v, id);
         Menu_DrawStatRing(f, &m90, &m80, &b0, &a0_);
         Menu_SetOffset(0, 0);
@@ -357,10 +351,10 @@ static void Shop_Update(MenuEvent *in) {
     if (shop_draw_bss_004A3320.flags.f.b2) {
         Shop_ApplyTransaction();
         Shop_BuildList(shop_draw_sbss_00202238, cls_Shop_Update(mode));
-        shop_draw_bss_004A4340[0].f.b5 = shop_draw_sbss_00202234 != shop_draw_sbss_00202224;
-        if (shop_draw_bss_004A4340[0].f.b5) {
+        shop_draw_bss_004A4330.flags.f.b5 = shop_draw_sbss_00202234 != shop_draw_sbss_00202224;
+        if (shop_draw_bss_004A4330.flags.f.b5) {
             setupn(shop_draw_sbss_00202224);
-            shop_draw_bss_004A4340[0].f.b5 = 0;
+            shop_draw_bss_004A4330.flags.f.b5 = 0;
         }
         Inventory_Recount();
         Player_RecalcStats(3);
@@ -384,8 +378,8 @@ static void Shop_Update(MenuEvent *in) {
     }
     if (in->event == 0x19) {
         shop_draw_bss_004A4330.cursor = 0;
-        shop_draw_bss_004A4340[0].f.b3 = 0;
-        shop_draw_bss_004A4340[0].f.b2 = 0;
+        shop_draw_bss_004A4330.flags.f.b3 = 0;
+        shop_draw_bss_004A4330.flags.f.b2 = 0;
         Menu_ResetDescScroll();
         Equip_SelectBest(cls_Shop_Update(mode) != 2);
         if (mode == 1) {
@@ -397,7 +391,7 @@ static void Shop_Update(MenuEvent *in) {
                     *p = 1;
                 }
             }
-            shop_draw_bss_004A4340[0].f.b6 = 1;
+            shop_draw_bss_004A4330.flags.f.b6 = 1;
             Ui_SetOffsetB(shop_draw_bss_004A3330, 0);
         } else {
             Ui_SetOffsetB(NULL, 0);
@@ -453,18 +447,18 @@ static void Shop_Update(MenuEvent *in) {
         in->buttons = 0;
         return;
     } else if (btn & 0x1000) {
-        UiAnim_SetVisible(shop_draw_sbss_00202238, shop_draw_bss_004A4340[0].f.b2, 1);
-        if (shop_draw_bss_004A4340[0].f.b2) {
+        UiAnim_SetVisible(shop_draw_sbss_00202238, shop_draw_bss_004A4330.flags.f.b2, 1);
+        if (shop_draw_bss_004A4330.flags.f.b2) {
             setup();
         }
         shop_draw_sbss_00202230 = 2;
-        shop_draw_bss_004A4340[0].f.b2 = !shop_draw_bss_004A4340[0].f.b2;
+        shop_draw_bss_004A4330.flags.f.b2 = !shop_draw_bss_004A4330.flags.f.b2;
         shop_draw_bss_004A4330.delay = 15.0f;
-        in->unk_C = shop_draw_bss_004A4340[0].f.b2;
+        in->unk_C = shop_draw_bss_004A4330.flags.f.b2;
         Snd_PlaySe(0x67, in->se_volume);
         in->buttons = 0;
     } else if (btn & 0x8000) {
-        shop_draw_bss_004A4340[0].f.b3 = !shop_draw_bss_004A4340[0].f.b3;
+        shop_draw_bss_004A4330.flags.f.b3 = !shop_draw_bss_004A4330.flags.f.b3;
         Snd_PlaySe(0x67, in->se_volume);
         in->buttons = 0;
     } else if (btn & 0x2000) {
@@ -498,16 +492,16 @@ static void Shop_Update(MenuEvent *in) {
             in->buttons = 0;
         }
     } else if (btn & 0x4000) {
-        b = shop_draw_bss_004A4340[0].f.b2;
+        b = shop_draw_bss_004A4330.flags.f.b2;
         if (b) {
             UiAnim_SetVisible(shop_draw_sbss_00202238, b, 1);
-            if (shop_draw_bss_004A4340[0].f.b2) {
+            if (shop_draw_bss_004A4330.flags.f.b2) {
                 setup();
             }
             shop_draw_sbss_00202230 = 2;
-            shop_draw_bss_004A4340[0].f.b2 = !shop_draw_bss_004A4340[0].f.b2;
+            shop_draw_bss_004A4330.flags.f.b2 = !shop_draw_bss_004A4330.flags.f.b2;
             shop_draw_bss_004A4330.delay = 15.0f;
-            in->unk_C = shop_draw_bss_004A4340[0].f.b2;
+            in->unk_C = shop_draw_bss_004A4330.flags.f.b2;
             Snd_PlaySe(0x67, in->se_volume);
             in->buttons = 0;
         } else {
@@ -527,13 +521,13 @@ static void Shop_Update(MenuEvent *in) {
         }
     }
     if (UiAnim_SetTarget(shop_draw_sbss_00202238, 0, shop_draw_bss_004A4330.cursor) != 0 ||
-            shop_draw_bss_004A4340[0].f.b2) {
+            shop_draw_bss_004A4330.flags.f.b2) {
         if (shop_draw_bss_004A4330.cursor != sel) {
             Snd_PlaySe(0x66, in->se_volume);
         }
         shop_draw_bss_004A4330.cursor = sel;
         shop_draw_sbss_00202230 = 0;
-        shop_draw_bss_004A4340[0].f.b4 = 0;
+        shop_draw_bss_004A4330.flags.f.b4 = 0;
     }
 }
 
@@ -583,7 +577,7 @@ static void Shop_BuildList(s32 a0, s32 a1) {
 void Shop_ResetPrices(void) {
     s32 i;
 
-    if (((BF *)shop_draw_bss_004A4340)[0].b) {
+    if (shop_draw_bss_004A4330.flags.f.b6) {
         for (i = 0; i < 0x400; i++) {
             shop_draw_bss_004A3330[i] = 0;
             if (Inventory_GetSlot(i)->state == 3) {
@@ -591,7 +585,7 @@ void Shop_ResetPrices(void) {
             }
         }
     }
-    ((BF *)shop_draw_bss_004A4340)[0].b = 0;
+    shop_draw_bss_004A4330.flags.f.b6 = 0;
 }
 
 void Shop_RecalcPrices(void) {

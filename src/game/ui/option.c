@@ -7,11 +7,6 @@
 #include "sdk/stdio.h"
 #include "sdk/math.h"
 
-typedef struct {
-    u8 b0 : 1;
-    u8 r : 7;
-} G;
-
 static void Option_QuitGame(MenuEvent *o);
 static void Option_ScreenSetting(MenuEvent *o);
 static void Option_ControllerSetting(MenuEvent *o);
