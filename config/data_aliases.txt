@@ -204,9 +204,6 @@ D_004BA4F8 = D_004BA300 + 0x1F8;
 D_004BA044 = D_004BA040 + 0x4;
 D_004BA0E1 = se_flush_bss_004BA0E0 + 0x1;
 /* shop_bss */
-/* shop_bss_004A3310 */
-D_004A3312 = shop_bss_004A3310 + 0x2;
-D_004A4334 = shop_draw_bss_004A4330 + 0x4;
 /* sound_bank_load */
 /* sound_bank_step */
 /* sound_bss */
@@ -279,9 +276,6 @@ gs_packet_bss_002F112C = gs_packet_bss_002F1120 + 0xC;
 /* glow_init_bss_0030D180 */
 glow_init_bss_0030D184 = glow_init_bss_0030D180 + 0x4;
 glow_init_bss_0030D588 = glow_init_bss_0030D180 + 0x408;
-/* shop_bss_004A3310 */
-shop_bss_004A3318 = shop_bss_004A3310 + 0x8;
-shop_bss_004A331C = shop_bss_004A3310 + 0xC;
 /* enemy_data_tbl_004A43B0 */
 enemy_manager_bss_004A43B4 = enemy_data_tbl_004A43B0 + 0x4;
 enemy_manager_bss_004A43B8 = enemy_data_tbl_004A43B0 + 0x8;
@@ -367,8 +361,6 @@ game_main_bss_002F1694 = game_main_bss_002F1680 + 0x14;
 equip_draw_bss_004A28C4 = equip_draw_bss_004A28C0 + 0x4;
 equip_draw_bss_004A28C8 = equip_draw_bss_004A28C0 + 0x8;
 equip_draw_bss_004A28CC = equip_draw_bss_004A28C0 + 0xC;
-/* shop_draw_bss_004A4330 */
-shop_draw_bss_004A433C = shop_draw_bss_004A4330 + 0xC;
 /* item_object_bss_004B4B70 */
 item_object_bss_004B4B74 = item_object_bss_004B4B70 + 0x4;
 item_object_bss_004B4B78 = item_object_bss_004B4B70 + 0x8;
@@ -429,9 +421,6 @@ matrix_from_data_001F210C = matrix_from_data_001F2100 + 0xC;
 /* matrix_from_data_001F2150 */
 matrix_from_data_001F2154 = matrix_from_data_001F2150 + 0x4;
 matrix_from_data_001F2158 = matrix_from_data_001F2150 + 0x8;
-notify_bss_004A3324 = shop_draw_bss_004A3320 + 0x4;
-shop_bss_004A3328 = shop_draw_bss_004A3320 + 0x8;
-shop_bss_004A332C = shop_draw_bss_004A3320 + 0xC;
 /* pieces joined to the object before them (cleanup/units/join_pieces.py) */
 texture_find_rodata_001FB909 = texture_find_rodata_001FB908 + 0x1;
 texture_find_rodata_001FB90A = texture_find_rodata_001FB908 + 0x2;

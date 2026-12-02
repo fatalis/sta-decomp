@@ -84,11 +84,9 @@ typedef struct {
 } Byte6a;
 
 extern MenuDialog menu_proc_bss_004A0F90;
-extern s16 D_004A3312[];
 extern UiAnimDraw databook_item_reset_data_001F2F40;
 extern MenuDialog save_menu_bss_004A1020;
 extern MenuDialog save_menu_slot_bss_004A0FC0;
-extern s32 shop_bss_004A3318[];
 extern UiAnim ui_anims[24];
 extern HudMarker hud_marker_bss_004B4BE0[2];
 extern s32 ui_gauge_bss_004869A0[];
@@ -260,8 +258,7 @@ extern PauseMenuState D_004A32B0;
 extern CardMenuState load_menu_bss_004A1180;
 extern f32 option_lerp_bss_004A10B0[];
 extern SlotMenuState save_menu_slot_bss_004A0FF0;
-extern s32 shop_bss_004A331C[];
-extern s32 shop_draw_bss_004A3320[];
+extern ShopScreen shop_draw_bss_004A3320;
 
 /* Functions the game's units call across files. */
 void UiAnim_Set(s32 i, UiAnimDraw *draw, UiAnimList *list);
@@ -352,7 +349,7 @@ extern const s8 databook_rodata_001FD268[0x8];
 
 extern const u8 credits_rodata_001FE714[0x1c] __attribute__((aligned(4)));
 
-extern u16 shop_bss_004A3310[0x8];
+extern ShopDeal shop_bss_004A3310;
 /* Strings the UI draws or formats. */
 extern const char str_sound_setting_001FCE08[];
 extern const char option_rodata_001FCE18[];
@@ -577,7 +574,7 @@ extern s32 pause_menu_open_data_001F3160[];
 extern UiAnimDraw pause_menu_open_data_001F31C0;
 extern f32 save_menu_slot_sbss_0020211C;
 extern s32 shop_draw_bss_004A3330[];
-extern s32 shop_draw_bss_004A4330[];
+extern ShopList shop_draw_bss_004A4330;
 extern s32 shop_draw_sbss_00202220;
 extern s32 shop_draw_sbss_00202224;
 extern f32 shop_draw_sbss_00202228;

@@ -350,7 +350,7 @@ static void Hud_HandleInput(MenuEvent *p) {
             p->unk_F = 0;
             hud_draw_sbss_002021C0 = 0;
             p->unk_9 = 0;
-            shop_draw_bss_004A3320[0] = 5;
+            shop_draw_bss_004A3320.page = 5;
             p->unk_8 = 0x22;
             MenuStack_Push(0x12);
             p->buttons = 0;
@@ -361,7 +361,7 @@ static void Hud_HandleInput(MenuEvent *p) {
             p->unk_F = 0;
             hud_draw_sbss_002021C0 = 0;
             p->unk_9 = 0;
-            shop_draw_bss_004A3320[0] = 6;
+            shop_draw_bss_004A3320.page = 6;
             p->unk_8 = 0x22;
             MenuStack_Push(0x12);
             p->buttons = 0;

@@ -400,4 +400,33 @@ typedef struct {
     f32 delay;
     Flags8 flags;
 } ItemMenuState;
+
+/* The deal the shop is making: the item (Shop_Open's id), the count chosen (1..99), the
+   shop's mode (Shop_Open's) and pending, the mode copied there once the deal is confirmed
+   for Shop_ApplyTransaction to carry out. */
+typedef struct {
+    u16 item;
+    s16 count;
+    u8 pad_4[4];
+    s32 pending;
+    s32 mode;
+} ShopDeal;
+
+/* The shop screen: the page shown (Shop_Update's mode; the HUD and the storage screen set
+   it), the notice background's alpha, a countdown (10 frames after a deal) and flags. */
+typedef struct {
+    s32 page;
+    s32 alpha;
+    f32 delay;
+    Flags8 flags;
+} ShopScreen;
+
+/* The shop's item list: the selected row, a state (1 after the list is rebuilt) and a
+   countdown (10 or 15 frames). */
+typedef struct {
+    s32 cursor;
+    s32 state;
+    u8 pad_8[4];
+    f32 delay;
+} ShopList;
 #endif

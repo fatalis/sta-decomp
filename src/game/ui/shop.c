@@ -4,19 +4,9 @@
 #include "game/player.h"
 #include "game/sound.h"
 
-typedef struct {
-    u8 p : 2;
-    u8 v : 1;
-    u8 b3 : 1;
-    u8 b4 : 1;
-} B;
-
 /* .bss, from the top down (CodeWarrior writes it in reverse) */
 /* .bss */
-u16 shop_bss_004A3310[0x8];
-
-extern s32 shop_bss_004A3328[];
-extern B shop_bss_004A332C[];
+ShopDeal shop_bss_004A3310;
 
 static void ShopProc_BackA(MenuEvent *o);
 static void ShopProc_BackB(MenuEvent *o);
@@ -28,7 +18,7 @@ void Shop_ConfirmRepair(MenuEvent *ev) {
     u8 *q;
     s16 r;
 
-    if (shop_bss_004A332C[0].b4) {
+    if (shop_draw_bss_004A3320.flags.f.b4) {
         shop_bss_004A32E0.msg = 0;
         shop_bss_004A32E0.prompt = 3;
         shop_bss_004A32E0.on_draw = Notify_DrawItemGet;
@@ -36,10 +26,10 @@ void Shop_ConfirmRepair(MenuEvent *ev) {
         shop_bss_004A32E0.on_ready = 0;
         MenuProc_Run(&shop_bss_004A32E0);
         ev->unk_A = 1;
-        shop_bss_004A332C[0].b4 = 0;
-        shop_bss_004A3328[0] = 0x41200000;
+        shop_draw_bss_004A3320.flags.f.b4 = 0;
+        shop_draw_bss_004A3320.delay = 10.0f;
     } else if (ev->buttons & 0x2000) {
-        id = shop_bss_004A3310[0];
+        id = shop_bss_004A3310.item;
         v = 0;
         e = Item_GetTable();
         q = Inventory_GetEntry(id);
@@ -61,8 +51,8 @@ void Shop_ConfirmRepair(MenuEvent *ev) {
             }
         }
         if (PlayerData_Get()->summary.hp > r) {
-            shop_bss_004A3318[0] = shop_bss_004A331C[0];
-            shop_bss_004A332C[0].v = 1;
+            shop_bss_004A3310.pending = shop_bss_004A3310.mode;
+            shop_draw_bss_004A3320.flags.f.b2 = 1;
             Snd_PlaySe(0x67, ev->se_volume);
         } else {
             MenuProc_Set(&shop_bss_004A32E0, 0xA4, 2, ShopProc_BackA, 0, 1.0f);
@@ -72,13 +62,13 @@ void Shop_ConfirmRepair(MenuEvent *ev) {
             Snd_PlaySe(0x6B, ev->se_volume);
         }
     } else if (ev->buttons & 0x4000) {
-        shop_bss_004A332C[0].v = 1;
+        shop_draw_bss_004A3320.flags.f.b2 = 1;
         Snd_PlaySe(0x68, ev->se_volume);
     }
 }
 
 void Shop_ConfirmHeal(MenuEvent *ev) {
-    if (((Rec1d *)shop_bss_004A332C)[0].b4) {
+    if (shop_draw_bss_004A3320.flags.f.b4) {
         shop_bss_004A32E0.msg = 0;
         shop_bss_004A32E0.prompt = 3;
         shop_bss_004A32E0.on_draw = (void *)Notify_DrawItemName;
@@ -86,8 +76,8 @@ void Shop_ConfirmHeal(MenuEvent *ev) {
         shop_bss_004A32E0.on_ready = 0;
         MenuProc_Run(&shop_bss_004A32E0);
         ev->unk_A = 1;
-        ((Rec1d *)shop_bss_004A332C)[0].b4 = 0;
-        shop_bss_004A3328[0] = 0x41200000;
+        shop_draw_bss_004A3320.flags.f.b4 = 0;
+        shop_draw_bss_004A3320.delay = 10.0f;
         return;
     }
     if (ev->buttons & 0x2000) {
@@ -96,13 +86,13 @@ void Shop_ConfirmHeal(MenuEvent *ev) {
             Snd_PlaySe(0x6B, ev->se_volume);
             return;
         }
-        shop_bss_004A3318[0] = shop_bss_004A331C[0];
-        ((Rec1d *)shop_bss_004A332C)[0].b2 = 1;
+        shop_bss_004A3310.pending = shop_bss_004A3310.mode;
+        shop_draw_bss_004A3320.flags.f.b2 = 1;
         Snd_PlaySe(0x67, ev->se_volume);
         return;
     }
     if (ev->buttons & 0x4000) {
-        ((Rec1d *)shop_bss_004A332C)[0].b2 = 1;
+        shop_draw_bss_004A3320.flags.f.b2 = 1;
         Snd_PlaySe(0x68, ev->se_volume);
     }
 }
@@ -112,7 +102,7 @@ void Shop_WithdrawQuantity(MenuEvent *ev) {
     s32 m;
     u8 c;
 
-    if (((Rec1d *)shop_bss_004A332C)[0].b4) {
+    if (shop_draw_bss_004A3320.flags.f.b4) {
         shop_bss_004A32E0.msg = 0;
         shop_bss_004A32E0.prompt = 3;
         shop_bss_004A32E0.on_draw = (void *)Notify_DrawItemCount;
@@ -120,32 +110,32 @@ void Shop_WithdrawQuantity(MenuEvent *ev) {
         shop_bss_004A32E0.on_ready = 0;
         MenuProc_Run(&shop_bss_004A32E0);
         ev->unk_A = 1;
-        ((Rec1d *)shop_bss_004A332C)[0].b4 = 0;
-        shop_bss_004A3328[0] = 0x41200000;
+        shop_draw_bss_004A3320.flags.f.b4 = 0;
+        shop_draw_bss_004A3320.delay = 10.0f;
         return;
     }
     if (ev->buttons & 0x80) {
-        D_004A3312[0]--;
-        if (D_004A3312[0] <= 0) {
-            D_004A3312[0] = 1;
+        shop_bss_004A3310.count--;
+        if (shop_bss_004A3310.count <= 0) {
+            shop_bss_004A3310.count = 1;
             return;
         }
         Snd_PlaySe(0x6A, ev->se_volume);
         return;
     }
     if (ev->buttons & 0x20) {
-        D_004A3312[0]++;
-        m = D_004A3312[0];
-        if (Inventory_GetSlot(shop_bss_004A3310[0])->deposit < m) {
-            D_004A3312[0] = Inventory_GetSlot(shop_bss_004A3310[0])->deposit;
+        shop_bss_004A3310.count++;
+        m = shop_bss_004A3310.count;
+        if (Inventory_GetSlot(shop_bss_004A3310.item)->deposit < m) {
+            shop_bss_004A3310.count = Inventory_GetSlot(shop_bss_004A3310.item)->deposit;
             return;
         }
         Snd_PlaySe(0x6A, ev->se_volume);
         return;
     }
     if (ev->buttons & 0x2000) {
-        n = D_004A3312[0];
-        c = Inventory_GetEntry(shop_bss_004A3310[0])->count;
+        n = shop_bss_004A3310.count;
+        c = Inventory_GetEntry(shop_bss_004A3310.item)->count;
         if ((s16)n + c > 99) {
             MenuProc_Set(&shop_bss_004A32E0, 0xA2, 2, ShopProc_BackB, 0, 1.0f);
             MenuProc_Run(&shop_bss_004A32E0);
@@ -155,8 +145,8 @@ void Shop_WithdrawQuantity(MenuEvent *ev) {
             return;
         }
         if (n) {
-            shop_bss_004A3318[0] = shop_bss_004A331C[0];
-            ((Rec1d *)shop_bss_004A332C)[0].b2 = 1;
+            shop_bss_004A3310.pending = shop_bss_004A3310.mode;
+            shop_draw_bss_004A3320.flags.f.b2 = 1;
             Snd_PlaySe(0x67, ev->se_volume);
             return;
         }
@@ -164,7 +154,7 @@ void Shop_WithdrawQuantity(MenuEvent *ev) {
         return;
     }
     if (ev->buttons & 0x4000) {
-        ((Rec1d *)shop_bss_004A332C)[0].b2 = 1;
+        shop_draw_bss_004A3320.flags.f.b2 = 1;
         Snd_PlaySe(0x68, ev->se_volume);
     }
 }
@@ -174,7 +164,7 @@ void Shop_DepositQuantity(MenuEvent *ev) {
     s32 m;
     u8 c;
 
-    if (((Rec1d *)shop_bss_004A332C)[0].b4) {
+    if (shop_draw_bss_004A3320.flags.f.b4) {
         shop_bss_004A32E0.msg = 0;
         shop_bss_004A32E0.prompt = 3;
         shop_bss_004A32E0.on_draw = (void *)Notify_DrawItemCountB;
@@ -182,32 +172,32 @@ void Shop_DepositQuantity(MenuEvent *ev) {
         shop_bss_004A32E0.on_ready = 0;
         MenuProc_Run(&shop_bss_004A32E0);
         ev->unk_A = 1;
-        ((Rec1d *)shop_bss_004A332C)[0].b4 = 0;
-        shop_bss_004A3328[0] = 0x41200000;
+        shop_draw_bss_004A3320.flags.f.b4 = 0;
+        shop_draw_bss_004A3320.delay = 10.0f;
         return;
     }
     if (ev->buttons & 0x80) {
-        D_004A3312[0]--;
-        if (D_004A3312[0] <= 0) {
-            D_004A3312[0] = 1;
+        shop_bss_004A3310.count--;
+        if (shop_bss_004A3310.count <= 0) {
+            shop_bss_004A3310.count = 1;
             return;
         }
         Snd_PlaySe(0x6A, ev->se_volume);
         return;
     }
     if (ev->buttons & 0x20) {
-        D_004A3312[0]++;
-        m = D_004A3312[0];
-        if (Inventory_GetEntry(shop_bss_004A3310[0])->count < m) {
-            D_004A3312[0] = Inventory_GetEntry(shop_bss_004A3310[0])->count;
+        shop_bss_004A3310.count++;
+        m = shop_bss_004A3310.count;
+        if (Inventory_GetEntry(shop_bss_004A3310.item)->count < m) {
+            shop_bss_004A3310.count = Inventory_GetEntry(shop_bss_004A3310.item)->count;
             return;
         }
         Snd_PlaySe(0x6A, ev->se_volume);
         return;
     }
     if (ev->buttons & 0x2000) {
-        n = D_004A3312[0];
-        c = Inventory_GetSlot(shop_bss_004A3310[0])->deposit;
+        n = shop_bss_004A3310.count;
+        c = Inventory_GetSlot(shop_bss_004A3310.item)->deposit;
         if ((s16)n + c > 99) {
             MenuProc_Set(&shop_bss_004A32E0, 0xA1, 2, ShopProc_BackB, 0, 1.0f);
             MenuProc_Run(&shop_bss_004A32E0);
@@ -217,8 +207,8 @@ void Shop_DepositQuantity(MenuEvent *ev) {
             return;
         }
         if (n) {
-            shop_bss_004A3318[0] = shop_bss_004A331C[0];
-            ((Rec1d *)shop_bss_004A332C)[0].b2 = 1;
+            shop_bss_004A3310.pending = shop_bss_004A3310.mode;
+            shop_draw_bss_004A3320.flags.f.b2 = 1;
             Snd_PlaySe(0x67, ev->se_volume);
             return;
         }
@@ -226,7 +216,7 @@ void Shop_DepositQuantity(MenuEvent *ev) {
         return;
     }
     if (ev->buttons & 0x4000) {
-        ((Rec1d *)shop_bss_004A332C)[0].b2 = 1;
+        shop_draw_bss_004A3320.flags.f.b2 = 1;
         Snd_PlaySe(0x68, ev->se_volume);
     }
 }
@@ -237,7 +227,7 @@ void Shop_ConfirmSell(MenuEvent *ev) {
     s16 m;
     s16 r;
 
-    if (((Rec1d *)shop_bss_004A332C)[0].b4) {
+    if (shop_draw_bss_004A3320.flags.f.b4) {
         shop_bss_004A32E0.msg = 0;
         shop_bss_004A32E0.prompt = 3;
         shop_bss_004A32E0.on_draw = (void *)Notify_DrawGold;
@@ -245,12 +235,12 @@ void Shop_ConfirmSell(MenuEvent *ev) {
         shop_bss_004A32E0.on_ready = 0;
         MenuProc_Run(&shop_bss_004A32E0);
         ev->unk_A = 1;
-        ((Rec1d *)shop_bss_004A332C)[0].b4 = 0;
-        shop_bss_004A3328[0] = 0x41200000;
+        shop_draw_bss_004A3320.flags.f.b4 = 0;
+        shop_draw_bss_004A3320.delay = 10.0f;
         return;
     }
     if (ev->buttons & 0x2000) {
-        id = shop_bss_004A3310[0];
+        id = shop_bss_004A3310.item;
         t = Item_GetTable();
         if (Inventory_GetSlot(id)->state == 2) {
             m = 5;
@@ -260,7 +250,7 @@ void Shop_ConfirmSell(MenuEvent *ev) {
             m = t[id].unk_07;
         }
         r = PlayerData_GetCunes();
-        if (r + D_004A3312[0] * m > 99) {
+        if (r + shop_bss_004A3310.count * m > 99) {
             MenuProc_Set(&shop_bss_004A32E0, 0xA5, 2, ShopProc_BackB, 0, 1.0f);
             MenuProc_Run(&shop_bss_004A32E0);
             ev->unk_A = 1;
@@ -268,13 +258,13 @@ void Shop_ConfirmSell(MenuEvent *ev) {
             Snd_PlaySe(0x6B, ev->se_volume);
             return;
         }
-        shop_bss_004A3318[0] = shop_bss_004A331C[0];
-        ((Rec1d *)shop_bss_004A332C)[0].b2 = 1;
+        shop_bss_004A3310.pending = shop_bss_004A3310.mode;
+        shop_draw_bss_004A3320.flags.f.b2 = 1;
         Snd_PlaySe(0x67, ev->se_volume);
         return;
     }
     if (ev->buttons & 0x4000) {
-        ((Rec1d *)shop_bss_004A332C)[0].b2 = 1;
+        shop_draw_bss_004A3320.flags.f.b2 = 1;
         Snd_PlaySe(0x68, ev->se_volume);
     }
 }
@@ -286,7 +276,7 @@ void Shop_BuyQuantity(MenuEvent *ev) {
     s16 k;
     s16 r;
 
-    if (((Rec1d *)shop_bss_004A332C)[0].b4) {
+    if (shop_draw_bss_004A3320.flags.f.b4) {
         shop_bss_004A32E0.msg = 0;
         shop_bss_004A32E0.prompt = 3;
         shop_bss_004A32E0.on_draw = (void *)Notify_DrawItemGold;
@@ -294,32 +284,32 @@ void Shop_BuyQuantity(MenuEvent *ev) {
         shop_bss_004A32E0.on_ready = 0;
         MenuProc_Run(&shop_bss_004A32E0);
         ev->unk_A = 1;
-        ((Rec1d *)shop_bss_004A332C)[0].b4 = 0;
-        shop_bss_004A3328[0] = 0x41200000;
+        shop_draw_bss_004A3320.flags.f.b4 = 0;
+        shop_draw_bss_004A3320.delay = 10.0f;
         return;
     }
     if (ev->buttons & 0x80) {
-        D_004A3312[0]--;
-        if (D_004A3312[0] <= 0) {
-            D_004A3312[0] = 1;
+        shop_bss_004A3310.count--;
+        if (shop_bss_004A3310.count <= 0) {
+            shop_bss_004A3310.count = 1;
             return;
         }
         Snd_PlaySe(0x6A, ev->se_volume);
         return;
     }
     if (ev->buttons & 0x20) {
-        D_004A3312[0]++;
-        m = D_004A3312[0];
-        if (Inventory_GetSlot(shop_bss_004A3310[0])->stock < m) {
-            D_004A3312[0] = Inventory_GetSlot(shop_bss_004A3310[0])->stock;
+        shop_bss_004A3310.count++;
+        m = shop_bss_004A3310.count;
+        if (Inventory_GetSlot(shop_bss_004A3310.item)->stock < m) {
+            shop_bss_004A3310.count = Inventory_GetSlot(shop_bss_004A3310.item)->stock;
         } else {
             Snd_PlaySe(0x6A, ev->se_volume);
         }
-        if (D_004A3312[0] > 99) {
-            D_004A3312[0] = 99;
+        if (shop_bss_004A3310.count > 99) {
+            shop_bss_004A3310.count = 99;
         }
     } else if (ev->buttons & 0x2000) {
-        if (D_004A3312[0] + Inventory_GetEntry(shop_bss_004A3310[0])->count > 99) {
+        if (shop_bss_004A3310.count + Inventory_GetEntry(shop_bss_004A3310.item)->count > 99) {
             MenuProc_Set(&shop_bss_004A32E0, 0xA0, 2, ShopProc_BackB, 0, 1.0f);
             MenuProc_Run(&shop_bss_004A32E0);
             ev->unk_A = 1;
@@ -327,7 +317,7 @@ void Shop_BuyQuantity(MenuEvent *ev) {
             Snd_PlaySe(0x6B, ev->se_volume);
             return;
         }
-        id = (u16)shop_bss_004A3310[0];
+        id = (u16)shop_bss_004A3310.item;
         t = Item_GetTable();
         if (Inventory_GetSlot(id)->state == 2) {
             k = 5;
@@ -335,9 +325,9 @@ void Shop_BuyQuantity(MenuEvent *ev) {
             k = t[id].unk_06;
         }
         r = PlayerData_GetCunes();
-        if (!(r < D_004A3312[0] * k)) {
-            shop_bss_004A3318[0] = shop_bss_004A331C[0];
-            ((Rec1d *)shop_bss_004A332C)[0].b2 = 1;
+        if (!(r < shop_bss_004A3310.count * k)) {
+            shop_bss_004A3310.pending = shop_bss_004A3310.mode;
+            shop_draw_bss_004A3320.flags.f.b2 = 1;
             Snd_PlaySe(0x67, ev->se_volume);
             return;
         }
@@ -347,7 +337,7 @@ void Shop_BuyQuantity(MenuEvent *ev) {
         ev->unk_B = 1;
         Snd_PlaySe(0x6B, ev->se_volume);
     } else if (ev->buttons & 0x4000) {
-        ((Rec1d *)shop_bss_004A332C)[0].b2 = 1;
+        shop_draw_bss_004A3320.flags.f.b2 = 1;
         Snd_PlaySe(0x68, ev->se_volume);
     }
 }
@@ -356,7 +346,7 @@ static void ShopProc_BackA(MenuEvent *o) {
     if (o->buttons & 0x2000) {
         Snd_PlaySe(0x68, o->se_volume);
         o->unk_A = 2;
-        ((Rec10 *)shop_bss_004A332C)->f = 1;
+        shop_draw_bss_004A3320.flags.f.b2 = 1;
     }
     o->buttons = 0;
 }
@@ -365,7 +355,7 @@ static void ShopProc_BackB(MenuEvent *o) {
     if (o->buttons & 0x2000) {
         Snd_PlaySe(0x68, o->se_volume);
         o->unk_A = 2;
-        ((Rec10G *)shop_bss_004A332C)->f = 1;
+        shop_draw_bss_004A3320.flags.f.b4 = 1;
     }
     o->buttons = 0;
 }

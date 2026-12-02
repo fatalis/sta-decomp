@@ -96,8 +96,8 @@ static void Storage_Update(MenuEvent *arg0) {
             var_s0 = 0;
         }
     } else if (temp_v1 & 0x2000) {
-        shop_draw_bss_004A3320[0] = var_s0 + 1;
-        arg0->unk_9 = shop_draw_bss_004A3320[0];
+        shop_draw_bss_004A3320.page = var_s0 + 1;
+        arg0->unk_9 = shop_draw_bss_004A3320.page;
         arg0->unk_8 = 0x22;
         MenuStack_Push(0x1F);
         UiAnim_SetVisible(0, 0, 0);
