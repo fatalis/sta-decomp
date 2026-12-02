@@ -352,6 +352,8 @@ typedef struct {
 } ResQueue;
 
 extern s32 _gp; /* the small data base the linker sets, for a thread's gpReg */
+extern u8 _end
+        []; /* the end of the program image the linker sets (Iop_Reboot measures the free memory above it) */
 extern u32 frame_counter; /* frames run since boot (Game_MainLoop, Loading_Loop) */
 extern ResQueue res_queue;
 extern ResIo res_io;
@@ -653,7 +655,7 @@ s32 File_GetBufSize(FileHandle *f);
 
 extern struct MdlPool D_00222A80;
 /* game_main.c's objects that other units read, or that it uses above their definitions. */
-extern s32 game_main_sdata_00201C00;
+extern s32 mem_heap_size;
 extern s32 game_main_sdata_00201C10;
 extern f32 game_main_sdata_00201C14;
 extern f32 game_main_sdata_00201C18;
@@ -666,7 +668,7 @@ extern s32 game_main_sdata_00201C30;
 extern s32 game_main_sdata_00201C34;
 extern f32 game_main_sbss_00201E90;
 extern s32 player_sbss_00201EB0;
-extern s32 game_main_sbss_00201F90;
+extern s32 mem_free_size;
 /* The fixed camera: its eye; Camera_UpdateView's fog record; the forward and up vectors
    sceVu0CameraMatrix is given (BD0/BE0 Camera_UpdateView's, BF0/C00 those of the three
    loops' copies of the same code). The vector pairs are the templates of local initialisers

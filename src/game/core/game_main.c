@@ -67,13 +67,13 @@ u32 frame_counter;
 f32 game_main_sbss_00201E90;
 
 void Mem_Init(void) {
-    game_main_sdata_00201C00 = game_main_sbss_00201F90 - 0x40000;
-    if (game_main_sdata_00201C00 > 0x06000000) {
-        game_main_sdata_00201C00 = 0x06000000;
+    mem_heap_size = mem_free_size - 0x40000;
+    if (mem_heap_size > 0x06000000) {
+        mem_heap_size = 0x06000000;
     }
-    mem_heap = memalign(0x80, game_main_sdata_00201C00);
+    mem_heap = memalign(0x80, mem_heap_size);
     Dma_SprInit();
-    Dma_SprClear(mem_heap, (u32)game_main_sdata_00201C00);
+    Dma_SprClear(mem_heap, (u32)mem_heap_size);
     mem_regions.size[2] = 0x400000;
     mem_regions.size[6] = 0x180000;
     mem_regions.size[1] = 0x140000;
@@ -1084,7 +1084,7 @@ s32 Game_TryRequestEvent(s32 arg0) {
     return 1;
 }
 
-s32 game_main_sdata_00201C00 = 0x1900000;
+s32 mem_heap_size = 0x1900000;
 s32 game_main_sdata_00201C10 __attribute__((aligned(16))) = (s32)&D_00222A80;
 f32 game_main_sdata_00201C14 = 450.0f;
 f32 game_main_sdata_00201C18 = 1.0f;

@@ -30,20 +30,6 @@ typedef union {
     f32 f;
 } T_MovieVideo_PutData;
 
-typedef struct {
-    s32 src;
-    s32 dst;
-    s32 size;
-    s32 attr;
-} Dma_MovieAudio_Transfer;
-
-typedef struct {
-    void *src;
-    s32 dst;
-    s32 size;
-    s32 attr;
-} Dma_MovieAudio_Create;
-
 typedef ThreadParam TP;
 
 static s32 MovieVideo_GetFrame(MovieViBuf *p, MovieTimeStamp *out);
@@ -1113,13 +1099,13 @@ s32 MovieVideo_Create(void *o0, u32 addr0, void *tags0, s32 n, MovieTimeStamp *e
 }
 
 static inline void dma_MovieAudio_Transfer(s32 src, s32 dst, s32 size) {
-    Dma_MovieAudio_Transfer d;
+    sceSifDmaData d;
     s32 id;
 
     d.src = src;
-    d.dst = dst;
+    d.dest = dst;
     d.size = size;
-    d.attr = 0;
+    d.u.attr = 0;
     FlushCache(0);
     id = sceSifSetDma(&d, 1);
     while (sceSifDmaStat(id) >= 0) {
@@ -1271,7 +1257,7 @@ s32 MovieAudio_Reset(MovieAudioDec *p) {
 }
 
 s32 MovieAudio_Create(MovieAudioDec *a, s32 a1, s32 a2, s32 a3) {
-    Dma_MovieAudio_Create d;
+    sceSifDmaData d;
     s32 id;
     s32 v;
 
@@ -1296,10 +1282,10 @@ s32 MovieAudio_Create(MovieAudioDec *a, s32 a1, s32 a2, s32 a3) {
     }
     memset(D_004BD6C0, 0, 0x800);
     v = a->iop_zero;
-    d.src = D_004BD6C0;
-    d.dst = v;
+    d.src = (u32)D_004BD6C0;
+    d.dest = v;
     d.size = 0x800;
-    d.attr = 0;
+    d.u.attr = 0;
     FlushCache(0);
     id = sceSifSetDma(&d, 1);
     while (sceSifDmaStat(id) >= 0) {

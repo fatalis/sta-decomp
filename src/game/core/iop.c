@@ -11,8 +11,6 @@ typedef struct {
     s32 dsz;
 } Ent;
 
-extern u8 _end[];
-
 void Iop_LoadModulesFromArc(s32 a0) {
     s32 *buf;
     s32 n;
@@ -84,8 +82,7 @@ void Iop_Reboot(void) {
     if (p != 0) {
         free(p);
     }
-    game_main_sbss_00201F90 = n;
+    mem_free_size = n;
 }
 
-/* .rodata */
-s32 game_main_sbss_00201F90;
+s32 mem_free_size;
