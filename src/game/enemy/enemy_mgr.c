@@ -154,3 +154,61 @@ void EnemyMgr_Update(void) {
         break;
     }
 }
+
+void EnemyMgr_ReleaseData(Actor **handle) {
+    s16 idx;
+
+    idx = (*handle)->data_slot - 1;
+    enemy_data_table.entries[idx].ref_count--;
+    if (enemy_data_table.entries[idx].ref_count <= 0) {
+        if (enemy_data_loading == idx && enemy_data_table.entries[idx].loaded == 0) {
+            if (enemy_data_table.entries[idx].data_handle != NULL) {
+                Pool_Free(enemy_pool, enemy_data_table.entries[idx].data_handle);
+                enemy_data_table.entries[idx].data_handle = NULL;
+            }
+            if (enemy_data_loading != -1 &&
+                    enemy_data_table.entries[enemy_data_loading].task != 0) {
+                Res_Free(enemy_data_table.entries[enemy_data_loading].task);
+                enemy_data_table.entries[enemy_data_loading].task = 0;
+            }
+            enemy_data_loading = -1;
+        }
+        enemy_data_table.entries[idx].loaded = 0;
+        enemy_data_table.entries[idx].key = -1;
+        enemy_data_table.entries[idx].textures = NULL;
+        enemy_data_table.entries[idx].lz_pending = 0;
+    }
+}
+
+/* volatile: retail reads it from memory each time it is named, in source order. */
+volatile EnemyDataTable enemy_data_table;
+
+void EnemyMgr_RequestData(Actor **handle) {
+    Actor *actor = *handle;
+    s16 key = actor->id;
+    s32 i;
+
+    for (i = 0; i < ENEMY_DATA_CAPACITY; i++) {
+        if (key == enemy_data_table.entries[i].key) {
+            break;
+        }
+    }
+    if (i != ENEMY_DATA_CAPACITY) {
+        actor->data_handle = enemy_data_table.entries[i].data_handle;
+        actor->awaiting_data = 1;
+        actor->data_slot = i + 1;
+        return;
+    }
+    for (i = 0; i < ENEMY_DATA_CAPACITY; i++) {
+        if (enemy_data_table.entries[i].key == -1) {
+            break;
+        }
+    }
+    /* also when no entry is free (i == ENEMY_DATA_CAPACITY): past the table */
+    enemy_data_table.entries[i].key = key;
+    enemy_data_table.entries[i].loaded = 0;
+    enemy_data_table.entries[i].lz_pending = 0;
+    actor->data_handle = 0;
+    actor->awaiting_data = 1;
+    actor->data_slot = i + 1;
+}

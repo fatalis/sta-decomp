@@ -1,6 +1,10 @@
 #include "game/enemy.h"
 #include "sdk/math.h"
 
+f32 Enemy_GetHomeExtent(Actor *actor) {
+    return actor->enemy.home_extent;
+}
+
 static inline MapSpawn *Enemy_GetSpawnInline(MapObjArea **area, u16 spawn_idx) {
     return area ? &(*area)->spawns[spawn_idx] : NULL;
 }

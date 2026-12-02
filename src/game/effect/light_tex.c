@@ -1,7 +1,9 @@
+#include "sdk/string.h"
+#include "game/effect.h"
+#include "common.h"
 #include "game/math.h"
 #include "game/gfx.h"
 #include "sdk/math.h"
-#include "game/effect.h"
 
 Vec light_tex_normals[0x100];
 
@@ -135,4 +137,66 @@ static void LightTex_InitNormals(void) {
             out++;
         }
     }
+}
+
+/* The number of words of the first block that go into the key. It is an
+ * unsigned count (a sizeof): that is what makes CodeWarrior unroll this loop
+ * by eight with a remainder loop, where the signed `i < 4` below is unrolled
+ * completely. */
+#define KEY_WORDS (sizeof(MdlLights) / sizeof(u32))
+
+/* Rotate the hash left by a byte and fold a word in. */
+static inline u32 mix(u32 hash, u32 word) {
+    hash = (hash >> 24) | (hash << 8);
+    hash ^= word;
+    return hash;
+}
+
+u32 LightTex_HashKey(u32 hash, MdlLights *lights, s32 tail_in) {
+    u32 *block = (u32 *)lights;
+    u32 *tail = (u32 *)tail_in;
+    s32 i;
+
+    for (i = 0; i < KEY_WORDS; i++) {
+        hash = mix(hash, *block);
+        block += 1; /* with block++ the unrolled loop bumps it every two words */
+    }
+    for (i = 0; i < 4; i++) {
+        hash = mix(hash, tail[i]);
+    }
+    return hash;
+}
+
+void LightTex_InitPacket(LightTex *tex) {
+    memset(tex, 0, sizeof(LightTex));
+    tex->unk_0 = 0;
+    tex->id = 0;
+    tex->dma_tag[0] = 0x6000004B;
+    tex->dma_tag[3] = 0x5100004B;
+    tex->upload_tag.lo = 5;
+    tex->upload_tag.hi = 0x10000000;
+    tex->upload_tag.regs = 0xE;
+    tex->texflush.reg = 0x3F;
+    tex->bitbltbuf.reg = 0x50;
+    tex->trxpos.reg = 0x51;
+    tex->trxreg.reg = 0x52;
+    tex->trxdir.reg = 0x53;
+    tex->image_tag.lo = 0x40;
+    tex->image_tag.hi = 0x08000000;
+    tex->image_tag.regs = 0;
+    tex->bind_tag.lo = 0x8003;
+    tex->bind_tag.hi = 0x10000000;
+    tex->bind_tag.regs = 0xE;
+    tex->bind_texflush.reg = 0x3F;
+    tex->tex0.reg = 7;
+    tex->tex1.reg = 0x15;
+    memset(tex->texels, 0xFF, sizeof(tex->texels));
+    tex->texflush.data = -1;
+    tex->bitbltbuf.data = 0;
+    tex->trxpos.data = 0;
+    tex->trxreg.data = 0x0000001000000010ULL;
+    tex->trxdir.data = 0;
+    tex->tex0.data = 0;
+    tex->tex1.data = 0x60;
+    tex->bind_texflush.data = -1;
 }

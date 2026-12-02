@@ -272,8 +272,7 @@ segments:
       - [0x03F5A0, c, game/model/enemy_part_max_value]
       - [0x03F5C0, c, game/enemy/enemy_hp]
       - [0x03FC10, c, game/math/vector_yaw]
-      - [0x03FCB0, c, game/enemy/enemy_home_extent]
-      - [0x03FCC0, c, game/enemy/enemy_home_area]
+      - [0x03FCB0, c, game/enemy/enemy_home]
       - [0x03FF90, c, game/enemy/enemy_script]
       - [0x045620, c, game/player/player_pos]
       - [0x045790, c, game/gfx/gfx_reset]
@@ -336,13 +335,9 @@ segments:
       - [0x060370, c, game/effect/fx_update_particle]
       - [0x061030, c, game/math/deg_to_rad]
       - [0x061060, c, game/effect/fx_spawn]
-      - [0x062700, c, game/effect/fx_emit_nodes]
       - [0x062CE0, c, game/effect/fx_eval]
-      - [0x063A10, c, game/effect/fx_random_in_sphere]
-      - [0x063C40, c, game/effect/fx]
+      - [0x063A10, c, game/effect/fx]
       - [0x0643B0, c, game/effect/light_tex]
-      - [0x064A60, c, game/effect/light_tex_hash]
-      - [0x064BB0, c, game/effect/light_tex_packet]
       - [0x064CC0, c, game/script/script_command]
       - [0x064F10, c, game/script/script]
       - [0x065A30, c, game/script/script_op_arith]
@@ -350,9 +345,7 @@ segments:
       - [0x066970, c, game/script/script_find_label]
       - [0x066C10, c, game/script/script_event]
       - [0x067030, c, game/effect/sfx]
-      - [0x0679E0, c, game/effect/sfx_sort_by_depth]
-      - [0x067C90, c, game/effect/sfx_draw]
-      - [0x068480, c, game/effect/sfx_draw_billboard]
+      - [0x0679E0, c, game/effect/sfx_draw]
       - [0x068A40, c, game/effect/sfx_all]
       - [0x069F40, c, game/effect/sfx_create]
       - [0x06A9D0, c, game/effect/sfx_system]
@@ -429,15 +422,11 @@ segments:
       - [0x0A30E0, c, game/ui/merchant]
       - [0x0A35A0, c, game/ui/title_card_check]
       - [0x0A35B0, c, game/ui/title]
-      - [0x0A4990, c, game/enemy/enemy_mgr_update]
-      - [0x0A5070, c, game/enemy/enemy_manager]
-      - [0x0A51E0, c, game/enemy/enemy_mgr_request_data]
+      - [0x0A4990, c, game/enemy/enemy_mgr]
       - [0x0A5340, c, game/enemy/enemy_list]
       - [0x0A7D00, c, game/enemy/enemy_data]
-      - [0x0A7D90, c, game/enemy/enemy_data_alloc]
       - [0x0A7E60, c, game/enemy/enemy_model]
-      - [0x0A8510, c, game/enemy/enemy_reattach_part]
-      - [0x0A8670, c, game/enemy/enemy_part]
+      - [0x0A8510, c, game/enemy/enemy_part]
       - [0x0A8B90, c, game/save/save_parse]
       - [0x0A9410, c, game/core/game_splatter_switch]
       - [0x0A9430, c, game/ui/option_mode]
@@ -696,7 +685,7 @@ segments:
       - [0x0FD6D0, .rodata, game/ui/shop_draw]
       - [0x0FD830, .rodata, game/ui/merchant]
       - [0x0FD870, .rodata, game/ui/title]
-      - [0x0FD8F0, .rodata, game/enemy/enemy_mgr_update]
+      - [0x0FD8F0, .rodata, game/enemy/enemy_mgr]
       - [0x0FD910, .rodata, game/enemy/enemy_list]
       - [0x0FD970, .rodata, game/enemy/enemy_data]
       - [0x0FD988, .rodata, game/save/save_parse]
@@ -921,7 +910,7 @@ segments:
       - { start: 0x101E80, type: .bss, vram: 0x004A3320, name: game/ui/shop_draw }
       - { start: 0x101E80, type: .bss, vram: 0x004A4350, name: game/ui/merchant }
       - { start: 0x101E80, type: .bss, vram: 0x004A4360, name: game/ui/title }
-      - { start: 0x101E80, type: .bss, vram: 0x004A43B0, name: game/enemy/enemy_manager }
+      - { start: 0x101E80, type: .bss, vram: 0x004A43B0, name: game/enemy/enemy_mgr }
       - { start: 0x101E80, type: .bss, vram: 0x004A4570, name: game/enemy/enemy_list }
       - { start: 0x101E80, type: .bss, vram: 0x004A4880, name: game/save/save_options }
       - { start: 0x101E80, type: .bss, vram: 0x004A4980, name: game/save/save_start }
