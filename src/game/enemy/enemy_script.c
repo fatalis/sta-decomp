@@ -7,6 +7,7 @@
 #include "game/entity.h"
 #include "game/sound.h"
 #include "game/effect.h"
+#include "game/enemy_id.h"
 
 /* Retail puts this local in a 16-byte aligned stack slot. */
 typedef struct {
@@ -402,7 +403,8 @@ u8 EnemyScr_BroadcastQuery(u32 param0, u32 param1) {
             if (!Actor_IsPlayer(actor)) {
                 area_id = (u8)Enemy_GetAreaId(actor);
                 type = Ent_GetTypeByte(actor);
-                if (type >= 0x25 && type <= 0x28 && !Enemy_IsDead(actor)) {
+                if (type >= ENEMY_NEGA_MORDOLLY && type <= ENEMY_GARE_MORDOLL &&
+                        !Enemy_IsDead(actor)) {
                     id = Script_SendEvent(H(actor), 0x2015, actor);
                     Script_SetArgU8(H(actor), id, 0, 0);
                     Script_SetArgU8(H(actor), id, 1, area_id);

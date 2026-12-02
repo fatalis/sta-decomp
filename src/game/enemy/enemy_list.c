@@ -291,8 +291,8 @@ u8 Enemy_GetAttachMatrix(Actor *actor, ActorCtl *ctl, Mtx *out) {
         }
 
         if (actor->id == 0) {
-            MapObj_CheckActivate(
-                    ctl->base->area, ctl->base->floor_entry - ctl->base->area->entries, 1);
+            MapObj_CheckActivate(ctl->base->area, ctl->base->floor_entry - ctl->base->area->entries,
+                    TRIGGER_STEP);
         }
     }
 
