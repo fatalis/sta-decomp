@@ -101,24 +101,24 @@ void Se_SendCommand(u32 core, u32 voice) {
     u32 mask[2] = { 0 };
 
     mask[core & 1] = 1 << (voice % 24);
-    SndDrv_CallArgs(4, 1, 0x10700, mask[0], mask[1]);
+    SndDrv_CallArgs(SND_TARGET_SE, 1, SE_CMD_SEND, mask[0], mask[1]);
 }
 
 void Se_Stop(void) {
     if (se_output.enabled != 0) {
-        SndDrv_Call(4, 1, 0x600);
+        SndDrv_Call(SND_TARGET_SE, 1, SE_CMD_OUTPUT_OFF);
     }
 
     se_output.unk_04 = 0;
-    SndDrv_Call1(4, 1, 0xC00, 0);
+    SndDrv_Call1(SND_TARGET_SE, 1, SE_CMD_RESET, 0);
     if (se_output.enabled != 0) {
-        SndDrv_Call(4, 1, 0x500);
+        SndDrv_Call(SND_TARGET_SE, 1, SE_CMD_OUTPUT_ON);
     }
 }
 
 void Se_Start(void) {
     if (se_output.enabled != 1) {
-        SndDrv_Call(4, 1, 0x500);
+        SndDrv_Call(SND_TARGET_SE, 1, SE_CMD_OUTPUT_ON);
         se_output.enabled = 1;
     }
 }
@@ -132,7 +132,7 @@ s32 Se_DmaStep(void) {
         return 0;
     }
 
-    SndDrv_CallArgs(4, 1, 0xB00, se_upload.iop_addr, se_upload.size);
+    SndDrv_CallArgs(SND_TARGET_SE, 1, SE_CMD_DMA_STEP, se_upload.iop_addr, se_upload.size);
     se_upload.remaining -= se_upload.size;
     if (se_upload.remaining <= 0) {
         se_upload.busy = 0;
@@ -197,11 +197,11 @@ s32 Se_Init(void) {
     s8(*map_row)[32];
     s32 j;
 
-    SndDrv_Call(4, 1, 0x100);
+    SndDrv_Call(SND_TARGET_SE, 1, SE_CMD_INIT);
     se_output.volume = 0x3FFF;
-    SndDrv_CallArgs(4, 1, 0x400, se_output.volume, se_output.volume);
+    SndDrv_CallArgs(SND_TARGET_SE, 1, SE_CMD_SET_VOLUME, se_output.volume, se_output.volume);
     se_spu_heap.unk_00 = 0;
-    se_spu_heap.iop_buf = SndDrv_CallArgs(4, 1, 0xA00);
+    se_spu_heap.iop_buf = SndDrv_CallArgs(SND_TARGET_SE, 1, SE_CMD_ALLOC_HEAP);
     se_spu_heap.next = 0x5010;
     se_spu_heap.start = 0x5010;
     se_output.unk_04 = 1;

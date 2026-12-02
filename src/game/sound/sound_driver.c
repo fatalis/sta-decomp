@@ -69,7 +69,7 @@ out:
         }
     }
 
-    SndDrv_CallRpc(0, 1, 0x200, 0, 0x80000);
+    SndDrv_CallRpc(SND_TARGET_DRV, 1, 0x200, 0, SND_CMD_RESTORE_STATE);
 }
 
 void SndDrv_SaveState(void) {
@@ -96,7 +96,7 @@ check:
 
 out:
     if (status >= 0) {
-        SndDrv_CallRpc(0, 1, 0, 0x200, 0x70000);
+        SndDrv_CallRpc(SND_TARGET_DRV, 1, 0, 0x200, SND_CMD_SAVE_STATE);
     }
 
     for (i = 0x1FF; i >= 0; i--) {
@@ -105,7 +105,7 @@ out:
 }
 
 void SndDrv_SetParam(s32 param, s32 value) {
-    SndDrv_CallArgs(0, 1, 0x60000, (u16)param, (u16)value);
+    SndDrv_CallArgs(SND_TARGET_DRV, 1, SND_CMD_SET_PARAM, (u16)param, (u16)value);
 }
 
 s32 SndDrv_AllocIopBuffer(s32 size) {
@@ -135,7 +135,7 @@ out:
     if (status < 0) {
         avail = -1;
     } else {
-        avail = SndDrv_CallRpc(0, 1, 0, 4, 0x30000);
+        avail = SndDrv_CallRpc(SND_TARGET_DRV, 1, 0, 4, SND_CMD_ALLOC_BUFFER);
     }
 
     if (avail >= size) {
@@ -160,7 +160,7 @@ check2:
 
 out2:
         if (status >= 0) {
-            SndDrv_CallRpc(0, 1, 0, 4, 0x30000);
+            SndDrv_CallRpc(SND_TARGET_DRV, 1, 0, 4, SND_CMD_ALLOC_BUFFER);
         }
     }
 
@@ -212,7 +212,7 @@ check:
 
 out:
             if (status >= 0) {
-                SndDrv_CallRpc(0, 1, 0, 4, 0x20000);
+                SndDrv_CallRpc(SND_TARGET_DRV, 1, 0, 4, SND_CMD_START_THREAD);
             }
 
             snd_drv_thread_started[0] = 1;
@@ -376,7 +376,7 @@ out:
 }
 
 void SndDrv_SetPan(s32 id, u16 value_a, u16 value_b) {
-    SndDrv_CallArgs(0, 1, 0x40000, id, value_a, value_b);
+    SndDrv_CallArgs(SND_TARGET_DRV, 1, SND_CMD_SET_PAN, id, value_a, value_b);
 }
 
 s32 SndDrv_IsInitialized(void) {
@@ -428,7 +428,7 @@ cond:
     status = 1;
 done:
     if (status >= 0) {
-        SndDrv_CallRpc(0, 1, 0, 4, 0x10000);
+        SndDrv_CallRpc(SND_TARGET_DRV, 1, 0, 4, SND_CMD_BIND);
     }
 
     snd_drv_bound = 1;
@@ -517,40 +517,40 @@ static void SndDrv_RpcServerThread(void) {
 }
 
 s32 Strm_DrvGetStatus(void) {
-    SndDrv_Call(5, 1, 0x03030000);
+    SndDrv_Call(SND_TARGET_STRM, 1, STRM_CMD_GET_STATUS);
 }
 
 void Strm_DrvCloseFile(s32 ch) {
-    SndDrv_Call1(5, 1, 0x03040000, ch);
+    SndDrv_Call1(SND_TARGET_STRM, 1, STRM_CMD_CLOSE_FILE, ch);
 }
 
 void Strm_DrvStop(s32 ch) {
-    SndDrv_Call1(5, 1, 0x03070000, ch);
+    SndDrv_Call1(SND_TARGET_STRM, 1, STRM_CMD_STOP, ch);
 }
 
 void Strm_DrvSetVolume(s32 ch, u16 volume0, u16 volume1) {
-    SndDrv_CallArgs(5, 1, 0x3090000, ch, volume0, volume1);
+    SndDrv_CallArgs(SND_TARGET_STRM, 1, STRM_CMD_SET_VOLUME, ch, volume0, volume1);
 }
 
 s32 Strm_DrvSetMode(s32 ch, s32 loop) {
-    SndDrv_CallArgs(5, 1, 0x3060000, ch, loop);
+    SndDrv_CallArgs(SND_TARGET_STRM, 1, STRM_CMD_SET_MODE, ch, loop);
 }
 
 s32 Strm_DrvOpen(s32 ch, s32 lsn, s32 buf_size) {
-    return SndDrv_CallArgs(5, 1, 0x3020000, ch, lsn, buf_size) != 0;
+    return SndDrv_CallArgs(SND_TARGET_STRM, 1, STRM_CMD_OPEN, ch, lsn, buf_size) != 0;
 }
 
 s32 Strm_DrvOpenFile(s32 ch, void *name, s32 buf_size) {
     s32 len = strlen(name);
 
-    if (!SndDrv_CallArgs(5, 1, 0x3010000, ch, buf_size)) {
-        SndDrv_CallArgs(5, 1, 0x3040000, ch);
+    if (!SndDrv_CallArgs(SND_TARGET_STRM, 1, STRM_CMD_OPEN_FILE, ch, buf_size)) {
+        SndDrv_CallArgs(SND_TARGET_STRM, 1, STRM_CMD_CLOSE_FILE, ch);
 
         return 0;
     }
 
-    if (!SndDrv_CallWithData(5, 1, len + 1, 0, ch | 0x30C0000, name)) {
-        SndDrv_Call1(5, 1, 0x3040000, ch);
+    if (!SndDrv_CallWithData(SND_TARGET_STRM, 1, len + 1, 0, ch | STRM_CMD_OPEN_NAME, name)) {
+        SndDrv_Call1(SND_TARGET_STRM, 1, STRM_CMD_CLOSE_FILE, ch);
 
         return 0;
     }
@@ -560,14 +560,14 @@ s32 Strm_DrvOpenFile(s32 ch, void *name, s32 buf_size) {
 
 void Strm_DrvClose(void) {
     if (strm_drv_active != 0) {
-        SndDrv_Call(5, 1, 0x40000);
+        SndDrv_Call(SND_TARGET_STRM, 1, STRM_CMD_CLOSE);
         strm_drv_active = 0;
     }
 }
 
 void Strm_DrvInit(void) {
     if (strm_drv_active != 1) {
-        SndDrv_Call(5, 1, 0x30000);
+        SndDrv_Call(SND_TARGET_STRM, 1, STRM_CMD_INIT);
         strm_drv_active = 1;
     }
 }
@@ -578,7 +578,7 @@ s32 SndDrv_FlushEffects(void) {
     {
         s32 volume = sound_driver_sbss_00202308;
 
-        SndDrv_CallArgs(5, 1, 0x50000, volume, volume);
+        SndDrv_CallArgs(SND_TARGET_STRM, 1, STRM_CMD_EFFECT_VOLUME, volume, volume);
     }
     strm_drv_active = 0;
     FlushCache(0);
@@ -598,7 +598,7 @@ void SndDrv_SetPortParam(s32 port, s32 iop_addr, s32 size) {
 }
 
 void SndDrv_SetReverb(s32 a, s32 b, s32 c) {
-    SndDrv_CallArgs(3, 1, 0x20D0000, a, b, c);
+    SndDrv_CallArgs(SND_TARGET_BGM, 1, BGM_CMD_SET_REVERB, a, b, c);
 }
 
 void SndDrv_AllocBuffer(void) {

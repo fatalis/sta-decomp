@@ -92,7 +92,7 @@ s32 bgm_dma_buf_size;
 u8 *bgm_dma_buf;
 
 s32 Bgm_DrvGetStatus(void) {
-    SndDrv_Call(3, 1, 0x02070000);
+    SndDrv_Call(SND_TARGET_BGM, 1, BGM_CMD_GET_STATUS);
 }
 
 s32 Bgm_GetState(void) {
@@ -309,7 +309,7 @@ s32 Bgm_Poll(void) {
         return 0;
     }
 
-    status = SndDrv_Call(3, 1, 0x02070000);
+    status = SndDrv_Call(SND_TARGET_BGM, 1, BGM_CMD_GET_STATUS);
     switch (status) {
     case 0:
     case 8:
@@ -322,7 +322,8 @@ s32 Bgm_Poll(void) {
 void Bgm_SetVolume(u16 volume0, u16 volume1) {
     bgm_state.volume[0] = volume0;
     bgm_state.volume[1] = volume1;
-    SndDrv_CallArgs(3, 0, 0x2080000, bgm_state.volume[0], bgm_state.volume[1]);
+    SndDrv_CallArgs(
+            SND_TARGET_BGM, 0, BGM_CMD_SET_VOLUME, bgm_state.volume[0], bgm_state.volume[1]);
 }
 
 s32 Bgm_StopAfterFade(void) {
@@ -332,7 +333,7 @@ s32 Bgm_StopAfterFade(void) {
         return -1;
     }
 
-    SndDrv_Call(3, 0, 0x020E0000);
+    SndDrv_Call(SND_TARGET_BGM, 0, BGM_CMD_STOP_AFTER_FADE);
     if (bgm->dma_id != 0) {
         if (sceSifDmaStat(bgm->dma_id) >= 0) {
             return 0;
@@ -354,7 +355,7 @@ s32 Bgm_Stop(void) {
         return -1;
     }
 
-    SndDrv_Call(3, 0, 0x02060000);
+    SndDrv_Call(SND_TARGET_BGM, 0, BGM_CMD_STOP);
     if (bgm->dma_id != 0) {
         if (sceSifDmaStat(bgm->dma_id) >= 0) {
             return 0;
@@ -373,7 +374,7 @@ s32 Bgm_Resume(void) {
     BgmState *bgm = &bgm_state;
 
     if (bgm_state.state == 7) {
-        SndDrv_Call(3, 0, 0x02010000);
+        SndDrv_Call(SND_TARGET_BGM, 0, BGM_CMD_RESUME);
         bgm->unk_0E = 1;
         bgm->state = 2;
     } else if (bgm->state == 6) {
@@ -400,7 +401,8 @@ s32 Bgm_ApplyVolume(u16 volume0, u16 volume1) {
         return 0;
     }
 
-    SndDrv_CallArgs(3, 0, 0x020A0000, bgm->unk_14, bgm->unk_10, volume0, volume1);
+    SndDrv_CallArgs(
+            SND_TARGET_BGM, 0, BGM_CMD_APPLY_VOLUME, bgm->unk_14, bgm->unk_10, volume0, volume1);
     bgm->state = 6;
     bgm->unk_0E = 0;
 
@@ -425,8 +427,8 @@ s32 Bgm_SetTrackParam(s32 port, void *data_in, s32 size, s32 param, u16 vol_r, u
     entry->unk_0C = param;
     entry->unk_14 = vol_r;
     entry->unk_16 = vol_l;
-    SndDrv_CallArgs(3, 0, 0x20B0000, port, entry->iop_addr, size, param, entry->iop_size,
-            (u16)vol_r, (u16)vol_l);
+    SndDrv_CallArgs(SND_TARGET_BGM, 0, BGM_CMD_SET_TRACK, port, entry->iop_addr, size, param,
+            entry->iop_size, (u16)vol_r, (u16)vol_l);
     entry->unk_18 = 1;
 
     return 1;
@@ -438,7 +440,7 @@ void Bgm_TickWrap(void) {
 
 s32 Bgm_Init(void) {
     SndDrv_SetCallback(3, (SndDrvRpcHandler)Bgm_RpcCallback);
-    if (SndDrv_Call(3, 1, 0x10000) == 0) {
+    if (SndDrv_Call(SND_TARGET_BGM, 1, BGM_CMD_INIT) == 0) {
         return 0;
     }
 
@@ -468,7 +470,7 @@ static inline s32 Bgm_StopInline(void) {
         return -1;
     }
 
-    SndDrv_Call(3, 0, 0x02060000);
+    SndDrv_Call(SND_TARGET_BGM, 0, BGM_CMD_STOP);
     if (bgm->dma_id != 0) {
         if (sceSifDmaStat(bgm->dma_id) >= 0) {
             return 0;
@@ -485,12 +487,12 @@ static inline s32 Bgm_StopInline(void) {
 
 static void Bgm_Tick(void) {
     BgmState *bgm = &bgm_state;
-    s32 status = SndDrv_Call(3, 1, 0x02070000);
+    s32 status = SndDrv_Call(SND_TARGET_BGM, 1, BGM_CMD_GET_STATUS);
 
     switch (bgm_state.state) {
     case 1:
         if (status == 3) {
-            SndDrv_Call(3, 0, 0x02010000);
+            SndDrv_Call(SND_TARGET_BGM, 0, BGM_CMD_RESUME);
             bgm->unk_0E = 1;
             bgm->state = 2;
         }
@@ -512,7 +514,7 @@ static void Bgm_Tick(void) {
 
     if (bgm->dma_id != 0 && sceSifDmaStat(bgm->dma_id) < 0) {
         if (bgm->state != 0) {
-            SndDrv_Call(3, 0, 0x02050000);
+            SndDrv_Call(SND_TARGET_BGM, 0, BGM_CMD_DMA_DONE);
         }
 
         bgm->dma_id = 0;
