@@ -27,6 +27,8 @@ typedef struct {
     EnemyDataEntry entries[ENEMY_DATA_CAPACITY];
 } EnemyDataTable;
 
+extern volatile EnemyDataTable enemy_data_tbl_004A43B0;
+
 u8 Enemy_IsOnScreen(Actor *actor, f32 *out);
 void Enemy_GetScreenSize(Actor *actor, f32 *outWidth, f32 *outHeight);
 void Enemy_InitState(Actor *a0);

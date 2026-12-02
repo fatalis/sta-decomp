@@ -21,8 +21,6 @@
 typedef Bits8 Bits;
 typedef void (*Fn)(Actor *, f32);
 
-extern EnemyDataEntry enemy_data_tbl_004A43B0[];
-extern EnemyDataEntry enemy_manager_bss_004A43B8[];
 extern const f32 enemy_list_rodata_001FD914[];
 extern const f32 enemy_list_rodata_001FD918[];
 extern Vec enemy_list_data_001F37A0;
@@ -51,16 +49,15 @@ void EnemyMgr_Init(void) {
     s32 i;
 
     if (enemy_mgr_update_sdata_00201DA8 != -1 &&
-            *(volatile s32 *)&enemy_manager_bss_004A43B8[enemy_mgr_update_sdata_00201DA8].key !=
-                    0) {
-        Task_RunWrap(enemy_manager_bss_004A43B8[enemy_mgr_update_sdata_00201DA8].key);
-        enemy_manager_bss_004A43B8[enemy_mgr_update_sdata_00201DA8].key = 0;
+            enemy_data_tbl_004A43B0.entries[enemy_mgr_update_sdata_00201DA8].task != 0) {
+        Task_RunWrap(enemy_data_tbl_004A43B0.entries[enemy_mgr_update_sdata_00201DA8].task);
+        enemy_data_tbl_004A43B0.entries[enemy_mgr_update_sdata_00201DA8].task = 0;
     }
     enemy_mgr_update_sdata_00201DA8 = -1;
     Task_Register(EnemyMgr_Update);
-    memset(enemy_data_tbl_004A43B0, 0, 0x1B8);
+    memset((void *)&enemy_data_tbl_004A43B0, 0, sizeof(EnemyDataTable));
     for (i = 10; i >= 0; i--) {
-        enemy_data_tbl_004A43B0[i].key = -1;
+        enemy_data_tbl_004A43B0.entries[i].key = -1;
     }
     enemy_mgr_update_sdata_00201DA8 = -1;
 }

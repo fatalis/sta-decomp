@@ -9,10 +9,6 @@ enum {
 };
 
 extern MemPool *enemy_list_sbss_00202278;
-extern volatile EnemyDataTable enemy_data_tbl_004A43B0;
-/* Alias of the task field in entry zero. */
-extern u8 enemy_manager_bss_004A43B8[];
-extern u8 load_buf_00270F40[LOAD_BUFFER_SIZE];
 
 #define CURRENT_ENTRY (enemy_data_tbl_004A43B0.entries[enemy_mgr_update_sdata_00201DA8])
 
@@ -48,7 +44,6 @@ void EnemyMgr_Update(void) {
     volatile EnemyDataEntry *entry;
     Actor *actor;
     u32 slotNumber;
-    s32 *task;
     u8 *destination;
 
     if (enemy_list_sbss_00202278 == NULL) {
@@ -95,10 +90,8 @@ void EnemyMgr_Update(void) {
         CURRENT_ENTRY.dataHandle = Pool_Alloc(enemy_list_sbss_00202278, CURRENT_ENTRY.fileSize);
         CURRENT_ENTRY.textures = 0;
         CURRENT_ENTRY.fileOffset = 0;
-        task = (s32 *)(enemy_manager_bss_004A43B8 +
-                       *(volatile s32 *)&enemy_mgr_update_sdata_00201DA8 * sizeof(EnemyDataEntry));
-        *task = Res_StartRead(path, 0x101, load_buf_00270F40);
-        CURRENT_ENTRY.fileOffset = Res_LzDone(*task);
+        CURRENT_ENTRY.task = Res_StartRead(path, 0x101, load_buf_00270F40);
+        CURRENT_ENTRY.fileOffset = Res_LzDone(CURRENT_ENTRY.task);
         Task_FlushWrap(CURRENT_ENTRY.task, 0);
         return;
     }
