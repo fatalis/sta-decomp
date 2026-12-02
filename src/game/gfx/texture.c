@@ -6,21 +6,12 @@
 #include "sdk/string.h"
 #include "sdk/eekernel.h"
 
-typedef union {
-    u128 q;
-    struct {
-        u32 a;
-        u32 b;
-        u64 c;
-    } s;
-} Tag;
-
 /* One entry of the frame's upload queue (Tex_FlushLayer): the texture to send to VRAM, if any,
  * and the DMA tag the layer's packets continue from. */
 typedef struct TexUpload {
     Texture *tex; /* 0x0 */
     struct TexUpload *next; /* 0x4 */
-    u128 *tag; /* 0x8 */
+    DmaTag *tag; /* 0x8 */
     u8 pad_0C[4];
 } TexUpload;
 
@@ -75,8 +66,8 @@ void Tex_Upload(TexUpload *a0) {
     GsBitbltbuf bb1;
     GsBitbltbuf bb2;
     GsBitbltbuf bb3;
-    Tag tag;
-    Tag *p;
+    DmaTag tag;
+    DmaTag *p;
 
     t = a0->tex;
     if (t == NULL) {
@@ -141,10 +132,10 @@ void Tex_Upload(TexUpload *a0) {
             dbw = bb1.DBW;
             GsPkt_AddRegData(0x50, bb1.word);
             GsPkt_EndADDirect();
-            p = (Tag *)GsPkt_AllocDirect(1);
-            tag.s.a = 0x50000000;
-            tag.s.b = d + (base + m->level_off[0]);
-            tag.s.c = 0;
+            p = (DmaTag *)GsPkt_AllocDirect(1);
+            tag.s.id = 0x50000000;
+            tag.s.addr = d + (base + m->level_off[0]);
+            tag.d[1] = 0;
             *p = tag;
             GsPkt_Nop();
             for (i = 0; m->level_off[i + 1] != 0; i++) {
@@ -163,10 +154,10 @@ void Tex_Upload(TexUpload *a0) {
                 bb2.DBW = dbw;
                 GsPkt_AddRegData(0x50, bb2.word);
                 GsPkt_EndADDirect();
-                p = (Tag *)GsPkt_AllocDirect(1);
-                tag.s.a = 0x50000000;
-                tag.s.b = d + (base + m->level_off[i + 1]);
-                tag.s.c = 0;
+                p = (DmaTag *)GsPkt_AllocDirect(1);
+                tag.s.id = 0x50000000;
+                tag.s.addr = d + (base + m->level_off[i + 1]);
+                tag.d[1] = 0;
                 *p = tag;
                 GsPkt_Nop();
             }
@@ -176,10 +167,10 @@ void Tex_Upload(TexUpload *a0) {
                 bb3.DBP = off;
                 GsPkt_AddRegData(0x50, bb3.word);
                 GsPkt_EndADDirect();
-                p = (Tag *)GsPkt_AllocDirect(1);
-                tag.s.a = 0x50000000;
-                tag.s.b = d + (base + m->palette_off);
-                tag.s.c = 0;
+                p = (DmaTag *)GsPkt_AllocDirect(1);
+                tag.s.id = 0x50000000;
+                tag.s.addr = d + (base + m->palette_off);
+                tag.d[1] = 0;
                 *p = tag;
                 GsPkt_Nop();
             }
@@ -230,8 +221,8 @@ void Tex_FlushLayer(Texture *tex) {
     TexUpload *e;
     TexUpload **t;
     TexUploadList *b;
-    Rec10F *p;
-    Rec10F q;
+    DmaTag *p;
+    DmaTag q;
 
     if (texture_sbss_00202010 != key) {
         texture_sbss_00202010 = key;
@@ -240,12 +231,12 @@ void Tex_FlushLayer(Texture *tex) {
         e = &texture_bss_0043F080[texture_sbss_0020200C];
         texture_bss_00438A30[v >> 6] = 1;
         GsPkt_CloseChain();
-        p = (Rec10F *)GsPkt_Alloc(1);
+        p = (DmaTag *)GsPkt_Alloc(1);
         q.q = 0;
         q.d[0] = 0x10000000;
         *p = q;
         e->tex = tex;
-        e->tag = &p->q;
+        e->tag = p;
         if (*t) {
             (*t)->next = e;
         }

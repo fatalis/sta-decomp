@@ -11,20 +11,6 @@
 #include "sdk/libgraph.h"
 #include "sdk/libdma.h"
 
-typedef union Q_GsPkt_PushTag {
-    u128 q;
-    struct {
-        u32 a;
-        u32 b;
-        union Q_GsPkt_PushTag *p;
-        u32 d;
-    } s;
-} Q_GsPkt_PushTag;
-
-typedef struct {
-    u32 w0, w1, w2, w3;
-} T4;
-
 extern s32 gs_packet_bss_002F1120[], gs_packet_bss_002F1124[], gs_packet_bss_002F1128[],
         gs_packet_bss_002F112C[];
 extern s32 gs_packet_bss_002F1130[], gs_packet_bss_002F1134[], gs_packet_bss_002F1138[],
@@ -301,13 +287,13 @@ void Gfx_SetFogScale(f32 fparg0) {
 }
 
 void GsPkt_AddRegData(u32 reg, u64 data) {
-    Rec10F t;
-    Rec10F *p;
+    DmaTag t;
+    DmaTag *p;
 
     t.d[0] = data;
     t.d[1] = reg;
-    p = (*(Rec10F **)&gs_packet_002F1940.wp);
-    (*(Rec10F **)&gs_packet_002F1940.wp) = p + 1;
+    p = (*(DmaTag **)&gs_packet_002F1940.wp);
+    (*(DmaTag **)&gs_packet_002F1940.wp) = p + 1;
     *p = t;
 }
 
@@ -338,20 +324,19 @@ void GsPkt_BeginADDirect(void) {
     gs_packet_002F1940.wp += 0x20;
 }
 
-void GsPkt_PushTag(u128 *pkt) {
-    Q_GsPkt_PushTag *a = (Q_GsPkt_PushTag *)pkt;
-    Q_GsPkt_PushTag tag;
+void GsPkt_PushTag(DmaTag *a) {
+    DmaTag tag;
 
     tag.q = 0;
-    tag.s.a = 0x20000000;
-    tag.s.b = gs_packet_002F1940.next & 0x0FFFFFFF;
+    tag.s.id = 0x20000000;
+    tag.s.addr = gs_packet_002F1940.next & 0x0FFFFFFF;
     *a = tag;
     tag.q = 0;
-    tag.s.a = 0x20000000;
-    tag.s.b = (u32)(a + 1) & 0x0FFFFFFF;
-    *(*(Q_GsPkt_PushTag **)&gs_packet_002F1940.wp) = tag;
+    tag.s.id = 0x20000000;
+    tag.s.addr = (u32)(a + 1) & 0x0FFFFFFF;
+    *(*(DmaTag **)&gs_packet_002F1940.wp) = tag;
     gs_packet_002F1940.next = gs_packet_002F1940.wp + 0x10;
-    (*(Q_GsPkt_PushTag **)&gs_packet_002F1940.wp) = 0;
+    (*(DmaTag **)&gs_packet_002F1940.wp) = 0;
 }
 
 void GsPkt_Nop(void) {}
@@ -369,12 +354,12 @@ s32 GsPkt_AllocDirect(s32 arg0) {
 
 void GsPkt_SetReg(s32 a_in, u64 b) {
     u32 a = (u32)a_in;
-    Rec10F q;
-    Rec10F *p;
+    DmaTag q;
+    DmaTag *p;
 
     q.d[0] = b;
     q.d[1] = a;
-    p = (Rec10F *)gs_packet_002F1940.wp;
+    p = (DmaTag *)gs_packet_002F1940.wp;
     gs_packet_002F1940.wp = (s32)(p + 1);
     *p = q;
 }
@@ -398,40 +383,28 @@ void GsPkt_EndAD(void) {
     *(Qword *)(gs_packet_002F1940.tag + 0x10) = b;
 }
 
-typedef union Q_GsPkt_Flush {
-    u128 q;
-    struct {
-        u32 a;
-        u32 b;
-        union Q_GsPkt_Flush *p;
-        u32 d;
-    } s;
-    u64 d[2];
-    u32 w[4];
-} Q_GsPkt_Flush;
-
 void GsPkt_Flush(void) {
     s32 n;
-    Q_GsPkt_Flush tag;
-    Q_GsPkt_Flush save;
+    DmaTag tag;
+    DmaTag save;
     s8 *c;
 
     n = (gs_packet_002F1940.wp - gs_packet_002F1940.tag) / 16 - 2;
     c = (s8 *)gs_packet_002F1940.cur;
     save.q = *(u128 *)(c + 0x10);
     tag.q = 0;
-    tag.s.a = (n + 1) | 0x20000000;
-    tag.s.b = save.s.d;
+    tag.s.id = (n + 1) | 0x20000000;
+    tag.s.addr = save.s.first;
     tag.w[3] = (n + 1) | 0x51000000;
-    *(Q_GsPkt_Flush *)gs_packet_002F1940.tag = tag;
+    *(DmaTag *)gs_packet_002F1940.tag = tag;
     tag.q = 0;
     tag.d[0] = (u64)(u32)n | (0x8000 | ((u64)0x10000000 << 32));
     tag.d[1] = 0xE;
-    *(Q_GsPkt_Flush *)(gs_packet_002F1940.tag + 0x10) = tag;
-    tag = *save.s.p;
-    tag.s.b = gs_packet_002F1940.next & 0x0FFFFFFF;
-    *save.s.p = tag;
-    save.s.p = (Q_GsPkt_Flush *)gs_packet_002F1940.next;
+    *(DmaTag *)(gs_packet_002F1940.tag + 0x10) = tag;
+    tag = *save.s.last;
+    tag.s.addr = gs_packet_002F1940.next & 0x0FFFFFFF;
+    *save.s.last = tag;
+    save.s.last = (DmaTag *)gs_packet_002F1940.next;
     *(u128 *)(c + 0x10) = save.q;
     gs_packet_002F1940.tag = 0;
     gs_packet_002F1940.next = gs_packet_002F1940.wp;
@@ -528,24 +501,24 @@ void GsPkt_SetLayerTop(s32 a0) {
 
 void GsPkt_CloseChain(void) {
     s8 *c;
-    Q_GsPkt_PushTag tag;
-    Q_GsPkt_PushTag save;
-    Q_GsPkt_PushTag *n;
+    DmaTag tag;
+    DmaTag save;
+    DmaTag *n;
     GsPacket *g = &gs_packet_002F1940;
 
     if (gs_packet_002F1940.wp != 0) {
         c = (s8 *)g->cur;
         save.q = *(u128 *)(c + 0x10);
         tag.q = 0;
-        tag.s.a = 0x20000000;
-        tag.s.b = save.s.d;
-        *(Q_GsPkt_PushTag *)g->wp = tag;
-        tag = *save.s.p;
-        tag.s.b = g->next & 0x0FFFFFFF;
-        *save.s.p = tag;
-        save.s.p = (Q_GsPkt_PushTag *)g->wp;
+        tag.s.id = 0x20000000;
+        tag.s.addr = save.s.first;
+        *(DmaTag *)g->wp = tag;
+        tag = *save.s.last;
+        tag.s.addr = g->next & 0x0FFFFFFF;
+        *save.s.last = tag;
+        save.s.last = (DmaTag *)g->wp;
         *(u128 *)(c + 0x10) = save.q;
-        n = (Q_GsPkt_PushTag *)g->wp + 1;
+        n = (DmaTag *)g->wp + 1;
         g->wp = (s32)n;
         g->next = (s32)n;
         g->wp = 0;
@@ -575,19 +548,19 @@ void GsPkt_ResetLayer(void) {
 
 void GsPkt_SetBaseTex(void *arg0_in) {
     s32 arg0 = (s32)arg0_in;
-    T4 t;
-    u128 *p = (u128 *)gs_packet_002F1940.wp;
+    DmaTag t;
+    DmaTag *p = (DmaTag *)gs_packet_002F1940.wp;
 
     if (p == 0) {
-        p = (u128 *)gs_packet_002F1940.next;
+        p = (DmaTag *)gs_packet_002F1940.next;
         gs_packet_002F1940.wp = (s32)p;
     }
-    *(u128 *)&t = 0;
+    t.q = 0;
     gs_packet_002F1940.wp += 0x10;
-    t.w0 = 0x30000010;
-    t.w1 = arg0;
-    t.w3 = 0x6C100000;
-    *p = *(u128 *)&t;
+    t.s.id = 0x30000010;
+    t.s.addr = arg0;
+    t.w[3] = 0x6C100000;
+    p->q = t.q;
     GsPkt_CloseChain();
 }
 
