@@ -287,7 +287,7 @@ void Option_Update(MenuEvent *ev) {
         case 5:
             if (!(option_menu.time <= 12.0f)) {
                 if (option_menu.flags.f.b1) {
-                    ev->unk_14.f.b0 = 1;
+                    ev->flags.f.exit_to_title = 1;
                 } else {
                     ev->menu = MenuStack_Pop();
                     ev->buttons = 0;

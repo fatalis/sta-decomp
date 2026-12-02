@@ -260,7 +260,7 @@ s8 Player_StepGiveItem(void) {
 
     switch (player_held_item_step) {
     case 1:
-        if (!player_held_item->unk_A8.f.b1 && player_held_item->unk_A8.f.b0) {
+        if (!player_held_item->state.f.loading && player_held_item->state.f.loaded) {
             player_held_item_step++;
         }
 
@@ -344,7 +344,7 @@ s32 Player_StepReceiveItem(void) {
 
     switch (player_held_item_step) {
     case 1:
-        if (!player_held_item->unk_A8.f.b1 && player_held_item->unk_A8.f.b0) {
+        if (!player_held_item->state.f.loading && player_held_item->state.f.loaded) {
             player_held_item_step++;
         }
 

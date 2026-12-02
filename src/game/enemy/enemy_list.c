@@ -372,7 +372,7 @@ void Enemy_Draw(Actor *actor) {
 
     depth_sort = 0;
     layer0_pass = 0;
-    saved_flag = game_settings.unk_40_3;
+    saved_flag = game_settings.no_frustum_cull;
     if (actor == NULL) {
         return;
     }
@@ -420,7 +420,7 @@ void Enemy_Draw(Actor *actor) {
 
         if (group == -1) {
             if (floor_part != NULL) {
-                if (!floor_part->draw_mode.unk_1_5) {
+                if (!floor_part->draw_mode.ungrouped) {
                     return;
                 }
 
@@ -475,7 +475,7 @@ void Enemy_Draw(Actor *actor) {
         Mdl_UploadLightsCopy(frame, NULL, &res->center, &frame->bones[1].base, 0, 2);
         Fog_RangeToParams(&fog_range0, &actor->fog_range);
         Fog_SetReg(&fog_range0, &actor->fog_color);
-        for (i = 0; i < actor->unk_78; i++) {
+        for (i = 0; i < actor->mesh_count; i++) {
             part_idx = actor->bone_draw_parts[i];
             if (part_idx == 0xFF) {
                 mode = actor->def->draw_mode;
@@ -487,7 +487,7 @@ void Enemy_Draw(Actor *actor) {
                 Mdl_UploadLightsCopy(frame, NULL, &res->center, &frame->bones[1].base, 0, 2);
             }
 
-            if (mode.unk_0_2) {
+            if (mode.pass0) {
                 Mdl_DrawMesh(*(*inst)->res, *inst, frame, i, mode, 0);
             }
         }
@@ -546,7 +546,7 @@ void Enemy_Draw(Actor *actor) {
         depth_sort = 1;
     }
 
-    for (i = 0; i < actor->unk_78; i++) {
+    for (i = 0; i < actor->mesh_count; i++) {
         part_idx = actor->bone_draw_parts[i];
         part_def = actor->part_defs[part_idx];
         if (part_idx == 0xFF) {
@@ -561,7 +561,7 @@ void Enemy_Draw(Actor *actor) {
             Mdl_UploadLightsCopy(frame, NULL, &res->center, &frame->bones[1].base, 0, 2);
         }
 
-        if (!part_mode.unk_0_3) {
+        if (!part_mode.no_pass3) {
             Mdl_DrawMesh(*(*inst)->res, *inst, frame, i, part_mode, depth_sort);
         }
 
@@ -576,17 +576,17 @@ void Enemy_Draw(Actor *actor) {
             continue;
         }
 
-        if (part->unk_160.f.b2) {
+        if (part->part_flags.f.hidden) {
             continue;
         }
 
-        Seg_Init(&seg, (Vec *)part_def, &part_def->unk_10, part_def->unk_0.w);
+        Seg_Init(&seg, (Vec *)part_def, &part_def->hit_axis, part_def->hit_pos.w);
         Sfx_SetLine(part->sfx, &seg);
         Sfx_SetTransform(part->sfx, &frame->bones[i + 1].m);
     }
 
     GsPkt_CloseChain();
-    if (!game_settings.unk_40_6 && !(level <= 0.5f) && res->kagg_count != 0) {
+    if (!game_settings.no_overlay && !(level <= 0.5f) && res->kagg_count != 0) {
         overlay_mode = part_mode;
         overlay_mode.depth_sort = 0;
         Mdl_SetLayerFixed(overlay_mode, 4);
@@ -595,7 +595,7 @@ void Enemy_Draw(Actor *actor) {
         GsPkt_CloseChain();
     }
 
-    game_settings.unk_40_3 = saved_flag;
+    game_settings.no_frustum_cull = saved_flag;
 }
 
 static inline void Actor_SetUnk5A1Bit6Inline(Actor *actor, s32 value) {
@@ -607,7 +607,7 @@ void Enemies_DrawAll(void) {
     s32 i;
     Actor ***slot;
 
-    if (!game_settings.unk_40_6) {
+    if (!game_settings.no_overlay) {
         GsPkt_SetLayerTop(4);
         ScreenFx_BeginOffscreen(0x15E, 0x100, 0x100);
         GsPkt_EndLayer();
@@ -638,7 +638,7 @@ void Enemies_DrawAll(void) {
         }
     }
 
-    if (!game_settings.unk_40_6) {
+    if (!game_settings.no_overlay) {
         GsPkt_SetLayerTop(4);
         v.w = (f32)Player_CopyLightPos(0) / 255.0f;
         ScreenFx_EndOffscreen(&v);
@@ -793,12 +793,12 @@ static void Enemy_InitBody(Actor *actor) {
             part_def = actor->part_defs[i];
             part = &actor->parts[i];
             part->value = part_def->max_value;
-            part->unk_160.f.b0 = 0;
-            part->unk_160.f.b2 = 0;
-            memset(&part->unk_0, 0, 0x20);
-            memset(&part->unk_20, 0, 0x20);
-            memset(&part->unk_20.m[2], 0, 0x20);
-            memset(&part->unk_60, 0, 0x20);
+            part->part_flags.f.broken = 0;
+            part->part_flags.f.hidden = 0;
+            memset(&part->hit_pos, 0, 0x20);
+            memset(&part->prev_hit_pos, 0, 0x20);
+            memset(&part->attack_seg[0], 0, 0x20);
+            memset(&part->prev_attack_seg[0], 0, 0x20);
             if (!(part_def->unk_A0.w <= 0.0f)) {
                 part->collider_start.w = -100.0f;
                 part->collider_end.w = -100.0f;
@@ -837,7 +837,7 @@ static void Enemy_SetVisible(Actor *actor, s32 visible, s32 show_hidden) {
         for (i = 0; i < actor->part_count; i++) {
             part = &actor->parts[i];
             if (part != NULL && part->sfx != NULL) {
-                if (part->unk_160.f.b2 && show_hidden == 0) {
+                if (part->part_flags.f.hidden && show_hidden == 0) {
                     Sfx_SetEnabled(part->sfx, 0);
                 } else {
                     Sfx_SetEnabled(part->sfx, visible);
@@ -850,7 +850,7 @@ static void Enemy_SetVisible(Actor *actor, s32 visible, s32 show_hidden) {
         for (i = 0; i < 8; i++) {
             part = &actor->parts[actor->bone_parts[def->effects[i].part]];
             if (body->effects[i] != NULL) {
-                if (part != NULL && part->unk_160.f.b2 && show_hidden == 0) {
+                if (part != NULL && part->part_flags.f.hidden && show_hidden == 0) {
                     Sfx_SetEnabled(body->effects[i], 0);
                 } else {
                     Sfx_SetEnabled(body->effects[i], visible);
@@ -894,7 +894,7 @@ void Enemy_LoadSfx(Actor *actor) {
         part = &actor->parts[i];
         if (part_def->sfx_id) {
             part->sfx = Enemy_SpawnSfxInline(actor, part_def->sfx_id, &flag);
-            part->unk_160.f.b1 = flag;
+            part->part_flags.f.shared_sfx = flag;
         }
     }
 
@@ -1123,7 +1123,7 @@ void EnemyData_Parse(Actor **handle, MdlRes **model) {
         actor->part_def_offsets[k] = part_offsets[k];
     }
 
-    actor->unk_78 = (*model)->mesh_count;
+    actor->mesh_count = (*model)->mesh_count;
     actor->part_count = part_count;
 }
 

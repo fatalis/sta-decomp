@@ -981,11 +981,11 @@ static void Game_Boot(void) {
     game_settings.only_triangle = -1;
     game_settings.only_strip = -1;
     game_settings.tex_lod_k = -1;
-    game_settings.unk_40_6 = 0;
+    game_settings.no_overlay = 0;
     game_settings.debug_lines = 0;
     game_settings.unk_41_2 = 0;
     game_settings.unk_42_3 = 0;
-    game_settings.unk_40_3 = 0;
+    game_settings.no_frustum_cull = 0;
     game_settings.unk_42_1 = 0;
     game_settings.unk_43_2 = 1;
     game_settings.unk_43_3 = 1;

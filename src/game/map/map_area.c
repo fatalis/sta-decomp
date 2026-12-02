@@ -266,7 +266,7 @@ static void Map_DrawArea(MapObjArea *area, s32 (*filter)(MdlInst **, MdlDrawMode
 
         part->flags.f.b4 = 0;
         if (group_idx == -1) {
-            if (!mode.unk_1_5) {
+            if (!mode.ungrouped) {
                 continue;
             }
 
@@ -339,7 +339,7 @@ static void Map_DrawArea(MapObjArea *area, s32 (*filter)(MdlInst **, MdlDrawMode
 }
 
 static s32 Map_FilterOpaque(MdlInst **inst, MdlDrawMode mode) {
-    if (!mode.unk_0_2) {
+    if (!mode.pass0) {
         return 1;
     }
 
@@ -349,7 +349,7 @@ static s32 Map_FilterOpaque(MdlInst **inst, MdlDrawMode mode) {
 }
 
 static s32 Map_FilterTranslucent(MdlInst **inst, MdlDrawMode mode) {
-    if (mode.unk_0_3) {
+    if (mode.no_pass3) {
         return 1;
     }
 

@@ -27,7 +27,7 @@ void GameOver_DrawFrame(MenuEvent *ev) {
     if (ev->event != MENU_EV_LEAVING && ev->event != MENU_EV_LEFT && ev->event != MENU_EV_SWITCH) {
         switch (game_over_state) {
         case 0:
-            ev->unk_14.f.b4 = 1;
+            ev->flags.f.dim = 1;
             game_over_dim_time += 2;
             if (game_over_dim_time > 0x80) {
                 game_over_dim_time = 0x80;
@@ -134,7 +134,7 @@ void GameOver_Update(MenuEvent *ev) {
     }
 
     if (game_over_state == 2 && ev->event == MENU_EV_IDLE) {
-        if (!ev->unk_14.f.b0) {
+        if (!ev->flags.f.exit_to_title) {
             buttons = ev->buttons;
             if (buttons & PAD_UP) {
                 game_over_cursor_alpha = 0.0f;
@@ -146,7 +146,7 @@ void GameOver_Update(MenuEvent *ev) {
                 Snd_PlaySe(SE_MENU_CURSOR, ev->se_volume);
             } else if (buttons & PAD_CIRCLE) {
                 if (game_over_cursor == 0) {
-                    ev->unk_14.f.b0 = 1;
+                    ev->flags.f.exit_to_title = 1;
                     game_over_state = 0;
                 } else {
                     ev->menu = MENU_LOAD_CARD;

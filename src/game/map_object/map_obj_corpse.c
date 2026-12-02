@@ -78,7 +78,7 @@ Obj3D *MapObj_SearchFacingCorpse(void) {
 
             item->area = map_areas[slot];
             item->slot = i;
-            item->unk_A9.f.b2 = 1;
+            item->opts.f.spawned = 1;
 
             return item;
         }

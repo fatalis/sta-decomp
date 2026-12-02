@@ -209,17 +209,17 @@ typedef struct MenuEvent {
     struct MemPool *pool; /* the menus' pool (Menu_LoadGameRes) */
     union {
         struct {
-            u8 b0 : 1;
-            u8 b1 : 1;
-            u8 b2 : 1;
-            u8 b3 : 1;
-            u8 b4 : 1;
-            u8 b5 : 1;
+            u8 exit_to_title : 1; /* fade out, then Game_RequestExit(0) (quit, game over) */
+            u8 exit_demo : 1; /* fade out, then Game_RequestExit(1) (the demo's end) */
+            u8 load_game : 1; /* fade out, then start the loaded game */
+            u8 skip_overlays : 1; /* a movie frame: no dialog, fade or overlay this frame */
+            u8 dim : 1; /* the game over screen's dim */
+            u8 early_start : 1; /* Start was pressed before the title fade-in finished */
             u8 b6 : 1;
             u8 b7 : 1;
         } f;
         u32 w;
-    } unk_14;
+    } flags;
     u8 pad_18[0x18];
 } MenuEvent;
 

@@ -9,6 +9,38 @@
 #include "game/mdl.h"
 #include "game/model.h"
 
+/* Obj3D.state: the model's load and animation state. */
+typedef union {
+    u8 b;
+    struct {
+        u8 loaded : 1; /* ItemMdl_Spawn made the model; it can draw and animate */
+        u8 loading : 1; /* ItemMdl_Update started reading the model file */
+        u8 first_person
+                : 1; /* a view object (ItemObj_SpawnAt, the hands): front layer, never picked */
+        u8 motion_loop : 1; /* ItemObj_SetRotation's motion: wraps at the end */
+        u8 motion_once : 1; /* ItemObj_SetAnim's motion: stops at the end */
+        u8 motion_done : 1; /* the frame no longer advances */
+        u8 falling : 1; /* drops to ground_y (ItemObj_Drop, ItemObj_DropToGround) */
+        u8 visible : 1; /* drawn, and its motion events run */
+    } f;
+} Obj3DState;
+
+/* Obj3D.opts */
+typedef union {
+    u8 b;
+    struct {
+        u8 skip_bones : 1; /* ItemObj_Animate leaves the bone matrices alone (the off hand) */
+        u8 own_transform : 1; /* no ItemDefinition model offset (MapItem.own_transform) */
+        u8 spawned
+                : 1; /* made at run time (a corpse's drop, ItemObj_SpawnFromMap), not a placed map item */
+        u8 hand_bank : 1; /* Snd_RequestHandBank has been asked for its sounds */
+        u8 b4 : 1;
+        u8 b5 : 1;
+        u8 b6 : 1;
+        u8 b7 : 1;
+    } f;
+} Obj3DOpts;
+
 typedef struct Obj3D {
     Mtx m; /* world matrix; m.m[3] is the position */
     Vec pos; /* Mtx_Compose's translate, rotate and scale */
@@ -30,8 +62,8 @@ typedef struct Obj3D {
     s8 fog_id; /* -1 after init */
     union {
         struct {
-            Flags8 unk_A8;
-            Flags8 unk_A9; /* b1 = no parent transform, b2 = hidden */
+            Obj3DState state;
+            Obj3DOpts opts;
         };
         u16 flags;
     };

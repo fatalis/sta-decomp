@@ -64,12 +64,16 @@ typedef struct {
 /* A model's material (0x40; MdlRes.materials, material_count of them). Mdl_BindMaterial sends its
  * first quadwords to VU1 as they are, then sets the GS state and texture from the rest. */
 typedef struct MdlMaterial {
-    s16 unk_0[12]; /* 1.0 is 0x1000 */
+    /* Three colours as 4.12 fixed point (1.0 is 0x1000), unpacked V4-16 to VU1 0x54..0x56 with
+       light_tex_r..unk_1E as the fourth; their roles are in the VU1 microcode. On the disc's
+       4563 materials all three are grey with w 0: the first is usually 0.5, the second 0.5 or 0,
+       the third 0 except in 163 materials where it is 1.0. Mdl_InitMaterial sets all to 1.0. */
+    s16 unk_0[12];
     s16 light_tex_r; /* the light texture's colour (LightTex_Bind), 1/4096 units */
     s16 light_tex_g;
     s16 light_tex_b;
     s16 unk_1E;
-    f32 unk_20;
+    f32 unk_20; /* on the disc 4, 8 (most), 16, 22.6, 32 or inf: an exponent-like value */
     union {
         u32 flags;
         struct {
@@ -176,14 +180,15 @@ typedef union MdlDrawMode {
     u32 w;
     struct {
         u8 layer : 2; /* added to the caller's layer base (Mdl_SetLayer) */
-        u8 unk_0_2 : 1;
-        u8 unk_0_3 : 1;
+        u8 pass0 : 1; /* drawn in the layer-0 pass (the pass filters, Enemy_Draw) */
+        u8 no_pass3 : 1; /* left out of the layer-3 pass */
         u8 depth_sort : 1; /* layer from the depth of the model's centre (Mdl_SetLayerByDepth) */
         u8 no_depth_test : 1; /* Mdl_SetTestMode: ZTST always */
         u8 no_depth_write : 1; /* Mdl_SetTestMode: alpha test fails to the frame buffer only */
         u8 : 1;
         u8 : 5;
-        u8 unk_1_5 : 1;
+        u8 ungrouped
+                : 1; /* drawn even outside any draw group (Map_DrawArea, Enemy_Draw's floor part) */
         u8 unk_1_6 : 1;
         u8 unk_1_7 : 1; /* Mdl_DrawMeshes, else Mdl_DrawMeshesB */
         MdlBlend blend;
@@ -191,7 +196,8 @@ typedef union MdlDrawMode {
     };
     struct {
         u16 : 7;
-        u16 unk_0_7 : 4;
+        u16 unk_0_7
+                : 4; /* with unk_1_3 and unk_1_4: VU1 mode-word bits; any set needs the clipping microcode */
         u16 unk_1_3 : 1;
         u16 unk_1_4 : 1;
         u16 : 3;
@@ -236,7 +242,7 @@ typedef struct MdlLights {
     sceVu0FVECTOR amb;
     f32 dir[4][4];
     f32 col[4][4];
-    f32 unk_90[4];
+    f32 extra_col[4]; /* a fifth colour with no direction; scaled and blended with col[] */
 } MdlLights;
 
 extern MdlLights default_lights;

@@ -767,7 +767,7 @@ s32 Combat_TraceWeaponHit(
         return -1;
     }
 
-    Coll_ClosestPointA((Vec *)&seg, &weapon->unk_60, &weapon->unk_20.m[2]);
+    Coll_ClosestPointA((Vec *)&seg, &weapon->prev_attack_seg[0], &weapon->attack_seg[0]);
     Enemy_CopyPosition(target, &target_pos);
     if (!Coll_CylinderVsSegment(&seg, &target_pos, target->def->radius, target->def->height)) {
         return -1;
@@ -789,12 +789,12 @@ s32 Combat_TraceWeaponHit(
         }
 
         part = Enemy_GetPart(target, i);
-        if (part->unk_160.b & 1) {
+        if (part->part_flags.b & 1) {
             continue;
         }
 
-        Coll_SweepCapsules(&sweep, (CollCapsuleEnd *)&weapon->unk_60,
-                (CollCapsuleEnd *)&weapon->unk_20.m[2], (CollCapsuleEnd *)&part->unk_20,
+        Coll_SweepCapsules(&sweep, (CollCapsuleEnd *)&weapon->prev_attack_seg[0],
+                (CollCapsuleEnd *)&weapon->attack_seg[0], (CollCapsuleEnd *)&part->prev_hit_pos,
                 (CollCapsuleEnd *)part, 0.95f);
         if (sweep.hit && i != 0xFF && sweep.point[3] < out_hit->point[3]) {
             best = i;
@@ -928,10 +928,10 @@ void Combat_UpdateAttack(MdlInst *inst, s32 motion, u8 bone, MdlMotionEvent *ev,
     actor = ActorList_GetCurrent();
     part = Enemy_GetPart(actor, actor->collider_parts[bone + 0x18]);
     frame = MDL_FRAME(inst, gs_dbuff_index);
-    seg = &part->unk_20.m[2];
+    seg = &part->attack_seg[0];
     values = &params[ev->param].f + ev->offset;
-    sceVu0CopyVector(&part->unk_60, seg);
-    sceVu0CopyVector(&part->unk_70, &part->unk_20.m[3]);
+    sceVu0CopyVector(&part->prev_attack_seg[0], seg);
+    sceVu0CopyVector(&part->prev_attack_seg[1], &part->attack_seg[1]);
     if (Actor_IsPlayer(actor) != 0) {
         if (Player_GetWeaponSegment((CollSegment *)seg) == 0) {
             Actor_SegmentToRay((Vec *)(values + 1), (Vec *)(values + 4), seg, seg + 1, values[0]);

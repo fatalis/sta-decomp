@@ -449,12 +449,12 @@ typedef struct {
     f32 fog_blend; /* how far an actor's fog moves toward its area's each frame */
     u8 pad_3C[4];
     u8 unk_40_0 : 1;
-    u8 unk_40_1 : 1;
+    u8 force_clip : 1; /* always the clipping VU1 microcode (never set: debug) */
     u8 drawing_effects : 1; /* Sfx_DrawAll sets it while it draws */
-    u8 unk_40_3 : 1;
-    u8 unk_40_4 : 1;
+    u8 no_frustum_cull : 1; /* every model counts as on screen (Player_DrawArms sets it) */
+    u8 antialias : 1; /* the meshes draw antialiased (the item and arms passes set it) */
     u8 unk_40_5 : 1;
-    u8 unk_40_6 : 1;
+    u8 no_overlay : 1; /* no enemy overlay pass (Game_Boot clears it: debug) */
     u8 unk_40_7 : 1;
     u8 unk_41_0 : 1;
     u8 unk_41_1 : 1;
@@ -468,7 +468,7 @@ typedef struct {
     u8 unk_42_1 : 1;
     u8 unk_42_2 : 1;
     u8 unk_42_3 : 1;
-    u8 unk_42_4 : 1;
+    u8 no_object_collision : 1; /* map objects neither collide nor activate (never set: debug) */
     u8 unk_42_5 : 1;
     u8 unk_42_6 : 1;
     u8 unk_42_7 : 1;

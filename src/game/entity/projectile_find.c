@@ -4,7 +4,7 @@
 #include "game/map.h"
 
 /* Its result is used unmasked as s32; the definition returns u8, so no header has it. */
-s32 Actor_IsFlag1Clear(FxInstance *, Actor *, ActorPart *, ActorPartDef *);
+s32 Actor_IsPartIntact(FxInstance *, Actor *, ActorPart *, ActorPartDef *);
 
 s32 Proj_FindTarget(Vec *start, Vec *end, Actor *target, s32 *out_part, Vec *out_pos, f32 radius) {
     s32 best_idx, i;
@@ -43,7 +43,7 @@ s32 Proj_FindTarget(Vec *start, Vec *end, Actor *target, s32 *out_part, Vec *out
                 continue;
             }
 
-            if (Actor_IsFlag1Clear(0, target, part, part_def) != 0) {
+            if (Actor_IsPartIntact(0, target, part, part_def) != 0) {
                 Seg_ClosestPoints(&cur, &seg, (CollSegment *)part);
                 if (cur.hit != 0 && cur.a.w < best_dist) {
                     best_dist = cur.a.w;

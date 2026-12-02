@@ -58,11 +58,11 @@ typedef union {
 /* A sound source in a map area's se chunk (MapObjArea.se, se_count of them). */
 typedef struct {
     f32 pos[4]; /* w: the emitter's radius */
-    f32 unk_10[4];
+    f32 dir[4]; /* xyz: the sound's direction; w: the channel falloff (SndEmitter.ch_falloff) */
     u16 sound_id;
     u16 type;
     f32 falloff;
-    f32 unk_28;
+    f32 dir_power; /* SndCh_SetDirPower */
     s32 unk_2C;
     u8 volume;
     u8 use_box;
@@ -81,17 +81,17 @@ typedef struct {
     f32 falloff;
     union {
         s32 sound_id2;
-        f32 unk_14;
+        f32 ch_falloff; /* types 0 and 1: SndCh_SetFalloff; type 1 also jitters its play chance by it */
     };
     union {
         s32 ch2;
-        f32 unk_18;
+        f32 dir_power; /* type 0: SndCh_SetDirPower; type 1: how far away the random spots are */
     };
     s8 volume;
     s8 active;
     s16 type;
     f32 pos[4];
-    f32 unk_30[4];
+    f32 dir[4]; /* type 0: SndCh_SetDir; type 1: where it last played */
     f32 box[3];
     u8 pad_4C[4];
 } SndEmitter;

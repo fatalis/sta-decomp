@@ -51,9 +51,9 @@ Obj3D *ItemObj_SpawnAt(s16 id, Vec *pos, Vec *rot) {
     o->visibility_bit = -1;
     o->light_index = 0x19;
     o->fog_id = -1;
-    o->unk_A8.f.b0 = 0;
-    o->unk_A8.f.b1 = 0;
-    o->unk_A8.f.b2 = 1;
+    o->state.f.loaded = 0;
+    o->state.f.loading = 0;
+    o->state.f.first_person = 1;
     o->draw_mode.w = defs[id].draw_mode.w;
     o->alpha = 1.0f;
     sceVu0CopyVector(&o->pos, pos);
@@ -90,9 +90,9 @@ Obj3D *ItemObj_Spawn(s16 id) {
     o->visibility_bit = -1;
     o->light_index = -1;
     o->fog_id = -1;
-    o->unk_A8.f.b0 = 0;
-    o->unk_A8.f.b1 = 0;
-    o->unk_A8.f.b2 = 1;
+    o->state.f.loaded = 0;
+    o->state.f.loading = 0;
+    o->state.f.first_person = 1;
     o->draw_mode.w = defs[id].draw_mode.w;
     o->alpha = 1.0f;
     sceVu0CopyMatrix((Mtx *)o, &mtx_identity);
@@ -107,7 +107,7 @@ static inline void ItemObj_UpdateMatrixB(Obj3D *o) {
     ItemDefinition *defs = item_defs;
 
     if (o != NULL && o->item_id != -1) {
-        if (((u64)((s64)o->unk_A9.b << 0x3E) >> 0x3F) != 0) {
+        if (((u64)((s64)o->opts.b << 0x3E) >> 0x3F) != 0) {
             Mtx_Compose((Mtx *)o, &o->pos, &o->rot, &o->scale);
         } else {
             Mtx local;
@@ -151,9 +151,9 @@ Obj3D *ItemObj_Drop(MapObjArea **owner, s16 id, Vec *pos, Vec *rot, s32 ground, 
     o->light_index = 0x19;
     o->fog_id = -1;
     o->slot = 0;
-    o->unk_A8.f.b0 = 0;
-    o->unk_A8.f.b1 = 0;
-    o->unk_A8.f.b6 = ground;
+    o->state.f.loaded = 0;
+    o->state.f.loading = 0;
+    o->state.f.falling = ground;
     o->draw_mode.w = defs[id].draw_mode.w;
     o->area = owner;
     o->alpha = 1.0f;
@@ -173,7 +173,7 @@ Obj3D *ItemObj_Drop(MapObjArea **owner, s16 id, Vec *pos, Vec *rot, s32 ground, 
     if (ground != 0) {
         if (ItemObj_FindGround(owner, &o->m.m[3], &o->ground_y) == 0) {
             o->item_id = -1;
-            *(s16 *)&o->unk_A8 = 0;
+            *(s16 *)&o->state = 0;
             o->draw_mode.w = 0;
             o->area = 0;
 
@@ -205,7 +205,7 @@ static inline void ItemObj_UpdateMatrix(Obj3D *o) {
         return;
     }
 
-    if (o->unk_A9.f.b1) {
+    if (o->opts.f.own_transform) {
         Mtx_Compose((Mtx *)o, &o->pos, &o->rot, &o->scale);
     } else {
         def = &defs[o->item_id];
@@ -248,9 +248,9 @@ Obj3D *ItemObj_SpawnThrown(MapObjArea **area, s16 id, Vec *pos, Vec *rot, Vec *o
     o->light_index = 0x19;
     o->fog_id = -1;
     o->slot = 0;
-    o->unk_A8.f.b0 = 0;
-    o->unk_A8.f.b1 = 0;
-    o->unk_A8.f.b6 = 0;
+    o->state.f.loaded = 0;
+    o->state.f.loading = 0;
+    o->state.f.falling = 0;
     o->draw_mode.w = defs[id].draw_mode.w;
     o->area = area;
     o->alpha = 1.0f;
@@ -302,9 +302,9 @@ Obj3D *ItemObj_SpawnFromMap(MapObjArea **area, s16 id, Vec *pos, Vec *rot, s16 s
     o->light_index = 0x19;
     o->fog_id = -1;
     o->slot = slot;
-    o->unk_A8.f.b0 = 0;
-    o->unk_A8.f.b1 = 0;
-    o->unk_A9.f.b2 = 1;
+    o->state.f.loaded = 0;
+    o->state.f.loading = 0;
+    o->opts.f.spawned = 1;
     o->draw_mode.w = defs[id].draw_mode.w;
     o->area = area;
     o->alpha = 1.0f;
@@ -363,9 +363,9 @@ Obj3D *ItemObj_SpawnFromSource(MapObjArea **area, MapItem *item, u16 slot, Vec *
     o->light_index = 0x19;
     o->fog_id = -1;
     o->slot = slot;
-    o->unk_A8.f.b0 = 0;
-    o->unk_A8.f.b1 = 0;
-    o->unk_A9.f.b1 = item->b1;
+    o->state.f.loaded = 0;
+    o->state.f.loading = 0;
+    o->opts.f.own_transform = item->own_transform;
     o->draw_mode.w = defs[item->item_id].draw_mode.w;
     o->area = area;
     o->alpha = 1.0f;
@@ -383,7 +383,7 @@ void ItemObj_PickUp(Obj3D *o) {
     if (o->pool == 0) {
         s32 *area = (s32 *)*o->area;
 
-        if (o->unk_A9.f.b2) {
+        if (o->opts.f.spawned) {
             MapState_SetField(*area, o->slot, MapState_GetField(*area, o->slot) | 2);
         } else {
             MapState_SetBit(*area, o->slot);
@@ -412,7 +412,7 @@ void ItemObj_Free(Obj3D *o) {
         item_mdl_cancel = 1;
     }
 
-    if (o->unk_A8.b & 1) {
+    if (o->state.b & 1) {
         if (o->sfx != 0) {
             Sfx_Release(o->sfx);
         }
@@ -671,14 +671,14 @@ void Item_LoadTables(MemPool *pool) {
                 def->armour.resist[3] = rec->status[3];
                 def->armour.resist[4] = rec->status[4];
                 def->armour.resist[5] = rec->status[5];
-                def->armour.stat_bonus[0] = rec->unk_18[0];
-                def->armour.stat_bonus[1] = rec->unk_18[1];
-                def->armour.stat_bonus[2] = rec->unk_18[2];
-                def->armour.stat_bonus[3] = rec->unk_18[3];
-                def->armour.stat_bonus[4] = rec->unk_18[4];
-                def->armour.stat_bonus[5] = rec->unk_18[5];
-                def->armour.stat_bonus[6] = rec->unk_18[6];
-                def->armour.stat_bonus[7] = rec->unk_18[7];
+                def->armour.stat_bonus[0] = rec->stats[0];
+                def->armour.stat_bonus[1] = rec->stats[1];
+                def->armour.stat_bonus[2] = rec->stats[2];
+                def->armour.stat_bonus[3] = rec->stats[3];
+                def->armour.stat_bonus[4] = rec->stats[4];
+                def->armour.stat_bonus[5] = rec->stats[5];
+                def->armour.stat_bonus[6] = rec->stats[6];
+                def->armour.stat_bonus[7] = rec->stats[7];
                 def->max_durability = rec->max_durability;
                 def->repair_cost = rec->unk_0C;
                 def->wear_divisor = rec->wear_divisor;
@@ -697,9 +697,9 @@ void Item_LoadTables(MemPool *pool) {
                 def->armour_ex.defense[5] = rec->defense[5];
                 def->armour_ex.cast_delay = rec->cast_delay;
                 def->armour_ex.mp_cost = rec->mp_cost;
-                def->armour_ex.unk_57 = rec->unk_3C;
-                if (def->armour_ex.unk_57 == 0) {
-                    def->armour_ex.unk_57 = 1;
+                def->armour_ex.spell_damage_div = rec->spell_damage_div;
+                if (def->armour_ex.spell_damage_div == 0) {
+                    def->armour_ex.spell_damage_div = 1;
                 }
 
                 break;
@@ -711,20 +711,20 @@ void Item_LoadTables(MemPool *pool) {
                 def->effect_id[1] = rec->effect_id[1];
                 def->effect_value[0] = rec->effect_value[0];
                 def->effect_value[1] = rec->effect_value[1];
-                def->weapon.unk_26 = rec->unk_18[0];
-                def->weapon.unk_28 = rec->unk_18[1];
+                def->weapon.unk_26 = rec->stats[0];
+                def->weapon.unk_28 = rec->stats[1];
                 def->weapon.inflict[0] = rec->status[0];
                 def->weapon.inflict[1] = rec->status[1];
                 def->weapon.inflict[2] = rec->status[2];
                 def->weapon.inflict[3] = rec->status[3];
                 def->weapon.inflict[4] = rec->status[4];
                 def->weapon.inflict[5] = rec->status[5];
-                def->weapon.attack[0] = rec->unk_18[2];
-                def->weapon.attack[1] = rec->unk_18[3];
-                def->weapon.attack[2] = rec->unk_18[4];
-                def->weapon.attack[3] = rec->unk_18[5];
-                def->weapon.attack[4] = rec->unk_18[6];
-                def->weapon.attack[5] = rec->unk_18[7];
+                def->weapon.attack[0] = rec->stats[2];
+                def->weapon.attack[1] = rec->stats[3];
+                def->weapon.attack[2] = rec->stats[4];
+                def->weapon.attack[3] = rec->stats[5];
+                def->weapon.attack[4] = rec->stats[6];
+                def->weapon.attack[5] = rec->stats[7];
                 def->max_durability = rec->max_durability;
                 def->repair_cost = rec->unk_0C;
                 def->wear_divisor = rec->wear_divisor;

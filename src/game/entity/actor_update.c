@@ -352,29 +352,29 @@ void Actor_UpdateTransform(Actor *actor, f32 dt, s32 skip) {
     for (j = 0; j < (u32)actor->part_count; j++) {
         part_def = Enemy_GetPartValue(actor, j);
         if (part_def->hittable) {
-            sceVu0CopyVector(&ctl->parts[j].unk_20.m[0], &ctl->parts[j].unk_0);
-            sceVu0CopyVector(&ctl->parts[j].unk_20.m[1], &ctl->parts[j].unk_10);
+            sceVu0CopyVector(&ctl->parts[j].prev_hit_pos, &ctl->parts[j].hit_pos);
+            sceVu0CopyVector(&ctl->parts[j].prev_hit_axis, &ctl->parts[j].hit_axis);
             part = &ctl->parts[j];
-            axis = &part->unk_10;
+            axis = &part->hit_axis;
             sceVu0CopyMatrix(&part_mtx, &ctl->frame->bones[part_def->bone + 1].m);
-            sceVu0CopyVector(&part->unk_0, &part_def->unk_0);
-            part->unk_0.w = 1.0f;
-            sceVu0CopyVector(axis, &part_def->unk_10);
+            sceVu0CopyVector(&part->hit_pos, &part_def->hit_pos);
+            part->hit_pos.w = 1.0f;
+            sceVu0CopyVector(axis, &part_def->hit_axis);
             axis->w = 1.0f;
-            sceVu0ApplyMatrix(&part->unk_0, &part_mtx, &part->unk_0);
+            sceVu0ApplyMatrix(&part->hit_pos, &part_mtx, &part->hit_pos);
             sceVu0ApplyMatrix(axis, &part_mtx, axis);
-            sceVu0SubVector(axis, axis, &part->unk_0);
+            sceVu0SubVector(axis, axis, &part->hit_pos);
             axis->w = 0.0f;
             dt = sqrtf(sceVu0InnerProduct(axis, axis));
             sceVu0Normalize(axis, axis);
-            part->unk_0.w = part_def->unk_0.w * ctl->scale[1];
+            part->hit_pos.w = part_def->hit_pos.w * ctl->scale[1];
             axis->w = dt;
             if (game_settings.debug_lines && !Actor_IsPlayer(actor) &&
-                    !(Enemy_GetPart(actor, j)->unk_160.b & 1) && j != ctl->body->body_part &&
+                    !(Enemy_GetPart(actor, j)->part_flags.b & 1) && j != ctl->body->body_part &&
                     j != ctl->body->base_part) {
                 sceVu0CopyMatrix(&part_capsule.m, &mtx_identity);
                 part_capsule.col = 0x40FFFFFF;
-                sceVu0CopyVector(&part_capsule.pos, &part->unk_0);
+                sceVu0CopyVector(&part_capsule.pos, &part->hit_pos);
                 sceVu0CopyVector(&part_capsule.dir, axis);
                 Draw_DebugCapsule(&part_capsule);
             }
@@ -412,8 +412,8 @@ void Combat_ProcessHitWrap(Actor *attacker, Attack *attack, Actor *target, s32 p
     Combat_ProcessHit(attacker, attack, target, part);
 }
 
-u8 Actor_IsFlag1Clear(FxInstance *inst, Actor *actor, ActorPart *part, ActorPartDef *def) {
-    return !(part->unk_160.b & 1);
+u8 Actor_IsPartIntact(FxInstance *inst, Actor *actor, ActorPart *part, ActorPartDef *def) {
+    return !(part->part_flags.b & 1);
 }
 
 static inline u8 Combat_CanHit(Actor *attacker, Actor *target) {

@@ -187,7 +187,7 @@ u8 Enemy_GetCollider(Actor *actor, u8 collider, Vec **end, Vec **start) {
     part = &actor->parts[actor->collider_parts[collider]];
     *end = &part->collider_end;
     *start = &part->collider_start;
-    if (!part->unk_160.f.b0) {
+    if (!part->part_flags.f.broken) {
         active = 1;
     }
 

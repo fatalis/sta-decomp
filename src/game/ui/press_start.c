@@ -104,7 +104,7 @@ void PressStart_Update(MenuEvent *ev) {
             press_start_next_menu = 6;
             press_start_exit_time = press_start_time;
             ev->menu = MENU_TITLE;
-            ev->unk_14.f.b5 = 0;
+            ev->flags.f.early_start = 0;
             press_start_waiting = 0;
             ev->buttons = 0;
             ev->event = MENU_EV_SWITCH;
@@ -117,7 +117,7 @@ void PressStart_Update(MenuEvent *ev) {
             press_start_next_menu = 6;
             press_start_exit_time = press_start_time;
             ev->menu = MENU_TITLE;
-            ev->unk_14.f.b5 = 1;
+            ev->flags.f.early_start = 1;
             press_start_waiting = 0;
             ev->buttons = 0;
             ev->event = MENU_EV_SWITCH;

@@ -5,7 +5,7 @@
 #include "game/map.h"
 
 /* Its result is used unmasked as s32; the definition returns u8, so no header has it. */
-s32 Actor_IsFlag1Clear(FxInstance *, Actor *, ActorPart *, ActorPartDef *);
+s32 Actor_IsPartIntact(FxInstance *, Actor *, ActorPart *, ActorPartDef *);
 static s32 Attack_FindHitPart(FxParticle *o, Actor *actor, CollSegment *ray, AttackHit *out);
 static u64 Attack_IsEnemy3Class(Actor *actor);
 static s32 Attack_IsEnemy1Class(Actor *actor);
@@ -185,7 +185,7 @@ static s32 Attack_FindHitPart(FxParticle *o, Actor *actor, CollSegment *ray, Att
             continue;
         }
 
-        if (!Actor_IsFlag1Clear(o->inst, actor, (ActorPart *)part_seg, part_def)) {
+        if (!Actor_IsPartIntact(o->inst, actor, (ActorPart *)part_seg, part_def)) {
             continue;
         }
 

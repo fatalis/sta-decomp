@@ -10,7 +10,7 @@ s32 Coll_RayVsModel(CollHit *, MdlInst *, CollLine *, s32, MapObjArea *, s32);
 
 static inline s32 MapObj_SendActivate(MapObjMsg *msg, s32 type, s32 obj_id, s32 area_id,
         s32 entry_idx, Vec *rel, f32 yaw, f32 facing, f32 bearing, s32 pressed) {
-    if (game_settings.unk_42_4) {
+    if (game_settings.no_object_collision) {
         return 0;
     }
 
@@ -154,7 +154,7 @@ static void MapObj_QueryColliders(MapObjArea *area, CollHit *hit, CollSegment *r
             return;
         }
 
-        if (!game_settings.unk_42_4) {
+        if (!game_settings.no_object_collision) {
             for (i = 0; i < area->entry_count; i++) {
                 state = &area->states[i];
                 entry = &area->entries[i];
@@ -252,7 +252,7 @@ s32 MapColl_RayVsObjects(MapObjArea *area, CollHit *hit, CollLine *line, s32 mas
         return (s32)hit->group_counts;
     }
 
-    if (game_settings.unk_42_4) {
+    if (game_settings.no_object_collision) {
         return (s32)hit->group_counts;
     }
 
@@ -304,7 +304,7 @@ s32 MapColl_RayCast(
     f32 best;
 
     found = 0;
-    if (game_settings.unk_42_4) {
+    if (game_settings.no_object_collision) {
         return 0;
     }
 
@@ -405,7 +405,7 @@ s32 MapColl_CapsuleCast(
     u32 mesh_idx;
 
     found = 0;
-    if (game_settings.unk_42_4) {
+    if (game_settings.no_object_collision) {
         return 0;
     }
 
@@ -492,7 +492,7 @@ s32 MapColl_SphereCast(
     f32 radii;
 
     found = 0;
-    if (game_settings.unk_42_4) {
+    if (game_settings.no_object_collision) {
         return 0;
     }
 
