@@ -36,8 +36,8 @@ s32 item_menu_draw_sbss_002021E0;
 /* func_0019C6D0_ */
 /* .rodata */
 
-static inline char *get(s32 id) {
-    s32 t = (s32)DbItem_GetCount();
+static inline char *item_text(s32 id) {
+    TextTable *t = DbItem_GetTable();
 
     if (id == 0) {
         return 0;
@@ -45,10 +45,10 @@ static inline char *get(s32 id) {
     if (id == -1) {
         return 0;
     }
-    if (t == 0) {
+    if (t == NULL) {
         return 0;
     }
-    return (char *)DbTable_FindA(t, id);
+    return DbTable_GetText(t, id);
 }
 
 void ItemMenu_Draw(MenuEvent *ev) {
@@ -67,7 +67,7 @@ void ItemMenu_Draw(MenuEvent *ev) {
         id = item_menu_draw_sdata_00201D68[item_menu_draw_bss_004A3290.cursor];
         if (id > 0) {
             c.w = 0x80808080;
-            Text_Draw(622.0f, 17.0f, get(id), 2, c, 1.1f);
+            Text_Draw(622.0f, 17.0f, item_text(id), 2, c, 1.1f);
         }
     } else {
         item_menu_draw_sdata_00201D70 = Approachf(item_menu_draw_sdata_00201D70, -2.99f, 3.5f);
@@ -270,7 +270,7 @@ void ItemMenu_Open(MenuEvent *ev) {
         item_menu_draw_bss_004A3290.cursor = 0;
         ItemMenu_BuildList();
         q = item_menu_draw_data_001F30C0;
-        a.lookup = DbItem_Find;
+        a.lookup = DbItem_GetName;
         a.pos = -3.0f;
         a.place = ItemMenuProc_Pos;
         a.elem_of = 0;
@@ -315,8 +315,8 @@ void ItemMenu_Open(MenuEvent *ev) {
     }
 }
 
-void *DbItem_FindA(s32 id) {
-    void *h = (void *)(s32)DbItem_GetCount();
+char *DbItem_GetText(s32 id) {
+    TextTable *h = DbItem_GetTable();
 
     if (!id) {
         return NULL;
@@ -325,13 +325,13 @@ void *DbItem_FindA(s32 id) {
         return NULL;
     }
     if (h) {
-        return (void *)(s32)DbTable_FindA((s32)h, id);
+        return DbTable_GetText(h, id);
     }
     return NULL;
 }
 
-char *DbItem_Find(s32 id) {
-    void *h = (void *)(s32)DbItem_GetCount();
+char *DbItem_GetName(s32 id) {
+    TextTable *h = DbItem_GetTable();
 
     if (!id) {
         return NULL;
@@ -340,7 +340,7 @@ char *DbItem_Find(s32 id) {
         return NULL;
     }
     if (h) {
-        return (void *)DbTable_FindB(h, id);
+        return DbTable_GetName(h, id);
     }
     return NULL;
 }
@@ -567,10 +567,10 @@ static void ItemMenu_BuildList(void) {
     item_menu_draw_sbss_002021F8 = 0;
     memset(item_menu_draw_sdata_00201D68, -1, 0x1000);
     for (i = 0; i < 0x400; i++) {
-        c = Inventory_GetEntry(ItemSort_GetCount(i));
-        if (c->count > 0 || (is5(ItemSort_GetCount(i)) && c->rounds > 0)) {
-            if (t[ItemSort_GetCount(i)].category == 0) {
-                item_menu_draw_sdata_00201D68[item_menu_draw_sbss_002021F8] = ItemSort_GetCount(i);
+        c = Inventory_GetEntry(ItemSort_GetItem(i));
+        if (c->count > 0 || (is5(ItemSort_GetItem(i)) && c->rounds > 0)) {
+            if (t[ItemSort_GetItem(i)].category == 0) {
+                item_menu_draw_sdata_00201D68[item_menu_draw_sbss_002021F8] = ItemSort_GetItem(i);
                 item_menu_draw_sbss_002021F8++;
             }
         }

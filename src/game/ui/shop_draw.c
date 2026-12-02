@@ -296,7 +296,7 @@ static inline void setupn(s32 n) {
     UiAnimList a;
 
     q = pause_menu_open_data_001F3260;
-    a.lookup = DbItem_Find;
+    a.lookup = DbItem_GetName;
     a.count = n;
     a.pos = -3.0f;
     a.place = ShopProc_Pos;
@@ -314,7 +314,7 @@ static inline void setup(void) {
     UiAnimList a;
 
     q = pause_menu_open_data_001F3260;
-    a.lookup = DbItem_Find;
+    a.lookup = DbItem_GetName;
     a.pos = -3.0f;
     a.place = ShopProc_Pos;
     a.elem_of = 0;
@@ -540,18 +540,18 @@ static void Shop_BuildList(s32 a0, s32 a1) {
     shop_draw_sbss_00202224 = 0;
     memset(shop_draw_sdata_00201D7C, -1, 0x1000);
     for (i = 0; i < 0x400; i++) {
-        c = Inventory_GetEntry(ItemSort_GetCount(i));
+        c = Inventory_GetEntry(ItemSort_GetItem(i));
         switch (a1) {
         case 0:
-            if (Inventory_GetSlot(ItemSort_GetCount(i))->state == 0) {
+            if (Inventory_GetSlot(ItemSort_GetItem(i))->state == 0) {
                 continue;
             }
-            if ((s32)Inventory_GetSlot(ItemSort_GetCount(i))->stock <= 0) {
+            if ((s32)Inventory_GetSlot(ItemSort_GetItem(i))->stock <= 0) {
                 continue;
             }
             break;
         case 1:
-            if ((s32)Inventory_GetSlot(ItemSort_GetCount(i))->deposit <= 0) {
+            if ((s32)Inventory_GetSlot(ItemSort_GetItem(i))->deposit <= 0) {
                 continue;
             }
             break;
@@ -561,11 +561,11 @@ static void Shop_BuildList(s32 a0, s32 a1) {
             }
             break;
         }
-        e = &base[ItemSort_GetCount(i)];
+        e = &base[ItemSort_GetItem(i)];
         if (a0 >= 2 || e->category == 2) {
             if (a0 < 2 || a0 >= 9 || (e->category == 1 && e->type == a0 - 2)) {
                 if (a0 != 9 || e->category == 0) {
-                    shop_draw_sdata_00201D7C[shop_draw_sbss_00202224] = ItemSort_GetCount(i);
+                    shop_draw_sdata_00201D7C[shop_draw_sbss_00202224] = ItemSort_GetItem(i);
                     shop_draw_sbss_00202224++;
                 }
             }

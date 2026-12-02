@@ -12,9 +12,9 @@ How sure the name is accurate and representative:
 | certainty | meaning | functions |
 | ---: | --- | ---: |
 | 3 | clear evidence in the function itself (file-path strings, SDK calls, an unambiguous body) | 135 |
-| 2 | well supported by its callees and callers, or by the game data its body reads | 264 |
-| 1 | subsystem clear, exact role guessed; or a purely mechanical name (`Enemy_Get5B4b5`) | 708 |
-| 0 | best guess from shape and callees | 1116 |
+| 2 | well supported by its callees and callers, or by the game data its body reads | 274 |
+| 1 | subsystem clear, exact role guessed; or a purely mechanical name (`Enemy_Get5B4b5`) | 705 |
+| 0 | best guess from shape and callees | 1109 |
 
 Evidence is what this repository's code and the retail disc show. A name
 shared with another game's decompilation (King's Field IV) is not evidence on
@@ -214,6 +214,17 @@ A certainty change without a rename is logged the same way.
 | 2026-12-01 | `001E8C50` | `Movie_VblankHandler` -> `Movie_EndImageHandler`, 0 -> 3 | Movie_Init installs it with AddDmacHandler(2, ...) (GIF DMA end) as video_dec.hid_endimage, and it counts the decoded-picture ring (vo_buf.count) down once a picture has gone out |
 | 2026-12-01 | `001E8CB0` | `Movie_DisplayHandler` -> `Movie_VblankHandler`, 0 -> 3 | Movie_Init installs it with AddIntcHandler(2, ...) (INTC vblank start) as video_dec.hid_vblank; it reads the field from GS_CSR, rewrites the fade colour registers and flips the display to the next picture |
 | 2026-12-01 | `001E3AF8` | `Credits_InitText` -> `Credits_GetWorkSize`, 0 -> 2 | it returns the text renderer's two buffer sizes plus 0x80 bytes (one CreditsNode) per entry of the file; Ending_* pass a block of that size to Credits_Load, whose Credits_Alloc carves the nodes and buffers out of it |
+| 2026-12-01 | `001957E0` | `DbTable_FindA` -> `DbTable_GetText`, 0 -> 2 | returns the string at the entry's third word of a text table (menu/db*.txm); DbItem_GetText's callers show it as the item's description, DbMap_GetText's on the help line |
+| 2026-12-01 | `00195840` | `DbTable_FindB` -> `DbTable_GetName`, 0 -> 2 | returns the string at the entry's second word of a text table, the word DbChar_GetName and DbMap_GetLocationName (the place a save slot shows) read |
+| 2026-12-01 | `001958A0` | `DbItem_GetCount` -> `DbItem_GetTable`, 1 -> 2 | returns the data of the loaded menu/dbitem.txm, which its callers pass to DbTable_GetText / DbTable_GetName; it counts nothing |
+| 2026-12-01 | `001958C0` | `DbChar_GetCount` -> `DbChar_GetTable`, 0 -> 2 | returns the data of the loaded menu/dbchar.txm, which its callers walk as a text table; it counts nothing |
+| 2026-12-01 | `001958E0` | `DbMap_GetCount` -> `DbMap_GetTable`, 1 -> 2 | returns the data of the loaded menu/dbmap.txm, whose header count its callers read; it counts nothing |
+| 2026-12-01 | `00195900` | `DbChar_FindEntry` -> `DbChar_GetText`, 0 -> 1 | returns the text string of an id in menu/dbchar.txm (the same lookup as DbMap_GetText on the creature table) |
+| 2026-12-01 | `001959E0` | `DbMap_GetKillRate` -> `DbMap_GetEnemyCount`, 0 -> 2 | returns a map's value from menu/dbmap.sta, which DbMapProc_DrawInfo divides the map's kill count by for the enemy annihilation rate it prints |
+| 2026-12-01 | `00195A30` | `DbMap_GetName` -> `DbMap_GetText`, 0 -> 2 | returns the text string of a map in menu/dbmap.txm (not its name: DbMap_GetLocationName reads that), drawn on the help line by DbMap_Draw |
+| 2026-12-01 | `00195BE0` | `ItemSort_GetCount` -> `ItemSort_GetItem`, 0 -> 2 | returns the i-th s16 of menu/itemsort.tbl, which every caller uses as an item id (Inventory_GetEntry, the item definitions) |
+| 2026-12-01 | `0019D4A0` | `DbItem_FindA` -> `DbItem_GetText`, 1 -> 2 | DbTable_GetText of menu/dbitem.txm: the item description the shop and the databook item page show |
+| 2026-12-01 | `0019D510` | `DbItem_Find` -> `DbItem_GetName`, 1 -> 2 | DbTable_GetName of menu/dbitem.txm: the label of the item lists (UiAnimList.lookup) and the item named in shop notices |
 
 ## Functions
 
@@ -1493,19 +1504,19 @@ A certainty change without a rename is logged the same way.
 | `00195420` | Databook_GetTab | 0 |  |
 | `00195460` | Databook_Update | 0 |  |
 | `00195770` | DbChar_Find | 0 |  |
-| `001957E0` | DbTable_FindA | 0 |  |
-| `00195840` | DbTable_FindB | 0 |  |
-| `001958A0` | DbItem_GetCount | 1 |  |
-| `001958C0` | DbChar_GetCount | 0 |  |
-| `001958E0` | DbMap_GetCount | 1 |  |
-| `00195900` | DbChar_FindEntry | 0 |  |
+| `001957E0` | DbTable_GetText | 2 | returns the string at the entry's third word of a text table (menu/db*.txm); DbItem_GetText's callers show it as the item's description, DbMap_GetText's on the help line |
+| `00195840` | DbTable_GetName | 2 | returns the string at the entry's second word of a text table, the word DbChar_GetName and DbMap_GetLocationName (the place a save slot shows) read |
+| `001958A0` | DbItem_GetTable | 2 | returns the data of the loaded menu/dbitem.txm, which its callers pass to DbTable_GetText / DbTable_GetName; it counts nothing |
+| `001958C0` | DbChar_GetTable | 2 | returns the data of the loaded menu/dbchar.txm, which its callers walk as a text table; it counts nothing |
+| `001958E0` | DbMap_GetTable | 2 | returns the data of the loaded menu/dbmap.txm, whose header count its callers read; it counts nothing |
+| `00195900` | DbChar_GetText | 1 | returns the text string of an id in menu/dbchar.txm (the same lookup as DbMap_GetText on the creature table) |
 | `00195970` | DbChar_GetName | 0 |  |
-| `001959E0` | DbMap_GetKillRate | 0 |  |
-| `00195A30` | DbMap_GetName | 0 |  |
+| `001959E0` | DbMap_GetEnemyCount | 2 | returns a map's value from menu/dbmap.sta, which DbMapProc_DrawInfo divides the map's kill count by for the enemy annihilation rate it prints |
+| `00195A30` | DbMap_GetText | 2 | returns the text string of a map in menu/dbmap.txm (not its name: DbMap_GetLocationName reads that), drawn on the help line by DbMap_Draw |
 | `00195AA0` | DbMap_GetLocationName | 1 |  |
 | `00195B10` | Msg_GetText | 2 |  |
 | `00195B80` | ItemSort_GetEntry | 0 |  |
-| `00195BE0` | ItemSort_GetCount | 0 |  |
+| `00195BE0` | ItemSort_GetItem | 2 | returns the i-th s16 of menu/itemsort.tbl, which every caller uses as an item id (Inventory_GetEntry, the item definitions) |
 | `00195C00` | Databook_LoadRes | 3 |  |
 | `00195D80` | DbCharProc_Layout | 0 |  |
 | `00195E30` | DbChar_Draw | 0 |  |
@@ -1563,8 +1574,8 @@ A certainty change without a rename is logged the same way.
 | `0019CCF0` | ItemMenu_DrawRing | 0 |  |
 | `0019CEF0` | ItemMenuProc_DrawInfo | 0 |  |
 | `0019D290` | ItemMenu_Open | 0 |  |
-| `0019D4A0` | DbItem_FindA | 1 |  |
-| `0019D510` | DbItem_Find | 1 |  |
+| `0019D4A0` | DbItem_GetText | 2 | DbTable_GetText of menu/dbitem.txm: the item description the shop and the databook item page show |
+| `0019D510` | DbItem_GetName | 2 | DbTable_GetName of menu/dbitem.txm: the label of the item lists (UiAnimList.lookup) and the item named in shop notices |
 | `0019D580` | ItemMenu_Update | 0 |  |
 | `0019DA70` | ItemMenu_UseItem | 0 |  |
 | `0019DCF0` | ItemMenu_BuildList | 1 |  |

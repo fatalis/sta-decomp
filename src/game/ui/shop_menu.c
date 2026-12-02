@@ -687,7 +687,7 @@ static void ShopProc_DrawCommand(UiSpriteDraw *o, s32 sel, u32 id, u32 n) {
 void Menu_DrawItemDesc(s32 on, s32 id) {
     TextParam t;
     UiColor col;
-    s8 *s = (s8 *)DbItem_FindA(id);
+    char *s = DbItem_GetText(id);
 
     if (s == NULL) {
         return;

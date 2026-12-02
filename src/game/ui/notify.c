@@ -47,7 +47,7 @@ void Notify_DrawItemGet(MenuEvent *ev) {
     c.w = 0x80808080;
     c.b[3] = (s32)Msg_GetAlpha();
     Notify_DrawText(320.0f, 150.0f, 1.1f, Msg_GetText(0x92), 1, &c);
-    Notify_DrawText(320.0f, 180.0f, 1.1f, (DbItem_Find(shop_bss_004A3310.item)), 1, &c);
+    Notify_DrawText(320.0f, 180.0f, 1.1f, DbItem_GetName(shop_bss_004A3310.item), 1, &c);
     sprintf(buf, Msg_GetText(0x9E));
     Notify_DrawText(250.0f, 210.0f, 1.0f, buf, 0, &c);
     id = shop_bss_004A3310.item;
@@ -84,8 +84,7 @@ void Notify_DrawItemName(void) {
     col.w = 0x80808080;
     col.b[3] = (s32)Msg_GetAlpha();
     Notify_DrawText(320.0f, 150.0f, 1.1f, Msg_GetText(0x91), 1, &col);
-    Notify_DrawText(
-            320.0f, 180.0f, 1.1f, (void *)((s32)DbItem_Find(shop_bss_004A3310.item)), 1, &col);
+    Notify_DrawText(320.0f, 180.0f, 1.1f, DbItem_GetName(shop_bss_004A3310.item), 1, &col);
     strcpy(buf, Msg_GetText(0x9D));
     Notify_DrawText(320.0f, 220.0f, 1.0f, buf, 1, &col);
 }
@@ -96,7 +95,7 @@ void Notify_DrawItemCount(void) {
 
     col.w = 0x80808080;
     col.b[3] = (s32)Msg_GetAlpha();
-    Text_Draw(320.0f, 150.0f, DbItem_Find(shop_bss_004A3310.item), 1, col, 1.1f);
+    Text_Draw(320.0f, 150.0f, DbItem_GetName(shop_bss_004A3310.item), 1, col, 1.1f);
     sprintf(buf, Msg_GetText(0x9A));
     Text_Draw(250.0f, 180.0f, buf, 0, col, 1.0f);
     sprintf(buf, "\201~ %d", Inventory_GetSlot((s16)shop_bss_004A3310.item)->deposit); /* × %d */
@@ -120,7 +119,7 @@ void Notify_DrawItemCountB(void) {
 
     col.w = 0x80808080;
     col.b[3] = (s32)Msg_GetAlpha();
-    Text_Draw(320.0f, 160.0f, DbItem_Find(shop_bss_004A3310.item), 1, col, 1.1f);
+    Text_Draw(320.0f, 160.0f, DbItem_GetName(shop_bss_004A3310.item), 1, col, 1.1f);
     sprintf(buf, Msg_GetText(0x98));
     Text_Draw(250.0f, 190.0f, buf, 0, col, 1.0f);
     sprintf(buf, "\201~ %d", Inventory_GetEntry((s16)shop_bss_004A3310.item)->count); /* × %d */
@@ -143,7 +142,7 @@ void Notify_DrawGold(void) {
 
     col.w = 0x80808080;
     col.b[3] = (s32)Msg_GetAlpha();
-    Notify_DrawText(320.0f, 160.0f, 1.1f, (DbItem_Find(shop_bss_004A3310.item)), 1, &col);
+    Notify_DrawText(320.0f, 160.0f, 1.1f, DbItem_GetName(shop_bss_004A3310.item), 1, &col);
     id = shop_bss_004A3310.item;
     base = Item_GetTable();
     if (Inventory_GetSlot((s16)id)->state == 2) {
@@ -168,7 +167,7 @@ void Notify_DrawItemGold(void) {
 
     c.w = 0x80808080;
     c.b[3] = (s32)Msg_GetAlpha();
-    Notify_DrawText(330.0f, 140.0f, 1.1f, (DbItem_Find(shop_bss_004A3310.item)), 1, &c);
+    Notify_DrawText(330.0f, 140.0f, 1.1f, DbItem_GetName(shop_bss_004A3310.item), 1, &c);
     sprintf(buf, Msg_GetText(0x96));
     Notify_DrawText(250.0f, 170.0f, 1.0f, buf, 0, &c);
     sprintf(buf, "\201~ %d", (s16)Inventory_GetSlot((s16)shop_bss_004A3310.item)->stock); /* × %d */

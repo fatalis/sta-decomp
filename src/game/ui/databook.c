@@ -5,104 +5,92 @@
 #include "game/sound.h"
 #include "game/map.h"
 
-typedef struct {
-    s32 id;
-    s32 off;
-} Word2C;
-
-typedef struct {
-    s32 x0;
-    u32 n;
-    u8 pad8[8];
-    Word2C e[1];
-} Pack1952B0;
-
-typedef struct {
-    s32 x0;
-    u32 n;
-    s32 x8;
-    s32 xC;
-    Word3B e[1];
-} Tbl;
-
-typedef struct {
-    char p0[4];
-    u32 n;
-    char p8[8];
-    DbCharEntry e[1];
-} T_DbChar_Find;
-
-typedef struct {
-    s32 id;
-    s32 x4;
-    s32 off;
-} Ent_DbChar_FindEntry;
-
-typedef struct {
-    s32 x0;
-    u32 n;
-    s32 x8;
-    s32 xC;
-    Ent_DbChar_FindEntry e[1];
-} Hdr;
-
-typedef struct {
-    s16 v;
-    s16 id;
-} E_DbMap_GetKillRate;
-
-typedef struct {
-    char p0[4];
-    u32 n;
-    char p8[8];
-    Word2C e[1];
-} T_Msg_GetText;
-
-typedef struct {
-    s16 n;
-    s8 v[14];
-} E_ItemSort_GetEntry;
-
 static void Databook_Update(MenuEvent *arg0);
 static void DbCharProc_Layout(s32 i, UiAnimDraw *a1, UiAnimList *a2);
 
 /* .data */
 /* .rodata */
-const s8 databook_rodata_001FD268[0x8] = { 0, 0, 0, 0, 0, 0, 0, 0 };
+const char databook_rodata_001FD268[0x8] = { 0, 0, 0, 0, 0, 0, 0, 0 };
 
 UiAnimKey databook_data_001F2E00[8] = { { -3.0f, 4006 }, { -2.0f, 4005 }, { -1.0f, 4004 },
     { 0.0f, 4003 }, { 1.0f, 4002 }, { 2.0f, 4001 }, { 3.0f, 4000 }, { 0.0f, 0 } };
 
 UiAnimDraw databook_data_001F2E40 = { 0, 5, 0, databook_data_001F2E00, 7, -3.0f, 0, 0 };
 s32 databook_data_001F2E60[0x4] = { 0, 1, 2, 0 };
-Pack1952B0 **databook_sbss_00202180;
-E_ItemSort_GetEntry *databook_sbss_0020217C;
-s32 *databook_sbss_00202178;
+MsgTable **databook_sbss_00202180;
+ItemList *databook_sbss_0020217C;
+ItemList **databook_sbss_00202178;
 s16 *databook_sbss_00202174;
-s32 *databook_sbss_00202170;
-E_DbMap_GetKillRate **databook_sbss_0020216C;
-T_DbChar_Find **databook_sbss_00202168;
-s32 *databook_sbss_00202164;
-s32 *databook_sbss_00202160;
-Tbl *databook_sbss_0020215C;
+s16 **databook_sbss_00202170;
+DbMapStat **databook_sbss_0020216C;
+DbCharTable **databook_sbss_00202168;
+TextTable **databook_sbss_00202164;
+TextTable **databook_sbss_00202160;
+TextTable **databook_sbss_0020215C;
 MemPool *volatile databook_sbss_00202158;
 s32 databook_sbss_00202154;
 
-static inline s8 *find(s32 id) {
+static inline const char *help_text(s32 id) {
     u32 i;
-    Word2C *e;
-    Pack1952B0 *p;
+    MsgEntry *e;
+    MsgTable *t;
 
-    p = *databook_sbss_00202180;
-    if (p == NULL) {
+    t = *databook_sbss_00202180;
+    if (t == NULL) {
         return NULL;
     }
-    for (e = p->e, i = 0; i < p->n; i++, e++) {
+    for (e = t->entries, i = 0; i < t->hdr.count; i++, e++) {
         if (e->id == id) {
-            return (s8 *)p + e->off;
+            return (const char *)t + e->text;
         }
     }
     return NULL;
+}
+
+static inline TextTable *dbmap_table(void) {
+    if (databook_sbss_0020215C != NULL) {
+        return *databook_sbss_0020215C;
+    }
+    return NULL;
+}
+
+static inline TextTable *dbchar_table(void) {
+    if (databook_sbss_00202164 != NULL) {
+        return *databook_sbss_00202164;
+    }
+    return NULL;
+}
+
+static inline char *entry_name(TextTable *t, s32 id) {
+    TextEntry *e;
+    u32 i;
+
+    if (t == NULL) {
+        return (char *)databook_rodata_001FD268;
+    }
+    e = t->entries;
+    for (i = 0; i < t->hdr.count; i++, e++) {
+        if (e->id == id) {
+            return (char *)t + e->name;
+        }
+    }
+    return (char *)databook_rodata_001FD268;
+}
+
+static inline char *entry_text(TextTable *t, s32 id) {
+    TextEntry *e;
+    u32 i;
+
+    if (t == NULL) {
+        return (char *)databook_rodata_001FD268;
+    }
+    e = t->entries;
+    for (i = 0; i < t->hdr.count; i++, e++) {
+        if (e->id == id) {
+            return (char *)t + e->text;
+        }
+    }
+    return (char *)databook_rodata_001FD268;
 }
 
 void Databook_Draw(MenuEvent *o) {
@@ -117,7 +105,7 @@ void Databook_Draw(MenuEvent *o) {
     if (!(databook_sdata_00201D30 <= -2.99f)) {
         col.w = 0x80FFFFFF;
         if (databook_sbss_00202154 >= 0) {
-            Text_Draw(622.0f, 17.0f, find(databook_sbss_00202154 + 0x1E), 2, col, 1.0f);
+            Text_Draw(622.0f, 17.0f, help_text(databook_sbss_00202154 + 0x1E), 2, col, 1.0f);
         }
         UiAnim_UpdateAll();
     }
@@ -128,52 +116,13 @@ void Databook_UpdateWrap(MenuEvent *ev) {
     Databook_Update(ev);
 }
 
-s32 D_001F2E70[0x4] = { (s32) "MAP", (s32) "CREATURE", (s32) "ITEM" };
+const char *D_001F2E70[0x4] = { "MAP", "CREATURE", "ITEM" };
 
-static s32 Databook_GetTab(s32 i) {
+static const char *Databook_GetTab(s32 i) {
     if (i < 0 || i > 3) {
-        return 0;
+        return NULL;
     }
     return D_001F2E70[i];
-}
-
-static inline Tbl *get_Databook_Update(void) {
-    if (databook_sbss_0020215C != NULL) {
-        return (Tbl *)databook_sbss_0020215C->x0;
-    }
-    return 0;
-}
-
-static inline s8 *find1_Databook_Update(Tbl *t, s32 id) {
-    Word3B *e;
-    u32 i;
-
-    if (t == 0) {
-        return (s8 *)databook_rodata_001FD268;
-    }
-    e = t->e;
-    for (i = 0; i < t->n; i++, e++) {
-        if (e->id == id) {
-            return (s8 *)t + e->o1;
-        }
-    }
-    return (s8 *)databook_rodata_001FD268;
-}
-
-static inline s8 *find2_Databook_Update(Tbl *t, s32 id) {
-    Word3B *e;
-    u32 i;
-
-    if (t == 0) {
-        return (s8 *)databook_rodata_001FD268;
-    }
-    e = t->e;
-    for (i = 0; i < t->n; i++, e++) {
-        if (e->id == id) {
-            return (s8 *)t + e->o2;
-        }
-    }
-    return (s8 *)databook_rodata_001FD268;
 }
 
 static void Databook_Update(MenuEvent *arg0) {
@@ -181,15 +130,15 @@ static void Databook_Update(MenuEvent *arg0) {
     UiAnimList a;
     s32 n;
     s32 k;
-    Tbl *t;
+    TextTable *t;
     u32 id;
 
     if (arg0->event == 0x19) {
         id = sound_sbss_002022B8 / 10;
-        t = get_Databook_Update();
-        if (t != 0) {
-            databook_sdata_00201D28 = find1_Databook_Update(t, id);
-            databook_sdata_00201D2C = find2_Databook_Update(t, id);
+        t = dbmap_table();
+        if (t != NULL) {
+            databook_sdata_00201D28 = entry_name(t, id);
+            databook_sdata_00201D2C = entry_text(t, id);
             databook_sbss_00202154 = 0;
             q = databook_data_001F2E40;
             a.keys = databook_data_001F2E60;
@@ -238,7 +187,7 @@ static void Databook_Update(MenuEvent *arg0) {
 }
 
 DbCharEntry *DbChar_Find(s32 id) {
-    T_DbChar_Find *t;
+    DbCharTable *t;
     DbCharEntry *e;
     u32 i;
 
@@ -246,8 +195,8 @@ DbCharEntry *DbChar_Find(s32 id) {
         return NULL;
     }
     t = *databook_sbss_00202168;
-    e = t->e;
-    for (i = 0; i < t->n; i++, e++) {
+    e = t->entries;
+    for (i = 0; i < t->hdr.count; i++, e++) {
         if (e->id == id) {
             return e;
         }
@@ -255,210 +204,76 @@ DbCharEntry *DbChar_Find(s32 id) {
     return NULL;
 }
 
-s8 *DbTable_FindA(s32 t_in, s32 id) {
-    Tbl *t = (Tbl *)t_in;
-    Word3B *e;
-    u32 i;
-
-    if (t == 0) {
-        return (s8 *)databook_rodata_001FD268;
-    }
-    e = t->e;
-    for (i = 0; i < t->n; i++, e++) {
-        if (e->id == id) {
-            return (s8 *)t + e->o2;
-        }
-    }
-    return (s8 *)databook_rodata_001FD268;
+char *DbTable_GetText(TextTable *t, s32 id) {
+    return entry_text(t, id);
 }
 
-s8 *DbTable_FindB(void *t_in, s32 id) {
-    Tbl *t = (Tbl *)t_in;
-    Word3B *e;
-    u32 i;
-
-    if (t == 0) {
-        return (s8 *)databook_rodata_001FD268;
-    }
-    e = t->e;
-    for (i = 0; i < t->n; i++, e++) {
-        if (e->id == id) {
-            return (s8 *)t + e->o1;
-        }
-    }
-    return (s8 *)databook_rodata_001FD268;
+char *DbTable_GetName(TextTable *t, s32 id) {
+    return entry_name(t, id);
 }
 
-s32 DbItem_GetCount(void) {
+TextTable *DbItem_GetTable(void) {
     if (databook_sbss_00202160 != NULL) {
         return *databook_sbss_00202160;
     }
-    return 0;
+    return NULL;
 }
 
-s32 DbChar_GetCount(void) {
-    if (databook_sbss_00202164 != NULL) {
-        return *databook_sbss_00202164;
-    }
-    return 0;
+TextTable *DbChar_GetTable(void) {
+    return dbchar_table();
 }
 
-s32 DbMap_GetCount(void) {
-    if (((s32 *)databook_sbss_0020215C) != NULL) {
-        return *((s32 *)databook_sbss_0020215C);
-    }
-    return 0;
+TextTable *DbMap_GetTable(void) {
+    return dbmap_table();
 }
 
-static inline s32 get_DbChar_FindEntry(void) {
-    if (databook_sbss_00202164 != NULL) {
-        return *databook_sbss_00202164;
-    }
-    return 0;
-}
-
-s32 *DbChar_FindEntry(s32 id) {
-    Hdr *h = (Hdr *)get_DbChar_FindEntry();
-    Ent_DbChar_FindEntry *e;
-    u32 i;
-
-    if (h == NULL) {
-        return databook_rodata_001FD268;
-    }
-    e = h->e;
-    for (i = 0; i < h->n; i++, e++) {
-        if (e->id == id) {
-            return (s32 *)((u8 *)h + e->off);
-        }
-    }
-    return databook_rodata_001FD268;
-}
-
-static inline Tbl *get_DbChar_GetName(void) {
-    if (((Tbl **)databook_sbss_00202164) != NULL) {
-        return *((Tbl **)databook_sbss_00202164);
-    }
-    return 0;
-}
-
-static inline s8 *find1_DbChar_GetName(Tbl *t, s32 id) {
-    Word3B *e;
-    u32 i;
-
-    if (t == 0) {
-        return (s8 *)databook_rodata_001FD268;
-    }
-    e = t->e;
-    for (i = 0; i < t->n; i++, e++) {
-        if (e->id == id) {
-            return (s8 *)t + e->o1;
-        }
-    }
-    return (s8 *)databook_rodata_001FD268;
+char *DbChar_GetText(s32 id) {
+    return entry_text(dbchar_table(), id);
 }
 
 char *DbChar_GetName(s32 id) {
-    return find1_DbChar_GetName(get_DbChar_GetName(), id);
+    return entry_name(dbchar_table(), id);
 }
 
-s32 DbMap_GetKillRate(s32 id) {
+s32 DbMap_GetEnemyCount(s32 id) {
     s32 i;
-    E_DbMap_GetKillRate *base = *databook_sbss_0020216C;
-    E_DbMap_GetKillRate *e = base;
+    DbMapStat *base = *databook_sbss_0020216C;
+    DbMapStat *e = base;
 
     for (i = 0; i < 24; i++, e++) {
         if (id == e->id) {
-            return base[i].v;
+            return base[i].total;
         }
     }
     return -1;
 }
 
-static inline Tbl *get_DbMap_GetName(void) {
-    if (databook_sbss_0020215C != NULL) {
-        return (Tbl *)databook_sbss_0020215C->x0;
-    }
-    return 0;
-}
-
-static inline s8 *find2_DbMap_GetName(Tbl *t, s32 id) {
-    Word3B *e;
-    u32 i;
-
-    if (t == 0) {
-        return (s8 *)databook_rodata_001FD268;
-    }
-    e = t->e;
-    for (i = 0; i < t->n; i++, e++) {
-        if (e->id == id) {
-            return (s8 *)t + e->o2;
-        }
-    }
-    return (s8 *)databook_rodata_001FD268;
-}
-
-s8 *DbMap_GetName(s32 id) {
-    return find2_DbMap_GetName(get_DbMap_GetName(), id);
-}
-
-static inline Tbl *get_DbMap_GetLocationName(void) {
-    if (databook_sbss_0020215C != NULL) {
-        return (Tbl *)databook_sbss_0020215C->x0;
-    }
-    return 0;
-}
-
-static inline s8 *find1_DbMap_GetLocationName(Tbl *t, s32 id) {
-    Word3B *e;
-    u32 i;
-
-    if (t == 0) {
-        return (s8 *)databook_rodata_001FD268;
-    }
-    e = t->e;
-    for (i = 0; i < t->n; i++, e++) {
-        if (e->id == id) {
-            return (s8 *)t + e->o1;
-        }
-    }
-    return (s8 *)databook_rodata_001FD268;
+char *DbMap_GetText(s32 id) {
+    return entry_text(dbmap_table(), id);
 }
 
 char *DbMap_GetLocationName(s32 id) {
-    return find1_DbMap_GetLocationName(get_DbMap_GetLocationName(), id);
+    return entry_name(dbmap_table(), id);
 }
 
 const char *Msg_GetText(s32 id) {
-    u32 i;
-    Word2C *e;
-    T_Msg_GetText *t = *databook_sbss_00202180;
-
-    if (!t) {
-        return NULL;
-    }
-    e = t->e;
-    for (i = 0; i < t->n; i++, e++) {
-        if (e->id == id) {
-            return (const char *)t + e->off;
-        }
-    }
-    return NULL;
+    return help_text(id);
 }
 
 s32 ItemSort_GetEntry(s32 i, s32 *p) {
     s32 k = *p;
 
     if (k < 0) {
-        k = databook_sbss_0020217C[i].n - 1;
+        k = databook_sbss_0020217C[i].count - 1;
     }
-    if (k > databook_sbss_0020217C[i].n - 1) {
+    if (k > databook_sbss_0020217C[i].count - 1) {
         k = 0;
     }
     *p = k;
-    return databook_sbss_0020217C[i].v[k];
+    return databook_sbss_0020217C[i].items[k];
 }
 
-s32 ItemSort_GetCount(s32 i) {
+s32 ItemSort_GetItem(s32 i) {
     return databook_sbss_00202174[i];
 }
 
@@ -493,12 +308,12 @@ void Databook_LoadRes(MemPool *pool) {
     if (databook_sbss_00202170 == NULL) {
         Arc_LoadFile(File_HashName("menu/itemsort.tbl"), databook_sbss_00202158,
                 &databook_sbss_00202170, &sp1C);
-        (*(s32 *)&databook_sbss_00202174) = *databook_sbss_00202170;
+        databook_sbss_00202174 = *databook_sbss_00202170;
     }
     if (databook_sbss_00202178 == NULL) {
         Arc_LoadFile(File_HashName("menu/itemmenu.tbl"), databook_sbss_00202158,
                 &databook_sbss_00202178, &sp1C);
-        (*(s32 *)&databook_sbss_0020217C) = *databook_sbss_00202178;
+        databook_sbss_0020217C = *databook_sbss_00202178;
     }
 }
 
@@ -520,6 +335,6 @@ static void DbCharProc_Layout(s32 i, UiAnimDraw *a1, UiAnimList *a2) {
 /* .rodata */
 u8 databook_sdata_00201D20[0x4] = { 0x19, 0x1a, 0x1b, 0 };
 f32 *databook_sdata_00201D24 = (f32 *)equip_draw_bss_00496B60;
-s8 *databook_sdata_00201D28 = (s8 *)databook_rodata_001FD268;
-s8 *databook_sdata_00201D2C = (s8 *)databook_rodata_001FD268;
+char *databook_sdata_00201D28 = (char *)databook_rodata_001FD268;
+char *databook_sdata_00201D2C = (char *)databook_rodata_001FD268;
 f32 databook_sdata_00201D30 = -2.99f;

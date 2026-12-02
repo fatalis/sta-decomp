@@ -7,14 +7,6 @@
 #include "game/player.h"
 #include "game/sound.h"
 
-typedef struct {
-    s32 x0;
-    u32 n;
-    s32 x8;
-    s32 xC;
-    Word3B e[1];
-} Tbl;
-
 static void DbChar_Update(MenuEvent *arg0);
 
 /* .bss */
@@ -146,24 +138,24 @@ void DbChar_UpdateWrap(MenuEvent *ev) {
 static void DbChar_Update(MenuEvent *arg0) {
     UiAnimDraw q;
     UiAnimList a;
-    Tbl *t2;
-    Word3B *e2;
+    TextTable *t2;
+    TextEntry *e2;
     u32 i2;
     s32 cnt;
     u32 j;
     u32 i;
-    Tbl *t;
-    Word3B *e;
+    TextTable *t;
+    TextEntry *e;
     s32 n;
     s32 k;
 
     switch (arg0->event) {
     case 0x19:
         databook_char_update_wrap_bss_004A13E0[0] = 0;
-        t = (Tbl *)DbChar_GetCount();
+        t = DbChar_GetTable();
         databook_char_update_wrap_sbss_0020218C = 0;
-        e = t->e;
-        for (i = 0; i < t->n; i++, e++) {
+        e = t->entries;
+        for (i = 0; i < t->hdr.count; i++, e++) {
             if (Bestiary_IsSeen(e->id)) {
                 databook_char_update_wrap_bss_004A11A0[databook_char_update_wrap_sbss_0020218C] =
                         e->id;
@@ -173,14 +165,14 @@ static void DbChar_Update(MenuEvent *arg0) {
             }
             databook_char_update_wrap_sbss_0020218C++;
         }
-        t2 = (Tbl *)DbChar_GetCount();
+        t2 = DbChar_GetTable();
         if (t2 == 0) {
             break;
         }
         cnt = 0;
         j = 0;
-        e2 = t2->e;
-        for (i2 = 0; i2 < t2->n; i2++, e2++) {
+        e2 = t2->entries;
+        for (i2 = 0; i2 < t2->hdr.count; i2++, e2++) {
             if (Bestiary_IsSeen(e2->id)) {
                 cnt++;
             }

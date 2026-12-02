@@ -10,25 +10,6 @@
 #include "game/sound.h"
 #include "game/map.h"
 
-typedef struct {
-    u32 id;
-    s32 x;
-    s32 y;
-} Ent_DbItem_ResetLayout;
-
-typedef struct {
-    s32 h0;
-    u32 n;
-    s32 h8;
-    s32 hC;
-    Ent_DbItem_ResetLayout e[1];
-} Tbl;
-
-typedef struct {
-    s32 x0;
-    u32 n;
-} P_DbMap_ResetLayout;
-
 static void DbMap_DrawRing(s32 arg, f32 ang);
 static void DbMapProc_DrawInfo(UiSpriteDraw *o, s32 mode, u32 kind);
 static void DbMap_Update(MenuEvent *m);
@@ -57,18 +38,18 @@ u32 databook_item_reset_sbss_002021A4;
 void DbItem_ResetLayout(void) {
     UiAnimDraw q;
     UiAnimList a;
-    Tbl *t;
-    Ent_DbItem_ResetLayout *e;
+    TextTable *t;
+    TextEntry *e;
     u32 i;
     s32 hit;
     u32 cnt;
 
-    t = (Tbl *)DbItem_GetCount();
+    t = DbItem_GetTable();
     if (t != 0) {
         hit = 0;
         cnt = 0;
-        e = t->e;
-        for (i = 0; i < t->n; i++, e++) {
+        e = t->entries;
+        for (i = 0; i < t->hdr.count; i++, e++) {
             if (e->id >= 100) {
                 if (Save_TestItemBit(e->id) != 0) {
                     hit++;
@@ -97,7 +78,7 @@ char *DbItem_GetListName(s32 i) {
         return "\201H\201H\201H\201H"; /* ？？？？ */
     }
     if (Save_TestItemBit(i)) {
-        return DbItem_Find(i);
+        return DbItem_GetName(i);
     }
     return "\201H\201H\201H\201H"; /* ？？？？ */
 }
@@ -113,11 +94,11 @@ void DbItem_LoadEntry(s32 a0) {
     databook_item_draw_sbss_00202198 = 0;
     memset(databook_item_draw_sdata_00201D3C, -1, 4);
     for (i = 100; i < 0x400; i++) {
-        Inventory_GetEntry(ItemSort_GetCount(i));
-        e = &base[ItemSort_GetCount(i)];
+        Inventory_GetEntry(ItemSort_GetItem(i));
+        e = &base[ItemSort_GetItem(i)];
         if (e->weight > 0 && (a0 >= 2 || e->category == 2)) {
             if (a0 < 2 || a0 >= 9 || (e->category == 1 && e->type == a0 - 2)) {
-                v = ItemSort_GetCount(i);
+                v = ItemSort_GetItem(i);
                 if (v < 0) {
                     r = 0;
                 } else {
@@ -158,7 +139,7 @@ void DbMap_Draw(MenuEvent *ev) {
         DbMap_DrawRing(s, databook_item_reset_sdata_00201D44);
     }
     if (s >= 0) {
-        char *h = (char *)DbMap_GetName(s);
+        char *h = DbMap_GetText(s);
 
         c.w = 0x80FFFFFF;
         Text_Draw(622.0f, 17.0f, h, 2, c, 1.0f);
@@ -281,8 +262,8 @@ static void DbMapProc_DrawInfo(UiSpriteDraw *o, s32 mode, u32 kind) {
                     k = n / 10;
                     if (any(n / 10)) {
                         c = MapState_GetKills(k * 10);
-                        f = 100.0f * (u2f(c) / (f32)DbMap_GetKillRate(k));
-                        if (DbMap_GetKillRate(k) == 0) {
+                        f = 100.0f * (u2f(c) / (f32)DbMap_GetEnemyCount(k));
+                        if (DbMap_GetEnemyCount(k) == 0) {
                             sprintf(buf, "--- \201\223", (s32)f); /* --- ％ */
                         } else {
                             sprintf(buf, "%3d \201\223", (s32)f); /* %3d ％ */
@@ -310,8 +291,8 @@ static void DbMapProc_DrawInfo(UiSpriteDraw *o, s32 mode, u32 kind) {
                     k = n / 10;
                     if (any(n / 10)) {
                         c = MapState_GetBestKills(k * 10);
-                        f = 100.0f * (u2f(c) / (f32)DbMap_GetKillRate(k));
-                        if (DbMap_GetKillRate(k) == 0) {
+                        f = 100.0f * (u2f(c) / (f32)DbMap_GetEnemyCount(k));
+                        if (DbMap_GetEnemyCount(k) == 0) {
                             sprintf(buf, " --- \201\223", (s32)f); /* --- ％ */
                         } else {
                             sprintf(buf, " %3d \201\223", (s32)f); /* %3d ％ */
@@ -385,17 +366,17 @@ static void DbMap_Update(MenuEvent *m) {
 static void DbMap_ResetLayout(void) {
     UiAnimDraw q;
     UiAnimList a;
-    P_DbMap_ResetLayout *p;
+    TextTable *p;
     u32 i;
     u32 j;
     s32 cnt;
     s32 found;
 
     Ui_SetOffset(sound_sbss_002022B8 / 10, -2);
-    p = (P_DbMap_ResetLayout *)DbMap_GetCount();
-    if (p != 0) {
+    p = DbMap_GetTable();
+    if (p != NULL) {
         cnt = 0;
-        for (i = 1; i < p->n + 1; i++) {
+        for (i = 1; i < p->hdr.count + 1; i++) {
             found = 0;
             for (j = 0; j < 10; j++) {
                 if (MapState_IsVisited(j + i * 10)) {
@@ -406,7 +387,7 @@ static void DbMap_ResetLayout(void) {
                 cnt++;
             }
         }
-        databook_item_reset_sbss_002021A4 = (u32)(cnt * 100) / p->n;
+        databook_item_reset_sbss_002021A4 = (u32)(cnt * 100) / p->hdr.count;
         q = databook_item_reset_data_001F2FC0;
         a.keys = databook_item_reset_bss_004A1450;
         a.lookup = DbMap_GetListName;
@@ -443,16 +424,15 @@ static s8 *DbMap_GetListName(s32 a) {
 }
 
 static void DbMap_BuildList(void) {
-    s32 *p;
+    TextTable *p;
     u32 i;
     u32 j;
     s32 found;
-    s32 base;
 
-    p = (P_DbMap_ResetLayout *)DbMap_GetCount();
-    if (p != 0) {
+    p = DbMap_GetTable();
+    if (p != NULL) {
         databook_item_reset_sbss_002021A8 = 0;
-        for (i = 1; i < (u32)(p[1] + 1); i++) {
+        for (i = 1; i < p->hdr.count + 1; i++) {
             found = 0;
             for (j = 0; j < 10; j++) {
                 if (MapState_IsVisited(i * 10 + j) != 0) {

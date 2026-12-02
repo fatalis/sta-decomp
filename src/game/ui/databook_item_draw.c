@@ -70,7 +70,7 @@ void DbItem_Draw(MenuEvent *ev) {
         databook_char_list_sdata_00201D40 =
                 Approachf(databook_char_list_sdata_00201D40, -2.99f, 3.5f);
     }
-    h = DbItem_FindA(databook_item_draw_sdata_00201D3C[databook_item_draw_bss_004A1430.cursor]);
+    h = DbItem_GetText(databook_item_draw_sdata_00201D3C[databook_item_draw_bss_004A1430.cursor]);
     c.w = 0x80FFFFFF;
     c.b[3] = databook_item_draw_bss_004A1430.alpha;
     Text_Draw(622.0f, 17.0f, h, 2, c, 1.0f);

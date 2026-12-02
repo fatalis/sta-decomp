@@ -36,11 +36,55 @@ typedef struct {
     u8 pad_24[0xC];
 } DbCharEntry;
 
+/* The header of the menu's table files (menu/*.txm, menu/dbchar.sta): count entries follow it. */
+typedef struct {
+    s32 unk_00;
+    u32 count;
+    s32 unk_08;
+    s32 unk_0C;
+} TableHeader;
+
+/* A text table (menu/dbmap.txm, dbchar.txm, dbitem.txm): per id, the offsets from the start of
+   the file of its name and of the text the databook shows on the help line. */
+typedef struct {
+    u32 id;
+    s32 name;
+    s32 text;
+} TextEntry;
+
+typedef struct {
+    TableHeader hdr;
+    TextEntry entries[1];
+} TextTable;
+
+/* The help line texts (menu/help.txm, Msg_GetText). */
 typedef struct {
     s32 id;
-    s32 o1;
-    s32 o2;
-} Word3B;
+    s32 text;
+} MsgEntry;
+
+typedef struct {
+    TableHeader hdr;
+    MsgEntry entries[1];
+} MsgTable;
+
+/* menu/dbchar.sta */
+typedef struct {
+    TableHeader hdr;
+    DbCharEntry entries[1];
+} DbCharTable;
+
+/* menu/dbmap.sta: per map, its number of enemies, which DbMapProc_DrawInfo divides the kills by. */
+typedef struct {
+    s16 total;
+    s16 id;
+} DbMapStat;
+
+/* menu/itemmenu.tbl: the item lists the item menus page through (ItemSort_GetEntry). */
+typedef struct {
+    s16 count;
+    s8 items[14];
+} ItemList;
 
 typedef union {
     u32 w;
@@ -71,7 +115,7 @@ void DbItem_DrawStats(f32);
 void DbItem_LoadEntry(s32);
 void DbItem_Open(MenuEvent *ev);
 void DbItem_ResetLayout(void);
-s32 DbMap_GetKillRate(s32 id);
+s32 DbMap_GetEnemyCount(s32 id);
 void DbMap_UpdateWrap(MenuEvent *ev);
 void Ending_DrawText(MenuEvent *ev);
 void Ending_Draw(MenuEvent *ev);
@@ -280,16 +324,16 @@ void LoadMenu_LoadB(MenuEvent *ev);
 void LoadMenu_RetryB(MenuEvent *ev);
 void LoadMenu_UpdateCardFlags(s32 port, Flags8 *f);
 DbCharEntry *DbChar_Find(s32 id);
-s8 *DbTable_FindA(s32 t_in, s32 id);
-s8 *DbTable_FindB(void *t_in, s32 id);
-s32 DbItem_GetCount(void);
-s32 DbChar_GetCount(void);
-s32 DbMap_GetCount(void);
-s32 *DbChar_FindEntry(s32 id);
-s8 *DbMap_GetName(s32 id);
+char *DbTable_GetText(TextTable *t, s32 id);
+char *DbTable_GetName(TextTable *t, s32 id);
+TextTable *DbItem_GetTable(void);
+TextTable *DbChar_GetTable(void);
+TextTable *DbMap_GetTable(void);
+char *DbChar_GetText(s32 id);
+char *DbMap_GetText(s32 id);
 char *DbMap_GetLocationName(s32 id);
 s32 ItemSort_GetEntry(s32 i, s32 *p);
-s32 ItemSort_GetCount(s32 i);
+s32 ItemSort_GetItem(s32 i);
 char *DbChar_GetListName(s32 i);
 void DbCharProc_Pos(s32 arg0, UiAnimDraw *arg1, UiAnimList *arg2);
 void DbChar_CalcStatBars(u16 *a, u16 *b, u16 *c, u16 *d, DbCharEntry *e);
@@ -297,8 +341,8 @@ char *DbItem_GetListName(s32 i);
 void DbItemProc_Pos(s32 arg0, UiAnimDraw *arg1, UiAnimList *arg2);
 void Option_LerpLayout(s32 i, UiAnimDraw *a, UiAnimList *b);
 void Hud_Reset(MenuEvent *ev);
-void *DbItem_FindA(s32 id);
-char *DbItem_Find(s32 id);
+char *DbItem_GetText(s32 id);
+char *DbItem_GetName(s32 id);
 void ItemMenu_Reset(MenuEvent *ev);
 void PauseMenu_Update(MenuEvent *ev);
 void GameOver_Reset(MenuEvent *ev);
@@ -318,9 +362,6 @@ void Title_StartNewGame(MenuEvent *o);
 u8 Option_GetSeVolume(void);
 void Menu_DrawHelpText(s32 a0, s32 a1);
 void Menu_DrawItemFrame(f32 f, s32 a0);
-
-extern const s8 databook_rodata_001FD268[0x8];
-
 extern const u8 credits_rodata_001FE714[0x1c] __attribute__((aligned(4)));
 
 extern ShopDeal shop_bss_004A3310;
@@ -427,15 +468,15 @@ extern s32 databook_item_reset_sbss_002021A8;
 extern f32 databook_item_reset_sdata_00201D44;
 extern s32 databook_sbss_00202154;
 extern MemPool *volatile databook_sbss_00202158;
-extern s32 *databook_sbss_00202160;
-extern s32 *databook_sbss_00202164;
-extern s32 *databook_sbss_00202170;
+extern TextTable **databook_sbss_00202160;
+extern TextTable **databook_sbss_00202164;
+extern s16 **databook_sbss_00202170;
 extern s16 *databook_sbss_00202174;
-extern s32 *databook_sbss_00202178;
+extern ItemList **databook_sbss_00202178;
 extern u8 databook_sdata_00201D20[4];
 extern f32 *databook_sdata_00201D24;
-extern s8 *databook_sdata_00201D28;
-extern s8 *databook_sdata_00201D2C;
+extern char *databook_sdata_00201D28;
+extern char *databook_sdata_00201D2C;
 extern f32 databook_sdata_00201D30;
 extern f32 ending_draw_sbss_00202408;
 extern f32 ending_draw_sbss_0020240C;

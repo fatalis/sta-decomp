@@ -27,7 +27,7 @@ void DbChar_Draw(MenuEvent *ev) {
         DbChar_DrawRing(id, databook_char_draw_sdata_00201D34);
         DbChar_DrawStats(databook_char_draw_sdata_00201D34);
     }
-    h = (char *)DbChar_FindEntry(id);
+    h = (char *)DbChar_GetText(id);
     c.w = 0x80FFFFFF;
     if (Bestiary_IsSeen(id)) {
         Text_Draw(622.0f, 17.0f, h, 2, c, 1.0f);

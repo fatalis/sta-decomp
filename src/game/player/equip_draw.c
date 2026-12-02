@@ -142,7 +142,7 @@ static inline void setup_Equip_Open(void) {
     UiAnimList a;
 
     q = equip_draw_data_001F3040;
-    a.lookup = DbItem_Find;
+    a.lookup = DbItem_GetName;
     a.pos = -3.0f;
     a.place = EquipProc_Pos;
     a.elem_of = 0;
@@ -207,7 +207,7 @@ static inline void setup_Equip_Update(void) {
     UiAnimList a;
 
     q = equip_draw_data_001F3040;
-    a.lookup = DbItem_Find;
+    a.lookup = DbItem_GetName;
     a.pos = -3.0f;
     a.place = EquipProc_Pos;
     a.elem_of = 0;
@@ -227,7 +227,7 @@ static inline void toggle(MenuEvent *a0, s32 v) {
         UiAnimList a;
 
         q = equip_draw_data_001F3040;
-        a.lookup = DbItem_Find;
+        a.lookup = DbItem_GetName;
         a.pos = -3.0f;
         a.place = EquipProc_Pos;
         a.elem_of = 0;
@@ -350,7 +350,7 @@ void Equip_SelectBest(s32 arg0) {
     for (i = 100; i < 0x400; i++) {
         Item_GetTable();
         D_004A18C0[i] = 0;
-        if (DbItem_Find(i) && Item_GetStatValue(i, arg0)) {
+        if (DbItem_GetName(i) && Item_GetStatValue(i, arg0)) {
             D_004A18C0[i] = 1;
         }
     }
@@ -368,16 +368,16 @@ static void Equip_BuildList(s32 arg0) {
     equip_draw_sbss_002021B4 = 0;
     memset(equip_draw_sdata_00201D4C, -1, 0x1000);
     for (i = 0; i < 0x400; i++) {
-        p = Inventory_GetEntry(ItemSort_GetCount(i));
+        p = Inventory_GetEntry(ItemSort_GetItem(i));
         if (!(p->count > 0)) {
-            if (ItemMenu_IsUsable(ItemSort_GetCount(i)) == 0) {
+            if (ItemMenu_IsUsable(ItemSort_GetItem(i)) == 0) {
                 continue;
             }
             if (!(p->rounds > 0)) {
                 continue;
             }
         }
-        e = &base[ItemSort_GetCount(i)];
+        e = &base[ItemSort_GetItem(i)];
         if (arg0 < 2 && e->category != 2) {
             continue;
         }
@@ -393,11 +393,11 @@ static void Equip_BuildList(s32 arg0) {
             if (e->category != 0) {
                 continue;
             }
-            if (ItemSort_GetCount(i) == 0) {
+            if (ItemSort_GetItem(i) == 0) {
                 continue;
             }
         }
-        v = ItemSort_GetCount(i);
+        v = ItemSort_GetItem(i);
         equip_draw_sdata_00201D4C[equip_draw_sbss_002021B4] = v;
         if (v == (s16)Equip_GetSlotItem(arg0)) {
             equip_draw_bss_004A28C0[0] = equip_draw_sbss_002021B4;
