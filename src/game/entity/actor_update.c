@@ -412,7 +412,7 @@ u8 Actor_CanTarget(FxInstance *fx, Actor *target) {
     u8 can_hit;
 
     ok = 1;
-    owner = (Actor *)Sfx_GetOwner(fx);
+    owner = Sfx_GetOwner(fx);
     if (owner && owner->spawned && owner->active) {
         if (Enemy_IsAiDisabled()) {
             can_hit = 0;

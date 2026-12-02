@@ -4,8 +4,6 @@
 #include "game/enemy.h"
 #include "game/effect.h"
 
-void Combat_ProcessHitWrap(s32, void *, Actor *, s32);
-
 void Proj_SpawnFromSource(FxInstance *fx, CollHit *hit, u32 id) {
     EnemyType *type;
     void *attack;

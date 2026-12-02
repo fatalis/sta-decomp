@@ -7,10 +7,10 @@
 #include "game/map_object.h"
 #include "game/sound.h"
 #include "game/player.h"
+#include "game/entity.h"
 
 static void Attack_ApplyHit(
         FxParticle *o, FxEvent *e, Actor *target, CollHit *hit, s32 part, u8 arg_idx);
-void Combat_ProcessHitWrap(s32, void *, Actor *, s32);
 
 void Attack_HandleSfxEvent(
         FxParticle *o, s32 id, FxEvent *e, Mtx *m, Actor *target, CollHit *hit, s32 part) {
@@ -60,7 +60,7 @@ void Attack_HandleSfxEvent(
                     if (o->inst->has_attack) {
                         Sfx_SetAttack(sfx, Sfx_GetAttack(o->inst));
                     }
-                    Sfx_SetOwner(sfx, (Actor *)Sfx_GetOwner(o->inst));
+                    Sfx_SetOwner(sfx, Sfx_GetOwner(o->inst));
                 }
             }
             break;

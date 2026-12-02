@@ -73,15 +73,15 @@ Actor *Proj_FindNearestEnemy(Vec *pos, f32 max_dist) {
     return best;
 }
 
-static inline s32 Proj_GetOwnerInline(FxParticle *fx) {
-    s32 *owner = fx->inst->owner;
+static inline Actor *Proj_GetOwnerInline(FxParticle *fx) {
+    Actor **owner = fx->inst->owner;
 
     return owner ? *owner : 0;
 }
 
 void Proj_AttachToBone(FxParticle *fx, f32 dt) {
     Vec v;
-    s32 owner;
+    Actor *owner;
     u8 bone = fx->params[0];
 
     owner = Proj_GetOwnerInline(fx);
@@ -96,8 +96,8 @@ void Proj_AttachToBone(FxParticle *fx, f32 dt) {
 void Proj_AttachToBoneB(FxParticle *fx) {
     Vec v;
     u8 bone;
-    s32 *owner_ref;
-    s32 owner;
+    Actor **owner_ref;
+    Actor *owner;
 
     bone = fx->params[0];
     owner_ref = fx->inst->owner;
@@ -129,7 +129,7 @@ static inline s32 Proj_IsSub10Or31(u16 sub) {
 }
 
 static inline s32 Proj_OwnerValid(FxParticle *fx) {
-    s32 owner;
+    Actor *owner;
     MdlBone *bone;
     u16 type;
     u16 sub;
@@ -143,8 +143,8 @@ static inline s32 Proj_OwnerValid(FxParticle *fx) {
     if (bone == 0 || bone->flags.detached) {
         return 0;
     }
-    type = *(u16 *)owner;
-    sub = *(u16 *)(owner + 0x6D0);
+    type = owner->id;
+    sub = owner->enemy.motion;
     bad_a = 0;
     if (type == 0x2F && !Proj_IsSub10(sub) != 0) {
         bad_a = 1;
@@ -255,14 +255,14 @@ void Proj_UpdateHoming(FxParticle *fx, f32 dt) {
     fx->scale.y = Vec_Distance(&hit_pos, fx);
 }
 
-static inline u8 *Proj_GetOwnerPtr(FxParticle *fx) {
-    u8 **owner_ref = (u8 **)fx->inst->owner;
+static inline Actor *Proj_GetOwnerPtr(FxParticle *fx) {
+    Actor **owner_ref = fx->inst->owner;
 
     return owner_ref != 0 ? *owner_ref : 0;
 }
 
 static inline s32 Proj_OwnerValidB(FxParticle *fx) {
-    u8 *owner;
+    Actor *owner;
     MdlBone *bone;
     u16 type;
     s32 bad_a;
@@ -274,12 +274,12 @@ static inline s32 Proj_OwnerValidB(FxParticle *fx) {
     if (owner == 0) {
         return 0;
     }
-    bone = Actor_GetBone((s32)owner, (u32)fx->param_vec.y);
+    bone = Actor_GetBone(owner, (u32)fx->param_vec.y);
     if (bone == 0 || bone->flags.detached) {
         return 0;
     }
-    type = *(u16 *)owner;
-    sub = *(u16 *)(owner + 0x6D0);
+    type = owner->id;
+    sub = owner->enemy.motion;
     bad_a = 0;
     if (type == 0x2F && !Proj_IsSub10(sub) != 0) {
         bad_a = 1;
@@ -309,7 +309,7 @@ void Proj_Update(FxParticle *fx) {
         fx->life = (f32)(u32)(fx->b1 = 0);
         return;
     }
-    bone = Actor_GetBone((s32)(Proj_GetOwnerPtr(fx)), (u32)fx->param_vec.y);
+    bone = Actor_GetBone(Proj_GetOwnerPtr(fx), (u32)fx->param_vec.y);
     fx->param_vec.w = 1.0f;
     fx->work.x = fx->params[1];
     fx->state.w = 0;

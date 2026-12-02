@@ -119,7 +119,7 @@ void Sfx_SetScale(FxInstance *inst, f32 scale);
 s32 Sfx_Release(void *ptr);
 void Sfx_RequestStop(FxInstance *inst);
 void Sfx_AimMatrix(s8 *mtx, f32 max_yaw, f32 max_pitch);
-s32 Sfx_GetOwner(FxInstance *inst);
+struct Actor *Sfx_GetOwner(FxInstance *inst);
 void Sfx_SetLine(FxInstance *inst, CollSegment *line);
 void Sfx_DrawMesh(FxInstance *inst, FxNode *node, FxEmitter *emitter, FxDraw *draw);
 void Sfx_DrawBillboard(FxInstance *inst, FxNode *node, FxEmitter *emitter, FxDraw *draw);

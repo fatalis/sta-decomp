@@ -144,32 +144,32 @@ void Sfx_ReleaseOwned(Actor *actor) {
     FxInstance *inst = sfx_instances;
 
     do {
-        if ((s32)inst->owner == (s32)handle) {
-            inst->owner = 0;
+        if (inst->owner == handle) {
+            inst->owner = NULL;
         }
         i++;
         inst++;
     } while (i < 0x100);
 }
 
-s32 Sfx_GetOwner(FxInstance *inst) {
-    s32 *owner;
+Actor *Sfx_GetOwner(FxInstance *inst) {
+    Actor **owner;
 
     if (inst == NULL) {
-        return 0;
+        return NULL;
     }
     owner = inst->owner;
     if (owner != NULL) {
         return *owner;
     }
-    return 0;
+    return NULL;
 }
 
 void Sfx_SetOwner(void *ptr, Actor *actor) {
     FxInstance *inst = ptr;
 
     if (ptr && actor) {
-        inst->owner = (s32 *)Actor_GetHandle(actor);
+        inst->owner = Actor_GetHandle(actor);
     }
 }
 

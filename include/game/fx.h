@@ -274,7 +274,7 @@ typedef struct FxInstance {
     Mtx m; /* 0x000 */
     u8 pad_40[0x110];
     CollSegment line; /* 0x150 Sfx_SetLine: where particles start instead of shape, while b15 */
-    s32 *owner; /* 0x170 an actor's list slot */
+    struct Actor **owner; /* 0x170 an actor's list slot */
     f32 time; /* 0x174 */
     f32 unk_178;
     f32 alpha; /* 0x17C multiplies its particles' alpha */

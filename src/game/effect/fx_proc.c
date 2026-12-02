@@ -335,7 +335,6 @@ void FxProc_ChaseEnemy(FxParticle *part, f32 dt) {
 
 extern const f32 fx_seek_range[0x2];
 
-void Combat_ProcessHitWrap(s32, void *, s8 *, s32);
 f64 dpadd(f64, f64);
 
 void FxProc_InitChase(FxParticle *part) {
@@ -433,6 +432,7 @@ void FxProc_AreaDamage(FxParticle *part, f32 dt) {
     MapObjState *state;
     s32 j;
     MapObjArea *area;
+    Attack *hit;
     MapObjArea ***slot;
     Actor *actor;
 
@@ -499,7 +499,7 @@ void FxProc_AreaDamage(FxParticle *part, f32 dt) {
                 if (Vec_Distance(actor ? &actor->body->m.m[3].x : &vec_origin.x, &pos) <
                         part->params[0]) {
                     if (part->inst->has_attack) {
-                        area = (MapObjArea *)&part->inst->attack;
+                        hit = &part->inst->attack;
                     } else {
                         area = (MapObjArea *)EnemyType_Get(part->params[2]);
                         memset(&attack, 0, 0x40);
@@ -509,9 +509,9 @@ void FxProc_AreaDamage(FxParticle *part, f32 dt) {
                             attack.flags = ((EnemyType *)area)->flags;
                             attack.magic = 1;
                         }
-                        area = (MapObjArea *)&attack;
+                        hit = &attack;
                     }
-                    Combat_ProcessHitWrap(Sfx_GetOwner(part->inst), area, actor, 0);
+                    Combat_ProcessHitWrap(Sfx_GetOwner(part->inst), hit, actor, 0);
                     target = Enemy_GetAreaSpawnId(actor);
                     sceVu0CopyVector(hit_list, part->hit_ids);
                     for (j = 0; j < 8; j++) {

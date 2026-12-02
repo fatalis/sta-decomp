@@ -3,9 +3,7 @@
 #include "game/math.h"
 #include "sdk/libvu0.h"
 
-s32 Actor_GetBoneWorldMatrix(s32 actor_in, u8 idx, void *out_in) {
-    Actor *actor = (Actor *)actor_in;
-    Mtx *out = (Mtx *)out_in;
+s32 Actor_GetBoneWorldMatrix(Actor *actor, u8 idx, Mtx *out) {
     Mtx flip;
     Vec pos;
     MdlInst *inst;
@@ -54,8 +52,7 @@ void Actor_BuildRotMatrix(Actor *actor, Mtx *out) {
     }
 }
 
-MdlBone *Actor_GetBone(s32 actor_in, u32 idx_in) {
-    Actor *actor = (Actor *)actor_in;
+MdlBone *Actor_GetBone(Actor *actor, u32 idx_in) {
     u8 idx = (u8)idx_in;
     MdlInst *inst;
 
