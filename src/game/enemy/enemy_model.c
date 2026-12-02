@@ -7,15 +7,6 @@
 #include "game/enemy.h"
 #include "game/effect.h"
 
-typedef struct {
-    u8 pad[0x204];
-    s16 n;
-    s16 a[0x81];
-    u8 pad2[2];
-} T;
-
-extern T enemy_list_bss_004A4570;
-
 #define WRAPV(x, y)                                            \
     ((((PI + (x)) - TWO_PI * (s32)(INV_TWO_PI * (PI + (x)))) + \
              ((PI + (y)) < 0.0f ? TWO_PI : 0.0f)) -            \
@@ -71,11 +62,11 @@ void ActorList_Init(MemPool *pool, struct MdlPool *models) {
 
     enemy_list_sbss_00202278 = pool;
     enemy_list_sbss_00202280 = models;
-    memset(&enemy_list_bss_004A4570, 0, 0x30C);
+    memset(&enemy_list_bss_004A4570, 0, sizeof(ActorList));
     for (i = 0; i < 0x81; i++) {
-        enemy_list_bss_004A4570.a[i] = i;
+        enemy_list_bss_004A4570.free_slots[i] = i;
     }
-    enemy_list_bss_004A4570.n = 0x81;
+    enemy_list_bss_004A4570.free_count = 0x81;
 }
 
 EnemyType *EnemyType_Get(s32 i) {

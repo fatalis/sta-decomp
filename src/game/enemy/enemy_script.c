@@ -17,27 +17,9 @@
 #include "sdk/libvu0.h"
 
 typedef struct {
-    u8 pad[0xC];
-    f32 xC;
-} Q;
-
-typedef struct {
-    Q *p;
+    Vec *p;
     s32 pad[2];
 } QP __attribute__((aligned(16)));
-
-typedef struct {
-    u8 pad[2];
-    u8 x2;
-} C_EnemyCmd_Nop;
-
-/* a view of ScriptCmd, not merged */
-typedef struct {
-    char p[8];
-    u16 x8;
-    char p2[6];
-    u8 x10;
-} A_EnemyCmd_Nop;
 
 extern Float2 enemy_script_sdata_00201C50;
 
@@ -45,7 +27,7 @@ s32 Script_GetResultU8(void *, u8, s32);
 void Enemy_Kill(Actor *, u8);
 u8 Ent_GetTypeByte(u16 *);
 void *Script_GetArgPtr(void *, s32);
-void Enemy_GetCollider(s8 *, u8, QP *, QP *);
+s32 Enemy_GetCollider(Actor *, u8, Vec **, Vec **);
 
 Vec *Enemy_Ptr700(Actor *arg0) {
     return &arg0->unk_6E0[2];
@@ -1349,12 +1331,12 @@ void EnemyCmd_FindTargetInCone(Actor *a0, s32 a1, s32 a2, s32 a3, s32 t0, s32 t1
                 for (i = 0; i < n; i++) {
                     q1.p = NULL;
                     q2.p = NULL;
-                    Enemy_GetCollider(cur, i, &q1, &q2);
+                    Enemy_GetCollider(cur, i, &q1.p, &q2.p);
                     if (q1.p != NULL) {
-                        q1.p->xC = -100.0f;
+                        q1.p->w = -100.0f;
                     }
                     if (q2.p != NULL) {
-                        q2.p->xC = -100.0f;
+                        q2.p->w = -100.0f;
                     }
                 }
                 sceVu0CopyVector((Vec *)Enemy_GetPositionPtr(cur), &p);

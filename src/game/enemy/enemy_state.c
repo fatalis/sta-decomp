@@ -5,11 +5,6 @@
 
 void EnemyScr_Event200E(Actor *, u8);
 
-typedef struct {
-    u8 pad[0x120];
-    Flags8 f;
-} S2;
-
 s32 Enemy_GetMotionId(void *arg0) {
     s8 **temp_v1;
     u16 new_var;
@@ -99,12 +94,12 @@ void Enemy_IncCounter6B8(Actor *o) {
 }
 
 void Enemy_Kill(Actor *a, s32 d) {
-    Flags8 *f = &(*(S2 **)&a->body->ctl.base)->f;
+    Flags8 *f = &a->body->ctl.base->unk_120;
 
     if (!f->f.b0) {
         f->f.b0 = 1;
         EnemyScr_Event2017OnDeath(a, d);
-        if ((*(S2 **)&a->body->ctl.base)->f.f.b0) {
+        if (a->body->ctl.base->unk_120.f.b0) {
             if (!a->unk_5B3.f.b6) {
                 Enemy_DropItems(a);
             }

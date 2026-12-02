@@ -3,7 +3,6 @@
 #include "game/core.h"
 
 extern MemPool *enemy_list_sbss_00202278;
-extern Actor **enemy_list_bss_004A4570[0xc4];
 
 static inline s32 registerEnemyData(Actor ***handle) {
     Actor *data;
@@ -14,9 +13,9 @@ static inline s32 registerEnemyData(Actor ***handle) {
     }
     data = **handle;
     memset(data, 0, sizeof(Actor));
-    slot = D_004A4776[--enemy_list_bss_004A4774[0]];
+    slot = enemy_list_bss_004A4570.free_slots[--enemy_list_bss_004A4570.free_count];
     data->slot = slot;
-    enemy_list_bss_004A4570[slot] = *handle;
+    enemy_list_bss_004A4570.handles[slot] = *handle;
     return 1;
 }
 

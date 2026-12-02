@@ -83,7 +83,7 @@ void Player_StartMagicMotion(u8 a0);
 void Player_StartSwitchMotion(u8 a0);
 void Player_SetArmMotion(f32 t, f32 b, u16 idx, s32 flags, f32 c);
 void Camera_LookAt(Vec *dir, f32 t);
-u8 Enemy_GetAttachMatrix(u16 *, void *, Mtx *);
+u8 Enemy_GetAttachMatrix(Actor *, ActorCtl *, Mtx *);
 s32 Item_GetType(s32);
 Obj3D *ItemObj_Spawn(s32);
 s16 Player_UseItem(s32);
@@ -511,11 +511,11 @@ static inline void tail(Actor *a0, ActorCtl *s1, Vec *v) {
     Vec r;
 
     if (s1->base->floor_entry != 0) {
-        Enemy_GetAttachMatrix((u16 *)a0, s1, &m);
-        sceVu0SubVector(&d, v, &s1->base->unk_100);
+        Enemy_GetAttachMatrix(a0, s1, &m);
+        sceVu0SubVector(&d, v, &s1->base->floor_matrix.m[3]);
         d.w = 1.0f;
         sceVu0ApplyMatrix(&r, &m, &d);
-        sceVu0AddVector(v, &s1->base->unk_100, &r);
+        sceVu0AddVector(v, &s1->base->floor_matrix.m[3], &r);
         Player_GetForwardVector(&d);
         d.w = 0.0f;
         sceVu0ApplyMatrix(&r, &m, &d);

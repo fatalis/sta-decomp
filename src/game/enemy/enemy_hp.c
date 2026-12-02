@@ -159,19 +159,19 @@ s32 Enemy_CheckReachable(Actor *a) {
     return 0;
 }
 
-u8 Enemy_GetCollider(Actor *a0, s32 arg1, s32 *arg2, s32 *arg3) {
+u8 Enemy_GetCollider(Actor *a0, u8 idx, Vec **end, Vec **start) {
     u8 r = 0;
-    s8 *p;
+    ActorPart *p;
 
     if (a0->unk_81 == 0) {
-        *arg2 = 0;
-        *arg3 = 0;
+        *end = NULL;
+        *start = NULL;
         return r;
     }
-    p = (s8 *)&a0->parts[a0->unk_82[arg1 & 0xFF]];
-    *arg2 = (s32)(p + 0x90);
-    *arg3 = (s32)(p + 0x80);
-    if (!(((u8 *)p)[0x160] & 1)) {
+    p = &a0->parts[a0->unk_82[idx]];
+    *end = &p->unk_90;
+    *start = &p->unk_80;
+    if (!p->unk_160.f.b0) {
         r = 1;
     }
     return r;

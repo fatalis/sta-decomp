@@ -27,7 +27,7 @@ s32 Ent_GetTypeByte(Actor *);
 u8 Enemy_IsAiDisabled(void);
 u8 EnemyScr_Event2001(Actor *, s32);
 void EnemyScr_Event200COnHit(Actor *, s32, u8);
-s32 Enemy_GetCollider(void *, u8, void *, void *);
+s32 Enemy_GetCollider(Actor *, u8, Vec **, Vec **);
 void Draw_ShadowDisc(ActorPart *);
 /* Actor_UpdateAttachments__ */
 

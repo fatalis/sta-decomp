@@ -36,7 +36,7 @@ extern s16 script_data_001F1C50[];
 
 s32 Enemy_GetCollider(Actor *, u8, Vec **, Vec **);
 void Draw_ShadowDisc(void *);
-s32 Enemy_GetAttachMatrix(s8 *, ActorCtl *, void *);
+s32 Enemy_GetAttachMatrix(Actor *, ActorCtl *, Mtx *);
 u8 Ent_GetTypeByte(u16 *);
 s32 Enemy_IsAiDisabled(void);
 u8 EnemyScr_Event2001(Actor *, u8);
@@ -1080,7 +1080,7 @@ void Actor_UpdateAttachedColliders(Actor *arg0) {
         sceVu0SubVector(&sp60, &s0->pos, (void *)(((s32)s0->base) + 0x100));
         sp60.w = 1.0f;
         sceVu0ApplyMatrix(&sp50, sp70, &sp60);
-        sceVu0AddVector(&s0->pos, &s0->base->unk_100, &sp50);
+        sceVu0AddVector(&s0->pos, &s0->base->floor_matrix.m[3], &sp50);
         Enemy_GetForwardVector(arg0, &sp60);
         sp60.w = 0.0f;
         sceVu0ApplyMatrix(&sp50, sp70, &sp60);

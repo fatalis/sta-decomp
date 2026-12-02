@@ -245,8 +245,7 @@ typedef struct ActorBody {
     MapPart *floor_part; /* 0x0C4 the area part the ground ray (ctl.unk_D0) hit, */
     MapObjEntry *floor_entry; /* 0x0C8 or the placed object */
     MapObjState *floor_state; /* 0x0CC and its state (Actor_ProcessHitEvents) */
-    u8 pad_D0[0x30];
-    Vec unk_100;
+    Mtx floor_matrix; /* 0x0D0 the floor object's bone matrix last frame (Enemy_GetAttachMatrix) */
     s32 unk_110;
     s32 unk_114;
     u8 pad_118[0x8];
@@ -277,10 +276,8 @@ typedef struct ActorPart {
     Mtx unk_20;
     Vec unk_60;
     Vec unk_70;
-    u8 pad_80[0xC];
-    s32 unk_8C;
-    u8 unk_90[0xC];
-    s32 unk_9C;
+    Vec unk_80; /* the collider's two ends; .w is the radius (Enemy_GetCollider) */
+    Vec unk_90;
     Vec unk_A0;
     Vec unk_B0;
     Vec unk_C0;

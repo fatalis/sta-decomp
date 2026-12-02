@@ -171,7 +171,6 @@ D_0030D60A = glow_init_bss_0030D180 + 0x48A;
 D_0030D68C = glow_init_bss_0030D180 + 0x50C;
 D_0030D70E = glow_init_bss_0030D180 + 0x58E;
 /* save_byte_bss */
-D_004A4776 = enemy_list_bss_004A4570 + 0x206;
 /* save_system_start_bss */
 D_004BB128 = map_se_stream_bss_004BB110 + 0x18;
 D_004BC368 = save_system_step_bss_004BC360 + 0x8;
@@ -255,8 +254,6 @@ glow_init_bss_0030D588 = glow_init_bss_0030D180 + 0x408;
 enemy_manager_bss_004A43B4 = enemy_data_tbl_004A43B0 + 0x4;
 enemy_manager_bss_004A43B8 = enemy_data_tbl_004A43B0 + 0x8;
 enemy_manager_bss_004A43BC = enemy_data_tbl_004A43B0 + 0xC;
-/* enemy_list_bss_004A4570 */
-enemy_list_bss_004A4774 = enemy_list_bss_004A4570 + 0x204;
 /* D_004BDEE0 */
 D_004BDF14 = D_004BDEE0 + 0x34;
 /* combat_rodata_001FABD0 */
@@ -279,8 +276,6 @@ gs_packet_bss_002F1158 = gs_packet_bss_002F1150 + 0x8;
 /* enemy_manager_bss_004A43C0 */
 enemy_manager_bss_004A43C8 = enemy_manager_bss_004A43C0 + 0x8;
 enemy_manager_bss_004A43CC = enemy_manager_bss_004A43C0 + 0xC;
-/* enemy_list_bss_004A4570 */
-enemy_list_bss_004A4878 = enemy_list_bss_004A4570 + 0x308;
 /* player_bss_004B4CE0 */
 player_bss_004B4CEC = player_bss_004B4CE0 + 0xC;
 /* player_bss_004B4D00 */
