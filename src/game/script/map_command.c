@@ -1,3 +1,4 @@
+#include "game/item_id.h"
 #include "game/input_port.h"
 #include "game/input.h"
 #include "game/map.h"
@@ -157,7 +158,8 @@ s32 Event_CheckTrigger(MapObjMsg *msg) {
     case TRIGGER_ITEM: {
         s32 item_id = trigger_item[0];
 
-        if ((item_id >= 31 && item_id <= 49) || (msg->a == 99 && item_id == 1)) {
+        if ((item_id >= ITEM_KEY_FIRST && item_id <= ITEM_KEY_LAST) ||
+                (msg->a == 99 && item_id == 1)) {
             if (Event_SendObjEvent(msg->b, msg->a, 0x20, 0xC80) != -1) {
                 result = 1;
             }

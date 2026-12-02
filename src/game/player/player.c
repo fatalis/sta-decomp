@@ -332,19 +332,20 @@ s32 Player_IsArmMeshShown(s32 mesh) {
     }
 
     item_id = (s16)Equip_GetSlotItem(EQUIP_ARMS);
-    if ((item_id >= 300 && item_id <= 311) || (item_id >= 340 && item_id < 344)) {
+    if ((item_id >= ITEM_HIDE_GLOVES_FIRST && item_id <= ITEM_LAMELLAR_GLOVES_LAST) ||
+            (item_id >= ITEM_TACTICAL_GLOVES_FIRST && item_id <= ITEM_FLIGHT_GLOVES_LAST)) {
         if ((mesh >= 4 && mesh <= 14) || (mesh >= 18 && mesh < 29)) {
             return 0;
         }
     }
 
-    if (item_id == 0x14B || item_id == 0x14C) {
+    if (item_id == ITEM_SCARLET_CORD_GAUNTLETS || item_id == ITEM_BLUE_CORD_GAUNTLETS) {
         if (mesh == 3 || mesh == 17) {
             return 0;
         }
     }
 
-    if (item_id == 0x152 || item_id == 0x153) {
+    if (item_id == ITEM_RADIANT_ARM || item_id == ITEM_DISMAL_ARM) {
         if (mesh != 4 && mesh != 18) {
             return 0;
         }
@@ -4646,7 +4647,7 @@ void PlayerData_InitNew(void) {
 
     Inventory_ChangeCount(ITEM_AMMO_M1911, 4, 0);
     Inventory_Give(ITEM_M1911);
-    Equip_SetSlot(EQUIP_WEAPON_R, 0x3B6);
+    Equip_SetSlot(EQUIP_WEAPON_R, ITEM_M1911);
 }
 
 MdlLights player_lights;

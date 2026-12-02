@@ -52,13 +52,13 @@ void Save_InitNewGamePlus(void) {
     memset(save_map->area_kills, 0, sizeof(save_map->area_kills));
     save_data->player.summary.new_game_plus = 1;
     save_data->player.summary.location = AREA_START;
-    for (i = 0x1F; i <= 0x31; i++) {
+    for (i = ITEM_KEY_FIRST; i <= ITEM_KEY_LAST; i++) {
         memset(&pd->inventory[i], 0, sizeof(pd->inventory[i]));
         memset(Inventory_GetSlotInline(i), 0, sizeof(StockEntry));
     }
 
-    for (i = 3; i <= 0xB; i++) {
-        if ((u32)(i - 4) > 1) {
+    for (i = ITEM_CONSUMABLE_FIRST; i <= ITEM_CONSUMABLE_LAST; i++) {
+        if ((u32)(i - ITEM_HEALING_POTION) > 1) {
             Inventory_AddItem(i, 10);
         }
     }
@@ -67,8 +67,8 @@ void Save_InitNewGamePlus(void) {
     Inventory_AddItem(ITEM_AMMO_M3_SUPER90, 0x14);
     Inventory_AddItem(ITEM_AMMO_SSG69, 5);
     Inventory_AddItem(ITEM_AMMO_GRENADE, 0x1E);
-    for (i = 0x3D; i <= 0x45; i++) {
-        if (i == 0x42 || i == 0x43) {
+    for (i = ITEM_AMMO2_FIRST; i <= ITEM_AMMO2_LAST; i++) {
+        if (i == ITEM_AMMO_INGRAM_M11 || i == ITEM_AMMO_RPK) {
             Inventory_AddItem(i, 0x28);
         } else {
             Inventory_AddItem(i, 5);
