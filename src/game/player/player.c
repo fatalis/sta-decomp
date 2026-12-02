@@ -27,24 +27,6 @@
 #include "sdk/libvu0.h"
 #include "sdk/stdlib.h"
 
-typedef struct {
-    u8 pad[0x16];
-    u16 n;
-} H_Player_UpdateArmBones;
-
-typedef struct {
-    s16 p0;
-    s16 a[3];
-    s16 p8;
-    s16 b[3];
-} Buf;
-
-typedef struct {
-    u8 pad[0x20];
-    f32 x20;
-    f32 x24;
-} R;
-
 extern f32 player_data_001F2080[];
 extern f32 player_data_001F2084[];
 extern f32 player_data_001F208C[];
@@ -1055,7 +1037,7 @@ s32 Player_TryPickup(Actor *a0) {
         if (Inventory_CanCarry(r->item_id)) {
             s->w14 = 1;
             s->w18 = 0;
-            ((void *)s->unk_414) = r;
+            s->unk_414 = r;
         } else {
             Msg_ShowById(0xCC);
         }
@@ -1065,7 +1047,7 @@ s32 Player_TryPickup(Actor *a0) {
     if (r) {
         s->w14 = 1;
         s->w18 = 0;
-        ((void *)s->unk_414) = r;
+        s->unk_414 = r;
         return 1;
     }
     return 0;
@@ -2633,7 +2615,7 @@ void Player_UpdateArmBones(Actor *a0) {
     s32 i;
     MdlFrame *e;
     MdlInst *h;
-    s8 *o;
+    Obj3D *o;
     MdlInst **l;
     s32 c;
     f32 v[16];
@@ -2641,10 +2623,10 @@ void Player_UpdateArmBones(Actor *a0) {
     p = &a0->body->ctl;
     o = a0->body->ctl.unk_3C0;
     if (o != NULL) {
-        if (Item_GetType(*(s16 *)(o + 0x9C)) == 9 || Item_GetType(*(s16 *)(o + 0x9C)) == 0xC) {
-            sceVu0CopyMatrix(o, &p->frame->bones[16].m);
+        if (Item_GetType(o->item_id) == 9 || Item_GetType(o->item_id) == 0xC) {
+            sceVu0CopyMatrix(&o->m, &p->frame->bones[16].m);
         } else {
-            sceVu0CopyMatrix(o, &p->frame->bones[30].m);
+            sceVu0CopyMatrix(&o->m, &p->frame->bones[30].m);
         }
     }
     o = p->unk_3C4;
@@ -2652,14 +2634,14 @@ void Player_UpdateArmBones(Actor *a0) {
         if (p->unk_39C == 0xA || p->unk_39C == 0xE) {
             sceVu0CopyMatrix(v, (f32 *)&matrix_from_data_001F2170);
             v[0] = -1.0f;
-            sceVu0MulMatrix(o, &p->frame->bones[30].m, v);
+            sceVu0MulMatrix(&o->m, &p->frame->bones[30].m, v);
         } else {
-            sceVu0CopyMatrix(o, &p->frame->bones[30].m);
+            sceVu0CopyMatrix(&o->m, &p->frame->bones[30].m);
         }
     }
     o = p->unk_3C8;
     if (o != NULL) {
-        l = *(MdlInst ***)(o + 0x84);
+        l = o->mdl;
         if (l != NULL) {
             h = *l;
             e = Mdl_GetFrameData(l);
@@ -3123,7 +3105,7 @@ void Player_StartSwitchMotion(u8 a0) {
 }
 
 void Player_SetArmMotion(f32 t, f32 b, u16 idx, s32 flags, f32 c) {
-    H_Player_UpdateArmBones **h;
+    MdlRes **h;
     ActorCtl *s;
     ActorMotionBits *q;
     u8 a;
@@ -3140,11 +3122,11 @@ void Player_SetArmMotion(f32 t, f32 b, u16 idx, s32 flags, f32 c) {
     if (s == NULL) {
         return;
     }
-    h = (H_Player_UpdateArmBones **)s->model;
+    h = s->model;
     if (h == NULL || *h == NULL) {
         return;
     }
-    if ((*h)->n <= 0) {
+    if ((*h)->motion_count <= 0) {
         return;
     }
     e = &s->motions[idx];
@@ -3166,7 +3148,7 @@ void Player_SetArmMotion(f32 t, f32 b, u16 idx, s32 flags, f32 c) {
     } else {
         s->unk_3D7.f.b0 = 0;
     }
-    res = Mdl_GetMotionLength((void *)(*h), s->motions[idx].motion);
+    res = Mdl_GetMotionLength(*h, s->motions[idx].motion);
     if (!(flags & 1)) {
         s->inst->frame = t;
         s->inst->prev_frame = s->inst->frame;
@@ -3475,7 +3457,7 @@ static inline s32 calc_Player_TakeMagicHit(Attack *a0, s32 k) {
     ActorCtl *s;
     s32 v;
     PlayerData *r;
-    Buf buf;
+    u16 buf[8];
     ActorBody *base;
 
     if (player_sbss_002022E4 == NULL) {
@@ -3497,20 +3479,20 @@ static inline s32 calc_Player_TakeMagicHit(Attack *a0, s32 k) {
         }
         return v;
     }
-    buf.a[0] = s->stats[1] / 5;
-    buf.a[1] = s->stats[2] / 5;
-    buf.a[2] = s->stats[3] / 5;
-    buf.b[0] = s->stats[5] / 5;
-    buf.b[1] = s->stats[6] / 5;
-    buf.b[2] = s->stats[7] / 5;
-    return Combat_SumResist(a0->hit.damage, &buf);
+    buf[1] = s->stats[1] / 5;
+    buf[2] = s->stats[2] / 5;
+    buf[3] = s->stats[3] / 5;
+    buf[5] = s->stats[5] / 5;
+    buf[6] = s->stats[6] / 5;
+    buf[7] = s->stats[7] / 5;
+    return Combat_SumResist(a0->hit.damage, buf);
 }
 
 s32 Player_TakeMagicHit(Attack *a0) {
     ActorCtl *s;
     s32 v;
     PlayerData *r;
-    Buf buf;
+    u16 buf[8];
     u8 b;
     s32 k;
 
