@@ -449,7 +449,7 @@ segments:
       - [0x0A8510, c, game/enemy/enemy_reattach_part]
       - [0x0A8670, c, game/enemy/enemy_part]
       - [0x0A8B90, c, game/save/save_parse]
-      - [0x0A9410, c, game/core/game_flag2]
+      - [0x0A9410, c, game/core/game_splatter_switch]
       - [0x0A9430, c, game/ui/option_mode]
       - [0x0A9510, c, game/item/item_clear]
       - [0x0A95A0, c, game/save/map_state]

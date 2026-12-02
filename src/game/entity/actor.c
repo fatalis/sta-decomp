@@ -904,7 +904,7 @@ void Combat_UpdateProjectile(f32 t, MdlInst *inst, s32 motion, u8 bone, MdlMotio
     param = &params[ev->param];
     sfx_id = param[0].i;
     sfx = 0;
-    if (!(u8)Game_GetFlag54b6() && sfx_id >= 0x1F2 && sfx_id <= 0x24B) {
+    if (!(u8)Game_IsSplatterEnabled() && sfx_id >= 0x1F2 && sfx_id <= 0x24B) {
         return;
     }
     if (sfx_id == 0x1D4) {

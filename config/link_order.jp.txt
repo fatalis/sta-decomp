@@ -400,7 +400,7 @@ src/game/enemy/enemy_model.c
 src/game/enemy/enemy_reattach_part.c
 src/game/enemy/enemy_part.c
 src/game/save/save_parse.c
-src/game/core/game_flag2.c
+src/game/core/game_splatter_switch.c
 src/game/ui/option_mode.c
 src/game/item/item_clear.c
 src/game/save/map_state.c

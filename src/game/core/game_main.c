@@ -948,7 +948,7 @@ static void Game_Boot(void) {
     game_settings.no_overweight = 0;
     game_settings.unk_44_1 = 0;
     game_settings.unk_44_2 = 0;
-    game_settings.unk_44_6 = 1;
+    game_settings.splatter_enabled = 1;
     Gfx_UploadVu1Program((s32)mem_regions.base[2], mem_regions.size[2]);
     Res_Init();
     Map_StreamInit();

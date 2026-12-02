@@ -34,7 +34,7 @@ void Hud_DrawSplatter(void) {
     if (ctl == 0) {
         return;
     }
-    if (!Game_GetFlag54b6()) {
+    if (!Game_IsSplatterEnabled()) {
         return;
     }
     for (i = 0, splat = hud_splats; i < 2; i++, splat++) {

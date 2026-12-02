@@ -485,7 +485,7 @@ typedef struct {
     u8 unk_44_2 : 1;
     u8 loading
             : 3; /* the streamer reading this frame: 1 map, 2 enemies, 3 item objects, 4 images */
-    u8 unk_44_6 : 1;
+    u8 splatter_enabled : 1;
     u8 unk_44_7 : 1;
     u8 pad_45[0xB];
 } GameSettings;
@@ -561,7 +561,7 @@ u16 GameFlag_GetHalf(s32 map_id, u8 bit);
 void GameFlag_GetWordWrap(u8 map_id, u8 bit, u16 unused);
 void GameFlag_SetBit(u8 map_id, u8 bit);
 s32 GameFlag_TestBit(u8 map_id, u8 bit);
-u64 Game_GetFlag54b6(void);
+u64 Game_IsSplatterEnabled(void);
 void Game_InitSaveIcon(void);
 s32 Lz_DecompressB(u8 *out, u8 *hdr, s32 packed_size, u32 size);
 s32 Lz_Decompress(u8 *out, u8 *hdr, s32 packed_size, u32 size);

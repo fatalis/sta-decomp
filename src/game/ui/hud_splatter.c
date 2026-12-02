@@ -55,7 +55,7 @@ void Hud_AddSplatter(f32 *pos, s32 kind) {
     if (ctl->in_water) {
         return;
     }
-    if (!Game_GetFlag54b6()) {
+    if (!Game_IsSplatterEnabled()) {
         return;
     }
     if (kind < 0 || kind == 6 || kind == 8) {

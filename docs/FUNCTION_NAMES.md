@@ -12,9 +12,9 @@ How sure the name is accurate and representative:
 | certainty | meaning | functions |
 | ---: | --- | ---: |
 | 3 | clear evidence in the function itself (file-path strings, SDK calls, an unambiguous body) | 176 |
-| 2 | well supported by its callees and callers, or by the game data its body reads | 951 |
+| 2 | well supported by its callees and callers, or by the game data its body reads | 952 |
 | 1 | subsystem clear, exact role guessed; or a purely mechanical name (`Enemy_Get5B4b5`) | 489 |
-| 0 | best guess from shape and callees | 607 |
+| 0 | best guess from shape and callees | 606 |
 
 Evidence is what this repository's code and the retail disc show. A name
 shared with another game's decompilation (King's Field IV) is not evidence on
@@ -1025,6 +1025,7 @@ A certainty change without a rename is logged the same way.
 | 2026-12-02 | `001455B0` | `EnemyCmd_FadeScreen` -> `EnemyCmd_SetOverlayAlpha`, 2 -> 2 | script command: hands Menu_SetOverlayColor black with alpha 256 times its argument, once; Menu_Draw lays that colour over the whole screen while the alpha is above 0; it does not fade by itself |
 | 2026-12-02 | `0014DB10` | `Task_Register` -> `Res_RegisterPoller`, 0 -> 2 | stores a function in the next free res_pollers slot (Res_Init hands the table to Task_SetPollers); the image loader, item models, map SE, enemy manager and map stream register their per-frame steps with it |
 | 2026-12-02 | `001CC0C0` | `Inventory_CountItem` -> `Inventory_CanObtain`, 0 -> 2 | 1 while the player's held, stocked and deposited count (with the flag also MapState_CountItem's lying copies) is under the item's max_count, or for an item without max_count while none is held anywhere; enemy drops, map items and chests test it |
+| 2026-12-02 | `001A9410` | `Game_GetFlag54b6` -> `Game_IsSplatterEnabled`, 0 -> 2 | returns GameSettings.splatter_enabled, which only Game_Boot sets (to 1); while it is clear Hud_AddSplatter and Hud_DrawSplatter do nothing and Combat_UpdateProjectile skips effects 0x1F2-0x24B, the two splatter triggers and their 9 x 10 variants (0x1F4-0x1FB + splatter kind * 10) |
 
 ## Functions
 
@@ -2489,7 +2490,7 @@ A certainty change without a rename is logged the same way.
 | `001A8F00` | Save_ParseGameImage | 2 | walks the save image's chunks until END_ and copies PCSa, MAPa, ENEa, ITMa and SCHa into the game's save data |
 | `001A9080` | Save_StoreGame | 2 | copies the player data, with the play time, into the save image and writes its six chunk headers: the image to be written |
 | `001A9400` | Save_GetData | 1 |  |
-| `001A9410` | Game_GetFlag54b6 | 0 |  |
+| `001A9410` | Game_IsSplatterEnabled | 2 | returns GameSettings.splatter_enabled, which only Game_Boot sets (to 1); while it is clear Hud_AddSplatter and Hud_DrawSplatter do nothing and Combat_UpdateProjectile skips effects 0x1F2-0x24B, the two splatter triggers and their 9 x 10 variants (0x1F4-0x1FB + splatter kind * 10) |
 | `001A9430` | Option_GetBrightness | 2 | returns GameOptions byte 0, which the option screen shows as BRIGHTNESS (0..0x40, default 0x20) and menu.c passes to ScreenFx_DrawFade as (v - 0x20) * 2 + 0x80, a full-screen add or subtract around 0x80 |
 | `001A9440` | Option_GetMoveEffect | 2 |  |
 | `001A9450` | Option_GetControlType | 1 |  |
