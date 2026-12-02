@@ -26,8 +26,8 @@ s32 hud_draw_sbss_002021D8;
 s32 hud_draw_sbss_002021D4;
 f32 hud_draw_sbss_002021D0;
 s32 hud_draw_sbss_002021CC;
-s32 hud_draw_sbss_002021C8;
-s32 hud_draw_sbss_002021C4;
+f32 hud_draw_sbss_002021C8;
+f32 hud_draw_sbss_002021C4;
 s32 hud_draw_sbss_002021C0;
 
 s32 Hud_IsHidden(void) {
@@ -62,12 +62,12 @@ void Hud_ClearTimers(void) {
 }
 
 void Hud_DrawMain(MenuEvent *ev) {
-    s32 a = *(s32 *)MenuLayout_Get(1);
+    UiList *a = MenuLayout_Get(1)->lists[0];
     UiSpriteGroup *b = MenuLayout_GetGroups(1);
 
     Msg_Draw();
     Ui_BeginSprites();
-    Hud_DrawStatus((void *)a, b);
+    Hud_DrawStatus(a, b);
     Menu_DrawBackground(0);
     Ui_BeginSprites();
 }
@@ -198,19 +198,19 @@ static void Hud_DrawStatus(UiList *l, UiSpriteGroup *t) {
             Text_DrawCentered(l->elems[i].x - 36.0f, l->elems[i].y, buf2, 0, 16, col, 1.0f);
         }
         if (id == 1010) {
-            (*(f32 *)&hud_draw_sbss_002021C4) = Approachf((*(f32 *)&hud_draw_sbss_002021C4),
-                    (f32)fp->summary.hp / (f32)fp->summary.hp_max, 4.0f);
+            hud_draw_sbss_002021C4 = Approachf(
+                    hud_draw_sbss_002021C4, (f32)fp->summary.hp / (f32)fp->summary.hp_max, 4.0f);
             l->elems[i].color.w = 0x80A0A0A0;
-            l->elems[i].zoom_x = (*(f32 *)&hud_draw_sbss_002021C4);
-            t[l->elems[i].group].sprites->uv.v[2] = 170.0f * (*(f32 *)&hud_draw_sbss_002021C4);
+            l->elems[i].zoom_x = hud_draw_sbss_002021C4;
+            t[l->elems[i].group].sprites->uv.v[2] = 170.0f * hud_draw_sbss_002021C4;
             Ui_DrawElem(&l->elems[i], (&t[l->elems[i].group]));
         }
         if (id == 2010) {
-            (*(f32 *)&hud_draw_sbss_002021C8) = Approachf((*(f32 *)&hud_draw_sbss_002021C8),
-                    (f32)fp->summary.mp / (f32)fp->summary.mp_max, 4.0f);
+            hud_draw_sbss_002021C8 = Approachf(
+                    hud_draw_sbss_002021C8, (f32)fp->summary.mp / (f32)fp->summary.mp_max, 4.0f);
             l->elems[i].color.w = 0x80A0A0A0;
-            l->elems[i].zoom_x = (*(f32 *)&hud_draw_sbss_002021C8);
-            t[l->elems[i].group].sprites->uv.v[2] = 170.0f * (*(f32 *)&hud_draw_sbss_002021C8);
+            l->elems[i].zoom_x = hud_draw_sbss_002021C8;
+            t[l->elems[i].group].sprites->uv.v[2] = 170.0f * hud_draw_sbss_002021C8;
             Ui_DrawElem(&l->elems[i], (&t[l->elems[i].group]));
         }
         if (id == 1000) {

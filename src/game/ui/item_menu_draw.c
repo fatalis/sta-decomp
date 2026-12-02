@@ -114,7 +114,7 @@ static void ItemMenu_DrawStats(MenuEvent *ev, f32 f) {
     PlayerData *t;
     UiSpriteGroup *base;
 
-    la = *(UiList **)((s8 *)MenuLayout_Get(2) + 4);
+    la = MenuLayout_Get(2)->lists[1];
     base = MenuLayout_GetGroups(2);
     Menu_DrawBackground(0);
     for (i = 0; i < la->count; i++) {

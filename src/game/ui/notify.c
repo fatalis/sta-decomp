@@ -76,7 +76,7 @@ void Notify_DrawItemGet(MenuEvent *ev) {
     Notify_DrawText(320.0f, 240.0f, 1.0f, buf, 1, &c);
 }
 
-void Notify_DrawItemName(void) {
+void Notify_DrawItemName(MenuEvent *ev) {
     s8 buf[0x100] = { 0 };
     UiColor col;
 
@@ -88,7 +88,7 @@ void Notify_DrawItemName(void) {
     Notify_DrawText(320.0f, 220.0f, 1.0f, buf, 1, &col);
 }
 
-void Notify_DrawItemCount(void) {
+void Notify_DrawItemCount(MenuEvent *ev) {
     char buf[0x100] = { 0 };
     UiColor col;
 
@@ -112,7 +112,7 @@ void Notify_DrawItemCount(void) {
     Text_Draw(320.0f, 270.0f, buf, 1, col, 1.0f);
 }
 
-void Notify_DrawItemCountB(void) {
+void Notify_DrawItemCountB(MenuEvent *ev) {
     char buf[0x100] = { 0 };
     UiColor col;
 
@@ -132,7 +132,7 @@ void Notify_DrawItemCountB(void) {
     Text_Draw(320.0f, 250.0f, buf, 1, col, 1.0f);
 }
 
-void Notify_DrawGold(void) {
+void Notify_DrawGold(MenuEvent *ev) {
     UiColor col;
     s8 buf[0x100];
     s32 id;
@@ -157,7 +157,7 @@ void Notify_DrawGold(void) {
     Notify_DrawText(320.0f, 220.0f, 1.0f, buf, 1, &col);
 }
 
-void Notify_DrawItemGold(void) {
+void Notify_DrawItemGold(MenuEvent *ev) {
     UiColor c;
     s8 buf[0x100];
     s32 id;

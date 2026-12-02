@@ -70,7 +70,7 @@ void Shop_ConfirmHeal(MenuEvent *ev) {
     if (shop_draw_bss_004A3320.flags.f.b4) {
         shop_bss_004A32E0.msg = 0;
         shop_bss_004A32E0.prompt = 3;
-        shop_bss_004A32E0.on_draw = (void *)Notify_DrawItemName;
+        shop_bss_004A32E0.on_draw = Notify_DrawItemName;
         shop_bss_004A32E0.scale = 1.0f;
         shop_bss_004A32E0.on_ready = 0;
         MenuProc_Run(&shop_bss_004A32E0);
@@ -104,7 +104,7 @@ void Shop_WithdrawQuantity(MenuEvent *ev) {
     if (shop_draw_bss_004A3320.flags.f.b4) {
         shop_bss_004A32E0.msg = 0;
         shop_bss_004A32E0.prompt = 3;
-        shop_bss_004A32E0.on_draw = (void *)Notify_DrawItemCount;
+        shop_bss_004A32E0.on_draw = Notify_DrawItemCount;
         shop_bss_004A32E0.scale = 1.0f;
         shop_bss_004A32E0.on_ready = 0;
         MenuProc_Run(&shop_bss_004A32E0);
@@ -166,7 +166,7 @@ void Shop_DepositQuantity(MenuEvent *ev) {
     if (shop_draw_bss_004A3320.flags.f.b4) {
         shop_bss_004A32E0.msg = 0;
         shop_bss_004A32E0.prompt = 3;
-        shop_bss_004A32E0.on_draw = (void *)Notify_DrawItemCountB;
+        shop_bss_004A32E0.on_draw = Notify_DrawItemCountB;
         shop_bss_004A32E0.scale = 1.0f;
         shop_bss_004A32E0.on_ready = 0;
         MenuProc_Run(&shop_bss_004A32E0);
@@ -229,7 +229,7 @@ void Shop_ConfirmSell(MenuEvent *ev) {
     if (shop_draw_bss_004A3320.flags.f.b4) {
         shop_bss_004A32E0.msg = 0;
         shop_bss_004A32E0.prompt = 3;
-        shop_bss_004A32E0.on_draw = (void *)Notify_DrawGold;
+        shop_bss_004A32E0.on_draw = Notify_DrawGold;
         shop_bss_004A32E0.scale = 1.0f;
         shop_bss_004A32E0.on_ready = 0;
         MenuProc_Run(&shop_bss_004A32E0);
@@ -278,7 +278,7 @@ void Shop_BuyQuantity(MenuEvent *ev) {
     if (shop_draw_bss_004A3320.flags.f.b4) {
         shop_bss_004A32E0.msg = 0;
         shop_bss_004A32E0.prompt = 3;
-        shop_bss_004A32E0.on_draw = (void *)Notify_DrawItemGold;
+        shop_bss_004A32E0.on_draw = Notify_DrawItemGold;
         shop_bss_004A32E0.scale = 1.0f;
         shop_bss_004A32E0.on_ready = 0;
         MenuProc_Run(&shop_bss_004A32E0);
