@@ -66,10 +66,6 @@ typedef struct MemPool {
     MemPoolBlock *free_block;
 } MemPool;
 
-typedef struct {
-    u8 stat, second, minute, hour, pad, day, month, year;
-} Rec8a;
-
 /* The movie's clear colour and fade-out (Movie_SetParams): once the cancel callback fires at
    movie frame start_frame, alpha rises to 127 over frames frames; colour_regs are the packets'
    RGBA register words Movie_VblankHandler rewrites. */
@@ -593,8 +589,8 @@ void Iop_Reboot(void);
 void Game_RequestTitle(void);
 void PlayTime_Reset(void);
 s32 Rand_Next(void);
-void PlayTime_CopyClock(u8 *p_in);
-void PlayTime_Load(u8 *a_in);
+void PlayTime_CopyClock(sceCdCLOCK *out);
+void PlayTime_Load(sceCdCLOCK *t);
 void Pool_ListAppend(MemPoolBlock *list, void *elem);
 void Pool_ListRemove(MemPoolBlock *list, void *elem);
 s32 Pool_Compact(MemPool *p);

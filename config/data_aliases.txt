@@ -135,16 +135,6 @@ D_004BC368 = save_system_step_bss_004BC360 + 0x8;
 /* save_system_start_bss_004BCBC0 */
 /* save_system_step */
 /* sbss */
-D_00202385 = play_time_sbss_00202380 + 0x5;
-D_00202386 = play_time_sbss_00202380 + 0x6;
-D_00202387 = play_time_sbss_00202380 + 0x7;
-D_00202399 = play_time_sbss_00202398 + 0x1;
-D_0020239A = play_time_sbss_00202398 + 0x2;
-D_0020239B = play_time_sbss_00202398 + 0x3;
-D_0020239D = play_time_sbss_00202398 + 0x5;
-D_002023A5 = play_time_sbss_002023A0 + 0x5;
-D_002023A6 = play_time_sbss_002023A0 + 0x6;
-D_002023A7 = play_time_sbss_002023A0 + 0x7;
 /* screen_fx_bss */
 /* screen_fx_bss_0030A0D0 */
 /* se */

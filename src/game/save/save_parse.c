@@ -72,7 +72,7 @@ void Save_ApplyLoaded(void) {
         Player_SetStartPos(&a, &b);
     }
     PlayerData_Load(&save_data_00201DC0->player);
-    PlayTime_Load(&save_data_00201DC0->player.unk_98);
+    PlayTime_Load(&save_data_00201DC0->player.play_time);
     PlayTime_Tick();
 }
 
@@ -134,10 +134,10 @@ void Save_ParseGame(void) {
     SaveData *b;
 
     s = PlayerData_Get();
-    PlayTime_CopyClock(&s->unk_98);
-    s->summary.time_h = s->unk_9B;
-    s->summary.time_m = s->unk_9A;
-    s->summary.time_s = s->unk_99;
+    PlayTime_CopyClock(&s->play_time);
+    s->summary.time_h = s->play_time.hour;
+    s->summary.time_m = s->play_time.minute;
+    s->summary.time_s = s->play_time.second;
     memcpy(&save_data_00201DC0->player, s, sizeof(PlayerData));
     b = save_data_00201DC0;
     init_Save_ParseGame(&b->player_chunk, save_parse_rodata_001FD9A0, 0x10C0, 0x10B0, 0x10A0);

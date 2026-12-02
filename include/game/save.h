@@ -4,6 +4,7 @@
 
 #include "common.h"
 #include "sdk/libmc.h"
+#include "sdk/libcdvd.h"
 #include "game/ui_types.h"
 
 /* What SaveSys_GetSlotCount reports for each file on the card (0 none, 1 present,
@@ -50,11 +51,7 @@ typedef struct PlayerData {
     s16 equip[10]; /* 0x080 weapon R, weapon L, head, body, arms, legs, ring, ... */
     Flags8 flags; /* 0x094 bit 0: the active hand */
     u8 pad_95[0x3];
-    u8 unk_98;
-    u8 unk_99;
-    u8 unk_9A;
-    u8 unk_9B;
-    u8 pad_9C[0x4];
+    sceCdCLOCK play_time; /* 0x098 PlayTime_Load / PlayTime_CopyClock */
     InventoryEntry inventory[0x400]; /* 0x0A0 indexed by item id */
 } PlayerData;
 

@@ -136,10 +136,6 @@ typedef struct {
 } Word4;
 
 typedef struct {
-    s32 a, b;
-} Rec8;
-
-typedef struct {
     Vec p;
     Vec d;
 } Rec20;
