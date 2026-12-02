@@ -43,7 +43,7 @@ void MapObj_DrawAll(MapObjArea *area, s32 (*filter)(MdlInst **, MdlDrawMode), u3
         model = *handle;
         mode.w = node->draw_mode.w;
         if (state->sfx != NULL) {
-            Sfx_SetFlag(state->sfx, 0);
+            Sfx_SetEnabled(state->sfx, 0);
         }
         state->drawn = 0;
         if (!state->visible) {
@@ -67,7 +67,7 @@ void MapObj_DrawAll(MapObjArea *area, s32 (*filter)(MdlInst **, MdlDrawMode), u3
             continue;
         }
         if (state->sfx != NULL) {
-            Sfx_SetFlag(state->sfx, 1);
+            Sfx_SetEnabled(state->sfx, 1);
         }
         state->drawn = 1;
         res = *model->res;

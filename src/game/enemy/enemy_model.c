@@ -107,8 +107,7 @@ void Enemy_UpdateSfxTransform(Actor *arg0) {
             i = 0;
             off = 0;
             off4 = 0;
-            v = (MdlFrame *)((s32)h->data +
-                             sfx_all_sbss_00201F2C * (h->bone_count * 0x140 + 0x200));
+            v = (MdlFrame *)((s32)h->data + gs_dbuff_index * (h->bone_count * 0x140 + 0x200));
             do {
                 e = ((ActorDef *)((s8 *)o->def + off))->effects;
                 if (e->sfx_id != 0) {

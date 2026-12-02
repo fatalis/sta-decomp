@@ -13,70 +13,70 @@
 #include "game/player.h"
 #include "game/entity.h"
 
-/* Sfx_CullFinished copies a draw record as twelve floats (lwc1/swc1); an FxPrim copy is lq/sq. */
+/* Fx_CopyLastFramePrims copies a draw record as twelve floats (lwc1/swc1); an FxPrim copy is lq/sq. */
 typedef struct {
     f32 v[12];
 } FxPrimWords;
 
-static s32 Sfx_UpdateNode(FxInstance *o, f32 dt);
-static void Sfx_ResetTree(FxInstance *t, FxNode *n);
+static s32 Sfx_StepInstance(FxInstance *inst, f32 dt);
+static void Sfx_ResetTree(FxInstance *inst, FxNode *node);
 
 void Sfx_DrawAll(void) {
     s32 i;
     s32 j;
     s32 saved;
-    FxInstance *e;
+    FxInstance *inst;
     u16 idx;
 
-    if (sfx_all_sbss_00201FE0 == 1) {
-        saved = sfx_all_sbss_00201F2C;
-        sfx_all_sbss_00201F2C = sfx_all_sbss_00201FE4;
-    } else if (sfx_all_sbss_00201FE0 == 2) {
-        if (sfx_all_sbss_00201F2C == !(sfx_all_sbss_00201FE4 != 0)) {
+    if (fx_freeze == 1) {
+        saved = gs_dbuff_index;
+        gs_dbuff_index = fx_freeze_buf;
+    } else if (fx_freeze == 2) {
+        if (gs_dbuff_index == !(fx_freeze_buf != 0)) {
             return;
         }
     }
     game_settings.drawing_effects = 1;
-    Sfx_SortByDepth(sfx_all_sdata_00201CA4);
-    for (idx = sfx_all_sdata_00201CA4; idx != 0xFFFF; idx = sfx_system_sbss_00201FD4[idx].next) {
-        volatile FxParticle *b = &sfx_system_sbss_00201FC0[idx];
-        FxEmitter *m = b->inst->emitters[b->node];
-        FxDraw *s = &m->draw;
-        FxInstance *be = b->inst;
+    Sfx_SortByDepth(fx_sorted_head);
+    for (idx = fx_sorted_head; idx != 0xFFFF; idx = fx_links[idx].next) {
+        volatile FxParticle *part = &fx_particles[idx];
+        FxEmitter *emitter = part->inst->emitters[part->node];
+        FxDraw *draw = &emitter->draw;
+        FxInstance *part_inst = part->inst;
 
-        if (be->h1 && be->b16) {
-            switch (s->type) {
+        if (part_inst->h1 && part_inst->in_range) {
+            switch (draw->type) {
             case 0:
             case 1:
-                Sfx_DrawBillboard(be, &be->nodes[b->node], m, s);
+                Sfx_DrawBillboard(part_inst, &part_inst->nodes[part->node], emitter, draw);
                 break;
             case 2:
-                Sfx_DrawMesh(be, &be->nodes[b->node], m, s);
+                Sfx_DrawMesh(part_inst, &part_inst->nodes[part->node], emitter, draw);
                 break;
             }
         }
     }
-    for (i = 0, e = sfx_system_bss_003407E0; i < 0x100; i++, e++) {
-        if (e->h0 && !e->h4) {
+    for (i = 0, inst = sfx_instances; i < 0x100; i++, inst++) {
+        if (inst->h0 && !inst->h4) {
             GsPkt_CloseChain();
-            if (e->header->b3) {
+            if (inst->header->b3) {
                 GsPkt_SetLayer(5, 0);
             } else {
                 GsPkt_SetLayerB(5, 0);
             }
-            for (j = 1; j < e->node_count; j++) {
-                FxNode *sub = &e->nodes[j];
-                FxEmitter *m = e->emitters[j];
-                FxDraw *s = &m->draw;
+            for (j = 1; j < inst->node_count; j++) {
+                FxNode *node = &inst->nodes[j];
+                FxEmitter *emitter = inst->emitters[j];
+                FxDraw *draw = &emitter->draw;
 
-                if (e->h1 && e->b16 && !s->mode.depth_sort) {
-                    switch (s->type) {
+                if (inst->h1 && inst->in_range && !draw->mode.depth_sort) {
+                    switch (draw->type) {
                     case 0:
                     case 1:
-                        Sfx_DrawBillboard(e, sub, m, s);
+                        Sfx_DrawBillboard(inst, node, emitter, draw);
                         break;
                     case 2:
-                        Sfx_DrawMesh(e, sub, m, s);
+                        Sfx_DrawMesh(inst, node, emitter, draw);
                         break;
                     }
                 }
@@ -85,68 +85,68 @@ void Sfx_DrawAll(void) {
         }
     }
     game_settings.drawing_effects = 0;
-    if (sfx_all_sbss_00201FE0 == 1) {
-        sfx_all_sbss_00201F2C = saved;
+    if (fx_freeze == 1) {
+        gs_dbuff_index = saved;
     }
 }
 
-s32 Sfx_UpdateInstance(u16 id, FxParticle *o, FxPrim *x) {
-    f32 v[4];
-    f32 m[16];
-    FxEmitter *d;
-    FxNode *ch;
-    FxPrim *e;
+s32 Fx_EndParticle(u16 id, FxParticle *part, FxPrim *prim) {
+    f32 pos[4];
+    f32 mtx[16];
+    FxEmitter *emitter;
+    FxNode *node;
+    FxPrim *prims;
 
-    d = o->inst->emitters[o->node];
-    x->b11 = 0;
-    if (d->draw.type == 2) {
-        sfx_all_sbss_00201FD0[id][0].b10 = 0;
-        fx_spawn_sbss_00201FDC--;
+    emitter = part->inst->emitters[part->node];
+    prim->b11 = 0;
+    if (emitter->draw.type == 2) {
+        fx_prims[id][0].b10 = 0;
+        fx_model_count--;
     }
-    if (o->dead) {
-        o->active = 0;
-        o->b1 = 0;
-        o->dead = 0;
-        ch = &o->inst->nodes[o->node];
-        ch->count--;
-        if (id == ch->head) {
-            ch->head = (*(FxLink **)&sfx_system_sbss_00201FD4)[ch->head].sibling;
+    if (part->dead) {
+        part->active = 0;
+        part->b1 = 0;
+        part->dead = 0;
+        node = &part->inst->nodes[part->node];
+        node->count--;
+        if (id == node->head) {
+            node->head = (*(FxLink **)&fx_links)[node->head].sibling;
         }
-        Sfx_ListInsert(ch->head, id, d->draw.mode.depth_sort);
+        Fx_FreeParticle(node->head, id, emitter->draw.mode.depth_sort);
         return 0;
     }
-    FxTable_CallEnd(d->proc, o);
-    if (o->sound != -1) {
-        if (o->local) {
-            Fx_GetWorldMatrix(o, m);
-            sceVu0CopyVector(v, &m[12]);
+    FxTable_CallEnd(emitter->proc, part);
+    if (part->sound != -1) {
+        if (part->local) {
+            Fx_GetWorldMatrix(part, mtx);
+            sceVu0CopyVector(pos, &mtx[12]);
         } else {
-            sceVu0CopyVector(v, o);
+            sceVu0CopyVector(pos, part);
         }
-        SndCh_SetPositionStatic(o->sound, v);
-        SndCh_Stop(o->sound);
+        SndCh_SetPositionStatic(part->sound, pos);
+        SndCh_Stop(part->sound);
     }
-    Attack_TriggerSfxEvent(o, 1);
-    o->dead = 1;
-    o->life = (u32)(o->b1 = 0);
-    if (d->draw.type == 2) {
-        e = sfx_all_sbss_00201FD0[id];
-        if (e->inst) {
-            Mdl_DestroyInstance(&sfx_all_bss_0042D7E0, e->inst);
-            e->inst = NULL;
+    Attack_TriggerSfxEvent(part, 1);
+    part->dead = 1;
+    part->life = (u32)(part->b1 = 0);
+    if (emitter->draw.type == 2) {
+        prims = fx_prims[id];
+        if (prims->inst) {
+            Mdl_DestroyInstance(&sfx_mdl_pool, prims->inst);
+            prims->inst = NULL;
         }
     }
     return 1;
 }
 
-static inline s32 busy(FxInstance *e) {
+static inline s32 Sfx_HasLiveParticles(FxInstance *inst) {
     u32 n;
     u32 j;
     s32 found = 0;
 
-    n = e->node_count;
+    n = inst->node_count;
     for (j = 1; j < n; j++) {
-        if (0 < e->nodes[j].count) {
+        if (0 < inst->nodes[j].count) {
             found = 1;
             break;
         }
@@ -154,117 +154,117 @@ static inline s32 busy(FxInstance *e) {
     return found;
 }
 
-static inline void reloc(FxInstance *e) {
-    if (e != NULL) {
+static inline void Sfx_RelocEmitters(FxInstance *inst) {
+    if (inst != NULL) {
         s32 n;
         s8 *base;
         s32 j;
 
-        n = e->node_count;
-        base = (s8 *)e->file->addr + e->offset;
+        n = inst->node_count;
+        base = (s8 *)inst->file->addr + inst->offset;
         for (j = 0; j < n; j++) {
-            e->emitters[j] = (FxEmitter *)(base + e->nodes[j].off);
+            inst->emitters[j] = (FxEmitter *)(base + inst->nodes[j].off);
         }
     }
 }
 
-s32 Sfx_UpdateTransforms(f32 f) {
+s32 Sfx_UpdateInstances(f32 dt) {
     s32 i;
-    s32 n;
-    FxInstance *e;
-    s32 v;
-    f32 d;
-    f32 r;
-    Mtx m1;
-    Mtx m2;
+    s32 count;
+    FxInstance *inst;
+    s32 in_range;
+    f32 dist;
+    f32 range;
+    Mtx local;
+    Mtx view;
 
-    n = 0;
-    for (i = 0, e = sfx_system_bss_003407E0; i < 0x100; i++, e++) {
-        if (!e->h0) {
+    count = 0;
+    for (i = 0, inst = sfx_instances; i < 0x100; i++, inst++) {
+        if (!inst->h0) {
             continue;
         }
-        n++;
-        if (e->h5) {
-            e->b16 = 1;
+        count++;
+        if (inst->on_camera) {
+            inst->in_range = 1;
         } else {
-            if (sfx_all_sdata_00201C98 == 0) {
-                v = 1;
+            if (sfx_range_cull == 0) {
+                in_range = 1;
             } else {
-                d = Vec_Distance(&e->m.m[3],
+                dist = Vec_Distance(&inst->m.m[3],
                         (player_sbss_002022E4 != NULL && player_sbss_002022E4->body != NULL)
                                 ? &player_sbss_002022E4->body->ctl.pos
                                 : &vec_origin);
                 if (player_map_area != NULL && (*player_map_area)->sys != NULL) {
-                    r = u2f((*player_map_area)->sys->fog_scale);
+                    range = u2f((*player_map_area)->sys->fog_scale);
                 } else {
-                    r = 0.0f;
+                    range = 0.0f;
                 }
-                v = d < r;
+                in_range = dist < range;
             }
-            e->b16 = v;
+            inst->in_range = in_range;
         }
-        if (e->h5) {
-            sceVu0CopyMatrix(&m1, &mtx_identity);
-            m1.m[3].x = e->emitters[0]->x4C.v[0];
-            m1.m[3].y = e->emitters[0]->x4C.v[1];
-            m1.m[3].z = e->emitters[0]->x4C.v[2];
-            *(s32 *)&m1.m[3].w = 0;
-            m1.m[3].w = 1.0f;
-            Camera_Update(&m2);
-            sceVu0InversMatrix(&m2, &m2);
-            sceVu0MulMatrix(e, &m2, &m1);
+        if (inst->on_camera) {
+            sceVu0CopyMatrix(&local, &mtx_identity);
+            local.m[3].x = inst->emitters[0]->start_vel.v[0];
+            local.m[3].y = inst->emitters[0]->start_vel.v[1];
+            local.m[3].z = inst->emitters[0]->start_vel.v[2];
+            *(s32 *)&local.m[3].w = 0;
+            local.m[3].w = 1.0f;
+            Camera_Update(&view);
+            sceVu0InversMatrix(&view, &view);
+            sceVu0MulMatrix(inst, &view, &local);
         }
-        if (e->h3) {
-            if (!busy(e)) {
-                Sfx_Free(e);
+        if (inst->h3) {
+            if (!Sfx_HasLiveParticles(inst)) {
+                Sfx_Free(inst);
             }
         } else {
-            reloc(e);
-            if (Sfx_UpdateNode(e, f)) {
-                e->h3 = 1;
+            Sfx_RelocEmitters(inst);
+            if (Sfx_StepInstance(inst, dt)) {
+                inst->h3 = 1;
             }
-            sceVu0CopyVector(&e->unk_EC0, &e->m.m[3]);
+            sceVu0CopyVector(&inst->unk_EC0, &inst->m.m[3]);
         }
     }
-    return n;
+    return count;
 }
 
 void Sfx_UpdateAll(f32 dt) {
     u16 i;
     u16 idx;
     u16 next;
-    FxParticle *o;
-    FxPrim *e;
-    s32 r;
+    FxParticle *part;
+    FxPrim *prim;
+    s32 ended;
 
-    if (sfx_all_sbss_00201FE0 == 1) {
+    if (fx_freeze == 1) {
         return;
     }
-    sfx_all_sbss_00201FB0 = Sfx_UpdateTransforms(dt);
+    sfx_live_count = Sfx_UpdateInstances(dt);
     {
-        u16 h[2] = { 0 };
+        u16 heads[2] = { 0 };
 
-        h[0] = sfx_all_sdata_00201C9C;
-        h[1] = sfx_all_sdata_00201CA4;
+        heads[0] = fx_live_head;
+        heads[1] = fx_sorted_head;
         for (i = 0; i < 2; i++) {
-            idx = h[i];
+            idx = heads[i];
             while (idx != 0xFFFF) {
-                o = &sfx_system_sbss_00201FC0[idx];
-                next = sfx_system_sbss_00201FD4[idx].next;
-                if (o->active) {
-                    e = &sfx_all_sbss_00201FD0[idx][sfx_all_sbss_00201F2C];
-                    if (o->inst->b4 || o->dead) {
-                        r = 1;
-                        e->b11 = 0;
+                part = &fx_particles[idx];
+                next = fx_links[idx].next;
+                if (part->active) {
+                    prim = &fx_prims[idx][gs_dbuff_index];
+                    if (part->inst->released || part->dead) {
+                        ended = 1;
+                        prim->b11 = 0;
                     } else {
-                        if (e->c1) {
-                            e->b11 = 1;
-                            e->c1 = 0;
+                        if (prim->c1) {
+                            prim->b11 = 1;
+                            prim->c1 = 0;
                         }
-                        r = Fx_UpdateEmitter(o, e, dt);
+                        ended = Fx_UpdateParticle(part, prim, dt);
                     }
-                    if (r) {
-                        Sfx_UpdateInstance(idx, o, e);
+                    if (ended) {
+                        Fx_EndParticle(idx, part, prim);
                     }
                 }
                 idx = next;
@@ -272,26 +272,26 @@ void Sfx_UpdateAll(f32 dt) {
         }
     }
     GlowFx_Update(dt);
-    if (sfx_all_sbss_00201FE0 == 2 && sfx_all_sbss_00201FE4 == sfx_all_sbss_00201F2C) {
-        sfx_all_sbss_00201FE0 = 1;
+    if (fx_freeze == 2 && fx_freeze_buf == gs_dbuff_index) {
+        fx_freeze = 1;
     }
 }
 
-void Sfx_CullFinished(void) {
-    u16 h[2] = { 0 };
+void Fx_CopyLastFramePrims(void) {
+    u16 heads[2] = { 0 };
     s32 i;
     s32 idx;
     s32 next;
 
-    h[0] = sfx_all_sdata_00201C9C;
-    h[1] = sfx_all_sdata_00201CA4;
+    heads[0] = fx_live_head;
+    heads[1] = fx_sorted_head;
     for (i = 0; i < 2; i++) {
-        idx = h[i];
+        idx = heads[i];
         while (idx != 0xFFFF) {
-            next = sfx_system_sbss_00201FD4[idx].next;
-            if (sfx_system_sbss_00201FC0[idx].active) {
-                *(FxPrimWords *)&sfx_all_sbss_00201FD0[idx][sfx_all_sbss_00201F2C] =
-                        *(FxPrimWords *)&sfx_all_sbss_00201FD0[idx][!(sfx_all_sbss_00201F2C != 0)];
+            next = fx_links[idx].next;
+            if (fx_particles[idx].active) {
+                *(FxPrimWords *)&fx_prims[idx][gs_dbuff_index] =
+                        *(FxPrimWords *)&fx_prims[idx][!(gs_dbuff_index != 0)];
             }
             idx = next;
         }
@@ -299,106 +299,107 @@ void Sfx_CullFinished(void) {
 }
 
 void Sfx_CompactPool(void) {
-    Pool_Compact(&sfx_system_bss_0042D850);
+    Pool_Compact(&sfx_pool);
 }
 
 void Sfx_PlanCompactPool(void) {
-    Pool_PlanCompact(&sfx_system_bss_0042D850, -1U);
+    Pool_PlanCompact(&sfx_pool, -1U);
 }
 
-static s32 Sfx_UpdateNode(FxInstance *o, f32 dt) {
-    FxHeader *p;
-    f32 lim;
+static s32 Sfx_StepInstance(FxInstance *inst, f32 dt) {
+    FxHeader *header;
+    f32 period;
 
-    p = o->header;
-    lim = 0.033333335f * u2f(p->period);
-    if (p == NULL) {
+    header = inst->header;
+    period = 0.033333335f * u2f(header->period);
+    if (header == NULL) {
         return 0;
     }
-    if (o->stop) {
+    if (inst->stop) {
         return 0;
     }
-    if (lim < o->time + dt) {
-        if (!(p->flags & 1)) {
-            o->time = lim;
+    if (period < inst->time + dt) {
+        if (!(header->flags & 1)) {
+            inst->time = period;
             return 1;
         }
-        o->time = 0.0f;
-        Sfx_ResetTree(o, o->nodes);
+        inst->time = 0.0f;
+        Sfx_ResetTree(inst, inst->nodes);
     }
-    if (o->b2 && o->b16 && o->nodes[0].child != 0) {
-        Fx_UpdateChildren(o, o->nodes[0].child, dt);
+    if (inst->enabled && inst->in_range && inst->nodes[0].child != 0) {
+        Fx_EmitNodes(inst, inst->nodes[0].child, dt);
     }
-    if (o->b2) {
-        o->time += dt;
+    if (inst->enabled) {
+        inst->time += dt;
     }
     return 0;
 }
 
-static inline void g2(FxInstance *t, FxNode *n) {
-    n->emitted = 0.0f;
-    if (n->child) {
-        Sfx_ResetTree(t, &t->nodes[n->child]);
+static inline void Sfx_ResetTreeInlineB(FxInstance *inst, FxNode *node) {
+    node->emitted = 0.0f;
+    if (node->child) {
+        Sfx_ResetTree(inst, &inst->nodes[node->child]);
     }
-    if (n->next) {
-        Sfx_ResetTree(t, &t->nodes[n->next]);
-    }
-}
-
-static inline void g1(FxInstance *t, FxNode *n) {
-    n->emitted = 0.0f;
-    if (n->child) {
-        g2(t, &t->nodes[n->child]);
-    }
-    if (n->next) {
-        g2(t, &t->nodes[n->next]);
+    if (node->next) {
+        Sfx_ResetTree(inst, &inst->nodes[node->next]);
     }
 }
 
-static void Sfx_ResetTree(FxInstance *t, FxNode *n) {
-    n->emitted = 0.0f;
-    if (n->child) {
-        g1(t, &t->nodes[n->child]);
+static inline void Sfx_ResetTreeInline(FxInstance *inst, FxNode *node) {
+    node->emitted = 0.0f;
+    if (node->child) {
+        Sfx_ResetTreeInlineB(inst, &inst->nodes[node->child]);
     }
-    if (n->next) {
-        g1(t, &t->nodes[n->next]);
+    if (node->next) {
+        Sfx_ResetTreeInlineB(inst, &inst->nodes[node->next]);
     }
 }
 
-FxInstance *Sfx_Spawn(s32 id, s32 a1, s32 a2, s32 a3) {
+static void Sfx_ResetTree(FxInstance *inst, FxNode *node) {
+    node->emitted = 0.0f;
+    if (node->child) {
+        Sfx_ResetTreeInline(inst, &inst->nodes[node->child]);
+    }
+    if (node->next) {
+        Sfx_ResetTreeInline(inst, &inst->nodes[node->next]);
+    }
+}
+
+FxInstance *Sfx_Spawn(s32 id, s32 disabled, s32 on_camera, s32 flag6) {
     if (id == 0) {
         return NULL;
     }
-    return Sfx_Create(sfx_system_sbss_00201FE8, sfx_all_bss_0033F6D0[id], sfx_system_bss_003406E0,
-            a1, a2, a3, id);
+    return Sfx_Create(sfx_system_file, sfx_system_offsets[id], sfx_system_models, disabled,
+            on_camera, flag6, id);
 }
 
-s32 Sfx_IsLoaded(s32 i) {
-    return sfx_all_bss_0033F6D0[i] != 0;
+s32 Sfx_IsLoaded(s32 id) {
+    return sfx_system_offsets[id] != 0;
 }
 
 FxInstance *Sfx_SpawnFromStam(
-        s32 id, MemPoolBlock *file, MdlRes ***models, s32 a3, s32 a4, s32 a5) {
-    StamChunk *h;
-    StamChunk *p;
+        s32 id, MemPoolBlock *file, MdlRes ***models, s32 disabled, s32 on_camera, s32 flag6) {
+    StamChunk *list;
+    StamChunk *chunk;
     u32 i;
-    s8 buf[256];
+    s8 msg[256];
 
-    h = Stam_FindChunk((StamChunk *)file->addr, sfx_all_sdata_00201CA8);
+    list = Stam_FindChunk((StamChunk *)file->addr, sfx_tag_list);
     if (id == 0) {
         return NULL;
     }
-    if (h == NULL) {
+    if (list == NULL) {
         return NULL;
     }
-    p = (StamChunk *)((s8 *)h + h->child_offset);
-    for (i = 0; i < h->child_count; i++) {
-        if (p->tag == sfx_create_sdata_00201CAC && p->block.count == id) {
-            return Sfx_Create(file, (u8 *)p - file->addr, models, a3, a4, a5, id);
+    chunk = (StamChunk *)((s8 *)list + list->child_offset);
+    for (i = 0; i < list->child_count; i++) {
+        if (chunk->tag == sfx_tag_effect && chunk->block.count == id) {
+            return Sfx_Create(
+                    file, (u8 *)chunk - file->addr, models, disabled, on_camera, flag6, id);
         }
-        p = (StamChunk *)((s8 *)p + p->size);
+        chunk = (StamChunk *)((s8 *)chunk + chunk->size);
     }
-    sprintf(buf, "SFX(%d) not found from STAM", id);
+    sprintf(msg, "SFX(%d) not found from STAM", id);
     return NULL;
 }
 
@@ -407,60 +408,57 @@ void Sfx_FreeStam(MdlRes ***models, u32 n) {
 
     for (i = 0; i < n; i++) {
         if (models[i]) {
-            Mdl_Free(&sfx_all_bss_0042D7E0, models[i]);
+            Mdl_Free(&sfx_mdl_pool, models[i]);
             models[i] = NULL;
         }
     }
 }
 
 s32 Sfx_LoadStam(MemPoolBlock *file, MdlRes ***models, u32 n) {
-    StamChunk *h;
-    s32 cnt;
-    StamChunk *p;
+    StamChunk *list;
+    s32 count;
+    StamChunk *chunk;
     u32 i;
-    MdlRes **b;
+    MdlRes **model;
 
-    h = Stam_FindChunk((StamChunk *)file->addr, sfx_chunk_tag);
+    list = Stam_FindChunk((StamChunk *)file->addr, sfx_chunk_tag);
     for (i = 0; i < n; i++) {
         models[i] = NULL;
     }
-    if (h == NULL) {
+    if (list == NULL) {
         return 0;
     }
-    cnt = 0;
-    p = (StamChunk *)((s8 *)h + h->child_offset);
-    for (i = 0; i < h->child_count; i++) {
-        if (p->tag ==
+    count = 0;
+    chunk = (StamChunk *)((s8 *)list + list->child_offset);
+    for (i = 0; i < list->child_count; i++) {
+        if (chunk->tag ==
                 ("STAM"[0] | (("STAM")[1] << 8) | (("STAM")[2] << 16) | (("STAM")[3] << 24))) {
-            b = Mdl_LoadChunk(&sfx_all_bss_0042D7E0, file, p);
-            (*b)->ref_count++;
-            *models++ = b;
-            cnt++;
+            model = Mdl_LoadChunk(&sfx_mdl_pool, file, chunk);
+            (*model)->ref_count++;
+            *models++ = model;
+            count++;
         }
-        p = (StamChunk *)((s8 *)p + p->size);
+        chunk = (StamChunk *)((s8 *)chunk + chunk->size);
     }
-    return cnt;
+    return count;
 }
 
-/* .rodata */
+MdlPool sfx_mdl_pool;
+s32 sfx_range_cull = 1;
+/* Declared top down: CodeWarrior emits .sbss in reverse. */
+s32 fx_freeze_buf;
+u8 fx_freeze;
+u16 fx_model_count;
+u16 fx_free_count;
+FxLink *fx_links;
 
-/* .bss */
-MdlPool sfx_all_bss_0042D7E0;
-s32 sfx_all_sdata_00201C98 = 1;
-/* .sbss, from the top down (CodeWarrior writes it in reverse) */
-s32 sfx_all_sbss_00201FE4;
-u8 sfx_all_sbss_00201FE0;
-u16 fx_spawn_sbss_00201FDC;
-u16 sfx_system_sbss_00201FD8;
-FxLink *sfx_system_sbss_00201FD4;
-
-FxPrim (*sfx_all_sbss_00201FD0)[2];
+FxPrim (*fx_prims)[2];
 
 s32 sfx_all_sbss_00201FCC;
 s32 sfx_all_sbss_00201FC8;
 s32 sfx_all_sbss_00201FC4;
-FxParticle *sfx_system_sbss_00201FC0;
+FxParticle *fx_particles;
 s32 sfx_all_sbss_00201FBC;
 s32 sfx_all_sbss_00201FB8;
 s32 sfx_all_sbss_00201FB4;
-s32 sfx_all_sbss_00201FB0;
+s32 sfx_live_count;

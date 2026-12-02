@@ -12,9 +12,9 @@ How sure the name is accurate and representative:
 | certainty | meaning | functions |
 | ---: | --- | ---: |
 | 3 | clear evidence in the function itself (file-path strings, SDK calls, an unambiguous body) | 172 |
-| 2 | well supported by its callees and callers, or by the game data its body reads | 437 |
-| 1 | subsystem clear, exact role guessed; or a purely mechanical name (`Enemy_Get5B4b5`) | 663 |
-| 0 | best guess from shape and callees | 951 |
+| 2 | well supported by its callees and callers, or by the game data its body reads | 480 |
+| 1 | subsystem clear, exact role guessed; or a purely mechanical name (`Enemy_Get5B4b5`) | 657 |
+| 0 | best guess from shape and callees | 914 |
 
 Evidence is what this repository's code and the retail disc show. A name
 shared with another game's decompilation (King's Field IV) is not evidence on
@@ -445,6 +445,52 @@ A certainty change without a rename is logged the same way.
 | 2026-12-01 | `001E9EF0` | `Movie_DecodeFrame` -> `Movie_Decode`, 1 -> 2 | decodes pictures until sceMpegIsEnd (or a stop request, state 1), each into the next free VoBuf picture marked ready for the vblank handler, then sceMpegReset: all the pictures of the movie, not one frame |
 | 2026-12-01 | `001EA060` | `Movie_DecodeWrap` -> `Movie_DecodeMain`, 0 -> 2 | the decode thread's entry: resets the video ring and the VoBuf, runs Movie_Decode, waits for the shown pictures to drain and sets the decoder's state to 3 (the ezmpeg sample's videoDecMain) |
 | 2026-12-01 | `001E9020` | `Movie_BuildUploadPacket` -> `Movie_BuildFadePacket`, 0 -> 2 | builds a sprite over the rectangle (PRIM 0x44, alpha blended) in the movie_fade colour and records the colour register's address in movie_fade.colour_regs[j][i] so the vblank handler can raise the fade; nothing is uploaded |
+| 2026-12-01 | `00162CE0` | `Fx_EvalTrackB` -> `Fx_EvalEmitterCurves`, 1 -> 2 | evaluates an emitter's curves (rate, start position, life, start velocity, spread, its exponent, inherited velocity) into an FxSample for the bits of curveMask |
+| 2026-12-01 | `00162490` | `Fx_EvalTrack` -> `Fx_EvalShapeCurves`, 1 -> 2 | evaluates the effect header's curves into the FxShape where particles start (six vectors, five values) for the bits of curveMask |
+| 2026-12-01 | `00160370` | `Fx_UpdateEmitter` -> `Fx_UpdateParticle`, 0 -> 2 | steps one FxParticle a frame (life, curves, its proc's update, motion, the draw record, child emission) and returns 1 when it ends; Sfx_UpdateAll calls it per particle |
+| 2026-12-01 | `00162700` | `Fx_UpdateChildren` -> `Fx_EmitNodes`, 1 -> 2 | spawns the particles due this frame from an instance's emitter node and its next siblings (Fx_SpawnBurst with no parent), counting them in FxNode.emitted |
+| 2026-12-01 | `001629E0` | `Fx_UpdateChildrenEx` -> `Fx_EmitChildNodes`, 1 -> 2 | the same for the child nodes of a particle: Fx_SpawnBurst with the particle as parent, counting in FxParticle.emitted[depth] |
+| 2026-12-01 | `00168D70` | `Sfx_UpdateInstance` -> `Fx_EndParticle`, 0 -> 2 | ends a particle: the first call runs its proc's end, stops its sound, raises event 1 and marks it dead; the next returns it to the free list (Fx_FreeParticle) |
+| 2026-12-01 | `00169030` | `Sfx_UpdateTransforms` -> `Sfx_UpdateInstances`, 1 -> 2 | per live instance: range check against the fog distance, camera-fixed matrix, frees it when stopped and empty, else Sfx_StepInstance; returns the number of live instances |
+| 2026-12-01 | `001697A0` | `Sfx_UpdateNode` -> `Sfx_StepInstance`, 1 -> 2 | advances an instance's time (looping or stopping at the header's period) and emits from its nodes (Fx_EmitNodes) while enabled |
+| 2026-12-01 | `0016AF40` | `Sfx_ListInsert` -> `Fx_FreeParticle`, 0 -> 2 | unlinks a particle from its live list and its node's sibling chain, pushes it on the free list and counts it free |
+| 2026-12-01 | `0016B0F0` | `Sfx_ListAlloc` -> `Fx_AllocParticle`, 0 -> 2 | pops a particle off the free list onto the live list (1: depth sorted), links it before the node's head and marks it active |
+| 2026-12-01 | `00169630` | `Sfx_CullFinished` -> `Fx_CopyLastFramePrims`, 0 -> 2 | copies every active particle's draw record of the other buffer into the current one; nothing is culled |
+| 2026-12-01 | `00167640` | `Sfx_SetFlag` -> `Sfx_SetEnabled`, 0 -> 2 | sets FxInstance.enabled: emission and time run only while it is set, billboards draw with alpha 0 and model particles not at all while it is clear |
+| 2026-12-01 | `0016B200` | `Sfx_SetOwnerFlag` -> `Sfx_SetDrawLayer`, 0 -> 1 | sets FxHeader.b3, which makes Sfx_DrawAll open the instance with GsPkt_SetLayer instead of GsPkt_SetLayerB; no owner is involved |
+| 2026-12-01 | `00163FF0` | `Fx_DrawSprites` -> `LightTex_Bind`, 0 -> 2 | finds this frame's 16x16 light texture for the TXFN digits, the model's light block and colour by Fx_HashKey, builds it (LightTex_Build) when missing and calls its upload packet |
+| 2026-12-01 | `00164320` | `Fx_ResetSpriteCount` -> `LightTex_ResetBound`, 0 -> 2 | forgets the light texture bound last, so the next LightTex_Bind sends its packet again |
+| 2026-12-01 | `00164330` | `Fx_FreeSpriteBuffer` -> `LightTex_ReleaseVram`, 0 -> 2 | releases the resident texture whose VRAM the light textures are uploaded to |
+| 2026-12-01 | `00164350` | `Fx_BeginFrame` -> `LightTex_BeginFrame`, 0 -> 2 | empties this frame's light texture cache and takes a resident texture's VRAM (Tex_Resident) as the upload address |
+| 2026-12-01 | `001643B0` | `Lightning_InitAll` -> `LightTex_InitAll`, 1 -> 2 | lays out the packets of both frames' 64 light textures and the 16x16 normals |
+| 2026-12-01 | `00164440` | `Lightning_BuildStrip` -> `LightTex_Build`, 0 -> 2 | lights 256 sphere normals with two directional lights (camera space, diffuse plus highlight) and writes the 16x16 texels |
+| 2026-12-01 | `00164940` | `Lightning_ResetPoints` -> `LightTex_InitNormals`, 0 -> 2 | fills the 16x16 table of sphere normals the light texture's texels are lit from |
+| 2026-12-01 | `00164A60` | `Fx_HashKey` -> `LightTex_HashKey`, 1 -> 2 | hashes the light block (0xA0 bytes) and the colour into the key LightTex_Bind caches light textures by |
+| 2026-12-01 | `00164BB0` | `Lightning_Init` -> `LightTex_InitPacket`, 0 -> 2 | writes a light texture's DMA and GIF tags: a BITBLTBUF/TRXDIR image upload of 0x40 quadwords and the TEX0 that binds it |
+| 2026-12-01 | `00148120` | `FxProc_OrientToVelocity` -> `FxProc_Tumble`, 0 -> 1 | adds gravity (+980 on y) and two forces off the particle's axes to its velocity, moves it and turns its matrix about x by a rate from its tilt; proc 26's update |
+| 2026-12-01 | `001484D0` | `FxProc_RandomSpin` -> `FxProc_InitTumble`, 0 -> 1 | proc 26's init: picks FxProc_Tumble's three coefficients in unk_B0 from the parameters with random spread, and optionally a random orientation |
+| 2026-12-01 | `001489B0` | `FxProc_FollowEnemy` -> `FxProc_AimAtEnemyById`, 0 -> 2 | proc 25's init: finds the actor whose id is parameter 0, stores its Enemy_GetCurrentParamIdx and turns the particle's matrix toward it |
+| 2026-12-01 | `00148B30` | `FxProc_SpawnRandomChild` -> `FxProc_SpawnEffectDelayed`, 0 -> 2 | spawns system effect parameter 2 at the particle once, at its start or after a random part of the emitter's period (parameter 1) |
+| 2026-12-01 | `00149EB0` | `FxProc_RandomBounce` -> `FxProc_DeflectOntoGround`, 0 -> 2 | proc 20's init: turns the velocity by a random yaw and pitch within the parameters and puts the particle on the ground below it, ending it when there is none |
+| 2026-12-01 | `0014A210` | `FxProc_ScatterAround` -> `FxProc_PlaceAroundPlayer`, 0 -> 2 | moves the particle to a random point in a ring around the player, offset along the player's direction, facing a set or the player's yaw |
+| 2026-12-01 | `0014AB80` | `FxProc_SeekNearestEnemy` -> `FxProc_InitAtNearestEnemy`, 0 -> 2 | proc 16's init: moves the particle to the nearest enemy (Proj_FindNearestEnemy) or the player, scaled by its definition's size |
+| 2026-12-01 | `0014AF10` | `FxProc_AimAlongGround` -> `FxProc_PlaceAheadOfPlayer`, 0 -> 2 | moves the particle to an offset turned by the player's yaw, ending it when the line from the player to there is blocked |
+| 2026-12-01 | `0014B1B0` | `FxProc_HomingProjectile` -> `FxProc_UpdateBeam`, 0 -> 2 | keeps the particle at the player, turns it toward an enemy in the cone at a limited rate, ray-tests the beam and hits the first enemy or wall, stretching scale.y to the hit |
+| 2026-12-01 | `0014B9E0` | `FxProc_InitHoming` -> `FxProc_InitBeam`, 0 -> 2 | FxProc_UpdateBeam's init: start length, the player's yaw and no hit effect |
+| 2026-12-01 | `0014BA10` | `FxProc_PullTowardEnemy` -> `FxProc_HomeOnEnemy`, 0 -> 2 | steers the velocity toward the enemy found by FxProc_InitHomeOnEnemy with a weakening pull and raises its event when close |
+| 2026-12-01 | `0014BC90` | `FxProc_TrackEnemyBone` -> `FxProc_InitHomeOnEnemy`, 0 -> 2 | proc 12's init: finds the actor whose id is parameter 1, stores its Enemy_GetCurrentParamIdx and the pull strength from its distance |
+| 2026-12-01 | `0014BE70` | `FxProc_SpawnTimed` -> `FxProc_SpawnOnLanding`, 0 -> 2 | ends the particle once it is below the ground point FxProc_FindGround stored and spawns effect parameter 0 there |
+| 2026-12-01 | `0014BF60` | `FxProc_SnapToGround` -> `FxProc_FindGround`, 0 -> 2 | proc 11's init: line-tests down from the particle and stores the ground point and whether there is one in unk_B0; it does not move the particle |
+| 2026-12-01 | `0014C6F0` | `FxProc_ScaleByDistance` -> `FxProc_FadeByDistance`, 0 -> 2 | sets the particle's alpha from its distance to the player between two ranges; nothing is scaled |
+| 2026-12-01 | `0014C870` | `FxProc_SetDone` -> `FxProc_InitFadeByDistance`, 0 -> 2 | proc 8's init: sets the bit that makes Fx_UpdateParticle rebuild the colour every frame, for FxProc_FadeByDistance |
+| 2026-12-01 | `0014D310` | `FxProc_MoveToward` -> `FxProc_HomeOnPlayer`, 0 -> 2 | steers the velocity toward the player with a weakening pull |
+| 2026-12-01 | `0014D410` | `FxProc_InitTowardEnemy` -> `FxProc_InitHomeOnPlayer`, 0 -> 2 | proc 3's init: the pull strength from the distance to the player's Enemy_Ptr6F0 point |
+| 2026-12-01 | `0014DA30` | `FxProc_InitAtOrigin` -> `FxProc_ClearState`, 0 -> 2 | clears unk_B0 and the state word; nothing is placed |
+| 2026-12-01 | `0014CAC0` | `FxProc_AimAtEnemyCone` -> `FxProc_PlaceAtEnemyOnGround`, 0 -> 2 | moves the particle to the ground under an enemy in the player's cone, or under an offset ahead of the player, facing the player's direction |
+| 2026-12-01 | `0014D020` | `FxProc_AimAtBestTarget` -> `FxProc_PlaceAtBestTarget`, 0 -> 2 | moves the particle to Proj_FindBestTarget's actor or an offset ahead of the player, ending it when the line from the player is blocked |
+| 2026-12-01 | `0014CEC0` | `FxProc_SlideOnSurface` -> `FxProc_InitOnGround`, 0 -> 2 | proc 5's init: puts the particle on the ground within parameter 0 and flattens its velocity, ending it when there is no ground |
+| 2026-12-01 | `0014CDC0` | `FxProc_StopAtWall` -> `FxProc_FollowGround`, 0 -> 2 | proc 5's update: keeps the particle on the ground within parameter 1, ending it when there is none |
+| 2026-12-01 | `00163D90` | `Fx_GetWorldPos` -> `Fx_GetWorldVel`, 1 -> 2 | returns the particle's velocity in world space (its vel through the matrices of up to three local parents); Fx_SpawnParticle adds a share of the parent's to the new particle's velocity |
 
 ## Functions
 
@@ -963,10 +1009,10 @@ A certainty change without a rename is logged the same way.
 | `001476D0` | Proj_ReleaseEffect | 0 |  |
 | `00147710` | Proj_UpdateHoming | 0 |  |
 | `00147E90` | Proj_Update | 0 |  |
-| `00148120` | FxProc_OrientToVelocity | 0 |  |
-| `001484D0` | FxProc_RandomSpin | 0 |  |
-| `001489B0` | FxProc_FollowEnemy | 0 |  |
-| `00148B30` | FxProc_SpawnRandomChild | 0 |  |
+| `00148120` | FxProc_Tumble | 1 | adds gravity (+980 on y) and two forces off the particle's axes to its velocity, moves it and turns its matrix about x by a rate from its tilt; proc 26's update |
+| `001484D0` | FxProc_InitTumble | 1 | proc 26's init: picks FxProc_Tumble's three coefficients in unk_B0 from the parameters with random spread, and optionally a random orientation |
+| `001489B0` | FxProc_AimAtEnemyById | 2 | proc 25's init: finds the actor whose id is parameter 0, stores its Enemy_GetCurrentParamIdx and turns the particle's matrix toward it |
+| `00148B30` | FxProc_SpawnEffectDelayed | 2 | spawns system effect parameter 2 at the particle once, at its start or after a random part of the emitter's period (parameter 1) |
 | `00148D00` | FxProc_ChaseEnemy | 0 |  |
 | `001493E0` | FxProc_InitChase | 0 |  |
 | `001494A0` | FxProc_FireAtTarget | 0 |  |
@@ -974,35 +1020,35 @@ A certainty change without a rename is logged the same way.
 | `00149CB0` | FxProc_AreaDamageWrap | 0 |  |
 | `00149CC0` | FxProc_InitAreaDamage | 0 |  |
 | `00149D20` | FxProc_DropToGround | 0 |  |
-| `00149EB0` | FxProc_RandomBounce | 0 |  |
-| `0014A210` | FxProc_ScatterAround | 0 |  |
+| `00149EB0` | FxProc_DeflectOntoGround | 2 | proc 20's init: turns the velocity by a random yaw and pitch within the parameters and puts the particle on the ground below it, ending it when there is none |
+| `0014A210` | FxProc_PlaceAroundPlayer | 2 | moves the particle to a random point in a ring around the player, offset along the player's direction, facing a set or the player's yaw |
 | `0014A5F0` | FxProc_SplashDamage | 0 |  |
 | `0014A860` | FxProc_StopLight | 0 |  |
 | `0014A8A0` | FxProc_UpdateLight | 0 |  |
 | `0014A9C0` | FxProc_InitLight | 0 |  |
 | `0014AAF0` | FxProc_FollowPlayer | 0 |  |
-| `0014AB80` | FxProc_SeekNearestEnemy | 0 |  |
+| `0014AB80` | FxProc_InitAtNearestEnemy | 2 | proc 16's init: moves the particle to the nearest enemy (Proj_FindNearestEnemy) or the player, scaled by its definition's size |
 | `0014AD90` | FxProc_RandomRingPos | 0 |  |
-| `0014AF10` | FxProc_AimAlongGround | 0 |  |
+| `0014AF10` | FxProc_PlaceAheadOfPlayer | 2 | moves the particle to an offset turned by the player's yaw, ending it when the line from the player to there is blocked |
 | `0014B170` | FxProc_ReleaseChild | 0 |  |
-| `0014B1B0` | FxProc_HomingProjectile | 0 |  |
-| `0014B9E0` | FxProc_InitHoming | 0 |  |
-| `0014BA10` | FxProc_PullTowardEnemy | 0 |  |
-| `0014BC90` | FxProc_TrackEnemyBone | 0 |  |
-| `0014BE70` | FxProc_SpawnTimed | 0 |  |
-| `0014BF60` | FxProc_SnapToGround | 0 |  |
+| `0014B1B0` | FxProc_UpdateBeam | 2 | keeps the particle at the player, turns it toward an enemy in the cone at a limited rate, ray-tests the beam and hits the first enemy or wall, stretching scale.y to the hit |
+| `0014B9E0` | FxProc_InitBeam | 2 | FxProc_UpdateBeam's init: start length, the player's yaw and no hit effect |
+| `0014BA10` | FxProc_HomeOnEnemy | 2 | steers the velocity toward the enemy found by FxProc_InitHomeOnEnemy with a weakening pull and raises its event when close |
+| `0014BC90` | FxProc_InitHomeOnEnemy | 2 | proc 12's init: finds the actor whose id is parameter 1, stores its Enemy_GetCurrentParamIdx and the pull strength from its distance |
+| `0014BE70` | FxProc_SpawnOnLanding | 2 | ends the particle once it is below the ground point FxProc_FindGround stored and spawns effect parameter 0 there |
+| `0014BF60` | FxProc_FindGround | 2 | proc 11's init: line-tests down from the particle and stores the ground point and whether there is one in unk_B0; it does not move the particle |
 | `0014C060` | FxProc_AttachRotated | 0 |  |
 | `0014C0E0` | FxProc_AttachRotatedB | 0 |  |
 | `0014C160` | FxProc_RandomWander | 0 |  |
-| `0014C6F0` | FxProc_ScaleByDistance | 0 |  |
-| `0014C870` | FxProc_SetDone | 0 |  |
+| `0014C6F0` | FxProc_FadeByDistance | 2 | sets the particle's alpha from its distance to the player between two ranges; nothing is scaled |
+| `0014C870` | FxProc_InitFadeByDistance | 2 | proc 8's init: sets the bit that makes Fx_UpdateParticle rebuild the colour every frame, for FxProc_FadeByDistance |
 | `0014C890` | FxProc_RandomJitter | 0 |  |
-| `0014CAC0` | FxProc_AimAtEnemyCone | 0 |  |
-| `0014CDC0` | FxProc_StopAtWall | 0 |  |
-| `0014CEC0` | FxProc_SlideOnSurface | 0 |  |
-| `0014D020` | FxProc_AimAtBestTarget | 0 |  |
-| `0014D310` | FxProc_MoveToward | 0 |  |
-| `0014D410` | FxProc_InitTowardEnemy | 0 |  |
+| `0014CAC0` | FxProc_PlaceAtEnemyOnGround | 2 | moves the particle to the ground under an enemy in the player's cone, or under an offset ahead of the player, facing the player's direction |
+| `0014CDC0` | FxProc_FollowGround | 2 | proc 5's update: keeps the particle on the ground within parameter 1, ending it when there is none |
+| `0014CEC0` | FxProc_InitOnGround | 2 | proc 5's init: puts the particle on the ground within parameter 0 and flattens its velocity, ending it when there is no ground |
+| `0014D020` | FxProc_PlaceAtBestTarget | 2 | moves the particle to Proj_FindBestTarget's actor or an offset ahead of the player, ending it when the line from the player is blocked |
+| `0014D310` | FxProc_HomeOnPlayer | 2 | steers the velocity toward the player with a weakening pull |
+| `0014D410` | FxProc_InitHomeOnPlayer | 2 | proc 3's init: the pull strength from the distance to the player's Enemy_Ptr6F0 point |
 | `0014D4A0` | FxProc_SeekEnemyInCone | 0 |  |
 | `0014D700` | FxProc_InitSeekCone | 0 |  |
 | `0014D8A0` | FxTable_GetFlags | 2 |  |
@@ -1012,7 +1058,7 @@ A certainty change without a rename is logged the same way.
 | `0014DA00` | FxProc_NopA | 2 |  |
 | `0014DA10` | FxProc_NopB | 2 |  |
 | `0014DA20` | FxProc_NopC | 2 |  |
-| `0014DA30` | FxProc_InitAtOrigin | 0 |  |
+| `0014DA30` | FxProc_ClearState | 2 | clears unk_B0 and the state word; nothing is placed |
 | `0014DA70` | Res_GetPackedOffset | 2 | returns Lz_GetPackedOffset of the task's stream; the streamers store it as the byte count already in the buffer before they start copying chunks, so the packed file lands at that offset |
 | `0014DA80` | Res_LzStep | 2 | returns Lz_StreamStep(&handle->lz, steps): unpacks up to steps chunks of the handle's file |
 | `0014DA90` | Res_LzInit | 2 | returns Lz_StreamInit(&handle->lz, dst, src): starts unpacking the handle's file from src into dst |
@@ -1202,29 +1248,29 @@ A certainty change without a rename is logged the same way.
 | `001601C0` | Vibe_Enable | 1 |  |
 | `00160300` | Vibe_StopAll | 1 |  |
 | `00160350` | Vibe_Clear | 1 |  |
-| `00160370` | Fx_UpdateEmitter | 0 |  |
+| `00160370` | Fx_UpdateParticle | 2 | steps one FxParticle a frame (life, curves, its proc's update, motion, the draw record, child emission) and returns 1 when it ends; Sfx_UpdateAll calls it per particle |
 | `00161030` | DegToRad | 3 |  |
 | `00161060` | Fx_SpawnParticle | 1 |  |
-| `00162490` | Fx_EvalTrack | 1 |  |
-| `00162700` | Fx_UpdateChildren | 1 |  |
-| `001629E0` | Fx_UpdateChildrenEx | 1 |  |
-| `00162CE0` | Fx_EvalTrackB | 1 |  |
+| `00162490` | Fx_EvalShapeCurves | 2 | evaluates the effect header's curves into the FxShape where particles start (six vectors, five values) for the bits of curveMask |
+| `00162700` | Fx_EmitNodes | 2 | spawns the particles due this frame from an instance's emitter node and its next siblings (Fx_SpawnBurst with no parent), counting them in FxNode.emitted |
+| `001629E0` | Fx_EmitChildNodes | 2 | the same for the child nodes of a particle: Fx_SpawnBurst with the particle as parent, counting in FxParticle.emitted[depth] |
+| `00162CE0` | Fx_EvalEmitterCurves | 2 | evaluates an emitter's curves (rate, start position, life, start velocity, spread, its exponent, inherited velocity) into an FxSample for the bits of curveMask |
 | `00162F30` | Fx_SpawnBurst | 1 |  |
 | `001631E0` | Fx_EvalCurveVec | 1 |  |
 | `00163700` | Fx_EvalCurve | 1 |  |
 | `00163A10` | Fx_RandomInSphere | 0 |  |
 | `00163C40` | Fx_GetParent | 3 |  |
 | `00163C80` | Fx_GetWorldMatrix | 1 |  |
-| `00163D90` | Fx_GetWorldPos | 1 |  |
-| `00163FF0` | Fx_DrawSprites | 0 |  |
-| `00164320` | Fx_ResetSpriteCount | 0 |  |
-| `00164330` | Fx_FreeSpriteBuffer | 0 |  |
-| `00164350` | Fx_BeginFrame | 0 |  |
-| `001643B0` | Lightning_InitAll | 1 |  |
-| `00164440` | Lightning_BuildStrip | 0 |  |
-| `00164940` | Lightning_ResetPoints | 0 |  |
-| `00164A60` | Fx_HashKey | 1 |  |
-| `00164BB0` | Lightning_Init | 0 |  |
+| `00163D90` | Fx_GetWorldVel | 2 | returns the particle's velocity in world space (its vel through the matrices of up to three local parents); Fx_SpawnParticle adds a share of the parent's to the new particle's velocity |
+| `00163FF0` | LightTex_Bind | 2 | finds this frame's 16x16 light texture for the TXFN digits, the model's light block and colour by Fx_HashKey, builds it (LightTex_Build) when missing and calls its upload packet |
+| `00164320` | LightTex_ResetBound | 2 | forgets the light texture bound last, so the next LightTex_Bind sends its packet again |
+| `00164330` | LightTex_ReleaseVram | 2 | releases the resident texture whose VRAM the light textures are uploaded to |
+| `00164350` | LightTex_BeginFrame | 2 | empties this frame's light texture cache and takes a resident texture's VRAM (Tex_Resident) as the upload address |
+| `001643B0` | LightTex_InitAll | 2 | lays out the packets of both frames' 64 light textures and the 16x16 normals |
+| `00164440` | LightTex_Build | 2 | lights 256 sphere normals with two directional lights (camera space, diffuse plus highlight) and writes the 16x16 texels |
+| `00164940` | LightTex_InitNormals | 2 | fills the 16x16 table of sphere normals the light texture's texels are lit from |
+| `00164A60` | LightTex_HashKey | 2 | hashes the light block (0xA0 bytes) and the colour into the key LightTex_Bind caches light textures by |
+| `00164BB0` | LightTex_InitPacket | 2 | writes a light texture's DMA and GIF tags: a BITBLTBUF/TRXDIR image upload of 0x40 quadwords and the TEX0 that binds it |
 | `00164CC0` | ScrCmd_GetArg0 | 2 |  |
 | `00164CD0` | ScrCmd_Nop | 2 |  |
 | `00164CE0` | ScrCmd_GetVar | 1 |  |
@@ -1275,7 +1321,7 @@ A certainty change without a rename is logged the same way.
 | `00167580` | Sfx_ReleaseOwned | 0 |  |
 | `001675D0` | Sfx_GetOwner | 1 |  |
 | `00167600` | Sfx_SetOwner | 1 |  |
-| `00167640` | Sfx_SetFlag | 0 |  |
+| `00167640` | Sfx_SetEnabled | 2 | sets FxInstance.enabled: emission and time run only while it is set, billboards draw with alpha 0 and model particles not at all while it is clear |
 | `00167670` | Sfx_SetLine | 1 |  |
 | `001676E0` | Sfx_GetMatrix | 1 |  |
 | `00167710` | Sfx_SetPosition | 1 |  |
@@ -1286,13 +1332,13 @@ A certainty change without a rename is logged the same way.
 | `00167C90` | Sfx_DrawMesh | 0 |  |
 | `00168480` | Sfx_DrawBillboard | 0 |  |
 | `00168A40` | Sfx_DrawAll | 1 |  |
-| `00168D70` | Sfx_UpdateInstance | 0 |  |
-| `00169030` | Sfx_UpdateTransforms | 1 |  |
+| `00168D70` | Fx_EndParticle | 2 | ends a particle: the first call runs its proc's end, stops its sound, raises event 1 and marks it dead; the next returns it to the free list (Fx_FreeParticle) |
+| `00169030` | Sfx_UpdateInstances | 2 | per live instance: range check against the fog distance, camera-fixed matrix, frees it when stopped and empty, else Sfx_StepInstance; returns the number of live instances |
 | `00169400` | Sfx_UpdateAll | 1 |  |
-| `00169630` | Sfx_CullFinished | 0 |  |
+| `00169630` | Fx_CopyLastFramePrims | 2 | copies every active particle's draw record of the other buffer into the current one; nothing is culled |
 | `00169780` | Sfx_CompactPool | 3 |  |
 | `00169790` | Sfx_PlanCompactPool | 3 |  |
-| `001697A0` | Sfx_UpdateNode | 1 |  |
+| `001697A0` | Sfx_StepInstance | 2 | advances an instance's time (looping or stopping at the header's period) and emits from its nodes (Fx_EmitNodes) while enabled |
 | `001698E0` | Sfx_ResetTree | 0 |  |
 | `00169B50` | Sfx_Spawn | 2 |  |
 | `00169BB0` | Sfx_IsLoaded | 2 |  |
@@ -1304,9 +1350,9 @@ A certainty change without a rename is logged the same way.
 | `0016AB50` | Sfx_ClearAll | 1 |  |
 | `0016AD10` | Sfx_InitSystem | 1 |  |
 | `0016AE30` | Sfx_LoadSystemStam | 1 |  |
-| `0016AF40` | Sfx_ListInsert | 0 |  |
-| `0016B0F0` | Sfx_ListAlloc | 0 |  |
-| `0016B200` | Sfx_SetOwnerFlag | 0 |  |
+| `0016AF40` | Fx_FreeParticle | 2 | unlinks a particle from its live list and its node's sibling chain, pushes it on the free list and counts it free |
+| `0016B0F0` | Fx_AllocParticle | 2 | pops a particle off the free list onto the live list (1: depth sorted), links it before the node's head and marks it active |
+| `0016B200` | Sfx_SetDrawLayer | 1 | sets FxHeader.b3, which makes Sfx_DrawAll open the instance with GsPkt_SetLayer instead of GsPkt_SetLayerB; no owner is involved |
 | `0016B230` | Sfx_GetFreeSlots | 1 |  |
 | `0016B280` | Mdl_FlushLayer | 0 |  |
 | `0016B2D0` | Mdl_SetLayerTex | 0 |  |

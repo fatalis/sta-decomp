@@ -64,13 +64,13 @@ static void Map_OnAreaLoaded(MapObjArea *area, MapObjArea **handle) {
     area->work = Pool_Alloc(map_area_pool, size);
     memset(*area->work, 0, size);
     Map_ResetArea(area);
-    saved_buf = sfx_all_sbss_00201F2C;
+    saved_buf = gs_dbuff_index;
     area->part_states[0].model = Mdl_CreateInstance(map_mdl_pool, area->res, -1, area->part_count);
     sceVu0CopyVector(&(*area->part_states[0].model)->unk_30, &area->offset);
     (*area->part_states[0].model)->b2 = 0;
     buf = 0;
     do {
-        sfx_all_sbss_00201F2C = buf;
+        gs_dbuff_index = buf;
         frame = Mdl_GetFrameData(area->part_states[0].model);
         sceVu0CopyMatrix(&frame->bones[0].base, &mtx_identity);
         sceVu0CopyMatrix(&frame->bones[0].m, &mtx_identity);
@@ -145,7 +145,7 @@ static void Map_OnAreaLoaded(MapObjArea *area, MapObjArea **handle) {
         Script_InitContext(area->script, area->file, area->scr_offset, 0x3F);
         Script_SendEvent(*area->script, 0x7FFF, 0);
     }
-    sfx_all_sbss_00201F2C = saved_buf;
+    gs_dbuff_index = saved_buf;
     area->flags.f.b0 = 1;
     area->group = 0;
     area->group_override = -2;

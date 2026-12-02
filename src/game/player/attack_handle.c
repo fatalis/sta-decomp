@@ -31,7 +31,7 @@ void Attack_HandleSfxEvent(
                 } else {
                     sceVu0CopyVector(&V, &a0->pos);
                 }
-                a0->sound = Snd_PlaySeAttached(e->se[i].id, e->se[i].volume, &a0->unk_100.x);
+                a0->sound = Snd_PlaySeAttached(e->se[i].id, e->se[i].volume, &a0->prev_pos.x);
             }
         }
         switch (e->kind) {
@@ -56,7 +56,7 @@ void Attack_HandleSfxEvent(
                         sprintf(str, "abnormal sfxevent-parameter. in SFX(%d)\n", name);
                         break;
                     }
-                    if (a0->inst->b17) {
+                    if (a0->inst->has_attack) {
                         Sfx_SetAttack(h, Sfx_GetAttack(a0->inst));
                     }
                     Sfx_SetOwner(h, (Actor *)Sfx_GetOwner(a0->inst));
@@ -80,7 +80,7 @@ static void Attack_ApplyHit(FxParticle *a0, FxEvent *a1, Actor *a2, CollHit *a3,
     Attack buf;
 
     o = a0->inst;
-    if (o->b17) {
+    if (o->has_attack) {
         p = &o->attack;
     } else {
         s = EnemyType_Get(a1->args[t1]);

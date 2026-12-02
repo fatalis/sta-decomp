@@ -1,8 +1,8 @@
 #include "game/effect.h"
 
-static inline u16 childSpawnCount(s32 frame, s32 period, f32 rate, u8 loop, s32 emitted) {
+static inline u16 Fx_DueCount(s32 frame, s32 period, f32 rate, u8 loop, s32 emitted) {
     s32 count;
-    f32 periodFrames;
+    f32 period_f;
 
     if (rate == 0.0f) {
         return 0;
@@ -18,77 +18,76 @@ static inline u16 childSpawnCount(s32 frame, s32 period, f32 rate, u8 loop, s32 
     if (0.0f < rate && rate <= 1.0f && emitted == 0) {
         return 1;
     }
-    periodFrames = period;
-    if (rate < periodFrames) {
-        s32 interval = (s32)(periodFrames / rate);
+    period_f = period;
+    if (rate < period_f) {
+        s32 interval = (s32)(period_f / rate);
 
-        /* Schedule the next child relative to the start of this period. */
         emitted -= rate * (f32)(frame / period);
         count = (s32)((u32)interval * (u32)emitted) <= frame % period;
     } else if (frame % period < (s32)rate % period) {
-        count = (s32)(1.0f + rate / periodFrames);
+        count = (s32)(1.0f + rate / period_f);
     } else {
-        count = (s32)(rate / periodFrames);
+        count = (s32)(rate / period_f);
     }
     return count;
 }
 
-void Fx_UpdateChildren(FxInstance *manager, s32 index, f32 dt) {
-    FxNode *channel;
-    FxEmitter *track;
+void Fx_EmitNodes(FxInstance *inst, s32 node_idx, f32 dt) {
+    FxNode *node;
+    FxEmitter *emitter;
     FxSample *sample;
-    FxSample evaluated;
+    FxSample eval;
     s32 count;
-    s32 remaining;
+    s32 left;
 
-    channel = &manager->nodes[index];
-    track = manager->emitters[index];
-    if (track->curveMask != 0) {
-        evaluated = channel->sample;
-        sample = &evaluated;
-        Fx_EvalTrackB(&evaluated, track, manager->time);
+    node = &inst->nodes[node_idx];
+    emitter = inst->emitters[node_idx];
+    if (emitter->curveMask != 0) {
+        eval = node->sample;
+        sample = &eval;
+        Fx_EvalEmitterCurves(&eval, emitter, inst->time);
     } else {
-        sample = &channel->sample;
+        sample = &node->sample;
     }
-    count = childSpawnCount((s32)(30.0f * manager->time), track->period,
-            sample->rate * manager->rate_scale, track->x7 & 1, (s32)channel->emitted);
-    channel->emitted += (f32)count;
-    remaining = Fx_SpawnBurst(NULL, count, manager, track, sample, channel, index);
-    if (remaining) {
-        channel->emitted -= (f32)remaining;
+    count = Fx_DueCount((s32)(30.0f * inst->time), emitter->period, sample->rate * inst->rate_scale,
+            emitter->x7 & 1, (s32)node->emitted);
+    node->emitted += (f32)count;
+    left = Fx_SpawnBurst(NULL, count, inst, emitter, sample, node, node_idx);
+    if (left) {
+        node->emitted -= (f32)left;
     }
-    if (manager->nodes[index].next != 0) {
-        Fx_UpdateChildren(manager, manager->nodes[index].next, dt);
+    if (inst->nodes[node_idx].next != 0) {
+        Fx_EmitNodes(inst, inst->nodes[node_idx].next, dt);
     }
 }
 
-void Fx_UpdateChildrenEx(FxParticle *owner, s32 index, s32 depth, f32 dt) {
-    FxInstance *manager;
-    FxNode *channel;
-    FxEmitter *track;
+void Fx_EmitChildNodes(FxParticle *part, s32 node_idx, s32 depth, f32 dt) {
+    FxInstance *inst;
+    FxNode *node;
+    FxEmitter *emitter;
     FxSample *sample;
-    FxSample evaluated;
+    FxSample eval;
     s32 count;
-    s32 remaining;
+    s32 left;
 
-    manager = owner->inst;
-    channel = &manager->nodes[index];
-    track = manager->emitters[index];
-    if (track->curveMask != 0) {
-        evaluated = channel->sample;
-        sample = &evaluated;
-        Fx_EvalTrackB(&evaluated, track, owner->time);
+    inst = part->inst;
+    node = &inst->nodes[node_idx];
+    emitter = inst->emitters[node_idx];
+    if (emitter->curveMask != 0) {
+        eval = node->sample;
+        sample = &eval;
+        Fx_EvalEmitterCurves(&eval, emitter, part->time);
     } else {
-        sample = &channel->sample;
+        sample = &node->sample;
     }
-    count = childSpawnCount((s32)(30.0f * owner->time), track->period,
-            sample->rate * manager->rate_scale, track->x7 & 1, owner->emitted[depth]);
-    owner->emitted[depth] += count;
-    remaining = Fx_SpawnBurst(owner, count, manager, track, sample, channel, index);
-    if (remaining) {
-        owner->emitted[depth] -= remaining;
+    count = Fx_DueCount((s32)(30.0f * part->time), emitter->period, sample->rate * inst->rate_scale,
+            emitter->x7 & 1, part->emitted[depth]);
+    part->emitted[depth] += count;
+    left = Fx_SpawnBurst(part, count, inst, emitter, sample, node, node_idx);
+    if (left) {
+        part->emitted[depth] -= left;
     }
-    if (manager->nodes[index].next != 0) {
-        Fx_UpdateChildrenEx(owner, manager->nodes[index].next, depth + 1, dt);
+    if (inst->nodes[node_idx].next != 0) {
+        Fx_EmitChildNodes(part, inst->nodes[node_idx].next, depth + 1, dt);
     }
 }

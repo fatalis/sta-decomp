@@ -15,8 +15,8 @@ void Attack_TriggerSfxEvent(FxParticle *o, s32 id) {
 
     if (ent(o)->b2) {
         x = (FxEvent *)((ent(o)->b1 ? 4 : 0) * 16 +
-                        (ent(o)->x6 * 12 +
-                                (ent(o)->x5 * 4 + (s32)((u8 *)(ent(o)->x4 * 20) + (s32)ent(o)))) +
+                        (ent(o)->x6 * 12 + (ent(o)->x5 * 4 + (s32)((u8 *)(ent(o)->mod_count * 20) +
+                                                                     (s32)ent(o)))) +
                         0x108);
         Fx_GetWorldMatrix(o, &m);
         for (i = 0; i < 4; i++, x++) {

@@ -7,41 +7,41 @@
 #include "game/texture.h"
 #include "game/enemy.h"
 
-/* .bss, from the top down (CodeWarrior writes it in reverse) */
-FxInstance sfx_system_bss_003407E0[0x100];
-MdlRes **sfx_system_bss_003406E0[0x40];
-u8 sfx_bss_003406D0[0x10];
-s32 sfx_all_bss_0033F6D0[0x400];
-u32 sfx_system_sbss_00201FAC;
+/* Declared top down: CodeWarrior emits .bss in reverse. */
+FxInstance sfx_instances[0x100];
+MdlRes **sfx_system_models[0x40];
+u8 sfx_world_offset[0x10];
+s32 sfx_system_offsets[0x400];
+u32 fx_particle_max;
 
-s32 Sfx_Release(void *p) {
-    FxInstance *o = p;
+s32 Sfx_Release(void *ptr) {
+    FxInstance *inst = ptr;
 
-    if (p < (void *)sfx_system_bss_003407E0 || p > (void *)&sfx_system_bss_003407E0[0xFF]) {
+    if (ptr < (void *)sfx_instances || ptr > (void *)&sfx_instances[0xFF]) {
         return 0;
     }
-    Sfx_Free(o);
-    o->active = 1;
-    o->b4 = 1;
-    o->stop = 1;
+    Sfx_Free(inst);
+    inst->active = 1;
+    inst->released = 1;
+    inst->stop = 1;
     return 1;
 }
 
-void Sfx_Free(FxInstance *o) {
+void Sfx_Free(FxInstance *inst) {
     u32 n;
     u32 i;
-    FxNode *s;
+    FxNode *node;
 
-    if (o->active) {
-        if (!o->b4) {
-            n = o->node_count;
+    if (inst->active) {
+        if (!inst->released) {
+            n = inst->node_count;
             for (i = 1; i < n; i++) {
-                s = &o->nodes[i];
-                switch (o->emitters[i]->draw.type) {
+                node = &inst->nodes[i];
+                switch (inst->emitters[i]->draw.type) {
                 case 1:
-                    if (s->tex) {
-                        Tex_Release(s->tex);
-                        s->tex = NULL;
+                    if (node->tex) {
+                        Tex_Release(node->tex);
+                        node->tex = NULL;
                     }
                     break;
                 case 2:
@@ -49,54 +49,54 @@ void Sfx_Free(FxInstance *o) {
                 }
             }
         }
-        o->active = 0;
-        o->visible = 0;
-        o->stop = 0;
-        o->b4 = 0;
-        o->b16 = 0;
+        inst->active = 0;
+        inst->visible = 0;
+        inst->stop = 0;
+        inst->released = 0;
+        inst->in_range = 0;
     }
 }
 
-void Sfx_RequestStop(FxInstance *o) {
-    o->stop = 1;
+void Sfx_RequestStop(FxInstance *inst) {
+    inst->stop = 1;
 }
 
-f32 Sfx_GetScale(FxInstance *o) {
-    return o->scale;
+f32 Sfx_GetScale(FxInstance *inst) {
+    return inst->scale;
 }
 
-void Sfx_SetScale(FxInstance *o, f32 scale) {
-    o->scale = scale;
+void Sfx_SetScale(FxInstance *inst, f32 scale) {
+    inst->scale = scale;
 }
 
-f32 Sfx_GetAlpha(FxInstance *o) {
-    return o->alpha;
+f32 Sfx_GetAlpha(FxInstance *inst) {
+    return inst->alpha;
 }
 
-void Sfx_SetAlpha(FxInstance *o, f32 alpha) {
-    o->alpha = alpha;
+void Sfx_SetAlpha(FxInstance *inst, f32 alpha) {
+    inst->alpha = alpha;
 }
 
-Attack *Sfx_GetAttack(FxInstance *o) {
-    return &o->attack;
+Attack *Sfx_GetAttack(FxInstance *inst) {
+    return &inst->attack;
 }
 
-s32 Sfx_SetAttack(FxInstance *o, Attack *attack) {
-    if (!o) {
+s32 Sfx_SetAttack(FxInstance *inst, Attack *attack) {
+    if (!inst) {
         return 0;
     }
-    o->attack = *attack;
-    o->b17 = 1;
+    inst->attack = *attack;
+    inst->has_attack = 1;
     return 1;
 }
 
-inline s32 has(void) {
-    s32 r = 0;
+inline s32 Sfx_PlayerHasBody(void) {
+    s32 result = 0;
 
     if (player_sbss_002022E4 != NULL && player_sbss_002022E4->body != NULL) {
-        r = 1;
+        result = 1;
     }
-    return r;
+    return result;
 }
 
 inline s32 sgn(f32 v) {
@@ -108,155 +108,155 @@ inline s32 sgn(f32 v) {
     return s;
 }
 
-void Sfx_AimMatrix(s8 *m0, f32 mx, f32 my) {
-    f32 *m;
-    f32 a;
-    f32 b;
-    f32 t[4][4];
-    f32 r[4][4];
-    f32 x;
-    f32 y;
-    s32 s;
+void Sfx_AimMatrix(s8 *mtx, f32 max_yaw, f32 max_pitch) {
+    f32 *rows;
+    f32 yaw_to;
+    f32 pitch_to;
+    f32 rot_only[4][4];
+    f32 rot[4][4];
+    f32 yaw;
+    f32 pitch;
+    s32 unused;
 
-    if (m0 != NULL) {
-        m = m0;
-        Vec_GetYawPitchBetween(
-                m + 12, m + 8, has() ? &player_sbss_002022E4->body->ctl.pos : &vec_origin, &a, &b);
-        x = a;
-        x = fabsf(x) < mx ? x : mx * (f32)(x < 0.0f ? -1 : 1);
-        y = b;
-        y = fabsf(y) < my ? y : my * (f32)(y < 0.0f ? -1 : 1);
-        sceVu0RotMatrixX(r, &mtx_identity, WRAP(y));
-        sceVu0RotMatrixY(r, r, WRAP(x));
-        sceVu0CopyMatrix(t, m);
-        sceVu0CopyVector(t[3], &vec_origin);
-        sceVu0MulMatrix(t, t, r);
-        sceVu0CopyVector(m, t[0]);
-        sceVu0CopyVector(m + 4, t[1]);
-        sceVu0CopyVector(m + 8, t[2]);
+    if (mtx != NULL) {
+        rows = mtx;
+        Vec_GetYawPitchBetween(rows + 12, rows + 8,
+                Sfx_PlayerHasBody() ? &player_sbss_002022E4->body->ctl.pos : &vec_origin, &yaw_to,
+                &pitch_to);
+        yaw = yaw_to;
+        yaw = fabsf(yaw) < max_yaw ? yaw : max_yaw * (f32)(yaw < 0.0f ? -1 : 1);
+        pitch = pitch_to;
+        pitch = fabsf(pitch) < max_pitch ? pitch : max_pitch * (f32)(pitch < 0.0f ? -1 : 1);
+        sceVu0RotMatrixX(rot, &mtx_identity, WRAP(pitch));
+        sceVu0RotMatrixY(rot, rot, WRAP(yaw));
+        sceVu0CopyMatrix(rot_only, rows);
+        sceVu0CopyVector(rot_only[3], &vec_origin);
+        sceVu0MulMatrix(rot_only, rot_only, rot);
+        sceVu0CopyVector(rows, rot_only[0]);
+        sceVu0CopyVector(rows + 4, rot_only[1]);
+        sceVu0CopyVector(rows + 8, rot_only[2]);
     }
 }
 
-void Sfx_ReleaseOwned(Actor *p) {
-    Actor **id = Actor_GetHandle(p);
+void Sfx_ReleaseOwned(Actor *actor) {
+    Actor **handle = Actor_GetHandle(actor);
     s32 i = 0;
-    FxInstance *e = sfx_system_bss_003407E0;
+    FxInstance *inst = sfx_instances;
 
     do {
-        if ((s32)e->owner == (s32)id) {
-            e->owner = 0;
+        if ((s32)inst->owner == (s32)handle) {
+            inst->owner = 0;
         }
         i++;
-        e++;
+        inst++;
     } while (i < 0x100);
 }
 
-s32 Sfx_GetOwner(FxInstance *o) {
+s32 Sfx_GetOwner(FxInstance *inst) {
     s32 *owner;
 
-    if (o == NULL) {
+    if (inst == NULL) {
         return 0;
     }
-    owner = o->owner;
+    owner = inst->owner;
     if (owner != NULL) {
         return *owner;
     }
     return 0;
 }
 
-void Sfx_SetOwner(void *e, Actor *p) {
-    FxInstance *o = e;
+void Sfx_SetOwner(void *ptr, Actor *actor) {
+    FxInstance *inst = ptr;
 
-    if (e && p) {
-        o->owner = (s32 *)Actor_GetHandle(p);
+    if (ptr && actor) {
+        inst->owner = (s32 *)Actor_GetHandle(actor);
     }
 }
 
-void Sfx_SetFlag(FxInstance *o, int v) {
-    if (o) {
-        o->b2 = v;
+void Sfx_SetEnabled(FxInstance *inst, int on) {
+    if (inst) {
+        inst->enabled = on;
     }
 }
 
-void Sfx_SetLine(FxInstance *o, CollSegment *line) {
-    if (o) {
+void Sfx_SetLine(FxInstance *inst, CollSegment *line) {
+    if (inst) {
         if (line) {
-            o->line = *line;
-            o->b15 = 1;
+            inst->line = *line;
+            inst->use_line = 1;
             return;
         }
         {
-            int v = 0;
+            int off = 0;
 
-            o->b15 = v;
+            inst->use_line = off;
         }
     }
 }
 
-void Sfx_GetMatrix(void *e, Mtx *dst) {
-    FxInstance *o = e;
+void Sfx_GetMatrix(void *ptr, Mtx *dst) {
+    FxInstance *inst = ptr;
 
-    if (e) {
-        sceVu0CopyMatrix(dst, &o->m);
+    if (ptr) {
+        sceVu0CopyMatrix(dst, &inst->m);
     }
 }
 
-void Sfx_SetPosition(FxInstance *o, Vec *pos) {
-    if (o != 0) {
-        sceVu0CopyVector(&o->m.m[3], pos);
+void Sfx_SetPosition(FxInstance *inst, Vec *pos) {
+    if (inst != 0) {
+        sceVu0CopyVector(&inst->m.m[3], pos);
     }
 }
 
-void Sfx_SetMatrixOrAim(void *e, void *mtx) {
-    Mtx *m = mtx;
-    FxInstance *o = e;
+void Sfx_SetMatrixOrAim(void *ptr, void *src) {
+    Mtx *mtx = src;
+    FxInstance *inst = ptr;
 
-    if (e != NULL) {
-        if (o->header->aim) {
-            Mtx_RotateToward(&o->m, m->m[2].x, m->m[2].z);
-            sceVu0CopyVector(&o->m.m[3], &m->m[3]);
+    if (ptr != NULL) {
+        if (inst->header->aim) {
+            Mtx_RotateToward(&inst->m, mtx->m[2].x, mtx->m[2].z);
+            sceVu0CopyVector(&inst->m.m[3], &mtx->m[3]);
             return;
         }
-        sceVu0CopyMatrix(&o->m, m);
+        sceVu0CopyMatrix(&inst->m, mtx);
     }
 }
 
-void Sfx_SetTransform(FxInstance *o, Mtx *src) {
-    Mtx m;
+void Sfx_SetTransform(FxInstance *inst, Mtx *src) {
+    Mtx mtx;
 
-    if (o != NULL) {
-        Mtx_FromTransform(&m, src);
-        if (o != NULL) {
-            if (o->header->aim) {
-                Mtx_RotateToward(&o->m, m.m[2].x, m.m[2].z);
-                sceVu0CopyVector(&o->m.m[3], &m.m[3]);
+    if (inst != NULL) {
+        Mtx_FromTransform(&mtx, src);
+        if (inst != NULL) {
+            if (inst->header->aim) {
+                Mtx_RotateToward(&inst->m, mtx.m[2].x, mtx.m[2].z);
+                sceVu0CopyVector(&inst->m.m[3], &mtx.m[3]);
                 return;
             }
-            sceVu0CopyMatrix(&o->m, &m);
+            sceVu0CopyMatrix(&inst->m, &mtx);
         }
     }
 }
 
-void Sfx_OffsetAll(f32 *arg0) {
+void Sfx_OffsetAll(f32 *offset) {
     s32 i;
-    FxInstance *a;
+    FxInstance *inst;
 
-    a = sfx_system_bss_003407E0;
-    for (i = 0; i < 0x100; i++, a++) {
-        if (a->active) {
-            sceVu0AddVector(&a->m.m[3], &a->m.m[3], arg0);
-            a->m.m[3].w = 1.0f;
+    inst = sfx_instances;
+    for (i = 0; i < 0x100; i++, inst++) {
+        if (inst->active) {
+            sceVu0AddVector(&inst->m.m[3], &inst->m.m[3], offset);
+            inst->m.m[3].w = 1.0f;
         }
     }
-    sceVu0CopyVector(sfx_bss_003406D0, arg0);
-    for (i = 0; i < sfx_system_sbss_00201FAC; i++) {
-        if (sfx_system_sbss_00201FC0[i].active && !sfx_system_sbss_00201FC0[i].local) {
-            sceVu0AddVector(&sfx_system_sbss_00201FC0[i], &sfx_system_sbss_00201FC0[i], arg0);
-            sceVu0AddVector(&sfx_system_sbss_00201FC0[i].unk_100,
-                    &sfx_system_sbss_00201FC0[i].unk_100, arg0);
-            sfx_all_sbss_00201FD0[i][sfx_all_sbss_00201F2C].x += arg0[0];
-            sfx_all_sbss_00201FD0[i][sfx_all_sbss_00201F2C].y += arg0[1];
-            sfx_all_sbss_00201FD0[i][sfx_all_sbss_00201F2C].z += arg0[2];
+    sceVu0CopyVector(sfx_world_offset, offset);
+    for (i = 0; i < fx_particle_max; i++) {
+        if (fx_particles[i].active && !fx_particles[i].local) {
+            sceVu0AddVector(&fx_particles[i], &fx_particles[i], offset);
+            sceVu0AddVector(&fx_particles[i].prev_pos, &fx_particles[i].prev_pos, offset);
+            fx_prims[i][gs_dbuff_index].x += offset[0];
+            fx_prims[i][gs_dbuff_index].y += offset[1];
+            fx_prims[i][gs_dbuff_index].z += offset[2];
         }
     }
 }

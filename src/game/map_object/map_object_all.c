@@ -263,7 +263,7 @@ static void MapObj_RestoreState(MapObjArea *area, u32 i) {
         break;
     }
     if (state->anim_playing) {
-        Mdl_AnimateSel(model, model->motion, !(sfx_all_sbss_00201F2C != 0), model->frame);
+        Mdl_AnimateSel(model, model->motion, !(gs_dbuff_index != 0), model->frame);
         Mdl_ResetBones(handle);
     }
     state->refresh_frames = 2;
@@ -346,7 +346,7 @@ void MapObj_Create(MdlPool *pool, MapObjArea *area, s32 objects) {
         state->model = Mdl_CreateInstance(pool, area->animations[node_idx].res, -1, -1);
         (*state->model)->b2 = 0;
         for (buf = 0; buf < 2; buf++) {
-            sfx_all_sbss_00201F2C = buf;
+            gs_dbuff_index = buf;
             Mdl_UpdateBoneMatricesCur(*state->model, state);
         }
         if (node->flags.f.b3 &&
@@ -355,7 +355,7 @@ void MapObj_Create(MdlPool *pool, MapObjArea *area, s32 objects) {
                     pool, area->animations[area->nodes[node->alternate_node_index].id].res, -1, -1);
             (*state->alternate_model)->b2 = 0;
             for (buf = 0; buf < 2; buf++) {
-                sfx_all_sbss_00201F2C = buf;
+                gs_dbuff_index = buf;
                 Mdl_UpdateBoneMatricesCur(*state->alternate_model, state);
             }
         }

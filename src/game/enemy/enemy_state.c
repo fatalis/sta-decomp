@@ -101,10 +101,8 @@ void Enemy_Kill(Actor *a, s32 d) {
 
 f32 *Enemy_GetBoneMatrix(Actor *a, u8 i) {
     MdlInst *o = *a->body->inst;
-    MdlFrame *cur =
-            (MdlFrame *)((s32)o->data + sfx_all_sbss_00201F2C * (o->bone_count * 0x140 + 0x200));
-    MdlFrame *oth =
-            (MdlFrame *)((s32)o->data + !sfx_all_sbss_00201F2C * (o->bone_count * 0x140 + 0x200));
+    MdlFrame *cur = (MdlFrame *)((s32)o->data + gs_dbuff_index * (o->bone_count * 0x140 + 0x200));
+    MdlFrame *oth = (MdlFrame *)((s32)o->data + !gs_dbuff_index * (o->bone_count * 0x140 + 0x200));
 
     return &oth->bones[(cur->bones + 1)[a->part_defs[i]->bone].parent].m.m[3].x;
 }
@@ -225,8 +223,8 @@ void Enemy_BreakPart(Actor *a, u8 idx, s32 flag) {
         }
     } else {
         h = *a->body->inst;
-        b0 = (MdlFrame *)((s32)h->data + sfx_all_sbss_00201F2C * (h->bone_count * 0x140 + 0x200));
-        b1 = (MdlFrame *)((s32)h->data + !sfx_all_sbss_00201F2C * (h->bone_count * 0x140 + 0x200));
+        b0 = (MdlFrame *)((s32)h->data + gs_dbuff_index * (h->bone_count * 0x140 + 0x200));
+        b1 = (MdlFrame *)((s32)h->data + !gs_dbuff_index * (h->bone_count * 0x140 + 0x200));
         Hud_AddMarker(&b1->bones[(b0->bones + 1)[(*pp)->bone].parent].m.m[3].x, a->enemy.unk_59);
         if (p->unk_2D_2) {
             Enemy_ScatterPart(a, k);

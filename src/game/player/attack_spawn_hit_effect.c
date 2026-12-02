@@ -44,8 +44,8 @@ s32 Attack_SpawnHitEffect(FxParticle *o, Actor *a, s32 a2, AttackHit *hit, s32 m
 
     res = 0;
     rec = ((FxEmitter **)(*(s8 **)((s32)o + 0x90) + 0x210))[*(u16 *)((s32)o + 0x94)];
-    e = (FxHitRule *)(rec->x6 * 12 + (rec->x5 * 4 + ((s32)((u8 *)(rec->x4 * 20) + (s32)rec))) +
-                      0x108);
+    e = (FxHitRule *)(rec->x6 * 12 +
+                      (rec->x5 * 4 + ((s32)((u8 *)(rec->mod_count * 20) + (s32)rec))) + 0x108);
     any = 0;
     mask = 0;
     if (a->id == 0) {
@@ -89,8 +89,8 @@ s32 Attack_SpawnHitEffect(FxParticle *o, Actor *a, s32 a2, AttackHit *hit, s32 m
                 r2 = (FxEmitter *)*(s8 **)((s32)o + 0x90);
                 r2 = *(FxEmitter **)((s32)r2 + (*(u16 *)((s32)o + 0x94) << 2) + 0x210);
                 q2 = (FxEvent *)((r2->b1 ? 4 : 0) * 16 +
-                                 (r2->x6 * 12 +
-                                         (r2->x5 * 4 + ((s32)((u8 *)(r2->x4 * 20) + (s32)r2)))) +
+                                 (r2->x6 * 12 + (r2->x5 * 4 + ((s32)((u8 *)(r2->mod_count * 20) +
+                                                                      (s32)r2)))) +
                                  0x108);
                 Fx_GetWorldMatrix(o, &M);
                 sceVu0CopyVector(&M.m[3], &hit->s.a);
@@ -124,7 +124,7 @@ s32 Attack_SpawnHitEffect(FxParticle *o, Actor *a, s32 a2, AttackHit *hit, s32 m
         rec = ((FxEmitter **)(*(s8 **)((s32)o + 0x90) + 0x210))[*(u16 *)((s32)o + 0x94)];
         n4 = rec->b1 ? 4 : 0;
         n4 <<= 4;
-        n4 += rec->x6 * 12 + (rec->x5 * 4 + ((s32)((u8 *)(rec->x4 * 20) + (s32)rec)));
+        n4 += rec->x6 * 12 + (rec->x5 * 4 + ((s32)((u8 *)(rec->mod_count * 20) + (s32)rec)));
         q = (FxEvent *)(n4 + 0x108);
         Fx_GetWorldMatrix(o, &M2);
         sceVu0CopyVector(&M2.m[3], &hit->s.a);

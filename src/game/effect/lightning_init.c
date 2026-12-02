@@ -3,7 +3,7 @@
 #define W(o) (*(u32 *)((u8 *)p + (o)))
 #define D(o) (*(u64 *)((u8 *)p + (o)))
 
-void Lightning_Init(void *p_in) {
+void LightTex_InitPacket(void *p_in) {
     s8 *p = (s8 *)p_in;
 
     memset(p, 0, 0x4E0);

@@ -82,7 +82,7 @@ static inline s32 Proj_GetOwnerInline(FxParticle *fx) {
 void Proj_AttachToBone(FxParticle *fx, f32 dt) {
     Vec v;
     s32 owner;
-    u8 bone = fx->unk_60[0];
+    u8 bone = fx->params[0];
 
     owner = Proj_GetOwnerInline(fx);
     if (owner && Actor_GetBoneWorldMatrix(owner, bone, &fx->m)) {
@@ -99,7 +99,7 @@ void Proj_AttachToBoneB(FxParticle *fx) {
     s32 *owner_ref;
     s32 owner;
 
-    bone = fx->unk_60[0];
+    bone = fx->params[0];
     owner_ref = fx->inst->owner;
     owner = owner_ref ? *owner_ref : 0;
     if (owner && Actor_GetBoneWorldMatrix(owner, bone, &fx->m)) {
@@ -139,7 +139,7 @@ static inline s32 Proj_OwnerValid(FxParticle *fx) {
     if (owner == 0) {
         return 0;
     }
-    bone = Actor_GetBone(owner, (u32)fx->unk_50.y);
+    bone = Actor_GetBone(owner, (u32)fx->param_vec.y);
     if (bone == 0 || bone->flags.detached) {
         return 0;
     }
@@ -187,7 +187,7 @@ void Proj_UpdateHoming(FxParticle *fx, f32 dt) {
         fx->life = fx->b1 = 0;
         return;
     }
-    Mtx_FromTransform(&fx->m, &Actor_GetBone(Proj_GetOwnerInline(fx), (u32)fx->unk_50.y)->m);
+    Mtx_FromTransform(&fx->m, &Actor_GetBone(Proj_GetOwnerInline(fx), (u32)fx->param_vec.y)->m);
     sceVu0CopyVector(fx, &fx->m.m[3]);
     sceVu0CopyVector(&fx->m.m[3], &vec_origin);
     sceVu0ApplyMatrix(&offset, &fx->m, &fx->inst->nodes[fx->node].sample.v[0].x);
@@ -201,22 +201,22 @@ void Proj_UpdateHoming(FxParticle *fx, f32 dt) {
             has_player ? &player_sbss_002022E4->body->ctl.pos : &vec_origin, &yaw, 0);
     heading = atan2f(fx->m.m[2].x, fx->m.m[2].z);
     yaw += heading;
-    if (PI < fabsf(yaw - fx->unk_B0.y)) {
-        if (yaw < fx->unk_B0.y) {
+    if (PI < fabsf(yaw - fx->work.y)) {
+        if (yaw < fx->work.y) {
             wrap = TWO_PI;
         } else {
             wrap = -TWO_PI;
         }
         yaw += wrap;
     }
-    yaw -= fx->unk_B0.y;
-    max_turn = dt * (fx->unk_50.x ? 0.0174499992f * fx->unk_50.x : 0.0f);
+    yaw -= fx->work.y;
+    max_turn = dt * (fx->param_vec.x ? 0.0174499992f * fx->param_vec.x : 0.0f);
     if (max_turn < fabsf(yaw)) {
         yaw = max_turn * (f32)(yaw < 0.0f ? -1 : 1);
     }
-    fx->unk_B0.y = yaw = yaw + fx->unk_B0.y;
-    fx->unk_B0.x += fx->unk_60[0] * dt;
-    pitch = atan2f(fx->unk_B0.x, 190.0f);
+    fx->work.y = yaw = yaw + fx->work.y;
+    fx->work.x += fx->params[0] * dt;
+    pitch = atan2f(fx->work.x, 190.0f);
     sceVu0RotMatrixX(&rot, &mtx_identity, WRAP(pitch));
     sceVu0RotMatrixY(&rot, &rot, WRAP(yaw));
     sceVu0CopyMatrix(&fx->m, &rot);
@@ -230,10 +230,10 @@ void Proj_UpdateHoming(FxParticle *fx, f32 dt) {
     sceVu0ScaleVector(&beam_end, &fx->m.m[1], pitch);
     sceVu0AddVector(&beam_end, &beam_end, &fx->pos);
     target = player_sbss_002022E4;
-    if (Proj_FindTarget(fx, &beam_end, target, &part_idx, 0, fx->unk_50.z)) {
+    if (Proj_FindTarget(fx, &beam_end, target, &part_idx, 0, fx->param_vec.z)) {
         Proj_SpawnAttack(fx->inst, target, (u8)part_idx, 0x2B);
         fx->life = fx->b1 = 0;
-        sfx_id = (s32)fx->unk_60[3];
+        sfx_id = (s32)fx->params[3];
         if (sfx_id != 0) {
             sfx = (s8 *)Sfx_Spawn(sfx_id, 0, 1, 0);
             if (sfx != 0) {
@@ -245,7 +245,7 @@ void Proj_UpdateHoming(FxParticle *fx, f32 dt) {
         }
     }
     if (fx->state.w == 0) {
-        new_state.child = Sfx_Spawn((s32)fx->unk_60[2], 0, 0, 0);
+        new_state.child = Sfx_Spawn((s32)fx->params[2], 0, 0, 0);
         fx->state.w = new_state.w;
     }
     if (fx->state.w != 0) {
@@ -274,7 +274,7 @@ static inline s32 Proj_OwnerValidB(FxParticle *fx) {
     if (owner == 0) {
         return 0;
     }
-    bone = Actor_GetBone((s32)owner, (u32)fx->unk_50.y);
+    bone = Actor_GetBone((s32)owner, (u32)fx->param_vec.y);
     if (bone == 0 || bone->flags.detached) {
         return 0;
     }
@@ -309,11 +309,11 @@ void Proj_Update(FxParticle *fx) {
         fx->life = (f32)(u32)(fx->b1 = 0);
         return;
     }
-    bone = Actor_GetBone((s32)(Proj_GetOwnerPtr(fx)), (u32)fx->unk_50.y);
-    fx->unk_50.w = 1.0f;
-    fx->unk_B0.x = fx->unk_60[1];
+    bone = Actor_GetBone((s32)(Proj_GetOwnerPtr(fx)), (u32)fx->param_vec.y);
+    fx->param_vec.w = 1.0f;
+    fx->work.x = fx->params[1];
     fx->state.w = 0;
     Mtx_FromTransform(&mtx, &bone->m);
-    fx->unk_B0.y = yaw = atan2f(mtx.m[2].x, mtx.m[2].z);
+    fx->work.y = yaw = atan2f(mtx.m[2].x, mtx.m[2].z);
     Proj_UpdateHoming(fx, 0.0f);
 }

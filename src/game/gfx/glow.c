@@ -43,7 +43,7 @@ void Glow_Reset(void) {
     for (i = 0; i < 0x100; i++) {
         e = &glows[i];
         if (e->used) {
-            sceVu0CopyVector(e->regs[sfx_all_sbss_00201F2C].pos, e->pos);
+            sceVu0CopyVector(e->regs[gs_dbuff_index].pos, e->pos);
         }
     }
 }
@@ -53,7 +53,7 @@ void Glow_GetParams(s32 i, Vec *pos, Vec *color, f32 *radius, f32 *height) {
 
     g = &glows[i];
     sceVu0CopyVector(pos, g->pos);
-    sceVu0CopyVector(color, g->regs[sfx_all_sbss_00201F2C].color);
+    sceVu0CopyVector(color, g->regs[gs_dbuff_index].color);
     if (radius != NULL) {
         *radius = g->radius;
     }
@@ -109,7 +109,7 @@ s32 Glow_DrawList(s32 n, s32 *ids) {
             p = (Qword *)GsPkt_Alloc(1);
             t.q = 0;
             t.w[0] = 0x30000002;
-            t.w[1] = (u32)&base->regs[sfx_all_sbss_00201F2C];
+            t.w[1] = (u32)&base->regs[gs_dbuff_index];
             t.w[3] = k | 0x6C020000;
             p->q = t.q;
             i++;
@@ -140,7 +140,7 @@ s32 Glow_FindNear(s64 kinds, s32 max, s32 *ids, Vec *pos, s32 unused) {
                 id = fp[1];
                 e = &glows[id];
                 r = e->radius + pos->w;
-                if (Vec_DistSq(e->regs[sfx_all_sbss_00201F2C].pos, pos) < r * r) {
+                if (Vec_DistSq(e->regs[gs_dbuff_index].pos, pos) < r * r) {
                     ids[n++] = id;
                     if (n == max) {
                         return n;

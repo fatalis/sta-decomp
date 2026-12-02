@@ -2,7 +2,7 @@
 #include "sdk/string.h"
 
 static inline s32 wd_ScreenFx_DrawBlurPasses(void) {
-    return sfx_all_sbss_00201F2C ? 0 : 0x1180;
+    return gs_dbuff_index ? 0 : 0x1180;
 }
 
 void ScreenFx_DrawBlurPasses(s32 w, s32 h, f32 *c) {
@@ -287,7 +287,7 @@ void ScreenFx_DrawSprite(Word2 *a0, u32 a1, u32 a2, MdlOverlay *a3) {
 }
 
 static inline s32 wd_ScreenFx_DrawLetterbox(void) {
-    return sfx_all_sbss_00201F2C ? 0 : 0x1180;
+    return gs_dbuff_index ? 0 : 0x1180;
 }
 
 void ScreenFx_DrawLetterbox(void) {

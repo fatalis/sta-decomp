@@ -45,8 +45,8 @@ void Enemy_ScatterPart(Actor *a, u8 idx) {
     k = a->part_defs[idx]->bone;
     h = *a->body->inst;
     sz = h->bone_count * 0x140 + 0x200;
-    na = (u8 *)((s32)h->data + sfx_all_sbss_00201F2C * sz);
-    nb = (u8 *)((s32)h->data + !sfx_all_sbss_00201F2C * sz);
+    na = (u8 *)((s32)h->data + gs_dbuff_index * sz);
+    nb = (u8 *)((s32)h->data + !gs_dbuff_index * sz);
     off = (k + 1) * 0x140;
     f = (MdlBoneFlags *)(na + off + 0x1F8);
     if (!f->detached) {

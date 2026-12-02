@@ -101,8 +101,7 @@ void Actor_UpdateBones(Actor *actor) {
     done = 0;
     inst = actor->body->ctl.inst;
     ctl = &actor->body->ctl;
-    bones = ((MdlFrame *)((s32)inst->data +
-                          sfx_all_sbss_00201F2C * (inst->bone_count * 0x140 + 0x200)))
+    bones = ((MdlFrame *)((s32)inst->data + gs_dbuff_index * (inst->bone_count * 0x140 + 0x200)))
                     ->bones;
     delay = inst->b6;
     if (delay) {
@@ -252,8 +251,7 @@ void Actor_OffsetColliders(Actor *actor, Vec *offset) {
         }
     }
     inst = actor->body->ctl.inst;
-    bone = ((MdlFrame *)((s32)inst->data +
-                         sfx_all_sbss_00201F2C * (inst->bone_count * 0x140 + 0x200)))
+    bone = ((MdlFrame *)((s32)inst->data + gs_dbuff_index * (inst->bone_count * 0x140 + 0x200)))
                    ->bones;
     sceVu0AddVector(&bone[1].base.m[3], &bone[1].base.m[3], offset);
     i = 1;
@@ -867,8 +865,7 @@ void Combat_UpdateAttack(MdlInst *inst, s32 motion, u8 bone, MdlMotionEvent *ev,
 
     actor = ActorList_GetCount();
     part = Enemy_GetPart(actor, actor->unk_82[bone + 0x18]);
-    frame = (MdlFrame *)((s32)inst->data +
-                         sfx_all_sbss_00201F2C * (inst->bone_count * 0x140 + 0x200));
+    frame = (MdlFrame *)((s32)inst->data + gs_dbuff_index * (inst->bone_count * 0x140 + 0x200));
     seg = &part->unk_20.m[2];
     values = &params[ev->param].f + ev->offset;
     sceVu0CopyVector(&part->unk_60, seg);

@@ -19,12 +19,14 @@ static inline FxEmitter *getHBase(FxInstance **pb, u16 *pi) {
 }
 
 static inline FxHitRule *getB(FxEmitter *h) {
-    return (FxHitRule *)(h->x6 * 12 + (h->x5 * 4 + (u32)((u8 *)(h->x4 * 20) + (s32)h)) + 0x108);
+    return (FxHitRule *)(h->x6 * 12 + (h->x5 * 4 + (u32)((u8 *)(h->mod_count * 20) + (s32)h)) +
+                         0x108);
 }
 
 static inline FxEvent *getE(FxEmitter *h) {
     return (FxEvent *)((h->b1 ? 4 : 0) * 16 +
-                       (h->x6 * 12 + (h->x5 * 4 + (u32)((u8 *)(h->x4 * 20) + (s32)h))) + 0x108);
+                       (h->x6 * 12 + (h->x5 * 4 + (u32)((u8 *)(h->mod_count * 20) + (s32)h))) +
+                       0x108);
 }
 
 static inline void run(FxParticle *a0, CollHit *a1, FxInstance **pb, u16 *pi, s32 id, s32 i) {
@@ -40,7 +42,7 @@ static inline void run(FxParticle *a0, CollHit *a1, FxInstance **pb, u16 *pi, s3
     h = getH(pb, pi);
     n = h->b1 ? 4 : 0;
     n <<= 4;
-    n += h->x6 * 12 + (h->x5 * 4 + (u32)((u8 *)(h->x4 * 20) + (s32)h));
+    n += h->x6 * 12 + (h->x5 * 4 + (u32)((u8 *)(h->mod_count * 20) + (s32)h));
     e = (FxEvent *)(n + 0x108);
     for (j = 0; j < 4; j++, e++) {
         if (e->rule == i) {

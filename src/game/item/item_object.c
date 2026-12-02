@@ -188,12 +188,12 @@ static void ItemMdl_Spawn(Obj3D *o, MdlRes **tex) {
     def = Item_GetDataInline(o->item_id);
     o->mdl = Mdl_CreateInstance(item_mdl_pool, tex, -1, -1);
     (*o->mdl)->b2 = 0;
-    saved_frame = sfx_all_sbss_00201F2C;
+    saved_frame = gs_dbuff_index;
     for (i = 0; i < 2; i++) {
-        sfx_all_sbss_00201F2C = i;
+        gs_dbuff_index = i;
         Mdl_UpdateBoneMatricesCur(*o->mdl, o);
     }
-    sfx_all_sbss_00201F2C = saved_frame;
+    gs_dbuff_index = saved_frame;
     o->unk_A8.f.b1 = 0;
     o->unk_A8.f.b0 = 1;
     o->unk_A8.f.b7 = 1;
@@ -405,14 +405,14 @@ static void ItemObj_DrawAll(Obj3D *o, s32 (*filter)(MdlInst **, MdlDrawMode), s3
 
     if (o->item_id != -1 && o->unk_A8.f.b0) {
         if (o->sfx != NULL) {
-            Sfx_SetFlag(o->sfx, 0);
+            Sfx_SetEnabled(o->sfx, 0);
         }
         if (o->sfx_weapon != NULL) {
-            Sfx_SetFlag(o->sfx_weapon, 0);
+            Sfx_SetEnabled(o->sfx_weapon, 0);
         }
         for (i = 0; i < 4; i++) {
             if (o->sfx_armour[i / 2][i % 2] != NULL) {
-                Sfx_SetFlag(o->sfx_armour[i / 2][i % 2], 0);
+                Sfx_SetEnabled(o->sfx_armour[i / 2][i % 2], 0);
             }
         }
         if (o->unk_A8.f.b7 && !filter(o->mdl, o->draw_mode) &&
@@ -428,21 +428,21 @@ static void ItemObj_DrawAll(Obj3D *o, s32 (*filter)(MdlInst **, MdlDrawMode), s3
                 blend->translucent = 1;
             }
             if (o->sfx != NULL) {
-                Sfx_SetFlag(o->sfx, 1);
+                Sfx_SetEnabled(o->sfx, 1);
                 if (o->unk_A8.f.b2) {
-                    Sfx_SetOwnerFlag(o->sfx, 1);
+                    Sfx_SetDrawLayer(o->sfx, 1);
                 }
             }
             if (o->sfx_weapon != NULL && Player_IsCrouching()) {
-                Sfx_SetFlag(o->sfx_weapon, 1);
-                Sfx_SetOwnerFlag(o->sfx_weapon, 1);
+                Sfx_SetEnabled(o->sfx_weapon, 1);
+                Sfx_SetDrawLayer(o->sfx_weapon, 1);
             }
             for (i = 0; i < 4; i++) {
                 fx = &o->sfx_armour[i / 2][i % 2];
                 if (*fx != NULL) {
-                    Sfx_SetFlag(*fx, 1);
+                    Sfx_SetEnabled(*fx, 1);
                     if (o->unk_A8.f.b2) {
-                        Sfx_SetOwnerFlag(*fx, 1);
+                        Sfx_SetDrawLayer(*fx, 1);
                     }
                 }
             }

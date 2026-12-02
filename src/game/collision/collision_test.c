@@ -67,7 +67,7 @@ void Coll_QueryMapCells(CollHit *hit, MdlInst *inst, CollSegment *ray, u8 mask, 
         }
         for (part = skip != 0; part < inst->bone_count; part++) {
             frame = (MdlFrame *)((s32)inst->data +
-                                 sfx_all_sbss_00201F2C * (inst->bone_count * 0x140 + 0x200));
+                                 gs_dbuff_index * (inst->bone_count * 0x140 + 0x200));
             if (area) {
                 part_state = &area->part_states[part];
                 if (!part_state->flags.f.b0) {

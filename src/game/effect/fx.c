@@ -6,202 +6,202 @@
 #include "sdk/libvu0.h"
 #include "game/gfx.h"
 
-FxStripCache vibration_bss_003174F0;
-Texture *fx_sbss_00201FA0;
-s32 fx_sbss_00201F9C;
-s32 fx_sbss_00201F98;
-FxStrip *fx_sbss_00201F94;
+LightTexCache light_tex_cache;
+Texture *light_tex_vram;
+s32 light_tex_calls;
+s32 light_tex_tbp;
+LightTex *light_tex_bound;
 
-FxParticle *Fx_GetParent(FxParticle *o) {
-    u16 i;
+FxParticle *Fx_GetParent(FxParticle *part) {
+    u16 idx;
 
-    i = o->parent;
-    if (i == 0xFFFF) {
+    idx = part->parent;
+    if (idx == 0xFFFF) {
         return NULL;
     }
-    return &sfx_system_sbss_00201FC0[i];
+    return &fx_particles[idx];
 }
 
-static inline FxParticle *get(u16 id) {
+static inline FxParticle *Fx_ParticleInline(u16 id) {
     if (id == 0xFFFF) {
         return 0;
     }
-    return &sfx_system_sbss_00201FC0[id];
+    return &fx_particles[id];
 }
 
-void Fx_GetWorldMatrix(FxParticle *o, Mtx *out) {
-    Vec v;
-    Mtx r;
-    Mtx p;
-    FxParticle *q;
+void Fx_GetWorldMatrix(FxParticle *part, Mtx *out) {
+    Vec axis;
+    Mtx spin;
+    Mtx parent_mtx;
+    FxParticle *parent;
 
-    sceVu0CopyMatrix(out, &o->m);
-    sceVu0CopyVector(&out->m[3], &o->pos);
+    sceVu0CopyMatrix(out, &part->m);
+    sceVu0CopyVector(&out->m[3], &part->pos);
     out->m[3].w = 1.0f;
-    if (o->angle != 0.0f) {
-        sceVu0CopyVector(&v, o->unk_30);
-        v.w = 0.0f;
-        Mtx_AxisAngle(&r, &v, o->angle);
-        sceVu0MulMatrix(out, out, &r);
+    if (part->angle != 0.0f) {
+        sceVu0CopyVector(&axis, part->spin);
+        axis.w = 0.0f;
+        Mtx_AxisAngle(&spin, &axis, part->angle);
+        sceVu0MulMatrix(out, out, &spin);
     }
-    if (o->local) {
-        q = get(o->parent);
-        if (q != 0) {
-            Fx_GetWorldMatrix(q, &p);
+    if (part->local) {
+        parent = Fx_ParticleInline(part->parent);
+        if (parent != 0) {
+            Fx_GetWorldMatrix(parent, &parent_mtx);
         } else {
-            sceVu0CopyMatrix(&p, &o->inst->m);
+            sceVu0CopyMatrix(&parent_mtx, &part->inst->m);
         }
-        sceVu0MulMatrix(out, &p, out);
+        sceVu0MulMatrix(out, &parent_mtx, out);
     }
 }
 
-static inline FxParticle *parent(FxParticle *o) {
-    u16 i = o->parent;
+static inline FxParticle *Fx_ParentInline(FxParticle *part) {
+    u16 idx = part->parent;
 
-    if (i == 0xFFFF) {
+    if (idx == 0xFFFF) {
         return 0;
     }
-    return &sfx_system_sbss_00201FC0[i];
+    return &fx_particles[idx];
 }
 
-static inline void G(FxParticle *o, Vec *out) {
-    FxParticle *p;
-    Vec v;
-    Mtx m4;
+static inline void Fx_WorldVelInline(FxParticle *part, Vec *out) {
+    FxParticle *parent;
+    Vec parent_vel;
+    Mtx parent_mtx;
 
-    p = Fx_GetParent(o);
-    if (o->local && p) {
-        Fx_GetWorldMatrix(p, &m4);
-        Fx_GetWorldPos(p, &v);
-        sceVu0ApplyMatrix(out, &m4, &o->vel);
-        sceVu0AddVector(out, out, &v);
+    parent = Fx_GetParent(part);
+    if (part->local && parent) {
+        Fx_GetWorldMatrix(parent, &parent_mtx);
+        Fx_GetWorldVel(parent, &parent_vel);
+        sceVu0ApplyMatrix(out, &parent_mtx, &part->vel);
+        sceVu0AddVector(out, out, &parent_vel);
     } else {
-        sceVu0CopyVector(out, &o->vel);
+        sceVu0CopyVector(out, &part->vel);
     }
 }
 
-void Fx_GetWorldPos(FxParticle *o, Vec *out) {
-    FxParticle *p3;
-    FxParticle *p1;
-    FxParticle *p2;
-    Vec w;
-    Mtx m1;
-    Vec u;
-    Mtx m2;
-    Vec t;
-    Mtx m3;
+void Fx_GetWorldVel(FxParticle *part, Vec *out) {
+    FxParticle *parent3;
+    FxParticle *parent;
+    FxParticle *parent2;
+    Vec parent_vel;
+    Mtx parent_mtx;
+    Vec parent2_vel;
+    Mtx parent2_mtx;
+    Vec parent3_vel;
+    Mtx parent3_mtx;
 
-    p1 = parent(o);
-    if (o->local && p1) {
-        Fx_GetWorldMatrix(p1, &m1);
-        p2 = parent(p1);
-        if (p1->local && p2) {
-            Fx_GetWorldMatrix(p2, &m2);
-            p3 = parent(p2);
-            if (p2->local && p3) {
-                Fx_GetWorldMatrix(p3, &m3);
-                G(p3, &t);
-                sceVu0ApplyMatrix(&u, &m3, &p2->vel);
-                sceVu0AddVector(&u, &u, &t);
+    parent = Fx_ParentInline(part);
+    if (part->local && parent) {
+        Fx_GetWorldMatrix(parent, &parent_mtx);
+        parent2 = Fx_ParentInline(parent);
+        if (parent->local && parent2) {
+            Fx_GetWorldMatrix(parent2, &parent2_mtx);
+            parent3 = Fx_ParentInline(parent2);
+            if (parent2->local && parent3) {
+                Fx_GetWorldMatrix(parent3, &parent3_mtx);
+                Fx_WorldVelInline(parent3, &parent3_vel);
+                sceVu0ApplyMatrix(&parent2_vel, &parent3_mtx, &parent2->vel);
+                sceVu0AddVector(&parent2_vel, &parent2_vel, &parent3_vel);
             } else {
-                sceVu0CopyVector(&u, &p2->vel);
+                sceVu0CopyVector(&parent2_vel, &parent2->vel);
             }
-            sceVu0ApplyMatrix(&w, &m2, &p1->vel);
-            sceVu0AddVector(&w, &w, &u);
+            sceVu0ApplyMatrix(&parent_vel, &parent2_mtx, &parent->vel);
+            sceVu0AddVector(&parent_vel, &parent_vel, &parent2_vel);
         } else {
-            sceVu0CopyVector(&w, &p1->vel);
+            sceVu0CopyVector(&parent_vel, &parent->vel);
         }
-        sceVu0ApplyMatrix(out, &m1, &o->vel);
-        sceVu0AddVector(out, out, &w);
+        sceVu0ApplyMatrix(out, &parent_mtx, &part->vel);
+        sceVu0AddVector(out, out, &parent_vel);
     } else {
-        sceVu0CopyVector(out, &o->vel);
+        sceVu0CopyVector(out, &part->vel);
     }
 }
 
-static inline FxStrip *find(s32 id) {
+static inline LightTex *LightTex_Find(s32 key) {
     u32 i;
 
-    for (i = 0; i < vibration_bss_003174F0.count[sfx_all_sbss_00201F2C]; i++) {
-        if (vibration_bss_003174F0.strips[sfx_all_sbss_00201F2C][i].id == id) {
-            return &vibration_bss_003174F0.strips[sfx_all_sbss_00201F2C][i];
+    for (i = 0; i < light_tex_cache.count[gs_dbuff_index]; i++) {
+        if (light_tex_cache.textures[gs_dbuff_index][i].id == key) {
+            return &light_tex_cache.textures[gs_dbuff_index][i];
         }
     }
     return 0;
 }
 
-/* Fx_DrawSprites reaches a new strip from the start of its 0x4E0-byte row in the cache
- * (the strips start 0x10 into the cache); &strips[k][n] gives other register use. */
+/* LightTex_Bind reaches a new light texture from the start of its 0x4E0-byte row in the
+ * cache (they start 0x10 into the cache); &strips[k][n] gives other register use. */
 typedef struct {
     u8 pad[0x10];
     u8 s[0x4D0];
-} FxStripRow;
+} LightTexRow;
 
-s32 Fx_DrawSprites(u32 a0, s32 a1_in, Vec *a2_in) {
-    u8 *a1 = (u8 *)a1_in;
-    s32 a2 = (s32)a2_in;
-    s32 id;
-    FxStrip *e;
-    FxStripRow *r;
-    Qword *p;
+s32 LightTex_Bind(u32 params, s32 lights_in, Vec *color_in) {
+    u8 *lights = (u8 *)lights_in;
+    s32 color = (s32)color_in;
+    s32 key;
+    LightTex *tex;
+    LightTexRow *row;
+    Qword *pkt;
 
-    id = (s32)Fx_HashKey(a0, a1, a2);
-    e = find(id);
-    if (e) {
-        if (fx_sbss_00201F94 != e) {
-            Qword q;
+    key = (s32)LightTex_HashKey(params, lights, color);
+    tex = LightTex_Find(key);
+    if (tex) {
+        if (light_tex_bound != tex) {
+            Qword tag;
 
-            p = (Qword *)GsPkt_Alloc(1);
-            q.q = 0;
-            q.w[0] = 0x50000000;
-            q.w[1] = (u32)((u8 *)e + 0x20);
-            *p = q;
-            fx_sbss_00201F9C++;
+            pkt = (Qword *)GsPkt_Alloc(1);
+            tag.q = 0;
+            tag.w[0] = 0x50000000;
+            tag.w[1] = (u32)((u8 *)tex + 0x20);
+            *pkt = tag;
+            light_tex_calls++;
         }
     } else {
-        Qword q;
+        Qword tag;
         union {
             u32 w;
             u8 b[4];
-        } col;
+        } param_bytes;
 
-        col.w = a0;
-        r = &((FxStripRow(*)[64]) &
-                vibration_bss_003174F0)[sfx_all_sbss_00201F2C]
-                                       [vibration_bss_003174F0.count[sfx_all_sbss_00201F2C]];
-        e = (FxStrip *)r->s;
-        ((FxStrip *)r->s)->unk_50 = ((u64)fx_sbss_00201F98 << 32) | ((u64)1 << 48);
-        ((FxStrip *)r->s)->unk_4C0 = (s64)fx_sbss_00201F98 | (0x10004000 | ((u64)5 << 32));
-        e->color[0] = col.b[0] / 9.0f;
-        e->color[1] = col.b[1] / 9.0f;
-        e->color[2] = col.b[2] / 9.0f;
-        e->color[3] = col.b[3] / 9.0f;
-        Lightning_BuildStrip(e, e->strip, (Vec *)(a1 + 0x10), (Vec *)(a1 + 0x50), (Vec *)a2);
-        vibration_bss_003174F0.count[sfx_all_sbss_00201F2C]++;
-        e->id = id;
-        p = (Qword *)GsPkt_Alloc(1);
-        q.q = 0;
-        q.w[0] = 0x50000000;
-        q.w[1] = (u32)((u8 *)e + 0x20);
-        *p = q;
-        fx_sbss_00201F9C++;
+        param_bytes.w = params;
+        row = &((LightTexRow(*)[64]) &
+                light_tex_cache)[gs_dbuff_index][light_tex_cache.count[gs_dbuff_index]];
+        tex = (LightTex *)row->s;
+        ((LightTex *)row->s)->bitbltbuf = ((u64)light_tex_tbp << 32) | ((u64)1 << 48);
+        ((LightTex *)row->s)->tex0 = (s64)light_tex_tbp | (0x10004000 | ((u64)5 << 32));
+        tex->params[0] = param_bytes.b[0] / 9.0f;
+        tex->params[1] = param_bytes.b[1] / 9.0f;
+        tex->params[2] = param_bytes.b[2] / 9.0f;
+        tex->params[3] = param_bytes.b[3] / 9.0f;
+        LightTex_Build(
+                tex, tex->texels, (Vec *)(lights + 0x10), (Vec *)(lights + 0x50), (Vec *)color);
+        light_tex_cache.count[gs_dbuff_index]++;
+        tex->id = key;
+        pkt = (Qword *)GsPkt_Alloc(1);
+        tag.q = 0;
+        tag.w[0] = 0x50000000;
+        tag.w[1] = (u32)((u8 *)tex + 0x20);
+        *pkt = tag;
+        light_tex_calls++;
     }
-    fx_sbss_00201F94 = e;
+    light_tex_bound = tex;
     return 1;
 }
 
-void Fx_ResetSpriteCount(void) {
-    fx_sbss_00201F94 = 0;
+void LightTex_ResetBound(void) {
+    light_tex_bound = 0;
 }
 
-void Fx_FreeSpriteBuffer(void) {
-    Tex_Release(fx_sbss_00201FA0);
-    fx_sbss_00201FA0 = NULL;
+void LightTex_ReleaseVram(void) {
+    Tex_Release(light_tex_vram);
+    light_tex_vram = NULL;
 }
 
-void Fx_BeginFrame(void) {
-    ((s32 *)&vibration_bss_003174F0)[sfx_all_sbss_00201F2C] = 0;
-    fx_sbss_00201F94 = 0;
-    fx_sbss_00201F9C = 0;
-    fx_sbss_00201FA0 = Tex_Resident(4, 0, 0);
-    fx_sbss_00201F98 = fx_sbss_00201FA0->vram_base;
+void LightTex_BeginFrame(void) {
+    ((s32 *)&light_tex_cache)[gs_dbuff_index] = 0;
+    light_tex_bound = 0;
+    light_tex_calls = 0;
+    light_tex_vram = Tex_Resident(4, 0, 0);
+    light_tex_tbp = light_tex_vram->vram_base;
 }

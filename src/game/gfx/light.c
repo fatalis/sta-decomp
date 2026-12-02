@@ -52,11 +52,11 @@ void Fog_ApplyDefault(void) {
     q.q = 0;
     p = (Qword *)GsPkt_Alloc(1);
     q.w[0] = 0x30000001;
-    q.w[1] = (u32)&light_bss_0030A2D0.fog[sfx_all_sbss_00201F2C];
+    q.w[1] = (u32)&light_bss_0030A2D0.fog[gs_dbuff_index];
     q.w[3] = 0x6C010059;
     p->q = q.q;
     GsPkt_Commit();
-    sceVu0CopyVector(&c, &light_bss_0030A2D0.fog[sfx_all_sbss_00201F2C].color);
+    sceVu0CopyVector(&c, &light_bss_0030A2D0.fog[gs_dbuff_index].color);
     GsPkt_BeginAD();
     r = (u64)(255.0f * c.x);
     g = (u64)(255.0f * c.y);
@@ -76,8 +76,8 @@ void Light_UpdateModel(void *a0, s32 mask) {
     Vec d;
     Vec c;
 
-    h = &light_bss_0030A2D0.fog[sfx_all_sbss_00201F2C].params;
-    h2 = &light_bss_0030A2D0.fog[sfx_all_sbss_00201F2C].color;
+    h = &light_bss_0030A2D0.fog[gs_dbuff_index].params;
+    h2 = &light_bss_0030A2D0.fog[gs_dbuff_index].color;
     sceVu0CopyVector(light_bss_0030A2D0.accum.color, &vec_zero);
     sceVu0CopyVector(light_bss_0030A2D0.accum.range, &vec_zero);
     sceVu0CopyMatrix(light_bss_0030A290, a0);

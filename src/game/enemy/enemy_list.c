@@ -773,9 +773,9 @@ static void Enemy_SetVisible(Actor *arg0, s32 arg1, s32 arg2) {
             s = &arg0->parts[i];
             if (s != NULL && s->sfx != NULL) {
                 if (s->unk_160.f.b2 && arg2 == 0) {
-                    Sfx_SetFlag(s->sfx, 0);
+                    Sfx_SetEnabled(s->sfx, 0);
                 } else {
-                    Sfx_SetFlag(s->sfx, arg1);
+                    Sfx_SetEnabled(s->sfx, arg1);
                 }
             }
         }
@@ -785,9 +785,9 @@ static void Enemy_SetVisible(Actor *arg0, s32 arg1, s32 arg2) {
             s = &arg0->parts[arg0->unk_9A[0][t->effects[i].part]];
             if (u->effects[i] != NULL) {
                 if (s != NULL && s->unk_160.f.b2 && arg2 == 0) {
-                    Sfx_SetFlag(u->effects[i], 0);
+                    Sfx_SetEnabled(u->effects[i], 0);
                 } else {
-                    Sfx_SetFlag(u->effects[i], arg1);
+                    Sfx_SetEnabled(u->effects[i], arg1);
                 }
             }
         }
@@ -908,7 +908,7 @@ void Enemy_Spawn(Actor **pp) {
         }
     }
     m = b->inst[0];
-    base = (MdlFrame *)(sfx_all_sbss_00201F2C * (m->bone_count * 0x140 + 0x200) + (s32)m->data);
+    base = (MdlFrame *)(gs_dbuff_index * (m->bone_count * 0x140 + 0x200) + (s32)m->data);
     Mdl_UpdateBoneMatricesCur(m, &mtx_identity);
     sceVu0CopyVector(&v0, &base->bones[b->unk_B5 + 1].m.m[3]);
     sceVu0CopyVector(&v1, &base->bones[b->unk_B4 + 1].m.m[3]);

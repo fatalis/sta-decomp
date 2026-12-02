@@ -405,7 +405,7 @@ static void Map_UpdateSfxVisibility(MapObjArea *area) {
                 entry = (MapSfxEntry *)((s8 *)area->sfx_entries + entry_off);
                 slot = (MapSfxSlot *)((s8 *)area->sfx_slots + slot_off);
                 if (slot->effect != NULL && !slot->manual_visibility) {
-                    Sfx_SetFlag(slot->effect, 0);
+                    Sfx_SetEnabled(slot->effect, 0);
                     if (entry->grp_bit < 0x20) {
                         if (group_idx == -1) {
                             if (!(player_mask & (1 << entry->grp_bit))) {
@@ -418,7 +418,7 @@ static void Map_UpdateSfxVisibility(MapObjArea *area) {
                         }
                     } else if (group_idx != -1) {
 on:
-                        Sfx_SetFlag(slot->effect, 1);
+                        Sfx_SetEnabled(slot->effect, 1);
                     }
                 }
                 i++;

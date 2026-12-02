@@ -109,7 +109,7 @@ static void Gfx_InitDisplay(void) {
     Display_BuildProjection(&display_projection, 640.0f, 1.0f, 65536.0f);
     gs_dbuff.clear1.rgbaq = gs_dbuff.clear0.rgbaq =
             (u64)1 | ((u64)0xFF << 8) | ((u64)0xFF << 16) | ((u64)0 << 24) | ((u64)1 << 32);
-    sfx_all_sbss_00201F2C = 0;
+    gs_dbuff_index = 0;
     sceGsSetDefDBuff(&gs_dbuff_ctxt2, 0, 640, 448, 3, 0x3A, 1);
     gs_dbuff_ctxt2.disp[0].dispfb.FBP = 0;
     gs_dbuff_ctxt2.disp[1].dispfb.FBP = 0x8C;
@@ -326,7 +326,7 @@ static void Frame_RenderGame(void) {
     Gfx_EndScene();
     Tex_BeginFrame();
     TexAnim_DrawAll();
-    Fx_BeginFrame();
+    LightTex_BeginFrame();
     GsPkt_SetLayerRange(0, 0);
     GsPkt_SetBaseTex(&game_main_bss_002F1800);
     GsPkt_BeginAD();
@@ -423,7 +423,7 @@ static void Frame_RenderGame(void) {
     Mdl_Nop();
     GsPkt_ResetLayer();
     Tex_UploadQueuedWrap();
-    Fx_FreeSpriteBuffer();
+    LightTex_ReleaseVram();
     TexAnim_FreeAll();
     frame_times.render = Timer_GetTicks() - start;
 }
@@ -519,7 +519,7 @@ static void Frame_UpdateGame(f32 dt) {
         ItemObj_ResetAll();
         frame_times.items = Timer_GetTicks() - start;
         start = Timer_GetTicks();
-        Sfx_CullFinished();
+        Fx_CopyLastFramePrims();
         frame_times.sfx = Timer_GetTicks() - start;
         ScreenFx_SetEnabled(1);
         Vibe_Enable(1);
@@ -696,7 +696,7 @@ static void Game_StartSession(s32 area_id) {
     s32 volume;
 
     TexAnim_Init();
-    Lightning_InitAll();
+    LightTex_InitAll();
     Glow_Init();
     Light_Init();
     PointLight_Init();

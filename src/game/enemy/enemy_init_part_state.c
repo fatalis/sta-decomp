@@ -20,10 +20,10 @@ void Enemy_InitPartState(Actor *actor, u8 index) {
 
     currentIndex = actor->part_defs[index]->bone + 1;
     currentData = (*actor->body->inst)->data;
-    currentOffset = sfx_all_sbss_00201F2C * bankSize(*actor->body->inst);
+    currentOffset = gs_dbuff_index * bankSize(*actor->body->inst);
     otherData = (*actor->body->inst)->data;
     otherIndex = actor->part_defs[index]->bone + 1;
-    otherBase = otherData + !sfx_all_sbss_00201F2C * bankSize(*actor->body->inst);
+    otherBase = otherData + !gs_dbuff_index * bankSize(*actor->body->inst);
     if (partFlags(currentData + currentOffset, currentIndex)->detached ||
             partFlags(otherBase, otherIndex)->detached) {
         u8 i;

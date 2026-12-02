@@ -73,7 +73,7 @@ s32 Attack_TraceProjectile(FxParticle *o, f32 unused1) {
         sceVu0CopyVector(&pos, &o->pos);
     }
     e = ent(pt, pi);
-    Seg_Init(&ray, &o->unk_100, &pos, (&e->mods[e->x4].x4 + e->x5)[1 + e->x6 * 3]);
+    Seg_Init(&ray, &o->prev_pos, &pos, (&e->mods[e->mod_count].x4 + e->x5)[1 + e->x6 * 3]);
     m1 = 0;
     for (i1 = 0; i1 < 4; i1++) {
         FxHitRule *c = Attack_GetParams(o) + i1;
@@ -82,7 +82,7 @@ s32 Attack_TraceProjectile(FxParticle *o, f32 unused1) {
             m1 |= Attack_GetCollFlags(c);
         }
     }
-    r3 = Map_RaycastCapsule(&o->unk_100, &pos, m1, 0, &h2);
+    r3 = Map_RaycastCapsule(&o->prev_pos, &pos, m1, 0, &h2);
     m2 = 0;
     for (i2 = 0; i2 < 4; i2++) {
         FxHitRule *c = Attack_GetParams(o) + i2;
@@ -93,8 +93,8 @@ s32 Attack_TraceProjectile(FxParticle *o, f32 unused1) {
     }
     h = Map_RaycastNearest(&ray, m2, 0, &h1);
     if (h && r3) {
-        min = Vec_Distance(h1.contact[0], &o->unk_100);
-        best = *(min < Vec_Distance(h2.contact[0], &o->unk_100) ? &h1 : &h2);
+        min = Vec_Distance(h1.contact[0], &o->prev_pos);
+        best = *(min < Vec_Distance(h2.contact[0], &o->prev_pos) ? &h1 : &h2);
     } else if (r3) {
         best = h2;
     } else if (h) {
@@ -241,7 +241,7 @@ static u8 Attack_GetHitMask(FxParticle *o) {
     r = 0;
     t = o->inst->emitters[o->node];
     {
-        s32 a = t->x4 * 20;
+        s32 a = t->mod_count * 20;
 
         e = (FxHitRule *)(t->x6 * 12 + (t->x5 * 4 + (a + (s32)t)) + 0x108);
     }
@@ -280,7 +280,7 @@ u8 Attack_GetCollFlags(FxHitRule *a) {
 
 FxHitRule *Attack_GetParams(FxParticle *a) {
     FxEmitter *t = a->inst->emitters[a->node];
-    s32 x = t->x4 * 0x14;
+    s32 x = t->mod_count * 0x14;
 
     return (FxHitRule *)(t->x6 * 0xC + (t->x5 * 4 + (x + (s32)t)) + 0x108);
 }

@@ -9,7 +9,7 @@ Qword screen_fx_data_001F2040[0x1] = { { .f = { 0.0f, 0.0f, 0.0f, 1.0f } } };
 Qword screen_fx_data_001F2050 = { .w = { 0, 0, 0, 0x3f800000 } };
 
 static inline s32 wd(void) {
-    return sfx_all_sbss_00201F2C ? 0 : 0x1180;
+    return gs_dbuff_index ? 0 : 0x1180;
 }
 
 void ScreenFx_DrawTint(s32 a0) {
@@ -271,7 +271,7 @@ void ScreenFx_DrawRadialBlur(ScreenFxBlur *p) {
         b.gouraud = 1;
         b.textured = 1;
         b.blend = 1;
-        k = p->buffer ? sfx_all_sbss_00201F2C : !(sfx_all_sbss_00201F2C != 0);
+        k = p->buffer ? gs_dbuff_index : !(gs_dbuff_index != 0);
         if (k == 0) {
             v = 0;
         } else if (k == 1) {
@@ -392,7 +392,7 @@ void ScreenFx_DrawMotionBlur(ScreenFxEcho *a0) {
     s32 i;
     s32 sel;
 
-    sel = a0->buffer ? sfx_all_sbss_00201F2C : !sfx_all_sbss_00201F2C;
+    sel = a0->buffer ? gs_dbuff_index : !gs_dbuff_index;
     if (sel == 0) {
         fbp = 0;
     } else if (sel == 1) {
@@ -456,7 +456,7 @@ void ScreenFx_DrawShift(s32 dx, s32 dy) {
     u8 z;
 
     {
-        s32 v = !(sfx_all_sbss_00201F2C != 0);
+        s32 v = !(gs_dbuff_index != 0);
 
         if (v == 0) {
             w = 0;

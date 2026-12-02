@@ -2,7 +2,7 @@
 #include "game/core.h"
 
 static inline s32 wd_ScreenFx_DrawFlash(void) {
-    return sfx_all_sbss_00201F2C ? 0 : 0x1180;
+    return gs_dbuff_index ? 0 : 0x1180;
 }
 
 void ScreenFx_DrawFlash(void) {
@@ -51,7 +51,7 @@ void ScreenFx_DrawFlash(void) {
 }
 
 static inline s32 wd_ScreenFx_DrawDistort(void) {
-    return sfx_all_sbss_00201F2C ? 0 : 0x1180;
+    return gs_dbuff_index ? 0 : 0x1180;
 }
 
 void ScreenFx_DrawDistort(void) {
@@ -112,7 +112,7 @@ void ScreenFx_DrawDistort(void) {
 }
 
 static inline s32 wd_ScreenFx_DrawFade(void) {
-    return sfx_all_sbss_00201F2C ? 0 : 0x1180;
+    return gs_dbuff_index ? 0 : 0x1180;
 }
 
 void ScreenFx_DrawFade(void) {
@@ -171,7 +171,7 @@ void ScreenFx_DrawBars(u8 a0) {
 
     if (a0 != 0x80) {
         GsPkt_BeginAD();
-        GsPkt_SetReg(0x4C, (s64)((sfx_all_sbss_00201F2C ? 0 : 0x1180) / 32) | 0xA0000);
+        GsPkt_SetReg(0x4C, (s64)((gs_dbuff_index ? 0 : 0x1180) / 32) | 0xA0000);
         GsPkt_SetReg(0x4E, 0x3A000118);
         GsPkt_SetReg(0x40, 0x027F0000 | ((s64)0x01BF0000 << 32));
         GsPkt_SetReg(0x47, 0x31001);

@@ -424,7 +424,7 @@ extern u32 mdl_emit_strip_d_sbss_00201F54;
 extern u32 model_emit_sbss_00201F50;
 extern u16 screen_fx_begin_sbss_00201F04;
 extern u16 screen_fx_begin_sbss_00201F08;
-extern s32 sfx_all_sbss_00201F2C;
+extern s32 gs_dbuff_index;
 extern s32 tex_resident_sbss_00202018;
 extern const s8 texture_hash_rodata_001FB910[];
 #endif

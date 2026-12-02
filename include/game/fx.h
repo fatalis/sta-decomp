@@ -1,6 +1,6 @@
-/* Effects: instances (sfx_system_bss_003407E0, 0x100 of 0xED0 bytes), the nodes of
+/* Effects: instances (sfx_instances, 0x100 of 0xED0 bytes), the nodes of
  * their data (24 of 0x80 in each) and the particles of all of them (the pool
- * sfx_system_sbss_00201FC0, 0x120 each; Fx_SpawnParticle fills one).
+ * fx_particles, 0x120 each; Fx_SpawnParticle fills one).
  * Members named xNN are not understood. */
 #ifndef GAME_FX_H
 #define GAME_FX_H
@@ -68,7 +68,7 @@ typedef struct {
         struct {
             u8 loop : 1;
             u8 aim : 1;
-            u8 b2 : 1;
+            u8 on_camera : 1;
             u8 b3 : 1;
             u8 b4 : 4;
         };
@@ -83,11 +83,11 @@ typedef struct {
         Vec v[6];
         struct {
             Vec r[4];
-            Vec x40;
-            Vec x50;
+            Vec p0;
+            Vec p1;
         };
     };
-    f32 x60, x64, x68, x6C, x70, x74;
+    f32 radius0, radius1, exp0, exp1, x70, x74;
     u8 x78[8];
 } __attribute__((aligned(16))) FxShape;
 /* How an emitter's particles are drawn (FxEmitter.draw, handed to the drawers on its own): what
@@ -102,7 +102,7 @@ typedef struct {
     u32 alpha_d : 2;
     u32 alpha_fix : 8;
     u32 pabe : 1; /* the GS PABE register */
-    u32 tex_anim : 2; /* Fx_UpdateEmitter: how the texture cells are stepped, 0 none */
+    u32 tex_anim : 2; /* Fx_UpdateParticle: how the texture cells are stepped, 0 none */
     u32 tex_w_log2 : 4; /* the texture's width, log2 */
     u32 tex_h_log2 : 4;
     u32 unk_3_7 : 1;
@@ -126,17 +126,17 @@ typedef struct {
 typedef struct {
     u16 period; /* 0x00 in frames */
     u8 x2[2];
-    u8 x4, x5, x6;
+    u8 mod_count, x5, x6;
     union { /* 0x07 */
         u8 x7;
         struct {
             u8 loop : 1;
             u8 b1 : 1;
             u8 b2 : 1;
-            u8 b3 : 1;
+            u8 face_motion : 1;
             u8 local : 1;
-            u8 b5 : 1;
-            u8 b6 : 1;
+            u8 die_with_parent : 1;
+            u8 at_origin : 1;
             u8 b7 : 1;
         };
     };
@@ -151,27 +151,27 @@ typedef struct {
     u8 xC[4];
     FxDraw draw; /* 0x10 */
     u16 curveMask; /* 0x28 */
-    u16 x2A;
-    FxCurve rate; /* 0x2C its emission rate (FxSample.rate); the curves follow in Fx_EvalTrackB's order */
-    FxCurveVec x34;
+    u16 particle_curves;
+    FxCurve rate; /* 0x2C its emission rate (FxSample.rate); the curves follow in Fx_EvalEmitterCurves's order */
+    FxCurveVec start_pos;
     FxCurve life; /* 0x44 its particles' life (FxSample.values[0]); 0: one particle at a time */
-    FxCurveVec x4C;
-    FxCurve x5C;
-    FxCurve x64;
-    FxCurve x6C;
-    FxCurveVec x74;
-    FxCurveVec x84;
-    FxCurve x94;
-    FxCurveVec x9C;
-    FxCurve xAC;
-    FxCurve xB4;
-    FxCurve xBC;
-    FxCurveVec xC4;
-    FxCurveVec xD4;
-    FxCurve xE4;
-    FxCurve xEC;
-    FxCurve xF4;
-    FxCurve xFC;
+    FxCurveVec start_vel;
+    FxCurve spread;
+    FxCurve spread_exp;
+    FxCurve inherit_vel;
+    FxCurveVec scale;
+    FxCurveVec spin_axis;
+    FxCurve spin_speed;
+    FxCurveVec color;
+    FxCurve alpha;
+    FxCurve drag;
+    FxCurve frame;
+    FxCurveVec accel;
+    FxCurveVec param_vec;
+    FxCurve param_0;
+    FxCurve param_1;
+    FxCurve param_2;
+    FxCurve param_3;
     u8 x104[4];
     FxMod mods[1]; /* 0x108 x4 of them, then x7's tables and the keys */
 } FxEmitter;
@@ -214,8 +214,8 @@ typedef struct FxEvent {
         u16 volume;
     } se[4];
 } FxEvent;
-/* What a particle draws: two per particle in sfx_all_sbss_00201FD0, the one
- * sfx_all_sbss_00201F2C picks drawn while the other is built. Sfx_DrawBillboard sends a sprite's
+/* What a particle draws: two per particle in fx_prims, the one
+ * gs_dbuff_index picks drawn while the other is built. Sfx_DrawBillboard sends a sprite's
  * to VU1 as three quadwords; a model particle keeps its instance in it. */
 typedef struct {
     f32 x, y, z; /* 0x00 */
@@ -240,7 +240,7 @@ typedef struct {
             u16 prim_lo : 10; /* Fx_SpawnParticle clears the fog bit of a model's */
             u16 b10 : 1;
             u16 b11 : 1;
-            u16 b12 : 1; /* Fx_UpdateEmitter: angle is in an odd half turn */
+            u16 b12 : 1; /* Fx_UpdateParticle: angle is in an odd half turn */
             u16 b13 : 1;
             u16 b14 : 2;
         };
@@ -268,7 +268,7 @@ typedef struct {
     FxPrim prim; /* 0x20 what its particles start from */
     FxSample sample; /* 0x50 */
 } FxNode;
-/* A running effect: one of the 0x100 in sfx_system_bss_003407E0, made by Sfx_Create from an
+/* A running effect: one of the 0x100 in sfx_instances, made by Sfx_Create from an
  * effect in a file. Node 0 is the header, nodes 1.. the emitters. */
 typedef struct FxInstance {
     Mtx m; /* 0x000 */
@@ -284,9 +284,9 @@ typedef struct FxInstance {
         struct {
             u8 active : 1;
             u8 visible : 1;
-            u8 b2 : 1;
+            u8 enabled : 1;
             u8 stop : 1;
-            u8 b4 : 1;
+            u8 released : 1;
             u8 b5 : 1;
             u8 b6 : 1;
             u8 b7 : 1;
@@ -297,9 +297,9 @@ typedef struct FxInstance {
             u8 b12 : 1;
             u8 b13 : 1;
             u8 b14 : 1;
-            u8 b15 : 1;
-            u8 b16 : 1;
-            u8 b17 : 1; /* attack is set (Sfx_SetAttack) */
+            u8 use_line : 1;
+            u8 in_range : 1;
+            u8 has_attack : 1; /* attack is set (Sfx_SetAttack) */
             u8 b18 : 1;
             u8 b19 : 1;
             u8 b20 : 1;
@@ -313,7 +313,7 @@ typedef struct FxInstance {
             u16 h2 : 1;
             u16 h3 : 1;
             u16 h4 : 1;
-            u16 h5 : 1;
+            u16 on_camera : 1;
             u16 h6 : 1;
             u16 node_count : 8;
             u16 h15 : 1;
@@ -338,21 +338,21 @@ typedef struct FxInstance {
     Attack attack; /* 0xE80 what its hits do, while b17 (FxProc_AreaDamage) */
     Vec unk_EC0;
 } FxInstance;
-extern FxInstance sfx_system_bss_003407E0[0x100];
+extern FxInstance sfx_instances[0x100];
 /* The system effect file (Sfx_InitSystem) and the models Sfx_LoadStam loaded from it. */
-extern MemPoolBlock *sfx_system_sbss_00201FE8;
-extern MdlRes **sfx_system_bss_003406E0[0x40];
-extern s32 sfx_all_bss_0033F6D0[0x400];
+extern MemPoolBlock *sfx_system_file;
+extern MdlRes **sfx_system_models[0x40];
+extern s32 sfx_system_offsets[0x400];
 extern s32 sfx_chunk_tag;
 /* A particle's own state word (FxParticle.state), as its FxProc uses it. */
 typedef union {
     u32 w;
-    struct FxInstance *
-            child; /* an effect it started (FxProc_HomingProjectile; FxProc_ReleaseChild stops it) */
+    struct FxInstance
+            *child; /* an effect it started (FxProc_UpdateBeam; FxProc_ReleaseChild stops it) */
     f32 timer; /* FxProc_AreaDamage: time since the last hit */
     struct {
         u16 target; /* the enemy's Enemy_GetAreaSpawnId, 0 none */
-        u8 to_point; /* no enemy: it flies at unk_B0 */
+        u8 to_point; /* no enemy: it flies at work */
         u8 unk_3;
     } seek; /* FxProc_InitSeekCone, FxProc_SeekEnemyInCone */
     struct {
@@ -360,17 +360,17 @@ typedef union {
         u8 unk_0_3 : 5;
     } chase; /* FxProc_ChaseEnemy */
 } FxProcState;
-/* One particle of the pool sfx_system_sbss_00201FC0 (Fx_SpawnParticle fills one). 0x20..0x87 are
- * its emitter's curves, which Fx_UpdateEmitter evaluates every frame; the FxTable procs read
- * unk_50 and unk_60 as their parameters and keep their own state from 0xA8. */
+/* One particle of the pool fx_particles (Fx_SpawnParticle fills one). 0x20..0x87 are
+ * its emitter's curves, which Fx_UpdateParticle evaluates every frame; the FxTable procs read
+ * param_vec and params as their parameters and keep their own state in state and work. */
 typedef struct {
     Vec pos; /* 0x000 */
     Vec vel; /* 0x010 */
     Vec accel; /* 0x020 added to vel every frame */
-    f32 unk_30[4]; /* [3] the speed of angle */
+    f32 spin[4]; /* xyz the axis of angle, w its speed */
     Vec color; /* 0x040 r, g, b, a: the draw record's colour */
-    Vec unk_50;
-    f32 unk_60[4];
+    Vec param_vec;
+    f32 params[4];
     Vec scale; /* 0x070 a sprite's width and height, a model's scale */
     f32 drag; /* 0x080 vel loses this percentage of itself every frame */
     f32 frame; /* 0x084 the sprite sheet cell, a model's motion frame */
@@ -382,35 +382,35 @@ typedef struct {
     u16 id; /* 0x09E own index in the pool */
     u16 parent; /* 0x0A0 index, 0xFFFF none */
     u8 pad_A2[2];
-    f32 angle; /* 0x0A4 about unk_30 */
+    f32 angle; /* 0x0A4 about spin */
     FxProcState state; /* 0x0A8 */
     u8 pad_AC[4];
     union {
-        Vec unk_B0;
+        Vec work;
         u16 hit_ids[8]; /* 0x0B0 FxProc_AreaDamage: enemies already hit, 0xFFFF free */
     };
     Mtx m; /* 0x0C0 */
-    Vec unk_100;
+    Vec prev_pos;
     s32 sound; /* 0x110 channel, -1 none */
     u8 active : 1; /* 0x114 */
     u8 b1 : 1;
     u8 dead : 1;
-    u8 b3 : 1;
-    u8 b4 : 1;
+    u8 force_color : 1;
+    u8 endless : 1;
     u8 local : 1;
-    u8 b6 : 1;
-    u8 b7 : 1;
+    u8 die_with_parent : 1;
+    u8 at_origin : 1;
     u8 pad_115[0xB];
 } FxParticle;
-extern FxParticle *sfx_system_sbss_00201FC0;
+extern FxParticle *fx_particles;
 /* What a particle does (FxEmitter.proc picks one): init when Fx_SpawnParticle makes it, update
- * every frame from Fx_UpdateEmitter, end when Sfx_UpdateInstance lets it go. */
+ * every frame from Fx_UpdateParticle, end when Fx_EndParticle lets it go. */
 typedef struct {
     void (*init)(FxParticle *o);
     void (*update)(FxParticle *o, f32 dt);
     void (*end)(FxParticle *o);
 } FxProc;
-/* Per proc, which of Fx_UpdateEmitter's own steps the proc does instead. */
+/* Per proc, which of Fx_UpdateParticle's own steps the proc does instead. */
 typedef union {
     u16 bits;
     struct {
@@ -419,32 +419,32 @@ typedef union {
         u8 faces : 1; /* turning the particle to its direction of travel */
     };
 } FxProcFlags;
-extern FxProcFlags fx_proc_flags_001F1E60[0x20];
-extern FxProc fx_proc_table_001F1EA0[29];
-FxProcFlags FxTable_GetFlags(u16 i);
-s32 FxTable_CallInit(u16 i, FxParticle *o);
-s32 FxTable_CallUpdate(u16 i, FxParticle *o, f32 dt);
-s32 FxTable_CallEnd(u16 i, FxParticle *o);
-extern FxPrim (*sfx_all_sbss_00201FD0)[2];
-/* The particle pool's lists (sfx_system_sbss_00201FD4), by particle index; 0xFFFF ends one. */
+extern FxProcFlags fx_proc_flags[0x20];
+extern FxProc fx_proc_table[29];
+FxProcFlags FxTable_GetFlags(u16 proc);
+s32 FxTable_CallInit(u16 proc, FxParticle *part);
+s32 FxTable_CallUpdate(u16 proc, FxParticle *part, f32 dt);
+s32 FxTable_CallEnd(u16 proc, FxParticle *part);
+extern FxPrim (*fx_prims)[2];
+/* The particle pool's lists (fx_links), by particle index; 0xFFFF ends one. */
 typedef struct {
     u16 prev;
     u16 next;
     u16 sibling;
 } FxLink;
-extern FxLink *sfx_system_sbss_00201FD4;
-extern u16 sfx_system_sbss_00201FD8;
-extern u16 sfx_all_sdata_00201C9C, sfx_system_sdata_00201CA0, sfx_all_sdata_00201CA4;
-extern s32 sfx_all_sbss_00201FB0;
-extern u16 fx_spawn_sbss_00201FDC;
-extern u8 sfx_all_sbss_00201FE0;
-extern s32 sfx_all_sbss_00201FE4;
-extern s32 fx_sbss_00201F98;
-extern s32 fx_sbss_00201F9C;
-extern struct Texture *fx_sbss_00201FA0;
-extern s32 sfx_all_sdata_00201C98;
-extern s32 sfx_all_sdata_00201CA8;
-extern s32 sfx_create_sdata_00201CAC;
-extern u32 sfx_system_sbss_00201FAC;
-extern s32 sfx_system_sdata_00201CB0;
+extern FxLink *fx_links;
+extern u16 fx_free_count;
+extern u16 fx_live_head, fx_free_head, fx_sorted_head;
+extern s32 sfx_live_count;
+extern u16 fx_model_count;
+extern u8 fx_freeze;
+extern s32 fx_freeze_buf;
+extern s32 light_tex_tbp;
+extern s32 light_tex_calls;
+extern struct Texture *light_tex_vram;
+extern s32 sfx_range_cull;
+extern s32 sfx_tag_list;
+extern s32 sfx_tag_effect;
+extern u32 fx_particle_max;
+extern s32 sfx_tag_emitter;
 #endif

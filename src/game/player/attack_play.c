@@ -18,7 +18,7 @@ void Attack_PlaySe(MdlInst *m, u8 bone, MdlMotionEvent *ev, MdlMotionParam *para
     MdlFrame *base;
 
     p = &params[ev->param].f + ev->offset;
-    base = (MdlFrame *)(sfx_all_sbss_00201F2C * (m->bone_count * 0x140 + 0x200) + (s32)m->data);
+    base = (MdlFrame *)(gs_dbuff_index * (m->bone_count * 0x140 + 0x200) + (s32)m->data);
     sceVu0CopyVector(&v, &base->bones[bone + 1].m.m[3]);
     Snd_PlaySeAt(ev->id, (s32)*p, &v);
 }
@@ -39,7 +39,7 @@ s8 *Attack_SpawnSfx(MdlInst *a0, MdlRes **list, s32 motion, f32 t, u8 a3, MdlMot
     EnemyType *src;
     s32 k;
 
-    s4 = (MdlFrame *)((s32)a0->data + sfx_all_sbss_00201F2C * (a0->bone_count * 0x140 + 0x200));
+    s4 = (MdlFrame *)((s32)a0->data + gs_dbuff_index * (a0->bone_count * 0x140 + 0x200));
     base = &params[e->param];
     s5 = &base[e->offset].f;
     id = base[0].i;

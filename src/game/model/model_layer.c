@@ -163,7 +163,7 @@ s32 Mdl_SetLayerForMesh(MdlInst **h, MdlDrawMode f, s32 a2) {
     MdlFrame *r;
 
     if (f.depth_sort) {
-        d = sfx_all_sbss_00201F2C;
+        d = gs_dbuff_index;
         if (h == NULL || (m = *h) == NULL) {
             r = NULL;
         } else {
@@ -379,8 +379,8 @@ void Mdl_DrawLit(MdlFrame *o, MdlLights *m, Vec *v, Mtx *at, s32 t0, s32 t1, s32
                 for (k = 0; k < (n = cnt); k++) {
                     e = Glow_Get(buf[k]);
                     r = e->radius;
-                    w = -e->regs[sfx_all_sbss_00201F2C].pos[3];
-                    sceVu0SubVector(&d, e->regs[sfx_all_sbss_00201F2C].pos, &p);
+                    w = -e->regs[gs_dbuff_index].pos[3];
+                    sceVu0SubVector(&d, e->regs[gs_dbuff_index].pos, &p);
                     d.w = 0.0f;
                     dot = sceVu0InnerProduct(&d, &d);
                     sceVu0Normalize(&d, &d);
@@ -392,7 +392,7 @@ void Mdl_DrawLit(MdlFrame *o, MdlLights *m, Vec *v, Mtx *at, s32 t0, s32 t1, s32
                     }
                     f = f * f;
                     f = f * f;
-                    sceVu0ScaleVector(&dst->col[idx], e->regs[sfx_all_sbss_00201F2C].color, f);
+                    sceVu0ScaleVector(&dst->col[idx], e->regs[gs_dbuff_index].color, f);
                     dst->dir[idx][3] = e->height;
                 }
             }
@@ -1708,7 +1708,7 @@ static void Mdl_BindTexture(MdlRes *a0, MdlInst *a1, MdlMaterial *a2, s32 a3, Md
                     m.b[2] = n.b[5] - '0';
                     m.b[1] = n.b[6] - '0';
                     m.b[0] = n.b[7] - '0';
-                    if (Fx_DrawSprites(m.w, model_layer_sbss_00201FF0, &p)) {
+                    if (LightTex_Bind(m.w, model_layer_sbss_00201FF0, &p)) {
                         f->unk_0_5 = 1;
                     }
                 }
@@ -2187,11 +2187,11 @@ void Mdl_SetBoneRotation(MdlInst *obj, s16 a1, f32 a, f32 b, f32 c) {
     v = -1.0f * (obj->unk_1C + b);
     if (v < 0.0f) {
         p = (MdlFrame *)obj->data;
-        Mdl_Animate((s8 *)p + sfx_all_sbss_00201F2C * (obj->bone_count * 0x140 + 0x200), obj,
+        Mdl_Animate((s8 *)p + gs_dbuff_index * (obj->bone_count * 0x140 + 0x200), obj,
                 obj->first_mesh, obj->bone_count, obj->motion, obj->frame);
         stride = obj->bone_count * 0x140 + 0x200;
         q = (MdlFrame *)((s8 *)p + stride);
-        r = (MdlFrame *)((s8 *)p + sfx_all_sbss_00201F2C * stride);
+        r = (MdlFrame *)((s8 *)p + gs_dbuff_index * stride);
         for (i = 0; i < obj->bone_count + 1; i++) {
             sceVu0CopyMatrix(&p->bones[i].blend_pose, &r->bones[i].base);
             sceVu0CopyMatrix(&q->bones[i].blend_pose, &r->bones[i].base);
@@ -2268,7 +2268,7 @@ void Mdl_UpdateBoneMatrices(MdlInst *h, Mtx *a1, s32 a2) {
 }
 
 void Mdl_UpdateBoneMatricesCur(MdlInst *h, Mtx *m) {
-    Mdl_UpdateBoneMatrices(h, m, sfx_all_sbss_00201F2C);
+    Mdl_UpdateBoneMatrices(h, m, gs_dbuff_index);
 }
 
 /* mtx_max_axis_scale */
@@ -2283,7 +2283,7 @@ f32 Mtx_MaxAxisScale(Mtx *m) {
 /* A MdlFrame in steps of a bone, from its start (not from its bones). */
 
 MdlFrame *Mdl_GetFrameData(MdlInst **handle) {
-    s32 k = sfx_all_sbss_00201F2C;
+    s32 k = gs_dbuff_index;
     MdlInst *h;
     MdlFrame *e;
 
@@ -2313,8 +2313,8 @@ void Mdl_ResetBones(MdlInst **h) {
     s8 *b;
     s8 *a;
 
-    a = (s8 *)get(h, sfx_all_sbss_00201F2C);
-    b = (s8 *)get(h, !sfx_all_sbss_00201F2C);
+    a = (s8 *)get(h, gs_dbuff_index);
+    b = (s8 *)get(h, !gs_dbuff_index);
     if (a == NULL || b == NULL) {
         return;
     }
@@ -2391,12 +2391,11 @@ void Mdl_BlendMotion(MdlInst *obj, u16 a1, s32 start, s32 count, f32 f, f32 g) {
     s32 i;
 
     if (g == 1.0f) {
-        Mdl_Animate((void *)((s32)obj->data +
-                             sfx_all_sbss_00201F2C * (obj->bone_count * 0x140 + 0x200)),
+        Mdl_Animate((void *)((s32)obj->data + gs_dbuff_index * (obj->bone_count * 0x140 + 0x200)),
                 obj, start, count, a1, f);
         return;
     }
-    src = (MdlFrame *)((s32)obj->data + sfx_all_sbss_00201F2C * (obj->bone_count * 0x140 + 0x200));
+    src = (MdlFrame *)((s32)obj->data + gs_dbuff_index * (obj->bone_count * 0x140 + 0x200));
     memcpy(buf, src, obj->bone_count * 0x140 + 0x200);
     Mdl_Animate(buf, obj, start, count, a1, f);
     for (i = start; i < start + count; i++) {
@@ -2408,8 +2407,8 @@ void Mdl_AnimateCur(MdlInst *a, u16 b, u8 c_in, u8 d_in, f32 f) {
     s32 c = (s32)c_in;
     s32 d = (s32)d_in;
 
-    Mdl_Animate((void *)((s32)a->data + sfx_all_sbss_00201F2C * (a->bone_count * 0x140 + 0x200)), a,
-            c, d, b, f);
+    Mdl_Animate((void *)((s32)a->data + gs_dbuff_index * (a->bone_count * 0x140 + 0x200)), a, c, d,
+            b, f);
 }
 
 void Mdl_AnimateSel(MdlInst *obj, u16 a1, s32 sel, f32 f) {
@@ -2418,7 +2417,7 @@ void Mdl_AnimateSel(MdlInst *obj, u16 a1, s32 sel, f32 f) {
 }
 
 void Mdl_AnimateWrap(MdlInst *h, u16 a, f32 f) {
-    Mdl_Animate((void *)((s32)h->data + sfx_all_sbss_00201F2C * (h->bone_count * 0x140 + 0x200)), h,
+    Mdl_Animate((void *)((s32)h->data + gs_dbuff_index * (h->bone_count * 0x140 + 0x200)), h,
             h->first_mesh, h->bone_count, a, f);
 }
 

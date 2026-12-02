@@ -116,7 +116,7 @@ void MapObj_SetSfxVisible(s32 area_id, s32 id, s32 visible) {
         MapSfxSlot *slot = &area->sfx_slots[idx];
 
         slot->manual_visibility = 1;
-        Sfx_SetFlag(slot->effect, (int)(visible));
+        Sfx_SetEnabled(slot->effect, (int)(visible));
     }
 }
 

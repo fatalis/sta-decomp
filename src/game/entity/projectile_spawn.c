@@ -11,7 +11,7 @@ void Proj_SpawnFromSource(FxInstance *fx, CollHit *hit, u32 id) {
     void *attack;
     Attack attack_buf;
 
-    if (fx->b17) {
+    if (fx->has_attack) {
         attack = &fx->attack;
     } else {
         type = EnemyType_Get((u16)id);
@@ -31,7 +31,7 @@ void Proj_SpawnAttack(FxInstance *fx, Actor *target, s32 part, u32 id) {
     void *attack;
     Attack attack_buf;
 
-    if (fx->b17) {
+    if (fx->has_attack) {
         attack = &fx->attack;
     } else {
         type = EnemyType_Get((u16)id);

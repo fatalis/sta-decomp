@@ -53,7 +53,7 @@ s32 draw_sbss_00201F3C;
 u32 gfx_upload_sbss_00201F38;
 f32 gs_packet_sbss_00201F34;
 f32 gs_packet_sbss_00201F30;
-s32 sfx_all_sbss_00201F2C;
+s32 gs_dbuff_index;
 s32 gs_packet_sbss_00201F28;
 
 static inline void push_GsPkt_ResetFrame(u64 v, u64 r) {
@@ -91,7 +91,7 @@ void GsPkt_ResetFrame(void) {
     }
     gs_packet_002F1940.tag = gs_packet_002F1940.wp;
     gs_packet_002F1940.wp += 0x20;
-    if (sfx_all_sbss_00201F2C) {
+    if (gs_dbuff_index) {
         push_GsPkt_ResetFrame(*(u64 *)&gs_dbuff.draw1.frame1, 0x4C);
         push_GsPkt_ResetFrame(gs_dbuff.draw1.scissor1, 0x40);
         push_GsPkt_ResetFrame(*(u64 *)&gs_dbuff.draw1.xyoffset1, 0x18);
@@ -163,7 +163,7 @@ void GsPkt_DrawFadeRect(s32 a0) {
     GsPkt_Flush();
     Draw_Rect(0, 0, 0x280, 0x1C0, a0);
     pop_GsPkt_DrawFadeRect();
-    Fx_ResetSpriteCount();
+    LightTex_ResetBound();
 }
 
 static inline void chk_GsPkt_DrawClearRect(void) {
@@ -220,7 +220,7 @@ void GsPkt_DrawClearRect(void) {
     GsPkt_Flush();
     Draw_Rect(0, 0, 0x280, 0x1C0, gs_packet_sdata_00201C5C);
     pop_GsPkt_DrawClearRect();
-    Fx_ResetSpriteCount();
+    LightTex_ResetBound();
 }
 
 s32 Gfx_SphereInFrustum(Vec *s_in) {
@@ -654,7 +654,7 @@ void Gfx_KickFrame(void) {
     GsPkt_CloseChain();
     Gfx_BuildViewMatrices();
     pop_Gfx_KickFrame();
-    Fx_ResetSpriteCount();
+    LightTex_ResetBound();
 }
 
 static inline void setFrustumPlane(f32 extent, f32 projection, f32 *depth, f32 *axis) {
@@ -741,10 +741,10 @@ void Gfx_FlipBuffers(void) {
         }
         gs_dbuff.clear1.rgbaq = gs_dbuff.clear0.rgbaq = (*(u32 *)&gs_packet_sdata_00201C5C);
         FlushCache(0);
-        sceGsSwapDBuff(&gs_dbuff, sfx_all_sbss_00201F2C);
+        sceGsSwapDBuff(&gs_dbuff, gs_dbuff_index);
         FlushCache(0);
-        sceGsSwapDBuff(&gs_dbuff_ctxt2, sfx_all_sbss_00201F2C);
-        sfx_all_sbss_00201F2C = !(sfx_all_sbss_00201F2C != 0);
+        sceGsSwapDBuff(&gs_dbuff_ctxt2, gs_dbuff_index);
+        gs_dbuff_index = !(gs_dbuff_index != 0);
         FlushCache(0);
     }
 }
@@ -829,7 +829,7 @@ void GsPkt_EndLayer(void) {
     } else {
         gs_packet_sbss_00201F28 = 0;
     }
-    Fx_ResetSpriteCount();
+    LightTex_ResetBound();
 }
 
 void GsPkt_EndLayerEx(s32 a) {
