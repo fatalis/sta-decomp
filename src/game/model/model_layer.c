@@ -59,24 +59,6 @@ typedef struct {
 } SV;
 
 typedef struct {
-    MdlRes *o;
-    MdlInst *p;
-    s32 i;
-    u8 *e;
-    Vec v;
-    f32 a;
-    f32 b;
-    s32 n;
-    s32 pad;
-} Rec;
-
-/* The material flag word Mdl_BindTexture fills, passed on by value. */
-typedef union {
-    F_Mdl_BindTexture f;
-    u32 w;
-} MdlDrawFlags;
-
-typedef struct {
     u16 x0, x2, x4, x6, x8;
     u8 xA, xB;
     u8 xC_0 : 3;
@@ -142,7 +124,7 @@ void Mdl_EmitMeshVu1B(
         MdlMeshHeader *pp, s8 *a1, Vec *fp, u32 n, MdlBone *mt, s32 mode, s32 off, MdlDrawFlags f);
 void Mdl_EmitPolys(MdlMeshHeader *a0, MdlBatch *a1, u8 *a2, u32 cnt, s32 off, MdlDrawFlags f);
 void Mdl_SetBlendMode(MdlDrawMode a);
-void Mdl_BindTexture(MdlRes *a0, MdlInst *a1, MdlMaterial *a2, s32 a3, F_Mdl_BindTexture *f);
+void Mdl_BindTexture(MdlRes *a0, MdlInst *a1, MdlMaterial *a2, s32 a3, MdlDrawFlags *f);
 s32 Mdl_Relocate(StamChunk *c, MdlRes *o);
 f32 __rsqrt(f32, f32);
 
@@ -688,7 +670,7 @@ void Mdl_DrawWithOverlay(MdlRes *obj, MdlInst *oth, MdlFrame *ctx, Vec *src) {
     MdlClipPlanes pl;
     MdlClip fr;
     Vec v;
-    Rec rec;
+    MdlOverlay rec;
 
     if (game_settings.unk_40_6) {
         return;
@@ -765,15 +747,15 @@ void Mdl_DrawWithOverlay(MdlRes *obj, MdlInst *oth, MdlFrame *ctx, Vec *src) {
             z.w = 0;
             Mdl_EmitStrip(t, oth, ctx, z);
             Tex_FlushAll();
-            rec.o = obj;
-            rec.p = oth;
-            rec.i = i;
-            rec.e = base + *pp;
+            rec.model = obj;
+            rec.inst = oth;
+            rec.mesh = i;
+            rec.kagg = base + *pp;
             v.w = u.w;
-            sceVu0CopyVector(&rec.v, &v);
-            rec.a = a;
-            rec.b = b;
-            rec.n = obj->file->dest - obj->file->addr;
+            sceVu0CopyVector(&rec.dir, &v);
+            rec.near = a;
+            rec.far = b;
+            rec.reloc = obj->file->dest - obj->file->addr;
             ScreenFx_DrawModelOverlay(&rec);
         }
     }
@@ -814,15 +796,15 @@ void Mdl_DrawMeshes(MdlRes *o, MdlInst *s1, MdlFrame *k2, MdlDrawMode a) {
     res = 2;
     sv = a;
     fl.w = 0;
-    fl.f.b0 = 1;
-    fl.f.b1 = 0;
-    fl.f.b2 = 0;
-    fl.f.b3 = 0;
-    fl.f.b4 = 1;
-    fl.f.b5 = 0;
-    fl.f.b6 = 0;
-    fl.f.b7 = 0;
-    fl.f.c0 = a.blend.unk_0_5;
+    fl.gouraud = 1;
+    fl.textured = 0;
+    fl.blend = 0;
+    fl.unk_0_3 = 0;
+    fl.fog = 1;
+    fl.unk_0_5 = 0;
+    fl.antialias = 0;
+    fl.unk_0_7 = 0;
+    fl.unk_1_0 = a.blend.unk_0_5;
     if (s1->b6) {
         return;
     }
@@ -890,9 +872,9 @@ void Mdl_DrawMeshes(MdlRes *o, MdlInst *s1, MdlFrame *k2, MdlDrawMode a) {
             }
             Mdl_EmitStrip(h, s1, k2, a);
             if (h->material != 0xFFFF || !s1->b3) {
-                Mdl_BindTexture(o, s1, hb + (u16)h->material * 64, sz, &fl.f);
+                Mdl_BindTexture(o, s1, hb + (u16)h->material * 64, sz, &fl);
                 g = fl;
-                if (r < 2 && !g.f.b5) {
+                if (r < 2 && !g.unk_0_5) {
                     Mdl_EmitPolys(h, (void *)p, (void *)q, hdr, sz, g);
                 } else {
                     Mdl_EmitMeshVu1B(h, p, (void *)q, hdr, &jt[k] + 1, r, sz, g);
@@ -935,15 +917,15 @@ void Mdl_DrawMeshesB(MdlRes *o, MdlInst *s1, MdlFrame *k2, MdlDrawMode a) {
     jt = k2->bones;
     res = 2;
     fl.w = 0;
-    fl.f.b0 = 1;
-    fl.f.b1 = 0;
-    fl.f.b2 = 0;
-    fl.f.b3 = 0;
-    fl.f.b4 = 1;
-    fl.f.b5 = 0;
-    fl.f.b6 = game_settings.unk_40_4;
-    fl.f.b7 = 0;
-    fl.f.c0 = a.blend.unk_0_5;
+    fl.gouraud = 1;
+    fl.textured = 0;
+    fl.blend = 0;
+    fl.unk_0_3 = 0;
+    fl.fog = 1;
+    fl.unk_0_5 = 0;
+    fl.antialias = game_settings.unk_40_4;
+    fl.unk_0_7 = 0;
+    fl.unk_1_0 = a.blend.unk_0_5;
     if (s1->b6 == 0) {
         b = a;
         model_emit_sbss_00202008 = model_emit_sbss_00201F4C;
@@ -970,7 +952,7 @@ void Mdl_DrawMeshesB(MdlRes *o, MdlInst *s1, MdlFrame *k2, MdlDrawMode a) {
         if (a.blend.translucent) {
             a.blend.alpha_ref = 0;
             a.no_depth_write = 1;
-            fl.f.b7 = 1;
+            fl.unk_0_7 = 1;
         }
         Mdl_SetBlendMode(a);
         i = 0;
@@ -1012,9 +994,9 @@ void Mdl_DrawMeshesB(MdlRes *o, MdlInst *s1, MdlFrame *k2, MdlDrawMode a) {
                 }
                 Mdl_EmitStrip(h, s1, k2, a);
                 if (h->material != 0xFFFF || !s1->b3) {
-                    Mdl_BindTexture(o, s1, hb + (u16)h->material * 64, sz, &fl.f);
+                    Mdl_BindTexture(o, s1, hb + (u16)h->material * 64, sz, &fl);
                     g = fl;
-                    if (r < 2 && !g.f.b5) {
+                    if (r < 2 && !g.unk_0_5) {
                         Mdl_EmitPolys(h, (void *)p, (void *)q, hdr, sz, g);
                     } else {
                         Mdl_EmitMeshVu1B(h, p, (void *)q, hdr, &jt[k] + 1, r, sz, g);
@@ -1059,15 +1041,15 @@ void Mdl_DrawMeshesC(MdlRes *o, MdlInst *b, MdlFrame *c, s32 n, MdlDrawMode p, u
     cc = c->bones;
     r = 2;
     l.w = 0;
-    l.f.b0 = 1;
-    l.f.b1 = 0;
-    l.f.b2 = 0;
-    l.f.b3 = 0;
-    l.f.b4 = 1;
-    l.f.b5 = 0;
-    l.f.b6 = game_settings.unk_40_4;
+    l.gouraud = 1;
+    l.textured = 0;
+    l.blend = 0;
+    l.unk_0_3 = 0;
+    l.fog = 1;
+    l.unk_0_5 = 0;
+    l.antialias = game_settings.unk_40_4;
     idx = flag;
-    l.f.b7 = idx;
+    l.unk_0_7 = idx;
     if (b->b6) {
         return;
     }
@@ -1118,9 +1100,9 @@ void Mdl_DrawMeshesC(MdlRes *o, MdlInst *b, MdlFrame *c, s32 n, MdlDrawMode p, u
     Mdl_EmitStrip(h, b, c, p);
     k = h->material;
     if (k != 0xFFFF || !b->b3) {
-        Mdl_BindTexture(o, b, tbl + (u16)k * 64, len, &l.f);
+        Mdl_BindTexture(o, b, tbl + (u16)k * 64, len, &l);
         l2 = l;
-        if (r < 2 && !l2.f.b5) {
+        if (r < 2 && !l2.unk_0_5) {
             Mdl_EmitPolys(h, (void *)s0, (void *)fp, d0, len, l2);
         } else {
             Mdl_EmitMeshVu1B(h, s0, (void *)fp, d0, cc + idx + 1, r, len, l2);
@@ -1158,14 +1140,14 @@ void Mdl_DrawMeshesD(MdlRes *o, MdlInst *p, MdlFrame *a2, s32 idx, MdlDrawMode u
     size = (s32)h->dest - x0;
     base = x0 + o->materials;
     fl.w = 0;
-    fl.f.b0 = 1;
-    fl.f.b1 = 0;
-    fl.f.b2 = 0;
-    fl.f.b3 = 0;
-    fl.f.b4 = 1;
-    fl.f.b5 = 0;
-    fl.f.b6 = game_settings.unk_40_4;
-    fl.f.b7 = 0;
+    fl.gouraud = 1;
+    fl.textured = 0;
+    fl.blend = 0;
+    fl.unk_0_3 = 0;
+    fl.fog = 1;
+    fl.unk_0_5 = 0;
+    fl.antialias = game_settings.unk_40_4;
+    fl.unk_0_7 = 0;
     k = 2;
     if (p->b6 != 0) {
         return;
@@ -1215,7 +1197,7 @@ void Mdl_DrawMeshesD(MdlRes *o, MdlInst *p, MdlFrame *a2, s32 idx, MdlDrawMode u
     if ((hv = e->material) != 0xFFFF || !p->b3) {
         Mdl_BindTexture(o, p, (void *)(base + hv * 64), size, &fl);
         fl2 = fl;
-        if (k < 2 && !fl2.f.b5) {
+        if (k < 2 && !fl2.unk_0_5) {
             Mdl_EmitPolys(e, (void *)q, (void *)r, w, size, fl2);
         } else {
             Mdl_EmitMeshVu1B(e, q, (void *)r, w, &m[idx], k, size, fl2);
@@ -1401,14 +1383,15 @@ void Mdl_EmitMeshVu1(MdlMeshHeader *h, MdlBoundedBatch *arr, u8 *verts, u32 n, M
         }
         vp = verts + e->vertex_offset * 16;
         if (e->material != 0xFFFF) {
-            Mdl_BindTexture((void *)a8, (void *)a9, (tex + e->material * 64), off, &f.f);
+            Mdl_BindTexture((void *)a8, (void *)a9, (tex + e->material * 64), off, &f);
         }
-        if (f.f.b5) {
+        if (f.unk_0_5) {
             p = (Qword *)GsPkt_Alloc(4);
             q.q = 0;
             q.w[0] = 0x30000002;
-            q.w[1] = (u32)&model_emit_bss_0042DDC0[(e->unk_2 << 5) | (f.f.b0 << 4) | (f.f.b1 << 3) |
-                                                   (f.f.b4 << 2) | (f.f.b2 << 1) | f.f.b6];
+            q.w[1] = (u32)&model_emit_bss_0042DDC0[(e->unk_2 << 5) | (f.gouraud << 4) |
+                                                   (f.textured << 3) | (f.fog << 2) |
+                                                   (f.blend << 1) | f.antialias];
             q.w[3] = 0x6C028000;
             p[0].q = q.q;
             q.q = 0;
@@ -1430,8 +1413,9 @@ void Mdl_EmitMeshVu1(MdlMeshHeader *h, MdlBoundedBatch *arr, u8 *verts, u32 n, M
             p = (Qword *)GsPkt_Alloc(3);
             q.q = 0;
             q.w[0] = 0x30000002;
-            q.w[1] = (u32)&model_emit_bss_0042DDC0[(e->unk_2 << 5) | (f.f.b0 << 4) | (f.f.b1 << 3) |
-                                                   (f.f.b4 << 2) | (f.f.b2 << 1) | f.f.b6];
+            q.w[1] = (u32)&model_emit_bss_0042DDC0[(e->unk_2 << 5) | (f.gouraud << 4) |
+                                                   (f.textured << 3) | (f.fog << 2) |
+                                                   (f.blend << 1) | f.antialias];
             q.w[3] = 0x6C028000;
             p[0].q = q.q;
             q.q = 0;
@@ -1489,15 +1473,15 @@ void Mdl_EmitMeshVu1B(
         } else {
             e = &((MdlBatch *)a1)[k];
         }
-        if (f.f.b5) {
+        if (f.unk_0_5) {
             s8 *base = (s8 *)&fp[e->vertex_offset];
 
             q = (Qword *)GsPkt_Alloc(4);
             tag.q = 0;
             tag.w[0] = 0x30000002;
-            tag.w[1] =
-                    (u32)model_emit_bss_0042DDC0[(e->unk_2 << 5) | (f.f.b0 << 4) | (f.f.b1 << 3) |
-                                                 (f.f.b4 << 2) | (f.f.b2 << 1) | f.f.b6];
+            tag.w[1] = (u32)
+                    model_emit_bss_0042DDC0[(e->unk_2 << 5) | (f.gouraud << 4) | (f.textured << 3) |
+                                            (f.fog << 2) | (f.blend << 1) | f.antialias];
             tag.w[3] = 0x6C028000;
             q[0].q = tag.q;
             tag.q = 0;
@@ -1521,9 +1505,9 @@ void Mdl_EmitMeshVu1B(
             q = (Qword *)GsPkt_Alloc(3);
             tag.q = 0;
             tag.w[0] = 0x30000002;
-            tag.w[1] =
-                    (u32)model_emit_bss_0042DDC0[(e->unk_2 << 5) | (f.f.b0 << 4) | (f.f.b1 << 3) |
-                                                 (f.f.b4 << 2) | (f.f.b2 << 1) | f.f.b6];
+            tag.w[1] = (u32)
+                    model_emit_bss_0042DDC0[(e->unk_2 << 5) | (f.gouraud << 4) | (f.textured << 3) |
+                                            (f.fog << 2) | (f.blend << 1) | f.antialias];
             tag.w[3] = 0x6C028000;
             q[0].q = tag.q;
             tag.q = 0;
@@ -1564,8 +1548,9 @@ void Mdl_EmitPolys(MdlMeshHeader *a0, MdlBatch *a1, u8 *a2, u32 cnt, s32 off, Md
             ad = a2 + e->vertex_offset * 16;
             q.q = 0;
             q.w[0] = 0x30000002;
-            q.w[1] = (u32)&model_emit_bss_0042DDC0[e->unk_2 << 5 | f.f.b0 << 4 | f.f.b1 << 3 |
-                                                   f.f.b4 << 2 | f.f.b2 << 1 | f.f.b6];
+            q.w[1] =
+                    (u32)&model_emit_bss_0042DDC0[e->unk_2 << 5 | f.gouraud << 4 | f.textured << 3 |
+                                                  f.fog << 2 | f.blend << 1 | f.antialias];
             if (i != 0) {
                 q.w[2] = model_emit_sbss_00202008 | 0x15000000;
             }
@@ -1592,8 +1577,8 @@ void Mdl_EmitPolys(MdlMeshHeader *a0, MdlBatch *a1, u8 *a2, u32 cnt, s32 off, Md
         ad = a2 + e->vertex_offset * 16;
         q.q = 0;
         q.w[0] = 0x30000002;
-        q.w[1] = (u32)&model_emit_bss_0042DDC0[e->unk_2 << 5 | f.f.b0 << 4 | f.f.b1 << 3 |
-                                               f.f.b4 << 2 | f.f.b2 << 1 | f.f.b6];
+        q.w[1] = (u32)&model_emit_bss_0042DDC0[e->unk_2 << 5 | f.gouraud << 4 | f.textured << 3 |
+                                               f.fog << 2 | f.blend << 1 | f.antialias];
         q.w[3] = 0x6C028000;
         p[0].q = q.q;
         q.q = 0;
@@ -1643,7 +1628,7 @@ void Mdl_SetTextures(MdlRes *res, MemPoolBlock *textures, s32 owned) {
     res->b3 = owned;
 }
 
-void Mdl_BindTexture(MdlRes *a0, MdlInst *a1, MdlMaterial *a2, s32 a3, F_Mdl_BindTexture *f) {
+void Mdl_BindTexture(MdlRes *a0, MdlInst *a1, MdlMaterial *a2, s32 a3, MdlDrawFlags *f) {
     Qword tag1;
     Vec p;
     Qword tag2;
@@ -1661,10 +1646,10 @@ void Mdl_BindTexture(MdlRes *a0, MdlInst *a1, MdlMaterial *a2, s32 a3, F_Mdl_Bin
     if (game_settings.use_override_material) {
         a2 = &mdl_override_material;
     }
-    if (f->b7) {
-        f->b2 = 1;
-        f->b3 = 0;
-        f->b6 = 0;
+    if (f->unk_0_7) {
+        f->blend = 1;
+        f->unk_0_3 = 0;
+        f->antialias = 0;
     }
     if (!game_settings.drawing_effects) {
         q = (Qword *)GsPkt_Alloc(1);
@@ -1683,15 +1668,15 @@ void Mdl_BindTexture(MdlRes *a0, MdlInst *a1, MdlMaterial *a2, s32 a3, F_Mdl_Bin
         q->q = tag2.q;
         GsPkt_Commit();
     }
-    f->b1 = 0;
-    f->b0 = a2->unk_24_1;
-    if (f->b7) {
+    f->textured = 0;
+    f->gouraud = a2->unk_24_1;
+    if (f->unk_0_7) {
         GsPkt_BeginAD();
         GsPkt_SetReg(0x42, 0x44);
         GsPkt_EndAD();
     } else {
-        f->b2 = a2->blend;
-        if (f->b2) {
+        f->blend = a2->blend;
+        if (f->blend) {
             GsPkt_BeginAD();
             GsPkt_SetReg(0x42, (u64)a2->alpha_a | ((u64)a2->alpha_b << 2) |
                                        ((u64)a2->alpha_c << 4) | ((u64)a2->alpha_d << 6) |
@@ -1699,13 +1684,13 @@ void Mdl_BindTexture(MdlRes *a0, MdlInst *a1, MdlMaterial *a2, s32 a3, F_Mdl_Bin
             GsPkt_EndAD();
         }
     }
-    if (f->b6) {
+    if (f->antialias) {
         GsPkt_BeginAD();
         GsPkt_SetReg(0x42, 0x44);
         GsPkt_EndAD();
     }
     if (a1->b4) {
-        f->b5 = 0;
+        f->unk_0_5 = 0;
         if (a2->texture_hash != (u64)-1) {
             if (a2->texture == 0) {
                 if (a0->textures) {
@@ -1723,10 +1708,10 @@ void Mdl_BindTexture(MdlRes *a0, MdlInst *a1, MdlMaterial *a2, s32 a3, F_Mdl_Bin
                 if (a2->texture->kind == 3) {
                     a2->texture = 0;
                 }
-                f->b1 = 1;
+                f->textured = 1;
             }
         }
-        if (!f->c0) {
+        if (!f->unk_1_0) {
             if (a2->sprite_name != (u64)-1) {
                 n.d = a2->sprite_name;
                 if (n.w[0] ==
@@ -1742,16 +1727,16 @@ void Mdl_BindTexture(MdlRes *a0, MdlInst *a1, MdlMaterial *a2, s32 a3, F_Mdl_Bin
                     m.b[1] = n.b[6] - '0';
                     m.b[0] = n.b[7] - '0';
                     if (Fx_DrawSprites(m.w, model_layer_sbss_00201FF0, &p)) {
-                        f->b5 = 1;
+                        f->unk_0_5 = 1;
                     }
                 }
             }
         }
     }
-    if (f->b3 != a2->pabe) {
-        f->b3 = a2->pabe;
+    if (f->unk_0_3 != a2->pabe) {
+        f->unk_0_3 = a2->pabe;
         GsPkt_BeginAD();
-        GsPkt_SetReg(0x49, f->b3);
+        GsPkt_SetReg(0x49, f->unk_0_3);
         GsPkt_EndAD();
     }
 }

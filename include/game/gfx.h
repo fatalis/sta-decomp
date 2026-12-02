@@ -7,13 +7,20 @@
 #include "sdk/libgraph.h"
 #include "game/mdl.h"
 
+/* One mesh's overlay pass, from Mdl_DrawWithOverlay to ScreenFx_DrawModelOverlay: the model, its
+ * instance, the mesh and its KAGG record chain, the light direction in view space (w: the depth
+ * the overlay is cast over), the mesh's depth range and the file's relocation offset. */
 typedef struct {
-    f32 x[4];
-    f32 f10;
-    f32 f14;
-    f32 f18;
-    f32 f1C;
-} A3;
+    MdlRes *model; /* 0x00 */
+    MdlInst *inst; /* 0x04 */
+    s32 mesh; /* 0x08 */
+    u8 *kagg; /* 0x0C */
+    Vec dir; /* 0x10 */
+    f32 near; /* 0x20 */
+    f32 far; /* 0x24 */
+    s32 reloc; /* 0x28 MemPoolBlock dest - addr */
+    s32 pad_2C;
+} MdlOverlay;
 
 /* A light of the area's two groups, or the ambient one: a copy of a kind-0 MapFog (Light_Add).
  * Light_UpdateModel blends the colours and fog ranges of the lights near the camera. */
@@ -338,7 +345,7 @@ s32 PointLight_Add(
         s32 idx, Vec *v, f32 f0, f32 f1, f32 f2, f32 f3, u8 c0, u8 c1, u8 c2, u8 c3, u16 h, u8 c4);
 void PointLight_OffsetAll(f32 *arg0);
 void ScreenFx_DrawCopy(s32 w, s32 h);
-void ScreenFx_DrawSprite(Word2 *a0, u32 a1, u32 a2, A3 *a3);
+void ScreenFx_DrawSprite(Word2 *a0, u32 a1, u32 a2, MdlOverlay *a3);
 void ScreenFx_Draw(Vec *arg0);
 f32 *ScreenFx_EnableWeather(s32 on);
 void ScreenFx_SetFadeColor(f32 *arg0);
@@ -349,7 +356,7 @@ void Weather_RespawnParticle(s32 a0_in);
 extern Vec player_data_001F2070[];
 
 /* Functions the game's units call across files. */
-void ScreenFx_DrawModelOverlay(s8 *arg0);
+void ScreenFx_DrawModelOverlay(MdlOverlay *arg0);
 void GsPkt_DrawFadeRect(s32 a0);
 s32 Gfx_SphereInFrustum(Vec *s_in);
 void GsPkt_PushTag(DmaTag *pkt);

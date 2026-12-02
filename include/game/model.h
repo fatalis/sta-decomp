@@ -25,18 +25,24 @@ typedef struct {
     f32 top_z;
 } MdlClipPlanes;
 
-typedef struct {
-    u8 b0 : 1;
-    u8 b1 : 1;
-    u8 b2 : 1;
-    u8 b3 : 1;
-    u8 b4 : 1;
-    u8 b5 : 1;
-    u8 b6 : 1;
-    u8 b7 : 1;
-    u8 c0 : 1;
-    u8 c1 : 7;
-} F_Mdl_BindTexture;
+/* How a model's polygons are drawn, filled per batch by Mdl_BindTexture and passed on by value.
+ * gouraud, textured, fog, blend and antialias are the GS PRIM bits IIP, TME, FGE, ABE and AA1:
+ * they pick the GIF tag in model_emit_bss_0042DDC0 the way TexAnim_InitTables built it. */
+typedef union {
+    struct {
+        u8 gouraud : 1; /* the material's (MdlMaterial.unk_24_1) */
+        u8 textured : 1;
+        u8 blend : 1; /* the material's blend, or always with unk_0_7 */
+        u8 unk_0_3 : 1;
+        u8 fog : 1;
+        u8 unk_0_5 : 1; /* a second pass through model_emit_bss_0042D8C0 */
+        u8 antialias : 1; /* game_settings.unk_40_4, off with unk_0_7 */
+        u8 unk_0_7 : 1;
+        u8 unk_1_0 : 1;
+        u8 unk_1_1 : 7;
+    };
+    u32 w;
+} MdlDrawFlags;
 
 void Mdl_FlushLayer(void);
 void Mdl_Nop(void);

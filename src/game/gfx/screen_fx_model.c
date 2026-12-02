@@ -3,21 +3,21 @@
 
 extern s8 D_33C0[];
 
-void ScreenFx_DrawModelOverlay(s8 *arg0) {
+void ScreenFx_DrawModelOverlay(MdlOverlay *arg0) {
     Qword a;
     Qword b;
-    s8 *e = *(s8 **)(arg0 + 0xC);
+    s8 *e = (s8 *)arg0->kagg;
     s32 off;
     u128 *p;
 
-    if (*(u16 *)(*(s8 **)arg0 + 0x1E) != 0) {
+    if (arg0->model->kagg_count != 0) {
         if (*(s32 *)(e + 4) != 0) {
             goto setup;
         }
         return;
 loop:
         do {
-            off = *(s32 *)(arg0 + 0x28);
+            off = arg0->reloc;
             p = (u128 *)GsPkt_Alloc(1);
             a.q = 0;
             a.w[0] = *(u32 *)e | 0x30000000;
@@ -26,7 +26,7 @@ loop:
             GsPkt_Commit();
             Tex_FlushAll();
             ScreenFx_DrawSprite((Word2 *)(e), screen_fx_begin_sbss_00201F04,
-                    screen_fx_begin_sbss_00201F08, (A3 *)(arg0));
+                    screen_fx_begin_sbss_00201F08, arg0);
             p = (u128 *)GsPkt_Alloc(1);
             *p = b.q;
             GsPkt_Commit();
