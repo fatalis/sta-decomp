@@ -375,7 +375,7 @@ static void ItemMenu_UpdateSoulPot(MenuEvent *ev) {
         if (soul_pot_cursor < 0) {
             soul_pot_cursor = 0;
         } else {
-            Snd_PlaySe(0x66, ev->se_volume);
+            Snd_PlaySe(SE_MENU_CURSOR, ev->se_volume);
         }
     } else if (ev->buttons & 0x40) {
         soul_pot_cursor++;
@@ -383,7 +383,7 @@ static void ItemMenu_UpdateSoulPot(MenuEvent *ev) {
         if (soul_pot_cursor > 7) {
             soul_pot_cursor = 7;
         } else {
-            Snd_PlaySe(0x66, ev->se_volume);
+            Snd_PlaySe(SE_MENU_CURSOR, ev->se_volume);
         }
     } else if (ev->buttons & 0x20) {
         if (soul_pot_left > 0) {
@@ -415,7 +415,7 @@ static void ItemMenu_UpdateSoulPot(MenuEvent *ev) {
             }
 
             soul_pot_left--;
-            Snd_PlaySe(0x6A, ev->se_volume);
+            Snd_PlaySe(SE_MENU_CHANGE, ev->se_volume);
         }
     } else if (ev->buttons & 0x80) {
         left = soul_pot_left;
@@ -425,7 +425,7 @@ static void ItemMenu_UpdateSoulPot(MenuEvent *ev) {
                 if (soul_pot_points[0] > 0) {
                     soul_pot_points[0]--;
                     soul_pot_left = left + 1;
-                    Snd_PlaySe(0x6A, ev->se_volume);
+                    Snd_PlaySe(SE_MENU_CHANGE, ev->se_volume);
                 }
 
                 break;
@@ -433,7 +433,7 @@ static void ItemMenu_UpdateSoulPot(MenuEvent *ev) {
                 if (soul_pot_points[1] > 0) {
                     soul_pot_points[1]--;
                     soul_pot_left = left + 1;
-                    Snd_PlaySe(0x6A, ev->se_volume);
+                    Snd_PlaySe(SE_MENU_CHANGE, ev->se_volume);
                 }
 
                 break;
@@ -441,7 +441,7 @@ static void ItemMenu_UpdateSoulPot(MenuEvent *ev) {
                 if (soul_pot_points[2] > 0) {
                     soul_pot_points[2]--;
                     soul_pot_left = left + 1;
-                    Snd_PlaySe(0x6A, ev->se_volume);
+                    Snd_PlaySe(SE_MENU_CHANGE, ev->se_volume);
                 }
 
                 break;
@@ -449,7 +449,7 @@ static void ItemMenu_UpdateSoulPot(MenuEvent *ev) {
                 if (soul_pot_points[3] > 0) {
                     soul_pot_points[3]--;
                     soul_pot_left = left + 1;
-                    Snd_PlaySe(0x6A, ev->se_volume);
+                    Snd_PlaySe(SE_MENU_CHANGE, ev->se_volume);
                 }
 
                 break;
@@ -457,7 +457,7 @@ static void ItemMenu_UpdateSoulPot(MenuEvent *ev) {
                 if (soul_pot_points[4] > 0) {
                     soul_pot_points[4]--;
                     soul_pot_left = left + 1;
-                    Snd_PlaySe(0x6A, ev->se_volume);
+                    Snd_PlaySe(SE_MENU_CHANGE, ev->se_volume);
                 }
 
                 break;
@@ -465,7 +465,7 @@ static void ItemMenu_UpdateSoulPot(MenuEvent *ev) {
                 if (soul_pot_points[5] > 0) {
                     soul_pot_points[5]--;
                     soul_pot_left = left + 1;
-                    Snd_PlaySe(0x6A, ev->se_volume);
+                    Snd_PlaySe(SE_MENU_CHANGE, ev->se_volume);
                 }
 
                 break;
@@ -473,7 +473,7 @@ static void ItemMenu_UpdateSoulPot(MenuEvent *ev) {
                 if (soul_pot_points[6] > 0) {
                     soul_pot_points[6]--;
                     soul_pot_left = left + 1;
-                    Snd_PlaySe(0x6A, ev->se_volume);
+                    Snd_PlaySe(SE_MENU_CHANGE, ev->se_volume);
                 }
 
                 break;
@@ -481,7 +481,7 @@ static void ItemMenu_UpdateSoulPot(MenuEvent *ev) {
                 if (soul_pot_points[7] > 0) {
                     soul_pot_points[7]--;
                     soul_pot_left = left + 1;
-                    Snd_PlaySe(0x6A, ev->se_volume);
+                    Snd_PlaySe(SE_MENU_CHANGE, ev->se_volume);
                 }
 
                 break;
@@ -498,13 +498,13 @@ static void ItemMenu_UpdateSoulPot(MenuEvent *ev) {
             item_menu.state = 1;
             Inventory_ChangeCount(item_menu_items[item_menu.cursor], -1, -1);
             ItemMenu_BuildList();
-            Snd_PlaySe(0x67, ev->se_volume);
+            Snd_PlaySe(SE_MENU_SELECT, ev->se_volume);
         } else {
-            Snd_PlaySe(0x68, ev->se_volume);
+            Snd_PlaySe(SE_MENU_DECIDE, ev->se_volume);
         }
     } else if (ev->buttons & 0x4000) {
         item_menu_mode = 0;
-        Snd_PlaySe(0x68, ev->se_volume);
+        Snd_PlaySe(SE_MENU_DECIDE, ev->se_volume);
     }
 
     ev->buttons = 0;
@@ -551,10 +551,10 @@ static void ItemMenu_UpdateList(MenuEvent *ev) {
                 SndCh_ResumePaused();
             }
 
-            Snd_PlaySe(0x67, ev->se_volume);
+            Snd_PlaySe(SE_MENU_SELECT, ev->se_volume);
         }
     } else if (ev->buttons & 0x4000) {
-        Snd_PlaySe(0x69, ev->se_volume);
+        Snd_PlaySe(SE_MENU_BACK, ev->se_volume);
         ev->menu = 0x14;
         ev->buttons = 0;
         ev->event = 0x1A;
@@ -577,7 +577,7 @@ static void ItemMenu_UpdateList(MenuEvent *ev) {
 
     if (UiAnim_SetTarget(1, 0, item_menu.cursor) != 0) {
         if (item_menu.cursor != cursor) {
-            Snd_PlaySe(0x66, ev->se_volume);
+            Snd_PlaySe(SE_MENU_CURSOR, ev->se_volume);
         }
 
         item_menu.cursor = cursor;

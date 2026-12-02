@@ -296,7 +296,7 @@ static void SaveMenu_HandleSlotInput(MenuEvent *ev) {
     buttons = ev->buttons;
     if (buttons & 0x10) {
         save_slot_menu.slot--;
-        Snd_PlaySe(0x66, ev->se_volume);
+        Snd_PlaySe(SE_MENU_CURSOR, ev->se_volume);
         if (save_slot_menu.slot < 0) {
             save_slot_menu.scroll_time = 10.0f;
             save_slot_menu.scroll = 1;
@@ -304,14 +304,14 @@ static void SaveMenu_HandleSlotInput(MenuEvent *ev) {
         }
     } else if (buttons & 0x40) {
         save_slot_menu.slot++;
-        Snd_PlaySe(0x66, ev->se_volume);
+        Snd_PlaySe(SE_MENU_CURSOR, ev->se_volume);
         if (save_slot_menu.slot > 6) {
             save_slot_menu.scroll_time = 10.0f;
             save_slot_menu.scroll = 3;
             save_slot_menu.flags.f.b0 = 0;
         }
     } else if (buttons & 0x2000) {
-        Snd_PlaySe(0x67, ev->se_volume);
+        Snd_PlaySe(SE_MENU_SELECT, ev->se_volume);
         SaveSys_GetFileStates(&files);
         switch (files.slots[save_slot_menu.slot]) {
         case 2:
@@ -371,7 +371,7 @@ static void SaveMenu_HandleSlotInput(MenuEvent *ev) {
         ev->menu = MenuStack_Pop();
         ev->buttons = 0;
         ev->event = 0x1A;
-        Snd_PlaySe(0x69, ev->se_volume);
+        Snd_PlaySe(SE_MENU_BACK, ev->se_volume);
     }
 }
 
@@ -405,11 +405,11 @@ static void SaveMenu_ConfirmSave(MenuEvent *ev) {
         save_slot_menu.step = 0;
         save_slot_menu.unk_10 = 0;
         save_slot_menu.flags.f.b0 = 0;
-        Snd_PlaySe(0x67, ev->se_volume);
+        Snd_PlaySe(SE_MENU_SELECT, ev->se_volume);
     } else if (ev->buttons & 0x4000) {
         save_slot_menu.flags.f.b0 = 1;
         ev->dialog = 2;
-        Snd_PlaySe(0x68, ev->se_volume);
+        Snd_PlaySe(SE_MENU_DECIDE, ev->se_volume);
     }
 }
 
@@ -552,7 +552,7 @@ static void SaveMenu_LeaveOnOk(MenuEvent *ev) {
         ev->menu = MenuStack_Pop();
         ev->buttons = 0;
         ev->event = 0x1A;
-        Snd_PlaySe(0x67, ev->se_volume);
+        Snd_PlaySe(SE_MENU_SELECT, ev->se_volume);
     }
 }
 
@@ -561,7 +561,7 @@ static void SaveMenu_ReturnToList(MenuEvent *ev) {
     if (ev->buttons & 0x2000) {
         ev->dialog = 2;
         save_slot_menu.flags.f.b0 = 1;
-        Snd_PlaySe(0x67, ev->se_volume);
+        Snd_PlaySe(SE_MENU_SELECT, ev->se_volume);
     }
 }
 
@@ -696,7 +696,7 @@ static void SaveMenu_HandlePortInput(MenuEvent *ev) {
         }
 
         save_card_menu.phase = 0.0f;
-        Snd_PlaySe(0x66, ev->se_volume);
+        Snd_PlaySe(SE_MENU_CURSOR, ev->se_volume);
     } else if (buttons & 0x20) {
         save_card_menu.port++;
         if (save_card_menu.port > 1) {
@@ -704,7 +704,7 @@ static void SaveMenu_HandlePortInput(MenuEvent *ev) {
         }
 
         save_card_menu.phase = 0.0f;
-        Snd_PlaySe(0x66, ev->se_volume);
+        Snd_PlaySe(SE_MENU_CURSOR, ev->se_volume);
     } else if (buttons & 0x2000) {
         if (save_card_menu.card[save_card_menu.port].flags.f.b0) {
             SaveSys_SetPort(save_card_menu.port);
@@ -729,16 +729,16 @@ static void SaveMenu_HandlePortInput(MenuEvent *ev) {
             ev->modal = 1;
         }
 
-        Snd_PlaySe(0x67, ev->se_volume);
+        Snd_PlaySe(SE_MENU_SELECT, ev->se_volume);
     } else if (buttons & 0x4000) {
         if (save_clear_data != 0) {
             MenuDialog_Init(&save_card_dialog, 0x2D, 3, SaveMenu_ConfirmQuit, 0, 1.0f);
             MenuDialog_Open(&save_card_dialog);
             ev->dialog = 1;
             ev->modal = 1;
-            Snd_PlaySe(0x67, ev->se_volume);
+            Snd_PlaySe(SE_MENU_SELECT, ev->se_volume);
         } else {
-            Snd_PlaySe(0x69, ev->se_volume);
+            Snd_PlaySe(SE_MENU_BACK, ev->se_volume);
             ev->menu = MenuStack_Pop();
             ev->buttons = 0;
             ev->event = 0x1A;
@@ -783,7 +783,7 @@ static void SaveMenu_FinishFormat(MenuEvent *ev) {
         ev->buttons = 0;
         ev->event = 0x1A;
         ev->dialog = 2;
-        Snd_PlaySe(0x67, ev->se_volume);
+        Snd_PlaySe(SE_MENU_SELECT, ev->se_volume);
     }
 }
 
@@ -853,10 +853,10 @@ static void SaveMenu_ConfirmFormat(MenuEvent *ev) {
             MenuDialog_Open(&save_card_dialog);
             ev->dialog = 1;
             ev->modal = 1;
-            Snd_PlaySe(0x67, ev->se_volume);
+            Snd_PlaySe(SE_MENU_SELECT, ev->se_volume);
         } else if (buttons & 0x4000) {
             ev->dialog = 2;
-            Snd_PlaySe(0x68, ev->se_volume);
+            Snd_PlaySe(SE_MENU_DECIDE, ev->se_volume);
         }
     }
 }

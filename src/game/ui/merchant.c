@@ -100,7 +100,7 @@ static void Merchant_HandleInput(MenuEvent *ev) {
         UiAnim_SetVisible(0, 0, 0);
         ev->buttons = 0;
         ev->event = 0x1A;
-        Snd_PlaySe(0x69, ev->se_volume);
+        Snd_PlaySe(SE_MENU_BACK, ev->se_volume);
     } else if (buttons & 0x4000) {
         merchant_cursor[0] = 0;
         UiAnim_SetVisible(0, 0, 0);
@@ -109,12 +109,12 @@ static void Merchant_HandleInput(MenuEvent *ev) {
         ev->event = 0x1A;
         Shop_ClearNewMarksIfShown();
         Shop_ClearNewMarks();
-        Snd_PlaySe(0x65, ev->se_volume);
+        Snd_PlaySe(SE_MENU_CLOSE, ev->se_volume);
     }
 
     if (UiAnim_SetTarget(0, 0, merchant_cursor[0]) != 0) {
         if (merchant_cursor[0] != cursor) {
-            Snd_PlaySe(0x66, ev->se_volume);
+            Snd_PlaySe(SE_MENU_CURSOR, ev->se_volume);
         }
 
         merchant_cursor[0] = cursor;

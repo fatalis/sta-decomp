@@ -170,10 +170,10 @@ void SaveMenu_ConfirmQuit(MenuEvent *ev) {
         ev->event = 0x1A;
         save_card_menu.alpha = 128.0f;
         ev->dialog = 2;
-        Snd_PlaySe(0x69, ev->se_volume);
+        Snd_PlaySe(SE_MENU_BACK, ev->se_volume);
     } else if (buttons & 0x4000) {
         ev->dialog = 2;
-        Snd_PlaySe(0x68, ev->se_volume);
+        Snd_PlaySe(SE_MENU_DECIDE, ev->se_volume);
     }
 }
 
@@ -208,7 +208,7 @@ void SaveMenu_CloseNotice(MenuEvent *ev) {
     SaveMenu_UpdatePortFlags(1, &save_card_menu.card[1].flags);
     if (ev->buttons & 0x2000) {
         ev->dialog = 2;
-        Snd_PlaySe(0x67, ev->se_volume);
+        Snd_PlaySe(SE_MENU_SELECT, ev->se_volume);
     }
 }
 

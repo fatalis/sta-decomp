@@ -353,7 +353,7 @@ static void DbItem_UpdateList(MenuEvent *ev) {
     case 22:
         cursor = dbitem_page.cursor;
         if (ev->buttons & 0x4000) {
-            Snd_PlaySe(0x69, ev->se_volume);
+            Snd_PlaySe(SE_MENU_BACK, ev->se_volume);
             ev->menu = 0x18;
             ev->buttons = 0;
             ev->event = 0x1A;
@@ -373,7 +373,7 @@ static void DbItem_UpdateList(MenuEvent *ev) {
             dbitem_page.next_list = ItemSort_GetEntry(7, &dbitem_tab);
             dbitem_page.alpha = 0;
             UiAnim_SetVisible(dbitem_category, 0, 1);
-            Snd_PlaySe(0x66, ev->se_volume);
+            Snd_PlaySe(SE_MENU_CURSOR, ev->se_volume);
             ev->buttons = 0;
         } else if (ev->buttons & 0x820) {
             dbitem_page.cursor = 0;
@@ -382,7 +382,7 @@ static void DbItem_UpdateList(MenuEvent *ev) {
             dbitem_page.next_list = ItemSort_GetEntry(7, &dbitem_tab);
             dbitem_page.alpha = 0;
             UiAnim_SetVisible(dbitem_category, 0, 1);
-            Snd_PlaySe(0x66, ev->se_volume);
+            Snd_PlaySe(SE_MENU_CURSOR, ev->se_volume);
             ev->buttons = 0;
         }
 
@@ -392,7 +392,7 @@ static void DbItem_UpdateList(MenuEvent *ev) {
 
         if (UiAnim_SetTarget(dbitem_category, 0, dbitem_page.cursor) != 0) {
             if (dbitem_page.cursor != cursor) {
-                Snd_PlaySe(0x66, ev->se_volume);
+                Snd_PlaySe(SE_MENU_CURSOR, ev->se_volume);
             }
 
             dbitem_page.cursor = cursor;

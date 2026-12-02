@@ -211,7 +211,7 @@ static void DbChar_Update(MenuEvent *ev) {
         cur = dbchar_cursor[0];
         next = cur;
         if (ev->buttons & 0x4000) {
-            Snd_PlaySe(0x69, ev->se_volume);
+            Snd_PlaySe(SE_MENU_BACK, ev->se_volume);
             ev->menu = 0x18;
             ev->buttons = 0;
             ev->event = 0x1A;
@@ -232,7 +232,7 @@ static void DbChar_Update(MenuEvent *ev) {
 
         if (UiAnim_SetTarget(0, 0, cur)) {
             if (dbchar_cursor[0] != next) {
-                Snd_PlaySe(0x66, ev->se_volume);
+                Snd_PlaySe(SE_MENU_CURSOR, ev->se_volume);
             }
 
             dbchar_cursor[0] = next;

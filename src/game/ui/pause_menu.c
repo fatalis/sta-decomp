@@ -108,7 +108,7 @@ void PauseMenu_HandleInput(MenuEvent *ev) {
     s32 next = pause_menu_state.cursor;
 
     if (ev->buttons & 0x2000) {
-        Snd_PlaySe(0x69, ev->se_volume);
+        Snd_PlaySe(SE_MENU_BACK, ev->se_volume);
         switch (pause_menu_state.cursor) {
         case 0:
             ev->menu = 0x15;
@@ -156,7 +156,7 @@ void PauseMenu_HandleInput(MenuEvent *ev) {
         UiAnim_SetVisible(0, 0, 0);
         pause_menu_sbss_00202204 = 0;
         pause_menu_list_mode = 3;
-        Snd_PlaySe(0x65, ev->se_volume);
+        Snd_PlaySe(SE_MENU_CLOSE, ev->se_volume);
         SndEmit_SetEnabled(1);
         SndCh_ResumePaused();
 
@@ -171,7 +171,7 @@ void PauseMenu_HandleInput(MenuEvent *ev) {
 
     if (UiAnim_SetTarget(0, 0, pause_menu_state.cursor) != 0) {
         if (pause_menu_state.cursor != next) {
-            Snd_PlaySe(0x66, ev->se_volume);
+            Snd_PlaySe(SE_MENU_CURSOR, ev->se_volume);
         }
 
         pause_menu_list_mode = 0;
@@ -203,7 +203,7 @@ void Pause_HandleEvent(MenuEvent *ev) {
     }
 
     if (ev->event == 22 && ((ev->buttons & 1) || (ev->buttons & 0x4000))) {
-        Snd_PlaySe(0x65, ev->se_volume);
+        Snd_PlaySe(SE_MENU_CLOSE, ev->se_volume);
         ev->menu = 18;
         ev->buttons = 0;
         ev->event = 31;

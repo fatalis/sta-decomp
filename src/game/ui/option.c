@@ -310,7 +310,7 @@ static void Option_UpdateQuitDialog(MenuEvent *ev) {
     buttons = ev->buttons;
     if (buttons & 0x2000) {
         Snd_StopAll();
-        Snd_PlaySe(0x69, ev->se_volume);
+        Snd_PlaySe(SE_MENU_BACK, ev->se_volume);
         ev->dialog = 2;
         ev->modal = 0;
         option_menu.page = 5;
@@ -328,7 +328,7 @@ static void Option_UpdateQuitDialog(MenuEvent *ev) {
             Snd_SetSeVolume(0x7F);
         }
     } else if (buttons & 0x4000) {
-        Snd_PlaySe(0x68, ev->se_volume);
+        Snd_PlaySe(SE_MENU_DECIDE, ev->se_volume);
         ev->dialog = 2;
         ev->modal = 0;
         option_list_mode = 2;
@@ -359,12 +359,12 @@ static void Option_UpdateControllerPage(MenuEvent *ev) {
         case 0:
             if (buttons & 0x20) {
                 option_edit.vibration = !option_edit.vibration;
-                Snd_PlaySe(0x6A, ev->se_volume);
+                Snd_PlaySe(SE_MENU_CHANGE, ev->se_volume);
             }
 
             if (ev->buttons & 0x80) {
                 option_edit.vibration = !option_edit.vibration;
-                Snd_PlaySe(0x6A, ev->se_volume);
+                Snd_PlaySe(SE_MENU_CHANGE, ev->se_volume);
             }
 
             break;
@@ -376,7 +376,7 @@ static void Option_UpdateControllerPage(MenuEvent *ev) {
                     option_edit.control_type = 0;
                 }
 
-                Snd_PlaySe(0x6A, ev->se_volume);
+                Snd_PlaySe(SE_MENU_CHANGE, ev->se_volume);
             }
 
             if (ev->buttons & 0x80) {
@@ -386,7 +386,7 @@ static void Option_UpdateControllerPage(MenuEvent *ev) {
                     option_edit.control_type = 5;
                 }
 
-                Snd_PlaySe(0x6A, ev->se_volume);
+                Snd_PlaySe(SE_MENU_CHANGE, ev->se_volume);
             }
 
             break;
@@ -395,7 +395,7 @@ static void Option_UpdateControllerPage(MenuEvent *ev) {
 
     if (ev->buttons & 0x4000) {
         if (UiAnim_SetTarget(0xB, 1, -4.0f) && UiAnim_SetTarget(0xC, 1, 0.0f)) {
-            Snd_PlaySe(0x68, ev->se_volume);
+            Snd_PlaySe(SE_MENU_DECIDE, ev->se_volume);
             option_menu.page = 0;
             option_list_mode = 2;
 
@@ -425,7 +425,7 @@ static void Option_UpdateControllerPage(MenuEvent *ev) {
     }
 
     if (option_rows.controller_row != cur) {
-        Snd_PlaySe(0x66, ev->se_volume);
+        Snd_PlaySe(SE_MENU_CURSOR, ev->se_volume);
     }
 
     option_rows.controller_row = (cur + 2) % 2;
@@ -452,12 +452,12 @@ static void Option_UpdateScreenPage(MenuEvent *ev) {
         case 0:
             if (ev->buttons & 0x20) {
                 option_edit.move_effect = !option_edit.move_effect;
-                Snd_PlaySe(0x6A, ev->se_volume);
+                Snd_PlaySe(SE_MENU_CHANGE, ev->se_volume);
             }
 
             if (ev->buttons & 0x80) {
                 option_edit.move_effect = !option_edit.move_effect;
-                Snd_PlaySe(0x6A, ev->se_volume);
+                Snd_PlaySe(SE_MENU_CHANGE, ev->se_volume);
             }
 
             break;
@@ -469,7 +469,7 @@ static void Option_UpdateScreenPage(MenuEvent *ev) {
                     option_edit.screen_ratio = 0;
                 }
 
-                Snd_PlaySe(0x6A, ev->se_volume);
+                Snd_PlaySe(SE_MENU_CHANGE, ev->se_volume);
             }
 
             if (ev->buttons & 0x80) {
@@ -479,18 +479,18 @@ static void Option_UpdateScreenPage(MenuEvent *ev) {
                     option_edit.screen_ratio = 2;
                 }
 
-                Snd_PlaySe(0x6A, ev->se_volume);
+                Snd_PlaySe(SE_MENU_CHANGE, ev->se_volume);
             }
 
             break;
         case 2:
             if ((ev->buttons & 0x20) && option_edit.brightness < 0x40) {
-                Snd_PlaySe(0x6A, ev->se_volume);
+                Snd_PlaySe(SE_MENU_CHANGE, ev->se_volume);
                 option_edit.brightness++;
             }
 
             if ((ev->buttons & 0x80) && option_edit.brightness > 0) {
-                Snd_PlaySe(0x6A, ev->se_volume);
+                Snd_PlaySe(SE_MENU_CHANGE, ev->se_volume);
                 option_edit.brightness--;
             }
 
@@ -500,7 +500,7 @@ static void Option_UpdateScreenPage(MenuEvent *ev) {
 
     if (ev->buttons & 0x4000) {
         if (UiAnim_SetTarget(0xB, 1, -4.0f) && UiAnim_SetTarget(0xC, 1, 1.0f)) {
-            Snd_PlaySe(0x68, ev->se_volume);
+            Snd_PlaySe(SE_MENU_DECIDE, ev->se_volume);
             option_menu.page = 0;
             option_list_mode = 2;
 
@@ -530,7 +530,7 @@ static void Option_UpdateScreenPage(MenuEvent *ev) {
     }
 
     if (option_rows.screen_row != cur) {
-        Snd_PlaySe(0x66, ev->se_volume);
+        Snd_PlaySe(SE_MENU_CURSOR, ev->se_volume);
     }
 
     option_rows.screen_row = (cur + 3) % 3;
@@ -566,7 +566,7 @@ static void Option_UpdateSoundPage(MenuEvent *ev) {
         case 0:
             if (ev->buttons & 0x20) {
                 option_edit.output_mode++;
-                Snd_PlaySe(0x6A, ev->se_volume);
+                Snd_PlaySe(SE_MENU_CHANGE, ev->se_volume);
             }
 
             if (ev->buttons & 0x80) {
@@ -576,7 +576,7 @@ static void Option_UpdateSoundPage(MenuEvent *ev) {
                     option_edit.output_mode = 2;
                 }
 
-                Snd_PlaySe(0x6A, ev->se_volume);
+                Snd_PlaySe(SE_MENU_CHANGE, ev->se_volume);
             }
 
             option_edit.output_mode = option_edit.output_mode % 3u;
@@ -595,12 +595,12 @@ static void Option_UpdateSoundPage(MenuEvent *ev) {
             break;
         case 1:
             if ((ev->buttons & 0x20) && option_edit.bgm_level < 0x40) {
-                Snd_PlaySe(0x6A, ev->se_volume);
+                Snd_PlaySe(SE_MENU_CHANGE, ev->se_volume);
                 option_edit.bgm_level++;
             }
 
             if ((ev->buttons & 0x80) && option_edit.bgm_level > 0) {
-                Snd_PlaySe(0x6A, ev->se_volume);
+                Snd_PlaySe(SE_MENU_CHANGE, ev->se_volume);
                 option_edit.bgm_level--;
             }
 
@@ -613,12 +613,12 @@ static void Option_UpdateSoundPage(MenuEvent *ev) {
             break;
         case 2:
             if ((ev->buttons & 0x20) && option_edit.se_level < 0x40) {
-                Snd_PlaySe(0x6A, ev->se_volume);
+                Snd_PlaySe(SE_MENU_CHANGE, ev->se_volume);
                 option_edit.se_level++;
             }
 
             if ((ev->buttons & 0x80) && option_edit.se_level > 0) {
-                Snd_PlaySe(0x6A, ev->se_volume);
+                Snd_PlaySe(SE_MENU_CHANGE, ev->se_volume);
                 option_edit.se_level--;
             }
 
@@ -634,7 +634,7 @@ static void Option_UpdateSoundPage(MenuEvent *ev) {
 
     if (ev->buttons & 0x4000) {
         if (UiAnim_SetTarget(0xB, 1, -4.0f)) {
-            Snd_PlaySe(0x68, ev->se_volume);
+            Snd_PlaySe(SE_MENU_DECIDE, ev->se_volume);
             option_menu.page = 0;
             option_list_mode = 2;
 
@@ -664,7 +664,7 @@ static void Option_UpdateSoundPage(MenuEvent *ev) {
     }
 
     if (cur != option_rows.sound_row) {
-        Snd_PlaySe(0x66, ev->se_volume);
+        Snd_PlaySe(SE_MENU_CURSOR, ev->se_volume);
     }
 
     option_rows.sound_row = (cur + 3) % 3;
@@ -700,7 +700,7 @@ static void Option_UpdateMainMenu(MenuEvent *ev) {
     if (!option_menu.flags.f.b3) {
         buttons = ev->buttons;
         if (buttons & 0x2000) {
-            Snd_PlaySe(0x67, ev->se_volume);
+            Snd_PlaySe(SE_MENU_SELECT, ev->se_volume);
             switch (option_menu.cursor) {
             case 0:
                 option_menu.page = 1;
@@ -752,7 +752,7 @@ static void Option_UpdateMainMenu(MenuEvent *ev) {
 
             return;
         } else if (buttons & 0x4000) {
-            Snd_PlaySe(0x69, ev->se_volume);
+            Snd_PlaySe(SE_MENU_BACK, ev->se_volume);
             option_menu.time = 0.0f;
             option_menu.page = 5;
             if (option_list_mode == 0) {
@@ -795,7 +795,7 @@ static void Option_UpdateMainMenu(MenuEvent *ev) {
     }
 
     if (next != option_menu.cursor) {
-        Snd_PlaySe(0x66, ev->se_volume);
+        Snd_PlaySe(SE_MENU_CURSOR, ev->se_volume);
     }
 
     v = 4 - option_first_setup;
@@ -1493,6 +1493,6 @@ void Option_CloseSetupNotice(MenuEvent *ev) {
         ev->dialog = 2;
         ev->event = 0x16;
         ev->buttons = 0;
-        Snd_PlaySe(0x67, ev->se_volume);
+        Snd_PlaySe(SE_MENU_SELECT, ev->se_volume);
     }
 }
