@@ -455,7 +455,7 @@ static void Frame_UpdateGame(f32 dt) {
     ItemObj_BindCaps();
     Enemies_ResetFlags();
     Snd_Update();
-    Snd_UpdateBgm();
+    Snd_UpdateBankLoad();
     Map_RecenterWorld();
     if (!(Hud_IsHidden() != 0) == 0) {
         t = Timer_GetTicks();
@@ -651,18 +651,18 @@ static void Loading_Loop(s32 arg0) {
             st++;
             break;
         case 6:
-            if (MapSe_GetState()) {
+            if (MapSe_IsReady()) {
                 st++;
             }
             break;
         case 7:
-            if (Snd_UpdateBgm()) {
+            if (Snd_UpdateBankLoad()) {
                 map_slot = !(map_slot != 0);
                 Snd_LoadBankWrap(*map_areas[!(map_slot != 0)]);
                 SndEmit_SpawnFromMap(*info.area);
                 SndEmit_SetEnabled(1);
                 if (game_main_sbss_00201EA4 == 1) {
-                    Snd_SetMuteFlag();
+                    Snd_SetBgmBankRequested();
                 }
                 st = 0;
             }

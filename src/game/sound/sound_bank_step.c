@@ -3,124 +3,123 @@
 #include "sdk/string.h"
 #include "sdk/eekernel.h"
 
-s32 SndBank_LoadStep(StamBlock *a0, u32 idx) {
-    StamBlock *s3;
-    StamBlock *s2;
-    s32 ret;
-    s32 r;
-    SndBankLoad *s0;
-    s32 x0, x1, x2;
+s32 SndBank_LoadStep(StamBlock *block, u32 group) {
+    StamBlock *block2;
+    StamBlock *block3;
+    s32 result;
+    s32 step;
+    SndBankLoad *load;
+    s32 size0, size1, size2;
 
-    s0 = &snd_bank_load_0022F040[idx];
-    s3 = (StamBlock *)((u8 *)a0 + a0->next);
-    s2 = (StamBlock *)((u8 *)s3 + s3->next);
-    x0 = a0->size;
-    x1 = s3->size;
-    x2 = s2->size;
-    if (x0 == 0 || x1 == 0 || x2 == 0) {
+    load = &snd_bank_loads[group];
+    block2 = (StamBlock *)((u8 *)block + block->next);
+    block3 = (StamBlock *)((u8 *)block2 + block2->next);
+    size0 = block->size;
+    size1 = block2->size;
+    size2 = block3->size;
+    if (size0 == 0 || size1 == 0 || size2 == 0) {
         return -1;
     }
-    ret = -1;
-    switch (s0->state) {
+    result = -1;
+    switch (load->state) {
     case 0:
-        r = SndBank_IopTransferC(a0, idx);
-        if (r == 1) {
-            s0->state = 1;
-        } else if (r == 0) {
-            ret = 0;
+        step = SndBank_IopTransferC(block, group);
+        if (step == 1) {
+            load->state = 1;
+        } else if (step == 0) {
+            result = 0;
             break;
         } else {
             break;
         }
     case 1:
-        r = SndBank_IopTransferB(s3, idx);
-        if (r == 1) {
-            s0->state = 2;
-        } else if (r == 0) {
-            ret = 0;
+        step = SndBank_IopTransferB(block2, group);
+        if (step == 1) {
+            load->state = 2;
+        } else if (step == 0) {
+            result = 0;
             break;
         } else {
             break;
         }
     case 2:
-        if (Se_SetChannel(idx, snd_state_0022EBC0.bank[idx], 0) == -1) {
+        if (Se_SetChannel(group, snd_state.bank[group], 0) == -1) {
             break;
         }
-        s0->state = 3;
+        load->state = 3;
     case 3:
-        r = SndBank_IopTransferA(s2, idx);
-        if (r == 1) {
-            s0->state = 4;
-        } else if (r == 0) {
-            ret = 0;
+        step = SndBank_IopTransferA(block3, group);
+        if (step == 1) {
+            load->state = 4;
+        } else if (step == 0) {
+            result = 0;
             break;
         } else {
             break;
         }
     case 4:
-        if (Se_BindBank(snd_state_0022EBC0.port[idx], snd_state_0022EBC0.bank[idx]) == -1) {
+        if (Se_BindBank(snd_state.port[group], snd_state.bank[group]) == -1) {
             break;
         }
-        s0->state = 5;
+        load->state = 5;
     case 5:
-        s0->state = 0;
-        ret = 1;
+        load->state = 0;
+        result = 1;
         break;
     default:
-        s0->state = 0;
+        load->state = 0;
         break;
     }
-    return ret;
+    return result;
 }
 
-s32 SndBank_IopTransferA(StamBlock *arg0, u32 arg1) {
-    s32 ret;
-    s32 r;
-    s8 *q;
+s32 SndBank_IopTransferA(StamBlock *block, u32 group) {
+    s32 result;
+    s32 step;
+    s8 *data;
 
-    ret = -1;
-    switch (snd_upload_0022F080.state) {
+    result = -1;
+    switch (snd_upload.state) {
     case 0:
-        if (arg1 >= 4) {
+        if (group >= 4) {
             break;
         }
-        snd_state_0022EBC0.port[arg1] = Se_FindFreeBank();
-        if (snd_state_0022EBC0.port[arg1] == -1) {
+        snd_state.port[group] = Se_FindFreePort();
+        if (snd_state.port[group] == -1) {
             break;
         }
-        if ((u32)arg0->size > 0x40000) {
+        if ((u32)block->size > 0x40000) {
             break;
         }
-        snd_upload_0022F080.remaining = arg0->size;
-        snd_upload_0022F080.state = 1;
-        snd_upload_0022F080.offset = 0;
-        snd_upload_0022F080.size = 0;
+        snd_upload.remaining = block->size;
+        snd_upload.state = 1;
+        snd_upload.offset = 0;
+        snd_upload.size = 0;
     case 1:
-        q = (s8 *)Stam_GetData(arg0);
-        snd_upload_0022F080.size = snd_upload_0022F080.remaining;
-        memcpy(snd_upload_buf_0022F090, q, snd_upload_0022F080.size);
+        data = (s8 *)Stam_GetData(block);
+        snd_upload.size = snd_upload.remaining;
+        memcpy(snd_upload_buf, data, snd_upload.size);
         FlushCache(0);
-        snd_upload_0022F080.state = 2;
+        snd_upload.state = 2;
     case 2:
-        r = Se_UploadBank(
-                snd_state_0022EBC0.port[arg1], snd_upload_buf_0022F090, snd_upload_0022F080.size);
-        if (r == 1) {
-            snd_upload_0022F080.state = 3;
-        } else if (r == 0) {
-            ret = 0;
+        step = Se_UploadPort(snd_state.port[group], snd_upload_buf, snd_upload.size);
+        if (step == 1) {
+            snd_upload.state = 3;
+        } else if (step == 0) {
+            result = 0;
             break;
         } else {
-            snd_upload_0022F080.state = 0;
+            snd_upload.state = 0;
             break;
         }
     case 3:
-        snd_upload_0022F080.state = 0;
-        ret = 1;
+        snd_upload.state = 0;
+        result = 1;
         break;
     default:
-        snd_upload_0022F080.state = 0;
+        snd_upload.state = 0;
         break;
     }
     FlushCache(0);
-    return ret;
+    return result;
 }

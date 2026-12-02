@@ -553,7 +553,7 @@ void Title_PlayPrologue(MenuEvent *ev) {
     s32 temp_4;
 
     temp_4 = ev->event;
-    if ((temp_4 == 0x16) && (title_sbss_00202270 != 0) && (Strm_GetParam() <= 0) &&
+    if ((temp_4 == 0x16) && (title_sbss_00202270 != 0) && (Strm_GetVolume() <= 0) &&
             (Snd_CountActiveVoices() == 0)) {
         GsPkt_EndLayer();
         Movie_Play("cdrom0:\\TARGET\\PROLOGUE.PSS;1");

@@ -986,7 +986,7 @@ static void Player_UpdateEquipSounds(Actor *a0) {
             o->unk_A8.f.b7 = 1;
         }
         o->unk_A8.f.b2 = 1;
-        if (!o->unk_A9.f.b3 && !Snd_BindMapSe()) {
+        if (!o->unk_A9.f.b3 && !Snd_RequestHandBank()) {
             o->unk_A9.f.b3 = 1;
         }
     }
@@ -1049,7 +1049,7 @@ static s32 Player_UpdateHeldItem(Actor *a0) {
     if (n != s->unk_3B8 || s->unk_3C0 == NULL) {
         if (s->unk_3C0 != NULL) {
             if (!s->status->flags.f.b0) {
-                Snd_StopStream3();
+                Snd_CancelHandBank();
             }
             ItemObj_Free((void *)(s->unk_3C0));
             s->unk_3C0 = NULL;
@@ -1067,7 +1067,7 @@ static s32 Player_UpdateHeldItem(Actor *a0) {
     n = s->status->equip[1];
     if (ItemType_IsTwoHanded(Item_GetType(s->status->equip[0]))) {
         if (s->unk_3C4 != NULL) {
-            Snd_StopStream3();
+            Snd_CancelHandBank();
             ItemObj_Free((void *)(s->unk_3C4));
             s->unk_3C4 = NULL;
             if (s->status->flags.f.b0) {
@@ -1081,7 +1081,7 @@ static s32 Player_UpdateHeldItem(Actor *a0) {
         if (m != s->unk_3BA || s->unk_3C4 == NULL) {
             if (s->unk_3C4 != NULL) {
                 if (s->status->flags.f.b0) {
-                    Snd_StopStream3();
+                    Snd_CancelHandBank();
                 }
                 ItemObj_Free((void *)(s->unk_3C4));
                 s->unk_3C4 = NULL;
@@ -1570,7 +1570,7 @@ static void Player_UpdateInput(Actor *arg0, PlayerInput *arg1) {
 ret:
         return;
 go: {
-    if (Snd_GetStreamFlag(3) != 0) {
+    if (Snd_IsBankLoaded(3) != 0) {
         if (ItemType_GetRangedKind(s->weapon_type) != 0) {
             if (ItemType_IsBow(s->weapon_type) != 0) {
                 Player_HandleMagicInput(arg0, arg1);
@@ -2733,7 +2733,7 @@ void PlayerProc_Animate(Actor *a, f32 dt) {
         p->unk_3CE = 0;
         p->unk_3CF = 0;
         Player_PlayNullSe();
-        Snd_StopStream3();
+        Snd_CancelHandBank();
         Player_RecalcStats(3);
         Player_UpdateEquipModel(p, 1);
         Hud_ClearTimers();

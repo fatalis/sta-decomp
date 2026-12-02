@@ -79,70 +79,70 @@ typedef struct {
     u16 unk_04;
 } BgmSample;
 
-static s32 Bgm_FindTrack(BgmBankFile *a, u8 *base, s32 end, u32 i, u32 j, u32 k, BgmTrack *out);
+static s32 Bgm_FindTrack(
+        BgmBankFile *file, u8 *base, s32 size, u32 channel, u32 timbre, u32 key, BgmTrack *out);
 static void Bgm_Tick(void);
-static s32 *Bgm_RpcCallback(u32 cmd, s32 *p, s32 unused, s32 *size);
+static s32 *Bgm_RpcCallback(u32 cmd, s32 *args, s32 unused, s32 *size);
 
-/* .bss */
-u8 bgm_bss_004B9FC0[0x40];
-BgmState bgm_bss_004B9FA0;
-BgmPort bgm_bss_004B9F20[4];
-s32 bgm_sbss_0020231C;
-s32 sound_driver_flush_sbss_00202318;
-s32 bgm_sbss_00202314;
-u8 *bgm_sbss_00202310;
+u8 bgm_dma_data[0x40];
+BgmState bgm_state;
+BgmPort bgm_ports[4];
+s32 bgm_rpc_reply;
+s32 bgm_dma_alloc;
+s32 bgm_dma_buf_size;
+u8 *bgm_dma_buf;
 
 s32 Bgm_DrvGetStatus(void) {
     SndDrv_Call(3, 1, 0x02070000);
 }
 
 s32 Bgm_GetState(void) {
-    return bgm_bss_004B9FA0.state;
+    return bgm_state.state;
 }
 
-s32 Bgm_Play(u8 *bank, u8 *index, u8 *data, s32 size, u32 i, u32 j, BgmTrack *out) {
+s32 Bgm_Play(u8 *bank, u8 *index, u8 *data, s32 size, u32 set_idx, u32 seq_idx, BgmTrack *out) {
     s32 ch = -1;
-    s32 b1 = -1;
-    s32 b2 = -1;
-    BgmSeqChunk *t;
-    BgmSeqSet *e;
-    BgmSeq *r;
+    s32 timbre = -1;
+    s32 key = -1;
+    BgmSeqChunk *chunk;
+    BgmSeqSet *set;
+    BgmSeq *seq;
     u8 *p;
     s32 len;
     u8 *start;
-    u8 c;
-    s32 R, L, R2, L2, L3, R3;
-    s32 fl, fr, lr, rr;
-    s32 v;
+    u8 status;
+    s32 chunk_r, chunk_l, set_r, set_l, seq_l, seq_r;
+    s32 final_l, final_r, mix_l, mix_r;
+    s32 volume;
     s8 pan;
 
     if (isZero((s32)data & ((s32)bank & (s32)index))) {
         return 0;
     }
-    t = (BgmSeqChunk *)(bank + ((BgmSeqFile *)bank)->sequences);
-    if (t->max_index < i) {
+    chunk = (BgmSeqChunk *)(bank + ((BgmSeqFile *)bank)->sequences);
+    if (chunk->max_index < set_idx) {
         return 0;
     }
-    e = (BgmSeqSet *)((u8 *)t + t->offsets[i]);
-    if (e->max_index < j) {
+    set = (BgmSeqSet *)((u8 *)chunk + chunk->offsets[set_idx]);
+    if (set->max_index < seq_idx) {
         return 0;
     }
-    r = (BgmSeq *)((u8 *)t + e->offsets[j]);
-    p = (u8 *)r + r->data;
-    len = r->size;
+    seq = (BgmSeq *)((u8 *)chunk + set->offsets[seq_idx]);
+    p = (u8 *)seq + seq->data;
+    len = seq->size;
     start = p;
     if (0 < len) {
         do {
             while (*p++ & 0x80) {
             }
-            c = *p;
-            if (c == 0xFF) {
+            status = *p;
+            if (status == 0xFF) {
                 break;
             }
-            if ((c & 0xF0) == 0x80 || (c & 0xF0) == 0x90) {
-                b1 = p[1];
-                b2 = p[2];
-                ch = c & 0xF;
+            if ((status & 0xF0) == 0x80 || (status & 0xF0) == 0x90) {
+                timbre = p[1];
+                key = p[2];
+                ch = status & 0xF;
                 p += 4;
             } else {
                 p += 3;
@@ -182,113 +182,115 @@ s32 Bgm_Play(u8 *bank, u8 *index, u8 *data, s32 size, u32 i, u32 j, BgmTrack *ou
     if (ch == -1) {
         return 0;
     }
-    v = t->volume;
-    pan = t->pan;
-    L = v * 0x3FFF / 127;
-    R = L;
+    volume = chunk->volume;
+    pan = chunk->pan;
+    chunk_l = volume * 0x3FFF / 127;
+    chunk_r = chunk_l;
     if (pan >= 0) {
         if (pan < 0x41) {
-            L = L * pan >> 6;
+            chunk_l = chunk_l * pan >> 6;
         } else {
-            R = L * (0x7F - pan) >> 6;
+            chunk_r = chunk_l * (0x7F - pan) >> 6;
         }
     } else {
         if (pan >= -0x40) {
-            L = L * pan >> 6;
+            chunk_l = chunk_l * pan >> 6;
         } else {
-            R = L * (-0x7F - pan) >> 6;
+            chunk_r = chunk_l * (-0x7F - pan) >> 6;
         }
     }
-    L2 = e->volume;
-    pan = e->pan;
-    R2 = L2;
+    set_l = set->volume;
+    pan = set->pan;
+    set_r = set_l;
     if (pan >= 0) {
         if (pan < 0x41) {
-            L2 = L2 * pan >> 6;
+            set_l = set_l * pan >> 6;
         } else {
-            R2 = L2 * (0x7F - pan) >> 6;
+            set_r = set_l * (0x7F - pan) >> 6;
         }
     } else {
         if (pan >= -0x40) {
-            L2 = L2 * pan >> 6;
+            set_l = set_l * pan >> 6;
         } else {
-            R2 = L2 * (-0x7F - pan) >> 6;
+            set_r = set_l * (-0x7F - pan) >> 6;
         }
     }
-    L3 = r->volume;
-    pan = r->pan;
-    R3 = L3;
+    seq_l = seq->volume;
+    pan = seq->pan;
+    seq_r = seq_l;
     if (pan >= 0) {
         if (pan < 0x41) {
-            L3 = L3 * pan >> 6;
+            seq_l = seq_l * pan >> 6;
         } else {
-            R3 = L3 * (0x7F - pan) >> 6;
+            seq_r = seq_l * (0x7F - pan) >> 6;
         }
     } else {
         if (pan >= -0x40) {
-            L3 = L3 * pan >> 6;
+            seq_l = seq_l * pan >> 6;
         } else {
-            R3 = L3 * (-0x7F - pan) >> 6;
+            seq_r = seq_l * (-0x7F - pan) >> 6;
         }
     }
-    lr = L * L2;
-    rr = R * R2;
-    fr = R3 * rr / 16129;
-    fl = L3 * lr / 16129;
-    out->vol_r = fr < 0 ? ((-fr & 0x3FFF) | 0x4000) : (fr & 0x3FFF);
-    out->vol_l = fl < 0 ? ((-fl & 0x3FFF) | 0x4000) : (fl & 0x3FFF);
-    return Bgm_FindTrack((BgmBankFile *)index, data, size, ch, b1, b2, out);
+    mix_l = chunk_l * set_l;
+    mix_r = chunk_r * set_r;
+    final_r = seq_r * mix_r / 16129;
+    final_l = seq_l * mix_l / 16129;
+    out->vol_r = final_r < 0 ? ((-final_r & 0x3FFF) | 0x4000) : (final_r & 0x3FFF);
+    out->vol_l = final_l < 0 ? ((-final_l & 0x3FFF) | 0x4000) : (final_l & 0x3FFF);
+    return Bgm_FindTrack((BgmBankFile *)index, data, size, ch, timbre, key, out);
 }
 
-static s32 Bgm_FindTrack(BgmBankFile *a, u8 *base, s32 end, u32 i, u32 j, u32 k, BgmTrack *out) {
-    BgmBankHead *h;
-    BgmBankChunk *t;
-    BgmTimbreSet *e;
-    BgmTimbre *r;
-    u16 *kp;
-    BgmBankChunk *t2;
-    BgmSample *s;
+static s32 Bgm_FindTrack(
+        BgmBankFile *file, u8 *base, s32 size, u32 channel, u32 timbre, u32 key, BgmTrack *out) {
+    BgmBankHead *head;
+    BgmBankChunk *timbres;
+    BgmTimbreSet *set;
+    BgmTimbre *list;
+    u16 *sample_idx;
+    BgmBankChunk *samples;
+    BgmSample *sample;
 
-    if (isZero((s32)a & (s32)base)) {
+    if (isZero((s32)file & (s32)base)) {
         return 0;
     }
-    t = (BgmBankChunk *)((u8 *)a + a->timbres);
-    h = &a->head;
-    if (t->max_index < i) {
+    timbres = (BgmBankChunk *)((u8 *)file + file->timbres);
+    head = &file->head;
+    if (timbres->max_index < channel) {
         return 0;
     }
-    e = (BgmTimbreSet *)((u8 *)t + t->offsets[i]);
-    if (e->max_index < j) {
+    set = (BgmTimbreSet *)((u8 *)timbres + timbres->offsets[channel]);
+    if (set->max_index < timbre) {
         return 0;
     }
-    r = (BgmTimbre *)((u8 *)t + e->offsets[j]);
-    if (r->first > k || k > r->last) {
+    list = (BgmTimbre *)((u8 *)timbres + set->offsets[timbre]);
+    if (list->first > key || key > list->last) {
         return 0;
     }
-    kp = &r[k - r->first].sample;
-    t2 = (BgmBankChunk *)((u8 *)a + h->samples);
-    if (t2->max_index < *kp) {
+    sample_idx = &list[key - list->first].sample;
+    samples = (BgmBankChunk *)((u8 *)file + head->samples);
+    if (samples->max_index < *sample_idx) {
         return 0;
     }
-    s = (BgmSample *)((u8 *)t2 + t2->offsets[*kp]);
-    out->data = base + s->data;
-    out->unk_04 = s->unk_04;
-    if (t2->max_index >= *kp + 1) {
-        out->size = ((BgmSample *)((u8 *)t2 + t2->offsets[*kp + 1]))->data - s->data;
+    sample = (BgmSample *)((u8 *)samples + samples->offsets[*sample_idx]);
+    out->data = base + sample->data;
+    out->unk_04 = sample->unk_04;
+    if (samples->max_index >= *sample_idx + 1) {
+        out->size = ((BgmSample *)((u8 *)samples + samples->offsets[*sample_idx + 1]))->data -
+                    sample->data;
     } else {
-        out->size = end - s->data;
+        out->size = size - sample->data;
     }
     return 1;
 }
 
 s32 Bgm_Poll(void) {
-    u8 r;
+    u8 status;
 
-    if (bgm_bss_004B9FA0.state == 0) {
+    if (bgm_state.state == 0) {
         return 0;
     }
-    r = SndDrv_Call(3, 1, 0x02070000);
-    switch (r) {
+    status = SndDrv_Call(3, 1, 0x02070000);
+    switch (status) {
     case 0:
     case 8:
         return 0;
@@ -296,100 +298,101 @@ s32 Bgm_Poll(void) {
     return 1;
 }
 
-void Bgm_SetVolume(u16 a, u16 b) {
-    bgm_bss_004B9FA0.volume[0] = a;
-    bgm_bss_004B9FA0.volume[1] = b;
-    SndDrv_CallArgs(3, 0, 0x2080000, bgm_bss_004B9FA0.volume[0], bgm_bss_004B9FA0.volume[1]);
+void Bgm_SetVolume(u16 volume0, u16 volume1) {
+    bgm_state.volume[0] = volume0;
+    bgm_state.volume[1] = volume1;
+    SndDrv_CallArgs(3, 0, 0x2080000, bgm_state.volume[0], bgm_state.volume[1]);
 }
 
-s32 Bgm_Update(void) {
-    BgmState *s = &bgm_bss_004B9FA0;
+s32 Bgm_StopAfterFade(void) {
+    BgmState *bgm = &bgm_state;
 
-    if (s->state == 0) {
+    if (bgm->state == 0) {
         return -1;
     }
     SndDrv_Call(3, 0, 0x020E0000);
-    if (s->dma_id != 0) {
-        if (sceSifDmaStat(s->dma_id) >= 0) {
+    if (bgm->dma_id != 0) {
+        if (sceSifDmaStat(bgm->dma_id) >= 0) {
             return 0;
         }
-        s->dma_id = 0;
+        bgm->dma_id = 0;
     }
-    s->state = 0;
-    s->unk_0E = 0;
+    bgm->state = 0;
+    bgm->unk_0E = 0;
     return 1;
 }
 
 s32 Bgm_Stop(void) {
-    BgmState *s = &bgm_bss_004B9FA0;
+    BgmState *bgm = &bgm_state;
 
-    if (bgm_bss_004B9FA0.state == 0) {
+    if (bgm_state.state == 0) {
         return -1;
     }
     SndDrv_Call(3, 0, 0x02060000);
-    if (s->dma_id != 0) {
-        if (sceSifDmaStat(s->dma_id) >= 0) {
+    if (bgm->dma_id != 0) {
+        if (sceSifDmaStat(bgm->dma_id) >= 0) {
             return 0;
         }
-        s->dma_id = 0;
+        bgm->dma_id = 0;
     }
-    s->state = 0;
-    s->unk_0E = 0;
+    bgm->state = 0;
+    bgm->unk_0E = 0;
     return 1;
 }
 
 s32 Bgm_Resume(void) {
-    BgmState *s = &bgm_bss_004B9FA0;
+    BgmState *bgm = &bgm_state;
 
-    if (bgm_bss_004B9FA0.state == 7) {
+    if (bgm_state.state == 7) {
         SndDrv_Call(3, 0, 0x02010000);
-        s->unk_0E = 1;
-        s->state = 2;
-    } else if (s->state == 6) {
-        s->state = 1;
+        bgm->unk_0E = 1;
+        bgm->state = 2;
+    } else if (bgm->state == 6) {
+        bgm->state = 1;
     } else {
         return 0;
     }
     return 1;
 }
 
-s32 Bgm_ApplyVolume(u16 a, u16 b) {
-    BgmState *s = &bgm_bss_004B9FA0;
+s32 Bgm_ApplyVolume(u16 volume0, u16 volume1) {
+    BgmState *bgm = &bgm_state;
 
-    if (bgm_sbss_00202310 == NULL) {
+    if (bgm_dma_buf == NULL) {
         return 0;
     }
-    switch (s->state) {
+    switch (bgm->state) {
     case 1:
     case 2:
     case 3:
     case 6:
         return 0;
     }
-    SndDrv_CallArgs(3, 0, 0x020A0000, s->unk_14, s->unk_10, a, b);
-    s->state = 6;
-    s->unk_0E = 0;
+    SndDrv_CallArgs(3, 0, 0x020A0000, bgm->unk_14, bgm->unk_10, volume0, volume1);
+    bgm->state = 6;
+    bgm->unk_0E = 0;
     return 1;
 }
 
-s32 Bgm_SetTrackParam(s32 i, void *p1_in, s32 p2, s32 p3, u16 p4, u16 p5) {
-    s32 p1 = (s32)p1_in;
-    BgmPort *e;
+s32 Bgm_SetTrackParam(s32 port, void *data_in, s32 size, s32 param, u16 vol_r, u16 vol_l) {
+    s32 data = (s32)data_in;
+    BgmPort *entry;
 
-    if (i < 0 || i >= 4) {
+    if (port < 0 || port >= 4) {
         return 0;
     }
-    e = &bgm_bss_004B9F20[i];
-    if (e->unk_00 == 0) {
+    entry = &bgm_ports[port];
+    if (entry->iop_addr == 0) {
         return 0;
     }
-    e->unk_08 = p1;
-    e->unk_10 = p2;
-    e->unk_0C = p3;
-    e->unk_14 = p4;
-    e->unk_16 = p5;
-    SndDrv_CallArgs(3, 0, 0x20B0000, i, e->unk_00, p2, p3, e->unk_04, (u16)p4, (u16)p5);
-    e->unk_18 = 1;
+    entry->unk_08 = data;
+    entry->unk_10 = size;
+    entry->unk_0C = param;
+    entry->unk_14 = vol_r;
+    entry->unk_16 = vol_l;
+    SndDrv_CallArgs(3, 0, 0x20B0000, port, entry->iop_addr, size, param, entry->iop_size,
+            (u16)vol_r, (u16)vol_l);
+    entry->unk_18 = 1;
     return 1;
 }
 
@@ -403,103 +406,103 @@ s32 Bgm_Init(void) {
         return 0;
     }
     SndDrv_StartThread();
-    memset(&bgm_bss_004B9FA0, 0, sizeof(BgmState));
-    memset(bgm_bss_004B9F20, 0, sizeof(BgmPort));
-    bgm_bss_004B9FA0.unk_00 = 0x40000;
-    bgm_bss_004B9FA0.unk_10 = 0x8000;
-    bgm_bss_004B9FA0.unk_14 = 0x2000;
-    sound_driver_flush_sbss_00202318 = 0;
-    bgm_bss_004B9FA0.volume[0] = 0x3FFF;
-    bgm_sbss_00202310 = 0;
-    bgm_bss_004B9FA0.volume[1] = 0x3FFF;
-    bgm_sbss_00202314 = 0;
-    bgm_bss_004B9F20[3].unk_04 = 0x40000;
-    bgm_bss_004B9F20[2].unk_04 = 0x40000;
-    bgm_bss_004B9F20[1].unk_04 = 0x40000;
-    bgm_bss_004B9F20[0].unk_04 = 0x40000;
+    memset(&bgm_state, 0, sizeof(BgmState));
+    memset(bgm_ports, 0, sizeof(BgmPort));
+    bgm_state.unk_00 = 0x40000;
+    bgm_state.unk_10 = 0x8000;
+    bgm_state.unk_14 = 0x2000;
+    bgm_dma_alloc = 0;
+    bgm_state.volume[0] = 0x3FFF;
+    bgm_dma_buf = 0;
+    bgm_state.volume[1] = 0x3FFF;
+    bgm_dma_buf_size = 0;
+    bgm_ports[3].iop_size = 0x40000;
+    bgm_ports[2].iop_size = 0x40000;
+    bgm_ports[1].iop_size = 0x40000;
+    bgm_ports[0].iop_size = 0x40000;
     return 1;
 }
 
-static inline s32 stop_9710(void) {
-    BgmState *s = &bgm_bss_004B9FA0;
+static inline s32 Bgm_StopInline(void) {
+    BgmState *bgm = &bgm_state;
 
-    if (bgm_bss_004B9FA0.state == 0) {
+    if (bgm_state.state == 0) {
         return -1;
     }
     SndDrv_Call(3, 0, 0x02060000);
-    if (s->dma_id != 0) {
-        if (sceSifDmaStat(s->dma_id) >= 0) {
+    if (bgm->dma_id != 0) {
+        if (sceSifDmaStat(bgm->dma_id) >= 0) {
             return 0;
         }
-        s->dma_id = 0;
+        bgm->dma_id = 0;
     }
-    s->state = 0;
-    s->unk_0E = 0;
+    bgm->state = 0;
+    bgm->unk_0E = 0;
     return 1;
 }
 
 static void Bgm_Tick(void) {
-    BgmState *s = &bgm_bss_004B9FA0;
-    s32 r = SndDrv_Call(3, 1, 0x02070000);
+    BgmState *bgm = &bgm_state;
+    s32 status = SndDrv_Call(3, 1, 0x02070000);
 
-    switch (bgm_bss_004B9FA0.state) {
+    switch (bgm_state.state) {
     case 1:
-        if (r == 3) {
+        if (status == 3) {
             SndDrv_Call(3, 0, 0x02010000);
-            s->unk_0E = 1;
-            s->state = 2;
+            bgm->unk_0E = 1;
+            bgm->state = 2;
         }
         break;
     case 2:
-        if (r == 8) {
-            stop_9710();
+        if (status == 8) {
+            Bgm_StopInline();
         }
         break;
     case 6:
-        if (r == 3) {
-            s->state = 7;
+        if (status == 3) {
+            bgm->state = 7;
         }
         break;
     }
-    if (s->dma_id != 0 && sceSifDmaStat(s->dma_id) < 0) {
-        if (s->state != 0) {
+    if (bgm->dma_id != 0 && sceSifDmaStat(bgm->dma_id) < 0) {
+        if (bgm->state != 0) {
             SndDrv_Call(3, 0, 0x02050000);
         }
-        s->dma_id = 0;
+        bgm->dma_id = 0;
     }
 }
 
-static s32 Bgm_DmaChunk(s32 src, s32 n, s32 dst, s32 idx) {
-    sceSifDmaData *d = (sceSifDmaData *)bgm_bss_004B9FC0;
-    BgmState *s = &bgm_bss_004B9FA0;
+static s32 Bgm_DmaChunk(s32 src, s32 size, s32 dst, s32 port) {
+    sceSifDmaData *dma = (sceSifDmaData *)bgm_dma_data;
+    BgmState *bgm = &bgm_state;
     u32 i;
     u32 id;
 
-    if (bgm_bss_004B9FA0.dma_id != 0) {
+    if (bgm_state.dma_id != 0) {
         return 0;
     }
-    if ((u32)n > bgm_sbss_00202314) {
+    if ((u32)size > bgm_dma_buf_size) {
         return 0;
     }
-    for (i = 0; i < (u32)n; i++) {
-        bgm_sbss_00202310[i] = ((u8 *)src + bgm_bss_004B9F20[idx].unk_08)[i];
+    for (i = 0; i < (u32)size; i++) {
+        bgm_dma_buf[i] = ((u8 *)src + bgm_ports[port].unk_08)[i];
     }
-    d->src = (u32)bgm_sbss_00202310;
-    d->dest = dst;
-    d->size = n;
-    d->u.attr = 0;
+    dma->src = (u32)bgm_dma_buf;
+    dma->dest = dst;
+    dma->size = size;
+    dma->u.attr = 0;
     FlushCache(0);
-    id = sceSifSetDma(d, 1);
-    s->dma_id = id;
+    id = sceSifSetDma(dma, 1);
+    bgm->dma_id = id;
     return id != 0;
 }
 
-static s32 *Bgm_RpcCallback(u32 cmd, s32 *p, s32 unused, s32 *size) {
+static s32 *Bgm_RpcCallback(u32 cmd, s32 *args, s32 unused, s32 *size) {
     switch (cmd & 0xFFF0000) {
     case 0x2040000:
-        bgm_sbss_0020231C = Bgm_DmaChunk(p[0], p[1], p[2], p[3]);
+        bgm_rpc_reply = Bgm_DmaChunk(args[0], args[1], args[2], args[3]);
         break;
     }
     *size = 4;
-    return &bgm_sbss_0020231C;
+    return &bgm_rpc_reply;
 }

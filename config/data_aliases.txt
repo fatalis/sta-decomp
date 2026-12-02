@@ -139,15 +139,15 @@ D_004BB128 = map_se_stream_bss_004BB110 + 0x18;
 /* se */
 /* se_dma */
 /* se_flush */
-D_004BA0E1 = se_flush_bss_004BA0E0 + 0x1;
+D_004BA0E1 = se_cmd_queue + 0x1;
 /* shop_bss */
 /* sound_bank_load */
 /* sound_bank_step */
 /* sound_bss */
 /* sound_driver_call */
-D_004B7EAF = sound_driver_call_bss_004B7CB0 + 0x1FF;
-D_004B7C3F = sound_driver_call_bss_004B7A40 + 0x1FF;
-D_004B9F14 = sound_driver_call_bss_004B9EF0 + 0x24;
+D_004B7EAF = snd_rpc_saved + 0x1FF;
+D_004B7C3F = snd_rpc_buf + 0x1FF;
+D_004B9F14 = snd_rpc_client + 0x24;
 /* sound_driver_flush */
 /* sound_emitter */
 /* sound_start */

@@ -748,7 +748,7 @@ void MapCmd_SetObjectNode(ScriptCmd *cmd) {
 }
 
 void MapCmd_StartStream(void) {
-    Snd_StartStream2();
+    Snd_RequestMapBgmBank();
 }
 
 void MapCmd_StopSe(ScriptCmd *cmd) {

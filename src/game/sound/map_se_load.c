@@ -5,17 +5,17 @@
 #include "sdk/stdio.h"
 #include "sdk/eekernel.h"
 
-const char map_se_stream_rodata_001FE8A0[0x10] = "se/m%3.03ds.mse\000";
-MapSeLoad map_se_load_bss_004BC2D0;
+const char map_se_path_fmt[0x10] = "se/m%3.03ds.mse\000";
+MapSeLoad map_se_load_state;
 
 static void MapSe_LoadTask(void) {
-    s8 buf[256];
-    s32 rem;
-    s32 q;
-    s32 sz;
-    s32 n;
-    FileHandle *h;
-    s32 off;
+    s8 path[256];
+    s32 rest;
+    s32 qwords;
+    s32 size;
+    s32 chunk;
+    FileHandle *file;
+    s32 bulk;
 
     if (map_area_pool == 0) {
         return;
@@ -23,57 +23,57 @@ static void MapSe_LoadTask(void) {
     if (map_area_pool->planned && map_area_pool->dead_count != 0) {
         return;
     }
-    if (map_se_load_bss_004BC2D0.request != -1) {
-        if (map_se_load_bss_004BC2D0.task != 0) {
-            if ((u8)Res_GetState(map_se_load_bss_004BC2D0.task)) {
-                Task_AddWrap(map_se_load_bss_004BC2D0.task);
+    if (map_se_load_state.request != -1) {
+        if (map_se_load_state.task != 0) {
+            if ((u8)Res_GetState(map_se_load_state.task)) {
+                Task_AddWrap(map_se_load_state.task);
             } else {
-                Task_RunWrap(map_se_load_bss_004BC2D0.task);
-                map_se_load_bss_004BC2D0.task = 0;
+                Task_RunWrap(map_se_load_state.task);
+                map_se_load_state.task = 0;
             }
         }
-        if (map_se_load_bss_004BC2D0.task == 0) {
-            map_se_load_bss_004BC2D0.ready = 0;
-            map_se_load_bss_004BC2D0.id = map_se_load_bss_004BC2D0.request;
-            map_se_load_bss_004BC2D0.request = -1;
-            sprintf(buf, map_se_stream_rodata_001FE8A0, map_se_load_bss_004BC2D0.id / 10);
-            h = Arc_FindByHash(File_HashName(buf));
-            sz = File_GetBufSize(h);
-            File_Close(h);
-            map_se_load_bss_004BC2D0.size = sz;
-            map_se_load_bss_004BC2D0.copied = 0;
-            map_se_load_bss_004BC2D0.task = Res_StartRead(buf, 0x101, load_buf);
-            if (map_se_load_bss_004BC2D0.task == 0) {
-                if (map_se_load_bss_004BC2D0.task != 0) {
-                    Task_AddWrap(map_se_load_bss_004BC2D0.task);
-                    map_se_load_bss_004BC2D0.task = 0;
+        if (map_se_load_state.task == 0) {
+            map_se_load_state.ready = 0;
+            map_se_load_state.id = map_se_load_state.request;
+            map_se_load_state.request = -1;
+            sprintf(path, map_se_path_fmt, map_se_load_state.id / 10);
+            file = Arc_FindByHash(File_HashName(path));
+            size = File_GetBufSize(file);
+            File_Close(file);
+            map_se_load_state.size = size;
+            map_se_load_state.copied = 0;
+            map_se_load_state.task = Res_StartRead(path, 0x101, load_buf);
+            if (map_se_load_state.task == 0) {
+                if (map_se_load_state.task != 0) {
+                    Task_AddWrap(map_se_load_state.task);
+                    map_se_load_state.task = 0;
                 }
-                map_se_load_bss_004BC2D0.unk_08 = 0;
-                map_se_load_bss_004BC2D0.task = 0;
-                map_se_load_bss_004BC2D0.id = -1;
-                map_se_load_bss_004BC2D0.request = -1;
-                map_se_load_bss_004BC2D0.ready = 0;
+                map_se_load_state.forced = 0;
+                map_se_load_state.task = 0;
+                map_se_load_state.id = -1;
+                map_se_load_state.request = -1;
+                map_se_load_state.ready = 0;
                 return;
             }
-            Task_FlushWrap(map_se_load_bss_004BC2D0.task, 0);
+            Task_FlushWrap(map_se_load_state.task, 0);
         }
-    } else if (map_se_load_bss_004BC2D0.id != -1) {
-        switch ((u8)Res_GetState(map_se_load_bss_004BC2D0.task)) {
+    } else if (map_se_load_state.id != -1) {
+        switch ((u8)Res_GetState(map_se_load_state.task)) {
         case 0:
             break;
         case 5:
-            n = map_se_load_bss_004BC2D0.size - map_se_load_bss_004BC2D0.copied;
-            n = umin(n, 0x80000);
-            q = n >> 4;
-            off = q << 4;
-            rem = n - off;
+            chunk = map_se_load_state.size - map_se_load_state.copied;
+            chunk = umin(chunk, 0x80000);
+            qwords = chunk >> 4;
+            bulk = qwords << 4;
+            rest = chunk - bulk;
             FlushCache(0);
-            Dma_SprCopy(mem_regions.base[1] + map_se_load_bss_004BC2D0.copied, load_buf, q);
-            if (rem > 0) {
-                memcpy(mem_regions.base[1] + off, (s32 *)(load_buf + off), rem);
+            Dma_SprCopy(mem_regions.base[1] + map_se_load_state.copied, load_buf, qwords);
+            if (rest > 0) {
+                memcpy(mem_regions.base[1] + bulk, (s32 *)(load_buf + bulk), rest);
             }
-            map_se_load_bss_004BC2D0.copied += n;
-            Task_RemoveWrap(map_se_load_bss_004BC2D0.task);
+            map_se_load_state.copied += chunk;
+            Task_RemoveWrap(map_se_load_state.task);
             break;
         case 1:
         case 2:
@@ -81,11 +81,11 @@ static void MapSe_LoadTask(void) {
             break;
         case 3:
         case 6:
-            if (map_se_load_bss_004BC2D0.ready == 0) {
+            if (map_se_load_state.ready == 0) {
                 MapSe_BindBank((StamChunk *)mem_regions.base[1], (s32)mem_regions.base[1]);
-                Snd_SetStreamId(map_se_load_bss_004BC2D0.id);
-                Snd_StartStream1(map_se_load_bss_004BC2D0.id);
-                map_se_load_bss_004BC2D0.ready = 1;
+                Snd_SetBankArea(map_se_load_state.id);
+                Snd_RequestMapSeBank(map_se_load_state.id);
+                map_se_load_state.ready = 1;
             }
             break;
         }
@@ -93,47 +93,47 @@ static void MapSe_LoadTask(void) {
 }
 
 void MapSe_Flush(void) {
-    if (map_se_load_bss_004BC2D0.task != 0) {
-        Task_AddWrap(map_se_load_bss_004BC2D0.task);
-        map_se_load_bss_004BC2D0.task = 0;
+    if (map_se_load_state.task != 0) {
+        Task_AddWrap(map_se_load_state.task);
+        map_se_load_state.task = 0;
     }
-    map_se_load_bss_004BC2D0.unk_08 = 0;
-    map_se_load_bss_004BC2D0.task = 0;
-    map_se_load_bss_004BC2D0.id = -1;
-    map_se_load_bss_004BC2D0.request = -1;
-    map_se_load_bss_004BC2D0.ready = 0;
+    map_se_load_state.forced = 0;
+    map_se_load_state.task = 0;
+    map_se_load_state.id = -1;
+    map_se_load_state.request = -1;
+    map_se_load_state.ready = 0;
 }
 
-s32 MapSe_GetState(void) {
-    return map_se_load_bss_004BC2D0.ready;
+s32 MapSe_IsReady(void) {
+    return map_se_load_state.ready;
 }
 
-void MapSe_Request(s32 arg0, s32 arg1) {
-    if (map_se_load_bss_004BC2D0.id != arg0) {
-        if (map_se_load_bss_004BC2D0.unk_08 != 0) {
-            if (arg1 != 0) {
+void MapSe_Request(s32 area_id, s32 force) {
+    if (map_se_load_state.id != area_id) {
+        if (map_se_load_state.forced != 0) {
+            if (force != 0) {
                 goto block_4;
             }
         } else {
 block_4:
-            map_se_load_bss_004BC2D0.request = arg0;
-            map_se_load_bss_004BC2D0.unk_08 = arg1;
+            map_se_load_state.request = area_id;
+            map_se_load_state.forced = force;
         }
     }
 }
 
 void MapSe_Init(void) {
-    if (map_se_load_bss_004BC2D0.task != 0) {
-        Task_AddWrap(map_se_load_bss_004BC2D0.task);
-        map_se_load_bss_004BC2D0.task = 0;
+    if (map_se_load_state.task != 0) {
+        Task_AddWrap(map_se_load_state.task);
+        map_se_load_state.task = 0;
     }
-    map_se_load_bss_004BC2D0.unk_08 = 0;
-    map_se_load_bss_004BC2D0.task = 0;
-    map_se_load_bss_004BC2D0.id = -1;
-    map_se_load_bss_004BC2D0.request = -1;
-    map_se_load_bss_004BC2D0.ready = 0;
+    map_se_load_state.forced = 0;
+    map_se_load_state.task = 0;
+    map_se_load_state.id = -1;
+    map_se_load_state.request = -1;
+    map_se_load_state.ready = 0;
     Task_Register(MapSe_LoadTask);
-    memset(&map_se_load_bss_004BC2D0, 0, sizeof(MapSeLoad));
-    map_se_load_bss_004BC2D0.id = -1;
-    map_se_load_bss_004BC2D0.request = -1;
+    memset(&map_se_load_state, 0, sizeof(MapSeLoad));
+    map_se_load_state.id = -1;
+    map_se_load_state.request = -1;
 }

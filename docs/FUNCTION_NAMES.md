@@ -12,9 +12,9 @@ How sure the name is accurate and representative:
 | certainty | meaning | functions |
 | ---: | --- | ---: |
 | 3 | clear evidence in the function itself (file-path strings, SDK calls, an unambiguous body) | 172 |
-| 2 | well supported by its callees and callers, or by the game data its body reads | 355 |
-| 1 | subsystem clear, exact role guessed; or a purely mechanical name (`Enemy_Get5B4b5`) | 677 |
-| 0 | best guess from shape and callees | 1019 |
+| 2 | well supported by its callees and callers, or by the game data its body reads | 379 |
+| 1 | subsystem clear, exact role guessed; or a purely mechanical name (`Enemy_Get5B4b5`) | 673 |
+| 0 | best guess from shape and callees | 999 |
 
 Evidence is what this repository's code and the retail disc show. A name
 shared with another game's decompilation (King's Field IV) is not evidence on
@@ -347,6 +347,34 @@ A certainty change without a rename is logged the same way.
 | 2026-12-01 | `001B7610` | `MapObj_GetAnimFrameB` -> `MapObj_GetAnimLengthById`, 1 -> 2 | finds the object whose id % 100 is the key and returns MapObj_GetAnimLength of its motion n |
 | 2026-12-01 | `001BB320` | `MapObj_InitAnim` -> `MapObj_RestoreState`, 1 -> 2 | MapObj_UpdateAll runs it for every object on the area's first update: starts the entry's idle motion and puts each object type back in the state its MapState field records (opened, broken), dropping a contained item not yet taken |
 | 2026-12-01 | `001B11F0` | `MapObj_SetSfxFlag` -> `MapObj_SetSfxVisible`, 0 -> 2 | marks the area effect as visibility set by hand (Map_UpdateSfxVisibility then leaves it) and passes its argument to Sfx_SetFlag, the flag MapObj_DrawAll and Map_UpdateSfxVisibility clear and set to hide and show effects |
+| 2026-12-01 | `0012C400` | `Snd_GetStreamFlag` -> `Snd_IsBankLoaded`, 0 -> 2 | returns the loaded flag of bank group i (0 to 3), which the bank loader sets when a group's bank is in and the cancel and request paths clear; Snd_PlaySe refuses a sound whose group's flag is clear |
+| 2026-12-01 | `0012F550` | `Snd_StopStream` -> `Snd_CancelBankLoad`, 1 -> 2 | clears group i's loaded flag and its request and load-in-progress bits in snd_load (resetting the upload when the load had started) and recomputes the pending flag; nothing about streams |
+| 2026-12-01 | `0012DA80` | `Snd_StopStream3` -> `Snd_CancelHandBank`, 0 -> 2 | Snd_CancelBankLoad(3): group 3 is the bank Snd_RequestHandBank takes from the held item's model; the player code calls it when the held item changes |
+| 2026-12-01 | `0012DD10` | `Snd_StartStream1` -> `Snd_RequestMapSeBank`, 0 -> 2 | marks bank group 1 (the area's SE bank, from the map SE file MapSe loads) for loading after cancelling its current load, and records the area id / 10 the bank belongs to; MapSe's step calls it once the file is in |
+| 2026-12-01 | `0012DE00` | `Snd_StartStream2` -> `Snd_RequestMapBgmBank`, 0 -> 2 | marks bank group 2 for loading, once, when the player's area is the one whose map SE file is loaded; Snd_UpdateBankLoad loads group 2 through SndBank_TransferStep, which hands it to Bgm_Play |
+| 2026-12-01 | `0012C790` | `Snd_SetStreamId` -> `Snd_SetBankArea`, 0 -> 2 | stores the area id of the map SE file just loaded (MapSe passes the same id to Snd_RequestMapSeBank); Snd_RequestMapBgmBank compares the player's area with it |
+| 2026-12-01 | `0012C430` | `Snd_SetMuteFlag` -> `Snd_SetBgmBankRequested`, 0 -> 2 | sets the flag that makes Snd_RequestMapBgmBank do nothing until the area group changes (Snd_UpdateArea clears it); it mutes nothing |
+| 2026-12-01 | `0012C7C0` | `Snd_UpdateBgm` -> `Snd_UpdateBankLoad`, 0 -> 2 | steps the loading of the requested bank groups 3, 1 and 2 in turn (register the set, then SndBank_LoadStep or SndBank_TransferStep until done) and sets each group's loaded flag; the game loop waits on it after an area load |
+| 2026-12-01 | `0012C4D0` | `Snd_UpdateStreams` -> `Snd_UpdateArea`, 0 -> 2 | when the player's area id / 10 changes it unregisters the old area SE set, cancels groups 1 and 2, requests the new map SE file and the area's sfx; when the area id changes it respawns the area's emitters; returns 1 or 2 for those cases |
+| 2026-12-01 | `0012DA90` | `Snd_BindMapSe` -> `Snd_RequestHandBank`, 0 -> 1 | finds the SNDa chunk under STSE in the model file of the item object the player holds (ActorCtl + 0x3C0 or + 0x3C4 by the active-hand bit), stores its offset as bank group 3's and requests group 3 |
+| 2026-12-01 | `0012E810` | `SndBank_UploadIndexed` -> `SndBank_UnregisterSet`, 0 -> 2 | sets the SndSeDef of every sound id the block lists back to -1 and clears the group's registered flag: the reverse of SndBank_ParseHeader; it uploads nothing |
+| 2026-12-01 | `001303C0` | `Strm_GetParam` -> `Strm_GetVolume`, 0 -> 2 | returns the streamed music's volume (StrmState.volume), the value Strm_SetVolume and the fade in Strm_Update write; the title screen waits for it to reach 0 |
+| 2026-12-01 | `001313C0` | `Snd_SetMasterVolume` -> `Snd_StartBgm`, 1 -> 2 | sets the BGM volume, calls Bgm_Resume and marks the BGM playing and not fading; Snd_UpdateBankLoad calls it when the BGM bank (group 2) is in |
+| 2026-12-01 | `001313A0` | `Snd_RequestStopAll` -> `Snd_FadeOutBgm`, 1 -> 2 | sets bgm_fading when the BGM is playing; Snd_Update then lowers bgm_fade_volume by 4 a frame and stops the BGM at 0; it stops nothing else |
+| 2026-12-01 | `001D9680` | `Bgm_Update` -> `Bgm_StopAfterFade`, 0 -> 2 | ends the BGM like Bgm_Stop (driver command 0x020E instead of 0x0206, waits for the DMA, state 0); Snd_Update calls it when the fade-out volume reaches 0; it updates nothing |
+| 2026-12-01 | `001DA720` | `Se_SetPortVolume` -> `Se_ApplySfx`, 0 -> 2 | copies SeSfx entry i (the effect settings Se_RegisterSfx stored from the area's SEEa chunk) into entry 4 and sends entry 4 to the driver; Snd_Update calls it with snd_state.sfx while sfx_pending; no volume is involved |
+| 2026-12-01 | `001DA8F0` | `Se_SetPortParam` -> `Se_SetPortVolume`, 0 -> 2 | sends the port's channel and a value to the driver (0x20A00); every caller passes a volume (Snd_SetAllPortVolume, the BGM option volume x2 capped at 0x7F after a bank load) |
+| 2026-12-01 | `001DA920` | `Se_FreeBank` -> `Se_FreePort`, 1 -> 2 | frees the IOP memory of SePort i (sceSifFreeSysMemory of iop_addr) and clears it; SndCh_StopGroup passes snd_state.port[group], and Se_UnloadBank is the one for banks |
+| 2026-12-01 | `001DAC30` | `Se_FindFreeBank` -> `Se_FindFreePort`, 0 -> 2 | returns the first of the eight SePorts with no IOP memory (iop_addr 0), -1 when none; its caller stores it in snd_state.port[group] |
+| 2026-12-01 | `001DB6B0` | `Se_FindFreeSlot` -> `Se_FindFreeBank`, 0 -> 2 | returns the first of the sixteen SeBanks with no IOP memory (iop_addr 0), -1 when none; SndBank_IopTransferC stores it in snd_state.bank[group] |
+| 2026-12-01 | `001DAA90` | `Se_UploadBank` -> `Se_UploadPort`, 1 -> 2 | the IOP upload state machine for SePort i (0 to 7): allocates the port's IOP heap, then copies the buffer with Se_DmaBegin/Se_DmaStep; the SeBank version is the next row |
+| 2026-12-01 | `001DB510` | `Se_UploadBankB` -> `Se_UploadBank`, 1 -> 2 | the same upload state machine for SeBank i (0 to 15) and its own state word: allocates the bank's IOP heap and copies the buffer with Se_DmaBegin/Se_DmaStep |
+| 2026-12-01 | `001DBEA0` | `Se_VolumeCurveA` -> `Se_Cos`, 0 -> 2 | 0x3FFF * cos of an angle of 0x800 to the turn: Se_Sin of the angle plus a quarter turn (0x200), read from the quarter sine table with linear interpolation; Se_CalcVoiceParam splits a pan with it |
+| 2026-12-01 | `001DC0F0` | `Se_VolumeCurveB` -> `Se_Sin`, 0 -> 2 | 0x3FFF * sin of an angle of 0x800 to the turn, read from the 128-entry quarter sine table (0x3FFF * sin(i * pi / 256)) by quadrant with linear interpolation |
+| 2026-12-01 | `001D7FD0` | `SndDrv_CallRpcSyncWaitB` -> `SndDrv_SaveState`, 2 -> 2 | waits for the RPC client, calls driver command 0x70000 receiving 0x200 bytes and copies them into a save buffer; Strm_PlayFile and the movie path call it before they take the driver over, Snd_Init at its end |
+| 2026-12-01 | `001D7EC0` | `SndDrv_CallRpcSyncWait` -> `SndDrv_RestoreState`, 2 -> 2 | waits for the RPC client, copies the save buffer SndDrv_SaveState filled into the uncached RPC buffer and sends it with driver command 0x80000; Strm_Stop and the movie path call it when they hand the driver back |
+| 2026-12-01 | `001E1D20` | `MapSe_GetState` -> `MapSe_IsReady`, 0 -> 2 | returns MapSeLoad.ready, set once the map SE file is in and its banks requested; the game loop's area load waits on it |
+| 2026-12-01 | `001D8C60` | `Strm_DrvSetParamA` -> `Strm_DrvCloseFile`, 0 -> 1 | sends stream command 0x03040000 for a channel: Strm_Stop sends it after Strm_DrvStop, and Strm_DrvOpenFile sends the same command when an open fails |
 
 ## Functions
 
@@ -395,38 +423,38 @@ A certainty change without a rename is logged the same way.
 | `0012C2C0` | SndCh_PauseAll | 1 |  |
 | `0012C320` | Snd_StopAll | 1 |  |
 | `0012C380` | Snd_Shutdown | 1 |  |
-| `0012C400` | Snd_GetStreamFlag | 0 |  |
-| `0012C430` | Snd_SetMuteFlag | 0 |  |
+| `0012C400` | Snd_IsBankLoaded | 2 | returns the loaded flag of bank group i (0 to 3), which the bank loader sets when a group's bank is in and the cancel and request paths clear; Snd_PlaySe refuses a sound whose group's flag is clear |
+| `0012C430` | Snd_SetBgmBankRequested | 2 | sets the flag that makes Snd_RequestMapBgmBank do nothing until the area group changes (Snd_UpdateArea clears it); it mutes nothing |
 | `0012C440` | SndCh_OffsetPositions | 1 |  |
-| `0012C4D0` | Snd_UpdateStreams | 0 |  |
+| `0012C4D0` | Snd_UpdateArea | 2 | when the player's area id / 10 changes it unregisters the old area SE set, cancels groups 1 and 2, requests the new map SE file and the area's sfx; when the area id changes it respawns the area's emitters; returns 1 or 2 for those cases |
 | `0012C6B0` | Snd_QueuePortVolume | 2 | Sets the flag on which Snd_Update, once Se_GetFlag reports the driver idle, sends se_volume to all four ports and resets se_volume to 0x7F; the options menu calls it right after Snd_SetSeVolume. |
 | `0012C6C0` | Snd_SetAllPortVolume | 0 |  |
 | `0012C720` | Snd_SetSeVolume | 1 |  |
 | `0012C730` | Snd_SetBgmVolume | 1 |  |
-| `0012C790` | Snd_SetStreamId | 0 |  |
+| `0012C790` | Snd_SetBankArea | 2 | stores the area id of the map SE file just loaded (MapSe passes the same id to Snd_RequestMapSeBank); Snd_RequestMapBgmBank compares the player's area with it |
 | `0012C7A0` | Snd_SetBank2Offset | 2 | stores its argument as snd_bank_load_0022F040[2].offset |
 | `0012C7B0` | Snd_SetBank1Offset | 2 | stores its argument as snd_bank_load_0022F040[1].offset (the image loader passes the offset of a bank inside the loaded file) |
-| `0012C7C0` | Snd_UpdateBgm | 0 |  |
+| `0012C7C0` | Snd_UpdateBankLoad | 2 | steps the loading of the requested bank groups 3, 1 and 2 in turn (register the set, then SndBank_LoadStep or SndBank_TransferStep until done) and sets each group's loaded flag; the game loop waits on it after an area load |
 | `0012D650` | Snd_Update | 1 |  |
 | `0012DA60` | Snd_SetOutputMode | 1 |  |
-| `0012DA80` | Snd_StopStream3 | 0 |  |
-| `0012DA90` | Snd_BindMapSe | 0 |  |
-| `0012DD10` | Snd_StartStream1 | 0 |  |
-| `0012DE00` | Snd_StartStream2 | 0 |  |
+| `0012DA80` | Snd_CancelHandBank | 2 | Snd_CancelBankLoad(3): group 3 is the bank Snd_RequestHandBank takes from the held item's model; the player code calls it when the held item changes |
+| `0012DA90` | Snd_RequestHandBank | 1 | finds the SNDa chunk under STSE in the model file of the item object the player holds (ActorCtl + 0x3C0 or + 0x3C4 by the active-hand bit), stores its offset as bank group 3's and requests group 3 |
+| `0012DD10` | Snd_RequestMapSeBank | 2 | marks bank group 1 (the area's SE bank, from the map SE file MapSe loads) for loading after cancelling its current load, and records the area id / 10 the bank belongs to; MapSe's step calls it once the file is in |
+| `0012DE00` | Snd_RequestMapBgmBank | 2 | marks bank group 2 for loading, once, when the player's area is the one whose map SE file is loaded; Snd_UpdateBankLoad loads group 2 through SndBank_TransferStep, which hands it to Bgm_Play |
 | `0012DEE0` | Snd_LoadSystemBank | 1 |  |
 | `0012DF90` | Snd_Init | 2 |  |
 | `0012E3C0` | Snd_LoadBank | 1 |  |
 | `0012E640` | SndBank_RegisterSet | 0 |  |
 | `0012E6B0` | SndBank_LoadStam | 1 |  |
 | `0012E730` | SndCh_StopGroup | 1 |  |
-| `0012E810` | SndBank_UploadIndexed | 0 |  |
+| `0012E810` | SndBank_UnregisterSet | 2 | sets the SndSeDef of every sound id the block lists back to -1 and clears the group's registered flag: the reverse of SndBank_ParseHeader; it uploads nothing |
 | `0012E8F0` | SndBank_ParseHeader | 1 |  |
 | `0012EA00` | SndBank_TransferStep | 0 |  |
 | `0012ED60` | SndBank_LoadStep | 1 |  |
 | `0012EF40` | SndBank_IopTransferA | 0 |  |
 | `0012F0F0` | SndBank_IopTransferB | 0 |  |
 | `0012F3A0` | SndBank_IopTransferC | 0 |  |
-| `0012F550` | Snd_StopStream | 1 |  |
+| `0012F550` | Snd_CancelBankLoad | 2 | clears group i's loaded flag and its request and load-in-progress bits in snd_load (resetting the upload when the load had started) and recomputes the pending flag; nothing about streams |
 | `0012F640` | SndEmit_StopAllA | 1 |  |
 | `0012F6E0` | SndEmit_SetEnabled | 0 |  |
 | `0012F6F0` | SndEmit_Update | 1 |  |
@@ -438,7 +466,7 @@ A certainty change without a rename is logged the same way.
 | `0012FC20` | SndEmit_Update3D | 1 |  |
 | `00130090` | SndEmit_UpdateAmbientRandom | 1 |  |
 | `001302A0` | SndEmit_UpdateLooping | 1 |  |
-| `001303C0` | Strm_GetParam | 0 |  |
+| `001303C0` | Strm_GetVolume | 2 | returns the streamed music's volume (StrmState.volume), the value Strm_SetVolume and the fade in Strm_Update write; the title screen waits for it to reach 0 |
 | `001303D0` | Strm_SetVolume | 2 |  |
 | `00130440` | Strm_Stop | 2 |  |
 | `001304B0` | Strm_SetFadeStep | 1 |  |
@@ -453,8 +481,8 @@ A certainty change without a rename is logged the same way.
 | `00131250` | SndCh_SetDirPower | 2 |  |
 | `001312C0` | SndCh_SetFalloff | 0 |  |
 | `00131330` | SndCh_SetPositionStatic | 1 |  |
-| `001313A0` | Snd_RequestStopAll | 1 |  |
-| `001313C0` | Snd_SetMasterVolume | 1 |  |
+| `001313A0` | Snd_FadeOutBgm | 2 | sets bgm_fading when the BGM is playing; Snd_Update then lowers bgm_fade_volume by 4 a frame and stops the BGM at 0; it stops nothing else |
+| `001313C0` | Snd_StartBgm | 2 | sets the BGM volume, calls Bgm_Resume and marks the BGM playing and not fading; Snd_UpdateBankLoad calls it when the BGM bank (group 2) is in |
 | `00131440` | SndCh_Stop | 2 |  |
 | `001314A0` | SndCh_StopNow | 1 |  |
 | `00131520` | Snd_PlaySeAtHandle | 2 | plays a sound whose position Snd_StartRequest and the channel update read as *handle + offset, a point inside a pool block that can move (map_command passes a map area's handle and a model frame's offset in it); it sets no pan |
@@ -2251,8 +2279,8 @@ A certainty change without a rename is logged the same way.
 | `001D7DE8` | Pad_RequestAnalog | 3 |  |
 | `001D7E38` | Pad_RequestPressure | 2 | asks Pad_UpdateAll for mode 2 (pressure) like Pad_RequestAnalog asks for 1, refusing when the pad is analog without pressure mode |
 | `001D7E90` | Pad_GetConnected | 1 |  |
-| `001D7EC0` | SndDrv_CallRpcSyncWait | 2 |  |
-| `001D7FD0` | SndDrv_CallRpcSyncWaitB | 2 |  |
+| `001D7EC0` | SndDrv_RestoreState | 2 | waits for the RPC client, copies the save buffer SndDrv_SaveState filled into the uncached RPC buffer and sends it with driver command 0x80000; Strm_Stop and the movie path call it when they hand the driver back |
+| `001D7FD0` | SndDrv_SaveState | 2 | waits for the RPC client, calls driver command 0x70000 receiving 0x200 bytes and copies them into a save buffer; Strm_PlayFile and the movie path call it before they take the driver over, Snd_Init at its end |
 | `001D80C0` | SndDrv_SetParam | 0 |  |
 | `001D80E0` | SndDrv_AllocIopBuffer | 1 |  |
 | `001D8210` | SndDrv_StartThread | 1 |  |
@@ -2270,7 +2298,7 @@ A certainty change without a rename is logged the same way.
 | `001D8AB0` | SndDrv_RpcServerFunc | 1 |  |
 | `001D8BE0` | SndDrv_RpcServerThread | 1 |  |
 | `001D8C50` | Strm_DrvGetStatus | 1 |  |
-| `001D8C60` | Strm_DrvSetParamA | 0 |  |
+| `001D8C60` | Strm_DrvCloseFile | 1 | sends stream command 0x03040000 for a channel: Strm_Stop sends it after Strm_DrvStop, and Strm_DrvOpenFile sends the same command when an open fails |
 | `001D8C80` | Strm_DrvStop | 0 |  |
 | `001D8CA0` | Strm_DrvSetVolume | 1 |  |
 | `001D8CC0` | Strm_DrvSetMode | 1 |  |
@@ -2288,7 +2316,7 @@ A certainty change without a rename is logged the same way.
 | `001D9470` | Bgm_FindTrack | 0 |  |
 | `001D95E0` | Bgm_Poll | 0 |  |
 | `001D9650` | Bgm_SetVolume | 1 |  |
-| `001D9680` | Bgm_Update | 0 |  |
+| `001D9680` | Bgm_StopAfterFade | 2 | ends the BGM like Bgm_Stop (driver command 0x020E instead of 0x0206, waits for the DMA, state 0); Snd_Update calls it when the fade-out volume reaches 0; it updates nothing |
 | `001D9710` | Bgm_Stop | 0 |  |
 | `001D97A0` | Bgm_Resume | 0 |  |
 | `001D9820` | Bgm_ApplyVolume | 0 |  |
@@ -2310,15 +2338,15 @@ A certainty change without a rename is logged the same way.
 | `001DA4F0` | Se_IsVoiceActive | 1 |  |
 | `001DA530` | Se_StopVoice | 0 |  |
 | `001DA620` | Se_SetVoiceParams | 0 |  |
-| `001DA720` | Se_SetPortVolume | 0 |  |
+| `001DA720` | Se_ApplySfx | 2 | copies SeSfx entry i (the effect settings Se_RegisterSfx stored from the area's SEEa chunk) into entry 4 and sends entry 4 to the driver; Snd_Update calls it with snd_state.sfx while sfx_pending; no volume is involved |
 | `001DA7D0` | Se_FreeSfx | 2 |  |
 | `001DA840` | Se_RegisterSfx | 0 |  |
-| `001DA8F0` | Se_SetPortParam | 0 |  |
-| `001DA920` | Se_FreeBank | 1 |  |
+| `001DA8F0` | Se_SetPortVolume | 2 | sends the port's channel and a value to the driver (0x20A00); every caller passes a volume (Snd_SetAllPortVolume, the BGM option volume x2 capped at 0x7F after a bank load) |
+| `001DA920` | Se_FreePort | 2 | frees the IOP memory of SePort i (sceSifFreeSysMemory of iop_addr) and clears it; SndCh_StopGroup passes snd_state.port[group], and Se_UnloadBank is the one for banks |
 | `001DA9A0` | Se_BindBank | 0 |  |
 | `001DAA50` | Se_PollTransfer | 0 |  |
-| `001DAA90` | Se_UploadBank | 1 |  |
-| `001DAC30` | Se_FindFreeBank | 0 |  |
+| `001DAA90` | Se_UploadPort | 2 | the IOP upload state machine for SePort i (0 to 7): allocates the port's IOP heap, then copies the buffer with Se_DmaBegin/Se_DmaStep; the SeBank version is the next row |
+| `001DAC30` | Se_FindFreePort | 2 | returns the first of the eight SePorts with no IOP memory (iop_addr 0), -1 when none; its caller stores it in snd_state.port[group] |
 | `001DAC70` | Se_SetBankSlot | 0 |  |
 | `001DACB0` | Se_UnloadBank | 0 |  |
 | `001DAEF0` | Se_SetChannel | 0 |  |
@@ -2326,8 +2354,8 @@ A certainty change without a rename is logged the same way.
 | `001DB020` | Se_TransferBank | 0 |  |
 | `001DB410` | Se_AllocIopHeap | 0 |  |
 | `001DB4D0` | Se_PollTransferB | 0 |  |
-| `001DB510` | Se_UploadBankB | 1 |  |
-| `001DB6B0` | Se_FindFreeSlot | 0 |  |
+| `001DB510` | Se_UploadBank | 2 | the same upload state machine for SeBank i (0 to 15) and its own state word: allocates the bank's IOP heap and copies the buffer with Se_DmaBegin/Se_DmaStep |
+| `001DB6B0` | Se_FindFreeBank | 2 | returns the first of the sixteen SeBanks with no IOP memory (iop_addr 0), -1 when none; SndBank_IopTransferC stores it in snd_state.bank[group] |
 | `001DB700` | Se_SendCommand | 0 |  |
 | `001DB780` | Se_Stop | 0 |  |
 | `001DB7F0` | Se_Start | 0 |  |
@@ -2336,8 +2364,8 @@ A certainty change without a rename is logged the same way.
 | `001DBAC0` | Se_Init | 1 |  |
 | `001DBD20` | Se_ParseVoiceMap | 0 |  |
 | `001DBDB0` | Se_QueueCommand | 1 |  |
-| `001DBEA0` | Se_VolumeCurveA | 0 |  |
-| `001DC0F0` | Se_VolumeCurveB | 0 |  |
+| `001DBEA0` | Se_Cos | 2 | 0x3FFF * cos of an angle of 0x800 to the turn: Se_Sin of the angle plus a quarter turn (0x200), read from the quarter sine table with linear interpolation; Se_CalcVoiceParam splits a pan with it |
+| `001DC0F0` | Se_Sin | 2 | 0x3FFF * sin of an angle of 0x800 to the turn, read from the 128-entry quarter sine table (0x3FFF * sin(i * pi / 256)) by quadrant with linear interpolation |
 | `001DC328` | Vu0_CopyQword | 3 |  |
 | `001DC338` | Vu0_CopyQwordB | 3 |  |
 | `001DC348` | Vu0_LoadMatrixVf1 | 3 |  |
@@ -2418,7 +2446,7 @@ A certainty change without a rename is logged the same way.
 | `001E1810` | MapSe_BindBank | 0 |  |
 | `001E19A0` | MapSe_LoadTask | 1 |  |
 | `001E1CC0` | MapSe_Flush | 0 |  |
-| `001E1D20` | MapSe_GetState | 0 |  |
+| `001E1D20` | MapSe_IsReady | 2 | returns MapSeLoad.ready, set once the map SE file is in and its banks requested; the game loop's area load waits on it |
 | `001E1D30` | MapSe_Request | 0 |  |
 | `001E1D70` | MapSe_Init | 0 |  |
 | `001E1E08` | GsText_Alloc | 0 |  |
