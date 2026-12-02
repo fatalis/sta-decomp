@@ -11,8 +11,6 @@
 #include "sdk/math.h"
 #include "game/input_port.h"
 
-extern s32 menu_bss_00497B60[0x8];
-
 f32 menu_data_001F27B0[0x4] = { 0.0f, 0.0f, 640.0f, 448.0f };
 f32 menu_data_001F27C0[0x4] = { 0.0f, 0.0f, 256.0f, 256.0f };
 

@@ -174,8 +174,6 @@ void DbItem_DrawRing(s32 arg, f32 ang) {
     }
 }
 
-extern u8 db_item_proc_draw_info_bss_004A13F0[0x40];
-
 static void DbItemProc_DrawInfo(UiSpriteDraw *o, s32 sel, u32 id, s32 n) {
     s32 k = (s16)n;
     Mtx2 t = db_item_proc_draw_info_data_001F2F60;

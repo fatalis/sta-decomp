@@ -10,8 +10,6 @@ typedef struct {
     s32 x18;
 } Hdr;
 
-extern Hdr *font_load_sbss_002020C8;
-
 typedef struct {
     f32 x0, x4, x8, xC;
     u16 x10;
@@ -19,9 +17,6 @@ typedef struct {
     u16 x14;
     u16 x16;
 } R;
-
-extern u16 text_render_bss_0048D360[0x400];
-extern Hdr **font_load_sbss_002020CC;
 
 R *Font_FindGlyph(s32, u16);
 

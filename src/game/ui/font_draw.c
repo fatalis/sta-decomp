@@ -19,10 +19,6 @@ typedef union {
     u32 w[16];
 } D40;
 
-extern Ent *font_draw_sbss_00202068;
-extern Ent ui_gauge_bss_004880B0[];
-extern Rec4B ui_gauge_bss_004884B0[];
-
 D40 font_draw_data_001F25F0 = { .w = { 0x80000000, 0x80101010, 0x80202020, 0x80303030, 0x80404040,
                                         0x80505050, 0x80606060, 0x80707070, 0x80ffffff, 0x80ffffff,
                                         0x80ffffff, 0x80ffffff, 0x80ffffff, 0x80ffffff, 0x80ffffff,

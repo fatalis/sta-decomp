@@ -12,9 +12,6 @@
 InventoryEntry *Inventory_GetEntry(s32);
 StockEntry *Inventory_GetSlot(s32);
 s32 PlayerData_GetCunes(void);
-
-extern char shop_menu_bss_004BAA70[0x100];
-
 static void ShopProc_DrawItemInfo(UiSpriteDraw *o, s32 kind, u32 id, s32 a3);
 static void ShopProc_DrawItemStats(UiSpriteDraw *o, s32 a1, u32 mode, s32 id);
 static void ShopProc_DrawCommand(UiSpriteDraw *o, s32 sel, u32 id, u32 n);

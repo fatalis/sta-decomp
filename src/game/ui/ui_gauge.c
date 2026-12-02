@@ -113,12 +113,6 @@ typedef struct {
     u8 b[0x100];
 } Buf_Ui_LoadItemImageSmall;
 
-extern char ui_gauge_bss_0048CE40[0x100];
-extern s32 ui_gauge_bss_0048CF40[0x10];
-extern s32 ui_gauge_bss_0048CFC0[0x10];
-extern s32 ui_gauge_bss_0048CF80[0x10];
-extern s32 ui_gauge_bss_0048D000[0x10];
-
 static void MenuProc_DrawScrolled(UiSpriteDraw *a0, s32 a1, u32 n);
 static void MenuProc_DrawGauge(UiSpriteDraw *o, s32 a1, u32 mode, u32 a3);
 static void MenuProc_DrawHpMp(UiSpriteDraw *o, s32 a1, u32 mode, s16 *a3);
@@ -1174,8 +1168,6 @@ void Menu_DrawRingE(f32 f, Stats_MenuProc_DrawWeight *w) {
         Ui_DrawList(&el, &base[list->elems[i].group], MenuProc_DrawWeight, (s32)w);
     }
 }
-
-extern f32 ui_gauge_bss_0048D040[0x8];
 
 static inline void txt_MenuProc_DrawWeight(s8 *s, UiColor c, UiSpriteDraw *o, s32 k, f32 sc) {
     TextParam t;

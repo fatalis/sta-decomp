@@ -8,8 +8,6 @@ typedef struct {
     Qword q[9];
 } E;
 
-extern Qword ui_gauge_bss_0048C4B0[];
-
 Qword ui_gauge_bss_0048C4B0[0x990 / sizeof(Qword)];
 s32 ui_draw_sbss_0020206C;
 

@@ -64,12 +64,6 @@ typedef struct {
     s8 v[14];
 } E_ItemSort_GetEntry;
 
-extern Tbl *databook_sbss_0020215C;
-extern E_ItemSort_GetEntry *databook_sbss_0020217C;
-extern Pack1952B0 **databook_sbss_00202180;
-extern T_DbChar_Find **databook_sbss_00202168;
-extern E_DbMap_GetKillRate **databook_sbss_0020216C;
-
 static void Databook_Update(MenuEvent *arg0);
 static void DbCharProc_Layout(s32 i, UiAnimDraw *a1, UiAnimList *a2);
 

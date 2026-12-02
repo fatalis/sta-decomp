@@ -30,9 +30,6 @@ typedef struct {
     u32 n;
 } P_DbMap_ResetLayout;
 
-extern s32 databook_item_reset_bss_004A1450[0xc8];
-extern s8 databook_item_reset_bss_004A1770[0x100];
-
 static void DbMap_DrawRing(s32 arg, f32 ang);
 static void DbMapProc_DrawInfo(UiSpriteDraw *o, s32 mode, u32 kind);
 static void DbMap_Update(MenuEvent *m);
