@@ -51,7 +51,7 @@ void Save_InitNewGamePlus(void) {
 
     memset(save_map->area_kills, 0, sizeof(save_map->area_kills));
     save_data->player.summary.new_game_plus = 1;
-    save_data->player.summary.location = 10;
+    save_data->player.summary.location = AREA_START;
     for (i = 0x1F; i <= 0x31; i++) {
         memset(&pd->inventory[i], 0, sizeof(pd->inventory[i]));
         memset(Inventory_GetSlotInline(i), 0, sizeof(StockEntry));
@@ -105,7 +105,7 @@ void Save_InitNewGamePlus(void) {
     Inventory_AddItem(ITEM_SUPER_BLACKHAWK, 1);
     Inventory_AddItem(ITEM_INGRAM_M11, 1);
     pd->summary.new_game_plus = 1;
-    pd->summary.location = 10;
+    pd->summary.location = AREA_START;
 }
 
 #define FCC(s) ((s)[0] | ((s)[1] << 8) | ((s)[2] << 16) | ((s)[3] << 24))
@@ -135,7 +135,7 @@ void Save_BuildGame(SaveData *save) {
         }
     }
 
-    save->player.summary.location = 0xFF;
+    save->player.summary.location = LOCATION_NONE;
     Inventory_AddItem(ITEM_NORMA_DORADO_ASHES, 1);
     Inventory_AddItem(ITEM_HEALING_POTION, 7);
     Inventory_AddItem(ITEM_MAGIC_POTION, 5);

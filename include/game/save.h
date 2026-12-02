@@ -33,10 +33,15 @@ typedef struct PlayerSummary {
     u8 time_s;
     s16 cunes; /* a copy of inventory[1].count, the Cunes held */
     u8 new_game_plus;
-    u8 location; /* the map: the slot shows DbMap_GetLocationName(location / 10) */
+    u8 location; /* the area id: the slot shows DbMap_GetLocationName(location / 10) */
 } PlayerSummary;
 
 /* PlayerData.equip, by slot (help.txm's slot names, MSG_SLOT_NAMES + slot). */
+/* An area id (player_area_id, PlayerSummary.location). Area id / 10 is its region, 1 to 15: the
+   dbmap.txm entry that names it (DbMap_GetLocationName) and the se/mNNNs.mse sound bank. */
+#define AREA_START 10 /* where a new game starts: the first area of region 1, the forest-floor shrine */
+#define LOCATION_NONE 0xFF /* the location of a save built from nothing (Save_BuildGame) */
+
 typedef enum EquipSlot {
     EQUIP_WEAPON_R = 0,
     EQUIP_WEAPON_L = 1,

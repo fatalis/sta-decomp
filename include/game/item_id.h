@@ -122,7 +122,7 @@ typedef enum WeaponType {
 } WeaponType;
 
 /* An equipment special effect, the ids at ItemDefinition + 0x22 and 0x23 that Player_GetEquipEffect
-   looks up over the equipped items (docs/GAME.md; the 特殊 line of the item descriptions). 1-6 put
+   looks up over the equipped items (docs/GAME.md; the "special" line of the item descriptions). 1-6 put
    a status on the wearer, in item order. */
 typedef enum EquipEffect {
     EFFECT_SELF_POISON = 1, /* inflicts poison on the wearer */
