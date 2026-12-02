@@ -168,7 +168,7 @@ s32 SndCh_SetPositionStatic(s32 arg0, f32 *v);
 s32 SndDrv_CallWithData(s32 a, s32 b, s32 c, s32 d, s32 e, void *src);
 s32 *SndDrv_GetRecvBuffer(void);
 void SndEmit_SpawnFromMap(struct MapObjArea *area);
-void Snd_LoadBank(void *request_in);
+void Snd_LoadBank(struct MapObjArea *area);
 void Snd_SetMasterVolume(s32 v);
 void Snd_SetBank1Offset(s32 arg0, s32 unused1);
 void Snd_SetBank2Offset(s32 arg0, s32 unused1);

@@ -430,11 +430,6 @@ s32 Snd_UpdateBgm(void) {
     return 1;
 }
 
-typedef struct {
-    u8 pad0[0x10];
-    u8 **x10;
-} Src;
-
 void Snd_Update(void) {
     s32 i;
     SndCh *s;
@@ -551,7 +546,7 @@ void Snd_StopStream3(void) {
 s32 Snd_BindMapSe(void) {
     ActorCtl *s = &player_sbss_002022E4->body->ctl;
     Obj3D *o;
-    Src ****p;
+    MdlInst **p;
     u8 *base;
     StamChunk *c;
     s32 cnt;
@@ -561,8 +556,9 @@ s32 Snd_BindMapSe(void) {
     StamBlock *h;
 
     o = s->status->flags.f.b0 == 0 ? s->unk_3C0 : s->unk_3C4;
-    if (o == NULL || (p = (Src ****)o->mdl) == NULL || *p == NULL || **p == NULL || ***p == NULL ||
-            (***p)->x10 == NULL || (base = *(***p)->x10) == NULL) {
+    if (o == NULL || (p = o->mdl) == NULL || *p == NULL || (*p)->res == NULL ||
+            *(*p)->res == NULL || (*(*p)->res)->file == NULL ||
+            (base = (*(*p)->res)->file->addr) == NULL) {
         return -1;
     }
     switch (*(s32 *)base) {
@@ -759,20 +755,9 @@ s32 Snd_Init(void) {
     return 0;
 }
 
-typedef struct {
-    u8 pad[0x10];
-    StamChunk **chunks;
-} SoundBankSource;
-
-typedef struct {
-    s32 unused;
-    SoundBankSource **source;
-} SoundBankRequest;
-
 #define BANK_TAG(s) ((s)[0] | ((s)[1] << 8) | ((s)[2] << 16) | ((s)[3] << 24))
 
-void Snd_LoadBank(void *request_in) {
-    SoundBankRequest *request = (SoundBankRequest *)request_in;
+void Snd_LoadBank(MapObjArea *area) {
     StamBlock *data;
     StamChunk *root;
     u32 i;
@@ -780,10 +765,10 @@ void Snd_LoadBank(void *request_in) {
     StamChunk *section;
     SndSfxParams params;
 
-    if (request == NULL) {
+    if (area == NULL) {
         return;
     }
-    root = *(*request->source)->chunks;
+    root = (StamChunk *)(*area->res)->file->addr;
     if (root->tag != BANK_TAG("STAM")) {
         return;
     }

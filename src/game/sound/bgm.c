@@ -4,83 +4,83 @@
 #include "sdk/eekernel.h"
 #include "sdk/sifrpc.h"
 
+/* The sequence file Bgm_Play reads: its header gives the offset of the sequence chunk, whose
+   offset table leads to sets, whose offset tables lead to sequences. The chunk, each set and
+   each sequence carry a volume and pan that Bgm_Play multiplies. */
 typedef struct {
-    u8 pad[0xC];
-    u32 n;
-    u8 pad1[4];
-    u8 v;
+    u8 pad_00[0x28];
+    s32 sequences; /* offset of the BgmSeqChunk */
+} BgmSeqFile;
+
+typedef struct {
+    u8 pad_00[0xC];
+    u32 max_index;
+    u8 pad_10[4];
+    u8 volume;
     s8 pan;
-    u8 pad2[0xA];
-    s32 off[1];
-} Tbl_Bgm_Play;
+    u8 pad_16[0xA];
+    s32 offsets[1]; /* of each BgmSeqSet, from the chunk */
+} BgmSeqChunk;
 
 typedef struct {
-    u32 n;
-    u8 pad[4];
-    u8 v;
+    u32 max_index;
+    u8 pad_04[4];
+    u8 volume;
     s8 pan;
-    u8 pad2[6];
-    s32 off[1];
-} Ent_Bgm_Play;
+    u8 pad_0A[6];
+    s32 offsets[1]; /* of each BgmSeq, from the chunk */
+} BgmSeqSet;
 
 typedef struct {
-    s32 off;
-    u8 v;
+    s32 data; /* offset of its event data, from the record */
+    u8 volume;
     s8 pan;
-    u8 pad[2];
-    s32 len;
-} Rec_Bgm_Play;
+    u8 pad_06[2];
+    s32 size;
+} BgmSeq;
+
+/* The bank header file Bgm_FindTrack reads: a header chunk at 0x10 with the offsets of the
+   sample table and the timbre chunk. */
+typedef struct {
+    u8 pad_00[0x20];
+    s32 samples; /* offset of the sample BgmBankChunk */
+} BgmBankHead;
 
 typedef struct {
-    u8 pad[0x28];
-    s32 off;
-} Hdr_Bgm_Play;
+    u8 pad_00[0x10];
+    BgmBankHead head;
+    s32 timbres; /* offset of the timbre BgmBankChunk */
+} BgmBankFile;
+
+/* A chunk of the bank file: an offset table of max_index + 1 entries, from the chunk. */
+typedef struct {
+    u8 pad_00[0xC];
+    u32 max_index;
+    s32 offsets[1];
+} BgmBankChunk;
 
 typedef struct {
-    u8 pad[0xC];
-    u32 n;
-    s32 off[1];
-} Tbl_Bgm_FindTrack;
+    u32 max_index;
+    s32 offsets[1]; /* of each timbre list, from the timbre chunk */
+} BgmTimbreSet;
 
+/* A timbre list: entry 0 gives the range of keys it covers, entry key - first the sample. */
 typedef struct {
-    u32 n;
-    s32 off[1];
-} Ent_Bgm_FindTrack;
+    u8 pad_00[5];
+    u8 first;
+    u8 last;
+    u8 pad_07;
+    u16 sample;
+    u8 pad_0A[0x28];
+} BgmTimbre;
 
+/* A sample: the offset of its data in the bank, and unk_04 (BgmTrack.unk_04). */
 typedef struct {
-    u8 pad[5];
-    u8 lo;
-    u8 hi;
-} Rec_Bgm_FindTrack;
+    s32 data;
+    u16 unk_04;
+} BgmSample;
 
-typedef struct {
-    u8 pad[8];
-    u16 k;
-    u8 pad2[0x32 - 10];
-} Elm;
-
-typedef struct {
-    s32 x0;
-    u16 x4;
-} Snd;
-
-typedef struct {
-    u8 pad[0x20];
-    s32 off2;
-} Sub;
-
-typedef struct {
-    u8 pad[0x10];
-    Sub h;
-    s32 off1;
-} Hdr_Bgm_FindTrack;
-
-typedef struct {
-    u32 data, addr, size, mode;
-} Dma;
-
-static s32 Bgm_FindTrack(
-        Hdr_Bgm_FindTrack *a, u8 *base, s32 end, u32 i, u32 j, u32 k, BgmTrack *out);
+static s32 Bgm_FindTrack(BgmBankFile *a, u8 *base, s32 end, u32 i, u32 j, u32 k, BgmTrack *out);
 static void Bgm_Tick(void);
 static s32 *Bgm_RpcCallback(u32 cmd, s32 *p, s32 unused, s32 *size);
 
@@ -105,9 +105,9 @@ s32 Bgm_Play(u8 *bank, u8 *index, u8 *data, s32 size, u32 i, u32 j, BgmTrack *ou
     s32 ch = -1;
     s32 b1 = -1;
     s32 b2 = -1;
-    Tbl_Bgm_Play *t;
-    Ent_Bgm_Play *e;
-    Rec_Bgm_Play *r;
+    BgmSeqChunk *t;
+    BgmSeqSet *e;
+    BgmSeq *r;
     u8 *p;
     s32 len;
     u8 *start;
@@ -120,17 +120,17 @@ s32 Bgm_Play(u8 *bank, u8 *index, u8 *data, s32 size, u32 i, u32 j, BgmTrack *ou
     if (isZero((s32)data & ((s32)bank & (s32)index))) {
         return 0;
     }
-    t = (Tbl_Bgm_Play *)(bank + ((Hdr_Bgm_Play *)bank)->off);
-    if (t->n < i) {
+    t = (BgmSeqChunk *)(bank + ((BgmSeqFile *)bank)->sequences);
+    if (t->max_index < i) {
         return 0;
     }
-    e = (Ent_Bgm_Play *)((u8 *)t + t->off[i]);
-    if (e->n < j) {
+    e = (BgmSeqSet *)((u8 *)t + t->offsets[i]);
+    if (e->max_index < j) {
         return 0;
     }
-    r = (Rec_Bgm_Play *)((u8 *)t + e->off[j]);
-    p = (u8 *)r + r->off;
-    len = r->len;
+    r = (BgmSeq *)((u8 *)t + e->offsets[j]);
+    p = (u8 *)r + r->data;
+    len = r->size;
     start = p;
     if (0 < len) {
         do {
@@ -183,7 +183,7 @@ s32 Bgm_Play(u8 *bank, u8 *index, u8 *data, s32 size, u32 i, u32 j, BgmTrack *ou
     if (ch == -1) {
         return 0;
     }
-    v = t->v;
+    v = t->volume;
     pan = t->pan;
     L = v * 0x3FFF / 127;
     R = L;
@@ -200,7 +200,7 @@ s32 Bgm_Play(u8 *bank, u8 *index, u8 *data, s32 size, u32 i, u32 j, BgmTrack *ou
             R = L * (-0x7F - pan) >> 6;
         }
     }
-    L2 = e->v;
+    L2 = e->volume;
     pan = e->pan;
     R2 = L2;
     if (pan >= 0) {
@@ -216,7 +216,7 @@ s32 Bgm_Play(u8 *bank, u8 *index, u8 *data, s32 size, u32 i, u32 j, BgmTrack *ou
             R2 = L2 * (-0x7F - pan) >> 6;
         }
     }
-    L3 = r->v;
+    L3 = r->volume;
     pan = r->pan;
     R3 = L3;
     if (pan >= 0) {
@@ -238,47 +238,46 @@ s32 Bgm_Play(u8 *bank, u8 *index, u8 *data, s32 size, u32 i, u32 j, BgmTrack *ou
     fl = L3 * lr / 16129;
     out->vol_r = fr < 0 ? ((-fr & 0x3FFF) | 0x4000) : (fr & 0x3FFF);
     out->vol_l = fl < 0 ? ((-fl & 0x3FFF) | 0x4000) : (fl & 0x3FFF);
-    return Bgm_FindTrack((Hdr_Bgm_FindTrack *)index, data, size, ch, b1, b2, out);
+    return Bgm_FindTrack((BgmBankFile *)index, data, size, ch, b1, b2, out);
 }
 
-static s32 Bgm_FindTrack(
-        Hdr_Bgm_FindTrack *a, u8 *base, s32 end, u32 i, u32 j, u32 k, BgmTrack *out) {
-    Sub *h;
-    Tbl_Bgm_FindTrack *t;
-    Ent_Bgm_FindTrack *e;
-    Rec_Bgm_FindTrack *r;
+static s32 Bgm_FindTrack(BgmBankFile *a, u8 *base, s32 end, u32 i, u32 j, u32 k, BgmTrack *out) {
+    BgmBankHead *h;
+    BgmBankChunk *t;
+    BgmTimbreSet *e;
+    BgmTimbre *r;
     u16 *kp;
-    Tbl_Bgm_FindTrack *t2;
-    Snd *s;
+    BgmBankChunk *t2;
+    BgmSample *s;
 
     if (isZero((s32)a & (s32)base)) {
         return 0;
     }
-    t = (Tbl_Bgm_FindTrack *)((u8 *)a + a->off1);
-    h = &a->h;
-    if (t->n < i) {
+    t = (BgmBankChunk *)((u8 *)a + a->timbres);
+    h = &a->head;
+    if (t->max_index < i) {
         return 0;
     }
-    e = (Ent_Bgm_FindTrack *)((u8 *)t + t->off[i]);
-    if (e->n < j) {
+    e = (BgmTimbreSet *)((u8 *)t + t->offsets[i]);
+    if (e->max_index < j) {
         return 0;
     }
-    r = (Rec_Bgm_FindTrack *)((u8 *)t + e->off[j]);
-    if (r->lo > k || k > r->hi) {
+    r = (BgmTimbre *)((u8 *)t + e->offsets[j]);
+    if (r->first > k || k > r->last) {
         return 0;
     }
-    kp = &((Elm *)r + (k - r->lo))->k;
-    t2 = (Tbl_Bgm_FindTrack *)((u8 *)a + h->off2);
-    if (t2->n < *kp) {
+    kp = &r[k - r->first].sample;
+    t2 = (BgmBankChunk *)((u8 *)a + h->samples);
+    if (t2->max_index < *kp) {
         return 0;
     }
-    s = (Snd *)((u8 *)t2 + t2->off[*kp]);
-    out->data = base + s->x0;
-    out->unk_04 = s->x4;
-    if (t2->n >= *kp + 1) {
-        out->size = *(s32 *)((u8 *)t2 + t2->off[*kp + 1]) - s->x0;
+    s = (BgmSample *)((u8 *)t2 + t2->offsets[*kp]);
+    out->data = base + s->data;
+    out->unk_04 = s->unk_04;
+    if (t2->max_index >= *kp + 1) {
+        out->size = ((BgmSample *)((u8 *)t2 + t2->offsets[*kp + 1]))->data - s->data;
     } else {
-        out->size = end - s->x0;
+        out->size = end - s->data;
     }
     return 1;
 }
@@ -472,7 +471,7 @@ static void Bgm_Tick(void) {
 }
 
 s32 Bgm_DmaChunk(s32 src, s32 n, s32 dst, s32 idx) {
-    Dma *d = (Dma *)bgm_bss_004B9FC0;
+    sceSifDmaData *d = (sceSifDmaData *)bgm_bss_004B9FC0;
     BgmState *s = &bgm_bss_004B9FA0;
     u32 i;
     u32 id;
@@ -486,10 +485,10 @@ s32 Bgm_DmaChunk(s32 src, s32 n, s32 dst, s32 idx) {
     for (i = 0; i < (u32)n; i++) {
         bgm_sbss_00202310[i] = ((u8 *)src + bgm_bss_004B9F20[idx].unk_08)[i];
     }
-    d->data = (u32)bgm_sbss_00202310;
-    d->addr = dst;
+    d->src = (u32)bgm_sbss_00202310;
+    d->dest = dst;
     d->size = n;
-    d->mode = 0;
+    d->u.attr = 0;
     FlushCache(0);
     id = sceSifSetDma(d, 1);
     s->dma_id = id;

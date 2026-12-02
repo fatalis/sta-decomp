@@ -11,20 +11,22 @@
 #include "sdk/libcdvd.h"
 #include "game/math.h"
 
+/* The streamed music (Strm_PlayFile): mode_pending until Strm_Update can send the loop mode to
+   the driver, playing from Strm_PlayFile to Strm_Stop, the fade step Strm_Update adds to volume. */
 typedef struct {
-    u8 b0 : 1;
-    u8 b1 : 1;
-    u8 b2 : 1;
-    u8 pad;
-    s16 h;
-    s16 vol;
-} St_Strm_Update;
+    u8 mode_pending : 1;
+    u8 playing : 1;
+    u8 loop : 1;
+    u8 pad_01;
+    s16 fade_step;
+    s16 volume;
+} StrmState;
 
 /* .bss, from the top down (CodeWarrior writes it in reverse) */
 SndEmitter snd_emit_0026F0D0[0x40];
 f32 D_0026F090[0x10];
 s32 sound_emitter_sbss_00201EE8;
-St_Strm_Update sound_emitter_sbss_00201EE0;
+StrmState sound_emitter_sbss_00201EE0;
 s32 sound_emitter_sbss_00201EDC;
 s32 sound_emitter_sbss_00201ED8;
 
@@ -435,7 +437,7 @@ static void SndEmit_UpdateLooping(SndEmitter *o) {
 }
 
 s16 Strm_GetParam(void) {
-    return sound_emitter_sbss_00201EE0.vol;
+    return sound_emitter_sbss_00201EE0.volume;
 }
 
 void Strm_SetVolume(u16 v) {
@@ -445,48 +447,50 @@ void Strm_SetVolume(u16 v) {
     if (v > 0x7FFF) {
         v = 0x7FFF;
     }
-    sound_emitter_sbss_00201EE0.vol = v;
-    if (sound_emitter_sbss_00201EE0.b1) {
-        Strm_DrvSetVolume(1, sound_emitter_sbss_00201EE0.vol, sound_emitter_sbss_00201EE0.vol);
+    sound_emitter_sbss_00201EE0.volume = v;
+    if (sound_emitter_sbss_00201EE0.playing) {
+        Strm_DrvSetVolume(
+                1, sound_emitter_sbss_00201EE0.volume, sound_emitter_sbss_00201EE0.volume);
     }
 }
 
 void Strm_Stop(void) {
-    if (((Rec1 *)&sound_emitter_sbss_00201EE0)->f) {
+    if (sound_emitter_sbss_00201EE0.playing) {
         int v = 0;
 
         Strm_DrvStop(1);
         Strm_DrvSetParamA(1);
         Strm_DrvClose();
         SndDrv_CallRpcSyncWait();
-        ((Rec1 *)&sound_emitter_sbss_00201EE0)->f = v;
+        sound_emitter_sbss_00201EE0.playing = v;
     }
 }
 
 void Strm_SetFadeStep(s32 arg0) {
-    sound_emitter_sbss_00201EE0.h = arg0;
+    sound_emitter_sbss_00201EE0.fade_step = arg0;
 }
 
 void Strm_Update(void) {
-    if (!sound_emitter_sbss_00201EE0.b1) {
+    if (!sound_emitter_sbss_00201EE0.playing) {
         return;
     }
     if (Strm_DrvGetStatus() == 0) {
         return;
     }
-    if (sound_emitter_sbss_00201EE0.b0) {
-        Strm_DrvSetMode(1, sound_emitter_sbss_00201EE0.b2 != 0);
-        sound_emitter_sbss_00201EE0.b0 = 0;
+    if (sound_emitter_sbss_00201EE0.mode_pending) {
+        Strm_DrvSetMode(1, sound_emitter_sbss_00201EE0.loop != 0);
+        sound_emitter_sbss_00201EE0.mode_pending = 0;
     }
-    if (sound_emitter_sbss_00201EE0.h != 0) {
-        sound_emitter_sbss_00201EE0.vol += sound_emitter_sbss_00201EE0.h;
-        if (sound_emitter_sbss_00201EE0.vol < 0) {
-            sound_emitter_sbss_00201EE0.vol = 0;
+    if (sound_emitter_sbss_00201EE0.fade_step != 0) {
+        sound_emitter_sbss_00201EE0.volume += sound_emitter_sbss_00201EE0.fade_step;
+        if (sound_emitter_sbss_00201EE0.volume < 0) {
+            sound_emitter_sbss_00201EE0.volume = 0;
         }
-        if (sound_emitter_sbss_00201EE0.vol > 0x7FFF) {
-            sound_emitter_sbss_00201EE0.vol = 0x7FFF;
+        if (sound_emitter_sbss_00201EE0.volume > 0x7FFF) {
+            sound_emitter_sbss_00201EE0.volume = 0x7FFF;
         }
-        Strm_DrvSetVolume(1, sound_emitter_sbss_00201EE0.vol, sound_emitter_sbss_00201EE0.vol);
+        Strm_DrvSetVolume(
+                1, sound_emitter_sbss_00201EE0.volume, sound_emitter_sbss_00201EE0.volume);
     }
 }
 
@@ -495,17 +499,17 @@ s32 Strm_PlayFile(const char *path, s32 mode, s32 loop) {
     s32 info[12];
     u8 name[0x100];
 
-    if (sound_emitter_sbss_00201EE0.b1) {
+    if (sound_emitter_sbss_00201EE0.playing) {
         return -1;
     }
     SndDrv_CallRpcSyncWaitB();
     Strm_DrvInit();
-    sound_emitter_sbss_00201EE0.vol = (snd_state_0022EBC0.bgm_volume * 0x3FFF) / 127;
-    Strm_DrvSetVolume(1, sound_emitter_sbss_00201EE0.vol, sound_emitter_sbss_00201EE0.vol);
+    sound_emitter_sbss_00201EE0.volume = (snd_state_0022EBC0.bgm_volume * 0x3FFF) / 127;
+    Strm_DrvSetVolume(1, sound_emitter_sbss_00201EE0.volume, sound_emitter_sbss_00201EE0.volume);
     if (loop) {
-        sound_emitter_sbss_00201EE0.b2 = 1;
+        sound_emitter_sbss_00201EE0.loop = 1;
     } else {
-        sound_emitter_sbss_00201EE0.b2 = 0;
+        sound_emitter_sbss_00201EE0.loop = 0;
     }
     if (mode == 0) {
         sprintf(name, "%s;1", path);
@@ -524,20 +528,20 @@ s32 Strm_PlayFile(const char *path, s32 mode, s32 loop) {
         }
         FlushCache(0);
         Strm_DrvOpen(1, info[0], 0x10000);
-        sound_emitter_sbss_00201EE0.b0 = 1;
+        sound_emitter_sbss_00201EE0.mode_pending = 1;
     } else {
         sprintf(name, "%s", path);
         Strm_DrvOpenFile(1, name, 0x10000);
         while (Strm_DrvGetStatus() == 0) {
         }
-        if (Strm_DrvSetMode(1, sound_emitter_sbss_00201EE0.b2 != 0) == 0) {
+        if (Strm_DrvSetMode(1, sound_emitter_sbss_00201EE0.loop != 0) == 0) {
             Strm_DrvClose();
             return -1;
         }
-        sound_emitter_sbss_00201EE0.b0 = 0;
+        sound_emitter_sbss_00201EE0.mode_pending = 0;
     }
-    sound_emitter_sbss_00201EE0.h = 0;
-    sound_emitter_sbss_00201EE0.b1 = 1;
+    sound_emitter_sbss_00201EE0.fade_step = 0;
+    sound_emitter_sbss_00201EE0.playing = 1;
     return 0;
 }
 
