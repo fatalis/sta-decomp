@@ -11,10 +11,3 @@ ui_gauge_bss_004869B4 = ui_anims + 0x24;
 ui_gauge_bss_004869B8 = ui_anims + 0x28;
 ui_gauge_bss_004869D0 = ui_anims + 0x40;
 ui_gauge_bss_004869D4 = ui_anims + 0x44;
-/* save_cards words SaveSys_StepLoad reads (see save_system_step.c) */
-save_system_step_bss_004BC384 = save_cards + 0x4;
-save_system_step_bss_004BC388 = save_cards + 0x8;
-save_system_step_bss_004BC394 = save_cards + 0x14;
-save_system_step_bss_004BC39C = save_cards + 0x1C;
-save_system_step_bss_004BC3A0 = save_cards + 0x20;
-save_system_step_bss_004BC740 = save_cards + 0x3C0;

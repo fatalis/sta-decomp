@@ -282,16 +282,8 @@ static inline s32 SaveSys_AdvanceB(s32 mc_result) {
     return 0;
 }
 
-/* SaveSys_StepLoad only matches reading save_cards through word arrays of its members,
-   indexed by port << 8 (the card's offset in words). */
-/* Words of save_cards indexed port << 8 (config/data_aliases.txt): retail keeps that offset. */
-extern s32 save_system_step_bss_004BC384[];
-extern s32 save_system_step_bss_004BC388[];
-extern s32 save_system_step_bss_004BC394[];
-extern s32 save_system_step_bss_004BC39C[];
-extern s32 save_system_step_bss_004BC3A0[];
-extern s32 save_system_step_bss_004BC740[];
-
+/* SaveSys_StepLoad indexes the members of save_cards[0] by card_word, the card's offset in
+   words (port << 8): retail keeps that offset in a register. */
 void SaveSys_StepLoad(s32 result) {
     s32 status;
     s32 card_word;
@@ -306,27 +298,28 @@ void SaveSys_StepLoad(s32 result) {
         status = Mc_GetCardStatus(save_port, 0);
         if (status < 0) {
             card_word = save_port << 8;
-            save_system_step_bss_004BC384[card_word] = 0;
-            save_system_step_bss_004BC388[card_word] = 0;
+            (&save_cards->present)[card_word] = 0;
+            (&save_cards->formatted)[card_word] = 0;
         } else if (status == 2) {
             card_word = save_port << 8;
-            save_system_step_bss_004BC384[card_word] = 1;
-            save_system_step_bss_004BC388[card_word] = 0;
+            (&save_cards->present)[card_word] = 1;
+            (&save_cards->formatted)[card_word] = 0;
         }
         if (status == 0) {
             card_word = save_port << 8;
-            save_system_step_bss_004BC384[card_word] = 1;
-            save_system_step_bss_004BC388[card_word] = 1;
+            (&save_cards->present)[card_word] = 1;
+            (&save_cards->formatted)[card_word] = 1;
         } else {
             card_word = save_port << 8;
-            save_system_step_bss_004BC384[card_word] = 0;
-            save_system_step_bss_004BC388[card_word] = 0;
+            (&save_cards->present)[card_word] = 0;
+            (&save_cards->formatted)[card_word] = 0;
         }
-        save_system_step_bss_004BC394[card_word] = Mc_GetFreeClusters(save_port, save_mc_slot);
-        ((s32 *)save_cards)[card_word] = 1;
-        if (*(s32 *)((s32)save_system_step_bss_004BC388 + card_word * 4) == 0) {
+        (&save_cards->free_clusters)[card_word] = Mc_GetFreeClusters(save_port, save_mc_slot);
+        (&save_cards->info_valid)[card_word] = 1;
+        /* The cast keeps retail's second computation of the member's address. */
+        if (((s32 *)&save_cards->formatted)[card_word] == 0) {
             save_step = -1;
-            save_system_step_bss_004BC39C[card_word] = 1;
+            (&save_cards->status)[card_word] = 1;
         } else {
             save_step++;
         }
@@ -355,15 +348,14 @@ void SaveSys_StepLoad(s32 result) {
         Mc_GetError();
         port = save_port;
         card_word = port << 8;
-        save_system_step_bss_004BC3A0[card_word] = Mc_GetResult();
-        SaveSys_ClassifyEntry(
-                port, &load_files_found, (s32 *)((s32) & ((s32 *)save_cards)[card_word] + 0x3C4));
+        (&save_cards->dir_count)[card_word] = Mc_GetResult();
+        SaveSys_ClassifyEntry(port, &load_files_found, &(&save_cards->empty_files)[card_word]);
         card_word = save_port << 8;
-        save_system_step_bss_004BC740[card_word] = load_files_found;
+        (&save_cards->files)[card_word] = load_files_found;
         if ((save_file_no < 0 ? (load_files_found & 8) != 0
                               : (load_files_found & (1 << (save_file_no + 4))) != 0) == 0) {
             save_step = -1;
-            save_system_step_bss_004BC39C[card_word] = 1;
+            (&save_cards->status)[card_word] = 1;
             break;
         }
         if (save_file_no < 0) {
@@ -389,9 +381,9 @@ void SaveSys_StepLoad(s32 result) {
             save_cards[save_port].status = 1;
         } else if (status == 1) {
             card_word = save_port << 8;
-            save_system_step_bss_004BC384[card_word] = 0;
+            (&save_cards->present)[card_word] = 0;
             save_step = -1;
-            save_system_step_bss_004BC39C[card_word] = 1;
+            (&save_cards->status)[card_word] = 1;
         } else if (result != 0) {
             save_step = -1;
             save_cards[save_port].status = 1;
