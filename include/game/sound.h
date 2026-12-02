@@ -190,4 +190,9 @@ extern const char map_se_stream_rodata_001FE8A0[0x10];
 
 s32 Strm_PlayFile(const char *path, s32 mode, s32 loop);
 void Strm_SetVolume(u16 v);
+
+typedef void *(*SndDrvRpcHandler)(u32 fno, void *data, s32 size, s32 *reply_size);
+
+void SndDrv_SetCallback(s32 index, SndDrvRpcHandler handler);
+s32 Se_TransferBank(s32 bank, void *buf, u32 size);
 #endif

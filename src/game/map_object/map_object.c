@@ -517,7 +517,7 @@ static inline s32 find_MapObj_SetNodeMatrixB(s32 a0, s32 a1) {
     return -1;
 }
 
-void MapObj_SetNodeMatrixB(s32 arg0, s32 arg1, void *arg2) {
+void MapObj_SetNodeMatrixB(s32 arg0, s32 arg1, Mtx *arg2) {
     MapObjArea *o = MapObj_Find(arg0);
     u32 i = find_MapObj_SetNodeMatrixB(arg0, arg1);
     MapObjState *e;
@@ -543,7 +543,7 @@ static inline s32 lookup(MapObjArea *c, s32 key) {
     return -1;
 }
 
-void MapObj_GetNodeMatrix(s32 id, s32 key, void *out) {
+void MapObj_GetNodeMatrix(s32 id, s32 key, Mtx *out) {
     MapObjArea *t = MapObj_Find(id);
     u32 idx = lookup(MapObj_Find(id), key);
 

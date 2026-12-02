@@ -58,12 +58,7 @@ s32 Event_IsPlayerFacing(Actor *a0, f32 *a1, f32 *a2);
 s32 MapCmd_SetObjectTexture(s32 arg0, s32 id, s32 v);
 void Inventory_ChangeCount(s32 id, s32 n, s32 durability);
 void *Script_GetArgPtr(void *, s32);
-s32 Map_GetGlowIndex(s32, s32);
 void MapObj_SpawnItem(s32, Vec *, Vec *, Vec *, u16, u16, s32);
-void MapObj_GetNodeMatrix(s32, s32, f32 (*)[4]);
-void MapObj_SetNodeMatrixB(s32, s32, f32 (*)[4]);
-void MapObj_PlayAnim(s64 arg0, s64 arg1);
-void MapObj_StopAnim(u32 arg0, u64 arg1);
 
 s32 map_command_sbss_00202038;
 u8 map_command_sbss_00202034;
@@ -1926,11 +1921,11 @@ void MapCmd_PlayObjectAnim(ScriptCmd *o) {
 }
 
 void MapCmd_SetObjectAnimB(ScriptCmd *s) {
-    MapObj_PlayAnim(s->args[0].v.i, s->args[1].v.i);
+    MapObj_PlayAnim((u32)s->args[0].v.i, (u32)s->args[1].v.i);
 }
 
 void MapCmd_SetObjectAnimC(ScriptCmd *s) {
-    MapObj_StopAnim(s->args[0].v.i, s->args[1].v.i);
+    MapObj_StopAnim((u32)s->args[0].v.i, (u32)s->args[1].v.i);
 }
 
 void MapCmd_GetObjectAnim(ScriptCmd *o) {

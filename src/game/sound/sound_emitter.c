@@ -38,7 +38,7 @@ extern Vec matrix_from_data_001F2150;
 static void SndEmit_Update3D(SndEmitter *o);
 static void SndEmit_UpdateAmbientRandom(SndEmitter *o);
 static void SndEmit_UpdateLooping(SndEmitter *o);
-s32 Snd_StartRequest(void);
+static s32 Snd_StartRequest(void);
 
 s32 SndBank_IopTransferC(StamBlock *arg0, u32 arg1) {
     s32 r = -1;
@@ -891,7 +891,7 @@ s32 Snd_PlaySe(u32 id, s32 volume) {
     return Snd_StartRequest();
 }
 
-s32 Snd_StartRequest(void) {
+static s32 Snd_StartRequest(void) {
     SndSeDef *e;
     SndCh *s;
     s32 i;

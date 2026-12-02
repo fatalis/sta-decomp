@@ -46,4 +46,8 @@ s32 MapObj_CheckFacing(MapObjArea *area, s32 index);
 void MapObj_CheckProximity(MapObjEntry *entry, MapObjState *state, s32 a2, s32 a3);
 void MapObj_DrawAll(MapObjArea *o, s32 (*cb)(MdlInst **, MdlDrawMode), u32 m1, u32 m0, s16 sel);
 struct Obj3D *Chest_CheckOpen(void);
+void MapObj_GetNodeMatrix(s32 id, s32 key, Mtx *out);
+void MapObj_SetNodeMatrixB(s32 id, s32 key, Mtx *m);
+void MapObj_PlayAnim(s32 id, s32 key);
+void MapObj_StopAnim(s32 id, s32 key);
 #endif

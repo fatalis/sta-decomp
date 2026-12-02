@@ -67,7 +67,7 @@ extern MemPool *item_object_sbss_00202290;
 extern s16 D_004AC5A2[];
 extern s16 D_004AC5A6[];
 extern s32 *item_object_bss_004B4B80[];
-void ItemObj_ClearTables(void);
+static void ItemObj_ClearTables(void);
 s32 ItemObj_FindGround(MapObjArea **, Vec_ItemObj_Drop *, f32 *);
 Obj3D *ItemObj_SpawnAt(s16 id, Vec *a, Vec *b) {
     Obj3D *s = 0;
@@ -605,7 +605,7 @@ static inline void init(Obj3D *e, s16 t) {
     e->unk_A7 = -1;
 }
 
-void ItemObj_ClearTables(void) {
+static void ItemObj_ClearTables(void) {
     u32 i;
 
     memset((void *)&item_object_spawn_bss_004AC5A0, 0, 0x88);

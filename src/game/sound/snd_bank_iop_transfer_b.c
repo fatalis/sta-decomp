@@ -3,8 +3,6 @@
 #include "sdk/eekernel.h"
 #include "game/core.h"
 
-s32 Se_TransferBank(s8, s32 *, u32);
-
 s32 SndBank_IopTransferB(StamBlock *arg0, u32 arg1) {
     s32 r;
     s32 ret;

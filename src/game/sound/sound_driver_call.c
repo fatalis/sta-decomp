@@ -13,7 +13,7 @@ sceSifRpcClientData sound_driver_call_bss_004B9EF0;
 /* .bss, from the top down (CodeWarrior writes it in reverse) */
 u8 D_004B7EF0[0x2000];
 /* .bss */
-int sound_driver_call_bss_004B7EB0[0x10];
+SndDrvRpcHandler sound_driver_call_bss_004B7EB0[0x10];
 u8 sound_driver_call_bss_004B7CB0[0x200];
 sceSifQueueData sound_driver_call_bss_004B7C90;
 sceSifServeData sound_driver_call_bss_004B7C40;
@@ -31,7 +31,6 @@ const char D_001FE6C0[0x30] = { 0x3c, 0x43, 0x61, 0x6c, 0x6c, 0x52, 0x70, 0x63, 
 extern u8 sound_driver_call_bss_004B7A40[0x200];
 extern u8 sound_driver_call_bss_004B7CB0[0x200];
 extern s32 _gp;
-extern int sound_driver_call_bss_004B7EB0[0x10];
 extern s32 sound_driver_call_sdata_00201E38;
 extern s32 sound_driver_call_sbss_00202300[2];
 extern s32 sound_driver_call_sbss_002022FC;
@@ -213,8 +212,8 @@ out:
 
 /* Store a word into the table at 0x4B7EB0. */
 
-void SndDrv_SetCallback(int index, int value) {
-    sound_driver_call_bss_004B7EB0[index] = value;
+void SndDrv_SetCallback(s32 index, SndDrvRpcHandler handler) {
+    sound_driver_call_bss_004B7EB0[index] = handler;
 }
 
 s32 *SndDrv_GetRecvBuffer(void) {
@@ -450,7 +449,6 @@ out:
  * table SndDrv_SetCallback fills; its reply is copied into the
  * reply buffer, whose first word is cleared first. The buffer is volatile:
  * that is what keeps its address out of the copy loop's registers. */
-typedef void *(*SndDrvRpcHandler)(u32 fno, void *data, s32 size, s32 *replySize);
 
 extern volatile s32 sound_driver_call_bss_004B7740[0x40];
 
@@ -470,7 +468,7 @@ void *SndDrv_RpcServerFunc(s32 fno, void *data, s32 size) {
     sound_driver_call_bss_004B7740[0] = 0;
     if (handler != 0 && sound_driver_call_bss_004B7EB0[handler] != 0) {
         replySize = 0;
-        reply = ((SndDrvRpcHandler)sound_driver_call_bss_004B7EB0[handler])(
+        reply = sound_driver_call_bss_004B7EB0[handler](
                 (u32)fno & 0x0FFFFFFF, data, size, &replySize);
         SndDrv_CopyBytes((void *)sound_driver_call_bss_004B7740, reply, replySize);
     }

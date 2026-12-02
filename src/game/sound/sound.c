@@ -655,7 +655,7 @@ s32 Snd_LoadSystemBank(MemPool *pool) {
     return 0;
 }
 
-s32 SndBank_ParseHeader(StamBlock *a0, s32 idx);
+static s32 SndBank_ParseHeader(StamBlock *a0, s32 idx);
 
 s32 Snd_Init(void) {
     s32 s1;
@@ -917,7 +917,7 @@ s32 SndBank_UploadIndexed(s32 arg0_in, s32 arg1) {
     return 0;
 }
 
-s32 SndBank_ParseHeader(StamBlock *a0, s32 idx) {
+static s32 SndBank_ParseHeader(StamBlock *a0, s32 idx) {
     s32 i;
     s32 *p;
     s32 *end;

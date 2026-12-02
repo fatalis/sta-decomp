@@ -135,7 +135,6 @@ static s32 Bgm_FindTrack(
         Hdr_Bgm_FindTrack *a, u8 *base, s32 end, u32 i, u32 j, u32 k, BgmTrack *out);
 static void Bgm_Tick(void);
 static s32 *Bgm_RpcCallback(u32 cmd, s32 *p, s32 unused, s32 *size);
-void SndDrv_SetCallback(s32, void (*)(void));
 
 /* .bss */
 u8 bgm_bss_004B9FC0[0x40];
@@ -454,7 +453,7 @@ void Bgm_UpdateWrap(void) {
 }
 
 s32 Bgm_Init(void) {
-    SndDrv_SetCallback(3, (void *)Bgm_RpcCallback);
+    SndDrv_SetCallback(3, (SndDrvRpcHandler)Bgm_RpcCallback);
     if (SndDrv_Call(3, 1, 0x10000) == 0) {
         return 0;
     }

@@ -413,7 +413,7 @@ s32 Se_WaitDma(void) {
     return 0;
 }
 
-s32 Se_TransferBank(s32 arg0, s32 arg1, s32 arg2) {
+s32 Se_TransferBank(s32 arg0, void *buf, u32 arg2) {
     u32 n;
     SeBank *p;
     s32 ret;
@@ -447,7 +447,7 @@ s32 Se_TransferBank(s32 arg0, s32 arg1, s32 arg2) {
         }
         se_bss_004BA2E8[0] = p->spu_addr;
         if (0x1F8800 - p->spu_addr >= (u32)arg2) {
-            se_dma_bss_004BAA60.src = arg1;
+            se_dma_bss_004BAA60.src = (u32)buf;
             se_dma_bss_004BAA60.u.attr = 0;
             se_bss_004BA2E0[0] = 1;
             ret = 0;
