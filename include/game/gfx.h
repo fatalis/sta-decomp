@@ -400,6 +400,9 @@ extern s32 gs_packet_sdata_00201C5C;
 extern s32 model_draw_sbss_00201F48;
 extern u32 model_emit_sbss_00201F4C;
 extern u32 screen_fx_draw_sbss_00201F00;
+extern u32 screen_fx_draw_sbss_00201EF4;
+extern u32 screen_fx_begin_sbss_00201EF0;
+extern u8 screen_fx_begin_sbss_00201F0C;
 extern s32 sfx_draw_billboard_sbss_00201F40;
 extern s32 texture_hash_sdata_00201CB4;
 extern f32 gfx_build_view_matrices_sbss_00201F58, gfx_build_view_matrices_sbss_00201F5C,

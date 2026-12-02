@@ -1,10 +1,6 @@
 #include "game/gfx.h"
 #include "sdk/string.h"
 
-extern u32 screen_fx_draw_sbss_00201EF4;
-extern u32 screen_fx_begin_sbss_00201EF0;
-extern u8 screen_fx_begin_sbss_00201F0C;
-
 static inline s32 wd_ScreenFx_DrawBlurPasses(void) {
     return sfx_all_sbss_00201F2C ? 0 : 0x1180;
 }
