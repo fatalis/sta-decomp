@@ -532,7 +532,7 @@ void MapCmd_LerpLightDef(ScriptCmd *cmd) {
         if (flags & 0x40) {
             def->v[5].w = from->v[5].w * inv_t + to->v[5].w * t;
         }
-        Map_UpdateFog(MapObj_Find(area_id));
+        Map_BuildLights(MapObj_Find(area_id));
     }
 }
 
@@ -560,7 +560,7 @@ void MapCmd_SetLightDefB(ScriptCmd *cmd) {
         if (v5x != -100.0f) {
             def->v[5].x = v5x;
         }
-        Map_UpdateFog(MapObj_Find(area_id));
+        Map_BuildLights(MapObj_Find(area_id));
     }
 }
 
@@ -585,7 +585,7 @@ void MapCmd_SetLightDef(ScriptCmd *cmd) {
         def->v[4].w = (f32)cmd->args[13].v.f;
         def->v[5].x = (f32)cmd->args[14].v.f;
         def->v[5].y = (f32)cmd->args[15].v.f;
-        Map_UpdateFog(MapObj_Find(area_id));
+        Map_BuildLights(MapObj_Find(area_id));
     }
 }
 
@@ -641,7 +641,7 @@ void MapCmd_GetLightDef(ScriptCmd *cmd) {
         value = def->v[5].y;
         out = Script_GetArgPtr(cmd, 15);
         *out = value;
-        Map_UpdateFog(MapObj_Find(area_id));
+        Map_BuildLights(MapObj_Find(area_id));
     }
 }
 

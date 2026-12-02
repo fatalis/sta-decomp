@@ -189,7 +189,7 @@ s32 Sfx_UpdateInstances(f32 dt) {
                                                ? &player_actor->body->ctl.pos
                                                : &vec_origin);
                 if (player_map_area != NULL && (*player_map_area)->sys != NULL) {
-                    range = u2f((*player_map_area)->sys->fog_scale);
+                    range = u2f((*player_map_area)->sys->cull_far);
                 } else {
                     range = 0.0f;
                 }

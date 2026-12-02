@@ -414,7 +414,7 @@ static void ItemObj_DrawAll(Obj3D *o, s32 (*filter)(MdlInst **, MdlDrawMode), s3
         if (o->unk_A8.f.b7 && !filter(o->mdl, o->draw_mode) &&
                 (test_visible == 0 || ItemObj_TestVisible(o->area, o->visibility_bit))) {
             if (o->area != NULL && *o->area != NULL) {
-                Map_ApplyFogScale(*o->area);
+                Map_ApplyCullFar(*o->area);
             }
             mode = o->draw_mode;
             blend = &mode.blend;

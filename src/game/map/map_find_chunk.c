@@ -84,8 +84,8 @@ StamChunk *Map_FindChunk(MapObjArea *area, s32 root_in, s32 base) {
 
                     area->sys_offset = Map_ChunkOffset(data, base);
                     sys = (MapSys *)(base + area->sys_offset);
-                    if (sys->fog_scale == 0) {
-                        sys->fog_scale = 3000;
+                    if (sys->cull_far == 0) {
+                        sys->cull_far = 3000;
                     }
                     break;
                 }

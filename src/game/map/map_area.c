@@ -330,7 +330,7 @@ void Map_Draw(MapObjArea *area) {
     area->parts_drawn = 0;
     area->objects_drawn = 0;
     if (!area->flags.f.b2 && !area->flags.f.b3) {
-        Gfx_SetCullFar(u2f(area->sys->fog_scale));
+        Gfx_SetCullFar(u2f(area->sys->cull_far));
         if (area->sys->flags & 1) {
             Map_DrawArea(area, Map_FilterOpaque);
         }
@@ -342,17 +342,17 @@ void Map_Draw(MapObjArea *area) {
     }
 }
 
-void Map_ApplyFogScale(MapObjArea *area) {
-    u32 fog_scale = area->sys->fog_scale;
+void Map_ApplyCullFar(MapObjArea *area) {
+    u32 far = area->sys->cull_far;
 
-    Gfx_SetCullFar(fog_scale);
+    Gfx_SetCullFar(far);
 }
 
 MapLightDef *Map_GetLightDef(MapObjArea *area, s32 i) {
     return &area->ltd[i];
 }
 
-void Map_UpdateFog(MapObjArea *area) {
+void Map_BuildLights(MapObjArea *area) {
     s32 i;
 
     for (i = 0; i < area->ltd_count; i++) {

@@ -269,7 +269,7 @@ typedef struct {
     u8 pad_10[0x26];
     MapAreaLink links[16]; /* by MapPart.area_link and MapObjEntry.area_link */
     u8 bg_color[4]; /* r, g, b, a: the screen clear colour the player's area fades to */
-    u16 fog_scale; /* Gfx_SetCullFar's; Map_FindChunk makes 0 3000 */
+    u16 cull_far; /* Gfx_SetCullFar's distance, also the effects' range; Map_FindChunk makes 0 3000 */
     u8 flags; /* bit 0: Map_Draw draws the opaque parts */
     u8 unk_BD;
     u16 unk_BE;

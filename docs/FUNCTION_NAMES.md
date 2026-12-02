@@ -12,9 +12,9 @@ How sure the name is accurate and representative:
 | certainty | meaning | functions |
 | ---: | --- | ---: |
 | 3 | clear evidence in the function itself (file-path strings, SDK calls, an unambiguous body) | 176 |
-| 2 | well supported by its callees and callers, or by the game data its body reads | 953 |
+| 2 | well supported by its callees and callers, or by the game data its body reads | 954 |
 | 1 | subsystem clear, exact role guessed; or a purely mechanical name (`Enemy_Get5B4b5`) | 491 |
-| 0 | best guess from shape and callees | 603 |
+| 0 | best guess from shape and callees | 602 |
 
 Evidence is what this repository's code and the retail disc show. A name
 shared with another game's decompilation (King's Field IV) is not evidence on
@@ -164,7 +164,7 @@ A certainty change without a rename is logged the same way.
 | 2026-12-01 | `0015D580` | `TextColour_Get` -> `Glow_Get`, 1 -> 2 | returns &glows_0030D9A0[i], an entry of the 256 glows Glow_Add fills; its one caller (model_layer.c) reads the radius and frame position and colour of a glow Glow_FindNear returned |
 | 2026-12-01 | `0018A410` | `Menu_SetParam` -> `Menu_SetPool`, 0 -> 2 | stores its argument in MenuEvent.pool; Menu_LoadGameRes passes it the menus' MemPool (menu_sbss_002020DC), the one it loads the layouts from |
 | 2026-12-01 | `00179DB0` | `MapObj_FindById` -> `Map_FindMessage`, 0 -> 2 | looks up a message by id in the message table (MapObjArea.msg) of the loaded area with the given id and returns it; both callers hand the result to Msg_ShowWrap |
-| 2026-12-01 | `001B40F0` | `Map_GetFogEntry` -> `Map_GetLightDef`, 0 -> 2 | returns &area->ltd[i], the area's i-th MapLightDef (the record Map_UpdateFog hands to Light_BuildModelLights); the script commands that edit a light definition take it from here |
+| 2026-12-01 | `001B40F0` | `Map_GetFogEntry` -> `Map_GetLightDef`, 0 -> 2 | returns &area->ltd[i], the area's i-th MapLightDef (the record Map_BuildLights hands to Light_BuildModelLights); the script commands that edit a light definition take it from here |
 | 2026-12-01 | `001B8F30` | `MapObj_IsSame` -> `MapObj_GetMaterial`, 0 -> 2 | returns the low three bits of the entry's node byte 0x13; Player_OnHitObject passes it to Equip_WearWeaponOnHit (wear x1 for 1, x2 for 0, x4 otherwise) and Player_PlayHitObjectSe (SE 0x952 + it; 2 for the area's own mesh), so it is the object's material |
 | 2026-12-01 | `001374E0` | `Actor_SpawnEffect` -> `Actor_UpdateFog`, 0 -> 2 | takes the MapFog of the part or placed object the actor stands on (Map_FindFog by its fog_id, Map_GetDefaultFog otherwise) and copies its colour, range and intensity into the actor's fog_color / fog_range / fog_intensity, or blends towards them; it spawns nothing |
 | 2026-12-01 | `00169D00` | `Sfx_RegisterList` -> `Sfx_FreeStam`, 0 -> 2 | calls Mdl_Free on each non-null entry of the list Sfx_LoadStam fills (MapObjArea.sfx_list, Actor.sfx_list) and clears it; its callers are the area and enemy release paths |
@@ -173,9 +173,9 @@ A certainty change without a rename is logged the same way.
 | 2026-12-01 | `001535B0` | `Pool_ArrayAppend` -> `Pool_ListAppend`, 0 -> 2 | adds an element at the end of a pool list: kind 1 copies elem_size bytes after the last record (growing the array with Pool_Realloc when full), kind 2 links the block in through Pool_ListInsertAfter |
 | 2026-12-01 | `00153360` | `Pool_GrowArray` -> `Pool_ListInsertAfter`, 1 -> 2 | inserts its third argument after its second in a pool list: kind 1 opens a gap in the array after that position and copies the record in, kind 2 links the block in after the given one |
 | 2026-12-01 | `001C9B40` | `Player_GetCameraData` -> `Player_GetLights`, 0 -> 3 | returns the address of player_lights, the MdlLights the player is drawn with (Player_UpdateArea eases it towards the area light set under the player, Player_DrawArms copies it into the weapon model's frame); ItemObj_DrawAll uses it for a held item |
-| 2026-12-01 | `0017B0F0` | `MapCmd_MoveObject` -> `MapCmd_LerpLightDef`, 0 -> 3 | sets light definition arg 1 of the area to the blend of definitions arg 2 and arg 3 by arg 4 (Map_GetLightDef), the rows chosen by the flag bits of arg 5, then rebuilds the area's lights (Map_UpdateFog); no object is moved |
-| 2026-12-01 | `0017B410` | `MapCmd_RotateObject` -> `MapCmd_SetLightDefB`, 0 -> 2 | writes args 2-5 into row 4 of light definition arg 1 (Map_GetLightDef) and arg 6 into row 5's x unless it is -100, then rebuilds the area's lights (Map_UpdateFog); a second, shorter setter beside MapCmd_SetLightDef |
-| 2026-12-01 | `0017B4D0` | `MapCmd_StopObject` -> `MapCmd_SetLightDef`, 0 -> 3 | writes args 2-15 into rows 1, 3, 4 and 5 (x, y) of light definition arg 1 (Map_GetLightDef), then rebuilds the area's lights (Map_UpdateFog) |
+| 2026-12-01 | `0017B0F0` | `MapCmd_MoveObject` -> `MapCmd_LerpLightDef`, 0 -> 3 | sets light definition arg 1 of the area to the blend of definitions arg 2 and arg 3 by arg 4 (Map_GetLightDef), the rows chosen by the flag bits of arg 5, then rebuilds the area's lights (Map_BuildLights); no object is moved |
+| 2026-12-01 | `0017B410` | `MapCmd_RotateObject` -> `MapCmd_SetLightDefB`, 0 -> 2 | writes args 2-5 into row 4 of light definition arg 1 (Map_GetLightDef) and arg 6 into row 5's x unless it is -100, then rebuilds the area's lights (Map_BuildLights); a second, shorter setter beside MapCmd_SetLightDef |
+| 2026-12-01 | `0017B4D0` | `MapCmd_StopObject` -> `MapCmd_SetLightDef`, 0 -> 3 | writes args 2-15 into rows 1, 3, 4 and 5 (x, y) of light definition arg 1 (Map_GetLightDef), then rebuilds the area's lights (Map_BuildLights) |
 | 2026-12-01 | `0017B5A0` | `MapCmd_GetObjectState` -> `MapCmd_GetLightDef`, 0 -> 3 | copies rows 1, 3, 4 and 5 (x, y) of light definition arg 1 (Map_GetLightDef) to result args 2-15, the same fields MapCmd_SetLightDef writes |
 | 2026-12-01 | `001454E0` | `EnemyCmd_SpawnItem` -> `EnemyCmd_ShowMessage`, 0 -> 3 | looks up message arg 0 (area = arg / 1000, id = arg % 1000, Map_FindMessage) and shows it with Msg_ShowWrap (arg 2 picks 0 or -1), writing its result to arg 1, or 3 when the message does not exist |
 | 2026-12-01 | `00144A00` | `EnemyCmd_SpawnEffect` -> `EnemyCmd_HoldItem`, 0 -> 3 | when Player_StepGiveItem returns -1 (no give in progress), starts Player_StartGiveItem with item arg 0 (count arg 1) placed in front of, above and beside the actor by args 3-5 with the actor's rotation; result arg 2 is 0 on success |
@@ -1029,6 +1029,8 @@ A certainty change without a rename is logged the same way.
 | 2026-12-02 | `0017A640` | `MapCmd_SetFlag2034` -> `MapCmd_SetUnusedByte`, 0 -> 2 | script command (the last of map_cmd_table): stores byte arg 0 in map_cmd_unused_byte, which no code reads |
 | 2026-12-02 | `001D2A40` | `Attack_IsActive` -> `Attack_IsEnemy1Class`, 0 -> 1 | a non-player actor (id != 0) whose def's move.unk_1D.b2 is clear: the actors Attack_TraceProjectile lets a particle hit only when one of its hit rules has enemy_1 (mask 2); nothing tests activity |
 | 2026-12-02 | `001D2A20` | `Attack_GetFlagB2` -> `Attack_IsEnemy3Class`, 0 -> 1 | returns the def's move.unk_1D.b2, the actor class that hit-rule bit enemy_3 (mask 8) selects in Attack_TraceProjectile and Attack_SpawnHitEffect; the bit is clear in every creature def on the disc, so the data does not say what the class is |
+| 2026-12-02 | `001B4100` | `Map_UpdateFog` -> `Map_BuildLights`, 0 -> 2 | rebuilds area->lights[i] from each of the area's light definitions (ltd[i]) with Light_BuildModelLights; the light-definition script commands call it after an edit, and game_main for both areas; nothing in it is fog |
+| 2026-12-02 | `001B40B0` | `Map_ApplyFogScale` -> `Map_ApplyCullFar`, 2 -> 2 | passes the area's MapSys.cull_far to Gfx_SetCullFar (the distance beyond which the GsPkt sphere test rejects a model), as Map_Draw does, and does nothing else |
 
 ## Functions
 
@@ -2013,9 +2015,9 @@ A certainty change without a rename is logged the same way.
 | `0017ADE0` | MapCmd_SetLight | 0 |  |
 | `0017AF20` | MapCmd_GetGlow | 0 |  |
 | `0017B060` | MapCmd_SetGlow | 0 |  |
-| `0017B0F0` | MapCmd_LerpLightDef | 3 | sets light definition arg 1 of the area to the blend of definitions arg 2 and arg 3 by arg 4 (Map_GetLightDef), the rows chosen by the flag bits of arg 5, then rebuilds the area's lights (Map_UpdateFog); no object is moved |
-| `0017B410` | MapCmd_SetLightDefB | 2 | writes args 2-5 into row 4 of light definition arg 1 (Map_GetLightDef) and arg 6 into row 5's x unless it is -100, then rebuilds the area's lights (Map_UpdateFog); a second, shorter setter beside MapCmd_SetLightDef |
-| `0017B4D0` | MapCmd_SetLightDef | 3 | writes args 2-15 into rows 1, 3, 4 and 5 (x, y) of light definition arg 1 (Map_GetLightDef), then rebuilds the area's lights (Map_UpdateFog) |
+| `0017B0F0` | MapCmd_LerpLightDef | 3 | sets light definition arg 1 of the area to the blend of definitions arg 2 and arg 3 by arg 4 (Map_GetLightDef), the rows chosen by the flag bits of arg 5, then rebuilds the area's lights (Map_BuildLights); no object is moved |
+| `0017B410` | MapCmd_SetLightDefB | 2 | writes args 2-5 into row 4 of light definition arg 1 (Map_GetLightDef) and arg 6 into row 5's x unless it is -100, then rebuilds the area's lights (Map_BuildLights); a second, shorter setter beside MapCmd_SetLightDef |
+| `0017B4D0` | MapCmd_SetLightDef | 3 | writes args 2-15 into rows 1, 3, 4 and 5 (x, y) of light definition arg 1 (Map_GetLightDef), then rebuilds the area's lights (Map_BuildLights) |
 | `0017B5A0` | MapCmd_GetLightDef | 3 | copies rows 1, 3, 4 and 5 (x, y) of light definition arg 1 (Map_GetLightDef) to result args 2-15, the same fields MapCmd_SetLightDef writes |
 | `0017B730` | MapCmd_GetObjectLight | 2 | stores MapObj_GetLight(arg 0, arg 1): the object's MapObjState.light_index (MapCmd_GetLight is the one for Light records) |
 | `0017B780` | MapCmd_SetObjectLight | 2 | calls MapObj_SetLight(arg 0, arg 1, arg 2), which stores the light set in the object's MapObjState.light_index |
@@ -2627,9 +2629,9 @@ A certainty change without a rename is logged the same way.
 | `001B3F30` | Map_FilterOpaque | 0 |  |
 | `001B3F80` | Map_FilterTranslucent | 0 |  |
 | `001B3FD0` | Map_Draw | 1 |  |
-| `001B40B0` | Map_ApplyFogScale | 2 | passes the area's SYS fog_scale to Gfx_SetCullFar and does nothing else |
-| `001B40F0` | Map_GetLightDef | 2 | returns &area->ltd[i], the area's i-th MapLightDef (the record Map_UpdateFog hands to Light_BuildModelLights); the script commands that edit a light definition take it from here |
-| `001B4100` | Map_UpdateFog | 0 |  |
+| `001B40B0` | Map_ApplyCullFar | 2 | passes the area's MapSys.cull_far to Gfx_SetCullFar (the distance beyond which the GsPkt sphere test rejects a model), as Map_Draw does, and does nothing else |
+| `001B40F0` | Map_GetLightDef | 2 | returns &area->ltd[i], the area's i-th MapLightDef (the record Map_BuildLights hands to Light_BuildModelLights); the script commands that edit a light definition take it from here |
+| `001B4100` | Map_BuildLights | 2 | rebuilds area->lights[i] from each of the area's light definitions (ltd[i]) with Light_BuildModelLights; the light-definition script commands call it after an edit, and game_main for both areas; nothing in it is fog |
 | `001B41C0` | Map_UpdateSfxVisibility | 0 |  |
 | `001B43A0` | Map_UpdateEnemySpawns | 0 |  |
 | `001B4AF0` | Map_UpdateBones | 0 |  |

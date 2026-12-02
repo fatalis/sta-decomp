@@ -754,10 +754,10 @@ static s32 Game_MainLoop(s32 area_id) {
         Frame_UpdateGame(0.033333335f);
         Player_StorePosition();
         if (Game_IsAreaActiveInline(map_areas[0])) {
-            Map_UpdateFog(*map_areas[0]);
+            Map_BuildLights(*map_areas[0]);
         }
         if (Game_IsAreaActiveInline(map_areas[1])) {
-            Map_UpdateFog(*map_areas[1]);
+            Map_BuildLights(*map_areas[1]);
         }
         Pool_PlanCompact(&game_pool, -1);
         Pool_PlanCompact(&menu_pool, -1);

@@ -60,7 +60,7 @@ void Map_StreamInit(void);
 void Map_StreamStart(void);
 s32 Map_StreamGetResult(MapStreamResult *out);
 void Map_UpdateBones(MapObjArea *area);
-void Map_UpdateFog(MapObjArea *area);
+void Map_BuildLights(MapObjArea *area);
 f32 Vec_DistXZ(Vec *, void *);
 u8 *Map_FindMessage(s32 area_id, s32 msg_id);
 void MapColl_QueryHit(MapObjArea *area, CollHit *hit, CollSegment *ray, u8 mask, s32 mode);
@@ -104,7 +104,7 @@ void Map_StreamFlush(void);
 void Map_StreamStart(void);
 s32 Map_StreamGetResult(MapStreamResult *out);
 void Map_UpdateArea(MapObjArea *area, f32 dt);
-void Map_ApplyFogScale(MapObjArea *area);
+void Map_ApplyCullFar(MapObjArea *area);
 void MapObj_SpawnSfx(s16 area_id, s16 effect_id, Vec *pos, Vec *rot);
 MapLightDef *Map_GetLightDef(MapObjArea *area, s32 i);
 
