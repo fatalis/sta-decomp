@@ -228,7 +228,16 @@ extern u8 screen_fx_bss_002F2078[];
 extern const s8 texture_find_rodata_001FB8F8[];
 extern const s8 texture_find_rodata_001FB908[];
 
+/* A capsule drawn as wire rings (game_settings.debug_lines: colliders, weapon segments). */
+typedef struct {
+    Vec pos; /* 0x00 one end; w: the radius */
+    Vec dir; /* 0x10 unit vector to the other end; w: the length */
+    Mtx m; /* 0x20 */
+    u32 col; /* 0x60 RGBA */
+} DrawCapsule;
+
 void Draw_Rect(s32 a0, s32 a1, s32 a2, s32 a3, s32 col);
+void Draw_DebugCapsule(DrawCapsule *s);
 void Fog_ApplyDefault(void);
 void Fog_UpdatePlanes(void);
 void Gfx_FlipBuffers(void);

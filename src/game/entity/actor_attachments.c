@@ -9,15 +9,10 @@
 #include "sdk/math.h"
 #include "game/math.h"
 #include "game/effect.h"
+#include "game/gfx.h"
 #include "game/model.h"
 
 typedef void (*Cb)(Actor *, f32);
-
-typedef struct {
-    Vec a, b;
-    Mtx m;
-    u32 col;
-} Buf;
 
 typedef struct {
     Vec *p;
@@ -28,7 +23,6 @@ u8 Enemy_IsAiDisabled(void);
 u8 EnemyScr_Event2001(Actor *, s32);
 void EnemyScr_Event200COnHit(Actor *, s32, u8);
 s32 Enemy_GetCollider(Actor *, u8, Vec **, Vec **);
-void Draw_ShadowDisc(ActorPart *);
 /* Actor_UpdateAttachments__ */
 
 void Actor_UpdateAttachments(Actor *a0, f32 f) {
@@ -286,9 +280,9 @@ void Actor_UpdateTransform(Actor *a, f32 f, s32 flag) {
     PV P;
     PV Q;
     Vec V;
-    Buf L1;
+    DrawCapsule L1;
     Mtx M3;
-    Buf L2;
+    DrawCapsule L2;
     ActorCtl *s;
     u8 i;
     u8 n;
@@ -322,11 +316,11 @@ void Actor_UpdateTransform(Actor *a, f32 f, s32 flag) {
             if (game_settings.debug_lines && !Ent_IsNull0(a)) {
                 sceVu0CopyMatrix(&L1.m, &matrix_from_data_001F2170);
                 L1.col = 0x4000FF00;
-                sceVu0CopyVector(&L1.a, Q.p);
-                sceVu0SubVector(&L1.b, P.p, Q.p);
-                L1.b.w = sqrtf(sceVu0InnerProduct(&L1.b, &L1.b));
-                sceVu0Normalize(&L1.b, &L1.b);
-                Draw_ShadowDisc(&L1);
+                sceVu0CopyVector(&L1.pos, Q.p);
+                sceVu0SubVector(&L1.dir, P.p, Q.p);
+                L1.dir.w = sqrtf(sceVu0InnerProduct(&L1.dir, &L1.dir));
+                sceVu0Normalize(&L1.dir, &L1.dir);
+                Draw_DebugCapsule(&L1);
             }
         } else {
             if (P.p) {
@@ -362,9 +356,9 @@ void Actor_UpdateTransform(Actor *a, f32 f, s32 flag) {
                     j != s->body->unk_B6) {
                 sceVu0CopyMatrix(&L2.m, &matrix_from_data_001F2170);
                 L2.col = 0x40FFFFFF;
-                sceVu0CopyVector(&L2.a, &g->unk_0);
-                sceVu0CopyVector(&L2.b, b);
-                Draw_ShadowDisc(&L2);
+                sceVu0CopyVector(&L2.pos, &g->unk_0);
+                sceVu0CopyVector(&L2.dir, b);
+                Draw_DebugCapsule(&L2);
             }
         }
     }

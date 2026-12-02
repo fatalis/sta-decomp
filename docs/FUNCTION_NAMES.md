@@ -12,9 +12,9 @@ How sure the name is accurate and representative:
 | certainty | meaning | functions |
 | ---: | --- | ---: |
 | 3 | clear evidence in the function itself (file-path strings, SDK calls, an unambiguous body) | 133 |
-| 2 | well supported by its callees and callers, or by the game data its body reads | 262 |
-| 1 | subsystem clear, exact role guessed; or a purely mechanical name (`Enemy_Get5B4b5`) | 707 |
-| 0 | best guess from shape and callees | 1121 |
+| 2 | well supported by its callees and callers, or by the game data its body reads | 263 |
+| 1 | subsystem clear, exact role guessed; or a purely mechanical name (`Enemy_Get5B4b5`) | 708 |
+| 0 | best guess from shape and callees | 1119 |
 
 Evidence is what this repository's code and the retail disc show. A name
 shared with another game's decompilation (King's Field IV) is not evidence on
@@ -209,6 +209,8 @@ A certainty change without a rename is logged the same way.
 | 2026-12-01 | `001455B0` | `EnemyCmd_ShakeCamera` -> `EnemyCmd_FadeScreen`, 0 -> 2 | builds a UiColorF with r, g, b 0 and alpha 256 times its argument and hands it to Menu_SetOverlayColor, whose colour Menu_Draw lays over the whole screen while its alpha is above 0: a fade to black, not a camera shake |
 | 2026-12-01 | `0016F410` | `Mdl_SetDrawFlag` -> `Mdl_SetTextures`, 0 -> 2 | stores the texture archive a model binds from (MdlRes.textures, which Mdl_BindTexture searches) and the flag Mdl_Free tests before freeing that archive |
 | 2026-12-01 | `0012C6B0` | `Snd_SetFlagEC15` -> `Snd_QueuePortVolume`, 0 -> 2 | Sets the flag on which Snd_Update, once Se_GetFlag reports the driver idle, sends se_volume to all four ports and resets se_volume to 0x7F; the options menu calls it right after Snd_SetSeVolume. |
+| 2026-12-01 | `00156920` | `Draw_ShadowDisc` -> `Draw_DebugCapsule`, 0 -> 2 | its only callers draw collider and weapon capsules under game_settings.debug_lines; it scales a unit ring by the radius (pos.w), aims it along dir and passes the length (dir.w) to Draw_SelectionRing |
+| 2026-12-01 | `00156450` | `Draw_SelectionRing` -> `Draw_CapsuleWire`, 0 -> 1 | Draw_DebugCapsule calls it with the capsule matrix and length / radius: it projects rings of a unit circle and two arcs per segment, raised by that height |
 
 ## Functions
 
@@ -860,8 +862,8 @@ A certainty change without a rename is logged the same way.
 | `00155AC0` | Draw_Rect | 1 |  |
 | `00155BD0` | Draw_Sprite | 1 |  |
 | `00155DB0` | Draw_Prim | 1 |  |
-| `00156450` | Draw_SelectionRing | 0 |  |
-| `00156920` | Draw_ShadowDisc | 0 |  |
+| `00156450` | Draw_CapsuleWire | 1 | Draw_DebugCapsule calls it with the capsule matrix and length / radius: it projects rings of a unit circle and two arcs per segment, raised by that height |
+| `00156920` | Draw_DebugCapsule | 2 | its only callers draw collider and weapon capsules under game_settings.debug_lines; it scales a unit ring by the radius (pos.w), aims it along dir and passes the length (dir.w) to Draw_SelectionRing |
 | `00156AF0` | ScreenFx_DrawFlash | 0 |  |
 | `00156CE0` | ScreenFx_DrawDistort | 0 |  |
 | `00156F60` | ScreenFx_DrawFade | 0 |  |

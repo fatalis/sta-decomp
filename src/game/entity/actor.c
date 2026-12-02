@@ -1,5 +1,6 @@
 #include "game/map.h"
 #include "game/effect.h"
+#include "game/gfx.h"
 #include "game/input.h"
 #include "game/math.h"
 #include "game/player.h"
@@ -12,12 +13,6 @@
 #include "game/core.h"
 #include "game/map_object.h"
 #include "game/entity.h"
-
-typedef struct {
-    Vec a, b;
-    f32 m[4][4];
-    Vec pad;
-} Buf;
 
 typedef struct {
     u8 pad[0xC];
@@ -35,7 +30,6 @@ extern U_gActorData_001F1C80 actor_data_001F1C80;
 extern s16 script_data_001F1C50[];
 
 s32 Enemy_GetCollider(Actor *, u8, Vec **, Vec **);
-void Draw_ShadowDisc(void *);
 s32 Enemy_GetAttachMatrix(Actor *, ActorCtl *, Mtx *);
 u8 Ent_GetTypeByte(u16 *);
 s32 Enemy_IsAiDisabled(void);
@@ -866,7 +860,7 @@ void Combat_UpdateAttack(
     f32 *p;
     MdlFrame *base;
     Attack tmp;
-    Buf buf;
+    DrawCapsule buf;
 
     a = ActorList_GetCount();
     e = Enemy_GetPart(a, a->unk_82[arg2 + 0x18]);
@@ -897,10 +891,10 @@ void Combat_UpdateAttack(
         }
     }
     if (game_settings.debug_lines) {
-        sceVu0CopyVector(&buf.a, v);
-        sceVu0CopyVector(&buf.b, v + 1);
-        sceVu0CopyMatrix(&buf.m[0][0], (f32 *)&matrix_from_data_001F2170);
-        Draw_ShadowDisc((void *)(&buf));
+        sceVu0CopyVector(&buf.pos, v);
+        sceVu0CopyVector(&buf.dir, v + 1);
+        sceVu0CopyMatrix(&buf.m, &matrix_from_data_001F2170);
+        Draw_DebugCapsule(&buf);
     }
 }
 

@@ -19,6 +19,7 @@ typedef struct {
     u32 col[4]; /* 0x80 RGBA */
 } DrawTri;
 
+/* Two projected points (Vu0_ProjectToScreen), a GS mode and their colours. */
 typedef struct {
     Vec a;
     Vec b;
@@ -26,18 +27,7 @@ typedef struct {
     u32 c0;
     u32 c1;
     s32 pad;
-} V_Draw_SelectionRing;
-
-typedef f32 Mtx_Draw_ShadowDisc[4][4];
-
-typedef struct {
-    f32 x0[3];
-    f32 xC;
-    f32 x10[3];
-    f32 x1C;
-    Mtx_Draw_ShadowDisc x20;
-    s32 x60;
-} S;
+} DrawLine;
 
 void Draw_Prim(DrawTri *t);
 
@@ -302,10 +292,10 @@ void Draw_Prim(DrawTri *t) {
     GsPkt_CloseChain();
 }
 
-void Draw_SelectionRing(void *p, u32 col, f32 h) {
-    V_Draw_SelectionRing v180;
-    V_Draw_SelectionRing v150;
-    V_Draw_SelectionRing v120;
+void Draw_CapsuleWire(void *p, u32 col, f32 h) {
+    DrawLine v180;
+    DrawLine v150;
+    DrawLine v120;
     f32 sn[4];
     f32 cs[4];
     Vec f0;
@@ -418,21 +408,21 @@ void Draw_SelectionRing(void *p, u32 col, f32 h) {
     }
 }
 
-void Draw_ShadowDisc(S *s) {
-    Mtx_Draw_ShadowDisc a;
-    Mtx_Draw_ShadowDisc b;
-    Mtx_Draw_ShadowDisc d;
-    Mtx_Draw_ShadowDisc c;
+void Draw_DebugCapsule(DrawCapsule *s) {
+    sceVu0FMATRIX a;
+    sceVu0FMATRIX b;
+    sceVu0FMATRIX d;
+    sceVu0FMATRIX c;
 
     sceVu0UnitMatrix(a);
-    a[0][0] = s->xC;
-    a[1][1] = s->xC;
-    a[2][2] = s->xC;
+    a[0][0] = s->pos.w;
+    a[1][1] = s->pos.w;
+    a[2][2] = s->pos.w;
     sceVu0UnitMatrix(b);
     b[0][0] = 1.0f;
     b[1][1] = 1.0f;
     b[2][2] = 1.0f;
-    sceVu0CopyVector(b[2], s->x10);
+    sceVu0CopyVector(b[2], &s->dir);
     b[2][3] = 0.0f;
     sceVu0CopyVector(b[1], &matrix_from_data_001F2140);
     sceVu0OuterProduct(b[0], b[1], b[2]);
@@ -448,9 +438,9 @@ void Draw_ShadowDisc(S *s) {
         sceVu0Normalize(b[1], b[1]);
     }
     sceVu0MulMatrix(a, a, b);
-    sceVu0CopyVector(a[3], s->x0);
+    sceVu0CopyVector(a[3], &s->pos);
     a[3][3] = 1.0f;
-    sceVu0MulMatrix(c, s->x20, a);
+    sceVu0MulMatrix(c, &s->m, a);
     sceVu0MulMatrix(d, game_main_bss_002F1840, c);
-    Draw_SelectionRing(d, s->x60, s->x1C / s->xC);
+    Draw_CapsuleWire(d, s->col, s->dir.w / s->pos.w);
 }
