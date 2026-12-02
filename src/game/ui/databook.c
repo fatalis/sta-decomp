@@ -101,7 +101,7 @@ void Databook_Draw(MenuEvent *ev) {
     UiColor color;
 
     Menu_ShowSwingLists(4);
-    if (ev->menu == 0x18) {
+    if (ev->menu == MENU_DATABOOK) {
         databook_angle = Approachf(databook_angle, -0.02f, 3.5f);
     } else {
         databook_angle = Approachf(databook_angle, -2.99f, 3.5f);
@@ -141,7 +141,7 @@ static void Databook_Update(MenuEvent *ev) {
     TextTable *table;
     u32 area;
 
-    if (ev->event == 0x19) {
+    if (ev->event == MENU_EV_ENTER) {
         area = player_area_id / 10;
         table = DbMap_GetTableInline();
         if (table != NULL) {
@@ -162,7 +162,7 @@ static void Databook_Update(MenuEvent *ev) {
         }
     }
 
-    if (ev->event == 0x16) {
+    if (ev->event == MENU_EV_IDLE) {
         cur = databook_tab;
         next = cur;
         if (ev->buttons & 0x2000) {
@@ -170,14 +170,14 @@ static void Databook_Update(MenuEvent *ev) {
             ev->buttons &= ~0x2000;
             ev->menu = databook_tab_menus[cur];
             ev->buttons = 0;
-            ev->event = 0x1F;
-            Snd_PlaySe(SE_MENU_BACK, ev->se_volume);
+            ev->event = MENU_EV_SWITCH;
+            Snd_PlaySe(SE_MENU_SWITCH, ev->se_volume);
         } else if (ev->buttons & 0x4000) {
             UiAnim_SetVisible(3, 0, 1);
-            ev->menu = 0x14;
+            ev->menu = MENU_STATUS;
             ev->buttons = 0;
-            ev->event = 0x1F;
-            Snd_PlaySe(SE_MENU_BACK, ev->se_volume);
+            ev->event = MENU_EV_SWITCH;
+            Snd_PlaySe(SE_MENU_SWITCH, ev->se_volume);
         } else {
             if (ev->buttons & 0x10) {
                 next = cur - 1;

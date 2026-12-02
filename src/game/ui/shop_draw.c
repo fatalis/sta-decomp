@@ -27,7 +27,7 @@ s32 shop_tab;
 
 void Shop_Draw(MenuEvent *ev) {
     Menu_ShowSwingLists(-1);
-    if (ev->menu == 0x22) {
+    if (ev->menu == MENU_SHOP) {
         shop_status_angle = Approachf(shop_status_angle, -0.02f, 3.5f);
     } else {
         shop_status_angle = Approachf(shop_status_angle, -2.99f, 3.5f);
@@ -124,7 +124,7 @@ static void Shop_DrawStatus(MenuEvent *ev, f32 angle) {
         item = -1;
     }
 
-    if (ev->menu == 0x22) {
+    if (ev->menu == MENU_SHOP) {
         if (shop_list.flags.f.b2) {
             speed = 3.5f;
             shop_info_angle = Approachf(shop_info_angle, -0.02f, speed);
@@ -361,7 +361,7 @@ static void Shop_UpdateList(MenuEvent *ev) {
         item = -1;
     }
 
-    if (ev->event == 0x19) {
+    if (ev->event == MENU_EV_ENTER) {
         shop_list.cursor = 0;
         shop_list.flags.f.b3 = 0;
         shop_list.flags.f.b2 = 0;
@@ -389,7 +389,7 @@ static void Shop_UpdateList(MenuEvent *ev) {
         Shop_ShowListInline();
     }
 
-    if (ev->event != 0x16) {
+    if (ev->event != MENU_EV_IDLE) {
         return;
     }
 
@@ -513,8 +513,8 @@ static void Shop_UpdateList(MenuEvent *ev) {
             UiProc_SetBadgeTable(NULL, 0);
             UiProc_SetRedTable(0, 0);
             ev->buttons = 0;
-            ev->event = 0x1A;
-            Snd_PlaySe(SE_MENU_BACK, ev->se_volume);
+            ev->event = MENU_EV_LEAVE;
+            Snd_PlaySe(SE_MENU_SWITCH, ev->se_volume);
             ev->buttons = 0;
         }
     }

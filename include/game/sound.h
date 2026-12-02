@@ -28,7 +28,7 @@ typedef enum SeId {
     SE_MENU_CURSOR = 0x66, /* the cursor moves */
     SE_MENU_SELECT = 0x67, /* circle on an entry; an item is equipped */
     SE_MENU_DECIDE = 0x68, /* a dialog is accepted (save, sell, heal, repair); settings are kept */
-    SE_MENU_BACK = 0x69, /* cross: back out of a page */
+    SE_MENU_SWITCH = 0x69, /* the screen changes to another menu: a page opens or cross backs out */
     SE_MENU_CHANGE = 0x6A, /* a setting or a quantity changes */
     SE_MENU_ERROR = 0x6B, /* refused: too many, not enough money, nothing to heal, broken item */
     /* se_static */
@@ -36,6 +36,7 @@ typedef enum SeId {
             0xC8, /* footsteps: four variants from here, by surface (Player_PlayFootstepSe) */
     SE_FOOTSTEP_1 = 0xCD,
     SE_PLAYER_FALL = 0x118,
+    SE_PLAYER_DEATH = 0x128, /* three variants from here */
     SE_PLAYER_LAND_WATER = 0x127, /* landing in water (surface 16) */
     SE_HEARTBEAT = 0x12C, /* HP at 30% or less, with a vibration */
     SE_STATUS_DARK = 0x12D,

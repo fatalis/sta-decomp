@@ -35,19 +35,77 @@ typedef struct {
     f32 a;
 } UiColorF;
 
+/* A menu: the index into menu_update_handlers, menu_draw_handlers and menu_bg_handlers (44
+   entries; the gaps have no handlers). MenuEvent.menu is the menu to show and MenuStack keeps the
+   ones to return to. MenuEvent.request is what the HUD opens next (Menu_Request, Hud_Update): a
+   menu id, or MENU_REQ_HEAL and MENU_REQ_REPAIR, the shop's heal and repair pages. */
+typedef enum MenuId {
+    MENU_NONE = 0, /* as a request: nothing to open */
+    MENU_DIALOG = 0, /* the message box a menu opens (MenuDialog); runs on top of the menu */
+    MENU_CARD_CHECK = 1,
+    MENU_LOGO = 3,
+    MENU_OPENING = 4,
+    MENU_PRESS_START = 5,
+    MENU_TITLE = 6,
+    MENU_NEW_GAME = 7, /* starts a new game and plays the prologue */
+    MENU_LOAD_CARD = 9,
+    MENU_SAVE_CARD = 10,
+    MENU_LOAD_SLOTS = 11,
+    MENU_SAVE_SLOTS = 12,
+    MENU_OPTION = 13,
+    MENU_MAP_SHEET = 17,
+    MENU_HUD = 18, /* in game, no menu open */
+    MENU_PAUSE = 19,
+    MENU_STATUS = 20, /* the pause menu's main page */
+    MENU_ITEMS = 21,
+    MENU_EQUIP = 22,
+    MENU_DATABOOK = 24,
+    MENU_DB_MAP = 25,
+    MENU_DB_CHAR = 26,
+    MENU_DB_ITEM = 27,
+    MENU_MERCHANT = 31,
+    MENU_SHOP = 34,
+    MENU_DEMO_NOTICE = 36,
+    MENU_DEMO_END = 37,
+    MENU_LOADING = 39,
+    MENU_GAME_OVER = 40,
+    MENU_ENDING = 41,
+    MENU_COUNT = 44,
+    MENU_REQ_HEAL = 0x80, /* request only: the shop on its heal page */
+    MENU_REQ_REPAIR = 0x81 /* request only: the shop on its repair page */
+} MenuId;
+
+/* MenuEvent.event, a menu's state; Menu_HandleEvent moves it on once a frame. Opening a menu sets
+   MENU_EV_SWITCH; Menu_ReadInput then waits for its images, makes MenuEvent.menu the current menu
+   and sets MENU_EV_ENTER. A handler leaves by setting MenuEvent.menu and MENU_EV_LEAVE (with a
+   fade) or MENU_EV_SWITCH (at once). */
+typedef enum MenuEventKind {
+    MENU_EV_READY = 0, /* entered: one frame with no buttons, then MENU_EV_IDLE */
+    MENU_EV_IDLE = 0x16, /* every frame while the menu runs */
+    MENU_EV_ENTER = 0x19, /* the first frame of the menu, then MENU_EV_ENTERING */
+    MENU_EV_LEAVE = 0x1A, /* the menu starts to leave, then MENU_EV_LEAVING */
+    MENU_EV_ENTERING = 0x1B, /* five frames, then MENU_EV_READY */
+    MENU_EV_LEAVING = 0x1C, /* twelve frames, then MENU_EV_LEFT */
+    MENU_EV_1D = 0x1D, /* never set (only in Menu_RunHandlers' case list) */
+    MENU_EV_LEFT = 0x1E, /* then MENU_EV_SWITCH */
+    MENU_EV_SWITCH = 0x1F, /* switch to MenuEvent.menu */
+    MENU_EV_HOLD = 0x20, /* stays until a handler changes it */
+    MENU_EV_RESUME = 0x21 /* back to MENU_EV_IDLE, restarting the menu's clock */
+} MenuEventKind;
+
 /* What a menu handler gets each frame (menu_event, passed to the menu's update and draw
  * functions, the shop's confirm procs and the MenuDialog callbacks). */
 typedef struct MenuEvent {
-    s32 event; /* what the handler switches on (0x16 every frame, 0x19 on entry) */
+    s32 event; /* MenuEventKind */
     u32 buttons; /* pressed: 0x2000 confirm, 0x4000 cancel */
-    u8 menu;
+    u8 menu; /* MenuId */
     u8 menu_arg;
     u8 dialog;
     u8 modal;
     s8 help; /* the help line Menu_Draw shows */
     u8 unk_D;
     u8 se_volume; /* the volume the handler's Snd_PlaySe calls take */
-    u8 request;
+    u8 request; /* MenuId */
     struct MemPool *pool; /* the menus' pool (Menu_LoadGameRes) */
     union {
         struct {

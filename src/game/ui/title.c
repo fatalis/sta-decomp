@@ -52,7 +52,7 @@ void Title_UpdateCardCheck(MenuEvent *ev) {
     s32 status;
     s32 cards;
 
-    if (ev->event == 0x19) {
+    if (ev->event == MENU_EV_ENTER) {
         title_sbss_00202250 = 0;
         title_sbss_00202258 = 5;
         title_sbss_00202254 = 0;
@@ -191,9 +191,9 @@ void Title_UpdateCardCheck(MenuEvent *ev) {
         break;
     default:
     case 0x63:
-        ev->menu = 3;
+        ev->menu = MENU_LOGO;
         ev->buttons = 0;
-        ev->event = 0x1F;
+        ev->event = MENU_EV_SWITCH;
         break;
     }
 }
@@ -205,7 +205,7 @@ static void Title_ConfirmStartAnyway(MenuEvent *ev) {
         title_sbss_00202258 = -5;
         title_card_check_step = 99;
         ev->dialog = 2;
-        Snd_PlaySe(SE_MENU_BACK, ev->se_volume);
+        Snd_PlaySe(SE_MENU_SWITCH, ev->se_volume);
     } else if (ev->buttons & 0x4000) {
         Snd_PlaySe(SE_MENU_DECIDE, ev->se_volume);
         title_sbss_00202250 = 0;
@@ -219,7 +219,7 @@ static void Title_ConfirmStartAnyway(MenuEvent *ev) {
 }
 
 void Title_PlayOpening(MenuEvent *ev) {
-    if (ev->event == 0) {
+    if (ev->event == MENU_EV_READY) {
         GsPkt_EndLayer();
         Movie_Play("cdrom0:\\TARGET\\OPENING.PSS;1");
         GsPkt_SetLayer(5, 0);
@@ -228,11 +228,11 @@ void Title_PlayOpening(MenuEvent *ev) {
 }
 
 void Title_UpdateOpening(MenuEvent *ev) {
-    if (ev->event == 0x16) {
+    if (ev->event == MENU_EV_IDLE) {
         Title_Reset();
-        ev->menu = 5;
+        ev->menu = MENU_PRESS_START;
         ev->buttons = 0;
-        ev->event = 0x1F;
+        ev->event = MENU_EV_SWITCH;
     }
 }
 
@@ -276,31 +276,31 @@ void Title_UpdateLogo(MenuEvent *ev) {
 
 static void Title_StepLogo(MenuEvent *ev) {
     switch (ev->event) {
-    case 25:
+    case MENU_EV_ENTER:
         title_logo_time = 0.0f;
         break;
-    case 27:
-    case 0:
+    case MENU_EV_ENTERING:
+    case MENU_EV_READY:
         break;
-    case 22:
+    case MENU_EV_IDLE:
         if (!(title_logo_time < 150.0f)) {
-            ev->menu = 4;
+            ev->menu = MENU_OPENING;
             ev->buttons = 0;
-            ev->event = 26;
+            ev->event = MENU_EV_LEAVE;
         }
 
         title_logo_time += 1.0f;
         break;
-    case 26:
-    case 28:
-    case 30:
+    case MENU_EV_LEAVE:
+    case MENU_EV_LEAVING:
+    case MENU_EV_LEFT:
         break;
     }
 
     if (ev->buttons & 8) {
-        ev->menu = 4;
+        ev->menu = MENU_OPENING;
         ev->buttons = 0;
-        ev->event = 26;
+        ev->event = MENU_EV_LEAVE;
     }
 }
 
@@ -325,7 +325,7 @@ block_3:
 
 void TitleMenu_Update(MenuEvent *ev) {
     TitleMenu_Open(ev);
-    if (ev->event == 0x16) {
+    if (ev->event == MENU_EV_IDLE) {
         TitleMenu_Select(ev);
     }
 }
@@ -381,7 +381,7 @@ static void TitleMenu_Select(MenuEvent *ev) {
             case 0:
                 if (UiAnim_SetTarget(0, 1, -3.0f)) {
                     title_exit.flags.f.b1 = 1;
-                    Snd_PlaySe(SE_MENU_BACK, ev->se_volume);
+                    Snd_PlaySe(SE_MENU_SWITCH, ev->se_volume);
                     title_exit.next_menu = 7;
                     title_menu.state = 2;
                 }
@@ -389,7 +389,7 @@ static void TitleMenu_Select(MenuEvent *ev) {
                 break;
             case 1:
                 if (UiAnim_SetTarget(0, 1, -3.0f)) {
-                    Snd_PlaySe(SE_MENU_BACK, ev->se_volume);
+                    Snd_PlaySe(SE_MENU_SWITCH, ev->se_volume);
                     title_exit.next_menu = 9;
                     title_menu.state = 2;
                     Option_SetFirstSetup(1);
@@ -432,14 +432,14 @@ static void TitleMenu_Select(MenuEvent *ev) {
         ev->menu = next_menu;
         if (title_exit.next_menu == 7) {
             Option_SetFirstSetup(1);
-            MenuStack_Push(7);
-            ev->menu = 0xD;
+            MenuStack_Push(MENU_NEW_GAME);
+            ev->menu = MENU_OPTION;
         } else {
-            MenuStack_Push(6);
+            MenuStack_Push(MENU_TITLE);
         }
 
         ev->buttons = 0;
-        ev->event = 0x1A;
+        ev->event = MENU_EV_LEAVE;
     }
 }
 
@@ -448,7 +448,7 @@ static void TitleMenu_Open(MenuEvent *ev) {
     UiAnimList list;
 
     switch (ev->event) {
-    case 25:
+    case MENU_EV_ENTER:
         title_menu.time = 0;
         title_menu.state = 0;
         if (ev->unk_14.f.b5) {
@@ -470,12 +470,12 @@ static void TitleMenu_Open(MenuEvent *ev) {
         UiAnim_SetVisible(0, 1, 1);
         Strm_PlayFile("\\TARGET\\STA_TI.ADX", 0, 1);
         break;
-    case 27:
-    case 0:
-    case 22:
-    case 26:
-    case 28:
-    case 30:
+    case MENU_EV_ENTERING:
+    case MENU_EV_READY:
+    case MENU_EV_IDLE:
+    case MENU_EV_LEAVE:
+    case MENU_EV_LEAVING:
+    case MENU_EV_LEFT:
         break;
     }
 }
@@ -605,14 +605,14 @@ void Title_PlayPrologue(MenuEvent *ev) {
 
 void Title_StartNewGame(MenuEvent *ev) {
     ev->help = 0;
-    if (ev->event == 25) {
+    if (ev->event == MENU_EV_ENTER) {
         title_prologue_pending = 1;
     }
 
-    if (ev->event == 22 && !title_prologue_pending) {
-        ev->menu = 18;
+    if (ev->event == MENU_EV_IDLE && !title_prologue_pending) {
+        ev->menu = MENU_HUD;
         ev->buttons = 0;
-        ev->event = 31;
+        ev->event = MENU_EV_SWITCH;
         Game_RequestNewGame();
     }
 }

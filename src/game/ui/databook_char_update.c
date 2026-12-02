@@ -163,7 +163,7 @@ static void DbChar_Update(MenuEvent *ev) {
     s32 next;
 
     switch (ev->event) {
-    case 0x19:
+    case MENU_EV_ENTER:
         dbchar_cursor[0] = 0;
         table = DbChar_GetTable();
         dbchar_count = 0;
@@ -207,14 +207,14 @@ static void DbChar_Update(MenuEvent *ev) {
         UiAnim_SetVisible(0, 1, 0);
         UiAnim_SetTarget(0, 1, dbchar_cursor[0]);
         break;
-    case 0x16:
+    case MENU_EV_IDLE:
         cur = dbchar_cursor[0];
         next = cur;
         if (ev->buttons & 0x4000) {
-            Snd_PlaySe(SE_MENU_BACK, ev->se_volume);
-            ev->menu = 0x18;
+            Snd_PlaySe(SE_MENU_SWITCH, ev->se_volume);
+            ev->menu = MENU_DATABOOK;
             ev->buttons = 0;
-            ev->event = 0x1A;
+            ev->event = MENU_EV_LEAVE;
             UiAnim_SetVisible(0, 0, 1);
 
             return;

@@ -42,12 +42,12 @@ void LoadMenu_DrawCardSelect(MenuEvent *ev) {
 
     list = MenuLayout_Get(4)->lists[0];
     groups = MenuLayout_GetGroups(4);
-    if (ev->event == 0x19) {
+    if (ev->event == MENU_EV_ENTER) {
         load_card_menu.card[0].flags.f.b0 = 0;
         load_card_menu.card[1].flags.f.b0 = 0;
     }
 
-    if (ev->menu == 9) {
+    if (ev->menu == MENU_LOAD_CARD) {
         load_card_menu.alpha += 16.0f;
     } else {
         load_card_menu.alpha -= 16.0f;
@@ -68,13 +68,13 @@ void LoadMenu_UpdateCardSelect(MenuEvent *ev) {
     LoadMenu_UpdatePortFlags(0, &load_card_menu.card[0].flags);
     LoadMenu_UpdatePortFlags(1, &load_card_menu.card[1].flags);
     switch (ev->event) {
-    case 25:
+    case MENU_EV_ENTER:
         load_card_menu.phase = 0.0f;
         load_card_menu.alpha = 0;
         load_card_menu.unk_4 = 0;
         load_card_menu.port = SaveSys_GetPort();
         break;
-    case 22:
+    case MENU_EV_IDLE:
         LoadMenu_HandlePortInput(ev);
         load_card_menu.phase += 0.1f;
         ev->buttons = 0;
@@ -190,8 +190,8 @@ static void LoadMenu_HandlePortInput(MenuEvent *ev) {
         load_card_menu.alpha = 128.0f;
         ev->menu = MenuStack_Pop();
         ev->buttons = 0;
-        ev->event = 0x1A;
-        Snd_PlaySe(SE_MENU_BACK, ev->se_volume);
+        ev->event = MENU_EV_LEAVE;
+        Snd_PlaySe(SE_MENU_SWITCH, ev->se_volume);
     }
 
     ev->buttons = 0;

@@ -36,7 +36,7 @@ void SaveMenu_DrawSlotList(MenuEvent *ev) {
     groups = MenuLayout_GetGroups(4);
     Menu_ShowSwingLists(8);
     Ui_FlushSprites();
-    if (ev->event == 0x16) {
+    if (ev->event == MENU_EV_IDLE) {
         save_slot_menu.alpha += 8.0f;
     }
 
@@ -115,7 +115,8 @@ void SaveMenu_DrawSlotList(MenuEvent *ev) {
         } while (row < list->count);
     }
 
-    Ui_DrawScrollFrameEx(ev->menu == 0xC, save_slot_menu.flags.f.b1, 1, 7, save_slot_menu.slot);
+    Ui_DrawScrollFrameEx(
+            ev->menu == MENU_SAVE_SLOTS, save_slot_menu.flags.f.b1, 1, 7, save_slot_menu.slot);
     Text_DrawGlyphs(0);
     Ui_SetAlphaClamped(0x80);
 }
@@ -268,14 +269,14 @@ void SaveMenu_LerpSlotRow(f32 *out_x, f32 *out_y, u8 *out_rgba, f32 pos) {
 
 void SaveMenu_UpdateSlotList(MenuEvent *ev) {
     switch (ev->event) {
-    case 25:
+    case MENU_EV_ENTER:
         save_slot_scroll = 0.0f;
         save_slot_menu.slot = Menu_GetCursor(SaveSys_GetPort());
         save_slot_menu.alpha = 0.0f;
         save_slot_scroll = save_slot_menu.slot + 1;
         save_slot_menu.flags.f.b0 = 1;
         break;
-    case 22:
+    case MENU_EV_IDLE:
         if (save_slot_menu.flags.f.b0) {
             SaveMenu_HandleSlotInput(ev);
             ev->buttons = 0;
@@ -370,8 +371,8 @@ static void SaveMenu_HandleSlotInput(MenuEvent *ev) {
     } else if (buttons & 0x4000) {
         ev->menu = MenuStack_Pop();
         ev->buttons = 0;
-        ev->event = 0x1A;
-        Snd_PlaySe(SE_MENU_BACK, ev->se_volume);
+        ev->event = MENU_EV_LEAVE;
+        Snd_PlaySe(SE_MENU_SWITCH, ev->se_volume);
     }
 }
 
@@ -551,7 +552,7 @@ static void SaveMenu_LeaveOnOk(MenuEvent *ev) {
         ev->dialog = 2;
         ev->menu = MenuStack_Pop();
         ev->buttons = 0;
-        ev->event = 0x1A;
+        ev->event = MENU_EV_LEAVE;
         Snd_PlaySe(SE_MENU_SELECT, ev->se_volume);
     }
 }
@@ -577,7 +578,7 @@ void SaveMenu_DrawCardSelect(MenuEvent *ev) {
 
     list = *(UiList **)MenuLayout_Get(4);
     groups = MenuLayout_GetGroups(4);
-    if (ev->menu == 10) {
+    if (ev->menu == MENU_SAVE_CARD) {
         save_card_menu.alpha += 16.0f;
     } else {
         save_card_menu.alpha -= 16.0f;
@@ -598,7 +599,7 @@ void SaveMenu_UpdateCardSelect(MenuEvent *ev) {
     SaveMenu_UpdatePortFlags(0, &save_card_menu.card[0].flags);
     SaveMenu_UpdatePortFlags(1, &save_card_menu.card[1].flags);
     switch (ev->event) {
-    case 0x19:
+    case MENU_EV_ENTER:
         save_card_menu.phase = 0.0f;
         save_card_menu.alpha = 0;
         save_card_menu.unk_4 = 0;
@@ -612,7 +613,7 @@ void SaveMenu_UpdateCardSelect(MenuEvent *ev) {
         }
 
         break;
-    case 0x16:
+    case MENU_EV_IDLE:
         SaveMenu_HandlePortInput(ev);
         save_card_menu.phase += 0.1f;
         ev->buttons = 0;
@@ -738,10 +739,10 @@ static void SaveMenu_HandlePortInput(MenuEvent *ev) {
             ev->modal = 1;
             Snd_PlaySe(SE_MENU_SELECT, ev->se_volume);
         } else {
-            Snd_PlaySe(SE_MENU_BACK, ev->se_volume);
+            Snd_PlaySe(SE_MENU_SWITCH, ev->se_volume);
             ev->menu = MenuStack_Pop();
             ev->buttons = 0;
-            ev->event = 0x1A;
+            ev->event = MENU_EV_LEAVE;
             save_card_menu.alpha = 128.0f;
         }
     }
@@ -778,10 +779,10 @@ static void SaveMenu_FinishFormat(MenuEvent *ev) {
         save_card_menu.unk_4 = 0;
         save_card_menu.alpha = 128.0f;
         save_card_menu.step = 0;
-        MenuStack_Push(0xA);
-        ev->menu = 0xC;
+        MenuStack_Push(MENU_SAVE_CARD);
+        ev->menu = MENU_SAVE_SLOTS;
         ev->buttons = 0;
-        ev->event = 0x1A;
+        ev->event = MENU_EV_LEAVE;
         ev->dialog = 2;
         Snd_PlaySe(SE_MENU_SELECT, ev->se_volume);
     }

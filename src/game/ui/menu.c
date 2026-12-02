@@ -484,7 +484,8 @@ void Menu_Draw(void) {
     GsPkt_BeginAD();
     GsPkt_SetReg(0x42, 0x44);
     GsPkt_Flush();
-    Menu_DrawDim(menu_current != 0x12 && menu_current != 0x28, &menu_dim_alpha, 0.0f, 64.0f, 4.0f);
+    Menu_DrawDim(menu_current != MENU_HUD && menu_current != MENU_GAME_OVER, &menu_dim_alpha, 0.0f,
+            64.0f, 4.0f);
     Menu_DrawDim(menu_event.unk_14.f.b4, &menu_flag_dim_alpha, 0.0f, 128.0f, 2.0f);
     if (menu_bg_handlers[menu_current] != NULL) {
         menu_bss_004A0AE0[2] = 0;
@@ -534,16 +535,16 @@ static void Menu_RunHandlers(void) {
     Menu_SaveOptions();
     Menu_ReadInput(&menu_event);
     switch (menu_event.event) {
-    case 0:
+    case MENU_EV_READY:
         menu_event.buttons = 0;
         break;
-    case 31:
-    case 25:
-    case 26:
-    case 27:
-    case 28:
-    case 29:
-    case 30:
+    case MENU_EV_SWITCH:
+    case MENU_EV_ENTER:
+    case MENU_EV_LEAVE:
+    case MENU_EV_ENTERING:
+    case MENU_EV_LEAVING:
+    case MENU_EV_1D:
+    case MENU_EV_LEFT:
         break;
     }
 
@@ -570,7 +571,7 @@ s32 Menu_GetId(void) {
 }
 
 void Menu_Request(s32 menu) {
-    if (menu_current == 0x12) {
+    if (menu_current == MENU_HUD) {
         menu_event.request = menu;
     }
 }
@@ -578,9 +579,9 @@ void Menu_Request(s32 menu) {
 void Menu_Open(u8 menu) {
     menu_event.menu = menu;
     menu_event.menu_arg = 0;
-    menu_event.event = 0x1F;
+    menu_event.event = MENU_EV_SWITCH;
     menu_event.se_volume = SE_VOLUME_MAX;
-    menu_event.request = 0;
+    menu_event.request = MENU_NONE;
     menu_event.help = 0;
     menu_event.unk_14.w = 0;
     Ui_SetAlphaClamped(0x80);
@@ -601,47 +602,47 @@ static void Menu_SetPool(MemPool *pool) {
 
 static void Menu_HandleEvent(MenuEvent *ev) {
     switch (ev->event) {
-    case 0:
-        ev->event = 0x16;
+    case MENU_EV_READY:
+        ev->event = MENU_EV_IDLE;
         break;
-    case 0x19:
+    case MENU_EV_ENTER:
         if (menu_last_event != ev->event) {
             menu_bss_004A0AE0[0] = 0;
             menu_clock.unk_0 = 3;
             menu_enter_time = ui_clock;
         }
 
-        ev->event = 0x1B;
+        ev->event = MENU_EV_ENTERING;
         break;
-    case 0x1A:
-        ev->event = 0x1C;
+    case MENU_EV_LEAVE:
+        ev->event = MENU_EV_LEAVING;
         break;
-    case 0x1B:
+    case MENU_EV_ENTERING:
         if (!(menu_event_timer <= 5.0f)) {
             menu_event_timer = 0.0f;
-            ev->event = 0;
+            ev->event = MENU_EV_READY;
         } else {
             menu_event_timer += 1.0f;
         }
 
         break;
-    case 0x1C:
+    case MENU_EV_LEAVING:
         if (!(menu_event_timer <= 12.0f)) {
             menu_event_timer = 0.0f;
-            ev->event = 0x1E;
+            ev->event = MENU_EV_LEFT;
         } else {
             menu_event_timer += 1.0f;
         }
 
         break;
-    case 0x1E:
-        ev->event = 0x1F;
+    case MENU_EV_LEFT:
+        ev->event = MENU_EV_SWITCH;
         break;
-    case 0x21:
+    case MENU_EV_RESUME:
         menu_enter_time = ui_clock;
-        ev->event = 0x16;
+        ev->event = MENU_EV_IDLE;
         break;
-    case 0x20:
+    case MENU_EV_HOLD:
         break;
     }
 
@@ -766,12 +767,12 @@ static void Menu_UpdateSwingLists(void) {
 static void Menu_ReadInput(MenuEvent *ev) {
     s64 dirs;
 
-    if (ev->event == 0x1F) {
+    if (ev->event == MENU_EV_SWITCH) {
         if (Ui_IsImageLoading() != 0) {
             return;
         }
 
-        ev->event = 0x19;
+        ev->event = MENU_EV_ENTER;
         menu_current = ev->menu;
     }
 

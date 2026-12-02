@@ -13,7 +13,7 @@ void DbChar_Draw(MenuEvent *ev) {
 
     creature = dbchar_ids[dbchar_cursor[0]];
     Menu_ShowSwingLists(0xE);
-    if (ev->menu == 0x1A) {
+    if (ev->menu == MENU_DB_CHAR) {
         dbchar_angle = Approachf(dbchar_angle, -0.02f, 3.5f);
     } else {
         dbchar_angle = Approachf(dbchar_angle, -2.99f, 3.5f);

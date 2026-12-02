@@ -23,7 +23,7 @@ void GameOver_DrawFrame(MenuEvent *ev) {
 
     list = MenuLayout_Get(0)->lists[13];
     groups = MenuLayout_GetGroups(0);
-    if (ev->event != 0x1C && ev->event != 0x1E && ev->event != 0x1F) {
+    if (ev->event != MENU_EV_LEAVING && ev->event != MENU_EV_LEFT && ev->event != MENU_EV_SWITCH) {
         switch (game_over_state) {
         case 0:
             ev->unk_14.f.b4 = 1;
@@ -123,7 +123,7 @@ void GameOver_Update(MenuEvent *ev) {
     s32 buttons;
 
     switch (ev->event) {
-    case 0x19:
+    case MENU_EV_ENTER:
         game_over_cursor = 0;
         game_over_dim_time = 0;
         game_over_text_alpha = 0;
@@ -131,7 +131,7 @@ void GameOver_Update(MenuEvent *ev) {
         Strm_PlayFile(game_over_adx_path, 0, 0);
     }
 
-    if (game_over_state == 2 && ev->event == 0x16) {
+    if (game_over_state == 2 && ev->event == MENU_EV_IDLE) {
         if (!ev->unk_14.f.b0) {
             buttons = ev->buttons;
             if (buttons & 0x10) {
@@ -147,11 +147,11 @@ void GameOver_Update(MenuEvent *ev) {
                     ev->unk_14.f.b0 = 1;
                     game_over_state = 0;
                 } else {
-                    ev->menu = 9;
-                    MenuStack_Push(0x28);
+                    ev->menu = MENU_LOAD_CARD;
+                    MenuStack_Push(MENU_GAME_OVER);
                     Option_SetFirstSetup(0);
                     ev->buttons = 0;
-                    ev->event = 0x1A;
+                    ev->event = MENU_EV_LEAVE;
                     game_over_state = 1;
                 }
 

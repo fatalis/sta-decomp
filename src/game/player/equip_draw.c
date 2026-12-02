@@ -38,7 +38,7 @@ void Equip_Reset(MenuEvent *ev) {
 
 void Equip_Draw(MenuEvent *ev) {
     Menu_ShowSwingLists(-1);
-    if (ev->menu == 0x16) {
+    if (ev->menu == MENU_EQUIP) {
         equip_menu_fade = Approachf(equip_menu_fade, -0.02f, 3.5f);
     } else {
         equip_menu_fade = Approachf(equip_menu_fade, -2.99f, 3.5f);
@@ -79,7 +79,7 @@ static void Equip_DrawStatus(MenuEvent *ev, f32 fade) {
         item_id = -1;
     }
 
-    if (ev->menu == 0x16) {
+    if (ev->menu == MENU_EQUIP) {
         if (equip_menu.list_open) {
             equip_menu_list_fade = Approachf(equip_menu_list_fade, -0.02f, 3.5f);
             equip_menu_slots_fade = Approachf(equip_menu_slots_fade, -2.99f, 3.5f);
@@ -192,7 +192,7 @@ void Equip_Open(MenuEvent *ev) {
     }
 
     switch (ev->event) {
-    case 0x19:
+    case MENU_EV_ENTER:
         equip_menu.cursor = 0;
         equip_menu.flags = 0;
         Equip_BuildList(equip_menu_slot);
@@ -206,7 +206,7 @@ void Equip_Open(MenuEvent *ev) {
         equip_menu.accept_input = 1;
         Equip_MarkWornItems(0);
         break;
-    case 0x16:
+    case MENU_EV_IDLE:
         if (equip_menu.accept_input) {
             Equip_Update(ev);
         }
@@ -323,13 +323,13 @@ static void Equip_Update(MenuEvent *ev) {
             Equip_ToggleList(ev, open);
             ev->buttons = 0;
         } else {
-            ev->menu = 0x14;
+            ev->menu = MENU_STATUS;
             ev->buttons = 0;
-            ev->event = 0x1A;
+            ev->event = MENU_EV_LEAVE;
             UiAnim_SetVisible(equip_menu_slot, 0, 1);
             UiProc_SetMarkedKeys(-2, -2);
             UiProc_SetRedTable(0, 0);
-            Snd_PlaySe(SE_MENU_BACK, ev->se_volume);
+            Snd_PlaySe(SE_MENU_SWITCH, ev->se_volume);
             ev->buttons = 0;
         }
     }

@@ -47,7 +47,7 @@ void LoadMenu_DrawSlotList(MenuEvent *ev) {
     groups = MenuLayout_GetGroups(4);
     Menu_ShowSwingLists(8);
     Ui_FlushSprites();
-    if (ev->event == 0x16) {
+    if (ev->event == MENU_EV_IDLE) {
         load_slot_menu.alpha += 8.0f;
     }
 
@@ -126,7 +126,8 @@ void LoadMenu_DrawSlotList(MenuEvent *ev) {
         } while (row < list->count);
     }
 
-    Ui_DrawScrollFrameEx(ev->menu == 0xB, load_slot_menu.flags.f.b1, 1, 7, load_slot_menu.slot);
+    Ui_DrawScrollFrameEx(
+            ev->menu == MENU_LOAD_SLOTS, load_slot_menu.flags.f.b1, 1, 7, load_slot_menu.slot);
     Ui_FlushSprites();
     Ui_SetAlphaClamped(0x80);
 }
@@ -251,14 +252,14 @@ static void LoadMenu_LerpSlotRow(f32 *out_x, f32 *out_y, u8 *out_rgba, f32 pos) 
 
 void LoadMenu_UpdateSlotList(MenuEvent *ev) {
     switch (ev->event) {
-    case 0x19:
+    case MENU_EV_ENTER:
         load_slot_scroll = 0.0f;
         load_slot_menu.slot = menu_cursors[SaveSys_GetPort()];
         load_slot_menu.flags.f.b0 = 1;
         load_slot_menu.alpha = 0;
         load_slot_scroll = load_slot_menu.slot + 1;
         break;
-    case 0x16:
+    case MENU_EV_IDLE:
         if (load_slot_menu.flags.f.b0) {
             LoadMenu_HandleSlotInput(ev);
             ev->buttons = 0;
@@ -316,8 +317,8 @@ static void LoadMenu_HandleSlotInput(MenuEvent *ev) {
     } else if (buttons & 0x4000) {
         ev->menu = MenuStack_Pop();
         ev->buttons = 0;
-        ev->event = 0x1A;
-        Snd_PlaySe(SE_MENU_BACK, ev->se_volume);
+        ev->event = MENU_EV_LEAVE;
+        Snd_PlaySe(SE_MENU_SWITCH, ev->se_volume);
     }
 }
 
@@ -490,7 +491,7 @@ void LoadMenu_LeaveOnOk(MenuEvent *ev) {
         ev->dialog = 2;
         ev->menu = MenuStack_Pop();
         ev->buttons = 0;
-        ev->event = 0x1A;
+        ev->event = MENU_EV_LEAVE;
         Snd_PlaySe(SE_MENU_SELECT, ev->se_volume);
     }
 }

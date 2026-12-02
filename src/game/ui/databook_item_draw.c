@@ -67,7 +67,7 @@ void DbItem_Draw(MenuEvent *ev) {
     char *text;
 
     Menu_ShowSwingLists(0xE);
-    if (ev->menu == 0x1B) {
+    if (ev->menu == MENU_DB_ITEM) {
         dbitem_angle = Approachf(dbitem_angle, -0.02f, 3.5f);
     } else {
         dbitem_angle = Approachf(dbitem_angle, -2.99f, 3.5f);
@@ -343,20 +343,20 @@ static void DbItem_UpdateList(MenuEvent *ev) {
     s32 cursor;
 
     switch (ev->event) {
-    case 25:
+    case MENU_EV_ENTER:
         dbitem_category = 6;
         dbitem_page.cursor = 0;
         dbitem_tab = 0;
         DbItem_BuildList(6);
         DbItem_SetupList();
         break;
-    case 22:
+    case MENU_EV_IDLE:
         cursor = dbitem_page.cursor;
         if (ev->buttons & 0x4000) {
-            Snd_PlaySe(SE_MENU_BACK, ev->se_volume);
-            ev->menu = 0x18;
+            Snd_PlaySe(SE_MENU_SWITCH, ev->se_volume);
+            ev->menu = MENU_DATABOOK;
             ev->buttons = 0;
-            ev->event = 0x1A;
+            ev->event = MENU_EV_LEAVE;
             UiAnim_SetVisible(dbitem_category, 0, 1);
 
             return;

@@ -12,7 +12,7 @@ CreditsFile *staff_roll_data;
 s32 staff_roll_buf;
 
 void Ending_PlayMovie(MenuEvent *ev) {
-    if (ev->event == 0) {
+    if (ev->event == MENU_EV_READY) {
         GsPkt_EndLayer();
         Movie_Play("cdrom0:\\TARGET\\ENDING.PSS;1");
         GsPkt_SetLayer(5, 0);
@@ -24,12 +24,12 @@ void Ending_PlayMovie(MenuEvent *ev) {
 }
 
 void Ending_OpenSaveMenu(MenuEvent *ev) {
-    if (ev->event == 0x16) {
-        ev->menu = 0xA;
-        MenuStack_Push(5);
+    if (ev->event == MENU_EV_IDLE) {
+        ev->menu = MENU_SAVE_CARD;
+        MenuStack_Push(MENU_PRESS_START);
         SaveMenu_SetClearData(1);
         ev->buttons = 0;
-        ev->event = 0x1A;
+        ev->event = MENU_EV_LEAVE;
     }
 }
 

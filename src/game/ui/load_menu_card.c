@@ -62,10 +62,10 @@ void LoadMenu_ScanCard(MenuEvent *ev) {
                 load_card_menu.unk_4 = 0;
                 load_card_menu.step = 0;
                 load_card_menu.alpha = 128.0f;
-                MenuStack_Push(9);
-                ev->menu = 0xB;
+                MenuStack_Push(MENU_LOAD_CARD);
+                ev->menu = MENU_LOAD_SLOTS;
                 ev->buttons = 0;
-                ev->event = 0x1A;
+                ev->event = MENU_EV_LEAVE;
                 ev->dialog = 2;
             }
         } else {
@@ -118,14 +118,14 @@ void LoadMenu_ScanCard(MenuEvent *ev) {
         load_card_menu.step++;
         load_card_menu.alpha = 128.0f;
         load_card_menu.unk_4 = 0;
-        MenuStack_Push(9);
-        ev->menu = 0xB;
+        MenuStack_Push(MENU_LOAD_CARD);
+        ev->menu = MENU_LOAD_SLOTS;
         ev->buttons = 0;
-        ev->event = 0x1A;
+        ev->event = MENU_EV_LEAVE;
         ev->dialog = 2;
         break;
     case 7:
-        if (ev->event == 0x1E) {
+        if (ev->event == MENU_EV_LEFT) {
             load_card_menu.step = 0;
         }
 
