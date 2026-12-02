@@ -7,8 +7,8 @@
 /* Its result is used unmasked as s32; the definition returns u8, so no header has it. */
 s32 Actor_IsFlag1Clear(FxInstance *, Actor *, ActorPart *, ActorPartDef *);
 static s32 Attack_FindHitPart(FxParticle *o, Actor *actor, CollSegment *ray, AttackHit *out);
-static u64 Attack_GetFlagB2(Actor *actor);
-static s32 Attack_IsActive(Actor *actor);
+static u64 Attack_IsEnemy3Class(Actor *actor);
+static s32 Attack_IsEnemy1Class(Actor *actor);
 static s32 Attack_IsPlayer(u16 *actor);
 static u8 Attack_GetActorMask(FxParticle *o);
 
@@ -96,10 +96,10 @@ s32 Attack_TraceProjectile(FxParticle *o, f32 unused1) {
         if (Attack_IsPlayer((void *)actor) && !(actor_mask & 1)) {
             continue;
         }
-        if (Attack_IsActive((void *)actor) && !(actor_mask & 2)) {
+        if (Attack_IsEnemy1Class((void *)actor) && !(actor_mask & 2)) {
             continue;
         }
-        if (Attack_GetFlagB2(actor) && !(actor_mask & 8)) {
+        if (Attack_IsEnemy3Class(actor) && !(actor_mask & 8)) {
             continue;
         }
         if (!Actor_CanTarget(o->inst, actor)) {
@@ -185,11 +185,11 @@ static s32 Attack_FindHitPart(FxParticle *o, Actor *actor, CollSegment *ray, Att
     return part;
 }
 
-static u64 Attack_GetFlagB2(Actor *actor) {
+static u64 Attack_IsEnemy3Class(Actor *actor) {
     return actor->def->move.unk_1D.b2;
 }
 
-static s32 Attack_IsActive(Actor *actor) {
+static s32 Attack_IsEnemy1Class(Actor *actor) {
     return actor->id != 0 && !actor->def->move.unk_1D.b2;
 }
 

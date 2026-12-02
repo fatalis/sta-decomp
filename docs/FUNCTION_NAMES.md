@@ -13,8 +13,8 @@ How sure the name is accurate and representative:
 | ---: | --- | ---: |
 | 3 | clear evidence in the function itself (file-path strings, SDK calls, an unambiguous body) | 176 |
 | 2 | well supported by its callees and callers, or by the game data its body reads | 953 |
-| 1 | subsystem clear, exact role guessed; or a purely mechanical name (`Enemy_Get5B4b5`) | 489 |
-| 0 | best guess from shape and callees | 605 |
+| 1 | subsystem clear, exact role guessed; or a purely mechanical name (`Enemy_Get5B4b5`) | 491 |
+| 0 | best guess from shape and callees | 603 |
 
 Evidence is what this repository's code and the retail disc show. A name
 shared with another game's decompilation (King's Field IV) is not evidence on
@@ -1027,6 +1027,8 @@ A certainty change without a rename is logged the same way.
 | 2026-12-02 | `001CC0C0` | `Inventory_CountItem` -> `Inventory_CanObtain`, 0 -> 2 | 1 while the player's held, stocked and deposited count (with the flag also MapState_CountItem's lying copies) is under the item's max_count, or for an item without max_count while none is held anywhere; enemy drops, map items and chests test it |
 | 2026-12-02 | `001A9410` | `Game_GetFlag54b6` -> `Game_IsSplatterEnabled`, 0 -> 2 | returns GameSettings.splatter_enabled, which only Game_Boot sets (to 1); while it is clear Hud_AddSplatter and Hud_DrawSplatter do nothing and Combat_UpdateProjectile skips effects 0x1F2-0x24B, the two splatter triggers and their 9 x 10 variants (0x1F4-0x1FB + splatter kind * 10) |
 | 2026-12-02 | `0017A640` | `MapCmd_SetFlag2034` -> `MapCmd_SetUnusedByte`, 0 -> 2 | script command (the last of map_cmd_table): stores byte arg 0 in map_cmd_unused_byte, which no code reads |
+| 2026-12-02 | `001D2A40` | `Attack_IsActive` -> `Attack_IsEnemy1Class`, 0 -> 1 | a non-player actor (id != 0) whose def's move.unk_1D.b2 is clear: the actors Attack_TraceProjectile lets a particle hit only when one of its hit rules has enemy_1 (mask 2); nothing tests activity |
+| 2026-12-02 | `001D2A20` | `Attack_GetFlagB2` -> `Attack_IsEnemy3Class`, 0 -> 1 | returns the def's move.unk_1D.b2, the actor class that hit-rule bit enemy_3 (mask 8) selects in Attack_TraceProjectile and Attack_SpawnHitEffect; the bit is clear in every creature def on the disc, so the data does not say what the class is |
 
 ## Functions
 
@@ -2865,8 +2867,8 @@ A certainty change without a rename is logged the same way.
 | `001D21E0` | Attack_TriggerSfxEvent | 0 |  |
 | `001D22E0` | Attack_TraceProjectile | 0 |  |
 | `001D2890` | Attack_FindHitPart | 2 | returns the index of the nearest of the actor's targetable parts (ActorPartDef bit, kinds 1 and 2 skipped for enemies) that the particle's segment crosses, and that hit, or -1 |
-| `001D2A20` | Attack_GetFlagB2 | 0 |  |
-| `001D2A40` | Attack_IsActive | 0 |  |
+| `001D2A20` | Attack_IsEnemy3Class | 1 | returns the def's move.unk_1D.b2, the actor class that hit-rule bit enemy_3 (mask 8) selects in Attack_TraceProjectile and Attack_SpawnHitEffect; the bit is clear in every creature def on the disc, so the data does not say what the class is |
+| `001D2A40` | Attack_IsEnemy1Class | 1 | a non-player actor (id != 0) whose def's move.unk_1D.b2 is clear: the actors Attack_TraceProjectile lets a particle hit only when one of its hit rules has enemy_1 (mask 2); nothing tests activity |
 | `001D2A70` | Attack_IsPlayer | 2 | returns whether the actor's id (its first u16) is 0, the player; Attack_TraceProjectile skips the player with it unless the hit rules allow the player |
 | `001D2A80` | Attack_GetActorMask | 2 | ors the actor kinds the particle's four hit rules hit (1 player, 2 4 8 the enemy kinds); Attack_TraceProjectile tests the actors against it |
 | `001D2B80` | Attack_GetCollFlags | 0 |  |
