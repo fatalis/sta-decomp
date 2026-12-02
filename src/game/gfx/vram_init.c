@@ -4,7 +4,7 @@
 #include "sdk/string.h"
 #include "game/gfx.h"
 
-s32 Vram_AllocBlock(s16);
+s16 Vram_ReleaseBlock(s16);
 
 void Vram_Init(s32 a0, s32 a1) {
     s32 i;
@@ -85,7 +85,7 @@ void Vram_Init(s32 a0, s32 a1) {
     vram_blocks_0047F0C0[0].size = texture_bss_004830C0.vram_size;
     for (k = texture_bss_004830C0.busy_head; k != -1; k = texture_bss_004830C0.busy_head) {
         vram_blocks_0047F0C0[k].owner->block = -1;
-        Vram_AllocBlock(k);
+        Vram_ReleaseBlock(k);
     }
 }
 

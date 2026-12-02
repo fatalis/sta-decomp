@@ -35,8 +35,8 @@ typedef struct {
 } TexSize;
 
 static void Tex_CalcVramSize(GsTexture0 t0, GsTexture1 t1);
-void Vram_FreeBlock(); /* old-style: Vram_AllocBlock passes an int as is */
-s16 Vram_AllocBlock(s32);
+void Vram_FreeBlock(); /* old-style: Vram_ReleaseBlock passes an int as is */
+s16 Vram_ReleaseBlock(s32);
 
 TexManager texture_bss_004830C0;
 Texture texture_hash_bss_004800C0[0x100];
@@ -358,7 +358,7 @@ void Vram_Reset(void) {
     if (b != -1) {
         do {
             vram_blocks_0047F0C0[b].owner->block = -1;
-            Vram_AllocBlock(b);
+            Vram_ReleaseBlock(b);
         } while ((b = texture_bss_004830C0.busy_head) != -1);
     }
 }
@@ -436,7 +436,7 @@ u16 Vram_AllocForTex(Texture *arg0, u16 arg1) {
             s = b;
             b = vram_blocks_0047F0C0[b].ring_prev;
             if ((((Texture *)vram_blocks_0047F0C0[b].owner)->kind) != 3) {
-                t = Vram_AllocBlock((s16)b);
+                t = Vram_ReleaseBlock((s16)b);
                 b = vram_blocks_0047F0C0[s].ring_prev;
                 if (size < vram_blocks_0047F0C0[t].size) {
                     b = t;
@@ -508,7 +508,7 @@ static inline void Vram_BlockGrow(s16 dst, s16 src) {
 /* Releases block x: takes it off the used list, then merges it with a free
  * neighbour (prev, next or both) or puts it on the free list; returns the
  * block that now holds its space. */
-s16 Vram_AllocBlock(s32 x) {
+s16 Vram_ReleaseBlock(s32 x) {
     s16 i;
     u32 self;
     Texture *owner;
@@ -662,7 +662,7 @@ s16 Tex_Release(Texture *p) {
     }
     p->kind = 0;
     if (p->block != -1) {
-        Vram_AllocBlock(p->block);
+        Vram_ReleaseBlock(p->block);
     }
     return 0;
 }
