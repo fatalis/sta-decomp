@@ -3,6 +3,8 @@
 #include "game/sound.h"
 #include "game/gfx.h"
 
+void Title_DrawCardCheck(MenuEvent *ev) {}
+
 static void Title_ConfirmStartAnyway(MenuEvent *ev);
 static void Title_StepLogo(MenuEvent *ev);
 static void Title_Reset(void);

@@ -2190,8 +2190,8 @@ void MapCmd_GetSfxScale(ScriptCmd *cmd) {
     }
 }
 
-s8 *script_map_ptrs[0x20] = { (s8 *)mdl_create_instance_bss_00486940,
-    (s8 *)mdl_create_instance_bss_00486900, (s8 *)&input_ports[0].right_x,
+s8 *script_map_ptrs[0x20] = { (s8 *)lz_bss_00486940,
+    (s8 *)lz_bss_00486900, (s8 *)&input_ports[0].right_x,
     (s8 *)&input_ports[0].pressed, (s8 *)&input_ports[0].buttons, (s8 *)trigger_item };
 
 ScriptOpFn map_cmd_table[0x64] = { MapCmd_ShowMapMessage, MapCmd_ShowMessage, MapCmd_GetSfxScale,

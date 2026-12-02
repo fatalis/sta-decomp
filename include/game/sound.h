@@ -197,7 +197,7 @@ extern s32 se_sbss_00202320;
 extern s32 se_sbss_00202324;
 extern s32 se_port_upload_state;
 extern f32 snd_default_falloff;
-extern volatile s32 sound_driver_flush_sbss_00202308;
+extern volatile s32 sound_driver_sbss_00202308;
 extern SndCh *snd_request;
 extern s32 snd_emit_skip;
 extern s32 snd_next_channel;

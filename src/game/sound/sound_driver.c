@@ -1,11 +1,16 @@
 #include "game/sound.h"
-#include "sdk/stdio.h"
 #include "sdk/eekernel.h"
+#include "sdk/stdlib.h"
+#include "sdk/string.h"
+#include "sdk/stdio.h"
 #include "sdk/sifdev.h"
 
 typedef ThreadParam TP;
 typedef char *va_list;
 
+u16 strm_drv_active;
+/* volatile: retail reads it from memory each time it is named, in source order. */
+volatile s32 sound_driver_sbss_00202308;
 sceSifRpcClientData snd_rpc_client;
 /* Declared top down: CodeWarrior emits .bss in reverse. */
 u8 snd_drv_thread_stack[0x2000];
@@ -462,4 +467,96 @@ static void SndDrv_RpcServerThread(void) {
     sceSifRegisterRpc(&snd_rpc_serve, 0x102A, SndDrv_RpcServerFunc, snd_rpc_server_buf, NULL, NULL,
             &snd_rpc_queue);
     sceSifRpcLoop(&snd_rpc_queue);
+}
+
+s32 Strm_DrvGetStatus(void) {
+    SndDrv_Call(5, 1, 0x03030000);
+}
+
+void Strm_DrvCloseFile(s32 ch) {
+    SndDrv_Call1(5, 1, 0x03040000, ch);
+}
+
+void Strm_DrvStop(s32 ch) {
+    SndDrv_Call1(5, 1, 0x03070000, ch);
+}
+
+void Strm_DrvSetVolume(s32 ch, u16 volume0, u16 volume1) {
+    SndDrv_CallArgs(5, 1, 0x3090000, ch, volume0, volume1);
+}
+
+s32 Strm_DrvSetMode(s32 ch, s32 loop) {
+    SndDrv_CallArgs(5, 1, 0x3060000, ch, loop);
+}
+
+s32 Strm_DrvOpen(s32 ch, s32 lsn, s32 buf_size) {
+    return SndDrv_CallArgs(5, 1, 0x3020000, ch, lsn, buf_size) != 0;
+}
+
+s32 Strm_DrvOpenFile(s32 ch, void *name, s32 buf_size) {
+    s32 len = strlen(name);
+
+    if (!SndDrv_CallArgs(5, 1, 0x3010000, ch, buf_size)) {
+        SndDrv_CallArgs(5, 1, 0x3040000, ch);
+        return 0;
+    }
+    if (!SndDrv_CallWithData(5, 1, len + 1, 0, ch | 0x30C0000, name)) {
+        SndDrv_Call1(5, 1, 0x3040000, ch);
+        return 0;
+    }
+    return 1;
+}
+
+void Strm_DrvClose(void) {
+    if (strm_drv_active != 0) {
+        SndDrv_Call(5, 1, 0x40000);
+        strm_drv_active = 0;
+    }
+}
+
+void Strm_DrvInit(void) {
+    if (strm_drv_active != 1) {
+        SndDrv_Call(5, 1, 0x30000);
+        strm_drv_active = 1;
+    }
+}
+
+
+s32 SndDrv_FlushEffects(void) {
+    FlushCache(0);
+    sound_driver_sbss_00202308 = 0x3FFF;
+    {
+        s32 volume = sound_driver_sbss_00202308;
+
+        SndDrv_CallArgs(5, 1, 0x50000, volume, volume);
+    }
+    strm_drv_active = 0;
+    FlushCache(0);
+    return 1;
+}
+
+void SndDrv_SetPortParam(s32 port, s32 iop_addr, s32 size) {
+    if (port < 0 || port >= 4) {
+        return;
+    }
+    if (iop_addr) {
+        bgm_ports[port].iop_addr = iop_addr;
+        bgm_ports[port].iop_size = size;
+    }
+}
+
+void SndDrv_SetReverb(s32 a, s32 b, s32 c) {
+    SndDrv_CallArgs(3, 1, 0x20D0000, a, b, c);
+}
+
+void SndDrv_AllocBuffer(void) {
+    if (bgm_dma_alloc != 0) {
+        return;
+    }
+    bgm_dma_alloc = (s32)malloc(0x8040);
+    bgm_dma_buf = (u8 *)((bgm_dma_alloc + 0x3F) & ~0x3F);
+    bgm_state.unk_00 = 0x40000;
+    bgm_state.unk_10 = 0x8000;
+    bgm_state.unk_14 = 0x2000;
+    bgm_dma_buf_size = 0x8000;
 }

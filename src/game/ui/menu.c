@@ -3,6 +3,11 @@
 #include "game/player.h"
 #include "sdk/math.h"
 #include "game/input_port.h"
+#include "game/ui.h"
+
+void Menu_DrawWrap(void) {
+    Menu_Draw();
+}
 
 f32 menu_screen_rect[0x4] = { 0.0f, 0.0f, 640.0f, 448.0f };
 f32 menu_screen_uv[0x4] = { 0.0f, 0.0f, 256.0f, 256.0f };

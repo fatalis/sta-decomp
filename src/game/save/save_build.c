@@ -1,5 +1,8 @@
 #include "game/player.h"
 #include "sdk/string.h"
+#include "game/save.h"
+
+SaveData save_image;
 
 void Player_SetNewGamePlus(s32 value) {
     PlayerData *pd;
@@ -202,3 +205,29 @@ const s8 save_tag_map[0x8] = "MAPa";
 const s8 save_tag_enemy[0x8] = "ENEa";
 const s8 save_tag_item[0x8] = "ITMa";
 const s8 save_tag_stock[0x10] = "SCHa";
+
+/* Declared top down: CodeWarrior emits .bss in reverse. */
+u8 save_build_bss_004A4970[0x10];
+SaveOptions option_image;
+
+#pragma explicit_zero_data on
+
+SaveOptions *option_data = &option_image;
+s32 save_build_sdata_00201E04 = 0;
+s32 save_build_sdata_00201E08[2] = { 0, 0 };
+GameOptions *game_options = &option_image.options;
+s32 save_build_sdata_00201E14 = 0;
+s32 save_build_sdata_00201E18[2] = { 0, 0 };
+
+#pragma explicit_zero_data reset
+
+void Save_InitOptions(void) {
+    Save_BuildOptions(&option_image);
+}
+
+
+void Save_StartNewGame(s32 unused0) {
+    Save_BuildGame(&save_image);
+    PlayerData_InitNew();
+    PlayTime_Reset();
+}

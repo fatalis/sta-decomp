@@ -5,6 +5,7 @@
 #include "game/vu0.h"
 #include "game/ui.h"
 #include "game/effect.h"
+#include "game/mdl.h"
 
 typedef struct {
     f32 x, y, z;
@@ -2905,4 +2906,18 @@ static void Mdl_Animate(void *out, MdlInst *inst, u8 start, u8 count, u16 motion
         for (j = 0; j < track->event_count; j++) {
         }
     }
+}
+
+f32 Mdl_GetMotionLength(MdlRes *res, u16 motion) {
+    f32 len;
+
+    if (res->motion_count == 0) {
+        len = 0.0f;
+    } else {
+        len = 0.00041666668f * (f32) *
+              (s32 *)(res->file->addr +
+                      ((MdlMotion *)((MdlMesh *)((s32)res + 0x40) + res->mesh_count))[motion].data +
+                      4);
+    }
+    return len;
 }

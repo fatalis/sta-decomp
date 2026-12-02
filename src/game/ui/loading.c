@@ -39,3 +39,9 @@ static void Loading_DrawText(UiSpriteDraw *s, s32 id, s32 mode) {
         Ui_DrawSprite(s->tex, s->rect.f, s->uv.v, &s->color, &m, mode);
     }
 }
+
+void Loading_Nop(MenuEvent *ev) {
+    if (ev->event == 0x16) {
+        return;
+    }
+}

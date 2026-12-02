@@ -101,8 +101,8 @@ s32 Lz_GetPackedOffset(LzStream *stream) {
 
 static u32 Bits_Read(u32 **src, s32 n);
 
-u8 mdl_create_instance_bss_00486940[0x40];
-u8 mdl_create_instance_bss_00486900[0x40];
+u8 lz_bss_00486940[0x40];
+u8 lz_bss_00486900[0x40];
 /* Declared top down: CodeWarrior emits .bss in reverse. */
 u16 lz_mtf_table[0x400];
 u32 lz_bit_buf;

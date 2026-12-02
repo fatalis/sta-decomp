@@ -542,7 +542,7 @@ extern s32 option_screen_panel_id;
 extern s32 option_controller_ids[2];
 extern s32 option_key_assign_id;
 extern f32 option_frame_slide;
-extern s32 pause_menu_entry_sbss_00202204;
+extern s32 pause_menu_sbss_00202204;
 extern s32 pause_menu_list_mode;
 extern s32 pause_menu_ids[];
 extern UiAnimDraw pause_menu_draw;

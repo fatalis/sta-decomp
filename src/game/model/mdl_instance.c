@@ -1,3 +1,4 @@
+#include "game/gfx.h"
 #include "game/mdl.h"
 #include "sdk/string.h"
 #include "sdk/eekernel.h"
@@ -98,3 +99,22 @@ MdlInst **Mdl_CreateInstance(MdlPool *mp, MdlRes **res_handle, s32 first_mesh, s
 
 Mtx mdl_mtx_identity = { { { 1.0f, 0.0f, 0.0f, 0.0f }, { 0.0f, 1.0f, 0.0f, 0.0f },
         { 0.0f, 0.0f, 1.0f, 0.0f }, { 0.0f, 0.0f, 0.0f, 1.0f } } };
+
+void Mdl_DestroyInstance(MdlPool *mp, MdlInst **inst) {
+    Mdl_Free(mp, (*inst)->res);
+    Pool_ListRemove(&mp->instances, inst);
+}
+
+s32 Mdl_InitPool(MdlPool *mp, MemPool *pool) {
+    if (pool == NULL) {
+        return 0;
+    }
+    if (mp == NULL) {
+        return 0;
+    }
+    mp->pool = pool;
+    Pool_InitList(pool, &mp->models);
+    Pool_InitList(pool, &mp->instances);
+    Gfx_InitGifTagTables();
+    return 1;
+}
