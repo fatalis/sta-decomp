@@ -114,10 +114,7 @@ void File_GetEntry(FileHandle *f, ArcEntry **out) {
 }
 
 s32 File_GetBufSize(FileHandle *f) {
-    s32 temp_3;
-
-    temp_3 = f->flags & 1;
-    switch (temp_3) { /* irregular */
+    switch (f->flags & 1) {
     case 0:
         return f->entry->buf_size;
     case 1:
@@ -128,10 +125,7 @@ s32 File_GetBufSize(FileHandle *f) {
 }
 
 s32 File_GetSize(FileHandle *f) {
-    s32 temp_3;
-
-    temp_3 = f->flags & 1;
-    switch (temp_3) { /* irregular */
+    switch (f->flags & 1) {
     case 0:
         return f->entry->size;
     case 1:
@@ -169,7 +163,7 @@ s32 File_WaitRead(FileHandle *a0, s32 a1) {
 }
 
 static inline void seek(FileHandle *f) {
-    switch ((s32) * (u16 *)&f->flags) {
+    switch (*(u16 *)&f->flags) {
     case 0x100:
     case 0x200:
     case 0x101:
@@ -185,7 +179,7 @@ static inline void seek(FileHandle *f) {
 }
 
 static inline void seek2(FileHandle *f) {
-    switch ((s32)f->flags) {
+    switch (f->flags) {
     case 0x100:
     case 0x200:
     case 0x101:
