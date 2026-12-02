@@ -4,15 +4,6 @@
 
 #include "common.h"
 
-typedef struct {
-    u8 pad[8];
-    s32 area_id;
-    u8 padC[4];
-    s32 fog_idx;
-    u8 pad14[0x1C];
-    f32 f[0x14];
-} ScriptCmdFloats;
-
 /* Message the map, player and script code pass each other. */
 typedef struct {
     s32 type;
@@ -110,7 +101,7 @@ typedef struct ScriptMgr {
 s32 Event_CheckTalk(void);
 void MapCmd_AddItem(ScriptCmd *cmd);
 void MapCmd_ConvertIntFloat(ScriptCmd *cmd);
-void MapCmd_LerpLight(volatile ScriptCmd *cmd);
+void MapCmd_LerpLight(ScriptCmd *cmd);
 void MapCmd_FadeTo(ScriptCmd *cmd);
 void MapCmd_GetBgColor(ScriptCmd *cmd);
 void MapCmd_GetDistToObject(ScriptCmd *cmd);
@@ -147,9 +138,9 @@ void MapCmd_GetWeather(ScriptCmd *cmd);
 void MapCmd_SetObjectIdleAnim(ScriptCmd *cmd);
 void MapCmd_IsBusy(ScriptCmd *cmd);
 void MapCmd_LerpLightDef(ScriptCmd *cmd);
-void MapCmd_NopA(void);
-void MapCmd_NopB(void);
-void MapCmd_NopC(void);
+void MapCmd_NopA(ScriptCmd *cmd);
+void MapCmd_NopB(ScriptCmd *cmd);
+void MapCmd_NopC(ScriptCmd *cmd);
 void MapCmd_NotifyEnemies(ScriptCmd *cmd);
 void MapCmd_RunAction(ScriptCmd *cmd);
 void MapCmd_SetObjectAnimFrame(ScriptCmd *cmd);
@@ -208,17 +199,17 @@ void MapCmd_AdjustBusy(ScriptCmd *cmd);
 void MapCmd_PushPlayer(ScriptCmd *cmd);
 void ScrCmd_GetArg0(ScriptCmd *cmd);
 void ScrCmd_GetVar(ScriptCmd *cmd);
-void ScrCmd_NopB(void);
-void ScrCmd_NopC(void);
-void ScrCmd_NopD(void);
-void ScrCmd_NopE(void);
-void ScrCmd_Nop(void);
-void ScrCmd_ResetAllSlots(void);
+void ScrCmd_NopB(ScriptCmd *cmd);
+void ScrCmd_NopC(ScriptCmd *cmd);
+void ScrCmd_NopD(ScriptCmd *cmd);
+void ScrCmd_NopE(ScriptCmd *cmd);
+void ScrCmd_Nop(ScriptCmd *cmd);
+void ScrCmd_ResetAllSlots(ScriptCmd *cmd);
 void ScrCmd_SendEvent(ScriptCmd *cmd);
 s32 Script_FindLabel(ScriptMgr *mgr, u16 key);
 void Script_InitContext(ScriptMgr **mgr_ref, struct MemPoolBlock *file, s32 start, u32 count);
 void Script_ResetSlot(ScriptSlot *slot);
-s8 Script_Exec(void *mgr_in, void *slot_in);
+s8 Script_Exec(ScriptMgr *mgr, ScriptSlot *slot);
 void Script_OpArith(ScriptMgr *mgr, ScriptSlot *slot);
 s32 Script_RunAll(ScriptMgr *mgr);
 f32 Script_GetResultF32(ScriptMgr *mgr, u8 slot, s32 idx_in);
@@ -230,22 +221,25 @@ void Script_SetArgU8(ScriptMgr *mgr, u8 slot, s32 idx_in, u32 value_in);
 void Script_SetArgS16(ScriptMgr *mgr, u8 slot, s32 idx_in, s32 value_in);
 void Script_SetArgU16(ScriptMgr *mgr, u8 slot, s32 idx_in, u16 value);
 void Script_StoreStack(ScriptMgr *mgr, ScrVar *src, ScriptSlot *slot, s32 key, s32 off);
-void Script_StoreGlobal(void *mgr_in, ScrVar *src_in, s32 key, s32 off);
-void Script_StoreTable(ScrVar *src_in, s32 key, s32 off);
-void Script_FetchOperand(void *mgr, void *slot, void *operand_in, void *out_in);
+void Script_StoreGlobal(ScriptMgr *mgr, ScrVar *src, s32 key, s32 off);
+void Script_StoreTable(ScrVar *src, s32 key, s32 off);
+void Script_FetchOperand(ScriptMgr *mgr, ScriptSlot *slot, u32 *operand, ScrVar *out);
 s32 Script_RunEvent(ScriptMgr *mgr, s32 idx);
 u32 Script_SendEventImpl(ScriptMgr *mgr, s32 event, void *owner);
 u32 Script_SendEvent(ScriptMgr *mgr, s32 event, void *owner);
 void MapCmd_GetGlow(s32 *cmd);
-void MapCmd_SetFog(ScriptCmdFloats *cmd);
+void MapCmd_SetFog(ScriptCmd *cmd);
 s32 Event_CheckTrigger(MapObjMsg *msg);
 
 extern ScriptSlot *script_cur_slot;
+extern ScriptMgr *script_cur_mgr;
 extern u8 trigger_item[4];
 
 /* A script command handler; the dispatchers index tables of them by opcode. */
 typedef void (*ScriptOpFn)(ScriptCmd *cmd);
 
+extern ScriptOpFn map_cmd_table[0x64];
+extern ScriptOpFn scr_cmd_table[0x64];
 extern s8 *script_enemy_ptrs[0x10];
 extern s8 *script_map_ptrs[0x20];
 extern u8 map_command_sbss_00202034;

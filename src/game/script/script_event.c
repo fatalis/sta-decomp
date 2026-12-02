@@ -2,8 +2,6 @@
 #include "game/script.h"
 #include "sdk/string.h"
 
-extern ScriptMgr *script_cur_mgr;
-
 s32 Script_RunEvent(ScriptMgr *mgr, s32 idx) {
     ScriptMgr *saved_mgr;
     ScriptSlot *saved_slot;

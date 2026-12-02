@@ -14,4 +14,4 @@ void MapCmd_ShowMapMessage(ScriptCmd *cmd) {
     *out = result;
 }
 
-void MapCmd_NopC(void) {}
+void MapCmd_NopC(ScriptCmd *cmd) {}

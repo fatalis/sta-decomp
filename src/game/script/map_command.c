@@ -18,8 +18,6 @@
 #include "game/math.h"
 #include "sdk/libvu0.h"
 
-typedef void (*Fn)(ScriptCmd *);
-
 static s32 Event_IsPlayerFacing(Actor *actor, f32 *out_dist, f32 *out_facing);
 static s32 Script_SetPartsLight(s32 area_id, s32 id, s32 light);
 void Inventory_ChangeCount(s32 id, s32 n, s32 durability);
@@ -368,9 +366,9 @@ void MapCmd_GetButtonPressed(ScriptCmd *cmd) {
     }
 }
 
-void MapCmd_NopA(void) {}
+void MapCmd_NopA(ScriptCmd *cmd) {}
 
-void MapCmd_NopB(void) {}
+void MapCmd_NopB(ScriptCmd *cmd) {}
 
 void MapCmd_GetLight(ScriptCmd *cmd) {
     s32 area_id = cmd->args[0].v.i;
@@ -655,7 +653,7 @@ void MapCmd_GetPlayerAreaId(ScriptCmd *cmd) {
     s32 area_id;
     s32 in_area;
 
-    out = Script_GetArgPtr((void *)cmd, 0);
+    out = Script_GetArgPtr(cmd, 0);
     if (out != NULL) {
         in_area = 0;
         if ((player_map_area != NULL) && (*player_map_area != NULL)) {
@@ -928,7 +926,7 @@ void MapCmd_GetFog(ScriptCmd *cmd) {
     }
 }
 
-void MapCmd_SetFog(ScriptCmdFloats *cmd) {
+void MapCmd_SetFog(ScriptCmd *cmd) {
     f32 pos_w;
     f32 alpha;
     f32 range0;
@@ -945,21 +943,21 @@ void MapCmd_SetFog(ScriptCmdFloats *cmd) {
     f32 green;
     f32 blue;
 
-    red = cmd->f[2];
-    green = cmd->f[4];
-    pos_w = cmd->f[0];
-    alpha = cmd->f[8];
-    range0 = cmd->f[10];
-    range1 = cmd->f[12];
-    range2 = cmd->f[14];
-    range3 = cmd->f[16];
-    intensity = cmd->f[18];
-    exponent = cmd->f[20];
-    blue = cmd->f[6];
+    red = cmd->args[6].v.f;
+    green = cmd->args[7].v.f;
+    pos_w = cmd->args[5].v.f;
+    alpha = cmd->args[9].v.f;
+    range0 = cmd->args[10].v.f;
+    range1 = cmd->args[11].v.f;
+    range2 = cmd->args[12].v.f;
+    range3 = cmd->args[13].v.f;
+    intensity = cmd->args[14].v.f;
+    exponent = cmd->args[15].v.f;
+    blue = cmd->args[8].v.f;
     red_f = red / 255.0f;
     green_f = green / 255.0f;
     blue_f = blue / 255.0f;
-    fog = Map_FindFog(MapObj_Find(cmd->area_id), cmd->fog_idx);
+    fog = Map_FindFog(MapObj_Find(cmd->args[0].v.i), cmd->args[1].v.i);
     if (fog) {
         fog->pos.w = pos_w;
         fog->color.x = red_f;
@@ -976,7 +974,7 @@ void MapCmd_SetFog(ScriptCmdFloats *cmd) {
 }
 
 void MapCmd_GetTimer(ScriptCmd *cmd) {
-    s32 *out = Script_GetArgPtr((void *)cmd, 0);
+    s32 *out = Script_GetArgPtr(cmd, 0);
 
     *out = frame_counter;
 }
@@ -1124,7 +1122,7 @@ void MapCmd_SetPartLight(ScriptCmd *cmd) {
     MapObj_SetPartLight(cmd->args[0].v.i, cmd->args[1].v.i, cmd->args[2].v.i);
 }
 
-void MapCmd_LerpLight(volatile ScriptCmd *cmd) {
+void MapCmd_LerpLight(ScriptCmd *cmd) {
     f32 t;
     f32 inv_t;
     s32 from_idx;
@@ -1135,11 +1133,11 @@ void MapCmd_LerpLight(volatile ScriptCmd *cmd) {
     Light *to;
 
     t = cmd->args[4].v.f;
-    from_idx = cmd->args[2].v.i;
-    to_idx = cmd->args[3].v.i;
-    area_id = cmd->args[0].v.i;
+    from_idx = cmd->args[2].v.u;
+    to_idx = cmd->args[3].v.u;
+    area_id = cmd->args[0].v.u;
     inv_t = 1.0f - t;
-    light = LightGroup_Get(Map_GetLightIndex(area_id, cmd->args[1].v.i));
+    light = LightGroup_Get(Map_GetLightIndex(area_id, cmd->args[1].v.u));
     from = LightGroup_Get(Map_GetLightIndex(area_id, from_idx));
     to = LightGroup_Get(Map_GetLightIndex(area_id, to_idx));
     if (light && from && to) {
@@ -1211,7 +1209,7 @@ void MapCmd_SetRespawn(ScriptCmd *cmd) {
 }
 
 void MapCmd_IsBusy(ScriptCmd *cmd) {
-    u8 *out = Script_GetArgPtr((void *)cmd, 0);
+    u8 *out = Script_GetArgPtr(cmd, 0);
     u8 busy = Game_GetBusy();
 
     *out = busy | (u8)Player_IsActionLocked();
@@ -1251,7 +1249,7 @@ void MapCmd_SpawnItem(ScriptCmd *cmd) {
 }
 
 void MapCmd_Random(ScriptCmd *cmd) {
-    s32 *out = Script_GetArgPtr((void *)cmd, 0);
+    s32 *out = Script_GetArgPtr(cmd, 0);
     s32 value = Rand_Next();
 
     if (value < 0) {
@@ -1298,7 +1296,7 @@ void MapCmd_GetMaxHp(ScriptCmd *cmd) {
     s32 *out;
 
     pd = PlayerData_Get();
-    out = Script_GetArgPtr((void *)cmd, 0);
+    out = Script_GetArgPtr(cmd, 0);
     if (pd != NULL) {
         *out = pd->summary.hp_max;
     }
@@ -1365,9 +1363,9 @@ void MapCmd_AddItem(ScriptCmd *cmd) {
 
 void MapCmd_GetPlayerRotation(ScriptCmd *cmd) {
     ActorCtl *ctl = &player_actor->body->ctl;
-    f32 *out_x = Script_GetArgPtr((void *)cmd, 0);
-    f32 *out_y = Script_GetArgPtr((void *)cmd, 1);
-    f32 *out_z = Script_GetArgPtr((void *)cmd, 2);
+    f32 *out_x = Script_GetArgPtr(cmd, 0);
+    f32 *out_y = Script_GetArgPtr(cmd, 1);
+    f32 *out_z = Script_GetArgPtr(cmd, 2);
 
     if (ctl != NULL) {
         *out_x = 180.0f * ctl->body->rot.x / PI;
@@ -1431,7 +1429,7 @@ void MapCmd_GetDistToObject(ScriptCmd *cmd) {
 }
 
 void MapCmd_IsPlayerRunning(ScriptCmd *cmd) {
-    u8 *out = Script_GetArgPtr((void *)cmd, 0);
+    u8 *out = Script_GetArgPtr(cmd, 0);
     ActorCtl *ctl = Player_GetCtl();
 
     if (ctl) {
@@ -1473,7 +1471,7 @@ void MapCmd_ConvertIntFloat(ScriptCmd *cmd) {
 
 void MapCmd_GetPlayerYaw(ScriptCmd *cmd) {
     ActorCtl *ctl = &((Actor *)player_actor)->body->ctl;
-    f32 *out = (f32 *)Script_GetArgPtr((void *)cmd, 0);
+    f32 *out = (f32 *)Script_GetArgPtr(cmd, 0);
     f32 yaw;
 
     if (ctl != NULL) {
@@ -1488,7 +1486,7 @@ void MapCmd_GetHp(ScriptCmd *cmd) {
     PlayerData *pd;
 
     pd = PlayerData_Get();
-    out = Script_GetArgPtr((void *)cmd, 0);
+    out = Script_GetArgPtr(cmd, 0);
     if (pd != NULL) {
         *out = pd->summary.hp;
     }
@@ -1703,7 +1701,7 @@ void MapCmd_MoveObject(ScriptCmd *cmd) {
 }
 
 void MapCmd_GetNewGamePlus(ScriptCmd *cmd) {
-    s8 *out = Script_GetArgPtr((void *)cmd, 0);
+    s8 *out = Script_GetArgPtr(cmd, 0);
 
     *out = Save_GetNewGamePlus();
 }
@@ -2187,34 +2185,34 @@ s8 *script_map_ptrs[0x20] = { (s8 *)mdl_create_instance_bss_00486940,
     (s8 *)mdl_create_instance_bss_00486900, (s8 *)&input_ports[0].right_x,
     (s8 *)&input_ports[0].pressed, (s8 *)&input_ports[0].buttons, (s8 *)trigger_item };
 
-Fn map_cmd_table[0x64] = { (Fn)MapCmd_ShowMapMessage, (Fn)MapCmd_ShowMessage,
-    (Fn)MapCmd_GetSfxScale, (Fn)MapCmd_SetSfxScale, (Fn)MapCmd_SetSfxAlpha,
-    (Fn)MapCmd_SetSfxTransform, (Fn)MapCmd_SetSfxPos, (Fn)MapCmd_SetSfxVisible,
-    (Fn)MapCmd_GetSfxAlpha, (Fn)MapCmd_QueryEnemies, (Fn)MapCmd_RunAction,
-    (Fn)MapCmd_GetObjectAnimLength, (Fn)MapCmd_ResetObject, (Fn)MapCmd_TriggerObject,
-    (Fn)MapCmd_SetObjectAnimFrame, (Fn)MapCmd_GetBonePos, (Fn)MapCmd_SetObjectFlag,
-    (Fn)MapCmd_GetFloorEntry, (Fn)MapCmd_GetFloorPart, (Fn)MapCmd_SpawnSfx, (Fn)MapCmd_Vibrate,
-    (Fn)MapCmd_ShakeCamera, (Fn)MapCmd_GetObjectPos, (Fn)MapCmd_SetObjectPos,
-    (Fn)MapCmd_GetNewGamePlus, (Fn)MapCmd_MoveObject, (Fn)MapCmd_RotateObjectRel,
-    (Fn)MapCmd_RotateObject, (Fn)MapCmd_SetObjectsAlpha, (Fn)MapCmd_SetObjectAlpha,
-    (Fn)MapCmd_GetPlayerPos, (Fn)MapCmd_GetHp, (Fn)MapCmd_GetPlayerYaw, (Fn)MapCmd_ConvertIntFloat,
-    (Fn)MapCmd_GetItemCount, (Fn)MapCmd_GetEquip, (Fn)MapCmd_IsPlayerRunning,
-    (Fn)MapCmd_GetDistToObject, (Fn)MapCmd_SetPlayerPos, (Fn)MapCmd_SetPlayerRotation,
-    (Fn)MapCmd_NopC, (Fn)MapCmd_GetPlayerRotation, (Fn)MapCmd_AddItem, (Fn)MapCmd_RemoveItem,
-    (Fn)MapCmd_PushPlayer, (Fn)MapCmd_RollStatusEffect, (Fn)MapCmd_GetStatusLevel,
-    (Fn)MapCmd_AddPlayerStatus, (Fn)MapCmd_DamagePlayer, (Fn)MapCmd_GetMaxHp, (Fn)MapCmd_DropItem,
-    (Fn)MapCmd_GetWeather, (Fn)MapCmd_Random, (Fn)MapCmd_SpawnItem, (Fn)MapCmd_SetTexScroll,
-    (Fn)MapCmd_Sqrt, (Fn)MapCmd_IsBusy, (Fn)MapCmd_SetRespawn, (Fn)MapCmd_RequestEvent,
-    (Fn)MapCmd_LerpLight, (Fn)MapCmd_SetPartLight, (Fn)MapCmd_GetEnemyPosition,
-    (Fn)MapCmd_GetEnemyRotation, (Fn)MapCmd_GetBgColor, (Fn)MapCmd_SetBgColor,
-    (Fn)MapCmd_AdjustBusy, (Fn)MapCmd_GetTimer, (Fn)MapCmd_SetFog, (Fn)MapCmd_GetFog,
-    (Fn)MapCmd_LerpFog, (Fn)MapCmd_PlaySeOnObjectB, (Fn)MapCmd_PlaySeAtXYZ,
-    (Fn)MapCmd_PlaySeOnObject, (Fn)MapCmd_PlaySeAt, (Fn)MapCmd_StopSe, (Fn)MapCmd_RequestMapBgmBank,
-    (Fn)MapCmd_SetPartFlag, (Fn)MapCmd_SetObjectIdleAnim, (Fn)MapCmd_SetObjectAnimLoop,
-    (Fn)MapCmd_GetPlayerAreaId, (Fn)MapCmd_SetObjectLight, (Fn)MapCmd_GetObjectLight,
-    (Fn)MapCmd_SetLightDefB, (Fn)MapCmd_LerpLightDef, (Fn)MapCmd_SetGlow, (Fn)MapCmd_GetGlow,
-    (Fn)MapCmd_SetLight, (Fn)MapCmd_GetLight, (Fn)MapCmd_NopB, (Fn)MapCmd_NopA,
-    (Fn)MapCmd_GetLightDef, (Fn)MapCmd_SetLightDef, (Fn)MapCmd_GetButtonPressed,
-    (Fn)MapCmd_MoveMapItem, (Fn)MapCmd_SetFlagByte, (Fn)MapCmd_GetFlagByte,
-    (Fn)MapCmd_SetGroupOverride, (Fn)MapCmd_NotifyEnemies, (Fn)MapCmd_FadeTo,
-    (Fn)MapCmd_SetFlag2034 };
+ScriptOpFn map_cmd_table[0x64] = { MapCmd_ShowMapMessage, MapCmd_ShowMessage,
+    MapCmd_GetSfxScale, MapCmd_SetSfxScale, MapCmd_SetSfxAlpha,
+    MapCmd_SetSfxTransform, MapCmd_SetSfxPos, MapCmd_SetSfxVisible,
+    MapCmd_GetSfxAlpha, MapCmd_QueryEnemies, MapCmd_RunAction,
+    MapCmd_GetObjectAnimLength, MapCmd_ResetObject, MapCmd_TriggerObject,
+    MapCmd_SetObjectAnimFrame, MapCmd_GetBonePos, MapCmd_SetObjectFlag,
+    MapCmd_GetFloorEntry, MapCmd_GetFloorPart, MapCmd_SpawnSfx, MapCmd_Vibrate,
+    MapCmd_ShakeCamera, MapCmd_GetObjectPos, MapCmd_SetObjectPos,
+    MapCmd_GetNewGamePlus, MapCmd_MoveObject, MapCmd_RotateObjectRel,
+    MapCmd_RotateObject, MapCmd_SetObjectsAlpha, MapCmd_SetObjectAlpha,
+    MapCmd_GetPlayerPos, MapCmd_GetHp, MapCmd_GetPlayerYaw, MapCmd_ConvertIntFloat,
+    MapCmd_GetItemCount, MapCmd_GetEquip, MapCmd_IsPlayerRunning,
+    MapCmd_GetDistToObject, MapCmd_SetPlayerPos, MapCmd_SetPlayerRotation,
+    MapCmd_NopC, MapCmd_GetPlayerRotation, MapCmd_AddItem, MapCmd_RemoveItem,
+    MapCmd_PushPlayer, MapCmd_RollStatusEffect, MapCmd_GetStatusLevel,
+    MapCmd_AddPlayerStatus, MapCmd_DamagePlayer, MapCmd_GetMaxHp, MapCmd_DropItem,
+    MapCmd_GetWeather, MapCmd_Random, MapCmd_SpawnItem, MapCmd_SetTexScroll,
+    MapCmd_Sqrt, MapCmd_IsBusy, MapCmd_SetRespawn, MapCmd_RequestEvent,
+    MapCmd_LerpLight, MapCmd_SetPartLight, MapCmd_GetEnemyPosition,
+    MapCmd_GetEnemyRotation, MapCmd_GetBgColor, MapCmd_SetBgColor,
+    MapCmd_AdjustBusy, MapCmd_GetTimer, MapCmd_SetFog, MapCmd_GetFog,
+    MapCmd_LerpFog, MapCmd_PlaySeOnObjectB, MapCmd_PlaySeAtXYZ,
+    MapCmd_PlaySeOnObject, MapCmd_PlaySeAt, MapCmd_StopSe, MapCmd_RequestMapBgmBank,
+    MapCmd_SetPartFlag, MapCmd_SetObjectIdleAnim, MapCmd_SetObjectAnimLoop,
+    MapCmd_GetPlayerAreaId, MapCmd_SetObjectLight, MapCmd_GetObjectLight,
+    MapCmd_SetLightDefB, MapCmd_LerpLightDef, MapCmd_SetGlow, MapCmd_GetGlow,
+    MapCmd_SetLight, MapCmd_GetLight, MapCmd_NopB, MapCmd_NopA,
+    MapCmd_GetLightDef, MapCmd_SetLightDef, MapCmd_GetButtonPressed,
+    MapCmd_MoveMapItem, MapCmd_SetFlagByte, MapCmd_GetFlagByte,
+    MapCmd_SetGroupOverride, MapCmd_NotifyEnemies, MapCmd_FadeTo,
+    MapCmd_SetFlag2034 };

@@ -1,15 +1,11 @@
 #include "game/core.h"
 #include "game/script.h"
+#include "game/enemy.h"
 #include "sdk/string.h"
 
-typedef void (*Fn)(ScriptCmd *);
+ScriptOpFn script_cmd_table_100[0x64];
 
-extern Fn map_cmd_table[];
-extern Fn enemy_cmd_table[];
-extern Fn script_cmd_table_100[];
-extern Fn scr_cmd_table[];
-
-void Script_OpCompare(void *mgr, ScriptSlot *slot) {
+void Script_OpCompare(ScriptMgr *mgr, ScriptSlot *slot) {
     u8 results[32];
     ScrVar lhs;
     ScrVar rhs;
@@ -136,15 +132,13 @@ static inline void Script_FetchArgs(
     cmd->op = op;
     slot->pc += 4;
     for (i = 0; i < count; i++) {
-        Script_FetchOperand(mgr, slot, (void *)slot->pc, &cmd->args[i]);
+        Script_FetchOperand(mgr, slot, slot->pcp, &cmd->args[i]);
         slot->pc += 8;
     }
     memset(cmd->x84, 0, 0x10);
 }
 
-s8 Script_Exec(void *mgr_in, void *slot_in) {
-    ScriptMgr *mgr = (ScriptMgr *)mgr_in;
-    ScriptSlot *slot = (ScriptSlot *)slot_in;
+s8 Script_Exec(ScriptMgr *mgr, ScriptSlot *slot) {
     s8 result;
     u16 run;
     u32 word;
@@ -249,7 +243,3 @@ s8 Script_Exec(void *mgr_in, void *slot_in) {
     }
     return result;
 }
-
-Fn script_cmd_table_100[0x190 / sizeof(Fn)];
-
-extern Fn map_cmd_table[0x64];
