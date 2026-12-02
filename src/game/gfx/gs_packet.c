@@ -51,29 +51,8 @@ Mtx gs_packet_bss_002F1640;
 Mtx gs_packet_bss_002F1600;
 Mtx mdl_draw_with_overlay_bss_002F15C0;
 /* .bss */
-u64 gs_packet_bss_002F1580[0x8];
-volatile u64 gs_packet_bss_002F1510[0xe];
-volatile u64 gs_packet_bss_002F1500[0x2];
-unsigned char gs_packet_bss_002F14F0[0x10];
-volatile u64 gs_packet_bss_002F14E0[0x2];
-u64 gs_packet_bss_002F1490[0xa];
-volatile u64 gs_packet_bss_002F1420[0xe];
-volatile u64 gs_packet_bss_002F1410[0x2];
-unsigned char gs_packet_bss_002F1400[0x10];
-volatile u64 gs_packet_bss_002F13F0[0x2];
-unsigned char gs_packet_bss_002F13D0[0x20];
-unsigned char gs_packet_bss_002F13A0[0x30 / sizeof(unsigned char)];
-s8 gs_packet_bss_002F1390[0x10];
-u8 gs_packet_bss_002F1340[0x50];
-u8 gs_packet_bss_002F12D0[0x70];
-u8 gs_packet_bss_002F12C0[0x10];
-u8 gs_packet_bss_002F12B0[0x10];
-u8 gs_packet_bss_002F1250[0x60];
-u8 gs_packet_bss_002F11E0[0x70];
-u8 gs_packet_bss_002F11D0[0x10];
-u8 gs_packet_bss_002F11C0[0x10];
-u8 gs_packet_bss_002F1170[0x50];
-s8 gs_packet_bss_002F1160[0x10];
+sceGsDBuff gs_dbuff;
+sceGsDBuff gs_dbuff_ctxt2;
 u64 gs_packet_bss_002F1150[0x10 / sizeof(u64)];
 u64 gs_packet_bss_002F1140[0x10 / sizeof(u64)];
 s32 gs_packet_bss_002F1130[0x4];
@@ -135,19 +114,19 @@ void GsPkt_ResetFrame(void) {
     gs_packet_002F1940.tag = gs_packet_002F1940.wp;
     gs_packet_002F1940.wp += 0x20;
     if (sfx_all_sbss_00201F2C) {
-        push_GsPkt_ResetFrame(gs_packet_bss_002F14E0[0], 0x4C);
-        push_GsPkt_ResetFrame(gs_packet_bss_002F1510[0], 0x40);
-        push_GsPkt_ResetFrame(gs_packet_bss_002F1500[0], 0x18);
-        push_GsPkt_ResetFrame(gs_packet_bss_002F14E0[0], 0x4D);
-        push_GsPkt_ResetFrame(gs_packet_bss_002F1510[0], 0x41);
-        push_GsPkt_ResetFrame(gs_packet_bss_002F1500[0], 0x19);
+        push_GsPkt_ResetFrame(*(u64 *)&gs_dbuff.draw1.frame1, 0x4C);
+        push_GsPkt_ResetFrame(gs_dbuff.draw1.scissor1, 0x40);
+        push_GsPkt_ResetFrame(*(u64 *)&gs_dbuff.draw1.xyoffset1, 0x18);
+        push_GsPkt_ResetFrame(*(u64 *)&gs_dbuff.draw1.frame1, 0x4D);
+        push_GsPkt_ResetFrame(gs_dbuff.draw1.scissor1, 0x41);
+        push_GsPkt_ResetFrame(*(u64 *)&gs_dbuff.draw1.xyoffset1, 0x19);
     } else {
-        push_GsPkt_ResetFrame(gs_packet_bss_002F13F0[0], 0x4C);
-        push_GsPkt_ResetFrame(gs_packet_bss_002F1420[0], 0x40);
-        push_GsPkt_ResetFrame(gs_packet_bss_002F1410[0], 0x18);
-        push_GsPkt_ResetFrame(gs_packet_bss_002F13F0[0], 0x4D);
-        push_GsPkt_ResetFrame(gs_packet_bss_002F1420[0], 0x41);
-        push_GsPkt_ResetFrame(gs_packet_bss_002F1410[0], 0x19);
+        push_GsPkt_ResetFrame(*(u64 *)&gs_dbuff.draw0.frame1, 0x4C);
+        push_GsPkt_ResetFrame(gs_dbuff.draw0.scissor1, 0x40);
+        push_GsPkt_ResetFrame(*(u64 *)&gs_dbuff.draw0.xyoffset1, 0x18);
+        push_GsPkt_ResetFrame(*(u64 *)&gs_dbuff.draw0.frame1, 0x4D);
+        push_GsPkt_ResetFrame(gs_dbuff.draw0.scissor1, 0x41);
+        push_GsPkt_ResetFrame(*(u64 *)&gs_dbuff.draw0.xyoffset1, 0x19);
     }
     push_GsPkt_ResetFrame(0x50000, 0x48);
     push_GsPkt_ResetFrame(0, 9);
@@ -795,11 +774,11 @@ void Gfx_FlipBuffers(void) {
         Timer_GetTicks();
         while (sceGsSyncV(0) != 1) {
         }
-        gs_packet_bss_002F1580[0] = gs_packet_bss_002F1490[0] = (*(u32 *)&gs_packet_sdata_00201C5C);
+        gs_dbuff.clear1.rgbaq = gs_dbuff.clear0.rgbaq = (*(u32 *)&gs_packet_sdata_00201C5C);
         FlushCache(0);
-        sceGsSwapDBuff(gs_packet_bss_002F1390, sfx_all_sbss_00201F2C);
+        sceGsSwapDBuff(&gs_dbuff, sfx_all_sbss_00201F2C);
         FlushCache(0);
-        sceGsSwapDBuff(gs_packet_bss_002F1160, sfx_all_sbss_00201F2C);
+        sceGsSwapDBuff(&gs_dbuff_ctxt2, sfx_all_sbss_00201F2C);
         sfx_all_sbss_00201F2C = !(sfx_all_sbss_00201F2C != 0);
         FlushCache(0);
     }

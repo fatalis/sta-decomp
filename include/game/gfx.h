@@ -4,6 +4,7 @@
 
 #include "common.h"
 #include "sdk/libvu0.h"
+#include "sdk/libgraph.h"
 #include "game/mdl.h"
 
 typedef struct {
@@ -207,6 +208,10 @@ typedef struct {
 extern GsPacket gs_packet_002F1940;
 extern f32 D_002F1AD4[];
 extern s32 D_0030D188[];
+/* The display's double buffer (Gfx_FlipBuffers swaps it each frame), and a copy of it set up for
+   drawing context 2. */
+extern sceGsDBuff gs_dbuff;
+extern sceGsDBuff gs_dbuff_ctxt2;
 extern Mtx game_main_bss_002F1680;
 extern Mtx sound_emitter_bss_002F16C0; /* the view matrix */
 extern Mtx game_main_bss_002F1700;
@@ -218,8 +223,6 @@ extern Mtx game_main_bss_002F1880;
 extern Mtx game_main_bss_002F18C0;
 extern Mtx game_main_bss_002F1900;
 extern s32 glow_init_bss_0030D184[];
-extern volatile u64 gs_packet_bss_002F1420[0xe];
-extern volatile u64 gs_packet_bss_002F1510[0xe];
 extern Mtx mdl_draw_with_overlay_bss_002F15C0;
 extern u8 screen_fx_bss_002F2078[];
 extern const s8 texture_find_rodata_001FB8F8[];

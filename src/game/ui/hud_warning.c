@@ -120,8 +120,8 @@ void Hud_DrawOverlay(void) {
         return;
     }
     GsPkt_BeginAD();
-    GsPkt_SetReg(0x40, gs_packet_bss_002F1420[0]);
-    GsPkt_SetReg(0x41, gs_packet_bss_002F1420[0]);
+    GsPkt_SetReg(0x40, gs_dbuff.draw0.scissor1);
+    GsPkt_SetReg(0x41, gs_dbuff.draw0.scissor1);
     GsPkt_Flush();
     hud_warning_sbss_002022E0 = (Option_GetScreenRatio() == 2) ? 0x2C : 0;
     Hud_DrawCompass();

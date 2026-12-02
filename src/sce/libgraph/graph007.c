@@ -6,7 +6,7 @@ int sceGsSetDefClear(sceGsClear *cp, short ztest, short x, short y, short w, sho
     cp->testaaddr = 0x47;
     cp->testa = 0x00030000;
     cp->primaddr = 0;
-    cp->prim = 6;
+    *(u_long *)&cp->prim = 6;
     cp->rgbaqaddr = 1;
     cp->rgbaq = (u_long)r | ((u_long)g << 8) | ((u_long)b << 16) | ((u_long)a << 24) |
                 ((u_long)0x3F800000 << 32);

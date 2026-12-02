@@ -29,112 +29,6 @@
 #include "sdk/libdma.h"
 #include "sdk/libcdvd.h"
 
-typedef struct {
-    u64 FBP : 9;
-    u64 p0 : 7;
-    u64 FBW : 6;
-    u64 p1 : 2;
-    u64 PSM : 6;
-    u64 p2 : 2;
-    u64 FBMSK : 32;
-} GsFrame;
-
-typedef struct {
-    u64 ZBP : 9;
-    u64 p0 : 15;
-    u64 PSM : 4;
-    u64 p1 : 4;
-    u64 ZMSK : 1;
-    u64 p2 : 31;
-} GsZbuf;
-
-typedef struct {
-    u64 FBP : 9;
-    u64 FBW : 6;
-    u64 PSM : 5;
-    u64 p0 : 12;
-    u64 DBX : 11;
-    u64 DBY : 11;
-    u64 p1 : 10;
-} GsDispfb;
-
-typedef struct {
-    u64 OFX : 16;
-    u64 p0 : 16;
-    u64 OFY : 16;
-    u64 p1 : 16;
-} GsXy;
-
-typedef struct {
-    u64 PRIM : 3;
-    u64 IIP : 1;
-    u64 TME : 1;
-    u64 FGE : 1;
-    u64 ABE : 1;
-    u64 AA1 : 1;
-    u64 FST : 1;
-    u64 CTXT : 1;
-    u64 FIX : 1;
-    u64 p0 : 53;
-} GsPrim;
-
-typedef struct {
-    u64 pmode;
-    u64 smode2;
-    GsDispfb dispfb;
-    u64 display;
-    u64 bgcolor;
-} DispEnv;
-
-typedef struct {
-    GsFrame frame1;
-    u64 frame1addr;
-    GsZbuf zbuf1;
-    u64 zbuf1addr;
-    GsXy xyoffset1;
-    u64 xyoffset1addr;
-    u64 scissor1;
-    u64 scissor1addr;
-    u64 prmodecont;
-    u64 prmodecontaddr;
-    u64 colclamp;
-    u64 colclampaddr;
-    u64 dthe;
-    u64 dtheaddr;
-    u64 test1;
-    u64 test1addr;
-} DrawEnv1;
-
-typedef struct {
-    u64 testa;
-    u64 testaaddr;
-    GsPrim prim;
-    u64 primaddr;
-    u64 rgbaq;
-    u64 rgbaqaddr;
-    u64 xyz2a;
-    u64 xyz2aaddr;
-    u64 xyz2b;
-    u64 xyz2baddr;
-    u64 testb;
-    u64 testbaddr;
-} Clear;
-
-typedef struct {
-    DispEnv disp[2];
-    u64 giftag0[2];
-    DrawEnv1 draw0;
-    Clear clear0;
-    u64 giftag1[2];
-    DrawEnv1 draw1;
-    Clear clear1;
-} DBuff;
-
-typedef f32 Mtx_Mtx_BuildProjection[4][4];
-
-extern DBuff gs_packet_bss_002F1390;
-extern DBuff gs_packet_bss_002F1160;
-
 static void Frame_FlushN(s32 arg0);
 static void Frame_RenderLoading(void);
 
@@ -201,49 +95,47 @@ void Snd_InitWrap(void) {
 
 void Gfx_InitDisplay(void) {
     sceGsResetGraph(0, 1, 2, 0);
-    sceGsSetDefDBuff(&gs_packet_bss_002F1390, 0, 640, 448, 3, 0x3A, 1);
-    gs_packet_bss_002F1390.disp[0].dispfb.FBP = 0;
-    gs_packet_bss_002F1390.disp[1].dispfb.FBP = 0x8C;
-    gs_packet_bss_002F1390.draw0.frame1.FBP = 0x8C;
-    gs_packet_bss_002F1390.draw0.frame1.FBW = 10;
-    gs_packet_bss_002F1390.draw1.frame1.FBP = 0;
-    gs_packet_bss_002F1390.draw1.frame1.FBW = 10;
-    gs_packet_bss_002F1390.draw0.zbuf1.ZBP = 0x118;
-    gs_packet_bss_002F1390.draw1.zbuf1.ZBP = 0x118;
+    sceGsSetDefDBuff(&gs_dbuff, 0, 640, 448, 3, 0x3A, 1);
+    gs_dbuff.disp[0].dispfb.FBP = 0;
+    gs_dbuff.disp[1].dispfb.FBP = 0x8C;
+    gs_dbuff.draw0.frame1.FBP = 0x8C;
+    gs_dbuff.draw0.frame1.FBW = 10;
+    gs_dbuff.draw1.frame1.FBP = 0;
+    gs_dbuff.draw1.frame1.FBW = 10;
+    gs_dbuff.draw0.zbuf1.ZBP = 0x118;
+    gs_dbuff.draw1.zbuf1.ZBP = 0x118;
     sceVu0CopyMatrix(&D_00222850, &matrix_from_data_001F2170);
     Display_BuildProjection(&D_00222750, 640.0f, 1.0f, 65536.0f);
-    gs_packet_bss_002F1390.clear1.rgbaq = gs_packet_bss_002F1390.clear0.rgbaq =
+    gs_dbuff.clear1.rgbaq = gs_dbuff.clear0.rgbaq =
             (u64)1 | ((u64)0xFF << 8) | ((u64)0xFF << 16) | ((u64)0 << 24) | ((u64)1 << 32);
     sfx_all_sbss_00201F2C = 0;
-    sceGsSetDefDBuff(&gs_packet_bss_002F1160, 0, 640, 448, 3, 0x3A, 1);
-    gs_packet_bss_002F1160.disp[0].dispfb.FBP = 0;
-    gs_packet_bss_002F1160.disp[1].dispfb.FBP = 0x8C;
-    gs_packet_bss_002F1160.draw0.frame1.FBP = 0x8C;
-    gs_packet_bss_002F1160.draw0.frame1.FBW = 10;
-    gs_packet_bss_002F1160.draw1.frame1.FBP = 0;
-    gs_packet_bss_002F1160.draw1.frame1.FBW = 10;
-    gs_packet_bss_002F1160.draw0.zbuf1.ZBP = 0x118;
-    gs_packet_bss_002F1160.draw1.zbuf1.ZBP = 0x118;
-    gs_packet_bss_002F1160.draw1.frame1addr = gs_packet_bss_002F1160.draw0.frame1addr = 0x4D;
-    gs_packet_bss_002F1160.draw1.zbuf1addr = gs_packet_bss_002F1160.draw0.zbuf1addr = 0x4F;
-    gs_packet_bss_002F1160.draw1.xyoffset1addr = gs_packet_bss_002F1160.draw0.xyoffset1addr = 0x19;
-    gs_packet_bss_002F1160.draw1.scissor1addr = gs_packet_bss_002F1160.draw0.scissor1addr = 0x41;
-    gs_packet_bss_002F1160.clear0.testbaddr = gs_packet_bss_002F1160.clear0.testaaddr =
-            gs_packet_bss_002F1160.draw0.test1addr = 0x48;
-    gs_packet_bss_002F1160.clear1.testbaddr = gs_packet_bss_002F1160.clear1.testaaddr =
-            gs_packet_bss_002F1160.draw1.test1addr = 0x48;
-    gs_packet_bss_002F1390.draw0.xyoffset1.OFX = gs_packet_bss_002F1390.draw1.xyoffset1.OFX =
-            gs_packet_bss_002F1160.draw0.xyoffset1.OFX =
-                    gs_packet_bss_002F1160.draw1.xyoffset1.OFX = 0x6C00;
-    gs_packet_bss_002F1390.draw0.xyoffset1.OFY = gs_packet_bss_002F1390.draw1.xyoffset1.OFY =
-            gs_packet_bss_002F1160.draw0.xyoffset1.OFY =
-                    gs_packet_bss_002F1160.draw1.xyoffset1.OFY = 0x7200;
-    *(u32 *)&gs_packet_bss_002F1160.clear0.prim |= 0x200;
-    *(u32 *)&gs_packet_bss_002F1160.clear1.prim |= 0x200;
-    disp_regs.dispfb[0] = *(u64 *)&gs_packet_bss_002F1390.disp[0].dispfb;
-    disp_regs.dispfb[1] = *(u64 *)&gs_packet_bss_002F1390.disp[1].dispfb;
-    disp_regs.display[0] = gs_packet_bss_002F1390.disp[0].display;
-    disp_regs.display[1] = gs_packet_bss_002F1390.disp[1].display;
+    sceGsSetDefDBuff(&gs_dbuff_ctxt2, 0, 640, 448, 3, 0x3A, 1);
+    gs_dbuff_ctxt2.disp[0].dispfb.FBP = 0;
+    gs_dbuff_ctxt2.disp[1].dispfb.FBP = 0x8C;
+    gs_dbuff_ctxt2.draw0.frame1.FBP = 0x8C;
+    gs_dbuff_ctxt2.draw0.frame1.FBW = 10;
+    gs_dbuff_ctxt2.draw1.frame1.FBP = 0;
+    gs_dbuff_ctxt2.draw1.frame1.FBW = 10;
+    gs_dbuff_ctxt2.draw0.zbuf1.ZBP = 0x118;
+    gs_dbuff_ctxt2.draw1.zbuf1.ZBP = 0x118;
+    gs_dbuff_ctxt2.draw1.frame1addr = gs_dbuff_ctxt2.draw0.frame1addr = 0x4D;
+    gs_dbuff_ctxt2.draw1.zbuf1addr = gs_dbuff_ctxt2.draw0.zbuf1addr = 0x4F;
+    gs_dbuff_ctxt2.draw1.xyoffset1addr = gs_dbuff_ctxt2.draw0.xyoffset1addr = 0x19;
+    gs_dbuff_ctxt2.draw1.scissor1addr = gs_dbuff_ctxt2.draw0.scissor1addr = 0x41;
+    gs_dbuff_ctxt2.clear0.testbaddr = gs_dbuff_ctxt2.clear0.testaaddr =
+            gs_dbuff_ctxt2.draw0.test1addr = 0x48;
+    gs_dbuff_ctxt2.clear1.testbaddr = gs_dbuff_ctxt2.clear1.testaaddr =
+            gs_dbuff_ctxt2.draw1.test1addr = 0x48;
+    gs_dbuff.draw0.xyoffset1.OFX = gs_dbuff.draw1.xyoffset1.OFX =
+            gs_dbuff_ctxt2.draw0.xyoffset1.OFX = gs_dbuff_ctxt2.draw1.xyoffset1.OFX = 0x6C00;
+    gs_dbuff.draw0.xyoffset1.OFY = gs_dbuff.draw1.xyoffset1.OFY =
+            gs_dbuff_ctxt2.draw0.xyoffset1.OFY = gs_dbuff_ctxt2.draw1.xyoffset1.OFY = 0x7200;
+    *(u32 *)&gs_dbuff_ctxt2.clear0.prim |= 0x200;
+    *(u32 *)&gs_dbuff_ctxt2.clear1.prim |= 0x200;
+    disp_regs.dispfb[0] = *(u64 *)&gs_dbuff.disp[0].dispfb;
+    disp_regs.dispfb[1] = *(u64 *)&gs_dbuff.disp[1].dispfb;
+    disp_regs.display[0] = gs_dbuff.disp[0].display;
+    disp_regs.display[1] = gs_dbuff.disp[1].display;
     Vram_Clear(0, 0x4000);
 }
 
@@ -264,45 +156,44 @@ void Sys_InitHardware(s8 *path, s32 arg1, s32 arg2) {
     sceSdRemoteInit();
 }
 
-void Mtx_BuildProjection(Mtx_Mtx_BuildProjection m0, Mtx_Mtx_BuildProjection m1,
-        Mtx_Mtx_BuildProjection m2, f32 a, f32 b, f32 c, f32 d, f32 e, f32 f, f32 g, f32 h, f32 i,
-        f32 j, f32 k) {
-    Mtx_Mtx_BuildProjection t;
+void Mtx_BuildProjection(Mtx *m0, Mtx *m1, Mtx *m2, f32 a, f32 b, f32 c, f32 d, f32 e, f32 f, f32 g,
+        f32 h, f32 i, f32 j, f32 k) {
+    Mtx t;
     f32 sx = j * f / a;
     f32 sy = j * g / a;
     f32 jk;
 
     sceVu0UnitMatrix(m0);
-    m0[0][0] = a;
-    m0[1][1] = a;
-    m0[2][2] = 0.0f;
-    m0[3][3] = 0.0f;
-    m0[3][2] = 1.0f;
-    m0[2][3] = 1.0f;
-    sceVu0UnitMatrix(t);
+    m0->m[0].x = a;
+    m0->m[1].y = a;
+    m0->m[2].z = 0.0f;
+    m0->m[3].w = 0.0f;
+    m0->m[3].z = 1.0f;
+    m0->m[2].w = 1.0f;
+    sceVu0UnitMatrix(&t);
     jk = k * j;
-    t[2][2] = jk * (-h + i) / (-j + k);
-    t[3][2] = (-i * j + h * k) / (-j + k);
-    t[0][0] = b;
-    t[1][1] = c;
-    t[3][0] = d;
-    t[3][1] = e;
-    sceVu0MulMatrix(m0, t, m0);
+    t.m[2].z = jk * (-h + i) / (-j + k);
+    t.m[3].z = (-i * j + h * k) / (-j + k);
+    t.m[0].x = b;
+    t.m[1].y = c;
+    t.m[3].x = d;
+    t.m[3].y = e;
+    sceVu0MulMatrix(m0, &t, m0);
     sceVu0UnitMatrix(m1);
-    m1[0][0] = 2.0f * j / (sx + sx);
-    m1[1][1] = 2.0f * j / (sy + sy);
-    m1[2][2] = (k + j) / (k - j);
-    m1[3][2] = -2.0f * jk / (k - j);
-    m1[2][3] = 1.0f;
-    m1[3][3] = 0.0f;
+    m1->m[0].x = 2.0f * j / (sx + sx);
+    m1->m[1].y = 2.0f * j / (sy + sy);
+    m1->m[2].z = (k + j) / (k - j);
+    m1->m[3].z = -2.0f * jk / (k - j);
+    m1->m[2].w = 1.0f;
+    m1->m[3].w = 0.0f;
     sceVu0UnitMatrix(m2);
-    m2[0][0] = sx * (a * b) / j;
-    m2[1][1] = sy * (a * c) / j;
-    m2[2][2] = (-i + h) / 2.0f;
-    m2[3][2] = (i + h) / 2.0f;
-    m2[3][0] = d;
-    m2[3][1] = e;
-    m2[3][3] = 1.0f;
+    m2->m[0].x = sx * (a * b) / j;
+    m2->m[1].y = sy * (a * c) / j;
+    m2->m[2].z = (-i + h) / 2.0f;
+    m2->m[3].z = (i + h) / 2.0f;
+    m2->m[3].x = d;
+    m2->m[3].y = e;
+    m2->m[3].w = 1.0f;
 }
 
 void Camera_UpdateView(void) {
@@ -366,7 +257,7 @@ void Camera_UpdateView(void) {
                 (f32)game_main_sdata_00201C24, game_main_sdata_00201C18, game_main_sdata_00201C1C);
     }
     fov = game_main_sbss_00201E90;
-    gs_packet_bss_002F1510[0] = gs_packet_bss_002F1420[0] =
+    gs_dbuff.draw1.scissor1 = gs_dbuff.draw0.scissor1 =
             0x27F0000 | ((u64)(fov) << 32) | ((u64)(448.0f - fov - 1.0f) << 48);
     sceVu0CopyMatrix(&game_main_bss_002F18C0, &D_00222950);
     sceVu0CopyMatrix(&game_main_bss_002F1900, &D_002229D0);

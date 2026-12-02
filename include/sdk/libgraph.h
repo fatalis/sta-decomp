@@ -39,41 +39,71 @@ typedef struct {
 
 #define SCE_GIF_CLEAR_TAG(tp) (*(u_long128 *)(tp) = 0)
 
+/* GS registers as records (eestruct.h), for the members written field by field. */
 typedef struct {
     unsigned long long FBP : 9;
     unsigned long long FBW : 6;
     unsigned long long PSM : 5;
-    unsigned long long pad20 : 12;
+    unsigned long long p0 : 12;
     unsigned long long DBX : 11;
     unsigned long long DBY : 11;
-    unsigned long long pad54 : 10;
-} sceGsDispfb;
+    unsigned long long p1 : 10;
+} tGS_DISPFB2;
 
 typedef struct {
     unsigned long long FBP : 9;
-    unsigned long long pad09 : 7;
+    unsigned long long p0 : 7;
     unsigned long long FBW : 6;
-    unsigned long long pad22 : 2;
+    unsigned long long p1 : 2;
     unsigned long long PSM : 6;
-    unsigned long long pad30 : 2;
+    unsigned long long p2 : 2;
     unsigned long long FBMSK : 32;
-} sceGsFrame;
+} tGS_FRAME_1;
+
+typedef struct {
+    unsigned long long ZBP : 9;
+    unsigned long long p0 : 15;
+    unsigned long long PSM : 4;
+    unsigned long long p1 : 4;
+    unsigned long long ZMSK : 1;
+    unsigned long long p2 : 31;
+} tGS_ZBUF_1;
+
+typedef struct {
+    unsigned long long OFX : 16;
+    unsigned long long p0 : 16;
+    unsigned long long OFY : 16;
+    unsigned long long p1 : 16;
+} tGS_XYOFFSET_1;
+
+typedef struct {
+    unsigned long long PRIM : 3;
+    unsigned long long IIP : 1;
+    unsigned long long TME : 1;
+    unsigned long long FGE : 1;
+    unsigned long long ABE : 1;
+    unsigned long long AA1 : 1;
+    unsigned long long FST : 1;
+    unsigned long long CTXT : 1;
+    unsigned long long FIX : 1;
+    unsigned long long p0 : 53;
+} tGS_PRIM;
 
 typedef struct {
     unsigned long pmode;
     unsigned long smode2;
-    unsigned long dispfb;
+    tGS_DISPFB2 dispfb;
     unsigned long display;
     unsigned long bgcolor;
 } sceGsDispEnv;
 
 /* each GS register value is followed by its register address */
 typedef struct {
-    unsigned long frame1;
+    tGS_FRAME_1 frame1;
     unsigned long frame1addr;
-    unsigned long zbuf1;
+    tGS_ZBUF_1 zbuf1;
     unsigned long zbuf1addr;
-    unsigned long xyoffset1;
+    tGS_XYOFFSET_1 xyoffset1;
     unsigned long xyoffset1addr;
     unsigned long scissor1;
     unsigned long scissor1addr;
@@ -90,7 +120,7 @@ typedef struct {
 typedef struct {
     unsigned long testa;
     unsigned long testaaddr;
-    unsigned long prim;
+    tGS_PRIM prim;
     unsigned long primaddr;
     unsigned long rgbaq;
     unsigned long rgbaqaddr;

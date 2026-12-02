@@ -30,7 +30,7 @@ void sceGsSetDefDBuff(
     zbp = sceGszbufaddr(psm, w, h);
     if ((gp->sceGsInterMode == 1 && gp->sceGsFFMode == 1) || gp->sceGsInterMode == 0) {
         fbp = zbp >> 1;
-        ((sceGsDispfb *)&db->disp[1].dispfb)->FBP = fbp;
-        ((sceGsFrame *)&db->draw0.frame1)->FBP = zbp >> 1;
+        db->disp[1].dispfb.FBP = fbp;
+        db->draw0.frame1.FBP = zbp >> 1;
     }
 }

@@ -129,8 +129,8 @@ void Player_DrawWeapon(Actor *o) {
     game_settings.unk_40_4 = 1;
     Mdl_SetLayerTex(h, c, 5, 0);
     GsPkt_BeginAD();
-    GsPkt_SetReg(0x40, gs_packet_bss_002F1420[0]);
-    GsPkt_SetReg(0x41, gs_packet_bss_002F1420[0]);
+    GsPkt_SetReg(0x40, gs_dbuff.draw0.scissor1);
+    GsPkt_SetReg(0x41, gs_dbuff.draw0.scissor1);
     GsPkt_Flush();
     Mdl_DrawLitWrap(s1, NULL, &x->center, &s1->bones[1].base, 0, 2);
     Fog_ApplyDefault();
