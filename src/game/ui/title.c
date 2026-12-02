@@ -224,7 +224,7 @@ void Title_PlayOpening(MenuEvent *ev) {
         GsPkt_EndLayer();
         Movie_Play("cdrom0:\\TARGET\\OPENING.PSS;1");
         GsPkt_SetLayer(5, 0);
-        ev->unk_14.f.b3 = 1;
+        ev->flags.f.skip_overlays = 1;
     }
 }
 
@@ -452,7 +452,7 @@ static void TitleMenu_Open(MenuEvent *ev) {
     case MENU_EV_ENTER:
         title_menu.time = 0;
         title_menu.state = 0;
-        if (ev->unk_14.f.b5) {
+        if (ev->flags.f.early_start) {
             title_exit.unk_0 = 0;
         } else {
             title_exit.unk_0 = 0x7F;
@@ -599,7 +599,7 @@ void Title_PlayPrologue(MenuEvent *ev) {
         GsPkt_EndLayer();
         Movie_Play("cdrom0:\\TARGET\\PROLOGUE.PSS;1");
         GsPkt_SetLayer(5, 0);
-        ev->unk_14.f.b3 = 1;
+        ev->flags.f.skip_overlays = 1;
         title_prologue_pending = 0;
     }
 }

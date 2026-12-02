@@ -493,7 +493,7 @@ s32 Mdl_ClipFrustum(Mtx *mtx, Vec *sphere, Vec *dir, MdlClipPlanes *planes, MdlC
     radius = sphere->w;
     t0 = 0.0f;
     clipped = 0;
-    if (game_settings.unk_40_3) {
+    if (game_settings.no_frustum_cull) {
         return 2;
     }
 
@@ -685,7 +685,7 @@ void Mdl_DrawWithOverlay(MdlRes *res, MdlInst *inst, MdlFrame *frame, Vec *light
     Vec dir;
     MdlOverlay overlay;
 
-    if (game_settings.unk_40_6) {
+    if (game_settings.no_overlay) {
         return;
     }
 
@@ -706,7 +706,7 @@ void Mdl_DrawWithOverlay(MdlRes *res, MdlInst *inst, MdlFrame *frame, Vec *light
     view_dir.y = view_mtx.m[0].y * dir.x + view_mtx.m[1].y * dir.y + view_mtx.m[2].y * dir.z;
     view_dir.z = view_mtx.m[0].z * dir.x + view_mtx.m[1].z * dir.y + view_mtx.m[2].z * dir.z;
     sceVu0Normalize(&view_dir, &view_dir);
-    view_dir.w = 2.0f * (game_settings.unk_40_3 ? 500.0f : res->center.w);
+    view_dir.w = 2.0f * (game_settings.no_frustum_cull ? 500.0f : res->center.w);
     norm_x = tanf(1.5f * (3.1415927f * game_settings.fov) / 360.0f);
     cot = 1.0f / norm_x;
     cot_sq = cot * cot;
@@ -719,7 +719,7 @@ void Mdl_DrawWithOverlay(MdlRes *res, MdlInst *inst, MdlFrame *frame, Vec *light
     planes.side_z = norm_x;
     planes.top_z = 0.7f * norm_y;
     clip.far = proj_far;
-    if (game_settings.unk_40_3) {
+    if (game_settings.no_frustum_cull) {
         vis = 2;
     } else {
         vis = Mdl_ClipFrustum(&frame->bones[1].m, &res->center, &view_dir, &planes, &clip);
@@ -824,7 +824,7 @@ void Mdl_DrawMeshes(MdlRes *res, MdlInst *inst, MdlFrame *frame, MdlDrawMode mod
 
     mode_copy = mode;
     vu1_mesh_inside_addr = vu1_mesh_clip_addr;
-    if (!game_settings.unk_40_1 && !(mode_copy.unk_0_7 | mode_copy.unk_1_3 | mode_copy.unk_1_4) &&
+    if (!game_settings.force_clip && !(mode_copy.unk_0_7 | mode_copy.unk_1_3 | mode_copy.unk_1_4) &&
             res->allow_noclip) {
         vu1_mesh_inside_addr = vu1_mesh_noclip_addr;
     }
@@ -834,7 +834,7 @@ void Mdl_DrawMeshes(MdlRes *res, MdlInst *inst, MdlFrame *frame, MdlDrawMode mod
     }
 
     if (res->motion_count == 0) {
-        if (game_settings.unk_40_3) {
+        if (game_settings.no_frustum_cull) {
             vis = 2;
         } else {
             sceVu0CopyVector(&center, &res->center);
@@ -877,7 +877,7 @@ void Mdl_DrawMeshes(MdlRes *res, MdlInst *inst, MdlFrame *frame, MdlDrawMode mod
             ptr += 0x10;
             if (geom->has_bounds) {
                 if (mesh_vis == 2) {
-                    if (game_settings.unk_40_3) {
+                    if (game_settings.no_frustum_cull) {
                         mesh_vis = 2;
                     } else {
                         sceVu0CopyVector(&bounds, &geom->bounds);
@@ -947,13 +947,13 @@ void Mdl_DrawMeshesB(MdlRes *res, MdlInst *inst, MdlFrame *frame, MdlDrawMode mo
     flags.pabe = 0;
     flags.fog = 1;
     flags.light_tex_pass = 0;
-    flags.antialias = game_settings.unk_40_4;
+    flags.antialias = game_settings.antialias;
     flags.translucent = 0;
     flags.no_light_tex = mode.blend.no_light_tex;
     if (inst->hide_frames == 0) {
         mode_copy = mode;
         vu1_mesh_inside_addr = vu1_mesh_clip_addr;
-        if (!game_settings.unk_40_1 &&
+        if (!game_settings.force_clip &&
                 !(mode_copy.unk_0_7 | mode_copy.unk_1_3 | mode_copy.unk_1_4) && res->allow_noclip) {
             vu1_mesh_inside_addr = vu1_mesh_noclip_addr;
         }
@@ -963,7 +963,7 @@ void Mdl_DrawMeshesB(MdlRes *res, MdlInst *inst, MdlFrame *frame, MdlDrawMode mo
         }
 
         if (res->motion_count == 0 && !inst->no_cull) {
-            if (game_settings.unk_40_3) {
+            if (game_settings.no_frustum_cull) {
                 vis = 2;
             } else {
                 sceVu0CopyVector(&center, &res->center);
@@ -1010,7 +1010,7 @@ void Mdl_DrawMeshesB(MdlRes *res, MdlInst *inst, MdlFrame *frame, MdlDrawMode mo
                 ptr += 0x10;
                 if (geom->has_bounds) {
                     if (mesh_vis == 2) {
-                        if (game_settings.unk_40_3) {
+                        if (game_settings.no_frustum_cull) {
                             mesh_vis = 2;
                         } else {
                             sceVu0CopyVector(&bounds, &geom->bounds);
@@ -1082,7 +1082,7 @@ void Mdl_DrawMesh(
     flags.pabe = 0;
     flags.fog = 1;
     flags.light_tex_pass = 0;
-    flags.antialias = game_settings.unk_40_4;
+    flags.antialias = game_settings.antialias;
     idx = translucent;
     flags.translucent = idx;
     if (inst->hide_frames) {
@@ -1091,7 +1091,7 @@ void Mdl_DrawMesh(
 
     mode_copy = mode;
     vu1_mesh_inside_addr = vu1_mesh_clip_addr;
-    if (!game_settings.unk_40_1 && !(mode_copy.unk_0_7 | mode_copy.unk_1_3 | mode_copy.unk_1_4) &&
+    if (!game_settings.force_clip && !(mode_copy.unk_0_7 | mode_copy.unk_1_3 | mode_copy.unk_1_4) &&
             res->allow_noclip) {
         vu1_mesh_inside_addr = vu1_mesh_noclip_addr;
     }
@@ -1125,7 +1125,7 @@ void Mdl_DrawMesh(
 
     ptr += 0x10;
     if (geom->has_bounds) {
-        if (game_settings.unk_40_3) {
+        if (game_settings.no_frustum_cull) {
             vis = 2;
         } else {
             sceVu0CopyVector(&bounds, &geom->bounds);
@@ -1192,7 +1192,7 @@ void Mdl_DrawBoneMesh(MdlRes *res, MdlInst *inst, MdlFrame *frame, s32 bone, Mdl
     flags.pabe = 0;
     flags.fog = 1;
     flags.light_tex_pass = 0;
-    flags.antialias = game_settings.unk_40_4;
+    flags.antialias = game_settings.antialias;
     flags.translucent = 0;
     vis = 2;
     if (inst->hide_frames != 0) {
@@ -1201,7 +1201,7 @@ void Mdl_DrawBoneMesh(MdlRes *res, MdlInst *inst, MdlFrame *frame, s32 bone, Mdl
 
     mode_copy = mode;
     vu1_mesh_inside_addr = vu1_mesh_clip_addr;
-    if (!game_settings.unk_40_1) {
+    if (!game_settings.force_clip) {
         if ((mode_copy.unk_0_7 | mode_copy.unk_1_3 | mode_copy.unk_1_4) == 0 && res->allow_noclip) {
             vu1_mesh_inside_addr = vu1_mesh_noclip_addr;
         }
@@ -1231,7 +1231,7 @@ void Mdl_DrawBoneMesh(MdlRes *res, MdlInst *inst, MdlFrame *frame, s32 bone, Mdl
     Mdl_SetTestMode(mode);
     ptr += 0x10;
     if (geom->has_bounds) {
-        if (game_settings.unk_40_3) {
+        if (game_settings.no_frustum_cull) {
             vis = 2;
         } else {
             sceVu0CopyVector(&bounds, &geom->bounds);
@@ -1311,7 +1311,7 @@ static void Mdl_UploadBone(
     mode_qw.w[0] = mode_bits;
     mode_qw.w[1] = 0;
     mode_qw.w[2] = 0;
-    mode_qw.w[3] = (game_settings.unk_41_3 ? 0 : 4) | (game_settings.unk_40_1 ? 8 : 0);
+    mode_qw.w[3] = (game_settings.unk_41_3 ? 0 : 4) | (game_settings.force_clip ? 8 : 0);
     pkt[0].q = tag.q;
     pkt[1].q = mode_qw.q;
     vec = &frame->bones[bone].unk_100;
@@ -1390,7 +1390,8 @@ static void Mdl_UploadMeshBones(
     mode_qw.w[0] = mode_bits;
     mode_qw.w[1] = geom->morph_count;
     mode_qw.w[2] = geom->unk_E_3;
-    mode_qw.w[3] = bone_count | (game_settings.unk_41_3 ? 0 : 4) | (game_settings.unk_40_1 ? 8 : 0);
+    mode_qw.w[3] =
+            bone_count | (game_settings.unk_41_3 ? 0 : 4) | (game_settings.force_clip ? 8 : 0);
     ((u128 *)pkt)[0] = tag.q;
     ((u128 *)pkt)[1] = mode_qw.q;
     sceVu0CopyVector(&(frame->bones + 1)[geom->bone].unk_100, &default_light_bone);
@@ -1427,7 +1428,7 @@ static void Mdl_EmitBatchesPerMaterial(MdlMeshHeader *geom, MdlBoundedBatch *bat
             cur_vis = vis;
             batch = &batches[i].batch;
             if (cur_vis == 2) {
-                if (game_settings.unk_40_3) {
+                if (game_settings.no_frustum_cull) {
                     cur_vis = 2;
                 } else {
                     sceVu0CopyVector(&bounds, &batches[i].bounds);
@@ -1523,7 +1524,7 @@ static void Mdl_EmitBatchesCulled(MdlMeshHeader *geom, MdlBoundedBatch *batches,
             batch = &batches[i].batch;
             cur_vis = vis;
             if (vis == 2) {
-                if (game_settings.unk_40_3) {
+                if (game_settings.no_frustum_cull) {
                     cur_vis = 2;
                 } else {
                     sceVu0CopyVector(&bounds, &batches[i].bounds);

@@ -34,7 +34,7 @@ typedef union {
         u8 pabe : 1;
         u8 fog : 1;
         u8 light_tex_pass : 1; /* a second pass with the GIF tags of mdl_light_tex_giftags */
-        u8 antialias : 1; /* game_settings.unk_40_4, off when translucent */
+        u8 antialias : 1; /* game_settings.antialias, off when translucent */
         u8 translucent : 1;
         u8 no_light_tex : 1;
         u8 unk_1_1 : 7;

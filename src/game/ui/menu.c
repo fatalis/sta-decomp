@@ -492,7 +492,7 @@ void Menu_Draw(void) {
     GsPkt_Flush();
     Menu_DrawDim(menu_current != MENU_HUD && menu_current != MENU_GAME_OVER, &menu_dim_alpha, 0.0f,
             64.0f, 4.0f);
-    Menu_DrawDim(menu_event.unk_14.f.b4, &menu_flag_dim_alpha, 0.0f, 128.0f, 2.0f);
+    Menu_DrawDim(menu_event.flags.f.dim, &menu_flag_dim_alpha, 0.0f, 128.0f, 2.0f);
     if (menu_bg_handlers[menu_current] != NULL) {
         menu_draw_state[2] = 0;
         menu_draw_state[3] = 0;
@@ -510,7 +510,7 @@ void Menu_Draw(void) {
         Ui_FlushSprites();
     }
 
-    if (!menu_event.unk_14.f.b3) {
+    if (!menu_event.flags.f.skip_overlays) {
         Menu_DrawDim(menu_event.dialog, &menu_dialog_dim_alpha, 0.0f, 64.0f, 4.0f);
         if (menu_event.dialog) {
             menu_draw_handlers[0](&menu_event);
@@ -531,7 +531,7 @@ void Menu_Draw(void) {
             Ui_FlushSprites();
         }
     } else {
-        menu_event.unk_14.f.b3 = 0;
+        menu_event.flags.f.skip_overlays = 0;
     }
 
     GsPkt_EndLayer();
@@ -589,7 +589,7 @@ void Menu_Open(u8 menu) {
     menu_event.se_volume = SE_VOLUME_MAX;
     menu_event.request = MENU_NONE;
     menu_event.help = 0;
-    menu_event.unk_14.w = 0;
+    menu_event.flags.w = 0;
     Ui_SetAlphaClamped(0x80);
     Hud_Reset(&menu_event);
     GameOver_Reset(&menu_event);
@@ -682,7 +682,7 @@ static void Menu_DrawDim(s32 on, f32 *alpha, f32 min, f32 max, f32 step) {
 static void Menu_UpdateExitFade(MenuEvent *ev) {
     UiColor col = { 0 };
 
-    if (ev->unk_14.f.b2) {
+    if (ev->flags.f.load_game) {
         menu_exit_fade += 4.0f;
         if (menu_exit_fade > 128.0f) {
             MenuStack_Clear();
@@ -694,9 +694,9 @@ static void Menu_UpdateExitFade(MenuEvent *ev) {
             menu_swing_angles[2] = -2.89f;
             menu_swing_angles[1] = -2.89f;
             menu_swing_angles[0] = -2.89f;
-            menu_event.unk_14.f.b2 = 0;
+            menu_event.flags.f.load_game = 0;
         }
-    } else if (menu_event.unk_14.f.b0) {
+    } else if (menu_event.flags.f.exit_to_title) {
         menu_exit_fade += 4.0f;
         if (menu_exit_fade > 128.0f) {
             MenuStack_Clear();
@@ -707,9 +707,9 @@ static void Menu_UpdateExitFade(MenuEvent *ev) {
             menu_swing_angles[2] = -2.89f;
             menu_swing_angles[1] = -2.89f;
             menu_swing_angles[0] = -2.89f;
-            menu_event.unk_14.f.b0 = 0;
+            menu_event.flags.f.exit_to_title = 0;
         }
-    } else if (menu_event.unk_14.f.b1) {
+    } else if (menu_event.flags.f.exit_demo) {
         menu_exit_fade += 4.0f;
         if (menu_exit_fade > 128.0f) {
             MenuStack_Clear();
@@ -718,7 +718,7 @@ static void Menu_UpdateExitFade(MenuEvent *ev) {
             menu_swing_angles[2] = -2.89f;
             menu_swing_angles[1] = -2.89f;
             menu_swing_angles[0] = -2.89f;
-            menu_event.unk_14.f.b0 = 0;
+            menu_event.flags.f.exit_to_title = 0;
         }
     } else {
         menu_exit_fade -= 4.0f;

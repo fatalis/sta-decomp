@@ -80,7 +80,7 @@ typedef struct ActorCtl {
     u32 pickup_reach : 4; /* frames of the hand moving to the item, up to 15 */
     u32 pickup_return : 4; /* frames of the hand coming back */
     u32 climb_time : 6; /* Player_UpdateClimb runs while it is non-zero */
-    u32 unk_39F_4 : 1;
+    u32 wall_climb : 1; /* pushed up a climbable wall (types 0xC, 0xD; Player_CheckFrontWall) */
     u32 climb_off_time : 3;
     u16 free_move : 1; /* Player_UpdateFreeMove runs while it is set */
     u16 unk_3A0_1 : 6;
@@ -197,11 +197,12 @@ typedef struct ActorBody {
 
 /* One body part; the table follows the body. */
 typedef struct ActorPart {
-    Vec unk_0;
-    Vec unk_10;
-    Mtx unk_20;
-    Vec unk_60;
-    Vec unk_70;
+    Vec hit_pos; /* the hit capsule's start this frame (Actor_UpdateTransform); w: its radius */
+    Vec hit_axis; /* its unit axis; w: its length */
+    Vec prev_hit_pos; /* hit_pos and hit_axis last frame */
+    Vec prev_hit_axis;
+    Vec attack_seg[2]; /* the attack segment this frame (Combat_CheckAttackHits) */
+    Vec prev_attack_seg[2]; /* and last frame */
     Vec collider_start; /* .w is the radius */
     Vec collider_end;
     Vec detach_pos;
@@ -220,7 +221,19 @@ typedef struct ActorPart {
     u8 pad_154[0x8];
     u16 value; /* starts as the def's value */
     u8 unk_15E[0x2];
-    Flags8 unk_160;
+    union {
+        u8 b;
+        struct {
+            u8 broken : 1; /* Enemy_BreakPart: no collider, no hits (and its child parts) */
+            u8 shared_sfx : 1; /* sfx came from the global effect bank, not the enemy's own file */
+            u8 hidden : 1; /* not drawn (broken off) */
+            u8 b3 : 1;
+            u8 b4 : 1;
+            u8 b5 : 1;
+            u8 b6 : 1;
+            u8 b7 : 1;
+        } f;
+    } part_flags;
     u8 unk_161[0x3];
     struct FxInstance *sfx; /* the part definition's effect (Enemy_LoadSfx) */
     u8 unk_168[0x8];
@@ -324,8 +337,8 @@ typedef struct ActorDef {
 } ActorDef;
 
 typedef struct {
-    Vec unk_0;
-    Vec unk_10;
+    Vec hit_pos; /* the hit capsule in bone space (ActorPart.hit_pos); w: its radius */
+    Vec hit_axis; /* its far end in bone space */
     u16 max_value;
     u16 unk_22;
     s16 motion_base;
@@ -480,7 +493,7 @@ typedef struct Actor {
     s32 def_offset; /* offsets into the data, from here */
     s32 motions_offset;
     s32 part_def_offsets[24];
-    s32 unk_78;
+    s32 mesh_count; /* the model's (EnemyData_Parse); the drawers and Enemy_BreakPart loop over it */
     s32 part_count;
     u8 detached_count;
     u8 collider_count;

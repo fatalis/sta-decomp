@@ -1056,6 +1056,7 @@ A certainty change without a rename is logged the same way.
 | 2026-12-02 | `00186FD0` | `Menu_DrawSwingList1` -> `Menu_DrawSwingLeft`, 2 -> 2 | draws the res.mnu frame piece by where it sits (list 1, MENU_SWING_LEFT) [guess] |
 | 2026-12-02 | `00186F20` | `Menu_DrawSwingList2` -> `Menu_DrawSwingTopLeft`, 2 -> 2 | draws the res.mnu frame piece by where it sits (list 2, MENU_SWING_TOP_LEFT) [guess] |
 | 2026-12-02 | `00186E70` | `Menu_DrawSwingList3` -> `Menu_DrawSwingTopRight`, 2 -> 2 | draws the res.mnu frame piece by where it sits (list 3, MENU_SWING_TOP_RIGHT) [guess] |
+| 2026-12-02 | `0013BA70` | `Actor_IsFlag1Clear` -> `Actor_IsPartIntact`, 1 -> 2 | returns !part->part_flags.broken; projectiles skip broken parts |
 
 ## Functions
 
@@ -1221,7 +1222,7 @@ A certainty change without a rename is logged the same way.
 | `0013B950` | Combat_UpdateAttackWrap | 0 |  |
 | `0013B960` | Actor_Translate | 1 |  |
 | `0013BA60` | Combat_ProcessHitWrap | 0 |  |
-| `0013BA70` | Actor_IsFlag1Clear | 1 |  |
+| `0013BA70` | Actor_IsPartIntact | 2 | true while the part is not broken (ActorPart.part_flags.broken) |
 | `0013BA90` | Actor_CanTarget | 0 |  |
 | `0013BB70` | Actor_UpdateAllVisibility | 0 |  |
 | `0013BBC0` | Actors_UpdateAll | 1 |  |

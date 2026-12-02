@@ -140,7 +140,7 @@ void DemoEnd_Update(MenuEvent *ev) {
             break;
         case 5:
             Strm_Stop();
-            ev->unk_14.f.b1 = 1;
+            ev->flags.f.exit_demo = 1;
             break;
         }
     }
@@ -148,5 +148,5 @@ void DemoEnd_Update(MenuEvent *ev) {
 
 const s32 demo_end_stream_file[0x44] = { 0x5241545c, 0x5c544547, 0x5f415453, 0x412e4f47, 0x5844, 0,
     0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-    (s32)text_start, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-    0, 0, 0, 0, 0, 0 };
+    (s32)text_start, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+    0, 0, 0, 0, 0 };

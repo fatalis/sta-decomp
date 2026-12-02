@@ -213,7 +213,7 @@ typedef struct {
     u16 id; /* MapObj_DropItem's id */
     u8 pad_1E[2];
     u8 b0 : 1; /* only placed while Save_GetNewGamePlus() is set */
-    u8 b1 : 1;
+    u8 own_transform : 1; /* the item keeps exactly this transform (Obj3D.opts.own_transform) */
     u8 b2 : 6;
     u8 pad_21;
     u16 visibility_bit;

@@ -48,7 +48,7 @@ void Light_BuildModelLights(MdlLights *out, Vec *dir0, Vec *dir1, Vec *dir2, Vec
     out->dir[3][3] = dir3->w;
     sceVu0CopyVector(&out->col[3], col3);
     sceVu0CopyVector(&out->amb, ambient);
-    sceVu0CopyVector(&out->unk_90, extra);
+    sceVu0CopyVector(&out->extra_col, extra);
 }
 
 void Light_UpdateDefaultLights(void) {
@@ -75,7 +75,7 @@ void Light_UpdateDefaultLights(void) {
     default_lights.amb[1] = default_light_ambient[0].y;
     default_lights.amb[2] = default_light_ambient[0].z;
     default_lights.amb[3] = default_light_ambient[0].w;
-    sceVu0CopyVector(&default_lights.unk_90, &default_light_param);
+    sceVu0CopyVector(&default_lights.extra_col, &default_light_param);
 }
 
 Vec default_light_param = { 1.0f, 0.0f, 0.0f, 128.0f };

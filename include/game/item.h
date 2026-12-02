@@ -71,7 +71,7 @@ typedef struct ItemDefinition {
             u8 spell_inflict[6];
             u16 defense[6];
             u8 cast_delay;
-            u8 unk_57;
+            u8 spell_damage_div; /* the spell hits for the wearer's attack / this (0 loads as 1) */
             s16 sfx[2];
             s8 sfx_mesh[2][2];
         } armour_ex;
@@ -96,11 +96,11 @@ typedef struct {
     u16 mp_cost;
     u8 status[6]; /* armour resist or weapon inflict */
     u8 pad_16[2];
-    u16 unk_18[8];
+    u16 stats[8]; /* armour: stat_bonus[8]; weapon: two unread values, then attack[6] */
     u8 spell_inflict[6];
     u8 pad_2E[2];
     u16 defense[6];
-    u8 unk_3C;
+    u8 spell_damage_div;
     u8 unk_3D;
     u8 pad_3E[2];
 } ItemOverlay;

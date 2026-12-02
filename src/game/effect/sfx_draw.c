@@ -167,10 +167,10 @@ body: {
         sceVu0CopyVector(lights.col[1], &vec_zero);
         sceVu0CopyVector(lights.col[2], &vec_zero);
         sceVu0CopyVector(lights.col[3], &vec_zero);
-        lights.unk_90[0] = 1.0f;
-        lights.unk_90[1] = 1.0f;
-        lights.unk_90[2] = 1.0f;
-        lights.unk_90[3] = 1.0f;
+        lights.extra_col[0] = 1.0f;
+        lights.extra_col[1] = 1.0f;
+        lights.extra_col[2] = 1.0f;
+        lights.extra_col[3] = 1.0f;
         frame->lights = lights;
         pkt = GsPkt_Alloc(2);
         tag.q = 0;

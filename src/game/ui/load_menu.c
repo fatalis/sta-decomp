@@ -28,7 +28,7 @@ void LoadMenu_ReturnToList(MenuEvent *ev) {
 void LoadMenu_FinishLoad(MenuEvent *ev) {
     if (ev->buttons & PAD_CIRCLE) {
         ev->dialog = 2;
-        ev->unk_14.f.b2 = 1;
+        ev->flags.f.load_game = 1;
         load_slot_menu.flags.f.b0 = 0;
         Strm_SetFadeStep(-0x666);
         menu_cursors[SaveSys_GetPort()] = load_slot_menu.slot;

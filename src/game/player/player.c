@@ -241,7 +241,7 @@ void Player_DrawArms(Actor *actor) {
     MdlDrawMode part_mode;
     CollSegment seg;
 
-    saved_flag = game_settings.unk_40_3;
+    saved_flag = game_settings.no_frustum_cull;
     if (actor == NULL) {
         return;
     }
@@ -258,10 +258,10 @@ void Player_DrawArms(Actor *actor) {
         return;
     }
 
-    game_settings.unk_40_3 = 1;
+    game_settings.no_frustum_cull = 1;
     frame->lights = player_lights;
     mode = actor->def->draw_mode;
-    game_settings.unk_40_4 = 1;
+    game_settings.antialias = 1;
     Mdl_SetLayerSlot(inst, mode, 5, 0);
     GsPkt_BeginAD();
     GsPkt_SetReg(0x40, gs_dbuff.draw0.scissor1);
@@ -269,7 +269,7 @@ void Player_DrawArms(Actor *actor) {
     GsPkt_Flush();
     Mdl_UploadLightsCopy(frame, NULL, &res->center, &frame->bones[1].base, 0, 2);
     Fog_ApplyDefault();
-    for (i = 0; i < actor->unk_78; i++) {
+    for (i = 0; i < actor->mesh_count; i++) {
         def_idx = actor->bone_draw_parts[i];
         part_def = actor->part_defs[def_idx];
         if ((u32)i <= 1 || i == 15 || i == 29) {
@@ -282,7 +282,7 @@ void Player_DrawArms(Actor *actor) {
             part_mode = part_def->draw_mode;
         }
 
-        if (!part_mode.unk_0_3) {
+        if (!part_mode.no_pass3) {
             Mdl_DrawMesh(*(*inst)->res, *inst, frame, i, part_mode, 0);
         }
 
@@ -297,18 +297,18 @@ void Player_DrawArms(Actor *actor) {
             continue;
         }
 
-        if (part->unk_160.f.b2) {
+        if (part->part_flags.f.hidden) {
             continue;
         }
 
-        Seg_Init(&seg, (Vec *)part_def, &part_def->unk_10, part_def->unk_0.w);
+        Seg_Init(&seg, (Vec *)part_def, &part_def->hit_axis, part_def->hit_pos.w);
         Sfx_SetLine(part->sfx, &seg);
         Sfx_SetTransform(part->sfx, &frame->bones[i + 1].m);
     }
 
-    game_settings.unk_40_4 = 0;
+    game_settings.antialias = 0;
     GsPkt_CloseChain();
-    game_settings.unk_40_3 = saved_flag;
+    game_settings.no_frustum_cull = saved_flag;
     Mdl_FlushLayer();
 }
 
@@ -327,7 +327,7 @@ s32 Player_IsArmMeshShown(s32 mesh) {
         return 1;
     }
 
-    if (!arms->unk_A8.f.b0 || !arms->unk_A8.f.b7) {
+    if (!arms->state.f.loaded || !arms->state.f.visible) {
         return 1;
     }
 
@@ -488,8 +488,9 @@ void Player_UpdateArea(Actor *actor) {
             sceVu0InterVector(player_lights.col[1], lights->col[1], player_lights.col[1], 0.2f);
             sceVu0InterVector(player_lights.col[2], lights->col[2], player_lights.col[2], 0.2f);
             sceVu0InterVector(player_lights.col[3], lights->col[3], player_lights.col[3], 0.2f);
-            sceVu0InterVector(player_lights.unk_90, lights->unk_90, player_lights.unk_90, 0.2f);
-            player_lights.unk_90[3] = 127.9f;
+            sceVu0InterVector(
+                    player_lights.extra_col, lights->extra_col, player_lights.extra_col, 0.2f);
+            player_lights.extra_col[3] = 127.9f;
         }
     }
 
@@ -706,7 +707,7 @@ static inline void Player_StandOnInline(Actor *actor, ActorCtl *ctl, Vec *ground
 static inline void Player_ClimbPushInline(ActorCtl *ctl) {
     Vec pull;
 
-    if (!ctl->unk_39F_4) {
+    if (!ctl->wall_climb) {
         sceVu0SubVector(&pull, &player_climb_point, &ctl->body->pos);
         pull.w = 0.0f;
         sceVu0Normalize(&pull, &pull);
@@ -746,7 +747,7 @@ void PlayerProc_UpdateMove(Actor *actor) {
     if ((climb = ctl->climb_time) != 0) {
         if (climb < 15) {
             Player_ClimbPushInline(ctl);
-        } else if (!ctl->unk_39F_4) {
+        } else if (!ctl->wall_climb) {
             if (ctl->ground_hit.group_counts != 0) {
                 ctl->climb_time = 0;
             } else if (ctl->probe_hit.group_counts != 0) {
@@ -967,7 +968,7 @@ void PlayerProc_Update(Actor *actor, f32 dt) {
     Player_UpdateHandObjects(actor);
     if (actor != 0 && (((Flags8 *)actor)[0x5A0].b & 1) && ((Flags8 *)actor)[0x5A0].f.b2) {
         frame = Mdl_GetFrameData(actor->body->inst);
-        for (i = 0; i < actor->unk_78; i++) {
+        for (i = 0; i < actor->mesh_count; i++) {
             frame->bones[i + 1].flags.hidden = !Player_IsArmMeshShown(i);
         }
     }
@@ -1023,9 +1024,9 @@ static void Player_UpdateHandObjects(Actor *actor) {
     }
 
     if (other_obj != NULL) {
-        other_obj->unk_A8.f.b7 = 0;
-        other_obj->unk_A8.f.b2 = 1;
-        other_obj->unk_A9.f.b3 = 0;
+        other_obj->state.f.visible = 0;
+        other_obj->state.f.first_person = 1;
+        other_obj->opts.f.hand_bank = 0;
     }
 
     if (ctl->status->flags.f.b0) {
@@ -1034,25 +1035,25 @@ static void Player_UpdateHandObjects(Actor *actor) {
         active_obj = ctl->weapon_r_obj;
     }
 
-    if (active_obj != NULL && active_obj->unk_A8.f.b0) {
+    if (active_obj != NULL && active_obj->state.f.loaded) {
         if (ctl->arm_state == 0) {
-            active_obj->unk_A8.f.b7 = 0;
+            active_obj->state.f.visible = 0;
         } else {
-            active_obj->unk_A8.f.b7 = 1;
+            active_obj->state.f.visible = 1;
         }
 
-        active_obj->unk_A8.f.b2 = 1;
-        if (!active_obj->unk_A9.f.b3 && !Snd_RequestHandBank()) {
-            active_obj->unk_A9.f.b3 = 1;
+        active_obj->state.f.first_person = 1;
+        if (!active_obj->opts.f.hand_bank && !Snd_RequestHandBank()) {
+            active_obj->opts.f.hand_bank = 1;
         }
     }
 
     other_obj = ctl->arms_obj;
     if (other_obj != NULL) {
-        other_obj->unk_A8.f.b7 = 1;
-        other_obj->unk_A8.f.b2 = 1;
-        other_obj->unk_A9.f.b0 = 1;
-        other_obj->unk_A9.f.b3 = 0;
+        other_obj->state.f.visible = 1;
+        other_obj->state.f.first_person = 1;
+        other_obj->opts.f.skip_bones = 1;
+        other_obj->opts.f.hand_bank = 0;
     }
 
     ctl->weapon_type = Item_GetType(Equip_GetSlotItem(ctl->status->flags.f.b0));
@@ -1196,12 +1197,12 @@ void Player_CastSpell(Actor *actor) {
                 Sfx_SetTransform(ctl->spell_sfx, &mtx);
                 Sfx_SetOwner(ctl->spell_sfx, actor);
                 memset(&attack, 0, sizeof(attack));
-                attack.hit.damage[0] = ctl->attack[0] / items[ring].armour_ex.unk_57;
-                attack.hit.damage[1] = ctl->attack[1] / items[ring].armour_ex.unk_57;
-                attack.hit.damage[2] = ctl->attack[2] / items[ring].armour_ex.unk_57;
-                attack.hit.damage[3] = ctl->attack[3] / items[ring].armour_ex.unk_57;
-                attack.hit.damage[4] = ctl->attack[4] / items[ring].armour_ex.unk_57;
-                attack.hit.damage[5] = ctl->attack[5] / items[ring].armour_ex.unk_57;
+                attack.hit.damage[0] = ctl->attack[0] / items[ring].armour_ex.spell_damage_div;
+                attack.hit.damage[1] = ctl->attack[1] / items[ring].armour_ex.spell_damage_div;
+                attack.hit.damage[2] = ctl->attack[2] / items[ring].armour_ex.spell_damage_div;
+                attack.hit.damage[3] = ctl->attack[3] / items[ring].armour_ex.spell_damage_div;
+                attack.hit.damage[4] = ctl->attack[4] / items[ring].armour_ex.spell_damage_div;
+                attack.hit.damage[5] = ctl->attack[5] / items[ring].armour_ex.spell_damage_div;
                 attack.hit.inflict[0] = items[ring].armour_ex.spell_inflict[0];
                 attack.hit.inflict[1] = items[ring].armour_ex.spell_inflict[1];
                 attack.hit.inflict[2] = items[ring].armour_ex.spell_inflict[2];
@@ -1330,11 +1331,11 @@ static void Player_UpdatePickup(Actor *actor, PlayerInput *input) {
         return;
     }
 
-    if (target->unk_A8.f.b1) {
+    if (target->state.f.loading) {
         goto ret;
     }
 
-    if (target->unk_A8.f.b0) {
+    if (target->state.f.loaded) {
         goto go;
     }
 
@@ -1358,7 +1359,7 @@ go:
             return;
         }
 
-        if (target->pool == 2 && target->unk_A9.f.b2) {
+        if (target->pool == 2 && target->opts.f.spawned) {
             if (!ctl->pickup_put_back) {
                 area_id = &(*target->area)->id;
                 MapState_SetField(
@@ -1572,7 +1573,7 @@ static s32 Player_CheckFrontWall(void) {
                     player_climb_normal.w = 1.0f;
                     sceVu0CopyVector(&player_climb_point, coll_hit.contact[0]);
                     ctl->climb_time = 1;
-                    ctl->unk_39F_4 = 1;
+                    ctl->wall_climb = 1;
                     ctl->climb_off_time = 0;
 
                     return 1;
@@ -1631,7 +1632,7 @@ static s32 Player_CheckLedge(void) {
             }
 
             ctl->climb_time = 1;
-            ctl->unk_39F_4 = 0;
+            ctl->wall_climb = 0;
             ctl->climb_off_time = 0;
             sceVu0CopyVector(&player_climb_normal, &seg[1]);
             sceVu0CopyVector(&player_climb_point, hit.contact[0]);
@@ -1657,11 +1658,11 @@ static void Player_UpdateWeaponInput(Actor *actor, PlayerInput *input) {
             hand_obj = ctl->weapon_r_obj;
         }
 
-        if (hand_obj->unk_A8.f.b1) {
+        if (hand_obj->state.f.loading) {
             goto ret;
         }
 
-        if (hand_obj->unk_A8.f.b0) {
+        if (hand_obj->state.f.loaded) {
             goto go;
         }
 
@@ -2454,7 +2455,7 @@ static void Player_UpdateClimb(Actor *actor, PlayerInput *input, f32 dt) {
         sceVu0AddVector(&ctl->pos, &step, &ctl->pos);
     }
 
-    if (ctl->unk_39F_4) {
+    if (ctl->wall_climb) {
         if (ctl->climb_time < 10) {
             sceVu0ScaleVector(&push_off, &player_climb_normal, 120.0f);
             sceVu0AddVector(&ctl->velocity, &push_off, &ctl->velocity);
@@ -2469,7 +2470,7 @@ static void Player_UpdateClimb(Actor *actor, PlayerInput *input, f32 dt) {
             sceVu0ScaleVector(&push_in_slow, &player_climb_normal, -50.0f);
             sceVu0AddVector(&ctl->velocity, &push_in_slow, &ctl->velocity);
             if (ctl->climb_time > 0x3C) {
-                ctl->unk_39F_4 = 0;
+                ctl->wall_climb = 0;
             }
         }
 
@@ -3290,10 +3291,10 @@ static void Player_StartGunMotion(u8 motion) {
             speed = 2.0f;
             obj = ctl->weapon_r_obj;
             if (obj != NULL) {
-                Flags8 *obj_flags = &obj->unk_A8;
+                Obj3DState *obj_flags = &obj->state;
 
-                if (!obj_flags->f.b5) {
-                    obj_flags->f.b5 = 1;
+                if (!obj_flags->f.motion_done) {
+                    obj_flags->f.motion_done = 1;
                 }
             }
 
@@ -3707,7 +3708,7 @@ s32 Player_TraceAttack(ActorPart *part, Attack *attack) {
     MapObjArea ***area_it;
     MapObjArea ***area_it2;
 
-    Coll_ClosestPointB((Vec *)&ray, &part->unk_60, &part->unk_20.m[2]);
+    Coll_ClosestPointB((Vec *)&ray, &part->prev_attack_seg[0], &part->attack_seg[0]);
     for (i = 0, area_it = map_areas; i < 2; i++, area_it++) {
         if (*area_it != 0) {
             area = **area_it;
@@ -3721,7 +3722,7 @@ s32 Player_TraceAttack(ActorPart *part, Attack *attack) {
         }
     }
 
-    ray = *(CollSegment *)&part->unk_20.m[2];
+    ray = *(CollSegment *)&part->attack_seg[0];
     for (i = 0, area_it2 = map_areas; i < 2; i++, area_it2++) {
         if (*area_it2 != 0 && **area_it2 != 0 &&
                 MapColl_RayCastAll(**area_it2, &coll_hit, &ray, 2, 1) != 0) {
@@ -4023,7 +4024,7 @@ s32 Player_ApplyDamage(s32 damage, s32 flash, s32 vibrate, s32 hurt_se) {
         }
     }
 
-    ctl->unk_39F_4 = 0;
+    ctl->wall_climb = 0;
     ctl->climb_time = 0;
 
     return ctl->status->summary.hp;

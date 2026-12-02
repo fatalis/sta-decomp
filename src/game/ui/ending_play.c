@@ -20,7 +20,7 @@ void Ending_PlayMovie(MenuEvent *ev) {
         GsPkt_EndLayer();
         Ending_PlayStaffRoll();
         GsPkt_SetLayer(5, 0);
-        ev->unk_14.f.b3 = 1;
+        ev->flags.f.skip_overlays = 1;
     }
 }
 

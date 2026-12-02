@@ -127,8 +127,8 @@ void Enemy_UpdatePartStat(Actor *actor, u8 idx) {
 
     idx_b = idx;
     part = &actor->parts[idx];
-    part->unk_160.f.b0 = 0;
-    part->unk_160.f.b2 = 0;
+    part->part_flags.f.broken = 0;
+    part->part_flags.f.hidden = 0;
     max = actor->part_defs[idx]->max_value;
     Enemy_ClampPartValueInline(&actor->parts[idx], max, max);
     part = &actor->parts[idx_b];
@@ -184,17 +184,18 @@ void Enemy_BreakPart(Actor *actor, u8 hit_part, s32 flag) {
     part_def_ref = &actor->part_defs[hp_part];
     part = &actor->parts[hp_part];
     actor->enemy.revealed = 1;
-    part->unk_160.f.b0 = 1;
-    part->unk_160.f.b2 = 1;
+    part->part_flags.f.broken = 1;
+    part->part_flags.f.hidden = 1;
     bones = actor->body->ctl.frame->bones;
-    for (i = 1; i < (u32)actor->unk_78 + 1; i++) {
+    for (i = 1; i < (u32)actor->mesh_count + 1; i++) {
         bone = &bones[i];
         child_part = actor->bone_parts[bone->index];
         parent_part = actor->bone_parts[bones[bone->parent].index];
-        if (parent_part != 0xFF && child_part != 0xFF && actor->parts[parent_part].unk_160.f.b0) {
+        if (parent_part != 0xFF && child_part != 0xFF &&
+                actor->parts[parent_part].part_flags.f.broken) {
             part = &actor->parts[child_part];
-            part->unk_160.f.b0 = 1;
-            part->unk_160.f.b2 = 1;
+            part->part_flags.f.broken = 1;
+            part->part_flags.f.hidden = 1;
             Enemy_DrainPartInline(
                     &actor->parts[child_part], actor->part_defs[child_part]->max_value);
         }
