@@ -4,31 +4,29 @@
 #include "sdk/eekernel.h"
 #include "sdk/libgraph.h"
 
+/* The debug text colour from a character index on. */
 typedef struct {
-    s32 x0;
-    u8 b[4];
-} Ent;
+    s32 start;
+    u8 color[4];
+} FontColorRun;
 
-typedef struct {
-    u8 b[0x60];
-} Buf;
-
+/* The debug font's 16-colour CLUT, uploaded by quadwords. */
 typedef union {
     u128 q[4];
     u32 w[16];
-} D40;
+} FontClut;
 
-D40 font_draw_data_001F25F0 = { .w = { 0x80000000, 0x80101010, 0x80202020, 0x80303030, 0x80404040,
-                                        0x80505050, 0x80606060, 0x80707070, 0x80ffffff, 0x80ffffff,
-                                        0x80ffffff, 0x80ffffff, 0x80ffffff, 0x80ffffff, 0x80ffffff,
-                                        0x80ffffff } };
+FontClut font_draw_data_001F25F0 = { .w = { 0x80000000, 0x80101010, 0x80202020, 0x80303030,
+                                             0x80404040, 0x80505050, 0x80606060, 0x80707070,
+                                             0x80ffffff, 0x80ffffff, 0x80ffffff, 0x80ffffff,
+                                             0x80ffffff, 0x80ffffff, 0x80ffffff, 0x80ffffff } };
 
 static void Font_EmitGlyph(s32 x, s32 y, s8 ch, u8 *col, s32 **pp);
 
-Rec4B ui_gauge_bss_004884B0[0x4000 / sizeof(Rec4B)];
-Ent ui_gauge_bss_004880B0[0x400 / sizeof(Ent)];
+Rec4B ui_gauge_bss_004884B0[0x1000];
+FontColorRun ui_gauge_bss_004880B0[0x80];
 s8 ui_gauge_bss_004870B0[0x1000];
-Ent *font_draw_sbss_00202068;
+FontColorRun *font_draw_sbss_00202068;
 s32 font_draw_sbss_00202064;
 s32 font_draw_sbss_00202060;
 
@@ -75,12 +73,12 @@ void Font_DrawDebugText(void) {
         p++;
         end = n + base;
         for (i = base; i < end; i++) {
-            if (font_draw_sbss_00202068->x0 < cnt) {
+            if (font_draw_sbss_00202068->start < cnt) {
                 font_draw_sbss_00202068++;
             }
             cnt++;
             Font_EmitGlyph(ui_gauge_bss_004884B0[i].x, ui_gauge_bss_004884B0[i].y,
-                    ui_gauge_bss_004870B0[i], font_draw_sbss_00202068->b, &p);
+                    ui_gauge_bss_004870B0[i], font_draw_sbss_00202068->color, &p);
         }
         q.q = 0;
         q.w[3] = draw_sbss_00201F3C | 0x15000000;
@@ -92,19 +90,19 @@ void Font_DrawDebugText(void) {
         n = font_draw_sbss_00202060;
     }
     GsPkt_CloseChain();
-    ui_gauge_bss_004880B0[0].b[0] = 0x80;
-    ui_gauge_bss_004880B0[0].b[1] = 0x80;
+    ui_gauge_bss_004880B0[0].color[0] = 0x80;
+    ui_gauge_bss_004880B0[0].color[1] = 0x80;
     font_draw_sbss_00202064 = 0;
-    ui_gauge_bss_004880B0[0].x0 = 0x7FFFFFFF;
+    ui_gauge_bss_004880B0[0].start = 0x7FFFFFFF;
     font_draw_sbss_00202060 = 0;
-    ui_gauge_bss_004880B0[0].b[2] = 0x80;
-    ui_gauge_bss_004880B0[0].b[3] = 0x80;
+    ui_gauge_bss_004880B0[0].color[2] = 0x80;
+    ui_gauge_bss_004880B0[0].color[3] = 0x80;
 }
 
 void Font_UploadTexture(void) {
-    Buf a;
-    Buf b;
-    D40 d;
+    sceGsLoadImage a;
+    sceGsLoadImage b;
+    FontClut d;
 
     sceGsSetDefLoadImage(&a, 0x3020, 1, 0x14, 0, 0, 0x80, 0x40);
     FlushCache(0);
