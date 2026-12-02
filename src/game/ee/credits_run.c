@@ -1,48 +1,40 @@
 #include "game/ee.h"
-#include "game/ee_types.h"
-
-typedef struct {
-    u8 pad[8];
-    u16 n;
-} H;
-
-extern CreditsState credits_load_bss_004BC2F0[];
 
 s32 Credits_Run(void) {
-    s32 n;
+    s32 left;
     s32 i;
-    CreditsEntry *e;
-    CreditsNode *r;
-    CreditsNode *p;
+    CreditsEntry *entries;
+    CreditsNode *node;
+    CreditsNode *last;
 
-    e = (CreditsEntry *)((u8 *)((H *)credits_load_bss_004BC2F0->x8) + 0x20);
-    n = ((H *)credits_load_bss_004BC2F0->x8)->n;
-    ((CreditsEntry *)credits_load_bss_004BC2F0->xC) = e;
-    for (i = 0; --n != -1; i++) {
-        r = Credits_AllocNode(&e[i]);
-        if (r == NULL) {
+    entries = (CreditsEntry *)(credits_state.file + 1);
+    left = credits_state.file->entry_count;
+    credits_state.entries = entries;
+    for (i = 0; --left != -1; i++) {
+        node = Credits_AllocNode(&entries[i]);
+        if (node == NULL) {
             break;
         }
-        switch (e[i].type) {
+        switch (entries[i].type) {
         case 2:
-            Credits_ParseHeader(r);
+            Credits_InitImageNode(node);
             break;
         case 0:
         case 1:
-            Credits_BindCallbacks(r);
+            Credits_InitTextNode(node);
             break;
         }
-        if (((CreditsNode *)credits_load_bss_004BC2F0->x18) == NULL) {
-            ((CreditsNode *)credits_load_bss_004BC2F0->x18) = r;
+        if (credits_state.nodes == NULL) {
+            credits_state.nodes = node;
         } else {
-            p = ((CreditsNode *)credits_load_bss_004BC2F0->x18);
-            while (p->next != NULL) {
-                p = p->next;
+            last = credits_state.nodes;
+            while (last->next != NULL) {
+                last = last->next;
             }
-            p->next = r;
+            last->next = node;
         }
     }
-    if (((CreditsNode *)credits_load_bss_004BC2F0->x18) == NULL) {
+    if (credits_state.nodes == NULL) {
         return -1;
     }
     return 0;

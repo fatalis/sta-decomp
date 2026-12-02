@@ -1,88 +1,73 @@
-#include "common.h"
 #include "game/math.h"
 #include "sdk/math.h"
 #include "sdk/libvu0.h"
 
-typedef struct {
-    f32 m[3][4];
-    f32 t[4];
-} X;
+void Mtx_FromTransform(Mtx *out, Mtx *in) {
+    f32 flip[4][4];
+    f32 pos[4];
 
-extern s8 matrix_from_data_001F2130[];
-extern s8 matrix_from_data_001F2140[];
-extern s8 matrix_from_data_001F2160[];
-extern s8 matrix_from_data_001F2170[];
-extern f32 matrix_from_data_001F2150[];
-extern f32 matrix_from_data_001F2154[];
-extern f32 matrix_from_data_001F2158[];
-
-void Mtx_FromTransform(void *out_in, void *in_in) {
-    X *out = (X *)out_in;
-    X *in = (X *)in_in;
-    f32 m[4][4];
-    f32 t[4];
-
-    sceVu0CopyVector(t, in->t);
-    Mtx_AxisAngle(m, in->m[1], PI);
-    sceVu0MulMatrix(out, m, in);
-    sceVu0CopyVector(out->t, t);
+    sceVu0CopyVector(pos, &in->m[3]);
+    Mtx_AxisAngle(flip, &in->m[1], PI);
+    sceVu0MulMatrix(out, flip, in);
+    sceVu0CopyVector(&out->m[3], pos);
 }
 
 void Mtx_LookDir(Mtx *m, f32 x, f32 y, f32 z) {
-    Vec u;
-    Vec s;
-    Vec d;
+    Vec side;
+    Vec up;
+    Vec dir;
 
     if (x == 0.0f && y == 0.0f && z == 0.0f) {
-        sceVu0CopyMatrix(m, matrix_from_data_001F2170);
+        sceVu0CopyMatrix(m, &mtx_identity);
         return;
     }
-    d.x = x;
-    d.y = y;
-    d.z = z;
-    *(s32 *)&d.w = 0;
-    sceVu0Normalize(&d, &d);
-    if (0.9999f < fabsf(d.y)) {
-        sceVu0CopyVector(&u, matrix_from_data_001F2130);
+    dir.x = x;
+    dir.y = y;
+    dir.z = z;
+    *(s32 *)&dir.w = 0;
+    sceVu0Normalize(&dir, &dir);
+    if (0.9999f < fabsf(dir.y)) {
+        sceVu0CopyVector(&side, &axis_x);
     } else {
-        sceVu0OuterProduct(&u, matrix_from_data_001F2140, &d);
+        sceVu0OuterProduct(&side, &axis_y, &dir);
     }
-    sceVu0Normalize(&u, &u);
-    sceVu0OuterProduct(&s, &d, &u);
-    sceVu0CopyVector(&m->m[0], &u);
-    sceVu0CopyVector(&m->m[1], &s);
-    sceVu0CopyVector(&m->m[2], &d);
-    sceVu0CopyVector(&m->m[3], matrix_from_data_001F2160);
+    sceVu0Normalize(&side, &side);
+    sceVu0OuterProduct(&up, &dir, &side);
+    sceVu0CopyVector(&m->m[0], &side);
+    sceVu0CopyVector(&m->m[1], &up);
+    sceVu0CopyVector(&m->m[2], &dir);
+    sceVu0CopyVector(&m->m[3], &vec_origin);
 }
 
 void Mtx_RotateToward(Mtx *m, f32 x, f32 z) {
-    volatile f32 d2;
-    Vec v;
-    Vec r;
-    f32 a;
-    f32 b;
-    f32 d;
-    f32 e;
+    /* volatile: retail keeps this local on the stack and reloads it at each use. */
+    volatile f32 diff_copy;
+    Vec target;
+    Vec dir;
+    f32 ref_yaw;
+    f32 yaw;
+    f32 diff;
+    f32 angle;
 
-    v.x = x;
-    v.w = 1.0f;
-    v.z = z;
-    v.y = 0.0f;
-    sceVu0SubVector(&r, &v, matrix_from_data_001F2160);
-    sceVu0Normalize(&r, &r);
-    a = atan2f(matrix_from_data_001F2150[0], matrix_from_data_001F2158[0]);
-    asinf(matrix_from_data_001F2154[0]);
-    b = atan2f(r.x, r.z);
-    asinf(r.y);
-    d = b - a;
-    d = d - TWO_PI * (s32)(d / TWO_PI);
-    if (d > PI) {
-        d -= TWO_PI;
-    } else if (d < -PI) {
-        d += TWO_PI;
+    target.x = x;
+    target.w = 1.0f;
+    target.z = z;
+    target.y = 0.0f;
+    sceVu0SubVector(&dir, &target, &vec_origin);
+    sceVu0Normalize(&dir, &dir);
+    ref_yaw = atan2f(axis_z.x, axis_z.z);
+    asinf(axis_z.y);
+    yaw = atan2f(dir.x, dir.z);
+    asinf(dir.y);
+    diff = yaw - ref_yaw;
+    diff = diff - TWO_PI * (s32)(diff / TWO_PI);
+    if (diff > PI) {
+        diff -= TWO_PI;
+    } else if (diff < -PI) {
+        diff += TWO_PI;
     }
-    d2 = d;
-    e = PI + d;
-    sceVu0RotMatrixY(m, matrix_from_data_001F2170,
-            (e - TWO_PI * (s32)(INV_TWO_PI * e)) + (e < 0.0f ? TWO_PI : 0.0f) - PI);
+    diff_copy = diff;
+    angle = PI + diff;
+    sceVu0RotMatrixY(m, &mtx_identity,
+            (angle - TWO_PI * (s32)(INV_TWO_PI * angle)) + (angle < 0.0f ? TWO_PI : 0.0f) - PI);
 }

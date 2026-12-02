@@ -1,268 +1,243 @@
-#include "m2c.h"
-#include "game/script.h"
+#include "game/enemy.h"
 #include "sdk/string.h"
-/* a view of ScrVar, not merged */
-/* a view of ScriptCmd, not merged */
-typedef struct {
-    s32 op;
-    ScrVar args[16];
-    u8 m[16];
-    u8 pad[0x1C];
-} Cmd;
 
-typedef void (*Fn)(ScriptCmd *);
+ScriptOpFn script_cmd_table_100[0x64];
 
-extern Fn script_op_data_001F2400[];
-extern Fn script_op_data_001F1CD0[];
-extern Fn script_op_bss_0033F540[];
-extern Fn matrix_from_data_001F21B0[];
-
-void Script_OpCompare(void *o, ScriptSlot *s) {
-    u8 res[32];
-    ScrVar a;
-    ScrVar b;
+void Script_OpCompare(ScriptMgr *mgr, ScriptSlot *slot) {
+    u8 results[32];
+    ScrVar lhs;
+    ScrVar rhs;
     u16 i;
-    u32 w;
+    u32 word;
     s32 skip;
-    s32 n;
+    s32 count;
     u8 mode;
     u8 op;
-    u8 r;
-    f32 fa;
-    f32 fb;
+    u8 result;
+    f32 lhs_f;
+    f32 rhs_f;
 
-    w = *s->pcp;
-    s->pcp++;
-    mode = w & 0xFF;
-    skip = *s->pcp;
-    s->pcp++;
-    n = (u8)((w & 0xFF00) >> 8);
-    for (i = 0; i < n; i++) {
-        Script_FetchOperand(o, s, s->pcp, &a);
-        s->pcp += 2;
-        op = *(u8 *)s->pcp;
-        s->pcp++;
-        Script_FetchOperand(o, s, s->pcp, &b);
-        s->pcp += 2;
-        if (a.type == 6 || b.type == 6) {
-            fa = a.v.f;
-            fb = b.v.f;
+    word = *slot->pcp;
+    slot->pcp++;
+    mode = word & 0xFF;
+    skip = *slot->pcp;
+    slot->pcp++;
+    count = (u8)((word & 0xFF00) >> 8);
+    for (i = 0; i < count; i++) {
+        Script_FetchOperand(mgr, slot, slot->pcp, &lhs);
+        slot->pcp += 2;
+        op = *(u8 *)slot->pcp;
+        slot->pcp++;
+        Script_FetchOperand(mgr, slot, slot->pcp, &rhs);
+        slot->pcp += 2;
+        if (lhs.type == 6 || rhs.type == 6) {
+            lhs_f = lhs.v.f;
+            rhs_f = rhs.v.f;
             switch (op) {
             case 0:
-                res[i] = fa == fb;
+                results[i] = lhs_f == rhs_f;
                 break;
             case 1:
-                res[i] = fa != fb;
+                results[i] = lhs_f != rhs_f;
                 break;
             case 2:
-                res[i] = fa > fb;
+                results[i] = lhs_f > rhs_f;
                 break;
             case 3:
-                res[i] = fa < fb;
+                results[i] = lhs_f < rhs_f;
                 break;
             case 4:
-                res[i] = fa >= fb;
+                results[i] = lhs_f >= rhs_f;
                 break;
             case 5:
-                res[i] = fa <= fb;
+                results[i] = lhs_f <= rhs_f;
                 break;
             }
         } else {
             switch (op) {
             case 0:
-                res[i] = a.v.i == b.v.i;
+                results[i] = lhs.v.i == rhs.v.i;
                 break;
             case 1:
-                res[i] = a.v.i != b.v.i;
+                results[i] = lhs.v.i != rhs.v.i;
                 break;
             case 2:
-                res[i] = a.v.i > b.v.i;
+                results[i] = lhs.v.i > rhs.v.i;
                 break;
             case 3:
-                res[i] = a.v.i < b.v.i;
+                results[i] = lhs.v.i < rhs.v.i;
                 break;
             case 4:
-                res[i] = a.v.i >= b.v.i;
+                results[i] = lhs.v.i >= rhs.v.i;
                 break;
             case 5:
-                res[i] = a.v.i <= b.v.i;
+                results[i] = lhs.v.i <= rhs.v.i;
                 break;
             }
         }
     }
-    if (n == 1) {
-        r = res[0];
+    if (count == 1) {
+        result = results[0];
     } else {
-        r = res[0];
+        result = results[0];
         if (mode == 0) {
-            for (i = 1; i < n; i++) {
-                r = r || res[i];
+            for (i = 1; i < count; i++) {
+                result = result || results[i];
             }
         } else {
-            for (i = 1; i < n; i++) {
-                r = r && res[i];
+            for (i = 1; i < count; i++) {
+                result = result && results[i];
             }
         }
     }
-    if (!r) {
-        s->pcp += skip;
+    if (!result) {
+        slot->pcp += skip;
     }
 }
 
-static inline s8 pop(ScriptMgr *o, ScriptSlot *s) {
-    if (s->depth == 0) {
+static inline s8 Script_PopFrame(ScriptMgr *mgr, ScriptSlot *slot) {
+    if (slot->depth == 0) {
         return -1;
     }
-    s->depth--;
-    s->pc = *o->file + s->frames[s->depth].pc;
-    s->label = s->frames[s->depth].label;
-    s->stack_base = s->frames[s->depth].stack_base;
-    s->stack_top = s->frames[s->depth].stack_top;
-    return s->depth;
+    slot->depth--;
+    slot->pc = (s32)mgr->file->addr + slot->frames[slot->depth].pc;
+    slot->label = slot->frames[slot->depth].label;
+    slot->stack_base = slot->frames[slot->depth].stack_base;
+    slot->stack_top = slot->frames[slot->depth].stack_top;
+    return slot->depth;
 }
 
-static inline void push(ScriptMgr *o, ScriptSlot *s) {
-    if (s->depth != 16) {
-        s->frames[s->depth].pc = s->pc - *o->file;
-        s->frames[s->depth].label = s->label;
-        s->frames[s->depth].stack_base = s->stack_base;
-        s->frames[s->depth].stack_top = s->stack_top;
-        s->depth++;
-        s->pc = 0;
+static inline void Script_PushFrame(ScriptMgr *mgr, ScriptSlot *slot) {
+    if (slot->depth != 16) {
+        slot->frames[slot->depth].pc = slot->pc - (s32)mgr->file->addr;
+        slot->frames[slot->depth].label = slot->label;
+        slot->frames[slot->depth].stack_base = slot->stack_base;
+        slot->frames[slot->depth].stack_top = slot->stack_top;
+        slot->depth++;
+        slot->pc = 0;
     }
 }
 
-static inline void jmp(ScriptSlot *s, u16 n) {
-    s->pc += 4;
-    s->pc += (s16)n * 4;
+static inline void Script_Jump(ScriptSlot *slot, u16 delta) {
+    slot->pc += 4;
+    slot->pc += (s16)delta * 4;
 }
 
-static inline void getArgs(ScriptMgr *o, ScriptSlot *s, Cmd *c, u16 op, u16 n) {
+static inline void Script_FetchArgs(
+        ScriptMgr *mgr, ScriptSlot *slot, ScriptCmd *cmd, u16 op, u16 count) {
     u16 i;
 
-    c->op = op;
-    s->pc += 4;
-    for (i = 0; i < n; i++) {
-        Script_FetchOperand(o, s, (void *)s->pc, &c->args[i]);
-        s->pc += 8;
+    cmd->op = op;
+    slot->pc += 4;
+    for (i = 0; i < count; i++) {
+        Script_FetchOperand(mgr, slot, slot->pcp, &cmd->args[i]);
+        slot->pc += 8;
     }
-    memset(c->m, 0, 0x10);
+    memset(cmd->x84, 0, 0x10);
 }
 
-s8 Script_Exec(void *o_in, void *s_in) {
-    ScriptMgr *o = (ScriptMgr *)o_in;
-    ScriptSlot *s = (ScriptSlot *)s_in;
-    s8 ret;
+s8 Script_Exec(ScriptMgr *mgr, ScriptSlot *slot) {
+    s8 result;
     u16 run;
-    u32 w;
+    u32 word;
     u32 op;
     u32 arg;
-    s32 p;
+    s32 pc;
     s32 i;
 
     run = 1;
-    ret = 0;
-    if (pop(o, s) == -1) {
-        ret = 0;
+    result = 0;
+    if (Script_PopFrame(mgr, slot) == -1) {
+        result = 0;
         run = 0;
     }
     while (run) {
-        p = s->pc;
-        w = *(u32 *)p;
-        op = (w & 0xFFFF0000) >> 16;
-        arg = w & 0xFFFF;
+        pc = slot->pc;
+        word = *(u32 *)pc;
+        op = (word & 0xFFFF0000) >> 16;
+        arg = word & 0xFFFF;
         switch (op) {
         case 0x190:
-            s->pc += 4;
+            slot->pc += 4;
             break;
         case 0x191:
-            if (pop(o, s) == -1) {
-                ret = 0;
+            if (Script_PopFrame(mgr, slot) == -1) {
+                result = 0;
                 run = 0;
             }
             break;
         case 0x194:
-            s->pc += 4;
+            slot->pc += 4;
             break;
         case 0x195:
-            s->pc += 4;
-            ret = 1;
-            s->wait = 0;
+            slot->pc += 4;
+            result = 1;
+            slot->wait = 0;
             run = 0;
-            push(o, s);
+            Script_PushFrame(mgr, slot);
             break;
         case 0x192:
-            Script_OpCompare(o, s);
+            Script_OpCompare(mgr, slot);
             break;
         case 0x197:
-            jmp(s, arg);
+            Script_Jump(slot, arg);
             break;
         case 0x196:
-            Script_OpArith(o, s);
+            Script_OpArith(mgr, slot);
             break;
         case 0x19D:
-            p += 8;
+            pc += 8;
             for (i = 0; i < (s32)arg; i++) {
-                p += 4;
+                pc += 4;
             }
-            s->pc = p;
+            slot->pc = pc;
             break;
         case 1: {
-            Cmd c;
+            ScriptCmd cmd;
 
-            getArgs(o, s, &c, op, arg);
-            s->wait = c.args[0].v.i;
-            ret = 1;
+            Script_FetchArgs(mgr, slot, &cmd, op, arg);
+            slot->wait = cmd.args[0].v.i;
+            result = 1;
             run = 0;
-            push(o, s);
+            Script_PushFrame(mgr, slot);
             break;
         }
         case 2: {
-            Cmd c;
+            ScriptCmd cmd;
 
-            getArgs(o, s, &c, op, arg);
-            push(o, s);
-            s->label = Script_FindLabel(o, *(u16 *)&c.args[0].v);
-            if (s->label == -1) {
+            Script_FetchArgs(mgr, slot, &cmd, op, arg);
+            Script_PushFrame(mgr, slot);
+            slot->label = Script_FindLabel(mgr, cmd.args[0].v.us);
+            if (slot->label == -1) {
                 return 0;
             }
-            s->pc = *o->file + s->label;
-            s->stack_base += s->stack_top;
-            s->stack_top = 0;
+            slot->pc = (s32)mgr->file->addr + slot->label;
+            slot->stack_base += slot->stack_top;
+            slot->stack_top = 0;
             break;
         }
         case 7:
-            ret = 0;
+            result = 0;
             run = 0;
             break;
         default: {
-            Cmd c;
+            ScriptCmd cmd;
 
-            getArgs(o, s, &c, op, arg);
-            if (c.op != 0 && !(c.op & 0x8000)) {
-                if (c.op >= 300) {
-                    script_op_data_001F2400[c.op - 300](&c);
-                } else if (c.op >= 200) {
-                    script_op_data_001F1CD0[c.op - 200](&c);
-                } else if (c.op >= 100) {
-                    script_op_bss_0033F540[c.op - 100](&c);
+            Script_FetchArgs(mgr, slot, &cmd, op, arg);
+            if (cmd.op != 0 && !(cmd.op & 0x8000)) {
+                if (cmd.op >= 300) {
+                    map_cmd_table[cmd.op - 300](&cmd);
+                } else if (cmd.op >= 200) {
+                    enemy_cmd_table[cmd.op - 200](&cmd);
+                } else if (cmd.op >= 100) {
+                    script_cmd_table_100[cmd.op - 100](&cmd);
                 } else {
-                    matrix_from_data_001F21B0[c.op](&c);
+                    scr_cmd_table[cmd.op](&cmd);
                 }
             }
             break;
         }
         }
     }
-    return ret;
+    return result;
 }
-
-/* .bss */
-Fn script_op_bss_0033F540[0x190 / sizeof(Fn)];
-
-/* .data */
-void MapCmd_SetLight(void);
-
-extern Fn script_op_data_001F2400[0x64];
-
-const s32 texture_hash_rodata_001FB8C8[0x2] = { 0, 0 };

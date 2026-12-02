@@ -286,14 +286,14 @@ def target_text(src: str) -> str:
         # ee-gcc keeps the alignment word after a jump table in its .rodata
         # (the strings after it are 8-aligned); CodeWarrior does not
         if src.startswith("src/game/data/"):
-            # a data-only unit (tools/data_to_c.py) defines splat's file
+            # a data-only unit defines splat's file
             # byte for byte, its trailing zeros included
             body = raw
             # a jump table of an asm function: entries as function + offset,
             # as the C has them (the .L labels are that function's)
             body = JT_ENTRY.sub(lambda m: jt_entry(int(m.group(1), 16)) or m.group(0), body)
         else:
-            # an object tools/own_data.py moved in (a section attribute, or
+            # an object moved in from a data-only unit (a section attribute, or
             # an initialised array) has its data unit's size, the zeros up to the
             # next label included
             last = re.findall(r"^dlabel (\w+)", raw, re.M)[-1:]
@@ -387,7 +387,7 @@ UNIT_SECTION = {"text": ".text", "data": ".data", "rodata": ".rodata", "bss": ".
 
 def asm_category(src: str) -> str:
     """An asm unit is sce when it starts before the game start of its section
-    (the stretches tools/carve.py leaves between library units), else game:
+    (the stretches left between library units), else game:
     splat's base-named units (text, data, ...) and the stretches between game
     C units."""
     m = re.match(r"(text|data|rodata|bss)_([0-9A-F]{8})\.", Path(src).name)
@@ -525,7 +525,8 @@ def main() -> None:
     text_inputs = include_asm_text(srcs, objs)
     script = re.sub(r"@INPUTS:(\w+)@",
                     lambda m: "\n        ".join(text_inputs if m.group(1) == "text" else
-                                                [f"{o}(.{m.group(1)})" for o in objs]), script)
+                                                [f"{o}(.bss COMMON)" if m.group(1) == "bss" else
+                                                 f"{o}(.{m.group(1)})" for o in objs]), script)
     (build / "sta.ld").write_text(script)
     # the shift test (tools/shift_check.py): the same link with a pad
     # inserted, so every pointer must move with what it points at
@@ -627,8 +628,7 @@ def main() -> None:
              "  command = .venv/bin/python tools/gen_ninja.py\n"
              "  generator = 1\n"
              "  description = REGEN build.ninja\n")
-    # a unit with INCLUDE_ASM markers lays out the .text (a marker added to
-    # another unit: tools/merge_tu.py reruns this)
+    # a unit with INCLUDE_ASM markers lays out the .text
     regen_in = ["tools/gen_ninja.py", f"config/link_order.{VER}.txt",
                 f"config/sta.{VER}.ld.in"] + sorted(include_asm_units(srcs))
     n.append(f"build build.ninja build/sta.ld objdiff.json: regen | {' '.join(regen_in)}")

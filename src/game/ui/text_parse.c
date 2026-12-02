@@ -1,6 +1,6 @@
 #include "game/ui.h"
 
-u16 *Text_ParseColorCode(u16 *s, u8 *out);
+static const u16 *Text_ParseColorCode(const u16 *s, u8 *out);
 
 #define STEP_I                               \
     if (*s != '#' || *s == 0)                \
@@ -14,11 +14,11 @@ u16 *Text_ParseColorCode(u16 *s, u8 *out);
         s = Text_ParseColorCode(s + 1, out); \
     }
 
-static inline u16 *g(u16 *s, u8 *out) {
+static inline const u16 *Text_ParseEscapeInline(const u16 *s, u8 *out) {
     STEP_I STEP_I STEP_I STEP_I return Text_ParseEscape(s, out);
 }
 
-u16 *Text_ParseEscape(u16 *s, u8 *out) {
+const u16 *Text_ParseEscape(const u16 *s, u8 *out) {
     if (*s != '#' || *s == 0) {
         return s;
     }
@@ -31,12 +31,12 @@ u16 *Text_ParseEscape(u16 *s, u8 *out) {
     case 'c':
         s = Text_ParseColorCode(s + 1, out);
     }
-    return g(s, out);
+    return Text_ParseEscapeInline(s, out);
 }
 
 #undef STEP_I
 
-static inline s32 hexval(s32 c) {
+static inline s32 Text_HexDigit(s32 c) {
     if (c >= 0x30 && c < 0x3A) {
         return c - 0x30;
     }
@@ -49,51 +49,51 @@ static inline s32 hexval(s32 c) {
     return -1;
 }
 
-u16 *Text_ParseColorCode(u16 *s, u8 *out) {
-    s32 v;
+static const u16 *Text_ParseColorCode(const u16 *s, u8 *out) {
+    s32 value;
 
-    v = *s - 0x100;
-    if ((u16)v < 0x100) {
-        out[3] = v;
-        v = *++s - 0x100;
-        if ((u16)v > 0xFF) {
+    value = *s - 0x100;
+    if ((u16)value < 0x100) {
+        out[3] = value;
+        value = *++s - 0x100;
+        if ((u16)value > 0xFF) {
             return s;
         }
-        out[2] = v;
-        v = *++s - 0x100;
-        if ((u16)v > 0xFF) {
+        out[2] = value;
+        value = *++s - 0x100;
+        if ((u16)value > 0xFF) {
             return s;
         }
-        out[1] = v;
-        v = *++s - 0x100;
-        if ((u16)v > 0xFF) {
+        out[1] = value;
+        value = *++s - 0x100;
+        if ((u16)value > 0xFF) {
             return s;
         }
-        out[0] = v;
+        out[0] = value;
         return s + 1;
     }
-    v = hexval(*s);
-    if (v >= 0) {
-        u8 b[8] = { 0 };
+    value = Text_HexDigit(*s);
+    if (value >= 0) {
+        u8 digits[8] = { 0 };
         s32 i;
-        u8 *p;
+        u8 *digit;
 
-        b[0] = v;
+        digits[0] = value;
         s++;
-        p = &b[1];
+        digit = &digits[1];
         for (i = 1; i < 8; i++) {
-            v = hexval(*s);
-            if (v < 0) {
+            value = Text_HexDigit(*s);
+            if (value < 0) {
                 return s;
             }
-            *p = v;
+            *digit = value;
             s++;
-            p++;
+            digit++;
         }
-        out[0] = (b[0] << 4) | b[1];
-        out[1] = (b[2] << 4) | b[3];
-        out[2] = (b[4] << 4) | b[5];
-        out[3] = (b[6] << 4) | b[7];
+        out[0] = (digits[0] << 4) | digits[1];
+        out[1] = (digits[2] << 4) | digits[3];
+        out[2] = (digits[4] << 4) | digits[5];
+        out[3] = (digits[6] << 4) | digits[7];
     }
     return s;
 }

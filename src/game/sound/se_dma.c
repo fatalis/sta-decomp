@@ -1,85 +1,84 @@
-#include "game/data.h"
 #include "game/sound.h"
 #include "sdk/string.h"
 #include "sdk/eekernel.h"
 #include "sdk/sifdev.h"
-#include "sdk/sifrpc.h"
 
 typedef char *va_list;
 
-extern s16 se_dma_data_001F38F0[0x80];
-extern s16 se_dma_data_001F38F2[];
-extern s16 se_dma_data_001F39EE[];
+sceSifDmaData se_sif_dma;
+SeUpload se_upload;
+SeOutput se_output;
+SeSpuHeap se_spu_heap;
+s32 se_bank_upload_state;
+s32 se_port_upload_state;
+u8 *se_cmd_ptr;
 
-sceSifDmaData se_dma_bss_004BAA60;
-SeUpload se_dma_bss_004BAA40;
-SeOutput se_dma_bss_004BAA30;
-/* .bss */
-SeSpuHeap se_dma_bss_004BAA20;
-s32 se_dma_sbss_00202330;
-s32 se_sbss_0020232C;
-u8 *se_flush_sbss_00202328;
+s16 se_sine_table[0x80] = { 0, 0xca, 0x195, 0x25f, 0x32a, 0x3f4, 0x4be, 0x588, 0x652, 0x71c, 0x7e5,
+    0x8ae, 0x976, 0xa3f, 0xb06, 0xbce, 0xc95, 0xd5b, 0xe21, 0xee6, 0xfab, 0x106f, 0x1133, 0x11f6,
+    0x12b8, 0x1379, 0x143a, 0x14fa, 0x15b9, 0x1677, 0x1734, 0x17f1, 0x18ac, 0x1967, 0x1a20, 0x1ad9,
+    0x1b90, 0x1c46, 0x1cfc, 0x1db0, 0x1e63, 0x1f14, 0x1fc5, 0x2074, 0x2122, 0x21cf, 0x227a, 0x2324,
+    0x23cd, 0x2474, 0x251a, 0x25bf, 0x2661, 0x2703, 0x27a3, 0x2841, 0x28de, 0x2979, 0x2a12, 0x2aaa,
+    0x2b41, 0x2bd5, 0x2c68, 0x2cf9, 0x2d88, 0x2e16, 0x2ea1, 0x2f2b, 0x2fb3, 0x3039, 0x30be, 0x3140,
+    0x31c1, 0x323f, 0x32bc, 0x3336, 0x33af, 0x3425, 0x349a, 0x350c, 0x357c, 0x35ea, 0x3657, 0x36c1,
+    0x3728, 0x378e, 0x37f2, 0x3853, 0x38b2, 0x390f, 0x396a, 0x39c2, 0x3a18, 0x3a6c, 0x3abe, 0x3b0d,
+    0x3b5a, 0x3ba4, 0x3bed, 0x3c33, 0x3c76, 0x3cb8, 0x3cf6, 0x3d33, 0x3d6d, 0x3da5, 0x3dda, 0x3e0d,
+    0x3e3d, 0x3e6b, 0x3e97, 0x3ec0, 0x3ee6, 0x3f0a, 0x3f2c, 0x3f4b, 0x3f68, 0x3f82, 0x3f9a, 0x3faf,
+    0x3fc2, 0x3fd2, 0x3fe0, 0x3feb, 0x3ff4, 0x3ffa, 0x3ffe, 0x3fff };
 
-/* Se_UploadBankB___ */
-/* Se_UploadBankB___ */
-/* Se_UploadBankB___ */
-/* Se_UploadBankB___ */
-/* Se_UploadBankB__ */
+s32 Se_UploadBank(s32 bank, void *buf, u32 size) {
+    SeBank *entry;
+    s32 result = -1;
 
-s32 Se_UploadBankB(s32 i, void *a1, u32 sz) {
-    SeBank *e;
-    s32 ret = -1;
-
-    if (i < 0 || i >= 16) {
+    if (bank < 0 || bank >= 16) {
         return -1;
     }
-    e = &se_state_004BA500.banks[i];
-    switch (se_dma_sbss_00202330) {
+    entry = &se_state.banks[bank];
+    switch (se_bank_upload_state) {
     case 0:
-        sz = (sz + 15) & ~15;
-        if (e->iop_addr == 0) {
-            e->iop_addr = sceSifAllocIopHeap(sz);
-            if (e->iop_addr == 0) {
+        size = (size + 15) & ~15;
+        if (entry->iop_addr == 0) {
+            entry->iop_addr = sceSifAllocIopHeap(size);
+            if (entry->iop_addr == 0) {
                 break;
             }
-            if (e->iop_addr + sz > 0x1FFFFF) {
+            if (entry->iop_addr + size > 0x1FFFFF) {
                 break;
             }
-        } else if (e->iop_size != sz) {
+        } else if (entry->iop_size != size) {
             break;
         }
-        e->iop_size = sz;
-        se_dma_sbss_00202330 = 1;
+        entry->iop_size = size;
+        se_bank_upload_state = 1;
     case 1:
         if (Se_DmaStep() != 0) {
-            se_dma_sbss_00202330 = 2;
+            se_bank_upload_state = 2;
         } else {
-            ret = 0;
+            result = 0;
             break;
         }
     case 2:
-        if (Se_DmaBegin(e->iop_addr, a1, e->iop_size) < 0) {
-            se_dma_sbss_00202330 = 0;
+        if (Se_DmaBegin(entry->iop_addr, buf, entry->iop_size) < 0) {
+            se_bank_upload_state = 0;
             break;
         }
-        se_dma_sbss_00202330 = 3;
+        se_bank_upload_state = 3;
     case 3:
         if (Se_DmaStep() != 0) {
-            se_dma_sbss_00202330 = 0;
-            ret = 1;
+            se_bank_upload_state = 0;
+            result = 1;
         } else {
-            ret = 0;
+            result = 0;
         }
     }
     FlushCache(0);
-    return ret;
+    return result;
 }
 
-s32 Se_FindFreeSlot(void) {
+s32 Se_FindFreeBank(void) {
     s32 i;
 
     for (i = 0; i < 16; i++) {
-        if (se_state_004BA500.banks[i].iop_addr == 0) {
+        if (se_state.banks[i].iop_addr == 0) {
             break;
         }
     }
@@ -89,290 +88,274 @@ s32 Se_FindFreeSlot(void) {
     return i;
 }
 
-void Se_SendCommand(u32 a, u32 b) {
-    u32 t[2] = { 0 };
+void Se_SendCommand(u32 core, u32 voice) {
+    u32 mask[2] = { 0 };
 
-    t[a & 1] = 1 << (b % 24);
-    SndDrv_CallArgs(4, 1, 0x10700, t[0], t[1]);
+    mask[core & 1] = 1 << (voice % 24);
+    SndDrv_CallArgs(4, 1, 0x10700, mask[0], mask[1]);
 }
 
 void Se_Stop(void) {
-    if (se_dma_bss_004BAA30.enabled != 0) {
+    if (se_output.enabled != 0) {
         SndDrv_Call(4, 1, 0x600);
     }
-    se_dma_bss_004BAA30.unk_04 = 0;
+    se_output.unk_04 = 0;
     SndDrv_Call1(4, 1, 0xC00, 0);
-    if (se_dma_bss_004BAA30.enabled != 0) {
+    if (se_output.enabled != 0) {
         SndDrv_Call(4, 1, 0x500);
     }
 }
 
-/* Turn a sound channel's output on once; the same shape as Strm_DrvInit
- * and KFIV's SoundDriver_EnableOutput (kfiv-decomp src/game/sound/sound.c). */
-
 void Se_Start(void) {
-    if (se_dma_bss_004BAA30.enabled != 1) {
+    if (se_output.enabled != 1) {
         SndDrv_Call(4, 1, 0x500);
-        se_dma_bss_004BAA30.enabled = 1;
+        se_output.enabled = 1;
     }
 }
 
 s32 Se_DmaStep(void) {
-    if (se_dma_bss_004BAA40.busy == 0) {
+    if (se_upload.busy == 0) {
         return 1;
     }
-    if (sceSifDmaStat(se_dma_bss_004BAA40.dma_id) >= 0) {
+    if (sceSifDmaStat(se_upload.dma_id) >= 0) {
         return 0;
     }
-    SndDrv_CallArgs(4, 1, 0xB00, se_dma_bss_004BAA40.iop_addr, se_dma_bss_004BAA40.size);
-    se_dma_bss_004BAA40.remaining -= se_dma_bss_004BAA40.size;
-    if (se_dma_bss_004BAA40.remaining <= 0) {
-        se_dma_bss_004BAA40.busy = 0;
+    SndDrv_CallArgs(4, 1, 0xB00, se_upload.iop_addr, se_upload.size);
+    se_upload.remaining -= se_upload.size;
+    if (se_upload.remaining <= 0) {
+        se_upload.busy = 0;
         return 1;
     }
-    se_dma_bss_004BAA40.src += 0x4000;
-    se_dma_bss_004BAA40.iop_addr += 0x4000;
-    if (se_dma_bss_004BAA40.remaining > 0x4000) {
-        se_dma_bss_004BAA40.size_aligned = 0x4000;
-        se_dma_bss_004BAA40.size = 0x4000;
+    se_upload.src += 0x4000;
+    se_upload.iop_addr += 0x4000;
+    if (se_upload.remaining > 0x4000) {
+        se_upload.size_aligned = 0x4000;
+        se_upload.size = 0x4000;
     } else {
-        se_dma_bss_004BAA40.size_aligned = se_dma_bss_004BAA40.remaining;
-        se_dma_bss_004BAA40.size = se_dma_bss_004BAA40.remaining;
-        se_dma_bss_004BAA40.size_aligned = (se_dma_bss_004BAA40.size_aligned + 0xF) & ~0xF;
+        se_upload.size_aligned = se_upload.remaining;
+        se_upload.size = se_upload.remaining;
+        se_upload.size_aligned = (se_upload.size_aligned + 0xF) & ~0xF;
     }
-    se_dma_bss_004BAA60.u.attr = 0;
-    se_dma_bss_004BAA60.src = se_dma_bss_004BAA40.src;
-    se_dma_bss_004BAA60.dest = se_dma_bss_004BAA20.iop_buf;
-    se_dma_bss_004BAA60.size = se_dma_bss_004BAA40.size_aligned;
+    se_sif_dma.u.attr = 0;
+    se_sif_dma.src = se_upload.src;
+    se_sif_dma.dest = se_spu_heap.iop_buf;
+    se_sif_dma.size = se_upload.size_aligned;
     FlushCache(0);
-    se_dma_bss_004BAA40.dma_id = sceSifSetDma(&se_dma_bss_004BAA60, 1);
+    se_upload.dma_id = sceSifSetDma(&se_sif_dma, 1);
     return 0;
 }
 
-s32 Se_DmaBegin(u32 arg0, void *arg1, s32 arg2) {
-    se_dma_bss_004BAA40.src = (s32)arg1;
-    se_dma_bss_004BAA40.iop_addr = arg0;
-    se_dma_bss_004BAA40.busy = 1;
-    se_dma_bss_004BAA40.remaining = arg2;
-    if ((u32)arg2 > 0x4000) {
-        se_dma_bss_004BAA40.size_aligned = 0x4000;
-        se_dma_bss_004BAA40.size = 0x4000;
+s32 Se_DmaBegin(u32 iop_addr, void *src, s32 size) {
+    se_upload.src = (s32)src;
+    se_upload.iop_addr = iop_addr;
+    se_upload.busy = 1;
+    se_upload.remaining = size;
+    if ((u32)size > 0x4000) {
+        se_upload.size_aligned = 0x4000;
+        se_upload.size = 0x4000;
     } else {
-        se_dma_bss_004BAA40.size_aligned = arg2;
-        se_dma_bss_004BAA40.size = arg2;
-        se_dma_bss_004BAA40.size_aligned = (se_dma_bss_004BAA40.size_aligned + 0xF) & ~0xF;
+        se_upload.size_aligned = size;
+        se_upload.size = size;
+        se_upload.size_aligned = (se_upload.size_aligned + 0xF) & ~0xF;
     }
-    se_dma_bss_004BAA60.u.attr = 0;
-    se_dma_bss_004BAA60.src = se_dma_bss_004BAA40.src;
-    se_dma_bss_004BAA60.dest = se_dma_bss_004BAA20.iop_buf;
-    se_dma_bss_004BAA60.size = se_dma_bss_004BAA40.size_aligned;
+    se_sif_dma.u.attr = 0;
+    se_sif_dma.src = se_upload.src;
+    se_sif_dma.dest = se_spu_heap.iop_buf;
+    se_sif_dma.size = se_upload.size_aligned;
     FlushCache(0);
-    se_dma_bss_004BAA40.dma_id = sceSifSetDma(&se_dma_bss_004BAA60, 1);
-    if (se_dma_bss_004BAA40.dma_id == 0) {
+    se_upload.dma_id = sceSifSetDma(&se_sif_dma, 1);
+    if (se_upload.dma_id == 0) {
         return -1;
     }
     return 0;
 }
 
 s32 Se_Init(void) {
-    SeSfx *m;
+    SeEffectAttr *effect;
     s32 i;
-    SeBank *a;
-    SePort *b;
-    SeVoice *c;
-    s8(*t)[32];
+    SeBank *bank;
+    SePort *port;
+    SeVoice *voice;
+    s8(*map_row)[32];
     s32 j;
 
     SndDrv_Call(4, 1, 0x100);
-    se_dma_bss_004BAA30.volume = 0x3FFF;
-    SndDrv_CallArgs(4, 1, 0x400, se_dma_bss_004BAA30.volume, se_dma_bss_004BAA30.volume);
-    se_dma_bss_004BAA20.unk_00 = 0;
-    se_dma_bss_004BAA20.iop_buf = SndDrv_CallArgs(4, 1, 0xA00);
-    se_dma_bss_004BAA20.next = 0x5010;
-    se_dma_bss_004BAA20.start = 0x5010;
-    se_dma_bss_004BAA30.unk_04 = 1;
-    se_dma_bss_004BAA30.enabled = 0;
-    a = se_state_004BA500.banks;
+    se_output.volume = 0x3FFF;
+    SndDrv_CallArgs(4, 1, 0x400, se_output.volume, se_output.volume);
+    se_spu_heap.unk_00 = 0;
+    se_spu_heap.iop_buf = SndDrv_CallArgs(4, 1, 0xA00);
+    se_spu_heap.next = 0x5010;
+    se_spu_heap.start = 0x5010;
+    se_output.unk_04 = 1;
+    se_output.enabled = 0;
+    bank = se_state.banks;
     i = 16;
     while (i--) {
-        a->iop_addr = a->unk_04 = a->spu_addr = 0;
-        a->spu_size = 0;
-        a->unk_14 = 15 - i;
-        a++;
+        bank->iop_addr = bank->unk_04 = bank->spu_addr = 0;
+        bank->spu_size = 0;
+        bank->unk_14 = 15 - i;
+        bank++;
     }
-    b = se_state_004BA500.ports;
+    port = se_state.ports;
     i = 8;
     while (i--) {
-        b->iop_addr = 0;
-        b->size = b->channel = 7 - i;
-        b->bank = -1;
-        b++;
+        port->iop_addr = 0;
+        port->size = port->channel = 7 - i;
+        port->bank = -1;
+        port++;
     }
-    c = se_state_004BA500.voices;
+    voice = se_state.voices;
     i = 64;
     while (i--) {
-        c->bit = c->port = c->state = -1;
-        c++;
+        voice->bit = voice->port = voice->state = -1;
+        voice++;
     }
-    m = se_state_004BA500.sfx;
+    effect = se_state.effects;
     i = 4;
     while (i--) {
-        m->id = -1;
-        m->unk_10 = 0;
-        m->unk_0C = 0;
-        m->unk_04 = m->unk_08 = m->unk_0A = 0;
-        m++;
+        effect->id = -1;
+        effect->feedback = 0;
+        effect->delay = 0;
+        effect->mode = effect->depth_l = effect->depth_r = 0;
+        effect++;
     }
-    t = se_state_004BA500.voice_map;
+    map_row = se_state.voice_map;
     i = 8;
     while (i--) {
         for (j = 0; j < 32; j++) {
-            (*t)[j] = -1;
+            (*map_row)[j] = -1;
         }
-        t++;
+        map_row++;
     }
-    se_dma_bss_004BAA40.busy = 0;
-    bzero(se_bss_004BA2E0, 0x1C);
-    se_flush_sbss_00202328 = &se_flush_bss_004BA0E0[1];
-    se_dma_sbss_00202330 = 0;
-    se_sbss_0020232C = 0;
-    se_flush_bss_004BA0E0[0] = 0;
+    se_upload.busy = 0;
+    bzero(&se_bank_dma, 0x1C);
+    se_cmd_ptr = &se_cmd_queue[1];
+    se_bank_upload_state = 0;
+    se_port_upload_state = 0;
+    se_cmd_queue[0] = 0;
     FlushCache(0);
     return 0;
 }
 
-void Se_ParseVoiceMap(u8 *a) {
-    s32 n = *a;
-    u8 *p = a + 1;
+void Se_ParseVoiceMap(u8 *data) {
+    s32 count = *data;
+    u8 *p = data + 1;
 
-    while (n--) {
-        u8 i = p[0];
-        u8 j = p[1];
-        s8 c = p[2];
-        SeVoice *e = &se_state_004BA500.voices[i];
+    while (count--) {
+        u8 voice = p[0];
+        u8 port = p[1];
+        s8 bit = p[2];
+        SeVoice *entry = &se_state.voices[voice];
 
         p += 3;
-        if (c >= 0) {
-            e->port = j;
-            e->bit = c;
-            e->state = 1;
-            se_state_004BA500.voice_map[j][e->bit] = i;
+        if (bit >= 0) {
+            entry->port = port;
+            entry->bit = bit;
+            entry->state = 1;
+            se_state.voice_map[port][entry->bit] = voice;
         } else {
-            e->state = -1;
-            e->port = -1;
+            entry->state = -1;
+            entry->port = -1;
         }
     }
 }
 
-void Se_QueueCommand(u8 c, s32 n, ...) {
+void Se_QueueCommand(u8 cmd, s32 count, ...) {
     s32 i;
     va_list ap;
 
-    ap = (char *)__builtin_next_arg(n) -
+    ap = (char *)__builtin_next_arg(count) -
          (__builtin_args_info(2) >= 8 ? 0 : (8 - __builtin_args_info(2)) * 8);
-    *se_flush_sbss_00202328++ = c;
-    if (c == 1) {
-        se_flush_sdata_00201E3C += 3;
+    *se_cmd_ptr++ = cmd;
+    if (cmd == 1) {
+        se_cmd_reply_size += 3;
     }
     {
-        i = n;
+        i = count;
         while (i--) {
-            if (se_flush_sbss_00202328 >= (u8 *)se_bss_004BA2E0) {
+            if (se_cmd_ptr >= &se_cmd_queue[0x200]) {
                 break;
             }
             ap += 8;
-            *se_flush_sbss_00202328++ = *(s32 *)(ap - 8);
+            *se_cmd_ptr++ = *(s32 *)(ap - 8);
         }
     }
-    se_flush_bss_004BA0E0[0]++;
+    se_cmd_queue[0]++;
 }
 
-s16 Se_VolumeCurveA(s32 a) {
-    s32 m;
-    s32 i;
-    s32 f;
-    s16 t;
+s16 Se_Cos(s32 angle) {
+    s32 pos;
+    s32 idx;
+    s32 weight;
+    s16 base;
 
-    a += 0x200;
-    if (a > 0x7FF) {
-        a -= 0x800;
+    angle += 0x200;
+    if (angle > 0x7FF) {
+        angle -= 0x800;
     }
-    m = a & 0x1FF;
-    i = m >> 2;
-    f = 4 - m % 4;
-    switch (a / 0x200) {
+    pos = angle & 0x1FF;
+    idx = pos >> 2;
+    weight = 4 - pos % 4;
+    switch (angle / 0x200) {
     case 0:
-        if (i < 0x7F) {
-            t = se_dma_data_001F38F2[i];
-            return t + f * (se_dma_data_001F38F0[i] - t) / 4;
+        if (idx < 0x7F) {
+            base = se_sine_table[idx + 1];
+            return base + weight * (se_sine_table[idx] - base) / 4;
         }
-        return *se_dma_data_001F39EE;
+        return se_sine_table[0x7F];
     case 1:
-        if (i > 0) {
-            t = se_dma_data_001F38F0[0x7F - i];
-            return t + f * (se_dma_data_001F38F0[0x80 - i] - t) / 4;
+        if (idx > 0) {
+            base = se_sine_table[0x7F - idx];
+            return base + weight * (se_sine_table[0x80 - idx] - base) / 4;
         }
-        return *se_dma_data_001F39EE;
+        return se_sine_table[0x7F];
     case 2:
-        if (i < 0x7F) {
-            t = se_dma_data_001F38F2[i];
-            return -(t + f * (se_dma_data_001F38F0[i] - t) / 4);
+        if (idx < 0x7F) {
+            base = se_sine_table[idx + 1];
+            return -(base + weight * (se_sine_table[idx] - base) / 4);
         }
-        return -*se_dma_data_001F39EE;
+        return -se_sine_table[0x7F];
     case 3:
-        if (i > 0) {
-            t = se_dma_data_001F38F0[0x7F - i];
-            return -(t + f * (se_dma_data_001F38F0[0x80 - i] - t) / 4);
+        if (idx > 0) {
+            base = se_sine_table[0x7F - idx];
+            return -(base + weight * (se_sine_table[0x80 - idx] - base) / 4);
         }
-        return -*se_dma_data_001F39EE;
+        return -se_sine_table[0x7F];
     }
     return 0;
 }
 
-s16 Se_VolumeCurveB(s32 a) {
-    s32 m = a & 0x1FF;
-    s32 i = m >> 2;
-    s32 w = 4 - m % 4;
-    s16 b;
+s16 Se_Sin(s32 angle) {
+    s32 pos = angle & 0x1FF;
+    s32 idx = pos >> 2;
+    s32 weight = 4 - pos % 4;
+    s16 base;
 
-    switch (a / 512) {
+    switch (angle / 512) {
     case 0:
-        if (i < 0x7F) {
-            b = se_dma_data_001F38F2[i];
-            return b + w * (se_dma_data_001F38F0[i] - b) / 4;
+        if (idx < 0x7F) {
+            base = se_sine_table[idx + 1];
+            return base + weight * (se_sine_table[idx] - base) / 4;
         }
-        return se_dma_data_001F39EE[0];
+        return se_sine_table[0x7F];
     case 1:
-        if (i > 0) {
-            b = se_dma_data_001F38F0[0x7F - i];
-            return b + w * (se_dma_data_001F38F0[0x80 - i] - b) / 4;
+        if (idx > 0) {
+            base = se_sine_table[0x7F - idx];
+            return base + weight * (se_sine_table[0x80 - idx] - base) / 4;
         }
-        return se_dma_data_001F39EE[0];
+        return se_sine_table[0x7F];
     case 2:
-        if (i < 0x7F) {
-            b = se_dma_data_001F38F2[i];
-            return -(b + w * (se_dma_data_001F38F0[i] - b) / 4);
+        if (idx < 0x7F) {
+            base = se_sine_table[idx + 1];
+            return -(base + weight * (se_sine_table[idx] - base) / 4);
         }
-        return -se_dma_data_001F39EE[0];
+        return -se_sine_table[0x7F];
     case 3:
-        if (i > 0) {
-            b = se_dma_data_001F38F0[0x7F - i];
-            return -(b + w * (se_dma_data_001F38F0[0x80 - i] - b) / 4);
+        if (idx > 0) {
+            base = se_sine_table[0x7F - idx];
+            return -(base + weight * (se_sine_table[0x80 - idx] - base) / 4);
         }
-        return -se_dma_data_001F39EE[0];
+        return -se_sine_table[0x7F];
     }
     return 0;
 }
-
-/* .data */
-s16 se_dma_data_001F38F0[0x80] = { 0, 0xca, 0x195, 0x25f, 0x32a, 0x3f4, 0x4be, 0x588, 0x652, 0x71c,
-    0x7e5, 0x8ae, 0x976, 0xa3f, 0xb06, 0xbce, 0xc95, 0xd5b, 0xe21, 0xee6, 0xfab, 0x106f, 0x1133,
-    0x11f6, 0x12b8, 0x1379, 0x143a, 0x14fa, 0x15b9, 0x1677, 0x1734, 0x17f1, 0x18ac, 0x1967, 0x1a20,
-    0x1ad9, 0x1b90, 0x1c46, 0x1cfc, 0x1db0, 0x1e63, 0x1f14, 0x1fc5, 0x2074, 0x2122, 0x21cf, 0x227a,
-    0x2324, 0x23cd, 0x2474, 0x251a, 0x25bf, 0x2661, 0x2703, 0x27a3, 0x2841, 0x28de, 0x2979, 0x2a12,
-    0x2aaa, 0x2b41, 0x2bd5, 0x2c68, 0x2cf9, 0x2d88, 0x2e16, 0x2ea1, 0x2f2b, 0x2fb3, 0x3039, 0x30be,
-    0x3140, 0x31c1, 0x323f, 0x32bc, 0x3336, 0x33af, 0x3425, 0x349a, 0x350c, 0x357c, 0x35ea, 0x3657,
-    0x36c1, 0x3728, 0x378e, 0x37f2, 0x3853, 0x38b2, 0x390f, 0x396a, 0x39c2, 0x3a18, 0x3a6c, 0x3abe,
-    0x3b0d, 0x3b5a, 0x3ba4, 0x3bed, 0x3c33, 0x3c76, 0x3cb8, 0x3cf6, 0x3d33, 0x3d6d, 0x3da5, 0x3dda,
-    0x3e0d, 0x3e3d, 0x3e6b, 0x3e97, 0x3ec0, 0x3ee6, 0x3f0a, 0x3f2c, 0x3f4b, 0x3f68, 0x3f82, 0x3f9a,
-    0x3faf, 0x3fc2, 0x3fd2, 0x3fe0, 0x3feb, 0x3ff4, 0x3ffa, 0x3ffe, 0x3fff };

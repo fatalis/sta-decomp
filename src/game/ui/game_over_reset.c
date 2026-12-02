@@ -1,134 +1,111 @@
-#include "m2c.h"
-#include "game/data.h"
 #include "game/ui.h"
+#include "game/gfx.h"
 
-typedef struct {
-    u8 p : 4;
-    u8 v : 1;
-} BF4;
+static void GameOverProc_DrawText(UiSpriteDraw *s, s32 id, u32 mode, u32 color);
 
-typedef struct {
-    s32 type;
-    u8 pad[0x10];
-    BF4 x14;
-} Arg;
+f32 game_over_cursor_alpha;
+s32 game_over_text_alpha;
+s32 game_over_dim_time;
+s32 game_over_state;
+s32 game_over_cursor;
 
-/* a view of UiColor, not merged */
-
-extern s32 game_over_reset_sbss_0020221C;
-
-UiXform pause_menu_open_data_001F31E0 = { { 1.0f, 0.0f, 0.0f, 1.0f }, 0.0f, 0.0f };
-
-void GameOverProc_DrawText(UiSpriteDraw *o, s32 mode, u32 kind, u32 c);
-void *Msg_GetText(int);
-void Color_Pulse(f32, UiColor *);
-
-s32 game_over_reset_sbss_0020221C;
-s32 game_over_reset_sbss_00202218;
-s32 game_over_reset_sbss_00202214;
-s32 game_over_reset_sbss_00202210;
-s32 game_over_update_sbss_0020220C;
-
-void GameOver_Reset(s32 *unused0) {
-    game_over_reset_sbss_0020221C = 0;
-    game_over_reset_sbss_00202210 = 0;
+void GameOver_Reset(MenuEvent *ev) {
+    game_over_cursor_alpha = 0.0f;
+    game_over_state = 0;
 }
 
-void GameOver_DrawFrame(Arg *arg0) {
+void GameOver_DrawFrame(MenuEvent *ev) {
     Rec4d col;
     u32 i;
     UiList *list;
-    UiSpriteGroup *base;
+    UiSpriteGroup *groups;
 
     list = MenuLayout_Get(0)->lists[13];
-    base = MenuLayout_GetGroups(0);
-    if (arg0->type != 0x1C && arg0->type != 0x1E && arg0->type != 0x1F) {
-        switch (game_over_reset_sbss_00202210) {
+    groups = MenuLayout_GetGroups(0);
+    if (ev->event != 0x1C && ev->event != 0x1E && ev->event != 0x1F) {
+        switch (game_over_state) {
         case 0:
-            arg0->x14.v = 1;
-            game_over_reset_sbss_00202214 += 2;
-            if (game_over_reset_sbss_00202214 > 0x80) {
-                game_over_reset_sbss_00202214 = 0x80;
-                game_over_reset_sbss_00202210 += 1;
+            ev->unk_14.f.b4 = 1;
+            game_over_dim_time += 2;
+            if (game_over_dim_time > 0x80) {
+                game_over_dim_time = 0x80;
+                game_over_state += 1;
             }
             break;
         case 1:
-            game_over_reset_sbss_00202218 += 4;
-            if (game_over_reset_sbss_00202218 > 0x80) {
-                game_over_reset_sbss_00202218 = 0x80;
-                game_over_reset_sbss_00202210 += 1;
+            game_over_text_alpha += 4;
+            if (game_over_text_alpha > 0x80) {
+                game_over_text_alpha = 0x80;
+                game_over_state += 1;
             }
             break;
         case 2:
             break;
         }
     } else {
-        game_over_reset_sbss_00202218 -= 0x10;
-        if (game_over_reset_sbss_00202218 < 0) {
-            game_over_reset_sbss_00202218 = 0;
+        game_over_text_alpha -= 0x10;
+        if (game_over_text_alpha < 0) {
+            game_over_text_alpha = 0;
         }
     }
     col.w = 0x80505050;
-    col.b[3] = game_over_reset_sbss_00202218;
+    col.b[3] = game_over_text_alpha;
     for (i = 0; i < list->count; i++) {
-        Ui_DrawList(&list->elems[i], &base[list->elems[i].group], GameOverProc_DrawText, col.w);
+        Ui_DrawList(&list->elems[i], &groups[list->elems[i].group], GameOverProc_DrawText, col.w);
     }
-    Menu_DrawBackground(0);
-    Ui_BeginSprites();
+    Text_DrawGlyphs(0);
+    Ui_FlushSprites();
 }
 
-void GameOverProc_DrawText(UiSpriteDraw *o, s32 mode, u32 kind, u32 c) {
+static void GameOverProc_DrawText(UiSpriteDraw *s, s32 id, u32 mode, u32 color) {
     UiColor col;
-    UiXform s;
+    Mtx2 m = { { 1.0f, 0.0f, 0.0f, 1.0f }, 0.0f, 0.0f };
 
-    s = pause_menu_open_data_001F31E0;
-    s.x = o->x;
-    s.y = o->y;
-    o->color.w = c;
-    if (mode == 1) {
-        if (kind < 100) {
+    m.x = s->x;
+    m.y = s->y;
+    s->color.w = color;
+    if (id == 1) {
+        if (mode < 100) {
             col.w = 0x80303030;
-            col.c.a = o->color.c.a;
-            Ui_DrawSprite(o->tex, &o->rect, &o->uv, &col, &s, kind);
-        } else if (kind == 100 && mode == 1) {
+            col.c.a = s->color.c.a;
+            Ui_DrawSprite(s->tex, s->rect.f, s->uv.v, &col, &m, mode);
+        } else if (mode == 100 && id == 1) {
             col.w = 0x80808080;
-            col.c.a = o->color.c.a;
-            Text_Draw(o->left, o->top, Msg_GetText(0x4B), 1, col, 1.0f);
+            col.c.a = s->color.c.a;
+            Text_Draw(s->left, s->top, Msg_GetText(0x4B), 1, col, 1.0f);
         }
-    } else if (mode == 2) {
-        if (kind == 100) {
+    } else if (id == 2) {
+        if (mode == 100) {
             col.w = 0x80808080;
-            col.c.a = o->color.c.a;
-            Text_Draw(o->left, o->top, Msg_GetText(0x4C), 1, col, 1.0f);
+            col.c.a = s->color.c.a;
+            Text_Draw(s->left, s->top, Msg_GetText(0x4C), 1, col, 1.0f);
         }
-        if (kind == 0 && game_over_update_sbss_0020220C == 0) {
+        if (mode == 0 && game_over_cursor == 0) {
             col.w = 0x80303030;
-            col.c.a = (s32)((*(f32 *)&game_over_reset_sbss_0020221C) * u2f(o->color.c.a));
-            Color_Pulse(hud_draw_sbss_002020D4, &col);
-            Ui_DrawSprite(o->tex, &o->rect, &o->uv, &col, &s, kind);
+            col.c.a = (s32)(game_over_cursor_alpha * u2f(s->color.c.a));
+            Color_Pulse(ui_clock, col.b);
+            Ui_DrawSprite(s->tex, s->rect.f, s->uv.v, &col, &m, mode);
         }
-    } else if (mode == 3) {
-        if (kind == 100 && mode == 3) {
+    } else if (id == 3) {
+        if (mode == 100 && id == 3) {
             col.w = 0x80808080;
-            col.c.a = o->color.c.a;
-            Text_Draw(o->left, o->top, Msg_GetText(0x4D), 1, col, 1.0f);
+            col.c.a = s->color.c.a;
+            Text_Draw(s->left, s->top, Msg_GetText(0x4D), 1, col, 1.0f);
         }
-        if (kind == 0 && game_over_update_sbss_0020220C == 1) {
+        if (mode == 0 && game_over_cursor == 1) {
             col.w = 0x80303030;
-            col.c.a = (s32)((*(f32 *)&game_over_reset_sbss_0020221C) * u2f(o->color.c.a));
-            Color_Pulse(hud_draw_sbss_002020D4, &col);
-            Ui_DrawSprite(o->tex, &o->rect, &o->uv, &col, &s, kind);
+            col.c.a = (s32)(game_over_cursor_alpha * u2f(s->color.c.a));
+            Color_Pulse(ui_clock, col.b);
+            Ui_DrawSprite(s->tex, s->rect.f, s->uv.v, &col, &m, mode);
         }
     } else {
-        if (kind < 100) {
-            Ui_DrawSprite(o->tex, &o->rect, &o->uv, &o->color, &s, kind);
-        } else if (kind == 100 && mode == 1) {
+        if (mode < 100) {
+            Ui_DrawSprite(s->tex, s->rect.f, s->uv.v, &s->color, &m, mode);
+        } else if (mode == 100 && id == 1) {
             col.w = 0x80808080;
-            col.c.a = o->color.c.a;
-            Text_Draw(o->left, o->top, "\202f\202`\202l\202d\201@\202n\202u\202d\202q", 1, col,
+            col.c.a = s->color.c.a;
+            Text_Draw(s->left, s->top, "\202f\202`\202l\202d\201@\202n\202u\202d\202q", 1, col,
                     1.0f); /* ＧＡＭＥ　ＯＶＥＲ */
         }
     }
 }
-
-/* .rodata */

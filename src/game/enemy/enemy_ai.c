@@ -1,292 +1,200 @@
-#include "m2c.h"
 #include "game/enemy.h"
 #include "game/entity.h"
-#include "game/data.h"
 #include "sdk/string.h"
-#include "game/core.h"
 
-typedef struct {
-    u8 b0 : 1;
-    u8 b1 : 1;
-    u8 b2 : 1;
-    u8 b3 : 3;
-    u8 b6 : 1;
-    u8 b7 : 1;
-} F0;
-
-typedef Bits8 F1;
-
-typedef struct {
-    u8 b0 : 1;
-    u8 b1 : 1;
-    u8 b2 : 1;
-    u8 b3 : 1;
-    u8 b4 : 1;
-    u8 b5 : 1;
-    u8 b6 : 2;
-} F2;
-
-typedef struct {
-    u8 b0 : 2;
-    u8 b2 : 1;
-    u8 b3 : 1;
-    u8 b4 : 2;
-    u8 b6 : 1;
-    u8 b7 : 1;
-} F3;
-
-typedef struct {
-    u8 b0 : 4;
-    u8 b4 : 2;
-    u8 b6 : 1;
-    u8 b7 : 1;
-} F5;
-
-typedef struct {
-    union {
-        struct {
-            s32 w0;
-            s32 w4;
-        } w;
-        struct {
-            F0 a;
-            F1 b;
-            F2 c;
-            F3 d;
-            F1 e;
-            F5 f;
-            F1 g;
-            F1 h;
-        } f;
-    } u;
-    f32 x8[9];
-    f32 x2C;
-    s32 x30[7];
-    s32 x4C;
-    u8 pad50[4];
-    s16 x54;
-    u8 pad56[2];
-    s8 x58, x59, x5A, x5B;
-    u8 pad5C[4];
-    u8 x60, x61, x62, x63;
-    s32 x64;
-    u8 pad68[8];
-    Vec x70[8];
-    s32 xF0, xF4, xF8, xFC;
-    u16 x100, x102;
-    s16 x104, x106;
-    u8 x108, x109;
-    s16 x10A;
-    s32 x10C;
-    u8 x110, x111;
-    u8 pad112[0xE];
-    s16 x120, x122;
-    u8 x124, x125, x126;
-    u8 pad127[9];
-    Vec x130[3];
-} S;
-
-s32 Enemy_IsDead(Actor *);
-s32 Enemy_SelectAttack(Actor *, f32 *, f32 *, f32 *);
-void EnemyScr_Event200F(Actor *, u8, f32, f32, f32, f32);
-void Enemy_UpdateModelMatrix(Actor *);
-u16 Enemy_GetMaxHp(Actor *);
-
-#define B613(a) ((a)->unk_613)
-#define F614(a) ((a)->unk_614)
-
-static inline void g(Actor *a, s32 k) {
-    if (Enemy_Get5B0b7(a)) {
-        Enemy_ExecMoveCmd(a, k);
+static inline void Enemy_RunMoveCmdInline(Actor *actor, s32 cmd) {
+    if (Enemy_GetUnk0Bit7(actor)) {
+        Enemy_ExecMoveCmd(actor, cmd);
     } else {
-        Enemy_ExecMoveCmdInt(a, k);
+        Enemy_ExecMoveCmdInt(actor, cmd);
     }
-    Enemy_UpdateMovement(a);
-    F614(a) = u2f(B613(a)) / 10.0f;
+    Enemy_UpdateMovement(actor);
+    actor->enemy.move_timer = u2f(actor->enemy.move_interval) / 10.0f;
 }
 
-void Enemy_UpdateAI(Actor *a_in, f32 dt) {
-    Actor *a = (Actor *)a_in;
-    f32 x0, y0, z0;
-    f32 x1, y1, z1;
-    f32 r;
-    s32 busy;
-    u8 m;
+void Enemy_UpdateAI(Actor *actor, f32 dt) {
+    f32 dist, cos_angle, dy;
+    f32 hit_threshold, hit_extent, hit_dist;
+    f32 hit_angle;
+    s32 in_home;
+    u8 move;
 
-    if (Enemy_Get5B4b5(a) && Enemy_IsDead(a)) {
+    if (Enemy_GetAiStopsOnDeath(actor) && Enemy_IsDead(actor)) {
         return;
     }
-    busy = (u8)Enemy_IsOnScreen((Actor *)a, NULL);
-    EnemyScr_Event200F(a, Enemy_SelectAttack(a, &x0, &y0, &z0), x0, y0, z0, dt);
-    r = Combat_CalcHitAngle(a, &x1, &y1, &z1);
-    a->unk_6C1 = EnemyScr_Event2026(a, a->unk_6C1, Enemy_Get5B6b4(a), r, x1, y1, z1);
-    F614(a) -= dt;
-    if (F614(a) <= 0.0f) {
-        if (Enemy_Get5B0b7(a)) {
-            Enemy_ExecMoveCmd(a, 0);
+    in_home = (u8)Enemy_IsInHomeArea(actor, NULL);
+    EnemyScr_Event200F(
+            actor, Enemy_SelectTarget(actor, &dist, &cos_angle, &dy), dist, cos_angle, dy, dt);
+    hit_angle = Combat_CalcHitAngle(actor, &hit_threshold, &hit_extent, &hit_dist);
+    actor->enemy.unk_111 = EnemyScr_Event2026(actor, actor->enemy.unk_111,
+            Enemy_IsTargetingPlayer(actor), hit_angle, hit_threshold, hit_extent, hit_dist);
+    actor->enemy.move_timer -= dt;
+    if (actor->enemy.move_timer <= 0.0f) {
+        if (Enemy_GetUnk0Bit7(actor)) {
+            Enemy_ExecMoveCmd(actor, 0);
         } else {
-            Enemy_ExecMoveCmdInt(a, 0);
+            Enemy_ExecMoveCmdInt(actor, 0);
         }
-        if (!Enemy_IsDead(a) && !(u8)busy) {
-            Enemy_CopyVec660(a, &a->unk_620[0]);
-            Enemy_CopyVec670(a, &a->unk_620[1]);
-            B613(a) = 0xFA;
+        if (!Enemy_IsDead(actor) && !(u8)in_home) {
+            Enemy_CopyHomePos(actor, &actor->enemy.goal_pos);
+            Enemy_CopyHomeRot(actor, &actor->enemy.goal_rot);
+            actor->enemy.move_interval = 0xFA;
         }
-        Enemy_UpdateMovement(a);
-        F614(a) = u2f(B613(a)) / 10.0f;
+        Enemy_UpdateMovement(actor);
+        actor->enemy.move_timer = u2f(actor->enemy.move_interval) / 10.0f;
     }
-    if ((u8)Enemy_TurnTowardTarget(a, dt)) {
-        m = Enemy_UpdateMovement(a);
-        if (m == 1) {
-            g(a, 1);
-        } else if (m == 2) {
-            g(a, 2);
+    if ((u8)Enemy_TurnTowardTarget(actor, dt)) {
+        move = Enemy_UpdateMovement(actor);
+        if (move == 1) {
+            Enemy_RunMoveCmdInline(actor, 1);
+        } else if (move == 2) {
+            Enemy_RunMoveCmdInline(actor, 2);
         }
     }
 }
 
-void Enemy_InitState(Actor *a0) {
-    S *p;
-    Attack *r;
-    u32 m;
-    u32 n;
-    u32 k;
+void Enemy_InitState(Actor *actor) {
+    EnemyState *state;
+    Attack *attacks;
+    u32 max_hp;
+    u32 loss;
+    u32 roll;
 
-    p = (S *)&a0->unk_5B0;
-    memset(p, 0, 0x160);
-    Enemy_UpdateModelMatrix(a0);
-    p->u.w.w0 = 0;
-    p->u.w.w4 = 0;
-    p->u.f.a.b0 = 0;
-    p->u.f.a.b1 = 0;
-    p->u.f.a.b2 = 0;
-    p->u.f.a.b3 = 0;
-    p->u.f.a.b7 = 0;
-    p->u.f.b.b0 = 0;
-    p->u.f.b.b1 = 0;
-    p->u.f.b.b2 = 0;
-    p->u.f.b.b3 = 0;
-    p->u.f.b.b4 = 0;
-    p->u.f.b.b5 = 0;
-    p->u.f.b.b6 = 0;
-    p->u.f.b.b7 = 0;
-    p->u.f.c.b0 = 0;
-    p->u.f.c.b1 = 0;
-    p->u.f.c.b2 = 0;
-    p->u.f.c.b3 = 0;
-    p->u.f.c.b4 = 0;
-    p->u.f.c.b6 = (Enemy_GetMoveParams(a0)->unk_1C_0 == 2) ? 3 : 0;
-    p->u.f.d.b0 = 0;
-    p->u.f.d.b2 = 0;
-    p->u.f.d.b3 = 0;
-    p->u.f.d.b4 = 0;
-    p->u.f.d.b6 = 0;
-    p->u.f.d.b7 = 0;
-    p->u.f.e.b0 = 0;
-    p->u.f.e.b1 = 0;
-    p->u.f.e.b2 = 0;
-    p->u.f.e.b3 = 0;
-    p->u.f.e.b4 = 0;
-    p->u.f.e.b5 = 1;
-    p->u.f.e.b6 = 0;
-    p->u.f.e.b7 = 0;
-    p->u.f.f.b0 = 0;
-    p->u.f.f.b4 = 0;
-    p->u.f.f.b6 = 0;
-    p->u.f.f.b7 = 0;
-    p->u.f.g.b0 = 0;
-    p->u.f.g.b1 = 0;
-    p->u.f.g.b2 = 0;
-    p->u.f.g.b3 = 0;
-    p->u.f.g.b4 = 0;
-    p->u.f.g.b5 = 0;
-    p->u.f.h.b2 = 0;
-    p->u.f.h.b3 = 0;
-    p->u.f.h.b4 = 0;
-    p->u.f.h.b5 = 0;
-    p->u.f.h.b6 = 0;
-    p->u.f.h.b7 = 0;
-    p->x8[0] = 1.0f;
-    p->x8[1] = 1.0f;
-    p->x8[2] = 1.0f;
-    p->x8[3] = 0.0f;
-    p->x8[4] = 1.0f;
-    p->x8[5] = 0.0f;
-    p->x8[6] = 0.0f;
-    p->x8[7] = 1.0f;
-    p->x8[8] = 0.0f;
-    p->x2C = Enemy_GetPositionPtr(a0)->y;
-    p->x30[0] = 0;
-    ((u8 *)&p->x4C)[0] = 0;
-    p->x30[1] = 0;
-    ((u8 *)&p->x4C)[1] = 0;
-    p->x30[2] = 0;
-    ((u8 *)&p->x4C)[2] = 0;
-    p->x30[3] = 0;
-    ((u8 *)&p->x4C)[3] = 0;
-    p->x30[4] = 0;
-    ((u8 *)&p->x4C)[4] = 0;
-    p->x30[5] = 0;
-    ((u8 *)&p->x4C)[5] = 0;
-    p->x30[6] = 0;
-    ((u8 *)&p->x4C)[6] = 0;
-    p->x4C = 0;
-    ((u8 *)&p->x4C)[7] = 0;
-    p->x54 = 0;
-    p->x58 = -1;
-    p->x59 = -1;
-    p->x5A = -1;
-    p->x5B = 0;
-    p->x60 = 0;
-    p->x61 = 0;
-    p->x62 = 2;
-    p->x63 = 10;
-    p->x64 = 0;
-    Enemy_CopyPosition(a0, &p->x70[0]);
-    Enemy_CopyRotation(a0, &p->x70[1]);
-    Enemy_CopyPosition(a0, &p->x70[2]);
-    Enemy_CopyRotation(a0, &p->x70[3]);
-    Enemy_CopyPosition(a0, &p->x70[4]);
-    Enemy_CopyRotation(a0, &p->x70[5]);
-    Enemy_CopyPosition(a0, &p->x70[6]);
-    Enemy_CopyRotation(a0, &p->x70[7]);
-    p->xF0 = 0;
-    p->xF4 = 0;
-    p->xF8 = 0;
-    p->xFC = 0;
-    r = Enemy_GetAttacks(a0);
-    p->x100 = r[7].unk_34;
-    p->x102 = r[7].unk_36;
-    p->x104 = 0;
-    p->x106 = 0;
-    p->x108 = 0;
-    p->x109 = 0;
-    p->x10A = 0;
-    p->x10C = 0;
-    p->x110 = 0xFF;
-    p->x111 = 0;
-    p->x120 = -1;
-    p->x122 = -1;
-    p->x124 = 0;
-    p->x125 = 0;
-    p->x126 = 0;
-    Enemy_CopyPosition(a0, &p->x130[0]);
-    Enemy_CopyPosition(a0, &p->x130[1]);
-    Enemy_CopyPosition(a0, &p->x130[2]);
-    m = Enemy_GetMaxHp(a0);
-    m *= Enemy_GetParamByte6(a0);
-    k = Rand_Range(100);
-    n = k * m;
-    Enemy_AddHp(a0, -(n / 10000));
-    Enemy_Set5B1b3IfUnlocked(a0, 1);
-    Enemy_Set5B4b3(a0, 1);
-    Enemy_Set5C8(a0, 0.5f);
-    Enemy_Set5C0(a0, 0.0f);
-    if (a0->area == 0) {
-        a0->unk_710 = enemy_ai_sbss_00201F10;
-        enemy_ai_sbss_00201F10++;
+    state = &actor->enemy;
+    memset(state, 0, sizeof(EnemyState));
+    Enemy_UpdateModelMatrix(actor);
+    state->flag_words[0] = 0;
+    state->flag_words[1] = 0;
+    state->motion_set = 0;
+    state->unk_0_1 = 0;
+    state->unk_0_2 = 0;
+    state->mode = 0;
+    state->unk_0_7 = 0;
+    state->invulnerable = 0;
+    state->talkable = 0;
+    state->camera_focus = 0;
+    state->unk_1_3 = 0;
+    state->unk_1_4 = 0;
+    state->in_motion = 0;
+    state->immovable = 0;
+    state->no_object_collision = 0;
+    state->no_actor_collision = 0;
+    state->no_wall_collision = 0;
+    state->always_active = 0;
+    state->removed = 0;
+    state->one_hit_kill = 0;
+    state->air_state = (Enemy_GetMoveParams(actor)->unk_1C_0 == 2) ? 3 : 0;
+    state->spawn_frames = 0;
+    state->dying = 0;
+    state->remove_pending = 0;
+    state->move_mode = 0;
+    state->no_drops = 0;
+    state->bonus_stats = 0;
+    state->hit_actor = 0;
+    state->hit_wall = 0;
+    state->sight_tick = 0;
+    state->fading_in = 0;
+    state->ignore_player = 0;
+    state->ai_stops_on_death = 1;
+    state->force_visible = 0;
+    state->revealed = 0;
+    state->status = 0;
+    state->status_tint = 0;
+    state->mode_motion = 0;
+    state->end_motion = 0;
+    state->jump_pending = 0;
+    state->no_reward = 0;
+    state->frame_invulnerable = 0;
+    state->frame_unhittable = 0;
+    state->targeting_player = 0;
+    state->out_of_range = 0;
+    state->unk_7_2 = 0;
+    state->unk_7_3 = 0;
+    state->unk_7_4 = 0;
+    state->unk_7_5 = 0;
+    state->unk_7_6 = 0;
+    state->flash = 0;
+    state->alpha_target = 1.0f;
+    state->alpha = 1.0f;
+    state->fade = 1.0f;
+    state->status_pulse = 0.0f;
+    state->fade_in_time = 1.0f;
+    state->look_blend = 0.0f;
+    state->poison_timer = 0.0f;
+    state->visibility = 1.0f;
+    state->reveal_timer = 0.0f;
+    state->floor_y = Enemy_GetPositionPtr(actor)->y;
+    state->attack_cooldown[0] = 0.0f;
+    state->attack_flags[0] = 0;
+    state->attack_cooldown[1] = 0.0f;
+    state->attack_flags[1] = 0;
+    state->attack_cooldown[2] = 0.0f;
+    state->attack_flags[2] = 0;
+    state->attack_cooldown[3] = 0.0f;
+    state->attack_flags[3] = 0;
+    state->attack_cooldown[4] = 0.0f;
+    state->attack_flags[4] = 0;
+    state->attack_cooldown[5] = 0.0f;
+    state->attack_flags[5] = 0;
+    state->attack_cooldown[6] = 0.0f;
+    state->attack_flags[6] = 0;
+    state->attack_cooldown[7] = 0.0f;
+    state->unk_53 = 0;
+    state->attack_dist = 0;
+    state->floor_type = -1;
+    state->splatter_kind = -1;
+    state->last_attack_kind = -1;
+    state->target_kind = 0;
+    state->move_kind = 0;
+    state->unk_61 = 0;
+    state->turn_speed = 2;
+    state->move_interval = 10;
+    state->move_timer = 0.0f;
+    Enemy_CopyPosition(actor, &state->goal_pos);
+    Enemy_CopyRotation(actor, &state->goal_rot);
+    Enemy_CopyPosition(actor, &state->route_pos);
+    Enemy_CopyRotation(actor, &state->route_rot);
+    Enemy_CopyPosition(actor, &state->home_pos);
+    Enemy_CopyRotation(actor, &state->home_rot);
+    Enemy_CopyPosition(actor, &state->target_pos);
+    Enemy_CopyRotation(actor, &state->target_rot);
+    state->wall_push.x = 0.0f;
+    state->wall_push.y = 0.0f;
+    state->wall_push.z = 0.0f;
+    state->wall_push.w = 0.0f;
+    attacks = Enemy_GetAttacks(actor);
+    state->near_range = attacks[7].min_range;
+    state->far_range = attacks[7].max_range;
+    state->action_flags[0] = 0;
+    state->action_flags[1] = 0;
+    state->hits_taken = 0;
+    state->hits_landed = 0;
+    state->hp_change = 0;
+    state->home_extent = 0.0f;
+    state->waypoint = 0xFF;
+    state->unk_111 = 0;
+    state->motion = -1;
+    state->next_motion = -1;
+    state->unk_124 = 0;
+    state->unk_125 = 0;
+    state->next_motion_flags = 0;
+    Enemy_CopyPosition(actor, &state->head_pos);
+    Enemy_CopyPosition(actor, &state->body_pos);
+    Enemy_CopyPosition(actor, &state->camera_target);
+    max_hp = Enemy_GetMaxHp(actor);
+    max_hp *= Enemy_GetHpVariance(actor);
+    roll = Rand_Range(100);
+    loss = roll * max_hp;
+    Enemy_AddHp(actor, -(loss / 10000));
+    Enemy_SetUnk1Bit3IfIdle(actor, 1);
+    Enemy_SetFadingIn(actor, 1);
+    Enemy_SetFadeInTime(actor, 0.5f);
+    Enemy_SetFade(actor, 0.0f);
+    if (actor->area == 0) {
+        actor->spawn_id = enemy_next_spawn_id;
+        enemy_next_spawn_id++;
     }
-    EnemyScr_EventInit(a0);
+    EnemyScr_EventInit(actor);
 }
 
-u8 enemy_ai_sbss_00201F10;
+u8 enemy_next_spawn_id;

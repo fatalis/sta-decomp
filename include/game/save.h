@@ -1,10 +1,19 @@
-/* Declarations src/game/save/ owns (or that only it uses so far). */
 #ifndef GAME_SAVE_H
 #define GAME_SAVE_H
 
 #include "common.h"
+#include "sdk/libmc.h"
+#include "sdk/libcdvd.h"
+#include "game/ui_types.h"
 
-/* One inventory entry (PlayerData.inventory[item id]; GAME.md, Equipment and items). */
+/* What SaveSys_GetFileStates reports for each file on the card (0 none, 1 present,
+   2 damaged): four files ahead of the eight save slots (sys[3] is checked with them). */
+typedef struct {
+    s32 sys[4];
+    s32 slots[8];
+} CardFiles;
+
+/* One inventory entry (PlayerData.inventory[item id]). */
 typedef struct InventoryEntry {
     u8 durability;
     u8 wear; /* the wear remainder */
@@ -12,38 +21,40 @@ typedef struct InventoryEntry {
     u8 rounds; /* rounds loaded */
 } InventoryEntry;
 
-/* The player's runtime data (PlayerData_Get, 0x10A0 bytes): what the save keeps of the
- * player. GAME.md: Stats, Status effects, Equipment and items. */
-typedef struct PlayerData {
+/* The head of PlayerData, and what the save and load menus list for a save: SaveOptions keeps
+ * one per slot, Save_StoreGame sets the time from the play clock before it saves. */
+typedef struct PlayerSummary {
     s16 hp_max;
     s16 mp_max;
     s16 hp;
     s16 mp;
-    u16 unk_8;
-    u8 unk_A;
-    u8 unk_B;
-    u16 cunes; /* 0x00C a copy of inventory[1].count, the Cunes held */
-    u8 unk_E;
-    u8 unk_F;
-    s16 pos[3]; /* 0x010 the position Player_UpdateFrame keeps, from the area origin */
-    s16 rot[2]; /* 0x016 4096 * the body's rot.x and rot.y */
+    u16 time_h; /* TIME h:m:s on the slot */
+    u8 time_m;
+    u8 time_s;
+    s16 cunes; /* a copy of inventory[1].count, the Cunes held */
+    u8 new_game_plus;
+    u8 location; /* the map: the slot shows DbMap_GetLocationName(location / 10) */
+} PlayerSummary;
+
+/* The player's runtime data (PlayerData_Get, 0x10A0 bytes): what the save keeps of the
+ * player. */
+typedef struct PlayerData {
+    PlayerSummary summary;
+    s16 pos[3]; /* the position Player_StorePosition keeps, from the area origin */
+    s16 rot[2]; /* 4096 * the body's rot.x and rot.y */
     u8 pad_1A[0x6];
-    u16 stats[8]; /* 0x020 the base stats */
-    u32 status[8]; /* 0x030 level << 24 | frames: Poison, Paralyze, Dark, Gravity, Curse, Seal */
-    s32 immunity[8]; /* 0x050 frames of immunity after a cure or expiry */
-    u16 buffs[8]; /* 0x070 counted down by PlayerData_TickBuffs */
-    s16 equip[10]; /* 0x080 weapon R, weapon L, head, body, arms, legs, ring, ... */
-    Flags8 flags; /* 0x094 bit 0: the active hand */
+    u16 stats[8]; /* the base stats */
+    u32 status[8]; /* level << 24 | frames: Poison, Paralyze, Dark, Gravity, Curse, Seal */
+    s32 immunity[8]; /* frames of immunity after a cure or expiry */
+    u16 buffs[8]; /* counted down by PlayerData_TickBuffs */
+    s16 equip[10]; /* weapon R, weapon L, head, body, arms, legs, ring, ... */
+    Flags8 flags; /* bit 0: the active hand */
     u8 pad_95[0x3];
-    u8 unk_98;
-    u8 unk_99;
-    u8 unk_9A;
-    u8 unk_9B;
-    u8 pad_9C[0x4];
-    InventoryEntry inventory[0x400]; /* 0x0A0 indexed by item id */
+    sceCdCLOCK play_time; /* PlayTime_Load / PlayTime_CopyClock */
+    InventoryEntry inventory[0x400]; /* indexed by item id */
 } PlayerData;
 
-/* The header of one chunk of a save image: Save_BuildGame and Save_ParseGame write them,
+/* The header of one chunk of a save image: Save_BuildGame and Save_StoreGame write them,
  * Save_ParseOptions walks them until the "END_" chunk. */
 typedef struct SaveChunk {
     u32 tag; /* four characters: "PCSa", "MAPa", "ENEa", "ITMa", "SCHa", "OPTa", "SYSa", "END_" */
@@ -58,7 +69,7 @@ typedef struct SaveChunk {
     u32 unk_1C; /* the data starts this far (rounded up to 16) after the header */
 } SaveChunk;
 
-/* The merchant's record of one item id (GAME.md: stock, deposit, withdraw). */
+/* The merchant's record of one item id. */
 typedef struct StockEntry {
     u8 durability; /* the item's max_durability when it is stocked */
     u8 wear;
@@ -78,7 +89,7 @@ typedef struct MapState {
     Flags8 visited; /* bit 0, set when the player enters the map (MapState_SetVisited) */
     u8 pad_51[0xF];
     struct {
-        s16 ids[16]; /* items lying in the map, -1 for none (Inventory_FindItem counts them) */
+        s16 ids[16]; /* items lying in the map, -1 for none (MapState_CountItem counts them) */
         Vec pos[16]; /* where they lie; w is the y rotation (MapState_SetObjectPos) */
     } items;
     u32 fields[16]; /* 2-bit fields (MapState_GetField / MapState_SetField) */
@@ -87,14 +98,14 @@ typedef struct MapState {
 /* The data of the save image's "MAPa" chunk. */
 typedef struct SaveMapData {
     MapState states[42];
-    u16 area_kills[16]; /* 0x4980 enemies killed per area (map id / 10 - 1) */
-    u16 area_best_kills[16]; /* 0x49A0 the most area_kills reached (MapState_AddKill) */
+    u16 area_kills[16]; /* enemies killed per area (map id / 10 - 1) */
+    u16 area_best_kills[16]; /* the most area_kills reached (MapState_AddKill) */
 } SaveMapData;
 
 /* One creature id's databook flags (Bestiary_*). */
 typedef struct BestiaryEntry {
+    u8 fought : 1;
     u8 killed : 1;
-    u8 seen : 1;
     u8 unk_0_2 : 6;
 } BestiaryEntry;
 
@@ -102,92 +113,144 @@ typedef struct BestiaryEntry {
  * SaveChunk header and its data. */
 typedef struct SaveData {
     SaveChunk player_chunk; /* "PCSa" */
-    PlayerData player; /* 0x0020 a copy of the player data (Save_ParseGame, Save_ApplyLoaded) */
-    SaveChunk map_chunk; /* 0x10C0 "MAPa" */
-    SaveMapData map; /* 0x10E0 */
-    SaveChunk enemy_chunk; /* 0x5AA0 "ENEa" */
-    BestiaryEntry bestiary[0x80]; /* 0x5AC0 indexed by creature id */
-    SaveChunk item_chunk; /* 0x5B40 "ITMa" */
-    u32 item_bits[0x20]; /* 0x5B60 one bit per item id (Save_SetItemBit) */
-    SaveChunk stock_chunk; /* 0x5BE0 "SCHa" */
-    StockEntry stock[0x400]; /* 0x5C00 indexed by item id */
-    SaveChunk end_chunk; /* 0x7C00 "END_" */
+    PlayerData player; /* a copy of the player data (Save_StoreGame, Save_ApplyLoaded) */
+    SaveChunk map_chunk; /* "MAPa" */
+    SaveMapData map;
+    SaveChunk enemy_chunk; /* "ENEa" */
+    BestiaryEntry bestiary[0x80]; /* indexed by creature id */
+    SaveChunk item_chunk; /* "ITMa" */
+    u32 item_bits[0x20]; /* one bit per item id (Save_SetItemBit) */
+    SaveChunk stock_chunk; /* "SCHa" */
+    StockEntry stock[0x400]; /* indexed by item id */
+    SaveChunk end_chunk; /* "END_" */
 } SaveData;
 
-extern SaveData save_image_004A4980;
-extern SaveData *save_data_00201DC0;
-extern SaveMapData *save_map_00201DC4;
-extern BestiaryEntry *save_bestiary_00201DC8;
-/* Below: generated by tools/headers.py from the units' own declarations. */
+/* The memory card state of one port (save_cards[port]): what the last check, scan or request
+   found. dir is the game directory's listing; files / empty_files have a bit per file found
+   with data / empty (SaveSys_ClassifyEntry: 1 the directory, 2 icon.sys, 4 the icon, 8
+   SYSTEMDATA, 1 << (n + 4) GAMEDATAn). */
+typedef struct {
+    s32 info_valid;
+    s32 present; /* 0: no card (SaveSys_GetCardKind 1) */
+    s32 formatted; /* cleared by SaveSys_StepUnformat */
+    s32 dir_exists; /* the game directory was found */
+    s32 dir_valid;
+    s32 free_clusters; /* Mc_GetFreeClusters */
+    s32 request; /* the SaveSys_Start* request: 2 scan, 3 format, 5 write, 6 read */
+    s32 status; /* 2 busy, 1 failed, 0 done */
+    s32 dir_count; /* entries read into dir */
+    u8 pad_24[0x1C];
+    sceMcTblGetDir dir[14];
+    s32 files;
+    s32 empty_files;
+    u8 pad_3C8[0x38];
+} SaveCard;
 
-extern const s8 save_parse_rodata_001FD988[];
+extern SaveCard save_cards[2];
+extern SaveData save_image;
+extern SaveData *save_data;
+extern SaveMapData *save_map;
+extern BestiaryEntry *save_bestiary;
 
-s32 Bestiary_IsKilled(s16);
-s32 Bestiary_IsSeen(s16);
-void Bestiary_SetKilled(s16 i);
-void Bestiary_SetSeen(s16 i);
-void Inventory_AddItem(s16, u8);
-s32 Inventory_FindItem(s16);
-u16 MapState_GetKills(s32 a);
-u16 MapState_GetBestKills(s32 id);
-void MapState_IncCounter(s32, s16);
-void MapState_AddKill(s32);
-s32 MapState_IsVisited(s32);
-void MapState_OffsetObjects(s32);
-void MapState_SetBit(s32, s16);
-void MapState_SetObjectPos(s32, s32, s16, Vec *, Vec *);
-void MapState_SetVisited(s32);
-s32 MapState_TestBit(s32, s16);
-s32 SaveSys_GetCardKind(s32);
-s32 SaveSys_GetCurSlotState(void);
+/* The option image (0xF0 bytes, Save_BuildOptions; the memory card holds one): a chain of
+ * chunks like SaveData's. */
+typedef struct SaveOptions {
+    SaveChunk options_chunk; /* "OPTa" */
+    GameOptions options;
+    SaveChunk system_chunk; /* "SYSa" */
+    PlayerSummary slots[8]; /* one per save slot of the card */
+    SaveChunk end_chunk; /* "END_" */
+} SaveOptions;
+
+extern SaveOptions option_image;
+extern SaveOptions card_options[2];
+extern SaveOptions *option_data;
+extern GameOptions *game_options;
+extern const s8 save_tag_end[];
+
+s32 Bestiary_WasFought(s16 creature_id);
+s32 Bestiary_WasKilled(s16 creature_id);
+void Bestiary_MarkFought(s16 creature_id);
+void Bestiary_MarkKilled(s16 creature_id);
+void Inventory_AddItem(s16 item_id, u8 count);
+s32 MapState_CountItem(s16 item_id);
+u16 MapState_GetKills(s32 map_id);
+u16 MapState_GetBestKills(s32 map_id);
+void MapState_IncCounter(s32 map_id, s16 spawn_id);
+void MapState_AddKill(s32 map_id);
+s32 MapState_IsVisited(s32 map_id);
+void MapState_ClearItems(s32 map_id);
+void MapState_SetBit(s32 map_id, s16 bit);
+void MapState_SetObjectPos(s32 map_id, s32 item_idx, s16 item_id, Vec *pos, Vec *rot);
+void MapState_SetVisited(s32 map_id);
+s32 MapState_TestBit(s32 map_id, s16 bit);
+s32 SaveSys_GetCardKind(s32 port);
+s32 SaveSys_GetCurFreeClusters(void);
 s32 SaveSys_GetPort(void);
-s32 SaveSys_GetSlotState(int index);
-s32 SaveSys_IsCardReady(void);
-s32 SaveSys_SetPort(s32);
-void SaveSys_StepLoad(s32 arg0);
-void SaveSys_StepSave(s32 arg0);
+s32 SaveSys_GetFreeClusters(int port);
+s32 SaveSys_GetCurCardKind(void);
+s32 SaveSys_SetPort(s32 port);
+void SaveSys_StepLoad(s32 result);
+void SaveSys_StepSave(s32 result);
 s32 SaveSys_Update(void);
 void Save_ApplyLoaded(void);
-s32 Save_GetByte2E(void);
-u8 Save_GetByte2F(void);
-void Save_BuildGame(SaveData *b);
-void Save_InitNewGame(void);
-s32 MapState_GetWord(s32 arg0, s16 arg1);
-void Save_InitOptions();
-void Save_ParseGame(void);
+s32 Save_GetNewGamePlus(void);
+u8 Save_GetLocation(void);
+void Save_BuildGame(SaveData *save);
+void Save_InitNewGamePlus(void);
+s32 MapState_GetWord(s32 map_id, s16 word);
+void Save_InitOptions(void);
+void Save_StoreGame(void);
 void Save_WriteOptions(void);
-/* Declared here by their owner, for the units that call them (the definition's spelling). */
-u32 MapState_GetCounter(s32 arg0, s16 arg1);
-s32 MapState_GetField(u32 id, u16 k);
-void MapState_SetField(s32 id, u16 k, u8 v);
-int SaveSys_GetResult(s32 *third);
-s32 SaveSys_GetSlotCount(s32 *o);
-s32 SaveSys_Init(s32 arg0, s32 arg1, s32 *arg2, s32 arg3, s32 arg4);
+u32 MapState_GetCounter(s32 map_id, s16 spawn_id);
+s32 MapState_GetField(u32 map_id, u16 field);
+void MapState_SetField(s32 map_id, u16 field, u8 value);
+int SaveSys_GetRequest(s32 *out_status);
+s32 SaveSys_GetFileStates(CardFiles *files);
+s32 SaveSys_Init(s32 port, s32 slot, sceMcIconSys *icon_sys, s8 *icon_file, s32 icon_size);
 s32 SaveSys_StartFormat(s32 unused0);
-s32 SaveSys_StartLoad(s32 a0, void *a1_in, s32 a2);
-s32 SaveSys_StartRead(s32 arg0_in, s32 arg1_in);
-s32 SaveSys_StartWrite(s32 arg0, void *arg1_in, s32 arg2);
-void SaveSys_StepCheckCard(s32 unused0);
-void SaveSys_StepCheckSpace(s32 unused0);
-void SaveSys_StepScan(s32 unused0);
-void SaveSys_StepUnformat(s32 unused0);
-void Save_BuildOptions(s8 *b_in);
+s32 SaveSys_StartWriteFile(s32 file_no, void *buf, s32 size);
+s32 SaveSys_StartScan(sceMcTblGetDir **out_dir, s32 *out_count);
+s32 SaveSys_StartReadFile(s32 file_no, void *buf, s32 size);
+void SaveSys_StepFormat(s32 result);
+void SaveSys_StepPollCards(s32 result);
+void SaveSys_StepScan(s32 result);
+void SaveSys_StepUnformat(s32 result);
+void Save_BuildOptions(SaveOptions *opts);
 SaveData *Save_GetData(void);
-void Save_ParseOptionsB(s32 p_in);
-void Save_ParseOptions(s32 p_in);
+void Save_ParseGameImage(SaveChunk *chunk);
+void Save_ParseOptions(SaveChunk *chunk);
 void Save_StartNewGame(s32 unused0);
 
-extern const s8 save_parse_rodata_001FD990[];
-extern const s8 save_parse_rodata_001FD998[];
+extern const s8 save_tag_options[];
+extern const s8 save_tag_system[];
 
-/* Functions the game's units call across files. */
-s16 MapState_GetObjectPos(s32 id, u32 k, Vec *a, Vec *b);
-s32 Save_TestItemBit(s16 i);
-void Save_SetItemBit(s32 id);
-void MapState_SetWord(s32 id, s16 k, u32 v);
-s32 Inventory_GetSlotFlag(s16 i);
-s32 Inventory_GetSlotCount(s16 i);
+s16 MapState_GetObjectPos(s32 map_id, u32 item_idx, Vec *pos, Vec *rot);
+s32 Save_TestItemBit(s16 item_id);
+void Save_SetItemBit(s32 item_id_in);
+void MapState_SetWord(s32 map_id, s16 word, u32 value);
+s32 Inventory_GetDeposit(s16 item_id);
+s32 Inventory_GetStock(s16 item_id);
 
-extern u8 save_system_step_bss_004BCBC0[0x380];
-extern u8 save_system_step_bss_004BCF40[0x3d0];
+extern u8 save_dir_probe[0x380];
+extern u8 save_icon_sys[0x3d0];
+extern const s8 save_tag_player[];
+extern const s8 save_tag_map[];
+extern const s8 save_tag_enemy[];
+extern const s8 save_tag_item[];
+extern const s8 save_tag_stock[];
+extern s32 save_sys_ready;
+extern s32 save_io_size;
+extern void *save_io_buf;
+extern s32 save_retries;
+extern s32 load_files_found;
+extern s32 save_files_found;
+extern s32 save_icon_size;
+extern s8 *save_icon_file;
+extern s32 save_file_no;
+extern s32 save_step;
+extern s32 save_mc_slot;
+extern s32 save_port;
+extern s32 save_poll_port;
+extern s32 save_request;
 #endif

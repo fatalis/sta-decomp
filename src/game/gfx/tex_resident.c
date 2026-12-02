@@ -1,63 +1,55 @@
 #include "game/texture.h"
-#include "game/core.h"
-#include "game/gfx_types.h"
-#include "game/data.h"
-
-u16 Vram_AllocForTex(Texture *, u16);
+#include "game/gfx.h"
 
 Texture *Tex_Resident(u16 size, const GsTexture0 *tex0, const GsTexture1 *tex1) {
-    s16 index;
+    s16 idx;
     Texture *slot;
     u16 block;
 
-    index = texture_bss_004830C0.free_head;
+    idx = tex_mgr.free_head;
     size = (size + 0x1F) & ~0x1F;
-    texture_bss_004830C0.free_count--;
-    if (index == texture_hash_bss_004800C0[index].next) {
-        texture_bss_004830C0.free_head = -1;
+    tex_mgr.free_count--;
+    if (idx == tex_slots[idx].next) {
+        tex_mgr.free_head = -1;
     } else {
-        texture_hash_bss_004800C0[texture_hash_bss_004800C0[index].next].prev =
-                texture_hash_bss_004800C0[index].prev;
-        texture_hash_bss_004800C0[texture_hash_bss_004800C0[index].prev].next =
-                texture_hash_bss_004800C0[index].next;
-        if (texture_bss_004830C0.free_head == index) {
-            texture_bss_004830C0.free_head = texture_hash_bss_004800C0[index].next;
+        tex_slots[tex_slots[idx].next].prev = tex_slots[idx].prev;
+        tex_slots[tex_slots[idx].prev].next = tex_slots[idx].next;
+        if (tex_mgr.free_head == idx) {
+            tex_mgr.free_head = tex_slots[idx].next;
         }
     }
-    texture_bss_004830C0.used_count++;
-    if (texture_bss_004830C0.used_head == -1) {
-        texture_bss_004830C0.used_head = index;
-        texture_hash_bss_004800C0[index].next = index;
-        texture_hash_bss_004800C0[index].prev = index;
+    tex_mgr.used_count++;
+    if (tex_mgr.used_head == -1) {
+        tex_mgr.used_head = idx;
+        tex_slots[idx].next = idx;
+        tex_slots[idx].prev = idx;
     } else {
-        texture_hash_bss_004800C0[index].next = texture_bss_004830C0.used_head;
-        texture_hash_bss_004800C0[index].prev =
-                texture_hash_bss_004800C0[texture_bss_004830C0.used_head].prev;
-        texture_hash_bss_004800C0[texture_hash_bss_004800C0[index].next].prev = index;
-        texture_hash_bss_004800C0[texture_hash_bss_004800C0[index].prev].next = index;
-        texture_bss_004830C0.used_head = index;
+        tex_slots[idx].next = tex_mgr.used_head;
+        tex_slots[idx].prev = tex_slots[tex_mgr.used_head].prev;
+        tex_slots[tex_slots[idx].next].prev = idx;
+        tex_slots[tex_slots[idx].prev].next = idx;
+        tex_mgr.used_head = idx;
     }
     tex_resident_sbss_00202018 = 0;
-    slot = &texture_hash_bss_004800C0[index];
+    slot = &tex_slots[idx];
     slot->kind = 3;
-    texture_hash_bss_004800C0[index].image_size = size << 4;
-    texture_hash_bss_004800C0[index].palette_size = 0;
-    texture_hash_bss_004800C0[index].size = size << 4;
-    block = Vram_AllocForTex(slot, (u32)(texture_hash_bss_004800C0[index].image_size +
-                                           texture_hash_bss_004800C0[index].palette_size + 15) >>
-                                           4);
-    texture_hash_bss_004800C0[index].block = block;
-    texture_hash_bss_004800C0[index].vram_base = vram_blocks_0047F0C0[block].off;
+    tex_slots[idx].image_size = size << 4;
+    tex_slots[idx].palette_size = 0;
+    tex_slots[idx].size = size << 4;
+    block = Vram_AllocForTex(
+            slot, (u32)(tex_slots[idx].image_size + tex_slots[idx].palette_size + 15) >> 4);
+    tex_slots[idx].block = block;
+    tex_slots[idx].vram_base = vram_blocks[block].off;
     if (tex0) {
         slot->tex0 = *tex0;
     }
     if (tex1) {
-        texture_hash_bss_004800C0[index].tex1 = *tex1;
+        tex_slots[idx].tex1 = *tex1;
     }
-    texture_hash_bss_004800C0[index].tex0.TBP0 = texture_hash_bss_004800C0[index].vram_base;
-    texture_hash_bss_004800C0[index].tex0.CBP = texture_hash_bss_004800C0[index].vram_base;
+    tex_slots[idx].tex0.TBP0 = tex_slots[idx].vram_base;
+    tex_slots[idx].tex0.CBP = tex_slots[idx].vram_base;
     tex_resident_sbss_00202018 = 0;
-    return &texture_hash_bss_004800C0[index];
+    return &tex_slots[idx];
 }
 
 s32 tex_resident_sbss_00202018;

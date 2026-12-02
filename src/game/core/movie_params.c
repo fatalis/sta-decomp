@@ -1,18 +1,12 @@
-#include "game/data.h"
+#include "game/mdl.h"
 #include "sdk/string.h"
 
-extern u8 movie_bss_004BD310[];
-extern u8 D_004BD311[];
-extern u8 D_004BD312[];
-extern u8 D_004BD313[];
-extern s32 movie_params_bss_004BD31C[];
-
-void Movie_SetParams(s8 arg0, s8 arg1, s8 arg2, s32 arg3) {
-    (*movie_bss_004BD314) = arg3;
-    (*movie_bss_004BD310) = arg0;
-    (*D_004BD311) = arg1;
-    (*D_004BD312) = arg2;
-    (*D_004BD313) = 0;
-    (*movie_bss_004BD318) = 0;
-    memset(movie_params_bss_004BD31C, 0, 0x28);
+void Movie_SetParams(s8 r, s8 g, s8 b, s32 frames) {
+    movie_fade.frames = frames;
+    movie_fade.r = r;
+    movie_fade.g = g;
+    movie_fade.b = b;
+    movie_fade.alpha = 0;
+    movie_fade.start_frame = 0;
+    memset(movie_fade.colour_regs, 0, 0x28);
 }

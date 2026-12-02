@@ -1,786 +1,745 @@
-#include "game/core.h"
-#include "game/data.h"
+#include "game/map_object.h"
+#include "game/math.h"
 #include "game/effect.h"
 #include "game/gfx.h"
-#include "sdk/libvu0.h"
+#include "game/map.h"
 #include "sdk/math.h"
 #include "sdk/eekernel.h"
-#include "sdk/libgraph.h"
+#include "sdk/libdma.h"
+#include "sdk/eeregs.h"
 
-typedef union Q_GsPkt_PushTag {
-    u128 q;
-    struct {
-        u32 a;
-        u32 b;
-        union Q_GsPkt_PushTag *p;
-        u32 d;
-    } s;
-} Q_GsPkt_PushTag;
+static void Gfx_BuildViewMatrices(void);
 
-typedef struct {
-    u32 w0, w1, w2, w3;
-} T4;
+GsPacket gs_pkt;
+Mtx frame_view_screen;
+Mtx frame_clip_screen;
+Mtx frame_world_clip;
+u8 frame_world_screen[0x40];
+Mtx game_main_bss_002F1800;
+Mtx game_main_bss_002F17C0;
+Mtx game_main_bss_002F1780;
+Mtx game_main_bss_002F1740;
+Mtx frame_view_clip;
+Mtx frame_view;
+Mtx frame_view_flip;
+Mtx frustum_mtx;
+Mtx frustum_mtx_alt;
+Mtx view_mtx;
+sceGsDBuff gs_dbuff;
+sceGsDBuff gs_dbuff_ctxt2;
+u64 gs_packet_bss_002F1140[4];
+s32 gs_packet_bss_002F1130[4];
+s32 gs_packet_bss_002F1120[4];
+f32 frustum_xw;
+f32 frustum_x;
+f32 frustum_yw;
+f32 frustum_y;
+f32 guard_xw;
+f32 guard_x;
+f32 guard_yw;
+f32 guard_y;
+u32 vu1_mesh_setup_addr;
+u32 vu1_mesh_light_tex_addr;
+u32 vu1_mesh_clip_addr;
+s32 vu1_mesh_noclip_addr;
+u32 gs_packet_sbss_00201F44;
+s32 vu1_billboard_addr;
+s32 vu1_prim_addr;
+u32 gs_packet_sbss_00201F38;
+f32 gs_packet_sbss_00201F34;
+f32 gs_packet_sbss_00201F30;
+s32 gs_dbuff_index;
+s32 gs_alt_view;
 
-extern volatile u64 gs_packet_bss_002F1500[0x2];
-extern volatile u64 gs_packet_bss_002F1410[0x2];
-extern s32 gs_packet_sdata_00201C5C;
-extern Mtx matrix_from_data_001F2170;
-extern Vec gfx_build_view_matrices_bss_004B4BD0;
-extern s32 gs_packet_bss_002F1120[], gs_packet_bss_002F1124[], gs_packet_bss_002F1128[],
-        gs_packet_bss_002F112C[];
-extern s32 gs_packet_bss_002F1130[], gs_packet_bss_002F1134[], gs_packet_bss_002F1138[],
-        gs_packet_bss_002F113C[];
-extern u64 gs_packet_bss_002F1140[], gs_packet_bss_002F1148[], gs_packet_bss_002F1150[],
-        gs_packet_bss_002F1158[];
-extern u8 game_main_bss_002F1840[];
-extern volatile u64 gs_packet_bss_002F14E0[0x2];
-extern volatile u64 gs_packet_bss_002F13F0[0x2];
-extern u64 gs_packet_bss_002F1490[0xa];
-extern u64 gs_packet_bss_002F1580[0x8];
-extern s8 gs_packet_bss_002F1390[0x10];
-extern s8 gs_packet_bss_002F1160[0x10];
+static inline void GsPkt_PutRegInline(u64 data, u64 reg) {
+    Qword qw;
+    Qword *dst;
 
-void Gfx_BuildViewMatrices(void);
-
-/* .bss */
-/* .bss */
-Mtx sound_emitter_bss_002F16C0;
-Mtx game_main_bss_002F1680;
-Mtx gs_packet_bss_002F1640;
-Mtx gs_packet_bss_002F1600;
-Mtx mdl_draw_with_overlay_bss_002F15C0;
-
-static inline void push_GsPkt_ResetFrame(u64 v, u64 r) {
-    Qword q;
-    s32 p;
-
-    q.d[0] = v;
-    q.d[1] = r;
-    p = (gs_packet_002F1940.wp += 0x10) - 0x10;
-    *(Qword *)p = q;
+    qw.d[0] = data;
+    qw.d[1] = reg;
+    dst = (gs_pkt.wp += 1) - 1;
+    *dst = qw;
 }
 
-static inline void end(void) {
-    Qword a;
-    Qword b;
-    s32 n;
-    s32 p;
+static inline void GsPkt_EndADInline(void) {
+    Qword dmatag;
+    Qword giftag;
+    s32 nloop;
+    Qword *hdr;
 
-    p = gs_packet_002F1940.tag;
-    n = (gs_packet_002F1940.wp - p) / 16 - 2;
-    a.q = 0;
-    a.w[1] = 0;
-    a.w[0] = (n + 1) | 0x10000000;
-    a.w[3] = (n + 1) | 0x51000000;
-    *(Qword *)p = a;
-    b.q = 0;
-    b.d[0] = (u64)(u32)n | (0x8000 | ((u64)0x10000000 << 32));
-    b.d[1] = 0xE;
-    *(Qword *)(gs_packet_002F1940.tag + 0x10) = b;
+    hdr = gs_pkt.tag;
+    nloop = gs_pkt.wp - hdr - 2;
+    dmatag.q = 0;
+    dmatag.w[1] = 0;
+    dmatag.w[0] = (nloop + 1) | 0x10000000;
+    dmatag.w[3] = (nloop + 1) | 0x51000000;
+    *hdr = dmatag;
+    giftag.q = 0;
+    giftag.d[0] = (u64)(u32)nloop | (0x8000 | ((u64)0x10000000 << 32));
+    giftag.d[1] = 0xE;
+    gs_pkt.tag[1] = giftag;
 }
 
 void GsPkt_ResetFrame(void) {
-    if (gs_packet_002F1940.wp == 0) {
-        gs_packet_002F1940.wp = gs_packet_002F1940.next;
+    if (gs_pkt.wp == 0) {
+        gs_pkt.wp = gs_pkt.next;
     }
-    gs_packet_002F1940.tag = gs_packet_002F1940.wp;
-    gs_packet_002F1940.wp += 0x20;
-    if (sfx_all_sbss_00201F2C) {
-        push_GsPkt_ResetFrame(gs_packet_bss_002F14E0[0], 0x4C);
-        push_GsPkt_ResetFrame(gs_packet_bss_002F1510[0], 0x40);
-        push_GsPkt_ResetFrame(gs_packet_bss_002F1500[0], 0x18);
-        push_GsPkt_ResetFrame(gs_packet_bss_002F14E0[0], 0x4D);
-        push_GsPkt_ResetFrame(gs_packet_bss_002F1510[0], 0x41);
-        push_GsPkt_ResetFrame(gs_packet_bss_002F1500[0], 0x19);
+    gs_pkt.tag = gs_pkt.wp;
+    gs_pkt.wp += 2;
+    if (gs_dbuff_index) {
+        GsPkt_PutRegInline(*(u64 *)&gs_dbuff.draw1.frame1, 0x4C);
+        GsPkt_PutRegInline(gs_dbuff.draw1.scissor1, 0x40);
+        GsPkt_PutRegInline(*(u64 *)&gs_dbuff.draw1.xyoffset1, 0x18);
+        GsPkt_PutRegInline(*(u64 *)&gs_dbuff.draw1.frame1, 0x4D);
+        GsPkt_PutRegInline(gs_dbuff.draw1.scissor1, 0x41);
+        GsPkt_PutRegInline(*(u64 *)&gs_dbuff.draw1.xyoffset1, 0x19);
     } else {
-        push_GsPkt_ResetFrame(gs_packet_bss_002F13F0[0], 0x4C);
-        push_GsPkt_ResetFrame(gs_packet_bss_002F1420[0], 0x40);
-        push_GsPkt_ResetFrame(gs_packet_bss_002F1410[0], 0x18);
-        push_GsPkt_ResetFrame(gs_packet_bss_002F13F0[0], 0x4D);
-        push_GsPkt_ResetFrame(gs_packet_bss_002F1420[0], 0x41);
-        push_GsPkt_ResetFrame(gs_packet_bss_002F1410[0], 0x19);
+        GsPkt_PutRegInline(*(u64 *)&gs_dbuff.draw0.frame1, 0x4C);
+        GsPkt_PutRegInline(gs_dbuff.draw0.scissor1, 0x40);
+        GsPkt_PutRegInline(*(u64 *)&gs_dbuff.draw0.xyoffset1, 0x18);
+        GsPkt_PutRegInline(*(u64 *)&gs_dbuff.draw0.frame1, 0x4D);
+        GsPkt_PutRegInline(gs_dbuff.draw0.scissor1, 0x41);
+        GsPkt_PutRegInline(*(u64 *)&gs_dbuff.draw0.xyoffset1, 0x19);
     }
-    push_GsPkt_ResetFrame(0x50000, 0x48);
-    push_GsPkt_ResetFrame(0, 9);
-    push_GsPkt_ResetFrame(0x48, 0x43);
-    end();
+    GsPkt_PutRegInline(0x50000, 0x48);
+    GsPkt_PutRegInline(0, 9);
+    GsPkt_PutRegInline(0x48, 0x43);
+    GsPkt_EndADInline();
 }
 
-static inline void chk_GsPkt_DrawFadeRect(void) {
-    if ((u32)((gs_packet_002F1940.cur - gs_packet_002F1940.base) / 32) < 0x660) {
-        gs_packet_sbss_00201F28 = 1;
+static inline void GsPkt_UpdateAltView(void) {
+    if ((u32)(gs_pkt.cur - gs_pkt.base) < 0x660) {
+        gs_alt_view = 1;
     } else {
-        gs_packet_sbss_00201F28 = 0;
+        gs_alt_view = 0;
     }
 }
 
-static inline void push_GsPkt_DrawFadeRect(s32 off) {
-    if (gs_packet_002F1940.wp) {
+static inline void GsPkt_PushLayerInline(s32 slot) {
+    if (gs_pkt.wp) {
         GsPkt_CloseChain();
     }
-    gs_packet_002F1940.cur = gs_packet_002F1940.base + off;
-    gs_packet_002F1940.stack[gs_packet_002F1940.depth] = gs_packet_002F1940.cur;
-    gs_packet_002F1940.depth++;
-    chk_GsPkt_DrawFadeRect();
+    gs_pkt.cur = gs_pkt.base + slot;
+    gs_pkt.stack[gs_pkt.depth] = gs_pkt.cur;
+    gs_pkt.depth++;
+    GsPkt_UpdateAltView();
 }
 
-static inline void pop_GsPkt_DrawFadeRect(void) {
-    if (gs_packet_002F1940.wp) {
+static inline void GsPkt_PopLayerInline(void) {
+    if (gs_pkt.wp) {
         GsPkt_CloseChain();
     }
-    gs_packet_002F1940.depth--;
-    gs_packet_002F1940.cur = gs_packet_002F1940.stack[gs_packet_002F1940.depth];
-    chk_GsPkt_DrawFadeRect();
+    gs_pkt.depth--;
+    gs_pkt.cur = gs_pkt.stack[gs_pkt.depth];
+    GsPkt_UpdateAltView();
 }
 
-void GsPkt_DrawFadeRect(s32 a0) {
-    Qword a;
-    Qword b;
-    s32 p;
+void GsPkt_DrawFadeRect(s32 color) {
+    Qword test;
+    Qword zbuf;
+    Qword *dst;
 
-    push_GsPkt_DrawFadeRect(0x1C0);
-    if (gs_packet_002F1940.wp == 0) {
-        gs_packet_002F1940.wp = gs_packet_002F1940.next;
+    GsPkt_PushLayerInline(0xE);
+    if (gs_pkt.wp == 0) {
+        gs_pkt.wp = gs_pkt.next;
     }
-    gs_packet_002F1940.tag = gs_packet_002F1940.wp;
-    gs_packet_002F1940.wp += 0x20;
-    a.d[0] = 0x30000;
-    a.d[1] = 0x47;
-    p = gs_packet_002F1940.wp;
-    gs_packet_002F1940.wp = p + 0x10;
-    *(Qword *)p = a;
-    b.d[0] = 0x3A000118;
-    b.d[1] = 0x4E;
-    p = gs_packet_002F1940.wp;
-    gs_packet_002F1940.wp = p + 0x10;
-    *(Qword *)p = b;
+    gs_pkt.tag = gs_pkt.wp;
+    gs_pkt.wp += 2;
+    test.d[0] = 0x30000;
+    test.d[1] = 0x47;
+    dst = gs_pkt.wp;
+    gs_pkt.wp = dst + 1;
+    *dst = test;
+    zbuf.d[0] = 0x3A000118;
+    zbuf.d[1] = 0x4E;
+    dst = gs_pkt.wp;
+    gs_pkt.wp = dst + 1;
+    *dst = zbuf;
     GsPkt_Flush();
-    Draw_Rect(0, 0, 0x280, 0x1C0, a0);
-    pop_GsPkt_DrawFadeRect();
-    Fx_ResetSpriteCount();
+    Draw_Rect(0, 0, 0x280, 0x1C0, color);
+    GsPkt_PopLayerInline();
+    LightTex_ResetBound();
 }
 
-static inline void chk_GsPkt_DrawClearRect(void) {
-    if ((u32)((gs_packet_002F1940.cur - gs_packet_002F1940.base) / 32) < 0x660) {
-        gs_packet_sbss_00201F28 = 1;
-    } else {
-        gs_packet_sbss_00201F28 = 0;
+static inline void GsPkt_BeginADInline(void) {
+    if (gs_pkt.wp == 0) {
+        gs_pkt.wp = gs_pkt.next;
     }
+    gs_pkt.tag = gs_pkt.wp;
+    gs_pkt.wp += 2;
 }
 
-static inline void push_GsPkt_DrawClearRect(s32 off) {
-    if (gs_packet_002F1940.wp) {
-        GsPkt_CloseChain();
-    }
-    gs_packet_002F1940.cur = gs_packet_002F1940.base + off;
-    gs_packet_002F1940.stack[gs_packet_002F1940.depth] = gs_packet_002F1940.cur;
-    gs_packet_002F1940.depth++;
-    chk_GsPkt_DrawClearRect();
-}
+static inline void GsPkt_SetRegInline(s32 reg, u64 data) {
+    Qword qw;
+    Qword *dst;
 
-static inline void pop_GsPkt_DrawClearRect(void) {
-    if (gs_packet_002F1940.wp) {
-        GsPkt_CloseChain();
-    }
-    gs_packet_002F1940.depth--;
-    gs_packet_002F1940.cur = gs_packet_002F1940.stack[gs_packet_002F1940.depth];
-    chk_GsPkt_DrawClearRect();
-}
-
-static inline void begin(void) {
-    if (gs_packet_002F1940.wp == 0) {
-        gs_packet_002F1940.wp = gs_packet_002F1940.next;
-    }
-    gs_packet_002F1940.tag = gs_packet_002F1940.wp;
-    gs_packet_002F1940.wp += 0x20;
-}
-
-static inline void set(s32 reg, u64 data) {
-    Qword q;
-    Qword *p;
-
-    q.d[0] = data;
-    q.d[1] = reg;
-    p = (Qword *)gs_packet_002F1940.wp;
-    gs_packet_002F1940.wp = (s32)(p + 1);
-    *p = q;
+    qw.d[0] = data;
+    qw.d[1] = reg;
+    dst = gs_pkt.wp;
+    gs_pkt.wp = dst + 1;
+    *dst = qw;
 }
 
 void GsPkt_DrawClearRect(void) {
-    push_GsPkt_DrawClearRect(0x1C0);
-    begin();
-    set(0x47, 0x30000);
-    set(0x4E, 0x3A000118);
+    GsPkt_PushLayerInline(0xE);
+    GsPkt_BeginADInline();
+    GsPkt_SetRegInline(0x47, 0x30000);
+    GsPkt_SetRegInline(0x4E, 0x3A000118);
     GsPkt_Flush();
-    Draw_Rect(0, 0, 0x280, 0x1C0, gs_packet_sdata_00201C5C);
-    pop_GsPkt_DrawClearRect();
-    Fx_ResetSpriteCount();
+    Draw_Rect(0, 0, 0x280, 0x1C0, gs_clear_color);
+    GsPkt_PopLayerInline();
+    LightTex_ResetBound();
 }
 
-s32 Gfx_SphereInFrustum(Vec *s_in) {
-    f32 *s = (f32 *)s_in;
-    f32 v[4];
-    f32 *w;
-    f32 r;
-    f32 p0, p1, p2, p3, p4, p5, p6, p7;
+s32 Gfx_SphereInFrustum(Vec *sphere) {
+    f32 pos[4];
+    f32 *pw;
+    f32 radius;
+    f32 x_pos, x_neg, y_pos, y_neg, gx_pos, gx_neg, gy_pos, gy_neg;
 
-    r = s[3];
-    sceVu0CopyVector(v, s);
-    w = &v[3];
-    *w = 1.0f;
-    if (gs_packet_sbss_00201F28 != 0) {
-        sceVu0ApplyMatrix(v, &gs_packet_bss_002F1600, v);
+    radius = sphere->w;
+    sceVu0CopyVector(pos, sphere);
+    pw = &pos[3];
+    *pw = 1.0f;
+    if (gs_alt_view != 0) {
+        sceVu0ApplyMatrix(pos, &frustum_mtx_alt, pos);
     } else {
-        sceVu0ApplyMatrix(v, &gs_packet_bss_002F1640, v);
+        sceVu0ApplyMatrix(pos, &frustum_mtx, pos);
     }
-    p0 = v[0] * gfx_build_view_matrices_sbss_00201F70 + *w * gfx_build_view_matrices_sbss_00201F74;
-    p1 = v[0] * -gfx_build_view_matrices_sbss_00201F70 + *w * gfx_build_view_matrices_sbss_00201F74;
-    p2 = v[1] * gfx_build_view_matrices_sbss_00201F68 + *w * gfx_build_view_matrices_sbss_00201F6C;
-    p3 = v[1] * -gfx_build_view_matrices_sbss_00201F68 + *w * gfx_build_view_matrices_sbss_00201F6C;
-    p4 = v[0] * gfx_build_view_matrices_sbss_00201F60 + *w * gfx_build_view_matrices_sbss_00201F64;
-    p5 = v[0] * -gfx_build_view_matrices_sbss_00201F60 + *w * gfx_build_view_matrices_sbss_00201F64;
-    p6 = v[1] * gfx_build_view_matrices_sbss_00201F58 + *w * gfx_build_view_matrices_sbss_00201F5C;
-    p7 = v[1] * -gfx_build_view_matrices_sbss_00201F58 + *w * gfx_build_view_matrices_sbss_00201F5C;
-    if (p0 + r < 0.0f) {
+    x_pos = pos[0] * frustum_x + *pw * frustum_xw;
+    x_neg = pos[0] * -frustum_x + *pw * frustum_xw;
+    y_pos = pos[1] * frustum_y + *pw * frustum_yw;
+    y_neg = pos[1] * -frustum_y + *pw * frustum_yw;
+    gx_pos = pos[0] * guard_x + *pw * guard_xw;
+    gx_neg = pos[0] * -guard_x + *pw * guard_xw;
+    gy_pos = pos[1] * guard_y + *pw * guard_yw;
+    gy_neg = pos[1] * -guard_y + *pw * guard_yw;
+    if (x_pos + radius < 0.0f) {
         return -1;
     }
-    if (p1 + r < 0.0f) {
+    if (x_neg + radius < 0.0f) {
         return -1;
     }
-    if (p2 + r < 0.0f) {
+    if (y_pos + radius < 0.0f) {
         return -1;
     }
-    if (p3 + r < 0.0f) {
+    if (y_neg + radius < 0.0f) {
         return -1;
     }
-    if (*w + r < 0.0f) {
+    if (*pw + radius < 0.0f) {
         return -1;
     }
-    if (!(*w - r <= gs_packet_sdata_00201C60)) {
+    if (!(*pw - radius <= cull_far)) {
         return -1;
     }
-    if (!(p0 - r <= 0.0f || p1 - r <= 0.0f || p2 - r <= 0.0f || p3 - r <= 0.0f)) {
+    if (!(x_pos - radius <= 0.0f || x_neg - radius <= 0.0f || y_pos - radius <= 0.0f ||
+                y_neg - radius <= 0.0f)) {
         return 0;
     }
-    if (!(p4 - r <= 0.0f || p5 - r <= 0.0f || p6 - r <= 0.0f || p7 - r <= 0.0f)) {
+    if (!(gx_pos - radius <= 0.0f || gx_neg - radius <= 0.0f || gy_pos - radius <= 0.0f ||
+                gy_neg - radius <= 0.0f)) {
         return 1;
     }
     return 2;
 }
 
-void Gfx_SetFogScale(f32 fparg0) {
-    gs_packet_sdata_00201C60 = fparg0;
+void Gfx_SetCullFar(f32 far) {
+    cull_far = far;
 }
 
-void GsPkt_AddRegData(u32 a, u64 b) {
-    Rec10F t;
-    Rec10F *p;
+void GsPkt_AddRegData(u32 reg, u64 data) {
+    Qword qw;
+    Qword *dst;
 
-    t.d[0] = b;
-    t.d[1] = a;
-    p = (*(Rec10F **)&gs_packet_002F1940.wp);
-    (*(Rec10F **)&gs_packet_002F1940.wp) = p + 1;
-    *p = t;
+    qw.d[0] = data;
+    qw.d[1] = reg;
+    dst = gs_pkt.wp;
+    gs_pkt.wp = dst + 1;
+    *dst = qw;
 }
 
 void GsPkt_EndADDirect(void) {
-    Qword a;
-    Qword b;
-    s32 n;
-    s32 p;
+    Qword dmatag;
+    Qword giftag;
+    s32 nloop;
+    Qword *hdr;
 
-    p = gs_packet_002F1940.tag;
-    n = (gs_packet_002F1940.wp - p) / 16 - 2;
-    a.q = 0;
-    a.w[1] = 0;
-    a.w[0] = (n + 1) | 0x10000000;
-    a.w[3] = (n + 1) | 0x51000000;
-    *(Qword *)p = a;
-    b.q = 0;
-    b.d[0] = (u64)(u32)n | (0x8000 | ((u64)0x10000000 << 32));
-    b.d[1] = 0xE;
-    *(Qword *)(gs_packet_002F1940.tag + 0x10) = b;
+    hdr = gs_pkt.tag;
+    nloop = gs_pkt.wp - hdr - 2;
+    dmatag.q = 0;
+    dmatag.w[1] = 0;
+    dmatag.w[0] = (nloop + 1) | 0x10000000;
+    dmatag.w[3] = (nloop + 1) | 0x51000000;
+    *hdr = dmatag;
+    giftag.q = 0;
+    giftag.d[0] = (u64)(u32)nloop | (0x8000 | ((u64)0x10000000 << 32));
+    giftag.d[1] = 0xE;
+    gs_pkt.tag[1] = giftag;
 }
 
 void GsPkt_BeginADDirect(void) {
-    if (gs_packet_002F1940.wp == 0) {
-        gs_packet_002F1940.wp = gs_packet_002F1940.next;
+    if (gs_pkt.wp == 0) {
+        gs_pkt.wp = gs_pkt.next;
     }
-    gs_packet_002F1940.tag = gs_packet_002F1940.wp;
-    gs_packet_002F1940.wp += 0x20;
+    gs_pkt.tag = gs_pkt.wp;
+    gs_pkt.wp += 2;
 }
 
-void GsPkt_PushTag(s32 a_in) {
-    Q_GsPkt_PushTag *a = (Q_GsPkt_PushTag *)a_in;
-    Q_GsPkt_PushTag tag;
+void GsPkt_PushTag(DmaTag *pkt) {
+    DmaTag tag;
 
     tag.q = 0;
-    tag.s.a = 0x20000000;
-    tag.s.b = gs_packet_002F1940.next & 0x0FFFFFFF;
-    *a = tag;
+    tag.s.id = 0x20000000;
+    tag.s.addr = (u32)gs_pkt.next & 0x0FFFFFFF;
+    *pkt = tag;
     tag.q = 0;
-    tag.s.a = 0x20000000;
-    tag.s.b = (u32)(a + 1) & 0x0FFFFFFF;
-    *(*(Q_GsPkt_PushTag **)&gs_packet_002F1940.wp) = tag;
-    gs_packet_002F1940.next = gs_packet_002F1940.wp + 0x10;
-    (*(Q_GsPkt_PushTag **)&gs_packet_002F1940.wp) = 0;
+    tag.s.id = 0x20000000;
+    tag.s.addr = (u32)(pkt + 1) & 0x0FFFFFFF;
+    *(DmaTag *)gs_pkt.wp = tag;
+    gs_pkt.next = gs_pkt.wp + 1;
+    gs_pkt.wp = 0;
 }
 
 void GsPkt_Nop(void) {}
 
-s32 GsPkt_AllocDirect(s32 arg0) {
-    s32 v = gs_packet_002F1940.wp;
+void *GsPkt_AllocDirect(s32 qwc) {
+    Qword *ptr = gs_pkt.wp;
 
-    if (v == 0) {
-        v = gs_packet_002F1940.next;
-        gs_packet_002F1940.wp = v;
+    if (ptr == 0) {
+        ptr = gs_pkt.next;
+        gs_pkt.wp = ptr;
     }
-    gs_packet_002F1940.wp += arg0 * 0x10;
-    return v;
+    gs_pkt.wp += qwc;
+    return ptr;
 }
 
-void GsPkt_SetReg(s32 a_in, u64 b) {
-    u32 a = (u32)a_in;
-    Rec10F q;
-    Rec10F *p;
+void GsPkt_SetReg(s32 reg_in, u64 data) {
+    u32 reg = (u32)reg_in;
+    Qword qw;
+    Qword *dst;
 
-    q.d[0] = b;
-    q.d[1] = a;
-    p = (Rec10F *)gs_packet_002F1940.wp;
-    gs_packet_002F1940.wp = (s32)(p + 1);
-    *p = q;
+    qw.d[0] = data;
+    qw.d[1] = reg;
+    dst = gs_pkt.wp;
+    gs_pkt.wp = dst + 1;
+    *dst = qw;
 }
 
 void GsPkt_EndAD(void) {
-    Qword a;
-    Qword b;
-    s32 n;
-    s32 p;
+    Qword dmatag;
+    Qword giftag;
+    s32 nloop;
+    Qword *hdr;
 
-    p = gs_packet_002F1940.tag;
-    n = (gs_packet_002F1940.wp - p) / 16 - 2;
-    a.q = 0;
-    a.w[1] = 0;
-    a.w[0] = (n + 1) | 0x10000000;
-    a.w[3] = (n + 1) | 0x51000000;
-    *(Qword *)p = a;
-    b.q = 0;
-    b.d[0] = (u64)(u32)n | (0x8000 | ((u64)0x10000000 << 32));
-    b.d[1] = 0xE;
-    *(Qword *)(gs_packet_002F1940.tag + 0x10) = b;
+    hdr = gs_pkt.tag;
+    nloop = gs_pkt.wp - hdr - 2;
+    dmatag.q = 0;
+    dmatag.w[1] = 0;
+    dmatag.w[0] = (nloop + 1) | 0x10000000;
+    dmatag.w[3] = (nloop + 1) | 0x51000000;
+    *hdr = dmatag;
+    giftag.q = 0;
+    giftag.d[0] = (u64)(u32)nloop | (0x8000 | ((u64)0x10000000 << 32));
+    giftag.d[1] = 0xE;
+    gs_pkt.tag[1] = giftag;
 }
 
-typedef union Q_GsPkt_Flush {
-    u128 q;
-    struct {
-        u32 a;
-        u32 b;
-        union Q_GsPkt_Flush *p;
-        u32 d;
-    } s;
-    u64 d[2];
-    u32 w[4];
-} Q_GsPkt_Flush;
-
 void GsPkt_Flush(void) {
-    s32 n;
-    Q_GsPkt_Flush tag;
-    Q_GsPkt_Flush save;
-    s8 *c;
+    s32 nloop;
+    DmaTag tag;
+    DmaTag entry;
+    GsLayer *layer;
 
-    n = (gs_packet_002F1940.wp - gs_packet_002F1940.tag) / 16 - 2;
-    c = (s8 *)gs_packet_002F1940.cur;
-    save.q = *(u128 *)(c + 0x10);
+    nloop = gs_pkt.wp - gs_pkt.tag - 2;
+    layer = gs_pkt.cur;
+    entry.q = layer->chain.q;
     tag.q = 0;
-    tag.s.a = (n + 1) | 0x20000000;
-    tag.s.b = save.s.d;
-    tag.w[3] = (n + 1) | 0x51000000;
-    *(Q_GsPkt_Flush *)gs_packet_002F1940.tag = tag;
+    tag.s.id = (nloop + 1) | 0x20000000;
+    tag.s.addr = entry.s.first;
+    tag.w[3] = (nloop + 1) | 0x51000000;
+    *(DmaTag *)gs_pkt.tag = tag;
     tag.q = 0;
-    tag.d[0] = (u64)(u32)n | (0x8000 | ((u64)0x10000000 << 32));
+    tag.d[0] = (u64)(u32)nloop | (0x8000 | ((u64)0x10000000 << 32));
     tag.d[1] = 0xE;
-    *(Q_GsPkt_Flush *)(gs_packet_002F1940.tag + 0x10) = tag;
-    tag = *save.s.p;
-    tag.s.b = gs_packet_002F1940.next & 0x0FFFFFFF;
-    *save.s.p = tag;
-    save.s.p = (Q_GsPkt_Flush *)gs_packet_002F1940.next;
-    *(u128 *)(c + 0x10) = save.q;
-    gs_packet_002F1940.tag = 0;
-    gs_packet_002F1940.next = gs_packet_002F1940.wp;
+    *(DmaTag *)&gs_pkt.tag[1] = tag;
+    tag = *entry.s.last;
+    tag.s.addr = (u32)gs_pkt.next & 0x0FFFFFFF;
+    *entry.s.last = tag;
+    entry.s.last = (DmaTag *)gs_pkt.next;
+    layer->chain.q = entry.q;
+    gs_pkt.tag = 0;
+    gs_pkt.next = gs_pkt.wp;
 }
 
 void GsPkt_BeginAD(void) {
-    if (gs_packet_002F1940.wp == 0) {
-        gs_packet_002F1940.wp = gs_packet_002F1940.next;
+    if (gs_pkt.wp == 0) {
+        gs_pkt.wp = gs_pkt.next;
     }
-    gs_packet_002F1940.tag = gs_packet_002F1940.wp;
-    gs_packet_002F1940.wp += 0x20;
+    gs_pkt.tag = gs_pkt.wp;
+    gs_pkt.wp += 2;
 }
 
-static inline void chk_GsPkt_SetLayerB(void) {
-    if ((u32)((gs_packet_002F1940.cur - gs_packet_002F1940.base) / 32) < 0x660) {
-        gs_packet_sbss_00201F28 = 1;
+void GsPkt_SetLayerB(s32 layer, s32 slot) {
+    GsPkt_PushLayerInline((slot + 0x10) + layer * 0x220);
+}
+
+void GsPkt_SetLayer(s32 layer, s32 slot) {
+    GsPkt_PushLayerInline(slot + 0x210 + layer * 0x220);
+}
+
+void GsPkt_SetLayerRange(s32 layer, s32 slot) {
+    if (gs_pkt.wp != 0) {
+        GsPkt_CloseChain();
+    }
+    gs_pkt.cur = gs_pkt.base + (0xE - slot + layer * 0x220);
+    gs_pkt.stack[gs_pkt.depth] = gs_pkt.cur;
+    gs_pkt.depth++;
+    if ((u32)(gs_pkt.cur - gs_pkt.base) < 0x660) {
+        gs_alt_view = 1;
     } else {
-        gs_packet_sbss_00201F28 = 0;
+        gs_alt_view = 0;
     }
 }
 
-static inline void push_GsPkt_SetLayerB(s32 off) {
-    if (gs_packet_002F1940.wp) {
+void GsPkt_SetLayerTop(s32 layer) {
+    if (gs_pkt.wp != 0) {
         GsPkt_CloseChain();
     }
-    gs_packet_002F1940.cur = gs_packet_002F1940.base + off;
-    gs_packet_002F1940.stack[gs_packet_002F1940.depth] = gs_packet_002F1940.cur;
-    gs_packet_002F1940.depth++;
-    chk_GsPkt_SetLayerB();
-}
-
-void GsPkt_SetLayerB(s32 a0, s32 a1) {
-    push_GsPkt_SetLayerB(((a1 + 0x10) + a0 * 0x220) * 32);
-}
-
-static inline void chk_GsPkt_SetLayer(void) {
-    if ((u32)((gs_packet_002F1940.cur - gs_packet_002F1940.base) / 32) < 0x660) {
-        gs_packet_sbss_00201F28 = 1;
+    gs_pkt.cur = gs_pkt.base + (layer * 0x220 + 0xF);
+    gs_pkt.stack[gs_pkt.depth] = gs_pkt.cur;
+    gs_pkt.depth++;
+    if ((u32)(gs_pkt.cur - gs_pkt.base) < 0x660) {
+        gs_alt_view = 1;
     } else {
-        gs_packet_sbss_00201F28 = 0;
-    }
-}
-
-static inline void push_GsPkt_SetLayer(s32 off) {
-    if (gs_packet_002F1940.wp) {
-        GsPkt_CloseChain();
-    }
-    gs_packet_002F1940.cur = gs_packet_002F1940.base + off;
-    gs_packet_002F1940.stack[gs_packet_002F1940.depth] = gs_packet_002F1940.cur;
-    gs_packet_002F1940.depth++;
-    chk_GsPkt_SetLayer();
-}
-
-static inline void pop_GsPkt_SetLayer(void) {
-    if (gs_packet_002F1940.wp) {
-        GsPkt_CloseChain();
-    }
-    gs_packet_002F1940.depth--;
-    gs_packet_002F1940.cur = gs_packet_002F1940.stack[gs_packet_002F1940.depth];
-    chk_GsPkt_SetLayer();
-}
-
-void GsPkt_SetLayer(s32 a0, s32 a1) {
-    push_GsPkt_SetLayer((a1 + 0x210 + a0 * 0x220) * 32);
-}
-
-void GsPkt_SetLayerRange(s32 a0, s32 a1) {
-    if (gs_packet_002F1940.wp != 0) {
-        GsPkt_CloseChain();
-    }
-    gs_packet_002F1940.cur = gs_packet_002F1940.base + (0xE - a1 + a0 * 0x220) * 32;
-    gs_packet_002F1940.stack[gs_packet_002F1940.depth] = gs_packet_002F1940.cur;
-    gs_packet_002F1940.depth++;
-    if ((u32)((gs_packet_002F1940.cur - gs_packet_002F1940.base) / 32) < 0x660) {
-        gs_packet_sbss_00201F28 = 1;
-    } else {
-        gs_packet_sbss_00201F28 = 0;
-    }
-}
-
-void GsPkt_SetLayerTop(s32 a0) {
-    if (gs_packet_002F1940.wp != 0) {
-        GsPkt_CloseChain();
-    }
-    gs_packet_002F1940.cur = gs_packet_002F1940.base + (a0 * 0x220 + 0xF) * 32;
-    gs_packet_002F1940.stack[gs_packet_002F1940.depth] = gs_packet_002F1940.cur;
-    gs_packet_002F1940.depth++;
-    if ((u32)((gs_packet_002F1940.cur - gs_packet_002F1940.base) / 32) < 0x660) {
-        gs_packet_sbss_00201F28 = 1;
-    } else {
-        gs_packet_sbss_00201F28 = 0;
+        gs_alt_view = 0;
     }
 }
 
 void GsPkt_CloseChain(void) {
-    s8 *c;
-    Q_GsPkt_PushTag tag;
-    Q_GsPkt_PushTag save;
-    Q_GsPkt_PushTag *n;
-    GsPacket *g = &gs_packet_002F1940;
+    GsLayer *layer;
+    DmaTag tag;
+    DmaTag entry;
+    Qword *end;
+    GsPacket *pkt = &gs_pkt;
 
-    if (gs_packet_002F1940.wp != 0) {
-        c = (s8 *)g->cur;
-        save.q = *(u128 *)(c + 0x10);
+    if (gs_pkt.wp != 0) {
+        layer = pkt->cur;
+        entry.q = layer->chain.q;
         tag.q = 0;
-        tag.s.a = 0x20000000;
-        tag.s.b = save.s.d;
-        *(Q_GsPkt_PushTag *)g->wp = tag;
-        tag = *save.s.p;
-        tag.s.b = g->next & 0x0FFFFFFF;
-        *save.s.p = tag;
-        save.s.p = (Q_GsPkt_PushTag *)g->wp;
-        *(u128 *)(c + 0x10) = save.q;
-        n = (Q_GsPkt_PushTag *)g->wp + 1;
-        g->wp = (s32)n;
-        g->next = (s32)n;
-        g->wp = 0;
+        tag.s.id = 0x20000000;
+        tag.s.addr = entry.s.first;
+        *(DmaTag *)pkt->wp = tag;
+        tag = *entry.s.last;
+        tag.s.addr = (u32)pkt->next & 0x0FFFFFFF;
+        *entry.s.last = tag;
+        entry.s.last = (DmaTag *)pkt->wp;
+        layer->chain.q = entry.q;
+        end = pkt->wp + 1;
+        pkt->wp = end;
+        pkt->next = end;
+        pkt->wp = 0;
     }
 }
 
 void GsPkt_Commit(void) {}
 
-s32 GsPkt_Alloc(s32 arg0) {
-    s32 v = gs_packet_002F1940.wp;
+void *GsPkt_Alloc(s32 qwc) {
+    Qword *ptr = gs_pkt.wp;
 
-    if (v == 0) {
-        v = gs_packet_002F1940.next;
-        gs_packet_002F1940.wp = v;
+    if (ptr == 0) {
+        ptr = gs_pkt.next;
+        gs_pkt.wp = ptr;
     }
-    gs_packet_002F1940.wp += arg0 * 0x10;
-    return v;
+    gs_pkt.wp += qwc;
+    return ptr;
 }
 
 s32 GsPkt_GetUsedQw(void) {
-    return (gs_packet_002F1940.next - gs_packet_002F1940.start) / 16;
+    return gs_pkt.next - gs_pkt.start;
 }
 
 void GsPkt_ResetLayer(void) {
-    gs_packet_002F1940.depth = -1;
+    gs_pkt.depth = -1;
 }
 
-void GsPkt_SetBaseTex(void *arg0_in) {
-    s32 arg0 = (s32)arg0_in;
-    T4 t;
-    u128 *p = (u128 *)gs_packet_002F1940.wp;
+void GsPkt_UploadMatrices(void *src_in) {
+    s32 src = (s32)src_in;
+    DmaTag tag;
+    Qword *dst = gs_pkt.wp;
 
-    if (p == 0) {
-        p = (u128 *)gs_packet_002F1940.next;
-        gs_packet_002F1940.wp = (s32)p;
+    if (dst == 0) {
+        dst = gs_pkt.next;
+        gs_pkt.wp = dst;
     }
-    *(u128 *)&t = 0;
-    gs_packet_002F1940.wp += 0x10;
-    t.w0 = 0x30000010;
-    t.w1 = arg0;
-    t.w3 = 0x6C100000;
-    *p = *(u128 *)&t;
+    tag.q = 0;
+    gs_pkt.wp += 1;
+    tag.s.id = 0x30000010;
+    tag.s.addr = src;
+    tag.w[3] = 0x6C100000;
+    dst->q = tag.q;
     GsPkt_CloseChain();
 }
 
-static inline void chk_Gfx_KickFrame(void) {
-    if ((u32)((gs_packet_002F1940.cur - gs_packet_002F1940.base) / 32) < 0x660) {
-        gs_packet_sbss_00201F28 = 1;
-    } else {
-        gs_packet_sbss_00201F28 = 0;
-    }
-}
+void Gfx_BeginFramePacket(void) {
+    Qword *dst;
+    Qword tag;
 
-static inline void push_Gfx_KickFrame(s32 off) {
-    if (gs_packet_002F1940.wp) {
-        GsPkt_CloseChain();
-    }
-    gs_packet_002F1940.cur = gs_packet_002F1940.base + off;
-    gs_packet_002F1940.stack[gs_packet_002F1940.depth] = gs_packet_002F1940.cur;
-    gs_packet_002F1940.depth++;
-    chk_Gfx_KickFrame();
-}
-
-static inline void pop_Gfx_KickFrame(void) {
-    if (gs_packet_002F1940.wp) {
-        GsPkt_CloseChain();
-    }
-    gs_packet_002F1940.depth--;
-    gs_packet_002F1940.cur = gs_packet_002F1940.stack[gs_packet_002F1940.depth];
-    chk_Gfx_KickFrame();
-}
-
-void Gfx_KickFrame(void) {
-    u128 *p;
-    Qword t;
-
-    gs_packet_002F1940.start = (s32)((u128 *)gs_packet_002F1940.base + 0x1982);
+    gs_pkt.start = (Qword *)(gs_pkt.base + 0xCC1);
     FlushCache(0);
-    Dma_SprCopy((void *)(gs_packet_002F1940.base & 0x0FFFFFFF),
-            (void *)((gs_packet_002F1940.base - 0x19820) & 0x0FFFFFFF), 0x1982);
-    gs_packet_002F1940.wp = 0;
-    gs_packet_002F1940.tag = 0;
-    gs_packet_002F1940.depth = 0;
-    gs_packet_002F1940.next = gs_packet_002F1940.start;
-    push_Gfx_KickFrame(0x1E0);
-    push_Gfx_KickFrame(0x40);
-    if (!(p = (u128 *)gs_packet_002F1940.wp)) {
-        p = (u128 *)gs_packet_002F1940.next;
-        gs_packet_002F1940.wp = (s32)p;
+    Dma_SprCopy((void *)((u32)gs_pkt.base & 0x0FFFFFFF),
+            (void *)(((u32)gs_pkt.base - 0x19820) & 0x0FFFFFFF), 0x1982);
+    gs_pkt.wp = 0;
+    gs_pkt.tag = 0;
+    gs_pkt.depth = 0;
+    gs_pkt.next = gs_pkt.start;
+    GsPkt_PushLayerInline(0xF);
+    GsPkt_PushLayerInline(2);
+    if (!(dst = gs_pkt.wp)) {
+        dst = gs_pkt.next;
+        gs_pkt.wp = dst;
     }
-    gs_packet_002F1940.wp += 0x50;
-    t.q = 0;
-    t.w[0] = 0x30000010;
-    t.w[1] = (u32)game_main_bss_002F1840;
-    t.w[3] = 0x6C100000;
-    p[0] = t.q;
-    t.q = 0;
-    t.w[0] = 0x30000004;
-    t.w[1] = (u32)&sound_emitter_bss_002F16C0;
-    t.w[3] = 0x6C040010;
-    p[1] = t.q;
-    if (!Game_IsNotFlag19A790()) {
+    gs_pkt.wp += 5;
+    tag.q = 0;
+    tag.w[0] = 0x30000010;
+    tag.w[1] = (u32)frame_world_screen;
+    tag.w[3] = 0x6C100000;
+    dst[0].q = tag.q;
+    tag.q = 0;
+    tag.w[0] = 0x30000004;
+    tag.w[1] = (u32)&frame_view;
+    tag.w[3] = 0x6C040010;
+    dst[1].q = tag.q;
+    if (!Game_IsPaused()) {
         gs_packet_sbss_00201F30 += 0.02f;
     }
     if (!(gs_packet_sbss_00201F30 <= 1.0f)) {
         gs_packet_sbss_00201F30 -= 1.0f;
     }
     gs_packet_bss_002F1120[0] = *(s32 *)&gs_packet_sbss_00201F30;
-    gs_packet_bss_002F1124[0] = gs_packet_sdata_00201C64;
-    gs_packet_bss_002F1128[0] = gs_packet_sdata_00201C68;
-    gs_packet_bss_002F112C[0] = gs_packet_sdata_00201C6C;
-    t.q = 0;
-    t.w[0] = 0x30000001;
-    t.w[1] = (u32)gs_packet_bss_002F1120;
-    t.w[3] = 0x6C01005B;
-    p[2] = t.q;
-    if (!Game_IsNotFlag19A790()) {
+    gs_packet_bss_002F1120[1] = *(s32 *)&gs_packet_sdata_00201C64;
+    gs_packet_bss_002F1120[2] = *(s32 *)&gs_packet_sdata_00201C68;
+    gs_packet_bss_002F1120[3] = *(s32 *)&gs_packet_sdata_00201C6C;
+    tag.q = 0;
+    tag.w[0] = 0x30000001;
+    tag.w[1] = (u32)gs_packet_bss_002F1120;
+    tag.w[3] = 0x6C01005B;
+    dst[2].q = tag.q;
+    if (!Game_IsPaused()) {
         gs_packet_sbss_00201F34 += 0.02f;
     }
     if (!(gs_packet_sbss_00201F34 <= 1.0f)) {
         gs_packet_sbss_00201F34 -= 1.0f;
     }
     gs_packet_bss_002F1130[0] = *(s32 *)&gs_packet_sbss_00201F34;
-    gs_packet_bss_002F1134[0] = gs_packet_sdata_00201C70;
-    gs_packet_bss_002F1138[0] = gs_packet_sdata_00201C74;
-    gs_packet_bss_002F113C[0] = gs_packet_sdata_00201C78;
-    t.q = 0;
-    t.w[0] = 0x30000001;
-    t.w[1] = (u32)gs_packet_bss_002F1130;
-    t.w[3] = 0x6C01005E;
-    p[3] = t.q;
+    gs_packet_bss_002F1130[1] = *(s32 *)&gs_packet_sdata_00201C70;
+    gs_packet_bss_002F1130[2] = *(s32 *)&gs_packet_sdata_00201C74;
+    gs_packet_bss_002F1130[3] = *(s32 *)&gs_packet_sdata_00201C78;
+    tag.q = 0;
+    tag.w[0] = 0x30000001;
+    tag.w[1] = (u32)gs_packet_bss_002F1130;
+    tag.w[3] = 0x6C01005E;
+    dst[3].q = tag.q;
     gs_packet_bss_002F1140[0] = 0x8001 | ((u64)0x10000000 << 32);
-    gs_packet_bss_002F1148[0] = 6 | ((u64)-1 << 32);
-    gs_packet_bss_002F1150[0] = 0x20016BC0 | ((u64)0xE << 32);
-    gs_packet_bss_002F1158[0] = 0;
-    t.q = 0;
-    t.w[0] = 0x30000002;
-    t.w[1] = (u32)gs_packet_bss_002F1140;
-    t.w[3] = 0x6C02005C;
-    p[4] = t.q;
+    gs_packet_bss_002F1140[1] = 6 | ((u64)-1 << 32);
+    gs_packet_bss_002F1140[2] = 0x20016BC0 | ((u64)0xE << 32);
+    gs_packet_bss_002F1140[3] = 0;
+    tag.q = 0;
+    tag.w[0] = 0x30000002;
+    tag.w[1] = (u32)gs_packet_bss_002F1140;
+    tag.w[3] = 0x6C02005C;
+    dst[4].q = tag.q;
     GsPkt_CloseChain();
     Gfx_BuildViewMatrices();
-    pop_Gfx_KickFrame();
-    Fx_ResetSpriteCount();
+    GsPkt_PopLayerInline();
+    LightTex_ResetBound();
 }
 
-static inline void setFrustumPlane(f32 extent, f32 projection, f32 *depth, f32 *axis) {
-    f32 inverseLength;
+static inline void Gfx_FrustumPlane(f32 extent, f32 projection, f32 *depth, f32 *axis) {
+    f32 inv_len;
 
     *depth = extent / projection;
-    inverseLength = 1.0f / sqrtf(1.0f + *depth * *depth);
-    *axis = inverseLength;
-    *depth *= inverseLength;
+    inv_len = 1.0f / sqrtf(1.0f + *depth * *depth);
+    *axis = inv_len;
+    *depth *= inv_len;
 }
 
-static inline void removeProjectionScaleAndOffset(Mtx *projection) {
-    projection->m[0].x = 1.0f;
-    projection->m[1].y = 1.0f;
-    projection->m[2].x = 0.0f;
-    projection->m[2].y = 0.0f;
+static inline void Gfx_ClipProjection(Mtx *mtx) {
+    mtx->m[0].x = 1.0f;
+    mtx->m[1].y = 1.0f;
+    mtx->m[2].x = 0.0f;
+    mtx->m[2].y = 0.0f;
 }
 
-void Gfx_BuildViewMatrices(void) {
+static void Gfx_BuildViewMatrices(void) {
     Mtx projection;
-    Mtx clipProjection;
+    Mtx clip;
     Mtx view;
-    Mtx alternateView;
-    Mtx translation;
+    Mtx view_alt;
+    Mtx shift;
 
-    sceVu0CopyMatrix(&projection, &game_main_bss_002F1900);
-    setFrustumPlane(320.0f, projection.m[0].x, &gfx_build_view_matrices_sbss_00201F74,
-            &gfx_build_view_matrices_sbss_00201F70);
-    setFrustumPlane(224.0f, projection.m[1].y, &gfx_build_view_matrices_sbss_00201F6C,
-            &gfx_build_view_matrices_sbss_00201F68);
-    setFrustumPlane(2000.0f, projection.m[0].x, &gfx_build_view_matrices_sbss_00201F64,
-            &gfx_build_view_matrices_sbss_00201F60);
-    setFrustumPlane(2000.0f, projection.m[1].y, &gfx_build_view_matrices_sbss_00201F5C,
-            &gfx_build_view_matrices_sbss_00201F58);
-    sceVu0CopyMatrix(&view, &sound_emitter_bss_002F16C0);
-    sceVu0CopyMatrix(&alternateView, &game_main_bss_002F1680);
-    if (gfx_build_view_matrices_sbss_002022C0 == -1) {
-        sceVu0CopyMatrix(&translation, &matrix_from_data_001F2170);
-        sceVu0ScaleVector(&translation.m[3], &gfx_build_view_matrices_bss_004B4BD0, 1.0f);
-        translation.m[3].w = 1.0f;
-        sceVu0MulMatrix(&view, &view, &translation);
-        sceVu0MulMatrix(&alternateView, &alternateView, &translation);
-        gfx_build_view_matrices_sbss_002022C0 = 0;
+    sceVu0CopyMatrix(&projection, &frame_view_screen);
+    Gfx_FrustumPlane(320.0f, projection.m[0].x, &frustum_xw, &frustum_x);
+    Gfx_FrustumPlane(224.0f, projection.m[1].y, &frustum_yw, &frustum_y);
+    Gfx_FrustumPlane(2000.0f, projection.m[0].x, &guard_xw, &guard_x);
+    Gfx_FrustumPlane(2000.0f, projection.m[1].y, &guard_yw, &guard_y);
+    sceVu0CopyMatrix(&view, &frame_view);
+    sceVu0CopyMatrix(&view_alt, &frame_view_flip);
+    if (recenter_state == -1) {
+        sceVu0CopyMatrix(&shift, &mtx_identity);
+        sceVu0ScaleVector(&shift.m[3], &recenter_offset, 1.0f);
+        shift.m[3].w = 1.0f;
+        sceVu0MulMatrix(&view, &view, &shift);
+        sceVu0MulMatrix(&view_alt, &view_alt, &shift);
+        recenter_state = 0;
     }
-    sceVu0CopyMatrix(&mdl_draw_with_overlay_bss_002F15C0, &view);
-    sceVu0CopyMatrix(&clipProjection, &game_main_bss_002F1900);
-    removeProjectionScaleAndOffset(&clipProjection);
-    sceVu0MulMatrix(&gs_packet_bss_002F1640, &clipProjection, &view);
-    sceVu0CopyMatrix(&clipProjection, &game_main_bss_002F1740);
-    removeProjectionScaleAndOffset(&clipProjection);
-    sceVu0MulMatrix(&gs_packet_bss_002F1600, &clipProjection, &alternateView);
+    sceVu0CopyMatrix(&view_mtx, &view);
+    sceVu0CopyMatrix(&clip, &frame_view_screen);
+    Gfx_ClipProjection(&clip);
+    sceVu0MulMatrix(&frustum_mtx, &clip, &view);
+    sceVu0CopyMatrix(&clip, &game_main_bss_002F1740);
+    Gfx_ClipProjection(&clip);
+    sceVu0MulMatrix(&frustum_mtx_alt, &clip, &view_alt);
 }
 
-void Gfx_WaitDraw(void) {
-    if (gs_packet_002F1940.next != 0) {
+void Gfx_SendPacket(void) {
+    if (gs_pkt.next != 0) {
         FlushCache(0);
         sceGsSyncPath(0, 0);
-        while (*(volatile u32 *)0x10009000 & 0x100) {
+        while (*D1_CHCR & 0x100) {
         }
         FlushCache(0);
-        *(volatile u32 *)0x10009020 = 0;
-        *(volatile u32 *)0x10009010 = 0;
-        *(volatile u32 *)0x10009030 = gs_packet_002F1940.base & 0x0FFFFFFF;
-        *(volatile u32 *)0x10009000 = 0x145;
-        if (gs_packet_002F1940.base == gs_packet_002F1940.bufs[0]) {
-            gs_packet_002F1940.base = gs_packet_002F1940.bufs[1];
+        *D1_QWC = 0;
+        *D1_MADR = 0;
+        *D1_TADR = (u32)gs_pkt.base & 0x0FFFFFFF;
+        *D1_CHCR = 0x145;
+        if (gs_pkt.base == gs_pkt.bufs[0]) {
+            gs_pkt.base = gs_pkt.bufs[1];
         } else {
-            gs_packet_002F1940.base = gs_packet_002F1940.bufs[0];
+            gs_pkt.base = gs_pkt.bufs[0];
         }
-        gs_packet_sdata_00201C58 = 1;
+        gs_packet_sent = 1;
     }
 }
 
 void Gfx_FlipBuffers(void) {
-    Task_InitWrap();
-    if (gs_packet_sdata_00201C58 == 1) {
-        gs_packet_sdata_00201C58 = 0;
+    Res_Update();
+    if (gs_packet_sent == 1) {
+        gs_packet_sent = 0;
         sceGsSyncPath(0, 0);
-        while (*(volatile u32 *)0x10009000 & 0x100) {
+        while (*D1_CHCR & 0x100) {
         }
         sceGsSyncPath(0, 0);
         Timer_GetTicks();
         while (sceGsSyncV(0) != 1) {
         }
-        gs_packet_bss_002F1580[0] = gs_packet_bss_002F1490[0] = (*(u32 *)&gs_packet_sdata_00201C5C);
+        gs_dbuff.clear1.rgbaq = gs_dbuff.clear0.rgbaq = (u32)gs_clear_color;
         FlushCache(0);
-        sceGsSwapDBuff(gs_packet_bss_002F1390, sfx_all_sbss_00201F2C);
+        sceGsSwapDBuff(&gs_dbuff, gs_dbuff_index);
         FlushCache(0);
-        sceGsSwapDBuff(gs_packet_bss_002F1160, sfx_all_sbss_00201F2C);
-        sfx_all_sbss_00201F2C = !(sfx_all_sbss_00201F2C != 0);
+        sceGsSwapDBuff(&gs_dbuff_ctxt2, gs_dbuff_index);
+        gs_dbuff_index = !(gs_dbuff_index != 0);
         FlushCache(0);
     }
 }
 
-/* .bss */
-u64 gs_packet_bss_002F1580[0x8];
-volatile u64 gs_packet_bss_002F1510[0xe];
-volatile u64 gs_packet_bss_002F1500[0x2];
-unsigned char gs_packet_bss_002F14F0[0x10];
-volatile u64 gs_packet_bss_002F14E0[0x2];
-u64 gs_packet_bss_002F1490[0xa];
-volatile u64 gs_packet_bss_002F1420[0xe];
-volatile u64 gs_packet_bss_002F1410[0x2];
-unsigned char gs_packet_bss_002F1400[0x10];
-volatile u64 gs_packet_bss_002F13F0[0x2];
-unsigned char gs_packet_bss_002F13D0[0x20];
-unsigned char gs_packet_bss_002F13A0[0x30 / sizeof(unsigned char)];
-s8 gs_packet_bss_002F1390[0x10];
-u8 gs_packet_bss_002F1340[0x50];
-u8 gs_packet_bss_002F12D0[0x70];
-u8 gs_packet_bss_002F12C0[0x10];
-u8 gs_packet_bss_002F12B0[0x10];
-u8 gs_packet_bss_002F1250[0x60];
-u8 gs_packet_bss_002F11E0[0x70];
-u8 gs_packet_bss_002F11D0[0x10];
-u8 gs_packet_bss_002F11C0[0x10];
-u8 gs_packet_bss_002F1170[0x50];
-s8 gs_packet_bss_002F1160[0x10];
-u64 gs_packet_bss_002F1150[0x10 / sizeof(u64)];
-u64 gs_packet_bss_002F1140[0x10 / sizeof(u64)];
-s32 gs_packet_bss_002F1130[0x4];
-s32 gs_packet_bss_002F1120[0x4];
+static inline void Gfx_InitLayerChain(u32 *p) {
+    s32 i;
+
+    for (i = 0; i < 0xCC0; i++, p += 8) {
+        ((u128 *)p)[0] = 0;
+        ((u128 *)p)[1] = 0;
+        p[0] = 0x20000000;
+        p[1] = (u32)(p + 8) & 0x0FFFFFFF;
+        p[6] = (u32)p;
+        p[7] = (u32)(p + 8) & 0x0FFFFFFF;
+    }
+    *(u128 *)p = 0x70000000;
+}
+
+void Gfx_UploadVu1Program(s32 buf_in, s32 size_in) {
+    u32 buf = (u32)buf_in;
+    u32 size = (u32)size_in;
+    sceDmaChan *ch;
+
+    gs_pkt.buf = buf;
+    gs_pkt.size = size;
+    gs_pkt.start = 0;
+    gs_pkt.next = 0;
+    gs_pkt.unk_64 = ((size >> 5) - 0x1982) >> 1;
+    gs_pkt.wp = 0;
+    gs_pkt.tag = 0;
+    gs_pkt.bufs[0] = (GsLayer *)((buf + 0x19820) | 0x20000000);
+    gs_pkt.bufs[1] = (GsLayer *)((buf + 0x33040 + gs_pkt.unk_64 * 32) | 0x20000000);
+    gs_pkt.depth = -1;
+    gs_pkt.base = gs_pkt.bufs[1];
+    ch = sceDmaGetChan(1);
+    ch->chcr.TTE = 1;
+    sceDmaSend(ch, vu1_program);
+    while (*D1_CHCR & 0x100) {
+    }
+    vu1_mesh_setup_addr = (u32)(vu1_mesh_light_tex_entry - 0x4A0) >> 3;
+    vu1_mesh_light_tex_addr = (u32)vu1_mesh_light_tex_entry >> 3;
+    vu1_mesh_clip_addr = (u32)vu1_mesh_clip_entry >> 3;
+    vu1_mesh_noclip_addr = (u32)vu1_mesh_noclip_entry >> 3;
+    gs_packet_sbss_00201F44 = (u32)vu1_entry_2710 >> 3;
+    vu1_billboard_addr = (u32)vu1_billboard_entry >> 3;
+    vu1_prim_addr = (u32)vu1_prim_entry >> 3;
+    gs_packet_sbss_00201F38 = (u32)vu1_entry_3C70 >> 3;
+    Gfx_InitLayerChain((u32 *)gs_pkt.bufs[0]);
+    Gfx_InitLayerChain((u32 *)gs_pkt.bufs[1]);
+    FlushCache(0);
+    Dma_SprCopy((void *)(((u32)gs_pkt.bufs[0] - 0x19820) & 0x0FFFFFFF),
+            (void *)((u32)gs_pkt.bufs[0] & 0x0FFFFFFF), 0x1982);
+    Dma_SprCopy((void *)(((u32)gs_pkt.bufs[1] - 0x19820) & 0x0FFFFFFF),
+            (void *)((u32)gs_pkt.bufs[1] & 0x0FFFFFFF), 0x1982);
+}
+
+void Gfx_Nop(void) {}
+
+void GsPkt_EndLayer(void) {
+    s32 entry_idx;
+
+    if (gs_pkt.wp != 0) {
+        GsPkt_CloseChain();
+    }
+    gs_pkt.depth--;
+    gs_pkt.cur = gs_pkt.stack[gs_pkt.depth];
+    entry_idx = gs_pkt.cur - gs_pkt.base;
+    if ((u32)entry_idx < 0x660) {
+        gs_alt_view = 1;
+    } else {
+        gs_alt_view = 0;
+    }
+    LightTex_ResetBound();
+}
+
+void GsPkt_PushLayer(s32 slot) {
+    s32 entry_idx;
+
+    if (gs_pkt.wp != 0) {
+        GsPkt_CloseChain();
+    }
+    gs_pkt.cur = gs_pkt.base + slot;
+    gs_pkt.stack[gs_pkt.depth] = gs_pkt.cur;
+    gs_pkt.depth++;
+    entry_idx = gs_pkt.cur - gs_pkt.base;
+    if ((u32)entry_idx < 0x660) {
+        gs_alt_view = 1;
+    } else {
+        gs_alt_view = 0;
+    }
+}
+
+s32 GsPkt_GetLayerCount(void) {
+    return gs_pkt.cur - gs_pkt.base;
+}
+
+s32 gs_packet_sent = -1;
+s32 gs_clear_color = -0x80000000;
+f32 cull_far = 3000.0f;
+f32 gs_packet_sdata_00201C64 = 3.141592f;
+f32 gs_packet_sdata_00201C68 = 3.0f;
+f32 gs_packet_sdata_00201C6C = 0.03125f;
+f32 gs_packet_sdata_00201C70 = 3.141592f;
+f32 gs_packet_sdata_00201C74 = 3.0f;
+f32 gs_packet_sdata_00201C78 = 0.03125f;

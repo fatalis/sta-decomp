@@ -1,586 +1,509 @@
-#include "actor.h"
-#include "m2c.h"
-#include "common.h"
-#include "game/math.h"
-#include "obj3d.h"
-#include "game/core.h"
-#include "game/data.h"
+#include "game/input_port.h"
 #include "game/gfx.h"
-#include "game/texture.h"
 #include "game/input.h"
 #include "game/item.h"
-#include "game/model.h"
 #include "game/player.h"
-#include "game/save.h"
 #include "game/sound.h"
-#include "game/ui.h"
-#include "game/collision.h"
 #include "game/map.h"
 #include "game/map_object.h"
-#include "game/script.h"
-#include "game/mdl.h"
 #include "sdk/string.h"
 #include "sdk/math.h"
 #include "game/entity.h"
 #include "game/effect.h"
-#include "sdk/libvu0.h"
+#include "game/enemy.h"
 #include "sdk/stdlib.h"
 
-typedef struct {
-    u8 pad0[0x36];
-    u8 x36[0xB6 - 0x36];
-    u8 xB6, xB7, xB8, xB9;
-    u8 padBA[4];
-    u16 xBE;
-    u16 xC0;
-    u8 xC2;
-} T158;
+PlayerData player_data_storage;
+Vec player_climb_normal;
+Vec player_climb_point;
+Vec player_light_dir;
 
-typedef struct {
-    u8 pad0[0xC];
-    u8 lo : 4;
-    u8 hi : 4;
-    u8 m : 3;
-} S1;
-
-typedef struct {
-    u8 pad[0xC];
-    u8 xC;
-    u8 xD;
-} Q15C;
-
-typedef struct {
-    s32 w[9];
-    s32 hit;
-    s32 pad;
-    u8 *tri;
-    s32 w2[4];
-} Res_Player_UpdateEquipSounds;
-
-typedef struct {
-    u8 pad[0x18];
-    s8 *m18;
-    u8 pad1C[0x382];
-    u16 lo : 6;
-    u16 f6 : 6;
-    u16 b12 : 1;
-    u16 f13 : 3;
-    u8 m3A0[0x1F];
-    u8 m3BF;
-} P_Player_CheckFrontWall;
-
-typedef struct {
-    u8 pad[0xC];
-    u8 t : 4;
-    u8 r : 4;
-    u8 padD[3];
-    f32 x, y, z;
-} Tri;
-
-typedef struct {
-    Vec p;
-    u8 pad10[0x14];
-    s32 x24;
-    u8 pad28[4];
-    Tri *x2C;
-    u8 pad30[0x10];
-} Hit;
-
-typedef struct {
-    u8 pad[0x2C];
-    f32 x2C;
-    u32 x30;
-    u32 x34;
-} K;
-
-typedef struct {
-    u8 pad0[0xC];
-    u8 c0 : 4;
-    u8 c4 : 4;
-    u8 d0 : 3;
-    u8 d3 : 5;
-} PlayerSlide;
-
-typedef struct {
-    f32 f[12];
-    u32 x30;
-    u32 x34;
-} Out;
-
-typedef struct {
-    u8 b0 : 1;
-    u8 f1 : 2;
-    u8 r : 5;
-} B7;
-
-typedef struct {
-    u8 pad[0x3A1];
-    Bits8 m3A1;
-    u8 pad2[0x3D5 - 0x3A2];
-    u8 m3D5;
-    Bits8 m3D6;
-    B7 m3D7;
-} S_Player_UpdateMagicState;
-
-typedef struct {
-    u8 pad[0x16];
-    u16 n;
-} H_Player_UpdateArmBones;
-
-typedef union {
-    u128 q[2];
-    f32 f[8];
-} M;
-
-typedef struct {
-    s16 p0;
-    s16 a[3];
-    s16 p8;
-    s16 b[3];
-} Buf;
-
-typedef struct {
-    u8 pad[0x20];
-    f32 x20;
-    f32 x24;
-} R;
-
-extern Flags8 D_00222A50[];
-extern u8 player_bss_004B4C40[0x10];
-extern u32 sound_sbss_002022B8;
-extern s32 gs_packet_sdata_00201C5C;
-extern f32 player_data_001F2080[];
-extern f32 player_data_001F2084[];
-extern f32 player_data_001F208C[];
-extern f32 player_data_001F2090[];
-extern f32 player_data_001F2094[];
-extern f32 player_data_001F209C[];
-extern f32 player_data_001F20C0[];
-extern f32 player_data_001F20C4[];
-extern f32 player_data_001F20C8[];
-extern f32 player_data_001F20D0[];
-extern f32 player_data_001F20D4[];
-extern f32 player_data_001F20D8[];
-extern f32 matrix_from_data_001F210C[];
-extern Mtx matrix_from_data_001F2170;
-extern u8 player_bss_004B4CE0[0x10];
-extern f32 player_bss_004B4CEC[];
-extern u8 player_bss_004B4CD0[0x10];
-extern f32 player_bss_004B4CDC[];
-extern Vec player_bss_004B4CF0;
-extern Flags8 D_00222A53[];
-extern f32 player_bss_004B4D00[0x4];
-extern f32 player_bss_004B4D04[];
-extern f32 player_bss_004B4D08[];
-extern f32 player_bss_004B4D0C[];
-extern u8 D_00222A54[];
-extern Vec matrix_from_data_001F2140;
-extern u16 menu_bss_00317230[];
-extern f32 player_bss_0031723C[];
-extern f32 player_bss_00317254[];
-extern f32 D_00317258[];
-extern f32 player_bss_00317274[];
-extern f32 D_00317278[];
-
-typedef union {
-    MapObjArea **a;
-    s32 b;
-} U_gMapSbss_00201E80;
-
-extern U_gMapSbss_00201E80 map_sbss_00201E80;
-extern s32 hud_marker_bss_004B4BE0[];
-extern Vec player_bss_004B4C50[0x1];
-extern Vec player_bss_004B4C60[0x1];
-extern Vec player_bss_004B4C70[0x1];
-extern Vec player_bss_004B4C80[0x1];
-extern Vec player_bss_004B4C90[0x1];
-extern Vec player_bss_004B4CA0[0x1];
-extern Vec player_bss_004B4CB0[0x1];
-extern Vec player_bss_004B4CC0[0x1];
-extern f32 player_bss_00317240[];
-extern f32 player_bss_0031724C[];
-extern f32 player_bss_00317250[];
-extern f32 player_bss_0031726C[];
-extern f32 player_bss_00317270[];
-
+/* Not in item.h: its callers disagree on the id's type (s16 in two units, s32 elsewhere). */
 void Inventory_ChangeCount(s32 id, s32 n, s32 durability);
-void Player_UpdateEquipSounds(Actor *a0);
-s32 Player_UpdateHeldItem(Actor *a0);
-void Player_UpdatePickup(Actor *a, Rec34 *p);
-void Player_HandleAction(Actor *a, Rec34 *e);
-s32 Player_CheckFrontWall(void);
-s32 Player_CheckLedge(void);
-void Player_UpdateInput(Actor *arg0, s8 *arg1);
-void Player_HandleAttackInput(Actor *a0, K *a1);
-void Player_HandleMagicInput(Actor *a, Pad *pad);
-void Player_HandleWeaponSwitch(Actor *arg0, Arg_Player_DrawWeapon *arg1);
-void Player_ReadStick(Actor *arg0, In_Player_ReadStick *in);
-void Player_UpdateWalk(Actor *a, f32 *in);
-void Player_UpdateTurn(Actor *arg0, f32 *a);
-void Player_UpdateFall(Actor *a, In_Player_UpdateFall *in, f32 dt);
-void Player_UpdateSlide(Actor *a, In_Player_UpdateFall *in, f32 dt);
-void Player_MapControls(Actor *a, Out *o);
-void Player_UpdateAttackState(Actor *a);
-void Player_UpdateMagicState(Actor *a);
-void Player_UpdateSwitchState(Actor *a);
-void Player_StartAttackMotion(u8 a0);
-void Player_StartMagicMotion(u8 a0);
-void Player_StartSwitchMotion(u8 a0);
-void Player_SetArmMotion(f32 t, f32 b, u16 idx, s32 flags, f32 c);
-s32 Player_ApplyDamage(s32 n, s32 a1, s32 a2, s32 a3);
-void Camera_LookAt(Vec *dir, f32 t);
-void Mdl_SetLayerTex(s32, ActorColor, s32, s32);
-void Mdl_DrawMeshesC(void *, MdlInst *, s8 *, s32, ActorColor, s32);
-void Seg_Init(Float8 *, f32 *, f32 *, f32);
-void Map_LoadArea(void *, void *, s32);
-s32 MapColl_CapsuleCastAll(void *, void *, void *, u8, u8);
-s32 MapColl_CapsuleCast(void *, void *, void *, u16, u8, u8);
-u8 Enemy_GetAttachMatrix(u16 *, void *, Mtx *);
+static void Player_UpdateHandObjects(Actor *actor);
+static s32 Player_SpawnHandObjects(Actor *actor);
+static void Player_UpdatePickup(Actor *actor, PlayerInput *input);
+static void Player_HandleAction(Actor *actor, PlayerInput *input);
+static s32 Player_CheckFrontWall(void);
+static s32 Player_CheckLedge(void);
+static void Player_UpdateWeaponInput(Actor *actor, PlayerInput *input);
+static void Player_HandleGunInput(Actor *actor, PlayerInput *input);
+static void Player_HandleBowInput(Actor *actor, PlayerInput *input);
+static void Player_HandleMeleeInput(Actor *actor, PlayerInput *input);
+static void Player_UpdatePitch(Actor *actor, PlayerInput *input);
+static void Player_UpdateWalk(Actor *actor, PlayerInput *input);
+static void Player_UpdateAir(Actor *actor, PlayerInput *input);
+static void Player_UpdateFreeMove(Actor *actor, PlayerInput *input, f32 dt);
+static void Player_UpdateClimb(Actor *actor, PlayerInput *input, f32 dt);
+static void Player_MapControls(Actor *actor, PlayerInput *input);
+static void Player_UpdateGunState(Actor *actor);
+static void Player_UpdateBowState(Actor *actor);
+static void Player_UpdateMeleeState(Actor *actor);
+static void Player_StartGunMotion(u8 motion);
+static void Player_StartBowMotion(u8 motion);
+static void Player_StartMeleeMotion(u8 motion);
+static void Player_SetArmMotion(f32 frame, f32 blend, u16 motion_idx, s32 flags, f32 speed);
+static void Camera_LookAt(Vec *target, f32 speed);
+/* As this unit's calls were compiled: s32 ids the definitions take as s16, u8 arguments. */
+u8 Enemy_GetAttachMatrix(Actor *, ActorCtl *, Mtx *);
 s32 Item_GetType(s32);
 Obj3D *ItemObj_Spawn(s32);
-R *Chest_CheckOpen(void);
-s32 Event_CheckTrigger(Q_Event_FindEnemyByMotion *);
 s16 Player_UseItem(s32);
-s32 Player_PlayMoveSe(u8, u8);
-s32 MapColl_SphereCastAll(void *, void *, void *, u8, u8);
-s32 MapColl_SphereCast(void *, void *, void *, u16, u8, u8);
-void Attack_PlaySe(s32, s32, Arg_PlayerProc_Collide *, s32, s32);
-s32 Attack_SpawnSfx(s32, s8 *, s32, s32, Arg_PlayerProc_Collide *, s32, s32);
-void Combat_UpdateAttackWrap(s32, s32, s32, Arg_PlayerProc_Collide *, s32, s32);
-void MapObj_SnapToGround(f32 *, f32 *, f32, f32);
-void Mdl_AnimateWrap(MdlInst *, u16, f32);
-void Mdl_UpdateBoneMatricesCur(void *, void *);
-void Player_UpdateEquipModel(ActorCtl *, s32);
-s32 Enemy_IsDead(Actor *);
-u16 Enemy_GetMaxHp(Actor *);
-u16 Rand_Next(u32);
-s32 ActorList_FromHandle(u16 *);
-void Enemy_UpdateModelMatrix(Actor *);
-u64 Tex_HashName(u8 *);
+s32 Player_PlayFootstepSe(u8, u8);
 
-/* Player_DrawWeapon____ */
+typedef struct {
+    u8 c[2];
+} B2;
 
-/* Player_DrawWeapon___ */
+PlayerData *cur_player_data = &player_data_storage;
+u8 player_light_level = 0x80;
+B2 hud_dark_alpha = { { 0x40, 0x60 } };
+/* Declared top down: CodeWarrior emits .sbss in reverse. */
+s32 player_pickup_frames;
+f32 player_climb_dist;
+struct Actor *player_actor;
+s32 hud_letterbox;
+f32 player_area_time;
+s32 player_area_slot;
 
-/* Player_DrawWeapon__ */
+static void Hud_DrawStatusTint(u32 status, s32 level, s32 time) {
+    u8 alpha_lo;
+    s32 alpha;
+    ActorCtl *ctl;
+    u8 r;
+    u8 g;
+    u8 b;
+    u8 a;
+    u8 alpha_hi;
+    s32 period;
 
-void Player_DrawWeapon(Actor *o) {
-    u32 sv;
-    MdlInst **h;
-    s32 x;
-    s8 *s1;
-    s32 i;
-    ActorPart *e;
-    ActorPartDef *p;
-    u8 k;
-    u8 v;
-    ActorColor c;
-    ActorColor c2;
-    Rec20C m;
-
-    sv = D_00222A50[0].f.b3;
-    if (o == NULL) {
+    if (player_actor == 0) {
+        ctl = 0;
+    } else if (player_actor->body == 0) {
+        ctl = 0;
+    } else {
+        ctl = &player_actor->body->ctl;
+    }
+    if (ctl == 0) {
         return;
     }
-    if (!o->unk_5A0.f.b0 || !o->unk_5A0.f.b2) {
+    if (level <= 0 || level > 2) {
         return;
     }
-    h = o->body->inst;
-    x = *((s32 *)(*h)->res);
-    s1 = Mdl_GetFrameData(h);
-    o->unk_5A1.f.b6 = 1;
-    if (!(*h)->b1) {
+    switch (status) {
+    case 1:
+        period = (u8)((level == 1) ? 60 : 20);
+        alpha_lo = 0x40;
+        alpha_hi = 0x80;
+        r = 100;
+        g = 100;
+        b = 100;
+        a = 0x30;
+        break;
+    case 0:
+        period = (u8)((level == 1) ? 60 : 20);
+        alpha_lo = 0;
+        alpha_hi = 0x80;
+        r = 0x32;
+        g = 0x20;
+        b = 0x50;
+        a = 0x30;
+        break;
+    case 4:
+        period = (u8)((level == 1) ? 60 : 20);
+        alpha_lo = 0x40;
+        alpha_hi = 0x80;
+        r = 0;
+        g = 0x10;
+        b = 0x40;
+        a = 0x30;
+        break;
+    case 5:
+        period = (u8)((level == 1) ? 60 : 20);
+        alpha_lo = 0;
+        alpha_hi = 0x80;
+        r = 0x30;
+        g = 0x30;
+        b = 0x12;
+        a = 0x30;
+        break;
+    case 3:
+    case 7:
+        period = (u8)((level == 1) ? 60 : 20);
+        alpha_lo = 0x40;
+        alpha_hi = 0x80;
+        r = 0x48;
+        g = 0x2A;
+        b = 0x20;
+        a = 0x2B;
+        break;
+    default:
         return;
     }
-    D_00222A50[0].f.b3 = 1;
-    *(MdlLights *)(s1 + 0x10) = (*(MdlLights *)player_bss_004B4C40);
-    c = o->def->unk_240;
-    D_00222A50[0].f.b4 = 1;
-    Mdl_SetLayerTex((s32)h, c, 5, 0);
+    alpha = (u8)((alpha_hi - alpha_lo) / 2);
+    alpha = (u8)((f32)(alpha_lo + (u8)alpha) +
+                 u2f(alpha) * sinf(TWO_PI * (f32)(time % (u8)period) / u2f(period)));
     GsPkt_BeginAD();
-    GsPkt_SetReg(0x40, gs_packet_bss_002F1420[0]);
-    GsPkt_SetReg(0x41, gs_packet_bss_002F1420[0]);
+    GsPkt_SetReg(0x42, 0x44);
     GsPkt_Flush();
-    Mdl_DrawLitWrap(s1, NULL, (Vec *)x, s1 + 0x280, 0, 2);
+    Hud_DrawQuad(-320, -224.0f + hud_letterbox, 320, 224.0f - hud_letterbox,
+            a << 24 | b << 16 | g << 8 | r, 1, 0);
+    Hud_DrawQuad(-320, -224.0f + hud_letterbox, 320, 224.0f - hud_letterbox,
+            (u8)alpha << 24 | b << 16 | g << 8 | r, 1, ctl->status_tex);
+}
+
+void Hud_DrawOverlay(void) {
+    ActorCtl *ctl;
+    ActorCtl *ctl2;
+    u32 color;
+    u8 flash;
+    u8 alpha;
+    s32 i;
+    B2 alphas;
+
+    ctl = Player_GetCtlInline();
+    if (ctl == 0) {
+        return;
+    }
+    GsPkt_BeginAD();
+    GsPkt_SetReg(0x40, gs_dbuff.draw0.scissor1);
+    GsPkt_SetReg(0x41, gs_dbuff.draw0.scissor1);
+    GsPkt_Flush();
+    hud_letterbox = (Option_GetScreenRatio() == 2) ? 0x2C : 0;
+    Hud_DrawSplatter();
+    if (ctl->ranged_kind == 1) {
+        ctl2 = Player_GetCtlInline();
+        if (ctl2 != 0 && (ctl2->arm_state == 3 || ctl2->arm_state == 4) && game_settings.unk_44_2) {
+            GsPkt_BeginAD();
+            GsPkt_SetReg(0x42, 0x48);
+            GsPkt_Flush();
+            Hud_DrawQuad(-8, -8, 8, 8, -0x8000, 1, ctl2->crosshair_tex);
+        }
+    } else if (ctl->ranged_kind == 2) {
+        ctl2 = Player_GetCtlInline();
+        if (ctl2 != 0) {
+            color = (u32)(128.0f * (-1.0f * (ctl2->scope_zoom / -0.17453293f))) << 24;
+            GsPkt_BeginAD();
+            GsPkt_SetReg(0x42, 0x44);
+            GsPkt_Flush();
+            Hud_DrawQuad(-0x140, -0xE0, 0x140, 0xE0, color, 1, ctl2->scope_tex);
+        }
+    }
+    i = ctl->hurt_flash;
+    if (i != 0) {
+        flash = i;
+        if (flash > 12) {
+            alpha = (f32)(func_00120570(flash - 15) * 96) / 3.0f;
+        } else {
+            alpha = (f32)(flash * 96) / 12.0f;
+        }
+        GsPkt_BeginAD();
+        GsPkt_SetReg(0x42, 0x48);
+        GsPkt_Flush();
+        Hud_DrawQuad(-0x140, -224.0f + (f32)hud_letterbox, 0x140, 224.0f - (f32)hud_letterbox,
+                (alpha << 24) | 0x80, 1, 0);
+    }
+    i = PlayerData_GetStatusLevel(2);
+    if (i != 0) {
+        alphas = hud_dark_alpha;
+        color = alphas.c[i - 1] << 24;
+        GsPkt_BeginAD();
+        GsPkt_SetReg(0x42, 0x44);
+        GsPkt_Flush();
+        Hud_DrawQuad(-0x140, -224.0f + (f32)hud_letterbox, 0x140, 224.0f - (f32)hud_letterbox,
+                color, 1, 0);
+    }
+    Hud_DrawStatusTint(ctl->worst_status, ctl->worst_status_level, ctl->status_time);
+}
+
+void Player_DrawArms(Actor *actor) {
+    u32 saved_flag;
+    MdlInst **inst;
+    MdlRes *res;
+    MdlFrame *frame;
+    s32 i;
+    ActorPart *part;
+    ActorPartDef *part_def;
+    u8 part_idx;
+    u8 def_idx;
+    MdlDrawMode mode;
+    MdlDrawMode part_mode;
+    CollSegment seg;
+
+    saved_flag = game_settings.unk_40_3;
+    if (actor == NULL) {
+        return;
+    }
+    if (!actor->spawned || !actor->active) {
+        return;
+    }
+    inst = actor->body->inst;
+    res = *(*inst)->res;
+    frame = Mdl_GetFrameData(inst);
+    actor->unk_5A1_6 = 1;
+    if (!(*inst)->visible) {
+        return;
+    }
+    game_settings.unk_40_3 = 1;
+    frame->lights = player_lights;
+    mode = actor->def->draw_mode;
+    game_settings.unk_40_4 = 1;
+    Mdl_SetLayerSlot(inst, mode, 5, 0);
+    GsPkt_BeginAD();
+    GsPkt_SetReg(0x40, gs_dbuff.draw0.scissor1);
+    GsPkt_SetReg(0x41, gs_dbuff.draw0.scissor1);
+    GsPkt_Flush();
+    Mdl_UploadLightsCopy(frame, NULL, &res->center, &frame->bones[1].base, 0, 2);
     Fog_ApplyDefault();
-    for (i = 0; i < o->unk_78; i++) {
-        v = o->unk_9A[1][i];
-        p = o->part_defs[v];
+    for (i = 0; i < actor->unk_78; i++) {
+        def_idx = actor->bone_draw_parts[i];
+        part_def = actor->part_defs[def_idx];
         if ((u32)i <= 1 || i == 15 || i == 29) {
             continue;
         }
-        if (v == 0xFF) {
-            c2 = o->def->unk_240;
+        if (def_idx == 0xFF) {
+            part_mode = actor->def->draw_mode;
         } else {
-            c2 = p->unk_60;
+            part_mode = part_def->draw_mode;
         }
-        if (!c2.f8.f.b3) {
-            Mdl_DrawMeshesC((void *)*((s32 *)(*h)->res), *h, s1, i, c2, 0);
+        if (!part_mode.unk_0_3) {
+            Mdl_DrawMesh(*(*inst)->res, *inst, frame, i, part_mode, 0);
         }
-        k = o->unk_9A[2][i];
-        p = o->part_defs[k];
-        e = &o->parts[k];
-        if (k == 0xFF) {
+        part_idx = actor->bone_hit_parts[i];
+        part_def = actor->part_defs[part_idx];
+        part = &actor->parts[part_idx];
+        if (part_idx == 0xFF) {
             continue;
         }
-        if (e->sfx == NULL) {
+        if (part->sfx == NULL) {
             continue;
         }
-        if (e->unk_160.f.b2) {
+        if (part->unk_160.f.b2) {
             continue;
         }
-        Seg_Init(&m, p, &p->unk_10, p->unk_0.w);
-        Sfx_SetLine(e->sfx, &m);
-        Sfx_SetTransform(e->sfx, (s8 *)(((s1 + (i + 1) * 0x140) + 0xC0)));
+        Seg_Init(&seg, part_def, &part_def->unk_10, part_def->unk_0.w);
+        Sfx_SetLine(part->sfx, &seg);
+        Sfx_SetTransform(part->sfx, &frame->bones[i + 1].m);
     }
-    D_00222A50[0].f.b4 = 0;
+    game_settings.unk_40_4 = 0;
     GsPkt_CloseChain();
-    D_00222A50[0].f.b3 = sv;
+    game_settings.unk_40_3 = saved_flag;
     Mdl_FlushLayer();
 }
 
-inline ActorCtl *get_Player_DrawWeapon__(void) {
-    if (player_sbss_002022E4 == NULL) {
-        return NULL;
-    }
-    if (player_sbss_002022E4->body == NULL) {
-        return NULL;
-    }
-    return &player_sbss_002022E4->body->ctl;
-}
+s32 Player_IsArmMeshShown(s32 mesh) {
+    ActorCtl *ctl;
+    Obj3D *arms;
+    s32 item_id;
 
-s32 Player_GetEquipSlot(s32 a) {
-    ActorCtl *p;
-    s8 *q;
-    s32 v;
-
-    p = get_Player_DrawWeapon__();
-    if (p == NULL) {
+    ctl = Player_GetCtlInline();
+    if (ctl == NULL) {
         return 1;
     }
-    q = p->unk_3C8;
-    if (q == NULL) {
+    arms = ctl->arms_obj;
+    if (arms == NULL) {
         return 1;
     }
-    if (!((Flags8 *)(q + 0xA8))->f.b0 || !((Flags8 *)(q + 0xA8))->f.b7) {
+    if (!arms->unk_A8.f.b0 || !arms->unk_A8.f.b7) {
         return 1;
     }
-    v = (s16)Equip_GetSlotItem(4);
-    if ((v >= 300 && v <= 311) || (v >= 340 && v < 344)) {
-        if ((a >= 4 && a <= 14) || (a >= 18 && a < 29)) {
+    item_id = (s16)Equip_GetSlotItem(4);
+    if ((item_id >= 300 && item_id <= 311) || (item_id >= 340 && item_id < 344)) {
+        if ((mesh >= 4 && mesh <= 14) || (mesh >= 18 && mesh < 29)) {
             return 0;
         }
     }
-    if (v == 0x14B || v == 0x14C) {
-        if (a == 3 || a == 17) {
+    if (item_id == 0x14B || item_id == 0x14C) {
+        if (mesh == 3 || mesh == 17) {
             return 0;
         }
     }
-    if (v == 0x152 || v == 0x153) {
-        if (a != 4 && a != 18) {
+    if (item_id == 0x152 || item_id == 0x153) {
+        if (mesh != 4 && mesh != 18) {
             return 0;
         }
     }
     return 1;
 }
 
-#define E80 (&map_sbss_00201E80.a)
+void Player_UpdateArea(Actor *actor) {
+    ActorCtl *ctl;
+    MapPart *collider;
+    CollMeshVertex *floor;
+    MapObjArea *area;
+    MapObjArea *floor_area;
+    MapAreaLink *link;
+    MdlLights *lights;
+    MapLightDef *light_def;
+    f32 blend;
+    UiColor color;
+    MtxF mtx;
+    Vec dir;
 
-static inline f32 wrap(f32 x) {
-    f32 t = PI + x;
-
-    return ((t - TWO_PI * (s32)(INV_TWO_PI * t)) + (t < 0.0f ? TWO_PI : 0.0f)) - PI;
-}
-
-static inline f32 rad(u32 d) {
-    f32 f = d;
-
-    return PI * f / 180.0f;
-}
-
-void Player_UpdateArea(Actor *a) {
-    ActorCtl *p;
-    MapPart *n;
-    S1 *s1;
-    MapObjArea *m;
-    MapObjArea *mm;
-    u8 *e;
-    f32 *k;
-    f32 f;
-    Word1b col;
-    MtxF mt;
-    Vec v;
-
-    p = &a->body->ctl;
-    n = 0;
-    if (a->body->ctl.unk_D0.group_counts == 0) {
+    ctl = &actor->body->ctl;
+    collider = 0;
+    if (actor->body->ctl.ground_hit.group_counts == 0) {
         return;
     }
-    s1 = (S1 *)p->unk_D0.vertex;
-    player_sbss_002022BC = 0;
-    if (E80[2] != 0) {
-        n = MapObj_FindCollider(*E80[2], &p->unk_D0);
-        if (n != 0) {
-            player_sbss_002022BC = E80[2];
+    floor = ctl->ground_hit.vertex;
+    player_map_area = 0;
+    if (map_areas[0] != 0) {
+        collider = MapObj_FindCollider(*map_areas[0], &ctl->ground_hit);
+        if (collider != 0) {
+            player_map_area = map_areas[0];
         }
     }
-    if (E80[3] != 0 && n == 0) {
-        n = MapObj_FindCollider(*E80[3], &p->unk_D0);
-        if (n != 0) {
-            player_sbss_002022BC = E80[3];
+    if (map_areas[1] != 0 && collider == 0) {
+        collider = MapObj_FindCollider(*map_areas[1], &ctl->ground_hit);
+        if (collider != 0) {
+            player_map_area = map_areas[1];
         }
     }
-    if (n != 0) {
+    if (collider != 0) {
         MapObjArea **h;
 
-        e = 0;
-        h = player_sbss_002022BC;
-        if (n->area_link != -1) {
-            e = &((T158 *)(*h)->sys)->x36[n->area_link * 8];
+        link = 0;
+        h = player_map_area;
+        if (collider->area_link != -1) {
+            link = &(*h)->sys->links[collider->area_link];
         }
-        if (e != 0) {
-            Map_LoadArea((void *)(*h), (void *)(e), n->flags.f.b3);
+        if (link != 0) {
+            Map_LoadArea(*h, link, collider->flags.f.b3);
         }
-    } else if (p->base->floor_entry != 0) {
-        mm = (MapObjArea *)p->base->area;
-        e = 0;
-        player_sbss_002022BC = (MapObjArea **)Map_FindLoaded((s32)mm);
-        if (p->base->floor_entry->area_link != -1) {
-            e = &((T158 *)mm->sys)->x36[p->base->floor_entry->area_link * 8];
+    } else if (ctl->base->floor_entry != 0) {
+        floor_area = ctl->base->area;
+        link = 0;
+        player_map_area = Map_FindLoaded(floor_area);
+        if (ctl->base->floor_entry->area_link != -1) {
+            link = &floor_area->sys->links[ctl->base->floor_entry->area_link];
         }
-        if (e != 0) {
-            Map_LoadArea((void *)(mm), (void *)(e), (s32)(0));
+        if (link != 0) {
+            Map_LoadArea(floor_area, link, 0);
         }
     }
-    if (player_sbss_002022BC != 0 && (m = *player_sbss_002022BC) != 0) {
-        if (sound_sbss_002022B8 != m->id) {
-            if (E80[2] != 0 && *E80[2] != 0 && E80[2] != player_sbss_002022BC) {
-                MapObj_SendEvent(*E80[2], 0);
+    if (player_map_area != 0 && (area = *player_map_area) != 0) {
+        if (player_area_id != area->id) {
+            if (map_areas[0] != 0 && *map_areas[0] != 0 && map_areas[0] != player_map_area) {
+                MapObj_SendEvent(*map_areas[0], 0);
             }
-            if (E80[3] != 0 && *E80[3] != 0 && E80[3] != player_sbss_002022BC) {
-                MapObj_SendEvent(*E80[3], 0);
+            if (map_areas[1] != 0 && *map_areas[1] != 0 && map_areas[1] != player_map_area) {
+                MapObj_SendEvent(*map_areas[1], 0);
             }
-            MapObj_SendEvent(m, 1);
-            MapState_SetVisited(m->id);
-            player_sbss_002022DC = 0.0f;
+            MapObj_SendEvent(area, 1);
+            MapState_SetVisited(area->id);
+            player_area_time = 0.0f;
         }
-        sound_sbss_002022B8 = m->id;
-        if (player_sbss_002022DC >= 60.0f) {
-            f = 1.0f;
+        player_area_id = area->id;
+        if (player_area_time >= 60.0f) {
+            blend = 1.0f;
         } else {
-            f = 1.0f / (60.0f - player_sbss_002022DC);
+            blend = 1.0f / (60.0f - player_area_time);
         }
-        col.w = gs_packet_sdata_00201C5C;
-        col.c.r = Lerpf(u2f(col.c.r), u2f(((T158 *)m->sys)->xB6), f);
-        col.c.g = Lerpf(u2f(col.c.g), u2f(((T158 *)m->sys)->xB7), f);
-        col.c.b = Lerpf(u2f(col.c.b), u2f(((T158 *)m->sys)->xB8), f);
-        col.c.a = Lerpf(u2f(col.c.a), u2f(((T158 *)m->sys)->xB9), f);
-        gs_packet_sdata_00201C5C = col.w;
-        k = (f32 *)Map_GetFogEntry(m, 0);
-        player_data_001F2080[0] = Lerpf(player_data_001F2080[0], k[0], f);
-        player_data_001F2084[0] = Lerpf(player_data_001F2084[0], k[1], f);
-        player_data_001F208C[0] = Lerpf(player_data_001F208C[0], k[3], f);
-        player_data_001F2090[0] = Lerpf(player_data_001F2090[0], k[8], f);
-        player_data_001F2094[0] = Lerpf(player_data_001F2094[0], k[9], f);
-        player_data_001F209C[0] = Lerpf(player_data_001F209C[0], k[11], f);
-        player_data_001F20C0[0] = Lerpf(player_data_001F20C0[0], k[4], f);
-        player_data_001F20C4[0] = Lerpf(player_data_001F20C4[0], k[5], f);
-        player_data_001F20C8[0] = Lerpf(player_data_001F20C8[0], k[6], f);
-        player_data_001F20D0[0] = Lerpf(player_data_001F20D0[0], k[4], f);
-        player_data_001F20D4[0] = Lerpf(player_data_001F20D4[0], k[5], f);
-        player_data_001F20D8[0] = Lerpf(player_data_001F20D8[0], k[6], f);
-        sceVu0InterVector(player_data_001F2070, k + 0x14, player_data_001F2070, f);
-        sceVu0InterVector(matrix_from_data_001F2100, k + 0x10, matrix_from_data_001F2100, f);
-        matrix_from_data_001F210C[0] = 127.9f;
-        v.x = 0.0f;
-        v.y = 0.0f;
-        v.z = 1.0f;
-        v.w = 1.0f;
-        sceVu0RotMatrixX(&mt, &matrix_from_data_001F2170,
-                WRAP(-(PI * (f32)(u32)((T158 *)m->sys)->xBE / 180.0f)));
-        sceVu0RotMatrixY(&mt, &mt, WRAP(PI * (f32)(u32)((T158 *)m->sys)->xC0 / 180.0f));
-        sceVu0ApplyMatrix(&v, &mt, &v);
-        sceVu0InterVector((Vec *)player_bss_004B4CE0, &v, (Vec *)player_bss_004B4CE0, f);
-        player_bss_004B4CEC[0] = 1.0f;
-        player_sdata_00201E24 = Lerpf(u2f(player_sdata_00201E24), u2f(((T158 *)m->sys)->xC2), f);
-        player_sbss_002022DC += 1.0f;
-        if (n != 0) {
-            if (n->unk_22 != -1) {
-                e = ((s8 *)m->lights) + n->unk_22 * 0xA0;
-            } else if (n->unk_21 != -1) {
-                e = ((s8 *)m->lights) + n->unk_21 * 0xA0;
+        color.w = gs_clear_color;
+        color.c.r = Lerpf(u2f(color.c.r), u2f(area->sys->bg_color[0]), blend);
+        color.c.g = Lerpf(u2f(color.c.g), u2f(area->sys->bg_color[1]), blend);
+        color.c.b = Lerpf(u2f(color.c.b), u2f(area->sys->bg_color[2]), blend);
+        color.c.a = Lerpf(u2f(color.c.a), u2f(area->sys->bg_color[3]), blend);
+        gs_clear_color = color.w;
+        light_def = Map_GetLightDef(area, 0);
+        default_light_dirs[0].x = Lerpf(default_light_dirs[0].x, light_def->v[0].x, blend);
+        default_light_dirs[0].y = Lerpf(default_light_dirs[0].y, light_def->v[0].y, blend);
+        default_light_dirs[0].w = Lerpf(default_light_dirs[0].w, light_def->v[0].w, blend);
+        default_light_dirs[1].x = Lerpf(default_light_dirs[1].x, light_def->v[2].x, blend);
+        default_light_dirs[1].y = Lerpf(default_light_dirs[1].y, light_def->v[2].y, blend);
+        default_light_dirs[1].w = Lerpf(default_light_dirs[1].w, light_def->v[2].w, blend);
+        default_light_colors[0].x = Lerpf(default_light_colors[0].x, light_def->v[1].x, blend);
+        default_light_colors[0].y = Lerpf(default_light_colors[0].y, light_def->v[1].y, blend);
+        default_light_colors[0].z = Lerpf(default_light_colors[0].z, light_def->v[1].z, blend);
+        default_light_colors[1].x = Lerpf(default_light_colors[1].x, light_def->v[1].x, blend);
+        default_light_colors[1].y = Lerpf(default_light_colors[1].y, light_def->v[1].y, blend);
+        default_light_colors[1].z = Lerpf(default_light_colors[1].z, light_def->v[1].z, blend);
+        sceVu0InterVector(default_light_ambient, &light_def->v[5], default_light_ambient, blend);
+        sceVu0InterVector(
+                &matrix_from_data_001F2100, &light_def->v[4], &matrix_from_data_001F2100, blend);
+        matrix_from_data_001F2100.w = 127.9f;
+        dir.x = 0.0f;
+        dir.y = 0.0f;
+        dir.z = 1.0f;
+        dir.w = 1.0f;
+        sceVu0RotMatrixX(&mtx, &mtx_identity, WRAP(-(PI * (f32)(u32)area->sys->unk_BE / 180.0f)));
+        sceVu0RotMatrixY(&mtx, &mtx, WRAP(PI * (f32)(u32)area->sys->unk_C0 / 180.0f));
+        sceVu0ApplyMatrix(&dir, &mtx, &dir);
+        sceVu0InterVector(&player_light_dir, &dir, &player_light_dir, blend);
+        player_light_dir.w = 1.0f;
+        player_light_level = Lerpf(u2f(player_light_level), u2f(area->sys->unk_C2), blend);
+        player_area_time += 1.0f;
+        if (collider != 0) {
+            if (collider->unk_22 != -1) {
+                lights = &area->lights[collider->unk_22];
+            } else if (collider->light_index != -1) {
+                lights = &area->lights[collider->light_index];
             } else {
-                e = (u8 *)&glow_init_bss_0030D0E0;
+                lights = &default_lights;
             }
-            sceVu0InterVector((Vec *)player_bss_004B4C40, e, (Vec *)player_bss_004B4C40, 0.2f);
-            sceVu0InterVector(player_bss_004B4C50, e + 0x10, player_bss_004B4C50, 0.2f);
-            sceVu0InterVector(player_bss_004B4C60, e + 0x20, player_bss_004B4C60, 0.2f);
-            sceVu0InterVector(player_bss_004B4C70, e + 0x30, player_bss_004B4C70, 0.2f);
-            sceVu0InterVector(player_bss_004B4C80, e + 0x40, player_bss_004B4C80, 0.2f);
-            sceVu0InterVector(player_bss_004B4C90, e + 0x50, player_bss_004B4C90, 0.2f);
-            sceVu0InterVector(player_bss_004B4CA0, e + 0x60, player_bss_004B4CA0, 0.2f);
-            sceVu0InterVector(player_bss_004B4CB0, e + 0x70, player_bss_004B4CB0, 0.2f);
-            sceVu0InterVector(player_bss_004B4CC0, e + 0x80, player_bss_004B4CC0, 0.2f);
-            sceVu0InterVector(
-                    (Vec *)player_bss_004B4CD0, e + 0x90, (Vec *)player_bss_004B4CD0, 0.2f);
-            player_bss_004B4CDC[0] = 127.9f;
+            sceVu0InterVector(player_lights.amb, lights->amb, player_lights.amb, 0.2f);
+            sceVu0InterVector(player_lights.dir[0], lights->dir[0], player_lights.dir[0], 0.2f);
+            sceVu0InterVector(player_lights.dir[1], lights->dir[1], player_lights.dir[1], 0.2f);
+            sceVu0InterVector(player_lights.dir[2], lights->dir[2], player_lights.dir[2], 0.2f);
+            sceVu0InterVector(player_lights.dir[3], lights->dir[3], player_lights.dir[3], 0.2f);
+            sceVu0InterVector(player_lights.col[0], lights->col[0], player_lights.col[0], 0.2f);
+            sceVu0InterVector(player_lights.col[1], lights->col[1], player_lights.col[1], 0.2f);
+            sceVu0InterVector(player_lights.col[2], lights->col[2], player_lights.col[2], 0.2f);
+            sceVu0InterVector(player_lights.col[3], lights->col[3], player_lights.col[3], 0.2f);
+            sceVu0InterVector(player_lights.unk_90, lights->unk_90, player_lights.unk_90, 0.2f);
+            player_lights.unk_90[3] = 127.9f;
         }
     }
-    if (s1->m == 2) {
-        p->unk_3BF = s1->lo;
+    if (floor->kind == 2) {
+        ctl->surface = floor->type;
     }
 }
 
-#undef E80
+static inline void Player_SplashInline(ActorCtl *ctl, CollHit *hit, MtxF *mtx) {
+    FxInstance *sfx;
 
-static inline void hit(ActorCtl *p, MtxF *r, MtxF *mp) {
-    s8 *o;
-
-    if (!p->unk_3A1.f.b7 && p->g7 > 10) {
-        o = (void *)Sfx_Spawn(0x1DD, 0, 0, 0);
-        if (o != 0) {
-            sceVu0RotMatrixY(
-                    mp, &matrix_from_data_001F2170, WRAP(*(f32 *)(((s8 *)p->body) + 0x24)));
-            sceVu0CopyVector((Vec *)mp->m[3], (Vec *)r);
-            Sfx_SetTransform((s8 *)((s32)o), (s8 *)(mp));
-            Player_PlayStepSe(0x10);
+    if (!ctl->in_water && ctl->air_time > 10) {
+        sfx = Sfx_Spawn(0x1DD, 0, 0, 0);
+        if (sfx != 0) {
+            sceVu0RotMatrixY(mtx, &mtx_identity, WRAP(ctl->body->rot.y));
+            sceVu0CopyVector((Vec *)mtx->m[3], hit->contact[0]);
+            Sfx_SetTransform(sfx, (Mtx *)mtx);
+            Player_PlayLandingSe(0x10);
         }
     }
 }
 
-s32 Player_CheckLadder(Actor *a) {
-    ActorCtl *p;
+s32 Player_CheckInWater(Actor *actor) {
+    ActorCtl *ctl;
     s32 i;
     s32 j;
-    s8 *n;
-    s8 ***q;
-    s8 ***q2;
+    MapObjArea *area;
+    MapObjArea ***area_it;
+    MapObjArea ***area_it2;
     s32 i2;
-    Vec f;
-    Vec e;
-    MtxF m;
-    MtxF t;
+    Vec seg[2];
+    CollHit coll_hit;
+    MtxF mtx;
 
-    p = &a->body->ctl;
-    sceVu0CopyVector(&e, &p->pos);
-    e.w = 1.0f;
-    sceVu0CopyVector(&f, &p->pos);
-    f.w = 1.0f;
-    e.y = -29000.0f;
-    memset(&m, 0, 0x40);
-    for (i = 0, q = (s8 ***)(&map_sbss_00201E80.a + 2); i < 2; i++, q++) {
-        if (*q != 0 && **q != 0 &&
-                MapColl_CapsuleCastAll((void *)((**q)), (void *)(&m), (void *)(&e), 0x80, 1)) {
-            hit(p, &m, &t);
+    ctl = &actor->body->ctl;
+    sceVu0CopyVector(&seg[0], &ctl->pos);
+    seg[0].w = 1.0f;
+    sceVu0CopyVector(&seg[1], &ctl->pos);
+    seg[1].w = 1.0f;
+    seg[0].y = -29000.0f;
+    memset(&coll_hit, 0, 0x40);
+    for (i = 0, area_it = map_areas; i < 2; i++, area_it++) {
+        if (*area_it != 0 && **area_it != 0 &&
+                MapColl_CapsuleCastAll(**area_it, &coll_hit, seg, 0x80, 1)) {
+            Player_SplashInline(ctl, &coll_hit, &mtx);
             return 1;
         }
     }
-    for (i2 = 0, q2 = (s8 ***)(&map_sbss_00201E80.a + 2); i2 < 2; i2++, q2++) {
-        if (*q2 != 0 && (n = **q2) != 0) {
-            for (j = 0; j < *(u16 *)(n + 0x6E); j++) {
-                if (!MapColl_CapsuleCast((void *)(n), (void *)(&m), (void *)(&e), j, 0x80, 1) ==
-                        0) {
-                    hit(p, &m, &t);
+    for (i2 = 0, area_it2 = map_areas; i2 < 2; i2++, area_it2++) {
+        if (*area_it2 != 0 && (area = **area_it2) != 0) {
+            for (j = 0; j < area->entry_count; j++) {
+                if (!MapColl_CapsuleCast(area, &coll_hit, seg, j, 0x80, 1) == 0) {
+                    Player_SplashInline(ctl, &coll_hit, &mtx);
                     return 1;
                 }
             }
@@ -589,38 +512,36 @@ s32 Player_CheckLadder(Actor *a) {
     return 0;
 }
 
-s32 Player_CheckCeiling(Actor *a0) {
-    Float8 ray;
-    Word16 res;
+s32 Player_CheckCeiling(Actor *actor) {
+    Vec ray[2];
+    CollHit coll_hit;
     s32 j;
-    s8 *o;
+    MapObjArea *area;
     s32 i;
-    s8 ***pp;
-    s32 **q;
-    ActorCtl *p;
+    MapObjArea ***area_it;
+    MapObjArea ***area_it2;
+    ActorCtl *ctl;
 
-    p = &a0->body->ctl;
-    sceVu0CopyVector(ray.a, &p->pos);
-    ray.a[3] = 1.0f;
-    sceVu0CopyVector(ray.b, &p->pos);
-    ray.b[3] = 1.0f;
-    ray.a[1] = p->base->unk_10.y;
-    ray.b[1] += 220.0f;
-    memset(&res, 0, 0x40);
-    for (i = 0, q = (s32 **)(&map_sbss_00201E80.a + 2); i < 2; i++, q++) {
-        if (*q != 0 && **q != 0 &&
-                MapColl_CapsuleCastAll(
-                        (void *)((void *)(**q)), (void *)(&res), (void *)(&ray), 8, 1) != 0) {
+    ctl = &actor->body->ctl;
+    sceVu0CopyVector(&ray[0], &ctl->pos);
+    ray[0].w = 1.0f;
+    sceVu0CopyVector(&ray[1], &ctl->pos);
+    ray[1].w = 1.0f;
+    ray[0].y = ctl->base->prev_pos.y;
+    ray[1].y += 220.0f;
+    memset(&coll_hit, 0, 0x40);
+    for (i = 0, area_it2 = map_areas; i < 2; i++, area_it2++) {
+        if (*area_it2 != 0 && **area_it2 != 0 &&
+                MapColl_CapsuleCastAll(**area_it2, &coll_hit, ray, 8, 1) != 0) {
             return 1;
         }
     }
-    for (i = 0, pp = (s8 ***)(&map_sbss_00201E80.a + 2); i < 2; i++, pp++) {
-        if (*pp != 0) {
-            o = **pp;
-            if (o != 0) {
-                for (j = 0; j < *(u16 *)(o + 0x6E); j++) {
-                    if (!MapColl_CapsuleCast(
-                                (void *)(o), (void *)(&res), (void *)(&ray), j, 8, 1) == 0) {
+    for (i = 0, area_it = map_areas; i < 2; i++, area_it++) {
+        if (*area_it != 0) {
+            area = **area_it;
+            if (area != 0) {
+                for (j = 0; j < area->entry_count; j++) {
+                    if (!MapColl_CapsuleCast(area, &coll_hit, ray, j, 8, 1) == 0) {
                         return 1;
                     }
                 }
@@ -630,27 +551,18 @@ s32 Player_CheckCeiling(Actor *a0) {
     return 0;
 }
 
-static inline ActorCtl *cur_Player_DrawWeapon(void) {
-    if (player_sbss_002022E4 == 0) {
-        return 0;
-    }
-    if (player_sbss_002022E4->body == 0) {
-        return 0;
-    }
-    return &player_sbss_002022E4->body->ctl;
-}
+void Player_OnLand(Actor *actor) {
+    ActorCtl *ctl;
+    s32 damage;
+    FxInstance *fx;
+    Mtx mtx;
+    ActorCtl *ctl2;
+    f32 fall_speed, fall_k, divisor;
 
-void Player_SpawnStepSfx(Actor *a0) {
-    ActorCtl *s1;
-    s32 s0;
-    f32 m[16];
-    ActorCtl *c;
-    f32 t, h, n;
-
-    s1 = &a0->body->ctl;
-    if (a0->body->ctl.g7 > 8) {
-        s0 = 0;
-        switch (s1->unk_3BF) {
+    ctl = &actor->body->ctl;
+    if (actor->body->ctl.air_time > 8) {
+        fx = NULL;
+        switch (ctl->surface) {
         case 0:
         case 2:
         case 3:
@@ -665,844 +577,813 @@ void Player_SpawnStepSfx(Actor *a0) {
         case 15:
             break;
         case 1:
-            s0 = (s32)(void *)Sfx_Spawn(0x1DB, 0, 0, 0);
+            fx = Sfx_Spawn(0x1DB, 0, 0, 0);
             break;
         case 5:
-            s0 = (s32)(void *)Sfx_Spawn(0x1DE, 0, 0, 0);
+            fx = Sfx_Spawn(0x1DE, 0, 0, 0);
             break;
         case 6:
-            s0 = (s32)(void *)Sfx_Spawn(0x1DD, 0, 0, 0);
+            fx = Sfx_Spawn(0x1DD, 0, 0, 0);
             break;
         case 14:
-            s0 = (s32)(void *)Sfx_Spawn(0x1DD, 0, 0, 0);
+            fx = Sfx_Spawn(0x1DD, 0, 0, 0);
             break;
         }
-        if (s0 != 0) {
-            sceVu0RotMatrixY(
-                    m, (s8 *)&matrix_from_data_001F2170, WRAP(*(f32 *)(((s8 *)s1->body) + 0x24)));
-            c = cur_Player_DrawWeapon();
-            if (c != 0) {
-                sceVu0CopyVector(m + 12, &c->pos);
+        if (fx != NULL) {
+            sceVu0RotMatrixY(&mtx, &mtx_identity, WRAP(ctl->body->rot.y));
+            ctl2 = Player_GetCtlInline();
+            if (ctl2 != 0) {
+                sceVu0CopyVector(&mtx.m[3], &ctl2->pos);
             }
-            m[13] += 220.0f;
-            Sfx_SetTransform((s8 *)(s0), (s8 *)(m));
+            mtx.m[3].y += 220.0f;
+            Sfx_SetTransform(fx, &mtx);
         }
-        Player_PlayStepSe(s1->unk_3BF);
+        Player_PlayLandingSe(ctl->surface);
     }
-    if (((ActorCtl *)s1)->g7 >= 20) {
-        t = 30.0f * s1->unk_50.y;
-        h = t / 1000.0f;
-        n = h / 2.0f - 9.0f;
-        if (n == 0.0f) {
-            n = 1.0f;
+    if (ctl->air_time >= 20) {
+        fall_speed = 30.0f * ctl->velocity.y;
+        fall_k = fall_speed / 1000.0f;
+        divisor = fall_k / 2.0f - 9.0f;
+        if (divisor == 0.0f) {
+            divisor = 1.0f;
         }
-        s0 = (s32)((h * h) / (1800.0f / n));
-        if (s0 > 0) {
-            Player_ApplyDamage(s0, 1, 1, 1);
-            s1->status->status[6] = 60;
+        damage = (s32)((fall_k * fall_k) / (1800.0f / divisor));
+        if (damage > 0) {
+            Player_ApplyDamage(damage, 1, 1, 1);
+            ctl->status->status[6] = 60;
         }
     }
 }
 
-#undef E80
+static inline void Player_StandOnInline(Actor *actor, ActorCtl *ctl, Vec *ground) {
+    Mtx attach;
+    Vec rel;
+    Vec rotated;
 
-static inline void tail(Actor *a0, ActorCtl *s1, Vec *v) {
-    Mtx m;
-    Vec d;
-    Vec r;
-
-    if (s1->base->floor_entry != 0) {
-        Enemy_GetAttachMatrix((u16 *)a0, s1, &m);
-        sceVu0SubVector(&d, v, &s1->base->unk_100);
-        d.w = 1.0f;
-        sceVu0ApplyMatrix(&r, &m, &d);
-        sceVu0AddVector(v, &s1->base->unk_100, &r);
-        Player_GetForwardVector(&d);
-        d.w = 0.0f;
-        sceVu0ApplyMatrix(&r, &m, &d);
-        a0->body->rot.y = Vec_YawAngle(&r);
+    if (ctl->base->floor_entry != 0) {
+        Enemy_GetAttachMatrix(actor, ctl, &attach);
+        sceVu0SubVector(&rel, ground, &ctl->base->floor_matrix.m[3]);
+        rel.w = 1.0f;
+        sceVu0ApplyMatrix(&rotated, &attach, &rel);
+        sceVu0AddVector(ground, &ctl->base->floor_matrix.m[3], &rotated);
+        Player_GetForwardVector(&rel);
+        rel.w = 0.0f;
+        sceVu0ApplyMatrix(&rotated, &attach, &rel);
+        actor->body->rot.y = Vec_YawAngle(&rotated);
     }
-    v->y -= 220.0f;
-    s1->pos.x = v->x;
-    s1->pos.z = v->z;
-    if (!(fabsf(s1->pos.y - v->y) <= 100.0f)) {
-        s1->pos.y = v->y;
+    ground->y -= 220.0f;
+    ctl->pos.x = ground->x;
+    ctl->pos.z = ground->z;
+    if (!(fabsf(ctl->pos.y - ground->y) <= 100.0f)) {
+        ctl->pos.y = ground->y;
     } else {
-        s1->pos.y = Lerpf(s1->pos.y, v->y, 0.5f);
+        ctl->pos.y = Lerpf(ctl->pos.y, ground->y, 0.5f);
     }
-    Player_UpdateArea(a0);
-    s1->unk_3A4 *= 0.8f;
-    if (!(s1->unk_3A4 <= -0.002f)) {
-        s1->unk_3A4 = 0.0f;
+    Player_UpdateArea(actor);
+    ctl->fall_pitch *= 0.8f;
+    if (!(ctl->fall_pitch <= -0.002f)) {
+        ctl->fall_pitch = 0.0f;
     }
-    Player_SpawnStepSfx(a0);
-    s1->unk_50.y = 0.0f;
-    s1->unk_3A2.f.b0 = 1;
-    s1->g7 = 0;
+    Player_OnLand(actor);
+    ctl->velocity.y = 0.0f;
+    ctl->on_ground = 1;
+    ctl->air_time = 0;
 }
 
-static inline void push(ActorCtl *s1) {
-    Vec w;
+static inline void Player_ClimbPushInline(ActorCtl *ctl) {
+    Vec pull;
 
-    if (!s1->e12) {
-        sceVu0SubVector(&w, &player_bss_004B4CF0, &s1->body->pos);
-        w.w = 0.0f;
-        sceVu0Normalize(&w, &w);
-        sceVu0ScaleVector(&w, &w, 200.0f);
-        sceVu0AddVector(&s1->unk_50, &s1->unk_50, &w);
-        s1->unk_50.y -= 196.0f;
-        if (s1->unk_154 != 0 && (((Q15C *)s1->unk_15C)->xD & 7) == 1 &&
-                ((((Q15C *)s1->unk_15C)->xC & 0xF) == 12 ||
-                        (((Q15C *)s1->unk_15C)->xC & 0xF) == 13)) {
-            s1->e6 += 3;
+    if (!ctl->unk_39F_4) {
+        sceVu0SubVector(&pull, &player_climb_point, &ctl->body->pos);
+        pull.w = 0.0f;
+        sceVu0Normalize(&pull, &pull);
+        sceVu0ScaleVector(&pull, &pull, 200.0f);
+        sceVu0AddVector(&ctl->velocity, &ctl->velocity, &pull);
+        ctl->velocity.y -= 196.0f;
+        if (ctl->probe_hit.group_counts != 0 && ctl->probe_hit.vertex->kind == 1 &&
+                (ctl->probe_hit.vertex->type == 12 || ctl->probe_hit.vertex->type == 13)) {
+            ctl->climb_time += 3;
         }
     }
 }
 
-void PlayerProc_UpdateMove(Actor *a0) {
-    ActorCtl *s1;
-    u16 n;
-    ActorBody *t;
-    Vec v;
+void PlayerProc_UpdateMove(Actor *actor) {
+    ActorCtl *ctl;
+    u16 climb;
+    ActorBody *body;
+    Vec ground;
 
-    t = a0->body;
-    (&t->ctl.unk_3A2)->f.b0 = 0;
-    s1 = &t->ctl;
-    if (s1->unk_154 != 0 && s1->unk_D0.group_counts != 0) {
-        sceVu0ScaleVector(&v, &s1->unk_140, 100.0f);
-        sceVu0AddVector(&v, &v, &s1->unk_130);
-        v.y = s1->unk_D0.contact[0].y;
-        tail(a0, s1, &v);
-    } else if (s1->unk_D0.group_counts != 0) {
-        sceVu0CopyVector(&v, &s1->unk_D0.contact[0]);
-        tail(a0, s1, &v);
-    } else if (s1->unk_154 != 0) {
-        sceVu0ScaleVector(&s1->pos, &s1->unk_140, 100.0f);
-        sceVu0AddVector(&s1->pos, &s1->pos, &s1->unk_130);
-        s1->pos.y -= 120.0f;
+    body = actor->body;
+    body->ctl.on_ground = 0;
+    ctl = &body->ctl;
+    if (ctl->probe_hit.group_counts != 0 && ctl->ground_hit.group_counts != 0) {
+        sceVu0ScaleVector(&ground, ctl->probe_hit.contact[1], 100.0f);
+        sceVu0AddVector(&ground, &ground, ctl->probe_hit.contact[0]);
+        ground.y = ctl->ground_hit.contact[0][1];
+        Player_StandOnInline(actor, ctl, &ground);
+    } else if (ctl->ground_hit.group_counts != 0) {
+        sceVu0CopyVector(&ground, ctl->ground_hit.contact[0]);
+        Player_StandOnInline(actor, ctl, &ground);
+    } else if (ctl->probe_hit.group_counts != 0) {
+        sceVu0ScaleVector(&ctl->pos, ctl->probe_hit.contact[1], 100.0f);
+        sceVu0AddVector(&ctl->pos, &ctl->pos, ctl->probe_hit.contact[0]);
+        ctl->pos.y -= 120.0f;
     }
-    if ((n = s1->e6) != 0) {
-        if (n < 15) {
-            push(s1);
-        } else if (!s1->e12) {
-            if (s1->unk_D0.group_counts != 0) {
-                s1->e6 = 0;
-            } else if (s1->unk_154 != 0) {
-                if ((((Q15C *)s1->unk_15C)->xD & 7) == 1 &&
-                        (((Q15C *)s1->unk_15C)->xC & 0xF) != 12 &&
-                        (((Q15C *)s1->unk_15C)->xC & 0xF) != 13) {
-                    s1->e13++;
+    if ((climb = ctl->climb_time) != 0) {
+        if (climb < 15) {
+            Player_ClimbPushInline(ctl);
+        } else if (!ctl->unk_39F_4) {
+            if (ctl->ground_hit.group_counts != 0) {
+                ctl->climb_time = 0;
+            } else if (ctl->probe_hit.group_counts != 0) {
+                if (ctl->probe_hit.vertex->kind == 1 && ctl->probe_hit.vertex->type != 12 &&
+                        ctl->probe_hit.vertex->type != 13) {
+                    ctl->climb_off_time++;
                 }
             } else {
-                s1->e13++;
+                ctl->climb_off_time++;
             }
-            if (s1->e13 > 5) {
-                s1->e6 = 0;
+            if (ctl->climb_off_time > 5) {
+                ctl->climb_time = 0;
             }
         }
     }
-    if (Player_CheckLadder(a0)) {
-        ScreenFx_EnableWeather(1);
-        s1->unk_3A1.f.b7 = 1;
-        if (s1->unk_3AC == 0) {
-            (void *)Sfx_Spawn(0x1F0, 0, 1, 0);
-            s1->unk_3AC = rand() % 30 + 30;
+    if (Player_CheckInWater(actor)) {
+        ScreenFx_EnableWaterWarp(1);
+        ctl->in_water = 1;
+        if (ctl->bubble_timer == 0) {
+            Sfx_Spawn(0x1F0, 0, 1, 0);
+            ctl->bubble_timer = rand() % 30 + 30;
         } else {
-            s1->unk_3AC--;
+            ctl->bubble_timer--;
         }
     } else {
-        ScreenFx_EnableWeather(0);
-        s1->unk_3A1.f.b7 = 0;
+        ScreenFx_EnableWaterWarp(0);
+        ctl->in_water = 0;
     }
-    if (!(s1->pos.x <= 29000.0f)) {
-        s1->pos.x = 29000.0f;
+    if (!(ctl->pos.x <= 29000.0f)) {
+        ctl->pos.x = 29000.0f;
     }
-    if (s1->pos.x < -29000.0f) {
-        s1->pos.x = -29000.0f;
+    if (ctl->pos.x < -29000.0f) {
+        ctl->pos.x = -29000.0f;
     }
-    if (!(s1->pos.y <= 18000.0f)) {
-        s1->pos.y = 18000.0f;
+    if (!(ctl->pos.y <= 18000.0f)) {
+        ctl->pos.y = 18000.0f;
     }
-    if (s1->pos.y < -29000.0f) {
-        s1->pos.y = -29000.0f;
+    if (ctl->pos.y < -29000.0f) {
+        ctl->pos.y = -29000.0f;
     }
-    if (!(s1->pos.z <= 29000.0f)) {
-        s1->pos.z = 29000.0f;
+    if (!(ctl->pos.z <= 29000.0f)) {
+        ctl->pos.z = 29000.0f;
     }
-    if (s1->pos.z < -29000.0f) {
-        s1->pos.z = -29000.0f;
+    if (ctl->pos.z < -29000.0f) {
+        ctl->pos.z = -29000.0f;
     }
-    if (!(s1->pos.y < 18000.0f) || Player_CheckCeiling(a0)) {
+    if (!(ctl->pos.y < 18000.0f) || Player_CheckCeiling(actor)) {
         Player_AddHp(-9999);
     }
 }
 
-#undef E80
-
-static inline void reset_Player_DrawWeapon_(void) {
-    ActorCtl *p;
+static inline void Player_ResetArmInline(void) {
+    ActorCtl *ctl;
     ActorBody *base;
 
-    if (player_sbss_002022E4 == NULL) {
-        p = NULL;
-    } else if ((base = player_sbss_002022E4->body) == NULL) {
-        p = NULL;
+    if (player_actor == NULL) {
+        ctl = NULL;
+    } else if ((base = player_actor->body) == NULL) {
+        ctl = NULL;
     } else {
-        p = &base->ctl;
+        ctl = &base->ctl;
     }
-    if (p != NULL) {
+    if (ctl != NULL) {
         Player_SetArmMotion(0.0f, 0.0f, 0, 0, 1.0f);
-        p->unk_3CC = 0;
-        p->unk_3CD = 0;
-        p->unk_3CE = 0;
-        p->unk_3CF = 0;
-        p->unk_3D5 = 0;
-        p->unk_3D4 = 0;
-        p->unk_3D6.f.b5 = 0;
+        ctl->attack_input = 0;
+        ctl->attack_kind = 0;
+        ctl->last_attack_kind = 0;
+        ctl->motion_row = 0;
+        ctl->arm_state = 0;
+        ctl->aim_timer = 0;
+        ctl->bounced = 0;
     }
 }
 
-static inline s32 mode(void) {
-    ActorCtl *p = Player_GetCtl();
+static inline s32 Player_PickupReachInline(void) {
+    ActorCtl *ctl = Player_GetCtlInline();
 
-    if (p == 0) {
+    if (ctl == 0) {
         return 0;
     }
-    return p->w14;
+    return ctl->pickup_reach;
 }
 
-static inline s32 flag1(void) {
-    ActorCtl *p = Player_GetCtl();
+static inline s32 Player_ReloadingInline(void) {
+    ActorCtl *ctl = Player_GetCtlInline();
 
-    if (p == 0) {
+    if (ctl == 0) {
         return 0;
     }
-    return p->unk_3D6.f.b1;
+    return ctl->reloading;
 }
 
-void PlayerProc_Update(Actor *a0, f32 dt) {
-    ActorCtl *q;
-    ActorCtl *s;
-    s32 o394;
-    s8 *t;
+void PlayerProc_Update(Actor *actor, f32 dt) {
+    ActorCtl *ctl2;
+    ActorCtl *ctl;
+    s32 old_attack_max;
+    MdlFrame *frame;
     s32 i;
-    s32 o395;
-    u8 buf[0x38];
-    s32 v;
+    s32 old_magic_max;
+    PlayerInput input;
+    s32 ranged;
 
-    s = &a0->body->ctl;
-    o394 = s->attack_gauge_max;
-    o395 = s->magic_gauge_max;
-    s->unk_3A1.f.b5 = 0;
-    s->unk_3A2.f.b3 = 0;
-    s->unk_3AD = 0;
-    s->unk_3AE = 0;
-    if (D_00222A53[0].f.b4 && s->unk_3A2.f.b4) {
-        q = &a0->body->ctl;
-        sceVu0CopyVector(&q->unk_50, &zero_vec_003139A0);
-        q->unk_50.y -= 3920.0f * dt;
-        reset_Player_DrawWeapon_();
-        q->body->rot.x = Lerpf(
-                q->body->rot.x, 1.5707964f, (u2f(q->unk_41E) / 90.0f) * (u2f(q->unk_41E) / 90.0f));
-        if (q->unk_41E > 0x2D) {
+    ctl = &actor->body->ctl;
+    old_attack_max = ctl->attack_gauge_max;
+    old_magic_max = ctl->magic_gauge_max;
+    ctl->running = 0;
+    ctl->spell_cast = 0;
+    ctl->recoil_x = 0;
+    ctl->recoil_y = 0;
+    if (game_settings.death_enabled && ctl->dead) {
+        ctl2 = &actor->body->ctl;
+        sceVu0CopyVector(&ctl2->velocity, &vec_zero);
+        ctl2->velocity.y -= 3920.0f * dt;
+        Player_ResetArmInline();
+        ctl2->body->rot.x = Lerpf(ctl2->body->rot.x, 1.5707964f,
+                (u2f(ctl2->death_time) / 90.0f) * (u2f(ctl2->death_time) / 90.0f));
+        if (ctl2->death_time > 0x2D) {
             Game_TryRequestEvent(0x28);
         } else {
-            q->unk_41E++;
+            ctl2->death_time++;
         }
         return;
     }
-    Player_UpdateHeldItem(a0);
-    q = Player_GetCtl();
-    if (q != 0) {
-        if (q->unk_438[3] <= 0.0f) {
-            q->unk_430 = q->unk_434 = 0.0f;
+    Player_SpawnHandObjects(actor);
+    ctl2 = Player_GetCtlInline();
+    if (ctl2 != 0) {
+        if (ctl2->shake[3] <= 0.0f) {
+            ctl2->shake_x = ctl2->shake_y = 0.0f;
         } else {
-            q->unk_430 = q->unk_438[0] * sinf(q->unk_438[3]);
-            q->unk_434 = q->unk_438[1] * sinf(q->unk_438[3]);
-            q->unk_438[0] = q->unk_438[0] * q->unk_438[2];
-            q->unk_438[1] = q->unk_438[1] * q->unk_438[2];
-            q->unk_438[3] -= 1.0f;
+            ctl2->shake_x = ctl2->shake[0] * sinf(ctl2->shake[3]);
+            ctl2->shake_y = ctl2->shake[1] * sinf(ctl2->shake[3]);
+            ctl2->shake[0] = ctl2->shake[0] * ctl2->shake[2];
+            ctl2->shake[1] = ctl2->shake[1] * ctl2->shake[2];
+            ctl2->shake[3] -= 1.0f;
         }
     }
-    if (!Game_GetBusy() && !mode()) {
+    if (!Game_GetBusy() && !Player_PickupReachInline()) {
         PlayerData_TickStatus();
         Player_UpdateStatusDamage();
         PlayerData_TickBuffs();
         Player_UpdateEquipEffects();
     }
-    s->worst_status = -1;
-    s->worst_status_level = -1;
-    if (Player_GetWorstStatus(&s->worst_status, &s->worst_status_level)) {
-        s->unk_422++;
+    ctl->worst_status = -1;
+    ctl->worst_status_level = -1;
+    if (Player_GetWorstStatus(&ctl->worst_status, &ctl->worst_status_level)) {
+        ctl->status_time++;
     } else {
-        s->unk_422 = 0;
+        ctl->status_time = 0;
     }
-    Player_UpdateStatusEffects();
+    Player_UpdateStatusSounds();
     Player_RecalcStats(3);
-    Player_RefreshEquipModel(0);
-    memset(buf, 0, 0x38);
+    Player_SetupGauges(0);
+    memset(&input, 0, sizeof(input));
     if (!Game_GetBusy()) {
-        if (!D_00222A52[0].f.b2 || D_00222A11[0] != 0) {
-            Player_MapControls(a0, buf);
+        if (!game_settings.unk_42_2 || game_settings.camera_mode != 0) {
+            Player_MapControls(actor, &input);
         }
     }
-    if (s->unk_3AF < 0x2D) {
-        memset(buf, 0, 0x38);
-        s->unk_3AF++;
+    if (ctl->spawn_time < 0x2D) {
+        memset(&input, 0, sizeof(input));
+        ctl->spawn_time++;
     }
-    if (s->unk_3A2.f.b1) {
-        Camera_LookAt(s->pad_400, s->unk_37C);
+    if (ctl->look_at_pending) {
+        Camera_LookAt(&ctl->look_at, ctl->look_at_speed);
     }
-    if (!Game_GetBusy() && !mode()) {
-        if (s->w22) {
-            Player_UpdateSlide(a0, buf, dt);
-        } else if (s->unk_3A0.f.b0) {
-            Player_UpdateFall(a0, buf, dt);
-        } else if (!s->unk_3A2.f.b0) {
-            Player_UpdateTurn(a0, buf);
+    if (!Game_GetBusy() && !Player_PickupReachInline()) {
+        if (ctl->climb_time) {
+            Player_UpdateClimb(actor, &input, dt);
+        } else if (ctl->free_move) {
+            Player_UpdateFreeMove(actor, &input, dt);
+        } else if (!ctl->on_ground) {
+            Player_UpdateAir(actor, &input);
         } else {
-            Player_UpdateWalk(a0, buf);
+            Player_UpdateWalk(actor, &input);
         }
-        Player_ReadStick(a0, buf);
-        Player_UpdateInput(a0, buf);
+        Player_UpdatePitch(actor, &input);
+        Player_UpdateWeaponInput(actor, &input);
     } else {
-        sceVu0CopyVector(&s->unk_50, &zero_vec_003139A0);
-        s->unk_50.y -= 3920.0f * dt;
+        sceVu0CopyVector(&ctl->velocity, &vec_zero);
+        ctl->velocity.y -= 3920.0f * dt;
     }
-    if (s->body->rot.x < -1.0471976f) {
-        s->body->rot.x = -1.0471976f;
+    if (ctl->body->rot.x < -1.0471976f) {
+        ctl->body->rot.x = -1.0471976f;
     }
-    if (!(s->body->rot.x <= 0.6108653f)) {
-        s->body->rot.x = 0.6108653f;
+    if (!(ctl->body->rot.x <= 0.6108653f)) {
+        ctl->body->rot.x = 0.6108653f;
     }
-    if (s->w14 || s->w18) {
-        Player_UpdatePickup(a0, buf);
+    if (ctl->pickup_reach || ctl->pickup_return) {
+        Player_UpdatePickup(actor, &input);
     } else {
-        Player_HandleAction(a0, buf);
+        Player_HandleAction(actor, &input);
     }
-    Player_UpdateEquipSounds(a0);
-    if (a0 != 0 && (((Flags8 *)a0)[0x5A0].b & 1) && ((Flags8 *)a0)[0x5A0].f.b2) {
-        t = Mdl_GetFrameData((void *)(*(s32 *)((s8 *)a0->body + 0xB0)));
-        for (i = 0; i < a0->unk_78; i++) {
-            ((Flags8 *)(t + (i + 1) * 0x140))[0x1F8].f.b3 = !Player_GetEquipSlot(i);
-        }
-    }
-    if (!Game_GetBusy() && !mode()) {
-        if (s->unk_3CF != 1) {
-            Player_ApplyEquipVisualB(s);
-        }
-        Player_ApplyEquipVisualA(s);
-        if (!(s->unk_374 <= 0.0f)) {
-            s->unk_374 -= 1.0f;
+    Player_UpdateHandObjects(actor);
+    if (actor != 0 && (((Flags8 *)actor)[0x5A0].b & 1) && ((Flags8 *)actor)[0x5A0].f.b2) {
+        frame = Mdl_GetFrameData(actor->body->inst);
+        for (i = 0; i < actor->unk_78; i++) {
+            frame->bones[i + 1].flags.hidden = !Player_IsArmMeshShown(i);
         }
     }
-    if (s->unk_3D4 && ItemType_IsSniperRifle(s->w0) && !flag1()) {
-        s->unk_3D0 = s->unk_3D0 + 0.1f * (0.17453294f - s->unk_3D0);
+    if (!Game_GetBusy() && !Player_PickupReachInline()) {
+        if (ctl->motion_row != 1) {
+            Player_FillAttackGauge(ctl);
+        }
+        Player_FillMagicGauge(ctl);
+        if (!(ctl->cast_delay <= 0.0f)) {
+            ctl->cast_delay -= 1.0f;
+        }
+    }
+    if (ctl->aim_timer && ItemType_IsSniperRifle(ctl->weapon_type) && !Player_ReloadingInline()) {
+        ctl->scope_zoom = ctl->scope_zoom + 0.1f * (0.17453294f - ctl->scope_zoom);
     } else {
-        s->unk_3D0 = s->unk_3D0 + 0.1f * -s->unk_3D0;
+        ctl->scope_zoom = ctl->scope_zoom + 0.1f * -ctl->scope_zoom;
     }
-    if (!Game_GetBusy() && !mode()) {
-        sceVu0AddVector(&s->unk_50, &s->unk_50, &s->unk_3F0);
+    if (!Game_GetBusy() && !Player_PickupReachInline()) {
+        sceVu0AddVector(&ctl->velocity, &ctl->velocity, &ctl->impulse);
     }
-    sceVu0CopyVector(&s->unk_3F0, &zero_vec_003139A0);
-    if (s->unk_3BE) {
-        s->unk_3BE--;
+    sceVu0CopyVector(&ctl->impulse, &vec_zero);
+    if (ctl->hurt_flash) {
+        ctl->hurt_flash--;
     }
-    s->unk_3A1.f.b6 = 0;
-    if (ItemType_GetRangedKind(s->w0)) {
-        v = ItemType_IsSniperRifle(s->w0) ? 2 : 1;
+    ctl->hurt = 0;
+    if (ItemType_GetRangedKind(ctl->weapon_type)) {
+        ranged = ItemType_IsSniperRifle(ctl->weapon_type) ? 2 : 1;
     } else {
-        v = 0;
+        ranged = 0;
     }
-    s->i5 = v;
-    if (o394 != s->attack_gauge_max || o395 != s->magic_gauge_max) {
-        Hud_ClearTimers();
+    ctl->ranged_kind = ranged;
+    if (old_attack_max != ctl->attack_gauge_max || old_magic_max != ctl->magic_gauge_max) {
+        Hud_ClearPipFades();
     }
 }
 
-#undef E80
+static void Player_UpdateHandObjects(Actor *actor) {
+    ActorCtl *ctl = &actor->body->ctl;
+    Obj3D *active_obj;
+    Obj3D *other_obj;
 
-void Player_UpdateEquipSounds(Actor *a0) {
-    ActorCtl *s = &a0->body->ctl;
-    Obj3D *o;
-    Obj3D *p;
-
-    if (s->status->flags.f.b0) {
-        p = s->unk_3C0;
+    if (ctl->status->flags.f.b0) {
+        other_obj = ctl->weapon_r_obj;
     } else {
-        p = s->unk_3C4;
+        other_obj = ctl->weapon_l_obj;
     }
-    if (p != NULL) {
-        p->unk_A8.f.b7 = 0;
-        p->unk_A8.f.b2 = 1;
-        p->unk_A9.f.b3 = 0;
+    if (other_obj != NULL) {
+        other_obj->unk_A8.f.b7 = 0;
+        other_obj->unk_A8.f.b2 = 1;
+        other_obj->unk_A9.f.b3 = 0;
     }
-    if (s->status->flags.f.b0) {
-        o = s->unk_3C4;
+    if (ctl->status->flags.f.b0) {
+        active_obj = ctl->weapon_l_obj;
     } else {
-        o = s->unk_3C0;
+        active_obj = ctl->weapon_r_obj;
     }
-    if (o != NULL && o->unk_A8.f.b0) {
-        if (s->unk_3D5 == 0) {
-            o->unk_A8.f.b7 = 0;
+    if (active_obj != NULL && active_obj->unk_A8.f.b0) {
+        if (ctl->arm_state == 0) {
+            active_obj->unk_A8.f.b7 = 0;
         } else {
-            o->unk_A8.f.b7 = 1;
+            active_obj->unk_A8.f.b7 = 1;
         }
-        o->unk_A8.f.b2 = 1;
-        if (!o->unk_A9.f.b3 && !Snd_BindMapSe()) {
-            o->unk_A9.f.b3 = 1;
+        active_obj->unk_A8.f.b2 = 1;
+        if (!active_obj->unk_A9.f.b3 && !Snd_RequestHandBank()) {
+            active_obj->unk_A9.f.b3 = 1;
         }
     }
-    p = s->unk_3C8;
-    if (p != NULL) {
-        p->unk_A8.f.b7 = 1;
-        p->unk_A8.f.b2 = 1;
-        p->unk_A9.f.b0 = 1;
-        p->unk_A9.f.b3 = 0;
+    other_obj = ctl->arms_obj;
+    if (other_obj != NULL) {
+        other_obj->unk_A8.f.b7 = 1;
+        other_obj->unk_A8.f.b2 = 1;
+        other_obj->unk_A9.f.b0 = 1;
+        other_obj->unk_A9.f.b3 = 0;
     }
-    s->unk_39C = Item_GetType(Equip_GetSlotItem(s->status->flags.f.b0));
-    if (ItemType_GetRangedKind(s->unk_39C)) {
-        s->attack_gauge = PlayerData_GetEquipEntry()->rounds;
+    ctl->weapon_type = Item_GetType(Equip_GetSlotItem(ctl->status->flags.f.b0));
+    if (ItemType_GetRangedKind(ctl->weapon_type)) {
+        ctl->attack_gauge = PlayerData_GetEquipEntry()->rounds;
     }
 }
 
-static inline ActorCtl *get_Player_UpdateEquipSounds_(void) {
-    ActorCtl *r;
+static inline ActorCtl *Player_GetCtlInlineB(void) {
+    ActorCtl *ctl;
     ActorBody *base;
 
-    if (player_sbss_002022E4 == NULL) {
-        r = NULL;
-    } else if ((base = player_sbss_002022E4->body) == NULL) {
-        r = NULL;
+    if (player_actor == NULL) {
+        ctl = NULL;
+    } else if ((base = player_actor->body) == NULL) {
+        ctl = NULL;
     } else {
-        r = &base->ctl;
+        ctl = &base->ctl;
     }
-    return r;
+    return ctl;
 }
 
-static inline void reset_Player_UpdateEquipSounds(void) {
-    ActorCtl *p;
-    ActorBody *base;
+static s32 Player_SpawnHandObjects(Actor *actor) {
+    ActorCtl *ctl = &actor->body->ctl;
+    s32 item_id;
+    s16 left_id;
 
-    if (player_sbss_002022E4 == NULL) {
-        p = NULL;
-    } else if ((base = player_sbss_002022E4->body) == NULL) {
-        p = NULL;
-    } else {
-        p = &base->ctl;
-    }
-    if (p != NULL) {
-        Player_SetArmMotion(0.0f, 0.0f, 0, 0, 1.0f);
-        p->unk_3CC = 0;
-        p->unk_3CD = 0;
-        p->unk_3CE = 0;
-        p->unk_3CF = 0;
-        p->unk_3D5 = 0;
-        p->unk_3D4 = 0;
-        p->unk_3D6.f.b5 = 0;
-    }
-}
-
-s32 Player_UpdateHeldItem(Actor *a0) {
-    ActorCtl *s = &a0->body->ctl;
-    s32 n;
-    s16 m;
-
-    n = s->status->equip[0];
-    if (n != s->unk_3B8 || s->unk_3C0 == NULL) {
-        if (s->unk_3C0 != NULL) {
-            if (!s->status->flags.f.b0) {
-                Snd_StopStream3();
+    item_id = ctl->status->equip[0];
+    if (item_id != ctl->weapon_r_id || ctl->weapon_r_obj == NULL) {
+        if (ctl->weapon_r_obj != NULL) {
+            if (!ctl->status->flags.f.b0) {
+                Snd_CancelHandBank();
             }
-            ItemObj_Free((void *)(s->unk_3C0));
-            s->unk_3C0 = NULL;
+            ItemObj_Free(ctl->weapon_r_obj);
+            ctl->weapon_r_obj = NULL;
         }
-        if (n != -1) {
-            s->unk_3C0 = ItemObj_Spawn(n);
+        if (item_id != -1) {
+            ctl->weapon_r_obj = ItemObj_Spawn(item_id);
         } else {
-            s->unk_3C0 = ItemObj_Spawn(0x3FF);
+            ctl->weapon_r_obj = ItemObj_Spawn(0x3FF);
         }
-        s->unk_3B8 = n;
-        if (!s->status->flags.f.b0) {
-            reset_Player_UpdateEquipSounds();
+        ctl->weapon_r_id = item_id;
+        if (!ctl->status->flags.f.b0) {
+            Player_ResetArmInline();
         }
     }
-    n = s->status->equip[1];
-    if (ItemType_IsTwoHanded(Item_GetType(s->status->equip[0]))) {
-        if (s->unk_3C4 != NULL) {
-            Snd_StopStream3();
-            ItemObj_Free((void *)(s->unk_3C4));
-            s->unk_3C4 = NULL;
-            if (s->status->flags.f.b0) {
-                reset_Player_UpdateEquipSounds();
+    item_id = ctl->status->equip[1];
+    if (ItemType_IsTwoHanded(Item_GetType(ctl->status->equip[0]))) {
+        if (ctl->weapon_l_obj != NULL) {
+            Snd_CancelHandBank();
+            ItemObj_Free(ctl->weapon_l_obj);
+            ctl->weapon_l_obj = NULL;
+            if (ctl->status->flags.f.b0) {
+                Player_ResetArmInline();
             }
         }
-        s->unk_3BA = n;
-        s->status->flags.f.b0 = 0;
+        ctl->weapon_l_id = item_id;
+        ctl->status->flags.f.b0 = 0;
     } else {
-        m = n;
-        if (m != s->unk_3BA || s->unk_3C4 == NULL) {
-            if (s->unk_3C4 != NULL) {
-                if (s->status->flags.f.b0) {
-                    Snd_StopStream3();
+        left_id = item_id;
+        if (left_id != ctl->weapon_l_id || ctl->weapon_l_obj == NULL) {
+            if (ctl->weapon_l_obj != NULL) {
+                if (ctl->status->flags.f.b0) {
+                    Snd_CancelHandBank();
                 }
-                ItemObj_Free((void *)(s->unk_3C4));
-                s->unk_3C4 = NULL;
+                ItemObj_Free(ctl->weapon_l_obj);
+                ctl->weapon_l_obj = NULL;
             }
-            if (m != -1) {
-                s->unk_3C4 = ItemObj_Spawn(n);
+            if (left_id != -1) {
+                ctl->weapon_l_obj = ItemObj_Spawn(item_id);
             } else {
-                s->unk_3C4 = ItemObj_Spawn(0x3FF);
+                ctl->weapon_l_obj = ItemObj_Spawn(0x3FF);
             }
-            s->unk_3BA = n;
-            if (s->status->flags.f.b0) {
-                reset_Player_UpdateEquipSounds();
+            ctl->weapon_l_id = item_id;
+            if (ctl->status->flags.f.b0) {
+                Player_ResetArmInline();
             }
         }
     }
-    n = s->status->equip[4];
-    if (n != -1) {
-        if (n != s->unk_3BC || s->unk_3C8 == NULL) {
-            if (s->unk_3C8 != NULL) {
-                ItemObj_Free((void *)(s->unk_3C8));
+    item_id = ctl->status->equip[4];
+    if (item_id != -1) {
+        if (item_id != ctl->arms_id || ctl->arms_obj == NULL) {
+            if (ctl->arms_obj != NULL) {
+                ItemObj_Free(ctl->arms_obj);
             }
-            s->unk_3C8 = ItemObj_Spawn(n);
-            reset_Player_UpdateEquipSounds();
+            ctl->arms_obj = ItemObj_Spawn(item_id);
+            Player_ResetArmInline();
         }
-        s->unk_3BC = n;
+        ctl->arms_id = item_id;
     } else {
-        if (s->unk_3C8 != NULL) {
-            ItemObj_Free((void *)(s->unk_3C8));
-            s->unk_3C8 = NULL;
+        if (ctl->arms_obj != NULL) {
+            ItemObj_Free(ctl->arms_obj);
+            ctl->arms_obj = NULL;
         }
-        s->unk_3BC = -1;
+        ctl->arms_id = -1;
     }
     return 0;
 }
 
-void Player_FireWeapon(Actor *a) {
-    Attack d;
-    Mtx m;
-    ActorCtl *p;
-    ItemDefinition *tbl;
-    s32 i;
-    s32 j;
-    u16 *c;
+void Player_CastSpell(Actor *actor) {
+    Attack attack;
+    Mtx mtx;
+    ActorCtl *ctl;
+    ItemDefinition *items;
+    s32 ring;
+    s32 ring_row;
+    u16 *mp_cost;
 
-    p = &a->body->ctl;
-    tbl = Item_GetTable();
-    j = i = (s16)Equip_GetSlotItem(6);
-    if (i != -1 && p->magic_gauge > 0) {
-        c = &((u16(*)[0x48]) & tbl->armour_ex.mp_cost)[j][0];
-        if (*c <= p->status->mp && p->unk_374 <= 0.0f) {
-            p->unk_378 = (void *)Sfx_Spawn(tbl[j].armour_ex.spell, 0, 0, 0);
-            if (p->unk_378 != NULL) {
-                Equip_WearRing(p->stats[5]);
-                p->status->mp -= *c;
-                p->magic_gauge--;
-                p->magic_gauge_timer = 0;
-                p->unk_374 = u2f(tbl[i].armour_ex.cast_delay);
-                sceVu0CopyMatrix(&m, &matrix_from_data_001F2170);
-                sceVu0RotMatrixX(&m, &m, WRAP(-WRAP(((f32 *)p->body)[8])));
-                sceVu0RotMatrixY(&m, &m, WRAP(WRAP(((f32 *)p->body)[9])));
-                sceVu0CopyVector(&m.m[3], &p->body->pos.x);
-                m.m[3].w = 1.0f;
-                Sfx_SetTransform((s8 *)((s32)p->unk_378), (s8 *)(&m));
-                Sfx_SetOwner(p->unk_378, a);
-                memset(&d, 0, 0x40);
-                d.hit.damage[0] = p->attack[0] / tbl[i].armour_ex.unk_57;
-                d.hit.damage[1] = p->attack[1] / tbl[i].armour_ex.unk_57;
-                d.hit.damage[2] = p->attack[2] / tbl[i].armour_ex.unk_57;
-                d.hit.damage[3] = p->attack[3] / tbl[i].armour_ex.unk_57;
-                d.hit.damage[4] = p->attack[4] / tbl[i].armour_ex.unk_57;
-                d.hit.damage[5] = p->attack[5] / tbl[i].armour_ex.unk_57;
-                d.hit.inflict[0] = tbl[i].armour_ex.spell_inflict[0];
-                d.hit.inflict[1] = tbl[i].armour_ex.spell_inflict[1];
-                d.hit.inflict[2] = tbl[i].armour_ex.spell_inflict[2];
-                d.hit.inflict[3] = tbl[i].armour_ex.spell_inflict[4];
-                d.hit.inflict[4] = tbl[i].armour_ex.spell_inflict[3];
-                d.hit.inflict[5] = tbl[i].armour_ex.spell_inflict[5];
-                d.magic = 1;
-                Sfx_SetAttack((void *)(p->unk_378), &d);
-                p->unk_3A2.f.b3 = 1;
+    ctl = &actor->body->ctl;
+    items = Item_GetTable();
+    ring_row = ring = (s16)Equip_GetSlotItem(6);
+    if (ring != -1 && ctl->magic_gauge > 0) {
+        mp_cost = &((u16(*)[0x48]) & items->armour_ex.mp_cost)[ring_row][0];
+        if (*mp_cost <= ctl->status->summary.mp && ctl->cast_delay <= 0.0f) {
+            ctl->spell_sfx = Sfx_Spawn(items[ring_row].armour_ex.spell, 0, 0, 0);
+            if (ctl->spell_sfx != NULL) {
+                Equip_WearRing(ctl->stats[5]);
+                ctl->status->summary.mp -= *mp_cost;
+                ctl->magic_gauge--;
+                ctl->magic_gauge_timer = 0;
+                ctl->cast_delay = u2f(items[ring].armour_ex.cast_delay);
+                sceVu0CopyMatrix(&mtx, &mtx_identity);
+                sceVu0RotMatrixX(&mtx, &mtx, WRAP(-WRAP(ctl->body->rot.x)));
+                sceVu0RotMatrixY(&mtx, &mtx, WRAP(WRAP(ctl->body->rot.y)));
+                sceVu0CopyVector(&mtx.m[3], &ctl->body->pos);
+                mtx.m[3].w = 1.0f;
+                Sfx_SetTransform(ctl->spell_sfx, &mtx);
+                Sfx_SetOwner(ctl->spell_sfx, actor);
+                memset(&attack, 0, 0x40);
+                attack.hit.damage[0] = ctl->attack[0] / items[ring].armour_ex.unk_57;
+                attack.hit.damage[1] = ctl->attack[1] / items[ring].armour_ex.unk_57;
+                attack.hit.damage[2] = ctl->attack[2] / items[ring].armour_ex.unk_57;
+                attack.hit.damage[3] = ctl->attack[3] / items[ring].armour_ex.unk_57;
+                attack.hit.damage[4] = ctl->attack[4] / items[ring].armour_ex.unk_57;
+                attack.hit.damage[5] = ctl->attack[5] / items[ring].armour_ex.unk_57;
+                attack.hit.inflict[0] = items[ring].armour_ex.spell_inflict[0];
+                attack.hit.inflict[1] = items[ring].armour_ex.spell_inflict[1];
+                attack.hit.inflict[2] = items[ring].armour_ex.spell_inflict[2];
+                attack.hit.inflict[3] = items[ring].armour_ex.spell_inflict[4];
+                attack.hit.inflict[4] = items[ring].armour_ex.spell_inflict[3];
+                attack.hit.inflict[5] = items[ring].armour_ex.spell_inflict[5];
+                attack.magic = 1;
+                Sfx_SetAttack(ctl->spell_sfx, &attack);
+                ctl->spell_cast = 1;
             }
         }
     }
 }
 
-s32 Player_TryPickup(Actor *a0) {
-    ActorCtl *s;
-    Obj3D *r;
+s32 Player_TryPickup(Actor *actor) {
+    ActorCtl *ctl;
+    Obj3D *target;
 
-    s = &a0->body->ctl;
-    ((void *)s->unk_414) = 0;
-    r = ItemObj_FindPickTarget();
-    if (r) {
-        if (Inventory_CanCarry(r->item_id)) {
-            s->w14 = 1;
-            s->w18 = 0;
-            ((void *)s->unk_414) = r;
+    ctl = &actor->body->ctl;
+    ctl->pickup_target = NULL;
+    target = ItemObj_FindPickTarget();
+    if (target) {
+        if (Inventory_CanCarry(target->item_id)) {
+            ctl->pickup_reach = 1;
+            ctl->pickup_return = 0;
+            ctl->pickup_target = target;
         } else {
             Msg_ShowById(0xCC);
         }
         return 1;
     }
-    r = Chest_CheckOpen();
-    if (r) {
-        s->w14 = 1;
-        s->w18 = 0;
-        ((void *)s->unk_414) = r;
+    target = MapObj_SearchFacingCorpse();
+    if (target) {
+        ctl->pickup_reach = 1;
+        ctl->pickup_return = 0;
+        ctl->pickup_target = target;
         return 1;
     }
     return 0;
 }
 
-void Player_GetHandMatrix(f32 *out, s32 a1, s32 flag, u32 n) {
-    f32 m2[4][4];
-    f32 m1[4][4];
-    f32 w[4];
-    f32 v[4];
-    f32 ang;
+void Player_GetHandMatrix(f32 *out, Obj3D *obj, s32 flag, u32 frame) {
+    f32 item_mtx[4][4];
+    f32 view_inv[4][4];
+    f32 offset[4];
+    f32 scale[4];
+    f32 angle;
 
-    ang = -12.0f * (PI * n) / 180.0f;
-    sceVu0InversMatrix(m1, D_00222850);
-    sceVu0CopyVector(w, (f32 *)&zero_vec_003139A0);
-    w[2] = 180.0f;
-    w[1] = 30.0f;
-    sceVu0ApplyMatrix(w, m1, w);
-    sceVu0AddVector(m1[3], m1[3], w);
-    sceVu0CopyMatrix(m2, (f32 *)&matrix_from_data_001F2170);
-    ItemObj_GetScale((Obj3D *)(a1), (Vec *)(v));
-    m2[0][0] = v[0];
-    m2[1][1] = v[1];
-    m2[2][2] = v[2];
-    sceVu0RotMatrixY(m2, m2, WRAP(ang));
-    m1[3][3] = 1.0f;
+    angle = -12.0f * (PI * frame) / 180.0f;
+    sceVu0InversMatrix(view_inv, &view_matrix);
+    sceVu0CopyVector(offset, &vec_zero);
+    offset[2] = 180.0f;
+    offset[1] = 30.0f;
+    sceVu0ApplyMatrix(offset, view_inv, offset);
+    sceVu0AddVector(view_inv[3], view_inv[3], offset);
+    sceVu0CopyMatrix(item_mtx, &mtx_identity);
+    ItemObj_GetScale(obj, (Vec *)scale);
+    item_mtx[0][0] = scale[0];
+    item_mtx[1][1] = scale[1];
+    item_mtx[2][2] = scale[2];
+    sceVu0RotMatrixY(item_mtx, item_mtx, WRAP(angle));
+    view_inv[3][3] = 1.0f;
     if (flag != 0) {
-        m2[3][2] -= 150.0f;
-        m2[3][0] += 70.0f;
-        m2[3][1] += 150.0f;
+        item_mtx[3][2] -= 150.0f;
+        item_mtx[3][0] += 70.0f;
+        item_mtx[3][1] += 150.0f;
     }
-    sceVu0MulMatrix(out, m1, m2);
+    sceVu0MulMatrix(out, view_inv, item_mtx);
 }
 
-void Player_BlendHandMatrix(f32 (*out)[4], s32 a1, s32 a2, s32 flag, f32 t) {
-    f32 m[4][4];
-    f32 c[4];
-    f32 b[4];
-    f32 q1[4];
-    f32 q2[4];
-    f32 s[4];
-    f32 q[4];
-    f32 v[4];
+void Player_BlendHandMatrix(f32 (*out)[4], Obj3D *obj, s32 frame, s32 flag, f32 t) {
+    f32 mtx[4][4];
+    f32 from_pos[4];
+    f32 to_pos[4];
+    f32 from_rot[4];
+    f32 to_rot[4];
+    f32 scale[4];
+    f32 rot[4];
+    f32 pos[4];
 
     if (flag == 0) {
-        ItemObj_GetMatrix((s8 *)a1, (s8 *)m);
-        sceVu0CopyVector(c, m[3]);
-        Mtx_ToQuat(q1, m);
-        Player_GetHandMatrix(m, a1, 0, a2);
-        sceVu0CopyVector(b, m[3]);
-        Mtx_ToQuat(q2, m);
-        sceVu0InterVector(v, b, c, t);
-        v[3] = 1.0f;
-        ItemObj_GetScale((Obj3D *)(a1), (Vec *)(s));
-        sceVu0CopyMatrix(m, (f32 *)&matrix_from_data_001F2170);
-        m[0][0] = s[0];
-        m[1][1] = s[1];
-        m[2][2] = s[2];
-        Quat_Slerp(q, q1, q2, t);
-        Quat_ToMatrix(out, q);
-        sceVu0MulMatrix(out, m, out);
-        sceVu0CopyVector(out[3], v);
+        ItemObj_GetMatrix(obj, (Mtx *)mtx);
+        sceVu0CopyVector(from_pos, mtx[3]);
+        Mtx_ToQuat(from_rot, mtx);
+        Player_GetHandMatrix(mtx, obj, 0, frame);
+        sceVu0CopyVector(to_pos, mtx[3]);
+        Mtx_ToQuat(to_rot, mtx);
+        sceVu0InterVector(pos, to_pos, from_pos, t);
+        pos[3] = 1.0f;
+        ItemObj_GetScale(obj, (Vec *)scale);
+        sceVu0CopyMatrix(mtx, &mtx_identity);
+        mtx[0][0] = scale[0];
+        mtx[1][1] = scale[1];
+        mtx[2][2] = scale[2];
+        Quat_Slerp(rot, from_rot, to_rot, t);
+        Quat_ToMatrix(out, rot);
+        sceVu0MulMatrix(out, mtx, out);
+        sceVu0CopyVector(out[3], pos);
     } else {
-        Player_GetHandMatrix(m, a1, 0, a2);
-        sceVu0CopyVector(c, m[3]);
-        Player_GetHandMatrix(m, a1, 1, a2);
-        sceVu0CopyVector(b, m[3]);
-        sceVu0InterVector(v, b, c, t);
-        v[3] = 1.0f;
-        sceVu0CopyMatrix(out, m);
-        sceVu0CopyVector(out[3], v);
+        Player_GetHandMatrix(mtx, obj, 0, frame);
+        sceVu0CopyVector(from_pos, mtx[3]);
+        Player_GetHandMatrix(mtx, obj, 1, frame);
+        sceVu0CopyVector(to_pos, mtx[3]);
+        sceVu0InterVector(pos, to_pos, from_pos, t);
+        pos[3] = 1.0f;
+        sceVu0CopyMatrix(out, mtx);
+        sceVu0CopyVector(out[3], pos);
     }
 }
 
-void Player_UpdatePickup(Actor *a, Rec34 *p) {
-    ActorCtl *s = &a->body->ctl;
-    Obj3D *o = s->unk_414;
-    u8 n;
+static void Player_UpdatePickup(Actor *actor, PlayerInput *input) {
+    ActorCtl *ctl = &actor->body->ctl;
+    Obj3D *target = ctl->pickup_target;
+    u8 frames;
     f32 q;
-    s32 *id;
-    u16 k;
+    s32 *area_id;
+    u16 map_item_id;
     MapObjMsg msg;
 
-    if (o == NULL) {
+    if (target == NULL) {
         return;
     }
-    if (o->unk_A8.f.b1) {
+    if (target->unk_A8.f.b1) {
         goto ret;
     }
-    if (o->unk_A8.f.b0) {
+    if (target->unk_A8.f.b0) {
         goto go;
     }
 ret:
     return;
 go:
-    n = s->w18;
-    if (n != 0) {
-        if (s->w13) {
-            q = 1.0f - n / 15.0f;
-            Player_BlendHandMatrix(o, (s32)o, 0, 0, q * q);
+    frames = ctl->pickup_return;
+    if (frames != 0) {
+        if (ctl->pickup_put_back) {
+            q = 1.0f - frames / 15.0f;
+            Player_BlendHandMatrix(target, target, 0, 0, q * q);
         } else {
-            q = n / 15.0f;
-            Player_BlendHandMatrix(o, (s32)o, player_sbss_002022EC, 1, q * (2.0f - q));
+            q = frames / 15.0f;
+            Player_BlendHandMatrix(target, target, player_pickup_frames, 1, q * (2.0f - q));
         }
-        s->w18 = s->w18 + 1;
-        if (s->w18 < 15) {
+        ctl->pickup_return = ctl->pickup_return + 1;
+        if (ctl->pickup_return < 15) {
             return;
         }
-        if (o->pool == 2 && o->unk_A9.f.b2) {
-            if (!s->w13) {
-                id = *(s32 **)o->area;
-                MapState_SetField(*id, o->unk_AC, MapState_GetField(*id, o->unk_AC) | 2);
+        if (target->pool == 2 && target->unk_A9.f.b2) {
+            if (!ctl->pickup_put_back) {
+                area_id = &(*target->area)->id;
+                MapState_SetField(
+                        *area_id, target->slot, MapState_GetField(*area_id, target->slot) | 2);
             }
-            ItemObj_Free((void *)(o));
-        } else if (!s->w13) {
-            if (o->pool == 0 && (k = o->unk_AA) != 0 && player_sbss_002022BC != NULL &&
-                    *player_sbss_002022BC != NULL) {
+            ItemObj_Free(target);
+        } else if (!ctl->pickup_put_back) {
+            if (target->pool == 0 && (map_item_id = target->map_item_id) != 0 &&
+                    player_map_area != NULL && *player_map_area != NULL) {
                 memset(&msg, 0, 0x30);
                 msg.type = 5;
-                msg.a = k;
-                msg.b = (*player_sbss_002022BC)->id;
+                msg.a = map_item_id;
+                msg.b = (*player_map_area)->id;
                 Event_CheckTrigger(&msg);
             }
-            ItemObj_PickUp(o);
+            ItemObj_PickUp(target);
         }
-        s->w18 = 0;
-        s->w14 = 0;
-        s->unk_414 = NULL;
+        ctl->pickup_return = 0;
+        ctl->pickup_reach = 0;
+        ctl->pickup_target = NULL;
         return;
     }
-    player_sbss_002022EC++;
-    if (s->w14 < 15) {
-        s->w14 = s->w14 + 1;
-        player_sbss_002022EC = 0;
+    player_pickup_frames++;
+    if (ctl->pickup_reach < 15) {
+        ctl->pickup_reach = ctl->pickup_reach + 1;
+        player_pickup_frames = 0;
     }
-    q = s->w14 / 15.0f;
-    Player_BlendHandMatrix(o, (s32)o, player_sbss_002022EC, 0, q * (2.0f - q));
-    if (p->x30 & 0x2000) {
-        Inventory_Give(o->item_id);
-        s->w13 = 0;
-        s->w18 = 1;
-        s->w14 = 0;
-    } else if (p->x30 & 0x4000) {
-        s->w13 = 1;
-        s->w18 = 1;
-        s->w14 = 0;
+    q = ctl->pickup_reach / 15.0f;
+    Player_BlendHandMatrix(target, target, player_pickup_frames, 0, q * (2.0f - q));
+    if (input->pressed & 0x2000) {
+        Inventory_Give(target->item_id);
+        ctl->pickup_put_back = 0;
+        ctl->pickup_return = 1;
+        ctl->pickup_reach = 0;
+    } else if (input->pressed & 0x4000) {
+        ctl->pickup_put_back = 1;
+        ctl->pickup_return = 1;
+        ctl->pickup_reach = 0;
     }
 }
 
-static inline ActorCtl *get_Player_HandleAction(void) {
-    ActorCtl *r;
+static inline ActorCtl *Player_GetCtlInlineF(void) {
+    ActorCtl *ctl;
     ActorBody *base;
-    s32 v;
+    s32 unused;
 
-    if (player_sbss_002022E4 == NULL) {
-        r = NULL;
-    } else if ((base = player_sbss_002022E4->body) == NULL) {
-        r = NULL;
+    if (player_actor == NULL) {
+        ctl = NULL;
+    } else if ((base = player_actor->body) == NULL) {
+        ctl = NULL;
     } else {
-        r = &base->ctl;
+        ctl = &base->ctl;
     }
-    return r;
+    return ctl;
 }
 
-static inline s32 fa(void) {
-    ActorCtl *r;
+static inline s32 Player_AttackingInline(void) {
+    ActorCtl *ctl;
     ActorBody *base;
-    s32 v;
+    s32 value;
 
-    if (player_sbss_002022E4 == NULL) {
-        r = NULL;
-    } else if ((base = player_sbss_002022E4->body) == NULL) {
-        r = NULL;
+    if (player_actor == NULL) {
+        ctl = NULL;
+    } else if ((base = player_actor->body) == NULL) {
+        ctl = NULL;
     } else {
-        r = &base->ctl;
+        ctl = &base->ctl;
     }
-    if (r == NULL) {
-        v = 0;
+    if (ctl == NULL) {
+        value = 0;
     } else {
-        v = r->unk_3D6.f.b0;
+        value = ctl->attacking;
     }
-    return v;
+    return value;
 }
 
-static inline s32 fb(void) {
-    ActorCtl *r;
+static inline s32 Player_ReloadingInlineB(void) {
+    ActorCtl *ctl;
     ActorBody *base;
-    s32 v;
+    s32 value;
 
-    if (player_sbss_002022E4 == NULL) {
-        r = NULL;
-    } else if ((base = player_sbss_002022E4->body) == NULL) {
-        r = NULL;
+    if (player_actor == NULL) {
+        ctl = NULL;
+    } else if ((base = player_actor->body) == NULL) {
+        ctl = NULL;
     } else {
-        r = &base->ctl;
+        ctl = &base->ctl;
     }
-    if (r == NULL) {
-        v = 0;
+    if (ctl == NULL) {
+        value = 0;
     } else {
-        v = r->unk_3D6.f.b1;
+        value = ctl->reloading;
     }
-    return v;
+    return value;
 }
 
-void Player_HandleAction(Actor *a, Rec34 *e) {
-    s32 fl = e->x30;
-    ActorCtl *s = &a->body->ctl;
-    ActorCtl *p;
+static void Player_HandleAction(Actor *actor, PlayerInput *input) {
+    s32 pressed = input->pressed;
+    ActorCtl *ctl = &actor->body->ctl;
+    ActorCtl *ctl2;
 
-    if (fl & 1) {
+    if (pressed & 1) {
         Game_TryRequestEvent(0x13);
         return;
     }
-    if (s->e6 && (fl & 0x4000)) {
-        s->e6 = 0;
+    if (ctl->climb_time && (pressed & 0x4000)) {
+        ctl->climb_time = 0;
         return;
     }
-    if (s->unk_3D5 == 8) {
+    if (ctl->arm_state == 8) {
         return;
     }
-    if (!fa() && !fb()) {
-        if ((fl & 0x4000) && player_sbss_00201EB0 != 1) {
+    if (!Player_AttackingInline() && !Player_ReloadingInlineB()) {
+        if ((pressed & 0x4000) && player_sbss_00201EB0 != 1) {
             Game_TryRequestEvent(0x14);
             return;
         }
-        if (fl & 0x1000) {
-            if (!s->unk_3D6.f.b3) {
-                if (ItemType_IsTwoHanded(s->unk_39C)) {
-                    s->status->flags.f.b0 = 0;
-                    s->unk_3D6.f.b3 = 0;
+        if (pressed & 0x1000) {
+            if (!ctl->hand_switch) {
+                if (ItemType_IsTwoHanded(ctl->weapon_type)) {
+                    ctl->status->flags.f.b0 = 0;
+                    ctl->hand_switch = 0;
                 } else {
-                    s->unk_3D6.f.b3 = 1;
+                    ctl->hand_switch = 1;
                 }
             }
             return;
         }
     }
-    if (fl & 0x8000) {
-        Player_FireWeapon(a);
+    if (pressed & 0x8000) {
+        Player_CastSpell(actor);
         return;
     }
-    if (fl & 8) {
+    if (pressed & 8) {
         Player_UseItem(Equip_GetSlotItem(9));
         return;
     }
-    if (s->unk_3A2.f.b0 && (fl & 0x2000)) {
-        if (!Player_TryPickup(a)) {
+    if (ctl->on_ground && (pressed & 0x2000)) {
+        if (!Player_TryPickup(actor)) {
             Event_CheckTalk();
-            Door_UpdateLocked();
-            p = get_Player_HandleAction();
-            if (p && !p->e6) {
+            MapObj_Interact();
+            ctl2 = Player_GetCtlInlineF();
+            if (ctl2 && !ctl2->climb_time) {
                 if (!Player_CheckLedge()) {
                     Player_CheckFrontWall();
                 }
@@ -1511,55 +1392,45 @@ void Player_HandleAction(Actor *a, Rec34 *e) {
     }
 }
 
-inline ActorCtl *get_Player_UpdatePickup_(void) {
-    if (player_sbss_002022E4 == NULL) {
-        return NULL;
-    }
-    if (player_sbss_002022E4->body == NULL) {
-        return NULL;
-    }
-    return &player_sbss_002022E4->body->ctl;
-}
-
-s32 Player_CheckFrontWall(void) {
-    Res_Player_UpdateEquipSounds res;
-    Float8 ray;
-    f32 a[4];
-    f32 b[4];
+static s32 Player_CheckFrontWall(void) {
+    CollHit coll_hit;
+    CollSegment ray;
+    f32 bottom[4];
+    f32 top[4];
     s32 i;
-    P_Player_CheckFrontWall *p;
-    s32 **q;
-    s32 t;
+    ActorCtl *ctl;
+    MapObjArea ***area_it;
+    s32 type;
 
-    p = (P_Player_CheckFrontWall *)get_Player_UpdatePickup_();
-    if (p->m3BF != 0xC && p->m3BF != 0xD) {
+    ctl = (ActorCtl *)Player_GetCtlInline();
+    if (ctl->surface != 0xC && ctl->surface != 0xD) {
         return 0;
     }
-    sceVu0CopyVector(a, p->m18 + 0x80);
-    a[1] = 0.0f;
-    sceVu0Normalize(a, a);
-    sceVu0ScaleVector(a, a, -125.0f);
-    sceVu0CopyVector(b, (s8 *)a);
-    a[1] -= 10.0f;
-    b[1] += 300.0f;
-    sceVu0AddVector(a, a, p->m18 + 0x90);
-    sceVu0AddVector(b, b, p->m18 + 0x90);
-    Seg_Init(&ray, a, b, 50.0f);
-    for (i = 0, q = (s32 **)(&map_sbss_00201E80.a + 2); i < 2; i++, q++) {
-        if (*q != 0 && **q != 0) {
-            memset(&res, 0, 0x40);
-            MapColl_ClampIndex((void *)(**q), (s32 *)(&res), (s32 *)(&ray), 2, (s32)(-2));
-            if (res.hit != 0) {
-                t = res.tri[0xC] & 0xF;
-                if (t == 0xC || t == 0xD) {
-                    player_bss_004B4D00[0] = *(f32 *)(res.tri + 0x10);
-                    player_bss_004B4D04[0] = *(f32 *)(res.tri + 0x14);
-                    player_bss_004B4D08[0] = *(f32 *)(res.tri + 0x18);
-                    player_bss_004B4D0C[0] = 1.0f;
-                    sceVu0CopyVector((f32 *)&player_bss_004B4CF0, (s8 *)&res);
-                    p->f6 = 1;
-                    p->b12 = 1;
-                    p->f13 = 0;
+    sceVu0CopyVector(bottom, &ctl->body->m.m[2]);
+    bottom[1] = 0.0f;
+    sceVu0Normalize(bottom, bottom);
+    sceVu0ScaleVector(bottom, bottom, -125.0f);
+    sceVu0CopyVector(top, bottom);
+    bottom[1] -= 10.0f;
+    top[1] += 300.0f;
+    sceVu0AddVector(bottom, bottom, &ctl->body->m.m[3]);
+    sceVu0AddVector(top, top, &ctl->body->m.m[3]);
+    Seg_Init(&ray, bottom, top, 50.0f);
+    for (i = 0, area_it = map_areas; i < 2; i++, area_it++) {
+        if (*area_it != 0 && **area_it != 0) {
+            memset(&coll_hit, 0, 0x40);
+            MapColl_QueryHit(**area_it, &coll_hit, &ray, 2, -2);
+            if (coll_hit.group_counts != 0) {
+                type = coll_hit.vertex->type;
+                if (type == 0xC || type == 0xD) {
+                    player_climb_normal.x = coll_hit.vertex->normal.x;
+                    player_climb_normal.y = coll_hit.vertex->normal.y;
+                    player_climb_normal.z = coll_hit.vertex->normal.z;
+                    player_climb_normal.w = 1.0f;
+                    sceVu0CopyVector(&player_climb_point, coll_hit.contact[0]);
+                    ctl->climb_time = 1;
+                    ctl->unk_39F_4 = 1;
+                    ctl->climb_off_time = 0;
                     return 1;
                 }
             }
@@ -1568,1077 +1439,1069 @@ s32 Player_CheckFrontWall(void) {
     return 0;
 }
 
-s32 Player_CheckLedge(void) {
-    s8 ***q;
-    ActorCtl *p;
+static s32 Player_CheckLedge(void) {
+    MapObjArea ***area_it;
+    ActorCtl *ctl;
     s32 i;
-    Tri *t;
-    Hit hit;
-    Vec V[2];
-    MtxF m;
-    Vec d;
+    CollMeshVertex *unused;
+    CollHit hit;
+    Vec seg[2];
+    MtxF mtx;
+    Vec delta;
 
-    p = Player_GetCtl();
-    sceVu0RotMatrixX(
-            &m, &matrix_from_data_001F2170, WRAP(p->unk_3A4 + WRAP(((Vec *)p->body)[3].x)));
-    sceVu0RotMatrixY(&m, &m, WRAP(WRAP(PI + ((Vec *)p->body)[3].y)));
-    sceVu0CopyVector(&V[1], (Vec *)m.m[2]);
-    sceVu0ScaleVector(&V[1], &V[1], 650.0f);
-    sceVu0AddVector(&V[1], &V[1], &p->body->pos);
-    sceVu0CopyVector(&V[0], &p->body->pos);
+    ctl = Player_GetCtlInline();
+    sceVu0RotMatrixX(&mtx, &mtx_identity, WRAP(ctl->fall_pitch + WRAP(ctl->body->prev_rot.x)));
+    sceVu0RotMatrixY(&mtx, &mtx, WRAP(WRAP(PI + ctl->body->prev_rot.y)));
+    sceVu0CopyVector(&seg[1], (Vec *)mtx.m[2]);
+    sceVu0ScaleVector(&seg[1], &seg[1], 650.0f);
+    sceVu0AddVector(&seg[1], &seg[1], &ctl->body->pos);
+    sceVu0CopyVector(&seg[0], &ctl->body->pos);
     memset(&hit, 0, 0x40);
-    for (i = 0, q = (s8 ***)(&map_sbss_00201E80.a + 2); i < 2; i++, q++) {
-        if (*q != 0 && **q != 0) {
-            MapColl_CapsuleCastAll((void *)((**q)), (void *)(&hit), (void *)(&V[0]), 2, 0);
+    for (i = 0, area_it = map_areas; i < 2; i++, area_it++) {
+        if (*area_it != 0 && **area_it != 0) {
+            MapColl_CapsuleCastAll(**area_it, &hit, seg, 2, 0);
         }
     }
-    if (hit.x24 == 0) {
+    if (hit.group_counts == 0) {
         return 0;
     }
-    if (hit.x2C->t == 12 || hit.x2C->t == 13) {
-        V[1].x = hit.x2C->x;
-        V[1].y = hit.x2C->y;
-        V[1].z = hit.x2C->z;
-        V[1].w = 1.0f;
-        sceVu0CopyVector(&V[0], &((Vec *)p->body)[8]);
-        V[0].y = 0.0f;
-        sceVu0Normalize(&V[0], &V[0]);
-        if (sceVu0InnerProduct(&V[1], &V[0]) > 0.8f) {
-            if (hit.p.y < ((Vec *)p->body)->y + 234.99998f) {
-                sceVu0SubVector(&d, &hit.p, &p->body->pos);
-                if (!(sqrtf(sceVu0InnerProduct(&d, &d)) <= 200.0f)) {
+    if (hit.vertex->type == 12 || hit.vertex->type == 13) {
+        seg[1].x = hit.vertex->normal.x;
+        seg[1].y = hit.vertex->normal.y;
+        seg[1].z = hit.vertex->normal.z;
+        seg[1].w = 1.0f;
+        sceVu0CopyVector(&seg[0], &ctl->body->m.m[2]);
+        seg[0].y = 0.0f;
+        sceVu0Normalize(&seg[0], &seg[0]);
+        if (sceVu0InnerProduct(&seg[1], &seg[0]) > 0.8f) {
+            if (hit.contact[0][1] < ctl->body->pos.y + 234.99998f) {
+                sceVu0SubVector(&delta, hit.contact[0], &ctl->body->pos);
+                if (!(sqrtf(sceVu0InnerProduct(&delta, &delta)) <= 200.0f)) {
                     return 0;
                 }
-                hit.p.y = ((Vec *)p->body)->y - 20.0f;
+                hit.contact[0][1] = ctl->body->pos.y - 20.0f;
             }
-            p->e6 = 1;
-            p->e12 = 0;
-            p->e13 = 0;
-            sceVu0CopyVector(&player_bss_004B4D00, &V[1]);
-            sceVu0CopyVector(((s8 *)&player_bss_004B4CF0), &hit.p);
+            ctl->climb_time = 1;
+            ctl->unk_39F_4 = 0;
+            ctl->climb_off_time = 0;
+            sceVu0CopyVector(&player_climb_normal, &seg[1]);
+            sceVu0CopyVector(&player_climb_point, hit.contact[0]);
             return 1;
         }
     }
     return 0;
 }
 
-void Player_UpdateInput(Actor *arg0, s8 *arg1) {
-    ActorBody *t;
-    ActorCtl *s;
-    Obj3D *v;
+static void Player_UpdateWeaponInput(Actor *actor, PlayerInput *input) {
+    ActorBody *body;
+    ActorCtl *ctl;
+    Obj3D *hand_obj;
 
-    t = arg0->body;
-    s = &t->ctl;
-    if (s->unk_3D6.f.b3 == 0) {
-        if (s->status->flags.b & 1) {
-            v = s->unk_3C4;
+    body = actor->body;
+    ctl = &body->ctl;
+    if (ctl->hand_switch == 0) {
+        if (ctl->status->flags.b & 1) {
+            hand_obj = ctl->weapon_l_obj;
         } else {
-            v = s->unk_3C0;
+            hand_obj = ctl->weapon_r_obj;
         }
-        if (v->unk_A8.f.b1) {
+        if (hand_obj->unk_A8.f.b1) {
             goto ret;
         }
-        if (v->unk_A8.f.b0) {
+        if (hand_obj->unk_A8.f.b0) {
             goto go;
         }
 ret:
         return;
 go: {
-    if (Snd_GetStreamFlag(3) != 0) {
-        if (ItemType_GetRangedKind(s->unk_39C) != 0) {
-            if (ItemType_IsBow(s->unk_39C) != 0) {
-                Player_HandleMagicInput(arg0, arg1);
+    if (Snd_IsBankLoaded(3) != 0) {
+        if (ItemType_GetRangedKind(ctl->weapon_type) != 0) {
+            if (ItemType_IsBow(ctl->weapon_type) != 0) {
+                Player_HandleBowInput(actor, input);
             } else {
-                Player_HandleAttackInput(arg0, arg1);
+                Player_HandleGunInput(actor, input);
             }
         } else {
-            Player_HandleWeaponSwitch(arg0, arg1);
+            Player_HandleMeleeInput(actor, input);
         }
     }
 }
     }
 }
 
-void Player_HandleAttackInput(Actor *a0, K *a1) {
-    ActorCtl *s3;
-    u32 m1;
-    ItemDefinition *t;
-    s16 r;
-    u32 m2;
-    s16 idx;
-    s32 v;
-    s32 k;
-    s8 *o;
-    ActorCtl *c;
-    Attack x;
-    Mtx m;
+static void Player_HandleGunInput(Actor *actor, PlayerInput *input) {
+    ActorCtl *ctl;
+    u32 raise_mask;
+    ItemDefinition *item;
+    s16 rounds;
+    u32 fire_mask;
+    s16 ammo;
+    s32 loaded;
+    s32 sfx_id;
+    s8 *sfx;
+    ActorCtl *ctl2;
+    Attack attack;
+    Mtx mtx;
 
-    s3 = &a0->body->ctl;
+    ctl = &actor->body->ctl;
     if (Option_GetControlType() < 2) {
-        m1 = 4;
+        raise_mask = 4;
     } else {
-        m1 = 0x800;
+        raise_mask = 0x800;
     }
     if (Option_GetControlType() < 2) {
-        m2 = 4;
+        fire_mask = 4;
     } else {
-        m2 = 0x800;
+        fire_mask = 0x800;
     }
-    if (s3->unk_3A1.f.b7) {
-        if (s3->unk_3D5 == 3) {
-            Player_StartAttackMotion(6);
+    if (ctl->in_water) {
+        if (ctl->arm_state == 3) {
+            Player_StartGunMotion(6);
         }
         return;
     }
-    t = Item_GetData(Equip_GetSlotItem(s3->status->flags.b & 1));
-    idx = t->weapon_ex.unk_54;
-    r = Inventory_HasItem(idx);
-    if (s3->unk_3D5 == 0) {
-        if (PlayerData_GetEquipEntry()->rounds > 0 || r > 0) {
-            if (a1->x30 & m1) {
-                Player_StartAttackMotion(1);
-                s3->unk_3D4 = 10;
-                Player_PlaySwingSe();
+    item = Item_GetData(Equip_GetSlotItem(ctl->status->flags.b & 1));
+    ammo = item->weapon_ex.ammo_id;
+    rounds = Inventory_CountRounds(ammo);
+    if (ctl->arm_state == 0) {
+        if (PlayerData_GetEquipEntry()->rounds > 0 || rounds > 0) {
+            if (input->pressed & raise_mask) {
+                Player_StartGunMotion(1);
+                ctl->aim_timer = 10;
+                Player_PlayRaiseGunSe();
             }
         }
-    } else if (s3->unk_3D5 == 3) {
+    } else if (ctl->arm_state == 3) {
         if (PlayerData_GetEquipEntry()->rounds <= 0) {
-            if (r <= 0) {
-                Player_StartAttackMotion(6);
+            if (rounds <= 0) {
+                Player_StartGunMotion(6);
             } else {
-                Player_StartAttackMotion(5);
-                s3->unk_3D4 = 10;
-                v = s3->attack_gauge_max;
-                v = (v < r) ? v : r;
-                PlayerData_GetEquipEntry()->rounds = v;
-                Inventory_Consume(idx, PlayerData_GetEquipEntry()->rounds);
-                Player_PlayAttackSe();
+                Player_StartGunMotion(5);
+                ctl->aim_timer = 10;
+                loaded = ctl->attack_gauge_max;
+                loaded = (loaded < rounds) ? loaded : rounds;
+                PlayerData_GetEquipEntry()->rounds = loaded;
+                Inventory_Consume(ammo, PlayerData_GetEquipEntry()->rounds);
+                Player_PlayReloadSe();
             }
             return;
         }
-        if (ItemType_IsSniperRifle(s3->unk_39C) && s3->unk_3D0 <= 0.17f) {
-            m2 = 0;
+        if (ItemType_IsSniperRifle(ctl->weapon_type) && ctl->scope_zoom <= 0.17f) {
+            fire_mask = 0;
         }
-        if ((a1->x30 & m2) || (ItemType_IsFullAuto(s3->unk_39C) && (a1->x34 & m2))) {
-            k = t->weapon_ex.unk_56;
-            if (k != 0) {
-                o = (void *)Sfx_Spawn((s16)k, 0, 1, 0);
-                if (o != 0) {
-                    sceVu0CopyMatrix(&m, &matrix_from_data_001F2170);
-                    sceVu0RotMatrixX(&m, &m, WRAP(-WRAP(s3->body->rot.x)));
-                    sceVu0RotMatrixY(&m, &m, WRAP(WRAP(s3->body->rot.y)));
-                    sceVu0CopyVector(&m.m[3], s3->body);
-                    m.m[3].w = 1.0f;
-                    Sfx_SetTransform((s8 *)((s32)o), (s8 *)(&m));
-                    Sfx_SetOwner(o, a0);
-                    c = Player_GetCtl();
-                    if (c != 0) {
-                        memset(&x, 0, 0x40);
-                        Player_CalcAttack(&x, x.hit.inflict, c->unk_3CD);
-                        x.kind = Equip_GetMainDamageType(Equip_GetSlotItem(c->status->flags.b & 1));
+        if ((input->pressed & fire_mask) ||
+                (ItemType_IsFullAuto(ctl->weapon_type) && (input->held & fire_mask))) {
+            sfx_id = item->weapon_ex.shot_sfx;
+            if (sfx_id != 0) {
+                sfx = Sfx_Spawn((s16)sfx_id, 0, 1, 0);
+                if (sfx != 0) {
+                    sceVu0CopyMatrix(&mtx, &mtx_identity);
+                    sceVu0RotMatrixX(&mtx, &mtx, WRAP(-WRAP(ctl->body->rot.x)));
+                    sceVu0RotMatrixY(&mtx, &mtx, WRAP(WRAP(ctl->body->rot.y)));
+                    sceVu0CopyVector(&mtx.m[3], &ctl->body->pos);
+                    mtx.m[3].w = 1.0f;
+                    Sfx_SetTransform(sfx, &mtx);
+                    Sfx_SetOwner(sfx, actor);
+                    ctl2 = Player_GetCtlInline();
+                    if (ctl2 != 0) {
+                        memset(&attack, 0, 0x40);
+                        Player_CalcAttack(&attack, attack.hit.inflict, ctl2->attack_kind);
+                        attack.kind = Equip_GetMainDamageType(
+                                Equip_GetSlotItem(ctl2->status->flags.b & 1));
                     }
-                    if (s3->unk_39C == 11) {
-                        x.hit.damage[0] >>= 2;
-                        x.hit.damage[1] >>= 2;
-                        x.hit.damage[2] >>= 2;
-                        x.hit.damage[3] >>= 2;
-                        x.hit.damage[4] >>= 2;
-                        x.hit.damage[5] >>= 2;
+                    if (ctl->weapon_type == 11) {
+                        attack.hit.damage[0] >>= 2;
+                        attack.hit.damage[1] >>= 2;
+                        attack.hit.damage[2] >>= 2;
+                        attack.hit.damage[3] >>= 2;
+                        attack.hit.damage[4] >>= 2;
+                        attack.hit.damage[5] >>= 2;
                     }
-                    Sfx_SetAttack((void *)(o), &x);
+                    Sfx_SetAttack(sfx, &attack);
                 }
             }
-            Player_StartAttackMotion(4);
-            s3->unk_3D4 = 10;
+            Player_StartGunMotion(4);
+            ctl->aim_timer = 10;
             PlayerData_GetEquipEntry()->rounds--;
-            c = Player_GetCtl();
-            if (c != 0) {
-                c->unk_3E0[0] = 0xFFFF;
-                c->unk_3E0[1] = 0xFFFF;
-                c->unk_3E0[2] = 0xFFFF;
-                c->unk_3E0[3] = 0xFFFF;
-                c->unk_3E0[4] = 0xFFFF;
-                c->unk_3E0[5] = 0xFFFF;
-                c->unk_3E0[6] = 0xFFFF;
-                c->unk_3E0[7] = 0xFFFF;
+            ctl2 = Player_GetCtlInline();
+            if (ctl2 != 0) {
+                ctl2->hit_slots[0] = 0xFFFF;
+                ctl2->hit_slots[1] = 0xFFFF;
+                ctl2->hit_slots[2] = 0xFFFF;
+                ctl2->hit_slots[3] = 0xFFFF;
+                ctl2->hit_slots[4] = 0xFFFF;
+                ctl2->hit_slots[5] = 0xFFFF;
+                ctl2->hit_slots[6] = 0xFFFF;
+                ctl2->hit_slots[7] = 0xFFFF;
             }
-            Player_PlaySeA();
+            Player_PlayGunshotSe();
         } else {
             if (Option_GetControlType() < 2) {
-                if (!(a1->x2C <= 0.5f)) {
-                    s3->unk_3D4--;
+                if (!(input->axis[11] <= 0.5f)) {
+                    ctl->aim_timer--;
                 } else {
-                    s3->unk_3D4 = 10;
+                    ctl->aim_timer = 10;
                 }
             } else {
-                s3->unk_3D4 = 10;
-                if (a1->x30 & 0x400) {
-                    s3->unk_3D4 = 0;
+                ctl->aim_timer = 10;
+                if (input->pressed & 0x400) {
+                    ctl->aim_timer = 0;
                 }
             }
-            if (s3->unk_3D4 <= 0) {
-                Player_StartAttackMotion(6);
+            if (ctl->aim_timer <= 0) {
+                Player_StartGunMotion(6);
             }
         }
     }
 }
 
-static inline ActorCtl *get_Player_HandleMagicInput(void) {
-    if (player_sbss_002022E4 == NULL) {
-        return NULL;
-    }
-    if (player_sbss_002022E4->body == NULL) {
-        return NULL;
-    }
-    return &player_sbss_002022E4->body->ctl;
-}
-
-void Player_HandleMagicInput(Actor *a, Pad *pad) {
-    ActorCtl *s;
+static void Player_HandleBowInput(Actor *actor, PlayerInput *input) {
+    ActorCtl *ctl;
     u32 mask;
-    ActorCtl *t;
+    ActorCtl *ctl2;
 
-    s = &a->body->ctl;
+    ctl = &actor->body->ctl;
     mask = (Option_GetControlType() < 2) ? 4 : 0x800;
-    if (s->unk_39C == 9) {
-        if (Inventory_HasItem(0x12) <= 0) {
-            if (s->unk_3D5 == 3) {
-                Player_StartMagicMotion(5);
+    if (ctl->weapon_type == 9) {
+        if (Inventory_CountRounds(0x12) <= 0) {
+            if (ctl->arm_state == 3) {
+                Player_StartBowMotion(5);
             }
             return;
         }
     } else {
-        if (Inventory_HasItem(0x13) <= 0) {
-            if (s->unk_3D5 == 3) {
-                Player_StartMagicMotion(5);
+        if (Inventory_CountRounds(0x13) <= 0) {
+            if (ctl->arm_state == 3) {
+                Player_StartBowMotion(5);
             }
             return;
         }
     }
-    if (s->unk_3D5 == 0) {
-        if (pad->x30 & mask) {
-            Player_StartMagicMotion(1);
+    if (ctl->arm_state == 0) {
+        if (input->pressed & mask) {
+            Player_StartBowMotion(1);
             PlayerData_GetEquipEntry()->rounds = 1;
-            Player_PlaySwingSeB();
+            Player_PlayDrawBowSe();
         }
-    } else if (s->unk_3D5 == 1) {
-        if (!(pad->x34 & mask)) {
-            Player_StartMagicMotion(2);
+    } else if (ctl->arm_state == 1) {
+        if (!(input->held & mask)) {
+            Player_StartBowMotion(2);
             PlayerData_GetEquipEntry()->rounds = 0;
         }
-    } else if (s->unk_3D5 == 3) {
-        if (!(pad->x34 & mask)) {
-            Player_StartMagicMotion(4);
+    } else if (ctl->arm_state == 3) {
+        if (!(input->held & mask)) {
+            Player_StartBowMotion(4);
             PlayerData_GetEquipEntry()->rounds = 0;
-            if (s->unk_39C == 9) {
+            if (ctl->weapon_type == 9) {
                 Inventory_Consume(0x12, 1);
             } else {
                 Inventory_Consume(0x13, 1);
             }
-            t = (ActorCtl *)get_Player_HandleMagicInput();
-            if (t != NULL) {
-                t->unk_3E0[0] = 0xFFFF;
-                t->unk_3E0[1] = 0xFFFF;
-                t->unk_3E0[2] = 0xFFFF;
-                t->unk_3E0[3] = 0xFFFF;
-                t->unk_3E0[4] = 0xFFFF;
-                t->unk_3E0[5] = 0xFFFF;
-                t->unk_3E0[6] = 0xFFFF;
-                t->unk_3E0[7] = 0xFFFF;
+            ctl2 = (ActorCtl *)Player_GetCtlInline();
+            if (ctl2 != NULL) {
+                ctl2->hit_slots[0] = 0xFFFF;
+                ctl2->hit_slots[1] = 0xFFFF;
+                ctl2->hit_slots[2] = 0xFFFF;
+                ctl2->hit_slots[3] = 0xFFFF;
+                ctl2->hit_slots[4] = 0xFFFF;
+                ctl2->hit_slots[5] = 0xFFFF;
+                ctl2->hit_slots[6] = 0xFFFF;
+                ctl2->hit_slots[7] = 0xFFFF;
             }
-            Player_PlayMagicSe();
-        } else if (Option_GetControlType() >= 2 && (pad->x30 & 0x400)) {
-            Player_StartMagicMotion(5);
+            Player_PlayBowReleaseSe();
+        } else if (Option_GetControlType() >= 2 && (input->pressed & 0x400)) {
+            Player_StartBowMotion(5);
             PlayerData_GetEquipEntry()->rounds = 0;
         }
     }
 }
 
-static inline ActorCtl *getsub_Player_DrawWeapon(void) {
-    Actor *o = player_sbss_002022E4;
+static inline ActorCtl *Player_ActorCtlInline(void) {
+    Actor *actor = player_actor;
 
-    if (o == NULL) {
+    if (actor == NULL) {
         return NULL;
     }
-    if (o->body == NULL) {
+    if (actor->body == NULL) {
         return NULL;
     }
-    return &o->body->ctl;
+    return &actor->body->ctl;
 }
 
-void Player_HandleWeaponSwitch(Actor *arg0, Arg_Player_DrawWeapon *arg1) {
-    ActorBody *h = arg0->body;
-    ActorCtl *s = &h->ctl;
-    u8 k = 0;
-    f32 f;
+static void Player_HandleMeleeInput(Actor *actor, PlayerInput *input) {
+    ActorBody *body = actor->body;
+    ActorCtl *ctl = &body->ctl;
+    u8 dir = 0;
+    f32 amount;
 
-    if (((ActorBody *)h)->ctl.attack_gauge > 0 && s->unk_3D5 == 0) {
-        f = arg1->x28;
-        if (!(f <= 0.5f)) {
-            k = 1;
-            if (!(arg1->x20 <= f)) {
-                k = 2;
+    if (body->ctl.attack_gauge > 0 && ctl->arm_state == 0) {
+        amount = input->axis[10];
+        if (!(amount <= 0.5f)) {
+            dir = 1;
+            if (!(input->axis[8] <= amount)) {
+                dir = 2;
             }
-            if (!(arg1->x24 <= f)) {
-                k = 4;
+            if (!(input->axis[9] <= amount)) {
+                dir = 4;
             }
         } else {
-            f = arg1->x2c;
-            if (!(f <= 0.5f)) {
-                k = 3;
-                if (!(arg1->x20 <= f)) {
-                    k = 2;
+            amount = input->axis[11];
+            if (!(amount <= 0.5f)) {
+                dir = 3;
+                if (!(input->axis[8] <= amount)) {
+                    dir = 2;
                 }
-                if (!(arg1->x24 <= f)) {
-                    k = 4;
+                if (!(input->axis[9] <= amount)) {
+                    dir = 4;
                 }
             } else {
-                if (!(arg1->x20 <= 0.5f)) {
-                    k = 2;
+                if (!(input->axis[8] <= 0.5f)) {
+                    dir = 2;
                 }
-                if (!(arg1->x24 <= 0.5f)) {
-                    k = 4;
+                if (!(input->axis[9] <= 0.5f)) {
+                    dir = 4;
                 }
             }
         }
-        if ((u8)k == 0) {
-            s->unk_3CC = k;
-            s->unk_3D6.f.b6 = 0;
-            s->unk_3D6.f.b4 = 0;
+        if ((u8)dir == 0) {
+            ctl->attack_input = dir;
+            ctl->attack_held = 0;
+            ctl->unk_3D6_4 = 0;
             return;
         }
-        if (s->unk_3D6.f.b4 == 0 && (u8)k != s->unk_3CC) {
-            s->unk_3CC = k;
-            s->unk_3D6.f.b6 = 0;
+        if (ctl->unk_3D6_4 == 0 && (u8)dir != ctl->attack_input) {
+            ctl->attack_input = dir;
+            ctl->attack_held = 0;
         } else {
-            s->unk_3CC = k;
-            s->unk_3D6.f.b6 = 1;
-            s->unk_3D6.f.b4 = 0;
+            ctl->attack_input = dir;
+            ctl->attack_held = 1;
+            ctl->unk_3D6_4 = 0;
         }
-        if (s->unk_3D6.f.b6 == 0) {
-            ActorCtl *p = getsub_Player_DrawWeapon();
+        if (ctl->attack_held == 0) {
+            ActorCtl *ctl2 = Player_ActorCtlInline();
 
-            if (p != NULL) {
-                p->unk_3E0[0] = 0xFFFF;
-                p->unk_3E0[1] = 0xFFFF;
-                p->unk_3E0[2] = 0xFFFF;
-                p->unk_3E0[3] = 0xFFFF;
-                p->unk_3E0[4] = 0xFFFF;
-                p->unk_3E0[5] = 0xFFFF;
-                p->unk_3E0[6] = 0xFFFF;
-                p->unk_3E0[7] = 0xFFFF;
+            if (ctl2 != NULL) {
+                ctl2->hit_slots[0] = 0xFFFF;
+                ctl2->hit_slots[1] = 0xFFFF;
+                ctl2->hit_slots[2] = 0xFFFF;
+                ctl2->hit_slots[3] = 0xFFFF;
+                ctl2->hit_slots[4] = 0xFFFF;
+                ctl2->hit_slots[5] = 0xFFFF;
+                ctl2->hit_slots[6] = 0xFFFF;
+                ctl2->hit_slots[7] = 0xFFFF;
             }
-            Player_PlaySwitchSe(k);
-            s->attack_gauge_timer = 0;
-            s->attack_gauge--;
-            Player_StartSwitchMotion(k);
+            Player_PlayMeleeSwingSe(dir);
+            ctl->attack_gauge_timer = 0;
+            ctl->attack_gauge--;
+            Player_StartMeleeMotion(dir);
         }
     }
 }
 
-/* Warning: Gap in callee-saved word stack region.
- * Saved: [0x0, 0x10, 0x14, 0x18, 0x1c, 0x20, 0x24], gap at: 0x8. */
+f32 Player_CalcMoveSpeed(Actor *actor) {
+    f32 speed;
+    s32 overweight;
+    s32 gravity;
+    ActorBody *body;
+    ActorCtl *ctl;
 
-f32 Player_CalcMoveSpeed(Actor *arg0) {
-    f32 var_f20;
-    s32 temp_v0;
-    s32 temp_v0_2;
-    ActorBody *temp_v1;
-    ActorCtl *p;
-
-    temp_v1 = arg0->body;
-    p = &temp_v1->ctl;
-    var_f20 = 1.0f;
-    if ((((u64)((s64)temp_v1->ctl.unk_3A1.b << 0x38) >> 0x3F) != 0) &&
-            (Player_GetEquipEffect(0x10, NULL, 0, 1) == 0)) {
-        var_f20 = 0.5f;
+    body = actor->body;
+    ctl = &body->ctl;
+    speed = 1.0f;
+    if (body->ctl.in_water && (Player_GetEquipEffect(0x10, NULL, 0, 1) == 0)) {
+        speed = 0.5f;
     }
-    if ((p->unk_3BF == 7) && !(var_f20 <= 0.5f)) {
-        var_f20 = 0.5f;
+    if ((ctl->surface == 7) && !(speed <= 0.5f)) {
+        speed = 0.5f;
     }
-    if (!(D_00222A54[0] & 1)) {
-        temp_v0 = Player_GetOverweightStage();
-        if (temp_v0 >= 2) {
-            if (!(var_f20 <= 0.33333334f)) {
-                var_f20 = 0.33333334f;
+    if (!game_settings.no_overweight) {
+        overweight = Player_GetOverweightStage();
+        if (overweight >= 2) {
+            if (!(speed <= 0.33333334f)) {
+                speed = 0.33333334f;
             }
-        } else if ((temp_v0 == 1) && !(var_f20 <= 0.6666667f)) {
-            var_f20 = 0.6666667f;
+        } else if ((overweight == 1) && !(speed <= 0.6666667f)) {
+            speed = 0.6666667f;
         }
     }
-    temp_v0_2 = PlayerData_GetStatusLevel(3);
-    if (temp_v0_2 >= 2) {
-        if (!(var_f20 <= 0.33333334f)) {
-            var_f20 = 0.33333334f;
+    gravity = PlayerData_GetStatusLevel(3);
+    if (gravity >= 2) {
+        if (!(speed <= 0.33333334f)) {
+            speed = 0.33333334f;
         }
-    } else if ((temp_v0_2 == 1) && !(var_f20 <= 0.6666667f)) {
-        var_f20 = 0.6666667f;
+    } else if ((gravity == 1) && !(speed <= 0.6666667f)) {
+        speed = 0.6666667f;
     }
-    return var_f20;
+    return speed;
 }
 
-static inline f32 spd(ActorCtl *a) {
-    f32 k;
+static inline f32 Player_PitchStepInline(ActorCtl *ctl) {
+    f32 scale;
 
-    if (a->status->status[6] != 0) {
-        k = 0.5f;
+    if (ctl->status->status[6] != 0) {
+        scale = 0.5f;
     } else {
-        k = 1.0f;
+        scale = 1.0f;
     }
-    return 0.06981317f * k;
+    return 0.06981317f * scale;
 }
 
-void Player_ReadStick(Actor *arg0, In_Player_ReadStick *in) {
+static void Player_UpdatePitch(Actor *actor, PlayerInput *input) {
     f32 mag;
-    f32 acc;
-    ActorCtl *a;
-    s32 on;
+    f32 delta;
+    ActorCtl *ctl;
+    s32 held;
     f32 sign;
 
-    on = 0;
-    a = &arg0->body->ctl;
-    acc = 0.0f;
+    held = 0;
+    ctl = &actor->body->ctl;
+    delta = 0.0f;
     mag = 1.0f;
     if ((Option_GetControlType() & 0xFF) >= 2) {
-        if (in->btn & 4) {
+        if (input->held & 4) {
             mag = 0.64000005f;
-            on = 1;
+            held = 1;
         }
-    } else if (in->y > acc && in->x > acc) {
+    } else if (input->axis[7] > delta && input->axis[6] > delta) {
         f32 t;
 
-        mag = in->y * in->y;
-        t = in->x * in->x;
-        on = 1;
+        mag = input->axis[7] * input->axis[7];
+        t = input->axis[6] * input->axis[6];
+        held = 1;
         mag = (t < mag) ? mag : t;
     }
-    if (on != 0) {
-        if (!(a->unk_3A0.b & 1)) {
+    if (held != 0) {
+        if (!ctl->free_move) {
             sign = 1.0f;
-            if (a->body->rot.x > 0.0f) {
+            if (ctl->body->rot.x > 0.0f) {
                 sign = -1.0f;
             }
-            acc += mag * sign * spd(a);
-            a->body->rot.x += acc * a->unk_42C;
-            if (a->body->rot.x * sign > 0.0f) {
-                a->body->rot.x = 0.0f;
+            delta += mag * sign * Player_PitchStepInline(ctl);
+            ctl->body->rot.x += delta * ctl->turn_speed;
+            if (ctl->body->rot.x * sign > 0.0f) {
+                ctl->body->rot.x = 0.0f;
             }
         }
     } else {
-        if (in->y > 0.1f) {
-            acc -= 0.4f * spd(a);
+        if (input->axis[7] > 0.1f) {
+            delta -= 0.4f * Player_PitchStepInline(ctl);
         }
-        if (in->x > 0.1f) {
-            acc += 0.4f * spd(a);
+        if (input->axis[6] > 0.1f) {
+            delta += 0.4f * Player_PitchStepInline(ctl);
         }
-        a->body->rot.x += acc * a->unk_42C;
+        ctl->body->rot.x += delta * ctl->turn_speed;
     }
 }
 
-void Player_UpdateHeadBob(Actor *a) {
-    ActorCtl *p;
-    Vec v;
+void Player_UpdateHeadBob(Actor *actor) {
+    ActorCtl *ctl;
+    Vec vel;
     f32 x;
 
-    p = &a->body->ctl;
-    sceVu0CopyVector(&v, &p->unk_50);
-    v.y = 0.0f;
-    x = sqrtf(sceVu0InnerProduct(&v, &v));
-    p->unk_454 = p->unk_380;
-    if (x <= 100.0f && fabsf(p->unk_380) < 0.2f) {
-        p->unk_384 = 0.0f;
-        p->unk_388 = 0.0f;
-        p->unk_380 = 0.0f;
-        p->unk_38C = 0;
-        p->unk_3A2.f.b2 = 0;
+    ctl = &actor->body->ctl;
+    sceVu0CopyVector(&vel, &ctl->velocity);
+    vel.y = 0.0f;
+    x = sqrtf(sceVu0InnerProduct(&vel, &vel));
+    ctl->prev_bob = ctl->bob;
+    if (x <= 100.0f && fabsf(ctl->bob) < 0.2f) {
+        ctl->bob_pos = 0.0f;
+        ctl->bob_vel = 0.0f;
+        ctl->bob = 0.0f;
+        ctl->bob_phase = 0;
+        ctl->step_se_played = 0;
         return;
     }
-    p->unk_384 *= 0.5f;
-    p->unk_388 *= 0.5f;
-    if (p->unk_3A1.f.b5) {
-        x = WRAP(0.3f * p->unk_38C);
+    ctl->bob_pos *= 0.5f;
+    ctl->bob_vel *= 0.5f;
+    if (ctl->running) {
+        x = WRAP(0.3f * ctl->bob_phase);
     } else {
-        x = WRAP(0.2f * p->unk_38C);
+        x = WRAP(0.2f * ctl->bob_phase);
     }
-    p->unk_388 += 0.5f * sinf(x);
-    p->unk_384 += p->unk_388;
-    p->unk_38C++;
-    p->unk_380 = Option_GetMoveEffect() ? p->unk_384 : 0.0f;
-    if (!(p->unk_384 <= 1.5f)) {
-        if (!p->unk_3A2.f.b2) {
-            Player_PlayMoveSe(p->unk_3A1.f.b7 ? 0x10 : p->unk_3BF, p->unk_3A1.f.b5);
+    ctl->bob_vel += 0.5f * sinf(x);
+    ctl->bob_pos += ctl->bob_vel;
+    ctl->bob_phase++;
+    ctl->bob = Option_GetMoveEffect() ? ctl->bob_pos : 0.0f;
+    if (!(ctl->bob_pos <= 1.5f)) {
+        if (!ctl->step_se_played) {
+            Player_PlayFootstepSe(ctl->in_water ? 0x10 : ctl->surface, ctl->running);
         }
-        p->unk_3A2.f.b2 = 1;
+        ctl->step_se_played = 1;
     } else {
-        p->unk_3A2.f.b2 = 0;
+        ctl->step_se_played = 0;
     }
 }
 
-void Player_UpdateWalk(Actor *a, f32 *in) {
-    Vec v90;
-    Vec v80;
-    Vec v70;
-    Vec v60;
-    ActorCtl *p;
-    s32 n;
-    f32 d;
-    f32 y;
-    f32 sc;
+static void Player_UpdateWalk(Actor *actor, PlayerInput *input) {
+    Vec fwd_slow;
+    Vec fwd_fast;
+    Vec side_slow;
+    Vec side_fast;
+    ActorCtl *ctl;
+    s32 step;
+    f32 speed;
+    f32 vel_y;
+    f32 scale;
     f32 yaw;
     f32 pitch;
-    f32 t;
-    f32 u;
-    ActorBody *q;
+    f32 max_speed;
+    f32 base_speed;
+    ActorBody *body;
 
     yaw = 0.0f;
-    p = &a->body->ctl;
+    ctl = &actor->body->ctl;
     pitch = 0.0f;
-    if (!(in[2] <= 0.2f) || !(in[3] <= 0.2f)) {
-        n = 0;
-        if (!(in[2] < 1.0f) && p->unk_3CD == 0) {
-            n -= 2;
-        } else if (!(in[2] <= 0.2f)) {
-            n -= 1;
+    if (!(input->axis[2] <= 0.2f) || !(input->axis[3] <= 0.2f)) {
+        step = 0;
+        if (!(input->axis[2] < 1.0f) && ctl->attack_kind == 0) {
+            step -= 2;
+        } else if (!(input->axis[2] <= 0.2f)) {
+            step -= 1;
         }
-        if (!(in[3] < 1.0f) && p->unk_3CD == 0) {
-            n += 2;
-        } else if (!(in[3] <= 0.2f)) {
-            n += 1;
+        if (!(input->axis[3] < 1.0f) && ctl->attack_kind == 0) {
+            step += 2;
+        } else if (!(input->axis[3] <= 0.2f)) {
+            step += 1;
         }
-        switch (func_00120570(n)) {
+        switch (func_00120570(step)) {
         case 0:
-            in[3] = 0.0f;
-            in[2] = 0.0f;
+            input->axis[3] = 0.0f;
+            input->axis[2] = 0.0f;
             break;
         case 1:
-            sceVu0ScaleVector(&v90, (Vec *)((u8 *)p->body + 0x80), n > 0 ? 60.000004f : -75.0f);
-            sceVu0AddVector(&p->unk_50, &v90, &p->unk_50);
+            sceVu0ScaleVector(&fwd_slow, &ctl->body->m.m[2], step > 0 ? 60.000004f : -75.0f);
+            sceVu0AddVector(&ctl->velocity, &fwd_slow, &ctl->velocity);
             break;
         case 2:
-            sceVu0ScaleVector(&v80, (Vec *)((u8 *)p->body + 0x80), n > 0 ? 100.0f : -250.0f);
-            sceVu0AddVector(&p->unk_50, &v80, &p->unk_50);
-            p->unk_3A1.f.b5 = 1;
+            sceVu0ScaleVector(&fwd_fast, &ctl->body->m.m[2], step > 0 ? 100.0f : -250.0f);
+            sceVu0AddVector(&ctl->velocity, &fwd_fast, &ctl->velocity);
+            ctl->running = 1;
             break;
         }
     }
-    if (!(in[5] <= 0.2f) || !(in[4] <= 0.2f)) {
-        n = 0;
-        if (!(in[5] <= 0.4f) && p->unk_3CD == 0) {
-            n -= 2;
-        } else if (!(in[5] <= 0.2f)) {
-            n -= 1;
+    if (!(input->axis[5] <= 0.2f) || !(input->axis[4] <= 0.2f)) {
+        step = 0;
+        if (!(input->axis[5] <= 0.4f) && ctl->attack_kind == 0) {
+            step -= 2;
+        } else if (!(input->axis[5] <= 0.2f)) {
+            step -= 1;
         }
-        if (!(in[4] <= 0.4f) && p->unk_3CD == 0) {
-            n += 2;
-        } else if (!(in[4] <= 0.2f)) {
-            n += 1;
+        if (!(input->axis[4] <= 0.4f) && ctl->attack_kind == 0) {
+            step += 2;
+        } else if (!(input->axis[4] <= 0.2f)) {
+            step += 1;
         }
-        sc = n >= 0 ? 1.0f : -1.0f;
-        switch (func_00120570(n)) {
+        scale = step >= 0 ? 1.0f : -1.0f;
+        switch (func_00120570(step)) {
         case 0:
-            in[4] = 0.0f;
-            in[5] = 0.0f;
+            input->axis[4] = 0.0f;
+            input->axis[5] = 0.0f;
             break;
         case 1:
-            sceVu0ScaleVector(&v70, (Vec *)((u8 *)p->body + 0x60),
-                    sc * (0.6f * (100.0f * (p->status->status[6] ? 0.5f : 1.0f))));
-            sceVu0AddVector(&p->unk_50, &v70, &p->unk_50);
+            sceVu0ScaleVector(&side_slow, &ctl->body->m.m[0],
+                    scale * (0.6f * (100.0f * (ctl->status->status[6] ? 0.5f : 1.0f))));
+            sceVu0AddVector(&ctl->velocity, &side_slow, &ctl->velocity);
             break;
         case 2:
-            sceVu0ScaleVector(&v60, (Vec *)((u8 *)p->body + 0x60),
-                    sc * (100.0f * (p->status->status[6] ? 0.5f : 1.0f)));
-            sceVu0AddVector(&p->unk_50, &v60, &p->unk_50);
-            p->unk_3A1.f.b5 = 1;
+            sceVu0ScaleVector(&side_fast, &ctl->body->m.m[0],
+                    scale * (100.0f * (ctl->status->status[6] ? 0.5f : 1.0f)));
+            sceVu0AddVector(&ctl->velocity, &side_fast, &ctl->velocity);
+            ctl->running = 1;
             break;
         }
     }
-    if (!(in[0] <= 0.2f) && in[1] <= 0.2f) {
-        yaw += in[0] * (0.0488692187f * (p->status->status[6] ? 0.5f : 1.0f));
+    if (!(input->axis[0] <= 0.2f) && input->axis[1] <= 0.2f) {
+        yaw += input->axis[0] * (0.0488692187f * (ctl->status->status[6] ? 0.5f : 1.0f));
     }
-    if (!(in[1] <= 0.2f) && in[0] <= 0.2f) {
-        yaw -= in[1] * (0.0488692187f * (p->status->status[6] ? 0.5f : 1.0f));
+    if (!(input->axis[1] <= 0.2f) && input->axis[0] <= 0.2f) {
+        yaw -= input->axis[1] * (0.0488692187f * (ctl->status->status[6] ? 0.5f : 1.0f));
     }
-    sc = Player_CalcMoveSpeed(a);
-    y = p->unk_50.y;
-    p->unk_50.y = 0.0f;
-    d = sqrtf(sceVu0InnerProduct(&p->unk_50, &p->unk_50));
-    if (d < 40.0f) {
-        sceVu0CopyVector(&p->unk_50, &zero_vec_003139A0);
+    scale = Player_CalcMoveSpeed(actor);
+    vel_y = ctl->velocity.y;
+    ctl->velocity.y = 0.0f;
+    speed = sqrtf(sceVu0InnerProduct(&ctl->velocity, &ctl->velocity));
+    if (speed < 40.0f) {
+        sceVu0CopyVector(&ctl->velocity, &vec_zero);
     }
-    p->unk_428 = Lerpf(p->unk_428, p->unk_3A1.f.b5 ? 0.8f * sc : 0.5f * sc, 0.2f);
-    u = 600.0f * (p->status->status[6] ? 0.5f : 1.0f);
-    t = p->unk_428 * u;
-    if (!(d <= t)) {
-        sceVu0ScaleVector(&p->unk_50, &p->unk_50, t / d);
+    ctl->move_speed = Lerpf(ctl->move_speed, ctl->running ? 0.8f * scale : 0.5f * scale, 0.2f);
+    base_speed = 600.0f * (ctl->status->status[6] ? 0.5f : 1.0f);
+    max_speed = ctl->move_speed * base_speed;
+    if (!(speed <= max_speed)) {
+        sceVu0ScaleVector(&ctl->velocity, &ctl->velocity, max_speed / speed);
     }
-    if (in[2] <= 0.05f && in[3] <= 0.05f && in[5] <= 0.05f && in[4] <= 0.05f) {
-        sceVu0ScaleVector(&p->unk_50, &p->unk_50, 0.64000005f);
+    if (input->axis[2] <= 0.05f && input->axis[3] <= 0.05f && input->axis[5] <= 0.05f &&
+            input->axis[4] <= 0.05f) {
+        sceVu0ScaleVector(&ctl->velocity, &ctl->velocity, 0.64000005f);
     }
-    p->unk_50.y = y;
-    sc = (p->unk_3CD == 0) ? sc : 0.5f * sc;
-    p->unk_42C = Lerpf(p->unk_42C, sc, 0.2f);
-    q = p->body;
-    q->rot.x += pitch * p->unk_42C;
-    q = p->body;
-    q->rot.y += yaw * p->unk_42C;
-    Player_UpdateHeadBob(a);
-    p->d4 = 1;
-    p->g7 = 0;
-    p->d0 = 0;
+    ctl->velocity.y = vel_y;
+    scale = (ctl->attack_kind == 0) ? scale : 0.5f * scale;
+    ctl->turn_speed = Lerpf(ctl->turn_speed, scale, 0.2f);
+    body = ctl->body;
+    body->rot.x += pitch * ctl->turn_speed;
+    body = ctl->body;
+    body->rot.y += yaw * ctl->turn_speed;
+    Player_UpdateHeadBob(actor);
+    ctl->unk_39D_4 = 1;
+    ctl->air_time = 0;
+    ctl->air_level_time = 0;
 }
 
-static inline f32 mu(f32 a, f32 b) {
+static inline f32 Player_MulInline(f32 a, f32 b) {
     return a * b;
 }
 
-void Player_UpdateTurn(Actor *arg0, f32 *a) {
-    Vec t0;
-    Vec t1;
-    Vec t2;
-    Vec t3;
-    ActorCtl *s;
-    f32 k;
-    f32 sv;
-    f32 len;
-    f32 f;
-    f32 r;
+static void Player_UpdateAir(Actor *actor, PlayerInput *input) {
+    Vec push_fwd;
+    Vec push_back;
+    Vec push_left;
+    Vec push_right;
+    ActorCtl *ctl;
+    f32 scale;
+    f32 vel_y;
+    f32 speed;
+    f32 amount;
+    f32 rate;
 
-    s = &arg0->body->ctl;
-    if (s->g7 < 0x3F) {
-        s->g7++;
+    ctl = &actor->body->ctl;
+    if (ctl->air_time < 0x3F) {
+        ctl->air_time++;
     }
-    if (s->g7 == 10) {
-        Player_PlayLandSe();
+    if (ctl->air_time == 10) {
+        Player_PlayFallSe();
     }
-    if (s->g7 < 4) {
-        if (a[2] > 0.0f) {
-            sceVu0ScaleVector(&t0, &s->body->m.m[2], 0.2f * (250.0f * -a[2]));
-            sceVu0AddVector(&s->unk_50, &t0, &s->unk_50);
+    if (ctl->air_time < 4) {
+        if (input->axis[2] > 0.0f) {
+            sceVu0ScaleVector(&push_fwd, &ctl->body->m.m[2], 0.2f * (250.0f * -input->axis[2]));
+            sceVu0AddVector(&ctl->velocity, &push_fwd, &ctl->velocity);
         }
-        if (a[3] > 0.0f) {
-            sceVu0ScaleVector(&t1, &s->body->m.m[2], 0.2f * (100.0f * a[3]));
-            sceVu0AddVector(&s->unk_50, &t1, &s->unk_50);
+        if (input->axis[3] > 0.0f) {
+            sceVu0ScaleVector(&push_back, &ctl->body->m.m[2], 0.2f * (100.0f * input->axis[3]));
+            sceVu0AddVector(&ctl->velocity, &push_back, &ctl->velocity);
         }
-        if (a[5] > 0.0f) {
-            k = s->status->status[6] ? 0.5f : 1.0f;
-            sceVu0ScaleVector(&t2, &s->body->m.m[0], 0.2f * (-a[5] * (100.0f * k)));
-            sceVu0AddVector(&s->unk_50, &t2, &s->unk_50);
+        if (input->axis[5] > 0.0f) {
+            scale = ctl->status->status[6] ? 0.5f : 1.0f;
+            sceVu0ScaleVector(
+                    &push_left, &ctl->body->m.m[0], 0.2f * (-input->axis[5] * (100.0f * scale)));
+            sceVu0AddVector(&ctl->velocity, &push_left, &ctl->velocity);
         }
-        if (a[4] > 0.0f) {
-            k = s->status->status[6] ? 0.5f : 1.0f;
-            sceVu0ScaleVector(&t3, &s->body->m.m[0], 0.2f * (a[4] * (100.0f * k)));
-            sceVu0AddVector(&s->unk_50, &t3, &s->unk_50);
+        if (input->axis[4] > 0.0f) {
+            scale = ctl->status->status[6] ? 0.5f : 1.0f;
+            sceVu0ScaleVector(
+                    &push_right, &ctl->body->m.m[0], 0.2f * (input->axis[4] * (100.0f * scale)));
+            sceVu0AddVector(&ctl->velocity, &push_right, &ctl->velocity);
         }
     }
-    if (a[0] > 0.0f) {
-        k = s->status->status[6] ? 0.5f : 1.0f;
-        s->body->rot.y = s->body->rot.y + 0.3f * (a[0] * (0.0488692187f * k));
+    if (input->axis[0] > 0.0f) {
+        scale = ctl->status->status[6] ? 0.5f : 1.0f;
+        ctl->body->rot.y = ctl->body->rot.y + 0.3f * (input->axis[0] * (0.0488692187f * scale));
     }
-    if (a[1] > 0.0f) {
-        k = s->status->status[6] ? 0.5f : 1.0f;
-        s->body->rot.y = s->body->rot.y - 0.3f * (a[1] * (0.0488692187f * k));
+    if (input->axis[1] > 0.0f) {
+        scale = ctl->status->status[6] ? 0.5f : 1.0f;
+        ctl->body->rot.y = ctl->body->rot.y - 0.3f * (input->axis[1] * (0.0488692187f * scale));
     }
-    sv = s->unk_50.y;
-    s->unk_50.y = 0.0f;
-    sceVu0ScaleVector(&s->unk_50, &s->unk_50, 0.640000045f);
-    len = sceVu0InnerProduct(&s->unk_50, &s->unk_50);
-    s->unk_50.y = sv;
-    len = sqrtf(len);
-    if (fabsf(s->body->rot.x) < 0.0872664675f) {
-        if (s->d0 > 3) {
-            f = len / 1000.0f;
-            f = f > 1.0f ? 1.0f : f;
-            r = s->unk_50.y > 0.0f ? 0.05f : 0.01f;
-            s->unk_3A4 = s->unk_3A4 + mu((-0.7853982f - s->unk_3A4) * r, f);
-            s->d0 = 5;
+    vel_y = ctl->velocity.y;
+    ctl->velocity.y = 0.0f;
+    sceVu0ScaleVector(&ctl->velocity, &ctl->velocity, 0.640000045f);
+    speed = sceVu0InnerProduct(&ctl->velocity, &ctl->velocity);
+    ctl->velocity.y = vel_y;
+    speed = sqrtf(speed);
+    if (fabsf(ctl->body->rot.x) < 0.0872664675f) {
+        if (ctl->air_level_time > 3) {
+            amount = speed / 1000.0f;
+            amount = amount > 1.0f ? 1.0f : amount;
+            rate = ctl->velocity.y > 0.0f ? 0.05f : 0.01f;
+            ctl->fall_pitch = ctl->fall_pitch +
+                              Player_MulInline((-0.7853982f - ctl->fall_pitch) * rate, amount);
+            ctl->air_level_time = 5;
         }
-        s->d0++;
+        ctl->air_level_time++;
     } else {
-        s->unk_3A4 *= 0.8f;
-        s->d0 = 0;
+        ctl->fall_pitch *= 0.8f;
+        ctl->air_level_time = 0;
     }
-    s->d4 = 0;
+    ctl->unk_39D_4 = 0;
 }
 
-void Player_UpdateFall(Actor *a, In_Player_UpdateFall *in, f32 dt) {
-    ActorCtl *p;
-    Vec t0;
-    Vec t1;
-    Vec t2;
-    Vec t3;
-    Vec t4;
-    Vec t5;
-    Vec t6;
-    Vec t7;
-    f32 m;
+static void Player_UpdateFreeMove(Actor *actor, PlayerInput *input, f32 dt) {
+    ActorCtl *ctl;
+    Vec undo_step;
+    Vec step;
+    Vec push_fwd;
+    Vec push_back;
+    Vec push_left;
+    Vec push_left_slow;
+    Vec push_right;
+    Vec push_right_slow;
+    f32 amount;
 
-    p = &a->body->ctl;
-    sceVu0ScaleVector(&t0, &p->unk_50, -dt);
-    sceVu0AddVector(&p->pos, &t0, &p->pos);
-    p->unk_50.y = p->unk_50.y - 3920.0f * dt;
-    sceVu0ScaleVector(&p->unk_50, &p->unk_50, 0.9f);
-    if (sqrtf(sceVu0InnerProduct(&p->unk_50, &p->unk_50)) < 50.0f) {
-        sceVu0CopyVector(&p->unk_50, &zero_vec_003139A0);
+    ctl = &actor->body->ctl;
+    sceVu0ScaleVector(&undo_step, &ctl->velocity, -dt);
+    sceVu0AddVector(&ctl->pos, &undo_step, &ctl->pos);
+    ctl->velocity.y = ctl->velocity.y - 3920.0f * dt;
+    sceVu0ScaleVector(&ctl->velocity, &ctl->velocity, 0.9f);
+    if (sqrtf(sceVu0InnerProduct(&ctl->velocity, &ctl->velocity)) < 50.0f) {
+        sceVu0CopyVector(&ctl->velocity, &vec_zero);
     }
-    sceVu0ScaleVector(&t1, &p->unk_50, dt);
-    sceVu0AddVector(&p->pos, &t1, &p->pos);
-    if (in->x8 > 0.0f) {
-        sceVu0ScaleVector(&t2, &p->body->m.m[2], 250.0f * -in->x8);
-        sceVu0AddVector(&p->unk_50, &t2, &p->unk_50);
+    sceVu0ScaleVector(&step, &ctl->velocity, dt);
+    sceVu0AddVector(&ctl->pos, &step, &ctl->pos);
+    if (input->axis[2] > 0.0f) {
+        sceVu0ScaleVector(&push_fwd, &ctl->body->m.m[2], 250.0f * -input->axis[2]);
+        sceVu0AddVector(&ctl->velocity, &push_fwd, &ctl->velocity);
     }
-    if (in->xC > 0.0f) {
-        sceVu0ScaleVector(&t3, &p->body->m.m[2], 100.0f * in->xC);
-        sceVu0AddVector(&p->unk_50, &t3, &p->unk_50);
+    if (input->axis[3] > 0.0f) {
+        sceVu0ScaleVector(&push_back, &ctl->body->m.m[2], 100.0f * input->axis[3]);
+        sceVu0AddVector(&ctl->velocity, &push_back, &ctl->velocity);
     }
-    if (in->x0 > 0.0f) {
-        p->body->rot.y += in->x0 * (0.048869219f * (p->status->status[6] ? 0.5f : 1.0f));
+    if (input->axis[0] > 0.0f) {
+        ctl->body->rot.y +=
+                input->axis[0] * (0.048869219f * (ctl->status->status[6] ? 0.5f : 1.0f));
     }
-    if (in->x4 > 0.0f) {
-        p->body->rot.y -= in->x4 * (0.048869219f * (p->status->status[6] ? 0.5f : 1.0f));
+    if (input->axis[1] > 0.0f) {
+        ctl->body->rot.y -=
+                input->axis[1] * (0.048869219f * (ctl->status->status[6] ? 0.5f : 1.0f));
     }
-    if (in->x14 > 0.0f) {
-        if (in->x14 > 0.4f) {
-            sceVu0ScaleVector(
-                    &t4, &p->body->m.m[0], -1.0f * (100.0f * (p->status->status[6] ? 0.5f : 1.0f)));
-            sceVu0AddVector(&p->unk_50, &t4, &p->unk_50);
+    if (input->axis[5] > 0.0f) {
+        if (input->axis[5] > 0.4f) {
+            sceVu0ScaleVector(&push_left, &ctl->body->m.m[0],
+                    -1.0f * (100.0f * (ctl->status->status[6] ? 0.5f : 1.0f)));
+            sceVu0AddVector(&ctl->velocity, &push_left, &ctl->velocity);
         } else {
-            sceVu0ScaleVector(
-                    &t5, &p->body->m.m[0], -0.5f * (100.0f * (p->status->status[6] ? 0.5f : 1.0f)));
-            sceVu0AddVector(&p->unk_50, &t5, &p->unk_50);
+            sceVu0ScaleVector(&push_left_slow, &ctl->body->m.m[0],
+                    -0.5f * (100.0f * (ctl->status->status[6] ? 0.5f : 1.0f)));
+            sceVu0AddVector(&ctl->velocity, &push_left_slow, &ctl->velocity);
         }
     }
-    if (in->x10 > 0.0f) {
-        if (in->x10 > 0.4f) {
-            sceVu0ScaleVector(&t6, &p->body->m.m[0], 100.0f * (p->status->status[6] ? 0.5f : 1.0f));
-            sceVu0AddVector(&p->unk_50, &t6, &p->unk_50);
+    if (input->axis[4] > 0.0f) {
+        if (input->axis[4] > 0.4f) {
+            sceVu0ScaleVector(&push_right, &ctl->body->m.m[0],
+                    100.0f * (ctl->status->status[6] ? 0.5f : 1.0f));
+            sceVu0AddVector(&ctl->velocity, &push_right, &ctl->velocity);
         } else {
-            sceVu0ScaleVector(
-                    &t7, &p->body->m.m[0], 0.5f * (100.0f * (p->status->status[6] ? 0.5f : 1.0f)));
-            sceVu0AddVector(&p->unk_50, &t7, &p->unk_50);
+            sceVu0ScaleVector(&push_right_slow, &ctl->body->m.m[0],
+                    0.5f * (100.0f * (ctl->status->status[6] ? 0.5f : 1.0f)));
+            sceVu0AddVector(&ctl->velocity, &push_right_slow, &ctl->velocity);
         }
     }
-    p->unk_3A4 *= 0.5f;
-    if (in->x1C > 0.0f && in->x18 > 0.0f) {
-        m = in->x18 < in->x1C ? in->x18 : in->x1C;
-        p->unk_50.y += 200.0f * m;
+    ctl->fall_pitch *= 0.5f;
+    if (input->axis[7] > 0.0f && input->axis[6] > 0.0f) {
+        amount = input->axis[6] < input->axis[7] ? input->axis[6] : input->axis[7];
+        ctl->velocity.y += 200.0f * amount;
     }
-    if (in->x14 > 0.0f && in->x10 > 0.0f) {
-        m = in->x10 < in->x14 ? in->x10 : in->x14;
-        p->unk_50.y += -200.0f * m;
+    if (input->axis[5] > 0.0f && input->axis[4] > 0.0f) {
+        amount = input->axis[4] < input->axis[5] ? input->axis[4] : input->axis[5];
+        ctl->velocity.y += -200.0f * amount;
     }
-    p->g7 = 0;
+    ctl->air_time = 0;
 }
 
-void Player_UpdateSlide(Actor *a, In_Player_UpdateFall *in, f32 dt) {
-    Vec c;
-    Vec n;
-    Vec t0;
-    Vec t1;
-    Vec t2;
-    Vec t3;
-    Vec t4;
-    Vec t5;
-    Vec t6;
-    Vec t7;
-    Vec t8;
-    Vec t9;
-    Vec t10;
-    Vec t11;
-    ActorCtl *p;
-    u8 k;
+static void Player_UpdateClimb(Actor *actor, PlayerInput *input, f32 dt) {
+    Vec cross;
+    Vec fwd;
+    Vec undo_step;
+    Vec step;
+    Vec push_off;
+    Vec push_up;
+    Vec push_in;
+    Vec push_up_slow;
+    Vec push_in_slow;
+    Vec push_hold;
+    Vec push_left;
+    Vec push_right;
+    Vec push_left_turn;
+    Vec push_right_turn;
+    ActorCtl *ctl;
+    u8 type;
 
-    p = &a->body->ctl;
-    if (p->e6 < 0x3F) {
-        p->e6++;
+    ctl = &actor->body->ctl;
+    if (ctl->climb_time < 0x3F) {
+        ctl->climb_time++;
     }
-    if (!(p->e6 < 15)) {
-        sceVu0ScaleVector(&t0, &p->unk_50, -dt);
-        sceVu0AddVector(&p->pos, &t0, &p->pos);
-        p->unk_50.y = p->unk_50.y - 3920.0f * dt;
-        sceVu0ScaleVector(&p->unk_50, &p->unk_50, 0.5f);
-        sceVu0ScaleVector(&t1, &p->unk_50, dt);
-        sceVu0AddVector(&p->pos, &t1, &p->pos);
+    if (!(ctl->climb_time < 15)) {
+        sceVu0ScaleVector(&undo_step, &ctl->velocity, -dt);
+        sceVu0AddVector(&ctl->pos, &undo_step, &ctl->pos);
+        ctl->velocity.y = ctl->velocity.y - 3920.0f * dt;
+        sceVu0ScaleVector(&ctl->velocity, &ctl->velocity, 0.5f);
+        sceVu0ScaleVector(&step, &ctl->velocity, dt);
+        sceVu0AddVector(&ctl->pos, &step, &ctl->pos);
     }
-    if (p->e12) {
-        if (p->e6 < 10) {
-            sceVu0ScaleVector(&t2, &player_bss_004B4D00, 120.0f);
-            sceVu0AddVector(&p->unk_50, &t2, &p->unk_50);
-            sceVu0ScaleVector(&t3, &matrix_from_data_001F2140, 150.0f);
-            sceVu0AddVector(&p->unk_50, &t3, &p->unk_50);
-        } else if (p->e6 < 0x30) {
-            sceVu0ScaleVector(&t4, &player_bss_004B4D00, -200.0f);
-            sceVu0AddVector(&p->unk_50, &t4, &p->unk_50);
-            sceVu0ScaleVector(&t5, &matrix_from_data_001F2140, 100.0f);
-            sceVu0AddVector(&p->unk_50, &t5, &p->unk_50);
+    if (ctl->unk_39F_4) {
+        if (ctl->climb_time < 10) {
+            sceVu0ScaleVector(&push_off, &player_climb_normal, 120.0f);
+            sceVu0AddVector(&ctl->velocity, &push_off, &ctl->velocity);
+            sceVu0ScaleVector(&push_up, &axis_y, 150.0f);
+            sceVu0AddVector(&ctl->velocity, &push_up, &ctl->velocity);
+        } else if (ctl->climb_time < 0x30) {
+            sceVu0ScaleVector(&push_in, &player_climb_normal, -200.0f);
+            sceVu0AddVector(&ctl->velocity, &push_in, &ctl->velocity);
+            sceVu0ScaleVector(&push_up_slow, &axis_y, 100.0f);
+            sceVu0AddVector(&ctl->velocity, &push_up_slow, &ctl->velocity);
         } else {
-            sceVu0ScaleVector(&t6, &player_bss_004B4D00, -50.0f);
-            sceVu0AddVector(&p->unk_50, &t6, &p->unk_50);
-            if (p->e6 > 0x3C) {
-                p->e12 = 0;
+            sceVu0ScaleVector(&push_in_slow, &player_climb_normal, -50.0f);
+            sceVu0AddVector(&ctl->velocity, &push_in_slow, &ctl->velocity);
+            if (ctl->climb_time > 0x3C) {
+                ctl->unk_39F_4 = 0;
             }
         }
-        sceVu0CopyVector(&n, &p->body->m.m[2]);
-        *(s32 *)&n.y = 0;
-        sceVu0Normalize(&n, &n);
-        sceVu0OuterProduct(&c, &player_bss_004B4D00, &n);
-        if (sceVu0InnerProduct(&player_bss_004B4D00, &n) < -0.9f) {
-            p->body->rot.y += 2.0f * (0.048869219f * (p->status->status[6] ? 0.5f : 1.0f));
+        sceVu0CopyVector(&fwd, &ctl->body->m.m[2]);
+        fwd.y = 0.0f;
+        sceVu0Normalize(&fwd, &fwd);
+        sceVu0OuterProduct(&cross, &player_climb_normal, &fwd);
+        if (sceVu0InnerProduct(&player_climb_normal, &fwd) < -0.9f) {
+            ctl->body->rot.y += 2.0f * (0.048869219f * (ctl->status->status[6] ? 0.5f : 1.0f));
         } else {
-            if (c.y < -0.05f) {
-                p->body->rot.y -=
-                        2.5f * (c.y * (0.048869219f * (p->status->status[6] ? 0.5f : 1.0f)));
+            if (cross.y < -0.05f) {
+                ctl->body->rot.y -=
+                        2.5f * (cross.y * (0.048869219f * (ctl->status->status[6] ? 0.5f : 1.0f)));
             }
-            if (c.y > 0.05f) {
-                p->body->rot.y -=
-                        2.5f * (c.y * (0.048869219f * (p->status->status[6] ? 0.5f : 1.0f)));
+            if (cross.y > 0.05f) {
+                ctl->body->rot.y -=
+                        2.5f * (cross.y * (0.048869219f * (ctl->status->status[6] ? 0.5f : 1.0f)));
             }
         }
     } else {
-        sceVu0OuterProduct(&c, &player_bss_004B4D00, &p->body->m.m[2]);
-        if (c.y > 0.05f) {
-            p->body->rot.y -= 2.0f * (c.y * (0.048869219f * (p->status->status[6] ? 0.5f : 1.0f)));
+        sceVu0OuterProduct(&cross, &player_climb_normal, &ctl->body->m.m[2]);
+        if (cross.y > 0.05f) {
+            ctl->body->rot.y -=
+                    2.0f * (cross.y * (0.048869219f * (ctl->status->status[6] ? 0.5f : 1.0f)));
         }
-        if (c.y < -0.05f) {
-            p->body->rot.y -= 2.0f * (c.y * (0.048869219f * (p->status->status[6] ? 0.5f : 1.0f)));
+        if (cross.y < -0.05f) {
+            ctl->body->rot.y -=
+                    2.0f * (cross.y * (0.048869219f * (ctl->status->status[6] ? 0.5f : 1.0f)));
         }
-        if (!(p->e6 < 15)) {
-            sceVu0ScaleVector(&t7, &player_bss_004B4D00, -400.0f);
-            sceVu0AddVector(&p->unk_50, &t7, &p->unk_50);
-            if (in->x8 > 0.0f) {
-                p->unk_50.y = p->unk_50.y + 300.0f * -in->x8;
+        if (!(ctl->climb_time < 15)) {
+            sceVu0ScaleVector(&push_hold, &player_climb_normal, -400.0f);
+            sceVu0AddVector(&ctl->velocity, &push_hold, &ctl->velocity);
+            if (input->axis[2] > 0.0f) {
+                ctl->velocity.y = ctl->velocity.y + 300.0f * -input->axis[2];
             }
-            if (in->xC > 0.0f) {
-                p->unk_50.y = p->unk_50.y + 300.0f * in->xC;
+            if (input->axis[3] > 0.0f) {
+                ctl->velocity.y = ctl->velocity.y + 300.0f * input->axis[3];
             }
-            if (in->x14 > 0.4f) {
-                sceVu0ScaleVector(&t8, &p->body->m.m[0],
-                        -0.5f * (100.0f * (p->status->status[6] ? 0.5f : 1.0f)));
-                sceVu0AddVector(&p->unk_50, &t8, &p->unk_50);
+            if (input->axis[5] > 0.4f) {
+                sceVu0ScaleVector(&push_left, &ctl->body->m.m[0],
+                        -0.5f * (100.0f * (ctl->status->status[6] ? 0.5f : 1.0f)));
+                sceVu0AddVector(&ctl->velocity, &push_left, &ctl->velocity);
             }
-            if (in->x10 > 0.4f) {
-                sceVu0ScaleVector(&t9, &p->body->m.m[0],
-                        0.5f * (100.0f * (p->status->status[6] ? 0.5f : 1.0f)));
-                sceVu0AddVector(&p->unk_50, &t9, &p->unk_50);
+            if (input->axis[4] > 0.4f) {
+                sceVu0ScaleVector(&push_right, &ctl->body->m.m[0],
+                        0.5f * (100.0f * (ctl->status->status[6] ? 0.5f : 1.0f)));
+                sceVu0AddVector(&ctl->velocity, &push_right, &ctl->velocity);
             }
-            if (in->x0 > 0.4f) {
-                sceVu0ScaleVector(&t10, &p->body->m.m[0],
-                        -0.5f * (100.0f * (p->status->status[6] ? 0.5f : 1.0f)));
-                sceVu0AddVector(&p->unk_50, &t10, &p->unk_50);
+            if (input->axis[0] > 0.4f) {
+                sceVu0ScaleVector(&push_left_turn, &ctl->body->m.m[0],
+                        -0.5f * (100.0f * (ctl->status->status[6] ? 0.5f : 1.0f)));
+                sceVu0AddVector(&ctl->velocity, &push_left_turn, &ctl->velocity);
             }
-            if (in->x4 > 0.4f) {
-                sceVu0ScaleVector(&t11, &p->body->m.m[0],
-                        0.5f * (100.0f * (p->status->status[6] ? 0.5f : 1.0f)));
-                sceVu0AddVector(&p->unk_50, &t11, &p->unk_50);
+            if (input->axis[1] > 0.4f) {
+                sceVu0ScaleVector(&push_right_turn, &ctl->body->m.m[0],
+                        0.5f * (100.0f * (ctl->status->status[6] ? 0.5f : 1.0f)));
+                sceVu0AddVector(&ctl->velocity, &push_right_turn, &ctl->velocity);
             }
         }
     }
-    if (p->unk_154 != 0 && ((PlayerSlide *)p->unk_15C)->d0 == 1) {
-        k = ((PlayerSlide *)p->unk_15C)->c0;
-        if (k == 12 || k == 13) {
-            player_sbss_002022E8 = player_sbss_002022E8 + fabsf(p->unk_50.y);
-            if (player_sbss_002022E8 > 10000.0f) {
-                player_sbss_002022E8 -= 10000.0f;
-                if (fabsf(p->unk_50.y) > 100.0f) {
-                    Player_PlayMoveSe(k, 1);
+    if (ctl->probe_hit.group_counts != 0 && ctl->probe_hit.vertex->kind == 1) {
+        type = ctl->probe_hit.vertex->type;
+        if (type == 12 || type == 13) {
+            player_climb_dist = player_climb_dist + fabsf(ctl->velocity.y);
+            if (player_climb_dist > 10000.0f) {
+                player_climb_dist -= 10000.0f;
+                if (fabsf(ctl->velocity.y) > 100.0f) {
+                    Player_PlayFootstepSe(type, 1);
                 }
             }
         }
     }
-    p->g7 = 0;
+    ctl->air_time = 0;
 }
 
-void Player_MapControls(Actor *a, Out *o) {
-    ActorCtl *s;
-    u8 r;
+static void Player_MapControls(Actor *actor, PlayerInput *input) {
+    ActorCtl *ctl;
+    u8 control_type;
     u16 bt;
-    u32 m;
+    u32 mask;
     f32 v;
 
-    s = &a->body->ctl;
-    r = Option_GetControlType();
+    ctl = &actor->body->ctl;
+    control_type = Option_GetControlType();
 #define CL(x)       \
     if ((x) > 1.0f) \
     (x) = 1.0f
 #define AX(g, n, p)    \
-    v = (g)[0];        \
+    v = (g);           \
     if (v < 0.0f)      \
         (n) = -v;      \
     else if (v > 0.0f) \
     (p) = v
-#define BT(a, b, c, d)                       \
-    bt = *(volatile u16 *)menu_bss_00317230; \
-    if (bt & 0x400)                          \
-        (a) = 1.0f;                          \
-    else if (bt & 0x800)                     \
-        (b) = 1.0f;                          \
-    bt = *(volatile u16 *)menu_bss_00317230; \
-    if (bt & 0x100)                          \
-        (c) = 1.0f;                          \
-    else if (bt & 0x200)                     \
+#define BT(a, b, c, d)           \
+    bt = input_ports[0].buttons; \
+    if (bt & 0x400)              \
+        (a) = 1.0f;              \
+    else if (bt & 0x800)         \
+        (b) = 1.0f;              \
+    bt = input_ports[0].buttons; \
+    if (bt & 0x100)              \
+        (c) = 1.0f;              \
+    else if (bt & 0x200)         \
     (d) = 1.0f
-    switch (r % 6) {
+    switch (control_type % 6) {
     case 0:
-        o->f[2] = 7.0f * player_bss_00317254[0];
-        o->f[3] = 7.0f * D_00317258[0];
-        CL(o->f[2]);
-        CL(o->f[3]);
-        AX(player_bss_00317248, o->f[2], o->f[3]);
-        o->f[1] = 5.0f * player_bss_00317250[0];
-        o->f[0] = 5.0f * player_bss_0031724C[0];
-        CL(o->f[1]);
-        CL(o->f[0]);
-        AX(player_bss_00317244, o->f[1], o->f[0]);
-        o->f[4] = player_bss_0031726C[0];
-        o->f[5] = player_bss_00317270[0];
-        o->f[6] = player_bss_00317274[0];
-        o->f[7] = D_00317278[0];
-        AX(player_bss_0031723C, o->f[9], o->f[8]);
-        AX(player_bss_00317240, o->f[10], o->f[11]);
+        input->axis[2] = 7.0f * input_ports[0].pressure[2];
+        input->axis[3] = 7.0f * input_ports[0].pressure[3];
+        CL(input->axis[2]);
+        CL(input->axis[3]);
+        AX(input_ports[0].left_y, input->axis[2], input->axis[3]);
+        input->axis[1] = 5.0f * input_ports[0].pressure[1];
+        input->axis[0] = 5.0f * input_ports[0].pressure[0];
+        CL(input->axis[1]);
+        CL(input->axis[0]);
+        AX(input_ports[0].left_x, input->axis[1], input->axis[0]);
+        input->axis[4] = input_ports[0].pressure[8];
+        input->axis[5] = input_ports[0].pressure[9];
+        input->axis[6] = input_ports[0].pressure[10];
+        input->axis[7] = input_ports[0].pressure[11];
+        AX(input_ports[0].right_x, input->axis[9], input->axis[8]);
+        AX(input_ports[0].right_y, input->axis[10], input->axis[11]);
         break;
     case 1:
-        o->f[2] = 7.0f * player_bss_00317254[0];
-        o->f[3] = 7.0f * D_00317258[0];
-        CL(o->f[2]);
-        CL(o->f[3]);
-        AX(player_bss_00317248, o->f[2], o->f[3]);
-        o->f[1] = 3.0f * player_bss_0031726C[0];
-        o->f[0] = 3.0f * player_bss_00317270[0];
-        CL(o->f[1]);
-        CL(o->f[0]);
-        o->f[4] = 3.0f * player_bss_00317250[0];
-        o->f[5] = 3.0f * player_bss_0031724C[0];
-        CL(o->f[4]);
-        CL(o->f[5]);
-        AX(player_bss_00317244, o->f[4], o->f[5]);
-        o->f[6] = player_bss_00317274[0];
-        o->f[7] = D_00317278[0];
-        AX(player_bss_0031723C, o->f[9], o->f[8]);
-        AX(player_bss_00317240, o->f[10], o->f[11]);
+        input->axis[2] = 7.0f * input_ports[0].pressure[2];
+        input->axis[3] = 7.0f * input_ports[0].pressure[3];
+        CL(input->axis[2]);
+        CL(input->axis[3]);
+        AX(input_ports[0].left_y, input->axis[2], input->axis[3]);
+        input->axis[1] = 3.0f * input_ports[0].pressure[8];
+        input->axis[0] = 3.0f * input_ports[0].pressure[9];
+        CL(input->axis[1]);
+        CL(input->axis[0]);
+        input->axis[4] = 3.0f * input_ports[0].pressure[1];
+        input->axis[5] = 3.0f * input_ports[0].pressure[0];
+        CL(input->axis[4]);
+        CL(input->axis[5]);
+        AX(input_ports[0].left_x, input->axis[4], input->axis[5]);
+        input->axis[6] = input_ports[0].pressure[10];
+        input->axis[7] = input_ports[0].pressure[11];
+        AX(input_ports[0].right_x, input->axis[9], input->axis[8]);
+        AX(input_ports[0].right_y, input->axis[10], input->axis[11]);
         break;
     case 2:
     case 3:
-        o->f[2] = 7.0f * player_bss_00317254[0];
-        o->f[3] = 7.0f * D_00317258[0];
-        CL(o->f[2]);
-        CL(o->f[3]);
-        AX(player_bss_00317248, o->f[2], o->f[3]);
-        o->f[1] = 5.0f * player_bss_00317250[0];
-        o->f[0] = 5.0f * player_bss_0031724C[0];
-        CL(o->f[1]);
-        CL(o->f[0]);
-        AX(player_bss_00317244, o->f[1], o->f[0]);
-        AX(player_bss_0031723C, o->f[4], o->f[5]);
-        if (r == 2) {
-            AX(player_bss_00317240, o->f[6], o->f[7]);
+        input->axis[2] = 7.0f * input_ports[0].pressure[2];
+        input->axis[3] = 7.0f * input_ports[0].pressure[3];
+        CL(input->axis[2]);
+        CL(input->axis[3]);
+        AX(input_ports[0].left_y, input->axis[2], input->axis[3]);
+        input->axis[1] = 5.0f * input_ports[0].pressure[1];
+        input->axis[0] = 5.0f * input_ports[0].pressure[0];
+        CL(input->axis[1]);
+        CL(input->axis[0]);
+        AX(input_ports[0].left_x, input->axis[1], input->axis[0]);
+        AX(input_ports[0].right_x, input->axis[4], input->axis[5]);
+        if (control_type == 2) {
+            AX(input_ports[0].right_y, input->axis[6], input->axis[7]);
         } else {
-            AX(player_bss_00317240, o->f[7], o->f[6]);
+            AX(input_ports[0].right_y, input->axis[7], input->axis[6]);
         }
-        BT(o->f[8], o->f[9], o->f[10], o->f[11]);
+        BT(input->axis[8], input->axis[9], input->axis[10], input->axis[11]);
         break;
     case 4:
     case 5:
-        o->f[2] = 7.0f * player_bss_00317254[0];
-        o->f[3] = 7.0f * D_00317258[0];
-        CL(o->f[2]);
-        CL(o->f[3]);
-        AX(player_bss_00317248, o->f[2], o->f[3]);
-        AX(player_bss_0031723C, o->f[1], o->f[0]);
-        o->f[4] = 3.0f * player_bss_00317250[0];
-        o->f[5] = 3.0f * player_bss_0031724C[0];
-        CL(o->f[4]);
-        CL(o->f[5]);
-        AX(player_bss_00317244, o->f[4], o->f[5]);
-        if (r == 4) {
-            AX(player_bss_00317240, o->f[6], o->f[7]);
+        input->axis[2] = 7.0f * input_ports[0].pressure[2];
+        input->axis[3] = 7.0f * input_ports[0].pressure[3];
+        CL(input->axis[2]);
+        CL(input->axis[3]);
+        AX(input_ports[0].left_y, input->axis[2], input->axis[3]);
+        AX(input_ports[0].right_x, input->axis[1], input->axis[0]);
+        input->axis[4] = 3.0f * input_ports[0].pressure[1];
+        input->axis[5] = 3.0f * input_ports[0].pressure[0];
+        CL(input->axis[4]);
+        CL(input->axis[5]);
+        AX(input_ports[0].left_x, input->axis[4], input->axis[5]);
+        if (control_type == 4) {
+            AX(input_ports[0].right_y, input->axis[6], input->axis[7]);
         } else {
-            AX(player_bss_00317240, o->f[7], o->f[6]);
+            AX(input_ports[0].right_y, input->axis[7], input->axis[6]);
         }
-        BT(o->f[8], o->f[9], o->f[10], o->f[11]);
+        BT(input->axis[8], input->axis[9], input->axis[10], input->axis[11]);
         break;
     }
-    o->x30 = map_command_bss_00317238[0];
-    o->x34 = menu_bss_00317230[0];
+    input->pressed = input_ports[0].pressed;
+    input->held = input_ports[0].buttons;
     if (PlayerData_GetStatusLevel(1)) {
-        memset(o, 0, 0x30);
-        m = 0x9000;
-        if (s->w14 == 0) {
-            m |= 0x2000;
+        memset(input->axis, 0, sizeof(input->axis));
+        mask = 0x9000;
+        if (ctl->pickup_reach == 0) {
+            mask |= 0x2000;
         }
-        o->x30 &= ~m;
-        o->x34 &= ~m;
+        input->pressed &= ~mask;
+        input->held &= ~mask;
     }
     if (PlayerData_GetStatusLevel(5)) {
-        o->x30 &= ~0x8000;
-        o->x34 &= ~0x8000;
+        input->pressed &= ~0x8000;
+        input->held &= ~0x8000;
     }
 }
 
-#undef E80
-
-void PlayerProc_Collide(Actor *a) {
-    ActorCtl *p;
+void PlayerProc_Collide(Actor *actor) {
+    ActorCtl *ctl;
     s32 close;
     s32 hit;
     s32 i1;
-    s8 ***q1;
+    MapObjArea ***q1;
     s32 j2;
-    s8 *n2;
-    s8 ***q2;
+    MapObjArea *n2;
+    MapObjArea ***q2;
     s32 i2;
-    s8 ***q3;
+    MapObjArea ***q3;
     s32 i3;
-    s8 *n4;
-    s8 ***q4;
+    MapObjArea *n4;
+    MapObjArea ***q4;
     s32 i4;
     s32 j4;
-    f32 d;
-    f32 t;
+    f32 dist;
+    f32 step;
     f32 end;
-    Vec v;
+    Vec offset;
     Vec dir;
 
-    p = &a->body->ctl;
-    if (player_sbss_002022BC == (&map_sbss_00201E80.a)[2]) {
-        player_sbss_002022D8 = 0;
+    ctl = &actor->body->ctl;
+    if (player_map_area == map_areas[0]) {
+        player_area_slot = 0;
     }
-    if (player_sbss_002022BC == (&map_sbss_00201E80.a)[3]) {
-        player_sbss_002022D8 = 1;
+    if (player_map_area == map_areas[1]) {
+        player_area_slot = 1;
     }
-    memset(&p->unk_130, 0, 0x40);
+    memset(&ctl->probe_hit, 0, 0x40);
     close = 0;
-    sceVu0SubVector(&dir, &p->pos, ((s8 *)p->body) + 0x10);
+    sceVu0SubVector(&dir, &ctl->pos, &ctl->body->prev_pos);
     sceVu0Normalize(&dir, &dir);
-    if (Vec_DistXZ(&p->pos, ((s8 *)p->body) + 0x10) < 20.0f && !p->unk_3A2.f.b0) {
+    if (Vec_DistXZ(&ctl->pos, &ctl->body->prev_pos) < 20.0f && !ctl->on_ground) {
         close = 1;
     }
-    d = Vec_DistB(&p->pos, ((s8 *)p->body) + 0x10);
+    dist = Vec_DistB(&ctl->pos, &ctl->body->prev_pos);
     if (close) {
-        t = d;
+        step = dist;
     } else {
-        t = 20.0f;
+        step = 20.0f;
     }
-    for (end = 20.0f + d; t < end; t += 20.0f) {
-        if (!(t <= d)) {
-            t = d;
+    for (end = 20.0f + dist; step < end; step += 20.0f) {
+        if (!(step <= dist)) {
+            step = dist;
         }
-        sceVu0ScaleVector(&v, &dir, t);
-        sceVu0AddVector(&p->unk_110, ((s8 *)p->body) + 0x10, &v);
-        p->unk_110.y = p->unk_110.y + 220.0f;
-        p->unk_110.y = p->unk_110.y - 100.0f;
-        p->unk_110.w = 100.0f;
+        sceVu0ScaleVector(&offset, &dir, step);
+        sceVu0AddVector(&ctl->probe, &ctl->body->prev_pos, &offset);
+        ctl->probe.y = ctl->probe.y + 220.0f;
+        ctl->probe.y = ctl->probe.y - 100.0f;
+        ctl->probe.w = 100.0f;
         hit = 0;
-        for (i1 = 0, q1 = (s8 ***)(&map_sbss_00201E80.b + 2); i1 < 2; i1++, q1++) {
+        for (i1 = 0, q1 = map_areas; i1 < 2; i1++, q1++) {
             if (*q1 != 0 && **q1 != 0 &&
-                    MapColl_SphereCastAll(
-                            (void *)(**q1), (void *)(&p->unk_130), (void *)(&p->unk_110), 3, 0)) {
+                    MapColl_SphereCastAll(**q1, &ctl->probe_hit, &ctl->probe, 3, 0)) {
                 hit = 1;
             }
         }
-        for (i2 = 0, q2 = (s8 ***)(&map_sbss_00201E80.b + 2); i2 < 2; i2++, q2++) {
+        for (i2 = 0, q2 = map_areas; i2 < 2; i2++, q2++) {
             if (*q2 != 0 && (n2 = **q2) != 0) {
-                for (j2 = 0; j2 < *(u16 *)(n2 + 0x6E); j2++) {
-                    if (MapColl_SphereCast((void *)(n2), (void *)(&p->unk_130),
-                                (void *)(&p->unk_110), j2, 3, 0)) {
+                for (j2 = 0; j2 < n2->entry_count; j2++) {
+                    if (MapColl_SphereCast(n2, &ctl->probe_hit, &ctl->probe, j2, 3, 0)) {
                         hit = 1;
                     }
                 }
@@ -2648,86 +2511,74 @@ void PlayerProc_Collide(Actor *a) {
             break;
         }
     }
-    if (p->unk_154) {
-        sceVu0ScaleVector(&p->unk_B0.s, &p->unk_140, 100.0f);
-        sceVu0AddVector(&p->unk_B0.s, &p->unk_B0.s, &p->unk_130);
-        p->unk_B0.s.w = 1.0f;
-        sceVu0CopyVector(&p->unk_B0.e, &p->unk_B0.s);
-        p->unk_B0.s.y = *(f32 *)(((s8 *)p->base) + 0x14);
-        p->unk_B0.s.y = p->unk_B0.s.y + 220.0f;
-        p->unk_B0.s.y = p->unk_B0.s.y - 80.0f;
-        p->unk_B0.e.y = p->unk_B0.e.y + 103.0f;
+    if (ctl->probe_hit.group_counts) {
+        sceVu0ScaleVector(ctl->ground_ray.start, ctl->probe_hit.contact[1], 100.0f);
+        sceVu0AddVector(ctl->ground_ray.start, ctl->ground_ray.start, ctl->probe_hit.contact[0]);
+        ctl->ground_ray.start[3] = 1.0f;
+        sceVu0CopyVector(ctl->ground_ray.end, ctl->ground_ray.start);
+        ctl->ground_ray.start[1] = ctl->base->prev_pos.y;
+        ctl->ground_ray.start[1] = ctl->ground_ray.start[1] + 220.0f;
+        ctl->ground_ray.start[1] = ctl->ground_ray.start[1] - 80.0f;
+        ctl->ground_ray.end[1] = ctl->ground_ray.end[1] + 103.0f;
     } else {
-        sceVu0CopyVector(&p->unk_B0.s, &p->pos);
-        p->unk_B0.s.w = 1.0f;
-        sceVu0CopyVector(&p->unk_B0.e, &p->pos);
-        p->unk_B0.e.w = 1.0f;
-        p->unk_B0.s.y = *(f32 *)(((s8 *)p->base) + 0x14);
-        p->unk_B0.s.y = p->unk_B0.s.y + 220.0f;
-        p->unk_B0.s.y = p->unk_B0.s.y - 80.0f;
-        p->unk_B0.e.y = p->unk_B0.e.y + 223.0f;
+        sceVu0CopyVector(ctl->ground_ray.start, &ctl->pos);
+        ctl->ground_ray.start[3] = 1.0f;
+        sceVu0CopyVector(ctl->ground_ray.end, &ctl->pos);
+        ctl->ground_ray.end[3] = 1.0f;
+        ctl->ground_ray.start[1] = ctl->base->prev_pos.y;
+        ctl->ground_ray.start[1] = ctl->ground_ray.start[1] + 220.0f;
+        ctl->ground_ray.start[1] = ctl->ground_ray.start[1] - 80.0f;
+        ctl->ground_ray.end[1] = ctl->ground_ray.end[1] + 223.0f;
     }
-    memset(&p->unk_D0, 0, 0x40);
-    for (i3 = 0, q3 = (s8 ***)(&map_sbss_00201E80.b + 2); i3 < 2; i3++, q3++) {
+    memset(&ctl->ground_hit, 0, 0x40);
+    for (i3 = 0, q3 = map_areas; i3 < 2; i3++, q3++) {
         if (*q3 != 0 && **q3 != 0) {
-            MapColl_CapsuleCastAll(
-                    (void *)((**q3)), (void *)((Vec *)&p->unk_D0), (void *)(&p->unk_B0.s), 4, 0);
+            MapColl_CapsuleCastAll(**q3, &ctl->ground_hit, ctl->ground_ray.start, 4, 0);
         }
     }
-    for (i4 = 0, q4 = (s8 ***)(&map_sbss_00201E80.b + 2); i4 < 2; i4++, q4++) {
+    for (i4 = 0, q4 = map_areas; i4 < 2; i4++, q4++) {
         if (*q4 != 0 && (n4 = **q4) != 0) {
-            for (j4 = 0; j4 < *(u16 *)(n4 + 0x6E); j4++) {
-                MapColl_CapsuleCast((void *)(n4), (void *)((Vec *)&p->unk_D0),
-                        (void *)(&p->unk_B0.s), j4, 4, 0);
+            for (j4 = 0; j4 < n4->entry_count; j4++) {
+                MapColl_CapsuleCast(n4, &ctl->ground_hit, ctl->ground_ray.start, j4, 4, 0);
             }
         }
     }
 }
 
-static inline ActorCtl *getsub_PlayerProc_Collide(void) {
-    Actor *o = player_sbss_002022E4;
-
-    if (o == NULL) {
-        return NULL;
-    }
-    if (o->body == NULL) {
-        return NULL;
-    }
-    return &o->body->ctl;
-}
-
-void PlayerProc_Attack(s32 a0, s32 a1, s32 a2, Arg_PlayerProc_Collide *a3, s32 a4, s32 a5) {
-    ActorCtl *s = getsub_PlayerProc_Collide();
-    s32 v;
+void PlayerProc_MotionEvent(MdlInst *inst, s32 motion, u8 bone, MdlMotionEvent *ev, f32 t,
+        MdlMotionParam *params, s32 starting) {
+    ActorCtl *ctl = Player_ActorCtlInline();
+    s8 *sfx;
     Vec pos;
 
-    if (s != NULL) {
-        switch (a3->mode) {
+    if (ctl != NULL) {
+        switch (ev->kind) {
         case 0:
-            if (a5 != 0) {
-                Attack_PlaySe(a0, a2, a3, a4, a5);
+            if (starting != 0) {
+                Attack_PlaySe(inst, bone, ev, params, starting);
             }
             break;
         case 1:
-            if (a5 != 0) {
-                v = Attack_SpawnSfx(a0, (s8 *)player_sbss_002022E4 + 0x580, a1, a2, a3, a4, a5);
-                if (v != 0) {
-                    Sfx_SetOwner((void *)v, player_sbss_002022E4);
+            if (starting != 0) {
+                sfx = Attack_SpawnSfx(
+                        inst, player_actor->sfx_list, motion, t, bone, ev, params, starting);
+                if (sfx != 0) {
+                    Sfx_SetOwner(sfx, player_actor);
                 }
             }
             break;
         case 2:
-            Combat_UpdateAttackWrap(a0, a1, a2, a3, a4, a5);
-            if (s->unk_39C != 0) {
-                ActorCtl *p = getsub_PlayerProc_Collide();
+            Combat_UpdateAttackWrap(inst, motion, bone, ev, params, starting);
+            if (ctl->weapon_type != 0) {
+                ActorCtl *ctl2 = Player_ActorCtlInline();
 
-                if (p != NULL) {
-                    sceVu0CopyVector(&pos, &p->pos);
+                if (ctl2 != NULL) {
+                    sceVu0CopyVector(&pos, &ctl2->pos);
                 }
                 pos.y += 220.0f;
-                MapObj_SnapToGround((f32 *)&pos, (f32 *)(((s8 *)s->body) + 0x20), 300.0f, 500.0f);
+                MapObj_TriggerBySwing(&pos.x, &ctl->body->rot.x, 300.0f, 500.0f);
             }
-            s->unk_3D6.f.b2 = 1;
+            ctl->hit_event = 1;
             break;
         case 3:
             break;
@@ -2735,731 +2586,663 @@ void PlayerProc_Attack(s32 a0, s32 a1, s32 a2, Arg_PlayerProc_Collide *a3, s32 a
     }
 }
 
-void PlayerProc_Animate(Actor *a, f32 dt) {
-    Mtx m1;
-    Mtx m2;
-    ActorCtl *p;
-    s32 r;
+void PlayerProc_Animate(Actor *actor, f32 dt) {
+    Mtx pitch_mtx;
+    Mtx bob_mtx;
+    ActorCtl *ctl;
+    s32 coin;
     f32 lim;
-    s32 *h;
+    MdlRes **model;
 
-    p = &a->body->ctl;
-    h = (s32 *)p->model;
-    p->unk_3D6.f.b0 = 0;
-    p->unk_3D6.f.b1 = 0;
-    p->unk_3D6.f.b2 = 0;
-    if (p->k1 < 2) {
-        lim = Mdl_GetMotionLength((void *)*h, p->inst->motion);
-        p->inst->prev_frame = p->inst->frame;
-        if (p->unk_3D7.f.b0) {
-            p->inst->frame -= dt * p->inst->unk_14;
-            if (p->unk_3D6.f.b7) {
-                if (p->inst->frame < 0.0f) {
+    ctl = &actor->body->ctl;
+    model = ctl->model;
+    ctl->attacking = 0;
+    ctl->reloading = 0;
+    ctl->hit_event = 0;
+    if (ctl->motion_ended < 2) {
+        lim = Mdl_GetMotionLength(*model, ctl->inst->motion);
+        ctl->inst->prev_frame = ctl->inst->frame;
+        if (ctl->motion_reverse) {
+            ctl->inst->frame -= dt * ctl->inst->speed;
+            if (ctl->motion_loop) {
+                if (ctl->inst->frame < 0.0f) {
                     do {
-                        p->inst->frame += lim;
-                    } while (p->inst->frame < 0.0f);
+                        ctl->inst->frame += lim;
+                    } while (ctl->inst->frame < 0.0f);
                 }
-            } else if (p->inst->frame < 0.0f) {
-                p->inst->frame = 0.0f;
-                p->k1++;
+            } else if (ctl->inst->frame < 0.0f) {
+                ctl->inst->frame = 0.0f;
+                ctl->motion_ended++;
             }
         } else {
-            p->inst->frame += dt * p->inst->unk_14;
-            if (p->unk_3D6.f.b7) {
-                while (p->inst->frame > lim) {
-                    p->inst->frame -= lim;
+            ctl->inst->frame += dt * ctl->inst->speed;
+            if (ctl->motion_loop) {
+                while (ctl->inst->frame > lim) {
+                    ctl->inst->frame -= lim;
                 }
-            } else if (!(p->inst->frame <= lim)) {
-                p->inst->frame = lim;
-                p->k1++;
+            } else if (!(ctl->inst->frame <= lim)) {
+                ctl->inst->frame = lim;
+                ctl->motion_ended++;
             }
         }
     }
-    if (ItemType_IsFullAuto(p->unk_39C) && p->unk_3D5 == 4) {
-        r = rand() % 2;
-        p->unk_3AD = r * -(rand() % 2);
-        r = rand() % 2;
-        p->unk_3AE = r * -(rand() % 2);
+    if (ItemType_IsFullAuto(ctl->weapon_type) && ctl->arm_state == 4) {
+        coin = rand() % 2;
+        ctl->recoil_x = coin * -(rand() % 2);
+        coin = rand() % 2;
+        ctl->recoil_y = coin * -(rand() % 2);
     }
-    Mdl_AnimateWrap(p->inst, p->inst->motion, p->inst->frame);
-    ((MdlFrame *)p->frame)->bones[2].base.m[3].y += 25.0f;
-    ((MdlFrame *)p->frame)->bones[2].base.m[3].z += -5.0f;
-    ((MdlFrame *)p->frame)->bones[2].base.m[3].x += p->unk_3AD;
-    ((MdlFrame *)p->frame)->bones[2].base.m[3].y += p->unk_3AE;
-    sceVu0RotMatrixX(&m1, &matrix_from_data_001F2170, WRAP(WRAP(-1.0f * p->body->unk_30.x)));
-    m1.m[3].w = 1.0f;
-    sceVu0CopyMatrix(&m2, &matrix_from_data_001F2170);
+    Mdl_AnimateAll(ctl->inst, ctl->inst->motion, ctl->inst->frame);
+    ctl->frame->bones[2].base.m[3].y += 25.0f;
+    ctl->frame->bones[2].base.m[3].z += -5.0f;
+    ctl->frame->bones[2].base.m[3].x += ctl->recoil_x;
+    ctl->frame->bones[2].base.m[3].y += ctl->recoil_y;
+    sceVu0RotMatrixX(&pitch_mtx, &mtx_identity, WRAP(WRAP(-1.0f * ctl->body->prev_rot.x)));
+    pitch_mtx.m[3].w = 1.0f;
+    sceVu0CopyMatrix(&bob_mtx, &mtx_identity);
     if (Option_GetMoveEffect()) {
-        if (p->unk_3A1.f.b5) {
-            m2.m[3].y += 2.0f * p->unk_380;
+        if (ctl->running) {
+            bob_mtx.m[3].y += 2.0f * ctl->bob;
         } else {
-            m2.m[3].y += p->unk_380;
+            bob_mtx.m[3].y += ctl->bob;
         }
     }
-    if (p->status->flags.f.b0) {
-        ((MdlFrame *)p->frame)->bones[2].base.m[0].x *= -1.0f;
+    if (ctl->status->flags.f.b0) {
+        ctl->frame->bones[2].base.m[0].x *= -1.0f;
     }
-    sceVu0MulMatrix(
-            &((MdlFrame *)p->frame)->bones[2].base, &m1, &((MdlFrame *)p->frame)->bones[2].base);
-    sceVu0MulMatrix(
-            &((MdlFrame *)p->frame)->bones[2].base, &m2, &((MdlFrame *)p->frame)->bones[2].base);
-    sceVu0CopyMatrix(&((MdlFrame *)p->frame)->bones[1].base, &p->body->m.m[0]);
-    Mdl_UpdateBoneMatricesCur(p->inst, &matrix_from_data_001F2170);
-    if (ItemType_GetRangedKind(p->unk_39C)) {
-        if (ItemType_IsBow(p->unk_39C)) {
-            Player_UpdateMagicState(a);
+    sceVu0MulMatrix(&ctl->frame->bones[2].base, &pitch_mtx, &ctl->frame->bones[2].base);
+    sceVu0MulMatrix(&ctl->frame->bones[2].base, &bob_mtx, &ctl->frame->bones[2].base);
+    sceVu0CopyMatrix(&ctl->frame->bones[1].base, &ctl->body->m.m[0]);
+    Mdl_UpdateBoneMatricesCur(ctl->inst, &mtx_identity);
+    if (ItemType_GetRangedKind(ctl->weapon_type)) {
+        if (ItemType_IsBow(ctl->weapon_type)) {
+            Player_UpdateBowState(actor);
         } else {
-            Player_UpdateAttackState(a);
+            Player_UpdateGunState(actor);
         }
     } else {
-        Player_UpdateSwitchState(a);
+        Player_UpdateMeleeState(actor);
     }
-    if (p->unk_3D6.f.b3 && p->unk_3D5 == 0) {
-        p->status->flags.f.b0 ^= 1;
-        p->unk_3D6.f.b3 = 0;
-        p->unk_3D6.f.b4 = 1;
-        p->unk_3D4 = 0;
-        p->unk_3CC = 0;
-        p->unk_3CD = 0;
-        p->unk_3CE = 0;
-        p->unk_3CF = 0;
+    if (ctl->hand_switch && ctl->arm_state == 0) {
+        ctl->status->flags.f.b0 ^= 1;
+        ctl->hand_switch = 0;
+        ctl->unk_3D6_4 = 1;
+        ctl->aim_timer = 0;
+        ctl->attack_input = 0;
+        ctl->attack_kind = 0;
+        ctl->last_attack_kind = 0;
+        ctl->motion_row = 0;
         Player_PlayNullSe();
-        Snd_StopStream3();
+        Snd_CancelHandBank();
         Player_RecalcStats(3);
-        Player_UpdateEquipModel(p, 1);
-        Hud_ClearTimers();
+        Player_SetupAttackGauge(ctl, 1);
+        Hud_ClearPipFades();
     }
 }
 
-#undef E80
-
-/* Player_UpdateArmBones_____ */
-
-/* Player_UpdateArmBones____ */
-
-/* Player_UpdateArmBones___ */
-
-/* Player_UpdateArmBones___ */
-/* Player_UpdateArmBones__ */
-
-void Player_UpdateArmBones(Actor *a0) {
-    ActorCtl *p;
+void Player_UpdateArmBones(Actor *actor) {
+    ActorCtl *ctl;
     s32 i;
-    s8 *e;
-    s8 **h;
-    s8 *o;
-    s32 off;
-    s8 **l;
-    s32 c;
-    f32 v[16];
+    MdlFrame *frame;
+    MdlInst *inst;
+    Obj3D *obj;
+    MdlInst **mdl;
+    s32 zero;
+    f32 mirror[16];
 
-    p = &a0->body->ctl;
-    o = a0->body->ctl.unk_3C0;
-    if (o != NULL) {
-        if (Item_GetType(*(s16 *)(o + 0x9C)) == 9 || Item_GetType(*(s16 *)(o + 0x9C)) == 0xC) {
-            sceVu0CopyMatrix(o, p->frame + 0x14C0);
+    ctl = &actor->body->ctl;
+    obj = actor->body->ctl.weapon_r_obj;
+    if (obj != NULL) {
+        if (Item_GetType(obj->item_id) == 9 || Item_GetType(obj->item_id) == 0xC) {
+            sceVu0CopyMatrix(&obj->m, &ctl->frame->bones[16].m);
         } else {
-            sceVu0CopyMatrix(o, p->frame + 0x2640);
+            sceVu0CopyMatrix(&obj->m, &ctl->frame->bones[30].m);
         }
     }
-    o = p->unk_3C4;
-    if (o != NULL) {
-        if (p->unk_39C == 0xA || p->unk_39C == 0xE) {
-            sceVu0CopyMatrix(v, (f32 *)&matrix_from_data_001F2170);
-            v[0] = -1.0f;
-            sceVu0MulMatrix(o, p->frame + 0x2640, v);
+    obj = ctl->weapon_l_obj;
+    if (obj != NULL) {
+        if (ctl->weapon_type == 0xA || ctl->weapon_type == 0xE) {
+            sceVu0CopyMatrix(mirror, &mtx_identity);
+            mirror[0] = -1.0f;
+            sceVu0MulMatrix(&obj->m, &ctl->frame->bones[30].m, mirror);
         } else {
-            sceVu0CopyMatrix(o, p->frame + 0x2640);
+            sceVu0CopyMatrix(&obj->m, &ctl->frame->bones[30].m);
         }
     }
-    o = p->unk_3C8;
-    if (o != NULL) {
-        l = *(s8 ***)(o + 0x84);
-        if (l != NULL) {
-            h = (s8 **)*l;
-            e = Mdl_GetFrameData(l);
-            c = 0;
+    obj = ctl->arms_obj;
+    if (obj != NULL) {
+        mdl = obj->mdl;
+        if (mdl != NULL) {
+            inst = *mdl;
+            frame = Mdl_GetFrameData(mdl);
+            zero = 0;
             i = 0;
-            if (i < *(u16 *)(*(s8 **)*h + 0x14)) {
-                off = 0;
+            if (i < (*inst->res)->mesh_count) {
                 do {
-                    sceVu0CopyMatrix(e + 0xC0, p->frame + off + 0xC0);
-                    ((Bits8 *)(e + 0x1F8))->b5 = c;
-                    ((Bits8 *)(e + 0x1F8))->b2 = c;
+                    sceVu0CopyMatrix(&frame->bones[i].m, &ctl->frame->bones[i].m);
+                    frame->bones[i].flags.tree_hidden = zero;
+                    frame->bones[i].flags.unk_0_2 = zero;
                     i++;
-                    off += 0x140;
-                    e += 0x140;
-                } while (i < *(u16 *)(*(s8 **)*h + 0x14));
+                } while (i < (*inst->res)->mesh_count);
             }
-            ((Bits8 *)((s8 *)h + 0x25))->b0 = 1;
+            inst->no_cull = 1;
         }
     }
 }
 
-static inline ActorCtl *get_Player_UpdateArmBones(void) {
-    if (player_sbss_002022E4 == NULL) {
-        return NULL;
-    }
-    if (player_sbss_002022E4->body == NULL) {
-        return NULL;
-    }
-    return &player_sbss_002022E4->body->ctl;
-}
+static void Player_UpdateGunState(Actor *actor) {
+    ActorCtl *ctl = Player_GetCtlInline();
 
-void Player_UpdateAttackState(Actor *a) {
-    ActorCtl *p = get_Player_UpdateArmBones();
-
-    if (p == NULL) {
+    if (ctl == NULL) {
         return;
     }
-    switch (p->unk_3D5) {
+    switch (ctl->arm_state) {
     case 0:
         break;
     case 1:
-        if (p->unk_3A1.f.b6) {
+        if (ctl->hurt) {
             {
-                if (p->unk_39C == 0x12) {
-                    Player_StartAttackMotion(8);
+                if (ctl->weapon_type == 0x12) {
+                    Player_StartGunMotion(8);
                 } else {
-                    Player_StartAttackMotion(7);
+                    Player_StartGunMotion(7);
                 }
             }
-            if (p && p) {
+            if (ctl && ctl) {
             } /* scheduling barrier: keeps the b-to-b hop */
-        } else if (p->unk_3D6.f.b3) {
-            Player_StartAttackMotion(2);
-        } else if (p->k1) {
-            Player_StartAttackMotion(3);
+        } else if (ctl->hand_switch) {
+            Player_StartGunMotion(2);
+        } else if (ctl->motion_ended) {
+            Player_StartGunMotion(3);
         }
         break;
     case 2:
         break;
     case 3:
         if (Game_GetBusy()) {
-            Player_StartAttackMotion(6);
-        } else if (p->unk_3A1.f.b6) {
+            Player_StartGunMotion(6);
+        } else if (ctl->hurt) {
             {
-                if (p->unk_39C == 0x12) {
-                    Player_StartAttackMotion(8);
+                if (ctl->weapon_type == 0x12) {
+                    Player_StartGunMotion(8);
                 } else {
-                    Player_StartAttackMotion(6);
+                    Player_StartGunMotion(6);
                 }
             }
-            if (p && p) {
+            if (ctl && ctl) {
             } /* scheduling barrier: keeps the b-to-b hop */
-        } else if (p->unk_3D6.f.b3) {
-            Player_StartAttackMotion(6);
+        } else if (ctl->hand_switch) {
+            Player_StartGunMotion(6);
         }
         break;
     case 4:
-        p->unk_3D6.f.b0 = 1;
-        if (p->k1) {
+        ctl->attacking = 1;
+        if (ctl->motion_ended) {
             Equip_WearActiveWeapon();
-            if (p->unk_39C == 0x12) {
-                Player_StartAttackMotion(0);
-                p->unk_3D4 = 0;
+            if (ctl->weapon_type == 0x12) {
+                Player_StartGunMotion(0);
+                ctl->aim_timer = 0;
             } else {
-                Player_StartAttackMotion(3);
+                Player_StartGunMotion(3);
             }
         }
         break;
     case 5:
-        p->unk_3D6.f.b1 = 1;
-        if (p->k1) {
-            Player_StartAttackMotion(3);
+        ctl->reloading = 1;
+        if (ctl->motion_ended) {
+            Player_StartGunMotion(3);
         }
         break;
     case 6:
-        if (p->k1) {
-            Player_StartAttackMotion(0);
+        if (ctl->motion_ended) {
+            Player_StartGunMotion(0);
         }
         break;
     case 7:
-        if (p->k1) {
-            Player_StartAttackMotion(0);
+        if (ctl->motion_ended) {
+            Player_StartGunMotion(0);
         }
         break;
     }
 }
 
-inline ActorCtl *get_Player_UpdateMagicState(void) {
-    if (player_sbss_002022E4 == NULL) {
-        return NULL;
-    }
-    if (player_sbss_002022E4->body == NULL) {
-        return NULL;
-    }
-    return &player_sbss_002022E4->body->ctl;
-}
+static void Player_UpdateBowState(Actor *actor) {
+    ActorCtl *ctl = Player_GetCtlInline();
 
-void Player_UpdateMagicState(Actor *a) {
-    S_Player_UpdateMagicState *s = (S_Player_UpdateMagicState *)get_Player_UpdateMagicState();
-
-    if (s != NULL) {
-        switch (s->m3D5) {
+    if (ctl != NULL) {
+        switch (ctl->arm_state) {
         case 0:
             break;
         case 1:
-            if (s->m3A1.b6) {
-                Player_StartMagicMotion(2);
-            } else if (s->m3D6.b3) {
-                Player_StartMagicMotion(2);
-            } else if (s->m3D7.f1) {
-                Player_StartMagicMotion(3);
+            if (ctl->hurt) {
+                Player_StartBowMotion(2);
+            } else if (ctl->hand_switch) {
+                Player_StartBowMotion(2);
+            } else if (ctl->motion_ended) {
+                Player_StartBowMotion(3);
             }
             break;
         case 2:
-            if (s->m3D7.f1) {
-                Player_StartMagicMotion(0);
+            if (ctl->motion_ended) {
+                Player_StartBowMotion(0);
             }
             break;
         case 3:
             if (Game_GetBusy()) {
-                Player_StartMagicMotion(5);
-            } else if (s->m3A1.b6) {
-                Player_StartMagicMotion(5);
-            } else if (s->m3D6.b3) {
-                Player_StartMagicMotion(5);
+                Player_StartBowMotion(5);
+            } else if (ctl->hurt) {
+                Player_StartBowMotion(5);
+            } else if (ctl->hand_switch) {
+                Player_StartBowMotion(5);
             }
             break;
         case 4:
-            s->m3D6.b0 = 1;
-            if (s->m3D7.f1) {
+            ctl->attacking = 1;
+            if (ctl->motion_ended) {
                 Equip_WearActiveWeapon();
-                Player_StartMagicMotion(0);
+                Player_StartBowMotion(0);
             }
             break;
         case 5:
             break;
         case 6:
-            if (s->m3D7.f1) {
-                Player_StartMagicMotion(0);
+            if (ctl->motion_ended) {
+                Player_StartBowMotion(0);
             }
             break;
         case 7:
-            if (s->m3D7.f1) {
-                Player_StartMagicMotion(0);
+            if (ctl->motion_ended) {
+                Player_StartBowMotion(0);
             }
             break;
         }
     }
 }
 
-void Player_UpdateSwitchState(Actor *a) {
-    ActorBody *t;
-    ActorCtl *s;
+static void Player_UpdateMeleeState(Actor *actor) {
+    ActorBody *body;
+    ActorCtl *ctl;
 
-    if (player_sbss_002022E4 == NULL) {
-        s = NULL;
+    if (player_actor == NULL) {
+        ctl = NULL;
     } else {
-        t = player_sbss_002022E4->body;
-        if (t == 0) {
-            s = NULL;
+        body = player_actor->body;
+        if (body == 0) {
+            ctl = NULL;
         } else {
-            s = &t->ctl;
+            ctl = &body->ctl;
         }
     }
-    if (s != NULL) {
-        switch (s->unk_3D5) {
+    if (ctl != NULL) {
+        switch (ctl->arm_state) {
         case 4:
-            if (s->unk_3D6.f.b5) {
-                Player_StartSwitchMotion(5);
-                s->unk_3D6.f.b5 = 0;
+            if (ctl->bounced) {
+                Player_StartMeleeMotion(5);
+                ctl->bounced = 0;
                 return;
             }
-            s->unk_3CE = s->unk_3CD;
-            s->unk_3D6.f.b0 = 1;
-            if (s->k1) {
-                Player_StartSwitchMotion(0);
+            ctl->last_attack_kind = ctl->attack_kind;
+            ctl->attacking = 1;
+            if (ctl->motion_ended) {
+                Player_StartMeleeMotion(0);
             }
             break;
         case 8:
-            if (s->k1) {
-                Player_StartSwitchMotion(0);
+            if (ctl->motion_ended) {
+                Player_StartMeleeMotion(0);
             }
             break;
         }
     }
 }
 
-inline ActorCtl *get_Player_StartAttackMotion(void) {
-    if (player_sbss_002022E4 == NULL) {
-        return NULL;
-    }
-    if (player_sbss_002022E4->body == NULL) {
-        return NULL;
-    }
-    return &player_sbss_002022E4->body->ctl;
-}
+#define SEL(p) (((p)->status->flags.b & 1) ? (p)->weapon_l_obj : (p)->weapon_r_obj)
 
-#define SEL(p) (((p)->status->flags.b & 1) ? (s32)(p)->unk_3C4 : (s32)(p)->unk_3C0)
+static void Player_StartGunMotion(u8 motion) {
+    ActorCtl *ctl;
+    u16 motion_id;
+    s32 flags;
+    f32 blend;
+    f32 frame;
+    f32 speed;
+    Obj3D *obj;
 
-void Player_StartAttackMotion(u8 a0) {
-    ActorCtl *p;
-    u16 base;
-    s32 k;
-    f32 g;
-    f32 f;
-    f32 s;
-    s8 *q;
-    Flags8 *fl;
-
-    p = get_Player_StartAttackMotion();
-    k = 0;
-    g = 0.0f;
-    f = g;
-    s = 1.0f;
-    if (p != NULL) {
-        base = p->unk_39C * 100;
-        switch (a0) {
+    ctl = Player_GetCtlInline();
+    flags = 0;
+    blend = 0.0f;
+    frame = blend;
+    speed = 1.0f;
+    if (ctl != NULL) {
+        motion_id = ctl->weapon_type * 100;
+        switch (motion) {
         case 0:
-            p->unk_3CF = 0;
-            p->unk_3CD = 0;
-            base = 0;
-            p->unk_3D5 = 0;
-            p->unk_3D4 = 0;
-            k = 2;
-            ItemObj_SetRotation(SEL(p), 0);
+            ctl->motion_row = 0;
+            ctl->attack_kind = 0;
+            motion_id = 0;
+            ctl->arm_state = 0;
+            ctl->aim_timer = 0;
+            flags = 2;
+            ItemObj_SetRotation(SEL(ctl), 0);
             break;
         case 1:
-            p->unk_3CF = 2;
-            p->unk_3CD = 3;
-            p->unk_3D5 = 1;
-            ItemObj_SetAnim(SEL(p), 2);
+            ctl->motion_row = 2;
+            ctl->attack_kind = 3;
+            ctl->arm_state = 1;
+            ItemObj_SetAnim(SEL(ctl), 2);
             break;
         case 2:
-            p->unk_3CF = 2;
-            p->unk_3CD = 3;
-            p->unk_3D5 = 7;
-            p->unk_3D4 = 0;
-            k = 4;
-            f = *(f32 *)(((s8 *)p->inst) + 0xC);
-            ItemObj_SetRotation(SEL(p), 0);
+            ctl->motion_row = 2;
+            ctl->attack_kind = 3;
+            ctl->arm_state = 7;
+            ctl->aim_timer = 0;
+            flags = 4;
+            frame = ctl->inst->frame;
+            ItemObj_SetRotation(SEL(ctl), 0);
             break;
         case 3:
-            p->unk_3CF = 0;
-            p->unk_3CD = 3;
-            p->unk_3D5 = 3;
-            k = 2;
-            ItemObj_SetRotation(SEL(p), 0);
+            ctl->motion_row = 0;
+            ctl->attack_kind = 3;
+            ctl->arm_state = 3;
+            flags = 2;
+            ItemObj_SetRotation(SEL(ctl), 0);
             break;
         case 4:
-            p->unk_3CF = 1;
-            p->unk_3CD = 3;
-            p->unk_3D5 = 4;
-            ItemObj_SetAnim(SEL(p), 1);
+            ctl->motion_row = 1;
+            ctl->attack_kind = 3;
+            ctl->arm_state = 4;
+            ItemObj_SetAnim(SEL(ctl), 1);
             break;
         case 5:
-            p->unk_3CF = 4;
-            p->unk_3CD = 3;
-            p->unk_3D5 = 5;
-            if (p->status->flags.b & 1) {
-                if (p->unk_39C == 10) {
-                    ItemObj_SetAnim(*(s32 *)((s8 *)p + 0x3C4), 5);
+            ctl->motion_row = 4;
+            ctl->attack_kind = 3;
+            ctl->arm_state = 5;
+            if (ctl->status->flags.b & 1) {
+                if (ctl->weapon_type == 10) {
+                    ItemObj_SetAnim(ctl->weapon_l_obj, 5);
                 } else {
-                    ItemObj_SetAnim(*(s32 *)((s8 *)p + 0x3C4), 4);
+                    ItemObj_SetAnim(ctl->weapon_l_obj, 4);
                 }
             } else {
-                ItemObj_SetAnim(*(s32 *)((s8 *)p + 0x3C0), 4);
+                ItemObj_SetAnim(ctl->weapon_r_obj, 4);
             }
             break;
         case 6:
-            p->unk_3CF = 3;
-            p->unk_3CD = 3;
-            p->unk_3D5 = 6;
-            p->unk_3D4 = 0;
-            ItemObj_SetAnim(SEL(p), 3);
+            ctl->motion_row = 3;
+            ctl->attack_kind = 3;
+            ctl->arm_state = 6;
+            ctl->aim_timer = 0;
+            ItemObj_SetAnim(SEL(ctl), 3);
             break;
         case 7:
-            p->unk_3CF = 2;
-            p->unk_3CD = 3;
-            p->unk_3D5 = 7;
-            p->unk_3D4 = 0;
-            k = 4;
-            f = *(f32 *)(((s8 *)p->inst) + 0xC);
-            ItemObj_SetRotation(SEL(p), 0);
+            ctl->motion_row = 2;
+            ctl->attack_kind = 3;
+            ctl->arm_state = 7;
+            ctl->aim_timer = 0;
+            flags = 4;
+            frame = ctl->inst->frame;
+            ItemObj_SetRotation(SEL(ctl), 0);
             break;
         case 8:
-            p->unk_3CF = 0;
-            f = -1.0f;
-            p->unk_3CD = 0;
-            p->unk_3D5 = 0;
-            p->unk_3D4 = 0;
-            base = 0;
-            g = 30.0f;
-            s = 2.0f;
-            q = p->unk_3C0;
-            if (q != NULL) {
-                Flags8 *fl = (Flags8 *)(q + 0xA8);
+            ctl->motion_row = 0;
+            frame = -1.0f;
+            ctl->attack_kind = 0;
+            ctl->arm_state = 0;
+            ctl->aim_timer = 0;
+            motion_id = 0;
+            blend = 30.0f;
+            speed = 2.0f;
+            obj = ctl->weapon_r_obj;
+            if (obj != NULL) {
+                Flags8 *obj_flags = &obj->unk_A8;
 
-                if (!fl->f.b5) {
-                    fl->f.b5 = 1;
+                if (!obj_flags->f.b5) {
+                    obj_flags->f.b5 = 1;
                 }
             }
             break;
         }
-        base += (u16)(p->unk_3CD + p->unk_3CF * 10);
-        Player_SetArmMotion(f, g, base, k, s);
+        motion_id += (u16)(ctl->attack_kind + ctl->motion_row * 10);
+        Player_SetArmMotion(frame, blend, motion_id, flags, speed);
     }
 }
 
-inline ActorCtl *get_Player_StartMagicMotion(void) {
-    if (player_sbss_002022E4 == NULL) {
-        return NULL;
-    }
-    if (player_sbss_002022E4->body == NULL) {
-        return NULL;
-    }
-    return &player_sbss_002022E4->body->ctl;
-}
+#define SEL(p) (((p)->status->flags.b & 1) ? (p)->weapon_l_obj : (p)->weapon_r_obj)
 
-#define SEL(p) (((p)->status->flags.b & 1) ? (s32)(p)->unk_3C4 : (s32)(p)->unk_3C0)
+static void Player_StartBowMotion(u8 motion) {
+    ActorCtl *ctl;
+    f32 blend;
+    f32 frame;
+    f32 speed;
+    s32 item_id;
+    s32 weight;
+    u16 motion_id;
+    f32 per_weight = 0.01f;
+    s32 flags;
 
-void Player_StartMagicMotion(u8 a0) {
-    ActorCtl *p;
-    f32 g;
-    f32 f;
-    f32 s;
-    s32 i;
-    s32 n;
-    u16 base;
-    f32 c = 0.01f;
-    s32 k;
-
-    p = get_Player_StartMagicMotion();
-    k = 0;
-    f = g = 0.0f;
-    s = 1.0f;
-    if (p != NULL) {
-        i = (s16)Equip_GetSlotItem(p->status->flags.b & 1);
-        if (i != -1) {
-            n = Item_GetMotionId(i);
+    ctl = Player_GetCtlInline();
+    flags = 0;
+    frame = blend = 0.0f;
+    speed = 1.0f;
+    if (ctl != NULL) {
+        item_id = (s16)Equip_GetSlotItem(ctl->status->flags.b & 1);
+        if (item_id != -1) {
+            weight = Item_GetWeight(item_id);
         } else {
-            n = 0;
+            weight = 0;
         }
-        if (n > 3) {
-            n += 25;
+        if (weight > 3) {
+            weight += 25;
         }
-        base = p->unk_39C * 100;
-        switch (a0) {
+        motion_id = ctl->weapon_type * 100;
+        switch (motion) {
         case 0:
-            p->unk_3CF = 0;
-            p->unk_3CD = 0;
-            base = 0;
-            p->unk_3D5 = 0;
-            k = 2;
-            ItemObj_SetRotation(SEL(p), 0);
+            ctl->motion_row = 0;
+            ctl->attack_kind = 0;
+            motion_id = 0;
+            ctl->arm_state = 0;
+            flags = 2;
+            ItemObj_SetRotation(SEL(ctl), 0);
             break;
         case 1:
-            p->unk_3CF = 2;
-            p->unk_3CD = 3;
-            p->unk_3D5 = 1;
-            s -= n * c;
-            ItemObj_SetAnim(SEL(p), 2);
+            ctl->motion_row = 2;
+            ctl->attack_kind = 3;
+            ctl->arm_state = 1;
+            speed -= weight * per_weight;
+            ItemObj_SetAnim(SEL(ctl), 2);
             break;
         case 2:
-            p->unk_3CF = 2;
-            p->unk_3CD = 3;
-            p->unk_3D5 = 2;
-            k = 4;
-            f = *(f32 *)(((s8 *)p->inst) + 0xC);
-            ItemObj_SetRotation(SEL(p), 3);
+            ctl->motion_row = 2;
+            ctl->attack_kind = 3;
+            ctl->arm_state = 2;
+            flags = 4;
+            frame = ctl->inst->frame;
+            ItemObj_SetRotation(SEL(ctl), 3);
             break;
         case 3:
-            p->unk_3CF = 0;
-            p->unk_3CD = 3;
-            p->unk_3D5 = 3;
-            k = 2;
-            ItemObj_SetRotation(SEL(p), 0);
+            ctl->motion_row = 0;
+            ctl->attack_kind = 3;
+            ctl->arm_state = 3;
+            flags = 2;
+            ItemObj_SetRotation(SEL(ctl), 0);
             break;
         case 4:
-            p->unk_3CF = 1;
-            p->unk_3CD = 3;
-            p->unk_3D5 = 4;
-            ItemObj_SetAnim(SEL(p), 1);
+            ctl->motion_row = 1;
+            ctl->attack_kind = 3;
+            ctl->arm_state = 4;
+            ItemObj_SetAnim(SEL(ctl), 1);
             break;
         case 5:
-            p->unk_3CF = 3;
-            p->unk_3CD = 3;
-            p->unk_3D5 = 6;
-            ItemObj_SetAnim(SEL(p), 3);
+            ctl->motion_row = 3;
+            ctl->attack_kind = 3;
+            ctl->arm_state = 6;
+            ItemObj_SetAnim(SEL(ctl), 3);
             break;
         case 6:
-            p->unk_3CF = 3;
-            p->unk_3CD = 3;
-            p->unk_3D5 = 7;
-            g = 5.0f;
-            k = 1;
-            ItemObj_SetRotation(SEL(p), 0);
+            ctl->motion_row = 3;
+            ctl->attack_kind = 3;
+            ctl->arm_state = 7;
+            blend = 5.0f;
+            flags = 1;
+            ItemObj_SetRotation(SEL(ctl), 0);
             break;
         }
-        if (s < 0.25f) {
-            s = 0.25f;
+        if (speed < 0.25f) {
+            speed = 0.25f;
         }
-        base += (u16)(p->unk_3CD + p->unk_3CF * 10);
-        Player_SetArmMotion(f, g, base, k, s);
+        motion_id += (u16)(ctl->attack_kind + ctl->motion_row * 10);
+        Player_SetArmMotion(frame, blend, motion_id, flags, speed);
     }
 }
 
-inline ActorCtl *get_Player_UpdateArmBones_(void) {
-    if (player_sbss_002022E4 == NULL) {
-        return NULL;
-    }
-    if (player_sbss_002022E4->body == NULL) {
-        return NULL;
-    }
-    return &player_sbss_002022E4->body->ctl;
-}
+static void Player_StartMeleeMotion(u8 motion) {
+    ActorCtl *ctl;
+    s32 flags;
+    f32 frame;
+    f32 speed;
+    s32 item_id;
+    s32 weight;
+    f32 per_weight = 0.01f;
+    u16 motion_id;
 
-void Player_StartSwitchMotion(u8 a0) {
-    ActorCtl *p;
-    s32 k;
-    f32 f;
-    f32 s;
-    s32 i;
-    s32 n;
-    f32 c = 0.01f;
-    u16 base;
-
-    p = get_Player_UpdateArmBones_();
-    k = 0;
-    f = 0.0f;
-    s = 1.0f;
-    if (p != NULL) {
-        i = (s16)Equip_GetSlotItem(p->status->flags.b & 1);
-        if (i != -1) {
-            n = Item_GetMotionId(i);
+    ctl = Player_GetCtlInline();
+    flags = 0;
+    frame = 0.0f;
+    speed = 1.0f;
+    if (ctl != NULL) {
+        item_id = (s16)Equip_GetSlotItem(ctl->status->flags.b & 1);
+        if (item_id != -1) {
+            weight = Item_GetWeight(item_id);
         } else {
-            n = 0;
+            weight = 0;
         }
-        if (n > 3) {
-            n += 25;
+        if (weight > 3) {
+            weight += 25;
         }
-        base = p->unk_39C * 100;
-        switch (a0) {
+        motion_id = ctl->weapon_type * 100;
+        switch (motion) {
         case 0:
-            p->unk_3CF = 0;
-            p->unk_3CD = 0;
-            base = 0;
-            p->unk_3D5 = 0;
-            k = 2;
+            ctl->motion_row = 0;
+            ctl->attack_kind = 0;
+            motion_id = 0;
+            ctl->arm_state = 0;
+            flags = 2;
             break;
         case 1:
-            p->unk_3CF = 1;
-            p->unk_3CD = 3;
-            p->unk_3D5 = 4;
-            s -= n * c;
+            ctl->motion_row = 1;
+            ctl->attack_kind = 3;
+            ctl->arm_state = 4;
+            speed -= weight * per_weight;
             break;
         case 2:
-            p->unk_3CF = 1;
-            if (p->status->flags.b & 1) {
-                p->unk_3CD = 2;
+            ctl->motion_row = 1;
+            if (ctl->status->flags.b & 1) {
+                ctl->attack_kind = 2;
             } else {
-                p->unk_3CD = 4;
+                ctl->attack_kind = 4;
             }
-            p->unk_3D5 = 4;
-            s -= n * c;
+            ctl->arm_state = 4;
+            speed -= weight * per_weight;
             break;
         case 3:
-            p->unk_3CF = 1;
-            p->unk_3CD = 1;
-            p->unk_3D5 = 4;
-            s -= n * c;
+            ctl->motion_row = 1;
+            ctl->attack_kind = 1;
+            ctl->arm_state = 4;
+            speed -= weight * per_weight;
             break;
         case 4:
-            p->unk_3CF = 1;
-            if (p->status->flags.b & 1) {
-                p->unk_3CD = 4;
+            ctl->motion_row = 1;
+            if (ctl->status->flags.b & 1) {
+                ctl->attack_kind = 4;
             } else {
-                p->unk_3CD = 2;
+                ctl->attack_kind = 2;
             }
-            p->unk_3D5 = 4;
-            s -= n * c;
+            ctl->arm_state = 4;
+            speed -= weight * per_weight;
             break;
         case 5:
-            p->unk_3D5 = 8;
-            k = 4;
-            f = *(f32 *)(((s8 *)p->inst) + 0xC);
+            ctl->arm_state = 8;
+            flags = 4;
+            frame = ctl->inst->frame;
             break;
         }
-        if (s < 0.25f) {
-            s = 0.25f;
+        if (speed < 0.25f) {
+            speed = 0.25f;
         }
-        base += (u16)(p->unk_3CD + p->unk_3CF * 10);
-        Player_SetArmMotion(f, 0.0f, base, k, s);
+        motion_id += (u16)(ctl->attack_kind + ctl->motion_row * 10);
+        Player_SetArmMotion(frame, 0.0f, motion_id, flags, speed);
     }
 }
 
-void Player_SetArmMotion(f32 t, f32 b, u16 idx, s32 flags, f32 c) {
-    H_Player_UpdateArmBones **h;
-    ActorCtl *s;
-    ActorMotionBits *q;
-    u8 a;
-    ActorMotion *e;
-    f32 res;
+static void Player_SetArmMotion(f32 frame, f32 blend, u16 motion_idx, s32 flags, f32 speed) {
+    MdlRes **model;
+    ActorCtl *ctl;
+    ActorMotionBits *bits;
+    u8 motion;
+    ActorMotion *entry;
+    f32 length;
 
-    if (player_sbss_002022E4 == NULL) {
-        s = NULL;
-    } else if (player_sbss_002022E4->body == NULL) {
-        s = NULL;
+    if (player_actor == NULL) {
+        ctl = NULL;
+    } else if (player_actor->body == NULL) {
+        ctl = NULL;
     } else {
-        s = &player_sbss_002022E4->body->ctl;
+        ctl = &player_actor->body->ctl;
     }
-    if (s == NULL) {
+    if (ctl == NULL) {
         return;
     }
-    h = (H_Player_UpdateArmBones **)s->model;
-    if (h == NULL || *h == NULL) {
+    model = ctl->model;
+    if (model == NULL || *model == NULL) {
         return;
     }
-    if ((*h)->n <= 0) {
+    if ((*model)->motion_count <= 0) {
         return;
     }
-    e = &s->motions[idx];
-    a = e->motion;
-    if (a == 0xFF) {
+    entry = &ctl->motions[motion_idx];
+    motion = entry->motion;
+    if (motion == 0xFF) {
         return;
     }
-    q = &e->unk_2;
-    Mdl_SetBoneRotation(s->inst, a, c * (0.0078125f * u2f(e->unk_1)),
-            0.033333335f * (b + u2f(q->unk_0)), 0.033333335f * u2f(q->unk_5));
-    sceVu0CopyVector(&s->body->unk_A0, (u8 *)&zero_vec_003139A0);
+    bits = &entry->unk_2;
+    Mdl_StartMotion(ctl->inst, motion, speed * (0.0078125f * u2f(entry->unk_1)),
+            0.033333335f * (blend + u2f(bits->unk_0)), 0.033333335f * u2f(bits->unk_5));
+    sceVu0CopyVector(&ctl->body->prev_root_pos, &vec_zero);
     if (flags & 2) {
-        s->unk_3D6.f.b7 = 1;
+        ctl->motion_loop = 1;
     } else {
-        s->unk_3D6.f.b7 = 0;
+        ctl->motion_loop = 0;
     }
     if (flags & 4) {
-        s->unk_3D7.f.b0 = 1;
+        ctl->motion_reverse = 1;
     } else {
-        s->unk_3D7.f.b0 = 0;
+        ctl->motion_reverse = 0;
     }
-    res = Mdl_GetMotionLength((void *)(*h), s->motions[idx].motion);
+    length = Mdl_GetMotionLength(*model, ctl->motions[motion_idx].motion);
     if (!(flags & 1)) {
-        s->inst->frame = t;
-        s->inst->prev_frame = s->inst->frame;
-        s->inst->blend_frames = s->inst->frame;
+        ctl->inst->frame = frame;
+        ctl->inst->prev_frame = ctl->inst->frame;
+        ctl->inst->blend_frames = ctl->inst->frame;
     } else {
-        s->inst->frame = res - t;
-        if (s->inst->frame < 0.0f) {
-            s->inst->frame = 0.0f;
+        ctl->inst->frame = length - frame;
+        if (ctl->inst->frame < 0.0f) {
+            ctl->inst->frame = 0.0f;
         }
-        s->inst->prev_frame = s->inst->frame;
-        s->inst->blend_frames = s->inst->frame;
+        ctl->inst->prev_frame = ctl->inst->frame;
+        ctl->inst->blend_frames = ctl->inst->frame;
     }
-    s->k1 = 0;
+    ctl->motion_ended = 0;
 }
 
-u8 Player_IsHitTarget(u16 *a0) {
-    ActorCtl *p;
+u8 Player_IsHitTarget(u16 *actor) {
+    ActorCtl *ctl;
     s32 i;
 
-    p = Player_GetCtl();
-    if (p == 0) {
+    ctl = Player_GetCtlInline();
+    if (ctl == 0) {
         return 0;
     }
     for (i = 0; i < 8; i++) {
-        if (p->unk_3E0[i] == a0[1]) {
+        if (ctl->hit_slots[i] == actor[1]) {
             return 1;
         }
     }
@@ -3468,889 +3251,782 @@ u8 Player_IsHitTarget(u16 *a0) {
 
 void Player_Nop(s8 *unused0, s32 unused1, s32 unused2, u8 unused3) {}
 
-static inline f32 getf(Actor *a) {
-    return Enemy_GetMaxHp(a);
+static inline f32 Enemy_GetMaxHpInline(Actor *actor) {
+    return Enemy_GetMaxHp(actor);
 }
 
-static inline ActorCtl *get_Player_OnHitEnemy(void) {
-    ActorCtl *r;
-    ActorBody *base;
-
-    if (player_sbss_002022E4 == NULL) {
-        r = NULL;
-    } else if ((base = player_sbss_002022E4->body) == NULL) {
-        r = NULL;
-    } else {
-        r = &base->ctl;
-    }
-    return r;
-}
-
-void Player_OnHitEnemy(Actor *a0, u32 a1, u8 a2, s32 a3) {
-    ActorCtl *s;
-    PlayerData *r;
-    s16 *p;
-    f32 d;
-    u8 b;
-    s32 k;
-    f32 f;
+void Player_OnHitEnemy(Actor *target, u32 damage, s32 part, u8 flag) {
+    ActorCtl *ctl;
+    PlayerData *pd;
+    s16 *value;
+    f32 unused;
+    u8 effect_value;
+    s32 wear;
+    f32 hit_pct;
     s32 i;
     ActorBody *base;
-    ActorPartDef **t;
+    ActorPartDef **part_def;
 
-    if (player_sbss_002022E4 == NULL) {
-        s = NULL;
-    } else if ((base = player_sbss_002022E4->body) == NULL) {
-        s = NULL;
+    if (player_actor == NULL) {
+        ctl = NULL;
+    } else if ((base = player_actor->body) == NULL) {
+        ctl = NULL;
     } else {
-        s = &base->ctl;
+        ctl = &base->ctl;
     }
-    if (s == NULL) {
+    if (ctl == NULL) {
         return;
     }
-    if (s->unk_39C == 0) {
-        r = s->status;
-        if ((f32)r->hp / (f32)r->hp_max > 0.01f) {
-            Player_ApplyDamage((s32)(0.01f * (f32)r->hp_max), 0, 0, 0);
+    if (ctl->weapon_type == 0) {
+        pd = ctl->status;
+        if ((f32)pd->summary.hp / (f32)pd->summary.hp_max > 0.01f) {
+            Player_ApplyDamage((s32)(0.01f * (f32)pd->summary.hp_max), 0, 0, 0);
         }
     }
-    if (Player_GetEquipEffect(10, &b, 1, 1)) {
-        s->status->hp += (s16)((a1 * b) / 100);
-        r = s->status;
-        p = &r->hp;
-        if (r->hp_max < *p) {
-            *p = r->hp_max;
+    if (Player_GetEquipEffect(10, &effect_value, 1, 1)) {
+        ctl->status->summary.hp += (s16)((damage * effect_value) / 100);
+        pd = ctl->status;
+        value = &pd->summary.hp;
+        if (pd->summary.hp_max < *value) {
+            *value = pd->summary.hp_max;
         }
     }
-    if (Player_GetEquipEffect(13, &b, 1, 1)) {
-        s->status->mp += (s16)((a1 * b) / 100);
-        r = s->status;
-        p = &r->mp;
-        if (r->mp_max < *p) {
-            *p = r->mp_max;
+    if (Player_GetEquipEffect(13, &effect_value, 1, 1)) {
+        ctl->status->summary.mp += (s16)((damage * effect_value) / 100);
+        pd = ctl->status;
+        value = &pd->summary.mp;
+        if (pd->summary.mp_max < *value) {
+            *value = pd->summary.mp_max;
         }
     }
-    if (ItemType_GetRangedKind(s->unk_39C) == 0) {
-        if (Enemy_IsDead(a0)) {
-            k = 1;
+    if (ItemType_GetRangedKind(ctl->weapon_type) == 0) {
+        if (Enemy_IsDead(target)) {
+            wear = 1;
         } else {
-            f = 100.0f * u2f(a1) / getf(a0);
-            if (!(f < 30.0f)) {
-                k = 2;
+            hit_pct = 100.0f * u2f(damage) / Enemy_GetMaxHpInline(target);
+            if (!(hit_pct < 30.0f)) {
+                wear = 2;
             } else {
-                k = 4;
+                wear = 4;
             }
         }
-        if (a3) {
-            k = 8;
+        if (flag) {
+            wear = 8;
         }
-        t = (ActorPartDef **)((u8 *)a0 + 0x4B4) + a2;
-        Equip_WearWeaponOnHit(k, (*t)->k3);
-        Player_PlayHitEnemySe(s->unk_3CD, (*t)->k3);
+        part_def = (ActorPartDef **)((u8 *)target + 0x4B4) + (u8)part;
+        Equip_WearWeaponOnHit(wear, (*part_def)->material);
+        Player_PlayHitEnemySe(ctl->attack_kind, (*part_def)->material);
     }
-    s = get_Player_OnHitEnemy();
-    if (s == NULL) {
+    ctl = Player_GetCtlInlineB();
+    if (ctl == NULL) {
         return;
     }
     for (i = 0; i < 8; i++) {
-        if (s->unk_3E0[i] == 0xFFFF) {
-            s->unk_3E0[i] = a0->slot;
+        if (ctl->hit_slots[i] == 0xFFFF) {
+            ctl->hit_slots[i] = target->slot;
             return;
         }
     }
 }
 
-void Player_OnHitObject(A_Player_OnHitObject *a, Attack *b) {
-    s32 r;
-    ActorBody *t;
-    s32 m;
-    ActorCtl *s;
+void Player_OnHitObject(CollHit *coll_hit, Attack *attack) {
+    s32 material;
+    ActorBody *body;
+    s32 wear;
+    ActorCtl *ctl;
 
-    if (player_sbss_002022E4 == NULL) {
-        s = NULL;
+    if (player_actor == NULL) {
+        ctl = NULL;
     } else {
-        t = player_sbss_002022E4->body;
-        if (t == 0) {
-            s = NULL;
+        body = player_actor->body;
+        if (body == 0) {
+            ctl = NULL;
         } else {
-            s = &t->ctl;
+            ctl = &body->ctl;
         }
     }
-    if (s != NULL) {
-        s->unk_3D6.f.b5 = 1;
-        if (a->x34 != 0) {
-            if (MapObj_Hit(b, a) != 0) {
-                m = 1;
-                s->unk_3D6.f.b5 = 0;
+    if (ctl != NULL) {
+        ctl->bounced = 1;
+        if (coll_hit->entry != 0) {
+            if (MapObj_Hit(attack, coll_hit) != 0) {
+                wear = 1;
+                ctl->bounced = 0;
             } else {
-                m = 8;
+                wear = 8;
             }
-            r = MapObj_IsSame(a->x30, a->x34);
-            Equip_WearWeaponOnHit(m, r);
+            material = MapObj_GetMaterial(coll_hit->object, coll_hit->entry);
+            Equip_WearWeaponOnHit(wear, material);
         } else {
-            r = 2;
+            material = 2;
         }
-        if (s->unk_3D6.f.b5) {
-            Player_PlayHitObjectSe(s->unk_3CD, r);
+        if (ctl->bounced) {
+            Player_PlayHitObjectSe(ctl->attack_kind, material);
         }
     }
 }
 
-s32 Player_TraceAttack(ActorPart *a0, Attack *a1) {
-    Word16 res;
-    Rec20E ray;
-    s8 *o;
+s32 Player_TraceAttack(ActorPart *part, Attack *attack) {
+    CollHit coll_hit;
+    CollSegment ray;
+    MapObjArea *area;
     s32 j;
     s32 i;
-    s8 ***pp;
-    s32 **q;
+    MapObjArea ***area_it;
+    MapObjArea ***area_it2;
 
-    Coll_ClosestPointB(&ray, &a0->unk_60, &a0->unk_20.m[2]);
-    for (i = 0, pp = (s8 ***)(&map_sbss_00201E80.a + 2); i < 2; i++, pp++) {
-        if (*pp != 0) {
-            o = **pp;
-            if (o != 0) {
-                for (j = 0; j < *(u16 *)(o + 0x6E); j++) {
-                    if (MapColl_RayCast(o, &res, &ray, j, 2, 1) != 0) {
-                        Player_OnHitObject(&res, a1);
+    Coll_ClosestPointB(&ray, &part->unk_60, &part->unk_20.m[2]);
+    for (i = 0, area_it = map_areas; i < 2; i++, area_it++) {
+        if (*area_it != 0) {
+            area = **area_it;
+            if (area != 0) {
+                for (j = 0; j < area->entry_count; j++) {
+                    if (MapColl_RayCast(area, &coll_hit, &ray, j, 2, 1) != 0) {
+                        Player_OnHitObject(&coll_hit, attack);
                     }
                 }
             }
         }
     }
-    ray = *(Rec20E *)&a0->unk_20.m[2];
-    for (i = 0, q = (s32 **)(&map_sbss_00201E80.a + 2); i < 2; i++, q++) {
-        if (*q != 0 && **q != 0 &&
-                MapColl_RayCastAll((s8 *)**q, (s8 *)&res, (f32 *)&ray, 2, 1) != 0) {
-            Player_OnHitObject(&res, a1);
+    ray = *(CollSegment *)&part->unk_20.m[2];
+    for (i = 0, area_it2 = map_areas; i < 2; i++, area_it2++) {
+        if (*area_it2 != 0 && **area_it2 != 0 &&
+                MapColl_RayCastAll(**area_it2, &coll_hit, &ray, 2, 1) != 0) {
+            Player_OnHitObject(&coll_hit, attack);
             return 1;
         }
     }
     return 0;
 }
 
-void Player_InitAttack(Attack *x) {
-    ActorCtl *c;
+void Player_InitAttack(Attack *attack) {
+    ActorCtl *ctl;
 
-    if (player_sbss_002022E4 == NULL) {
-        c = NULL;
+    if (player_actor == NULL) {
+        ctl = NULL;
     } else {
-        ActorBody *p = player_sbss_002022E4->body;
+        ActorBody *body = player_actor->body;
 
-        if (p == NULL) {
-            c = NULL;
+        if (body == NULL) {
+            ctl = NULL;
         } else {
-            c = &p->ctl;
+            ctl = &body->ctl;
         }
     }
-    if (c != 0) {
-        memset(x, 0, 0x40);
-        Player_CalcAttack(x, x->hit.inflict, c->unk_3CD);
-        x->kind = Equip_GetMainDamageType(Equip_GetSlotItem(c->status->flags.b & 1));
+    if (ctl != 0) {
+        memset(attack, 0, 0x40);
+        Player_CalcAttack(attack, attack->hit.inflict, ctl->attack_kind);
+        attack->kind = Equip_GetMainDamageType(Equip_GetSlotItem(ctl->status->flags.b & 1));
     }
 }
 
-inline ActorCtl *get_Player_UpdateArmBones__(void) {
-    if (player_sbss_002022E4 == NULL) {
-        return NULL;
-    }
-    if (player_sbss_002022E4->body == NULL) {
-        return NULL;
-    }
-    return &player_sbss_002022E4->body->ctl;
-}
+s32 Player_GetWeaponSegment(CollSegment *out) {
+    CollSegment seg;
+    f32 start[4];
+    f32 end[4];
+    ActorCtl *ctl;
+    Obj3D *obj;
+    s8 *caps;
+    f32 *radius_ptr;
+    f32 radius;
+    f32 max_pitch;
+    f32 pitch;
 
-s32 Player_GetWeaponSegment(Vec *out_in) {
-    M *out = (M *)out_in;
-    M m;
-    f32 a[4];
-    f32 b[4];
-    ActorCtl *p;
-    s8 *q;
-    s8 *r;
-    f32 *pf;
-    f32 x;
-    f32 c;
-    f32 d;
-
-    p = get_Player_UpdateArmBones__();
-    if (p == NULL) {
+    ctl = Player_GetCtlInline();
+    if (ctl == NULL) {
         return 0;
     }
-    if ((s16)Equip_GetSlotItem(p->status->flags.b & 1) == -1) {
+    if ((s16)Equip_GetSlotItem(ctl->status->flags.b & 1) == -1) {
         return 0;
     }
-    if (p->status->flags.b & 1) {
-        q = p->unk_3C4;
+    if (ctl->status->flags.b & 1) {
+        obj = ctl->weapon_l_obj;
     } else {
-        q = p->unk_3C0;
+        obj = ctl->weapon_r_obj;
     }
-    if (q != NULL && *(s32 *)(q + 0x84) != 0) {
-        r = *(s8 **)(q + 0x88);
-        if (r != NULL) {
-            sceVu0CopyVector(a, r);
-            sceVu0CopyVector(b, r + 0x10);
-            Seg_Init(&m, b, a, a[3]);
-            pf = &m.f[7];
-            x = *pf;
-            p = get_Player_UpdateArmBones__();
-            if (p != NULL) {
-                c = fabsf(-1.0471976f);
-                d = fabsf(WRAP(*(f32 *)(((s8 *)p->body) + 0x30)));
-                if (!(d <= c)) {
-                    d = c;
+    if (obj != NULL && obj->mdl != NULL) {
+        caps = obj->caps;
+        if (caps != NULL) {
+            sceVu0CopyVector(start, caps);
+            sceVu0CopyVector(end, caps + 0x10);
+            Seg_Init(&seg, end, start, start[3]);
+            radius_ptr = &seg.d[3];
+            radius = *radius_ptr;
+            ctl = Player_GetCtlInline();
+            if (ctl != NULL) {
+                max_pitch = fabsf(-1.0471976f);
+                pitch = fabsf(WRAP(ctl->body->prev_rot.x));
+                if (!(pitch <= max_pitch)) {
+                    pitch = max_pitch;
                 }
-                x *= 1.0f + d / c;
+                radius *= 1.0f + pitch / max_pitch;
             }
-            *pf = x;
-            *out = m;
+            *radius_ptr = radius;
+            *out = seg;
             return 1;
         }
     }
     return 0;
 }
 
-f32 Player_ClampPitch(f32 a) {
-    ActorCtl *s;
-    f32 lim;
-    f32 c;
+f32 Player_ScaleByPitch(f32 value) {
+    ActorCtl *ctl;
+    f32 max_pitch;
+    f32 pitch;
 
-    if (player_sbss_002022E4 == NULL) {
-        s = NULL;
-    } else if (player_sbss_002022E4->body == NULL) {
-        s = NULL;
+    if (player_actor == NULL) {
+        ctl = NULL;
+    } else if (player_actor->body == NULL) {
+        ctl = NULL;
     } else {
-        s = (ActorCtl *)((u8 *)&player_sbss_002022E4->body->ctl);
+        ctl = &player_actor->body->ctl;
     }
-    if (s) {
-        lim = fabsf(-1.0471976f);
-        c = fabsf(WRAP(s->body->unk_30.x));
-        if (!(c <= lim)) {
-            c = lim;
+    if (ctl) {
+        max_pitch = fabsf(-1.0471976f);
+        pitch = fabsf(WRAP(ctl->body->prev_rot.x));
+        if (!(pitch <= max_pitch)) {
+            pitch = max_pitch;
         }
-        a *= 1.0f + c / lim;
+        value *= 1.0f + pitch / max_pitch;
     }
-    return a;
+    return value;
 }
 
-/* Player_TakeMagicHit___ */
-
-/* Player_TakeMagicHit__ */
-
-static inline ActorCtl *get_Player_TakeMagicHit(void) {
-    ActorCtl *r;
+static inline s32 Player_CalcHitDamageInline(Attack *attack, s32 hp_percent) {
+    ActorCtl *ctl;
+    s32 damage;
+    PlayerData *pd;
+    u16 stats[8];
     ActorBody *base;
 
-    if (player_sbss_002022E4 == NULL) {
-        r = NULL;
-    } else if ((base = player_sbss_002022E4->body) == NULL) {
-        r = NULL;
+    if (player_actor == NULL) {
+        ctl = NULL;
+    } else if ((base = player_actor->body) == NULL) {
+        ctl = NULL;
     } else {
-        r = &base->ctl;
+        ctl = &base->ctl;
     }
-    return r;
-}
-
-static inline s32 calc_Player_TakeMagicHit(Attack *a0, s32 k) {
-    ActorCtl *s;
-    s32 v;
-    PlayerData *r;
-    Buf buf;
-    ActorBody *base;
-
-    if (player_sbss_002022E4 == NULL) {
-        s = NULL;
-    } else if ((base = player_sbss_002022E4->body) == NULL) {
-        s = NULL;
-    } else {
-        s = &base->ctl;
+    damage = 0;
+    if (ctl == NULL) {
+        return damage;
     }
-    v = 0;
-    if (s == NULL) {
-        return v;
-    }
-    if (k) {
-        r = s->status;
-        v = r->hp_max / 100;
-        if (v < r->hp) {
-            v = r->hp - v;
+    if (hp_percent) {
+        pd = ctl->status;
+        damage = pd->summary.hp_max / 100;
+        if (damage < pd->summary.hp) {
+            damage = pd->summary.hp - damage;
         }
-        return v;
+        return damage;
     }
-    buf.a[0] = s->stats[1] / 5;
-    buf.a[1] = s->stats[2] / 5;
-    buf.a[2] = s->stats[3] / 5;
-    buf.b[0] = s->stats[5] / 5;
-    buf.b[1] = s->stats[6] / 5;
-    buf.b[2] = s->stats[7] / 5;
-    return Combat_SumResist(a0->hit.damage, &buf);
+    stats[1] = ctl->stats[1] / 5;
+    stats[2] = ctl->stats[2] / 5;
+    stats[3] = ctl->stats[3] / 5;
+    stats[5] = ctl->stats[5] / 5;
+    stats[6] = ctl->stats[6] / 5;
+    stats[7] = ctl->stats[7] / 5;
+    return Combat_SumDamage(attack->hit.damage, stats);
 }
 
-s32 Player_TakeMagicHit(Attack *a0) {
-    ActorCtl *s;
-    s32 v;
-    PlayerData *r;
-    Buf buf;
-    u8 b;
-    s32 k;
+s32 Player_TakeMagicHit(Attack *attack) {
+    ActorCtl *unused_ctl;
+    s32 damage;
+    PlayerData *unused_pd;
+    u16 unused_buf[8];
+    u8 reduction;
+    s32 hp_percent;
 
-    if (get_Player_TakeMagicHit() == NULL) {
+    if (Player_GetCtlInlineB() == NULL) {
         return 0;
     }
-    if (!a0->no_damage) {
-        k = a0->hp_percent;
-        v = calc_Player_TakeMagicHit(a0, k);
-        if (!a0->hp_percent && Player_GetEquipEffect(0x12, &b, 0, 1)) {
-            v -= v * b / 100;
-            if (v < 0) {
-                v = 0;
+    if (!attack->no_damage) {
+        hp_percent = attack->hp_percent;
+        damage = Player_CalcHitDamageInline(attack, hp_percent);
+        if (!attack->hp_percent && Player_GetEquipEffect(0x12, &reduction, 0, 1)) {
+            damage -= damage * reduction / 100;
+            if (damage < 0) {
+                damage = 0;
             }
         }
     } else {
-        v = 9999;
+        damage = 9999;
     }
-    Equip_WearArmor(v, a0->hit.damage[4], 0, a0->part);
-    Player_RollStatusEffect(a0->hit.inflict);
-    Player_ApplyDamage(v, 1, 1, 1);
-    return v;
+    Equip_WearArmor(damage, attack->hit.damage[4], 0, attack->part);
+    Player_RollStatusEffect(attack->hit.inflict);
+    Player_ApplyDamage(damage, 1, 1, 1);
+    return damage;
 }
 
-static inline ActorCtl *get_Player_TakePhysicalHit(void) {
-    ActorCtl *r;
+static inline s32 Player_CalcHitDamageInlineB(Attack *attack, s32 hp_percent) {
+    ActorCtl *ctl;
+    s32 damage;
+    u16 stats[8];
+    PlayerData *pd;
     ActorBody *base;
 
-    if (player_sbss_002022E4 == NULL) {
-        r = NULL;
-    } else if ((base = player_sbss_002022E4->body) == NULL) {
-        r = NULL;
+    if (player_actor == NULL) {
+        ctl = NULL;
+    } else if ((base = player_actor->body) == NULL) {
+        ctl = NULL;
     } else {
-        r = &base->ctl;
+        ctl = &base->ctl;
     }
-    return r;
+    damage = 0;
+    if (ctl == NULL) {
+        return damage;
+    }
+    if (hp_percent) {
+        pd = ctl->status;
+        damage = pd->summary.hp_max / 100;
+        if (damage < pd->summary.hp) {
+            damage = pd->summary.hp - damage;
+        }
+        return damage;
+    }
+    stats[1] = ctl->stats[1] / 5;
+    stats[2] = ctl->stats[2] / 5;
+    stats[3] = ctl->stats[3] / 5;
+    stats[5] = ctl->stats[5] / 5;
+    stats[6] = ctl->stats[6] / 5;
+    stats[7] = ctl->stats[7] / 5;
+    damage = Combat_SumDamage(attack->hit.damage, stats);
+    return damage;
 }
 
-static inline s32 calc_Player_TakePhysicalHit(Attack *a0, s32 bit) {
-    ActorCtl *s;
-    s32 n;
-    u16 buf[8];
-    PlayerData *r;
-    ActorBody *base;
+s32 Player_TakePhysicalHit(Attack *attack, Actor *by) {
+    s32 damage;
+    u8 reduction;
 
-    if (player_sbss_002022E4 == NULL) {
-        s = NULL;
-    } else if ((base = player_sbss_002022E4->body) == NULL) {
-        s = NULL;
-    } else {
-        s = &base->ctl;
-    }
-    n = 0;
-    if (s == NULL) {
-        return n;
-    }
-    if (bit) {
-        r = s->status;
-        n = r->hp_max / 100;
-        if (n < r->hp) {
-            n = r->hp - n;
-        }
-        return n;
-    }
-    buf[1] = s->stats[1] / 5;
-    buf[2] = s->stats[2] / 5;
-    buf[3] = s->stats[3] / 5;
-    buf[5] = s->stats[5] / 5;
-    buf[6] = s->stats[6] / 5;
-    buf[7] = s->stats[7] / 5;
-    n = Combat_SumResist(a0->hit.damage, buf);
-    return n;
-}
-
-s32 Player_TakePhysicalHit(Attack *a0, Actor *a1) {
-    s32 n;
-    u8 k;
-
-    if (get_Player_TakePhysicalHit() == NULL) {
+    if (Player_GetCtlInlineB() == NULL) {
         return 1;
     }
-    if (a1 == NULL) {
+    if (by == NULL) {
         return 1;
     }
-    n = calc_Player_TakePhysicalHit(a0, a0->hp_percent);
-    if (!a0->hp_percent && Player_GetEquipEffect(0x11, &k, 0, 1)) {
-        n -= n * k / 100;
-        if (n < 0) {
-            n = 0;
+    damage = Player_CalcHitDamageInlineB(attack, attack->hp_percent);
+    if (!attack->hp_percent && Player_GetEquipEffect(0x11, &reduction, 0, 1)) {
+        damage -= damage * reduction / 100;
+        if (damage < 0) {
+            damage = 0;
         }
     }
-    Equip_WearArmor(n, a0->hit.damage[4], a1->def->unk_C_0, a0->part);
-    Player_RollStatusEffect(a0->hit.inflict);
-    Player_ApplyDamage(n, 1, 1, 1);
+    Equip_WearArmor(damage, attack->hit.damage[4], by->def->material, attack->part);
+    Player_RollStatusEffect(attack->hit.inflict);
+    Player_ApplyDamage(damage, 1, 1, 1);
     return 1;
 }
 
-static inline ActorCtl *get_Player_ApplyDamage(void) {
-    ActorCtl *r;
-    ActorBody *base;
+s32 Player_ApplyDamage(s32 damage, s32 flash, s32 vibrate, s32 hurt_se) {
+    ActorCtl *ctl;
+    ActorCtl *ctl2;
 
-    if (player_sbss_002022E4 == NULL) {
-        r = NULL;
-    } else if ((base = player_sbss_002022E4->body) == NULL) {
-        r = NULL;
-    } else {
-        r = &base->ctl;
-    }
-    return r;
-}
-
-s32 Player_ApplyDamage(s32 n, s32 a1, s32 a2, s32 a3) {
-    ActorCtl *s;
-    ActorCtl *t;
-
-    s = get_Player_ApplyDamage();
-    if (s == NULL) {
+    ctl = Player_GetCtlInlineB();
+    if (ctl == NULL) {
         return 0;
     }
-    if (s->status->hp <= 0) {
+    if (ctl->status->summary.hp <= 0) {
         return 0;
     }
     if (Game_GetBusy()) {
         return 0;
     }
-    Player_AddHp(-n);
-    s->unk_3A1.f.b6 = 1;
-    s->unk_410 = n;
-    if (a1) {
-        s->unk_3BE = 15;
+    Player_AddHp(-damage);
+    ctl->hurt = 1;
+    ctl->last_damage = damage;
+    if (flash) {
+        ctl->hurt_flash = 15;
     }
-    if (a2) {
-        Vibe_StartB(1.0f, n / 100.0f, 0.0f, 1.0f, 16.0f);
-        Vibe_StartA(1.0f, n / 10.0f, 0.0f, 1.0f, 16.0f);
+    if (vibrate) {
+        Vibe_StartSmall(1.0f, damage / 100.0f, 0.0f, 1.0f, 16.0f);
+        Vibe_StartLarge(1.0f, damage / 10.0f, 0.0f, 1.0f, 16.0f);
     }
-    if (a3) {
-        Player_PlayHurtSe(n);
+    if (hurt_se) {
+        Player_PlayHurtSe(damage);
     }
-    if (n * 100 / s->status->hp_max >= 30) {
-        t = get_Player_ApplyDamage();
-        if (t != NULL) {
-            t->unk_438[0] = 10.0f;
-            t->unk_438[1] = 30.0f;
-            t->unk_438[2] = 0.9f;
-            t->unk_438[3] = 10.0f;
-            t->unk_434 = 0.0f;
-            t->unk_430 = 0.0f;
+    if (damage * 100 / ctl->status->summary.hp_max >= 30) {
+        ctl2 = Player_GetCtlInlineB();
+        if (ctl2 != NULL) {
+            ctl2->shake[0] = 10.0f;
+            ctl2->shake[1] = 30.0f;
+            ctl2->shake[2] = 0.9f;
+            ctl2->shake[3] = 10.0f;
+            ctl2->shake_y = 0.0f;
+            ctl2->shake_x = 0.0f;
         }
     }
-    s->f4 = 0;
-    s->e6 = 0;
-    return s->status->hp;
+    ctl->unk_39F_4 = 0;
+    ctl->climb_time = 0;
+    return ctl->status->summary.hp;
 }
 
-s32 Player_RollStatusEffect(u32 *arg0) {
-    ActorCtl *s6;
-    s32 ret;
-    PlayerData *r;
-    u32 *pa;
-    u32 *pb;
+s32 Player_RollStatusEffect(u32 *inflict) {
+    ActorCtl *ctl;
+    s32 inflicted;
+    PlayerData *pd;
+    u32 *status;
+    u32 *immunity;
     s32 i;
-    u32 lvl;
-    f32 f;
-    f32 g;
+    u32 level;
+    f32 frames;
+    f32 chance;
     ActorBody *base;
 
-    if (player_sbss_002022E4 == NULL) {
-        s6 = NULL;
-    } else if ((base = player_sbss_002022E4->body) == NULL) {
-        s6 = NULL;
+    if (player_actor == NULL) {
+        ctl = NULL;
+    } else if ((base = player_actor->body) == NULL) {
+        ctl = NULL;
     } else {
-        s6 = &base->ctl;
+        ctl = &base->ctl;
     }
-    ret = 0;
-    if (s6 == NULL) {
+    inflicted = 0;
+    if (ctl == NULL) {
         return 0;
     }
-    if (((u64)((s64)((u8 *)D_00222A53)[0] << 0x38) >> 0x3F) != 0) {
+    if (game_settings.no_status_effects) {
         return 0;
     }
     if (Player_GetEquipEffect(7, NULL, 0, 1) != 0) {
         return 0;
     }
-    r = s6->status;
-    pa = r->status;
-    pb = r->immunity;
+    pd = ctl->status;
+    status = pd->status;
+    immunity = pd->immunity;
     for (i = 0; i <= 5; i++) {
-        if (arg0[i] != 0 && pb[i] == 0) {
-            g = (1.0f - 0.01f * (f32)s6->resist[i]) *
-                ((1.0f - 0.0005f * (f32)(u32)s6->stats[6]) * (f32)arg0[i]);
-            if (100.0f * (0.000015259022f * (f32)(u32)Rand_Next(arg0[i])) <= g) {
-                lvl = pa[i] >> 24;
-                if (lvl < 2) {
-                    f = (1.0f - 0.0005f * (f32)(u32)s6->stats[7]) *
-                        (f32)player_data_001F3880[lvl][i];
-                    pa[i] = (u32)f | ((lvl + 1) << 24);
-                    ret = 1;
+        if (inflict[i] != 0 && immunity[i] == 0) {
+            chance = (1.0f - 0.01f * (f32)ctl->resist[i]) *
+                     ((1.0f - 0.0005f * (f32)(u32)ctl->stats[6]) * (f32)inflict[i]);
+            if (100.0f * (0.000015259022f * (f32)(u32)(Rand_Next() & 0xFFFF)) <= chance) {
+                level = status[i] >> 24;
+                if (level < 2) {
+                    frames = (1.0f - 0.0005f * (f32)(u32)ctl->stats[7]) *
+                             (f32)status_durations[level][i];
+                    status[i] = (u32)frames | ((level + 1) << 24);
+                    inflicted = 1;
                 }
             }
         }
     }
-    return ret;
+    return inflicted;
 }
 
-void Player_AddStatus(s32 a, u32 b, s32 c) {
-    PlayerData *g;
-    u32 v;
+void Player_AddStatus(s32 status, u32 level, s32 unused) {
+    PlayerData *pd;
+    u32 value;
 
-    g = player_sdata_00201E20;
-    if (a < 0 || a > 5) {
+    pd = cur_player_data;
+    if (status < 0 || status > 5) {
         return;
     }
-    if (b == 1 || b == 2) {
-        if (!D_00222A53[0].f.b7 && !Player_GetEquipEffect(7, 0, 0, 1) && !Equip_IsStatusImmune(a)) {
-            v = g->status[a] >> 24;
-            if (v < 2 && v < b) {
-                v = player_data_001F3880[b - 1][a];
-                g->status[a] = v | (b << 24);
-                g->immunity[a] = 0;
+    if (level == 1 || level == 2) {
+        if (!game_settings.no_status_effects && !Player_GetEquipEffect(7, 0, 0, 1) &&
+                !Equip_IsStatusImmune(status)) {
+            value = pd->status[status] >> 24;
+            if (value < 2 && value < level) {
+                value = status_durations[level - 1][status];
+                pd->status[status] = value | (level << 24);
+                pd->immunity[status] = 0;
             }
         }
     }
 }
 
-#undef E80
+static void Camera_LookAt(Vec *target, f32 speed) {
+    Vec to;
+    ActorCtl *ctl;
+    ActorCtl *ctl2;
+    f32 angle;
+    f32 delta;
+    f32 dy;
+    f32 *unused;
 
-#define WRAPV(x)                                                      \
-    ((((PI + (x)) - TWO_PI * (s32)(INV_TWO_PI * (PI + (x)))) +        \
-             ((PI + *(volatile f32 *)&(x)) < 0.0f ? TWO_PI : 0.0f)) - \
-            PI)
-
-inline ActorCtl *get_Camera_LookAt(void) {
-    if (player_sbss_002022E4 == NULL) {
-        return NULL;
-    }
-    if (player_sbss_002022E4->body == NULL) {
-        return NULL;
-    }
-    return &player_sbss_002022E4->body->ctl;
-}
-
-void Camera_LookAt(Vec *dir, f32 t) {
-    Vec v;
-    ActorCtl *p;
-    ActorCtl *q;
-    f32 w;
-    f32 d;
-    f32 y;
-    f32 *a;
-
-    p = get_Camera_LookAt();
-    if (p == NULL) {
+    ctl = Player_GetCtlInline();
+    if (ctl == NULL) {
         return;
     }
-    q = get_Camera_LookAt();
-    if (q != NULL) {
-        sceVu0CopyVector(&v, &q->pos);
+    ctl2 = Player_GetCtlInline();
+    if (ctl2 != NULL) {
+        sceVu0CopyVector(&to, &ctl2->pos);
     }
-    sceVu0SubVector(&v, dir, &v);
-    w = Vec_YawAngle(&v);
-    w = WRAP(w);
-    p->body->rot.y = WRAP(p->body->rot.y);
-    d = p->body->rot.y - w;
-    if (d > PI) {
-        d -= TWO_PI;
+    sceVu0SubVector(&to, target, &to);
+    angle = Vec_YawAngle(&to);
+    angle = WRAP(angle);
+    ctl->body->rot.y = WRAP(ctl->body->rot.y);
+    delta = ctl->body->rot.y - angle;
+    if (delta > PI) {
+        delta -= TWO_PI;
     }
-    if (d < -PI) {
-        d += TWO_PI;
+    if (delta < -PI) {
+        delta += TWO_PI;
     }
-    p->body->rot.y = w + d * t;
-    p->body->rot.y = WRAP(p->body->rot.y);
-    y = v.y;
-    v.y = 0.0f;
-    w = -atan2f(y, sqrtf(sceVu0InnerProduct(&v, &v)));
-    w = WRAP(w);
-    p->body->rot.x = WRAP(p->body->rot.x);
-    d = p->body->rot.x - w;
-    if (d > PI) {
-        d -= TWO_PI;
+    ctl->body->rot.y = angle + delta * speed;
+    ctl->body->rot.y = WRAP(ctl->body->rot.y);
+    dy = to.y;
+    to.y = 0.0f;
+    angle = -atan2f(dy, sqrtf(sceVu0InnerProduct(&to, &to)));
+    angle = WRAP(angle);
+    ctl->body->rot.x = WRAP(ctl->body->rot.x);
+    delta = ctl->body->rot.x - angle;
+    if (delta > PI) {
+        delta -= TWO_PI;
     }
-    if (d < -PI) {
-        d += TWO_PI;
+    if (delta < -PI) {
+        delta += TWO_PI;
     }
-    p->body->rot.x = w + d * t;
-    p->body->rot.x = WRAP(p->body->rot.x);
-    ((Bits8 *)((s8 *)p + 0x3A2))->b1 = 0;
+    ctl->body->rot.x = angle + delta * speed;
+    ctl->body->rot.x = WRAP(ctl->body->rot.x);
+    ctl->look_at_pending = 0;
 }
 
-void Camera_SetPosition(s32 v_in, f32 f) {
-    f32 *v = (f32 *)v_in;
-    ActorCtl *t;
+void Camera_SetLookAt(Vec *target, f32 speed) {
+    ActorCtl *ctl;
 
-    if (player_sbss_002022E4 == NULL) {
-        t = NULL;
+    if (player_actor == NULL) {
+        ctl = NULL;
     } else {
-        ActorBody *p = player_sbss_002022E4->body;
+        ActorBody *body = player_actor->body;
 
-        if (p == NULL) {
-            t = NULL;
+        if (body == NULL) {
+            ctl = NULL;
         } else {
-            t = &p->ctl;
+            ctl = &body->ctl;
         }
     }
-    if (t != NULL) {
-        sceVu0CopyVector(t->pad_400, v);
-        t->unk_37C = f;
-        t->unk_3A2.f.b1 = 1;
+    if (ctl != NULL) {
+        sceVu0CopyVector(&ctl->look_at, target);
+        ctl->look_at_speed = speed;
+        ctl->look_at_pending = 1;
     }
 }
 
-void Camera_SetParams(f32 x, f32 y, f32 z, f32 w) {
-    ActorCtl *t;
+void Camera_StartShake(f32 amp_x, f32 amp_y, f32 decay, f32 frames) {
+    ActorCtl *ctl;
 
-    if (((Actor *)player_sbss_002022E4) == NULL) {
-        t = NULL;
+    if (player_actor == NULL) {
+        ctl = NULL;
     } else {
-        ActorBody *p = player_sbss_002022E4->body;
+        ActorBody *body = player_actor->body;
 
-        if (p == NULL) {
-            t = NULL;
+        if (body == NULL) {
+            ctl = NULL;
         } else {
-            t = &p->ctl;
+            ctl = &body->ctl;
         }
     }
-    if (t != NULL) {
-        t->unk_438[0] = x;
-        t->unk_438[1] = y;
-        t->unk_438[2] = z;
-        t->unk_438[3] = w;
-        t->unk_434 = 0;
-        t->unk_430 = 0;
+    if (ctl != NULL) {
+        ctl->shake[0] = amp_x;
+        ctl->shake[1] = amp_y;
+        ctl->shake[2] = decay;
+        ctl->shake[3] = frames;
+        ctl->shake_y = 0;
+        ctl->shake_x = 0;
     }
 }
 
-void Camera_Update(Mtx *a0) {
-    ActorCtl *p;
-    MtxF m;
-    Vec v;
-    Vec t;
+void Camera_Update(Mtx *view) {
+    ActorCtl *ctl;
+    MtxF rot;
+    Vec eye;
+    Vec shake;
 
-    p = Player_GetCtl();
-    if (p == 0) {
+    ctl = Player_GetCtlInline();
+    if (ctl == 0) {
         return;
     }
-    sceVu0CopyMatrix(&m, &matrix_from_data_001F2170);
-    sceVu0RotMatrixX(&m, &m, p->unk_3A4 + WRAP(*(f32 *)(((s8 *)p->body) + 0x30)));
-    sceVu0RotMatrixZ(&m, &m, WRAP(*(f32 *)(((s8 *)p->body) + 0x38)));
-    sceVu0RotMatrixY(&m, &m, WRAP(PI + *(f32 *)(((s8 *)p->body) + 0x34)));
-    sceVu0ScaleVector(&v, &matrix_from_data_001F2140, p->unk_370);
-    sceVu0SubVector(&v, ((s8 *)p->body), &v);
-    if (p->unk_3A1.f.b5) {
-        v.y += 4.0f * p->unk_454;
+    sceVu0CopyMatrix(&rot, &mtx_identity);
+    sceVu0RotMatrixX(&rot, &rot, ctl->fall_pitch + WRAP(ctl->body->prev_rot.x));
+    sceVu0RotMatrixZ(&rot, &rot, WRAP(ctl->body->prev_rot.z));
+    sceVu0RotMatrixY(&rot, &rot, WRAP(PI + ctl->body->prev_rot.y));
+    sceVu0ScaleVector(&eye, &axis_y, ctl->unk_370);
+    sceVu0SubVector(&eye, &ctl->body->pos, &eye);
+    if (ctl->running) {
+        eye.y += 4.0f * ctl->prev_bob;
     } else {
-        v.y += 2.0f * p->unk_454;
+        eye.y += 2.0f * ctl->prev_bob;
     }
-    t.x = p->unk_430;
-    t.y = p->unk_434;
-    t.w = 1.0f;
-    t.z = 0.0f;
-    sceVu0ApplyMatrix(&t, &m, &t);
-    sceVu0AddVector(&v, &v, &t);
-    sceVu0CameraMatrix(a0, &v, (Vec *)m.m[2], (Vec *)m.m[1]);
-    if (ItemType_IsSniperRifle(p->unk_39C)) {
-        D_00222A40[0] = 75.0f * (1.0f - -0.6f * (p->unk_3D0 / -0.17453294f));
+    shake.x = ctl->shake_x;
+    shake.y = ctl->shake_y;
+    shake.w = 1.0f;
+    shake.z = 0.0f;
+    sceVu0ApplyMatrix(&shake, &rot, &shake);
+    sceVu0AddVector(&eye, &eye, &shake);
+    sceVu0CameraMatrix(view, &eye, (Vec *)rot.m[2], (Vec *)rot.m[1]);
+    if (ItemType_IsSniperRifle(ctl->weapon_type)) {
+        game_settings.fov = 75.0f * (1.0f - -0.6f * (ctl->scope_zoom / -0.17453294f));
     } else {
-        D_00222A40[0] = 75.0f;
+        game_settings.fov = 75.0f;
     }
 }
 
-/* Player_Warp__ */
+void Player_Push(Vec *impulse) {
+    ActorBody *body;
+    ActorCtl *ctl;
 
-/* Player_Warp__ */
-
-void Player_Warp(Vec *arg0) {
-    ActorBody *temp_3;
-    ActorCtl *var_3;
-
-    if (player_sbss_002022E4 == NULL) {
-        var_3 = 0;
+    if (player_actor == NULL) {
+        ctl = 0;
     } else {
-        temp_3 = player_sbss_002022E4->body;
-        if (temp_3 == 0) {
-            var_3 = 0;
+        body = player_actor->body;
+        if (body == 0) {
+            ctl = 0;
         } else {
-            var_3 = &temp_3->ctl;
+            ctl = &body->ctl;
         }
     }
-    if (var_3 != 0) {
-        sceVu0CopyVector((void *)(&var_3->unk_3F0), (void *)arg0);
+    if (ctl != 0) {
+        sceVu0CopyVector(&ctl->impulse, impulse);
     }
 }
 
-void Player_SetPosition(Vec *arg0) {
-    ActorCtl *var_3;
-    ActorBody *temp_3;
+void Player_GetPrevFootPos(Vec *out) {
+    ActorCtl *ctl = Player_GetCtlInline();
 
-    if (player_sbss_002022E4 == NULL) {
-        var_3 = (u8 *)(NULL);
+    if (ctl != NULL) {
+        sceVu0CopyVector(out, &ctl->body->prev_pos);
+    }
+    out->y += 220.0f;
+}
+
+void Player_GetPrevHeadPos(Vec *out) {
+    ActorCtl *ctl;
+
+    if (player_actor == NULL) {
+        ctl = NULL;
     } else {
-        temp_3 = player_sbss_002022E4->body;
-        if (temp_3 == 0) {
-            var_3 = (u8 *)(NULL);
+        ActorBody *body = player_actor->body;
+
+        if (body == NULL) {
+            ctl = NULL;
         } else {
-            var_3 = &temp_3->ctl;
+            ctl = &body->ctl;
         }
     }
-    if (var_3 != NULL) {
-        sceVu0CopyVector(arg0, (void *)(M2C_FIELD(var_3, s32 *, 0x18) + 0x10));
+    if (ctl != NULL) {
+        sceVu0CopyVector(out, &ctl->body->prev_pos);
     }
-    M2C_FIELD(arg0, f32 *, 4) += 220.0f;
+}
+
+void Player_GetFootPos(Vec *out) {
+    ActorCtl *ctl;
+
+    if (player_actor == NULL) {
+        ctl = NULL;
+    } else {
+        ActorBody *body = player_actor->body;
+
+        if (body == NULL) {
+            ctl = NULL;
+        } else {
+            ctl = &body->ctl;
+        }
+    }
+    if (ctl != NULL) {
+        sceVu0CopyVector(out, &ctl->pos);
+    }
+    out->y += 220.0f;
 }
 
 void Player_GetHeadPos(Vec *out) {
-    ActorCtl *t;
+    ActorCtl *ctl;
 
-    if (player_sbss_002022E4 == NULL) {
-        t = NULL;
+    if (player_actor == NULL) {
+        ctl = NULL;
     } else {
-        ActorBody *p = player_sbss_002022E4->body;
+        ActorBody *body = player_actor->body;
 
-        if (p == NULL) {
-            t = NULL;
+        if (body == NULL) {
+            ctl = NULL;
         } else {
-            t = &p->ctl;
+            ctl = &body->ctl;
         }
     }
-    if (t != NULL) {
-        sceVu0CopyVector(out, &t->body->unk_10);
+    if (ctl != NULL) {
+        sceVu0CopyVector(out, (&ctl->pos.x));
     }
 }
 
-void Player_GetPos(Vec *v_in) {
-    f32 *v = (f32 *)v_in;
-    ActorCtl *t;
+void Player_SetPosAndYaw(Vec *pos) {
+    ActorCtl *ctl;
+    Vec rot;
 
-    if (player_sbss_002022E4 == NULL) {
-        t = NULL;
-    } else {
-        ActorBody *p = player_sbss_002022E4->body;
-
-        if (p == NULL) {
-            t = NULL;
-        } else {
-            t = &p->ctl;
-        }
-    }
-    if (t != NULL) {
-        sceVu0CopyVector(v, (&t->pos.x));
-    }
-    v[1] += 220.0f;
-}
-
-void Player_GetPosB(Vec *v) {
-    ActorCtl *t;
-
-    if (player_sbss_002022E4 == NULL) {
-        t = NULL;
-    } else {
-        ActorBody *p = player_sbss_002022E4->body;
-
-        if (p == NULL) {
-            t = NULL;
-        } else {
-            t = &p->ctl;
-        }
-    }
-    if (t != NULL) {
-        sceVu0CopyVector(v, (&t->pos.x));
-    }
-}
-
-void Player_SetPosAndGround(Vec *a0_in) {
-    f32 *a0 = (f32 *)a0_in;
-    ActorCtl *p;
-    Vec v;
-
-    p = Player_GetCtl();
-    if (p == 0) {
+    ctl = Player_GetCtlInline();
+    if (ctl == 0) {
         return;
     }
-    v.x = 0.0f;
-    v.y = WRAP(a0[3]);
-    v.z = v.w = 0.0f;
-    sceVu0CopyVector(((s8 *)p->body), a0);
-    sceVu0CopyVector(((s8 *)p->body) + 0x10, a0);
-    sceVu0CopyVector(((s8 *)p->body) + 0x20, &v);
-    sceVu0CopyVector(((s8 *)p->body) + 0x30, &v);
-    sceVu0CopyVector(((s8 *)p->body) + 0x40, (s8 *)&zero_vec_003139A0);
+    rot.x = 0.0f;
+    rot.y = WRAP(pos->w);
+    rot.z = rot.w = 0.0f;
+    sceVu0CopyVector(&ctl->body->pos, pos);
+    sceVu0CopyVector(&ctl->body->prev_pos, pos);
+    sceVu0CopyVector(&ctl->body->rot, &rot);
+    sceVu0CopyVector(&ctl->body->prev_rot, &rot);
+    sceVu0CopyVector(&ctl->body->velocity, &vec_zero);
 }
 
-void Player_SetStartPos(Vec *a, Vec *b) {
-    ActorCtl *t;
+void Player_SetStartPos(Vec *pos, Vec *rot) {
+    ActorCtl *ctl;
 
-    if (((Actor *)player_sbss_002022E4) == NULL) {
-        t = NULL;
+    if (player_actor == NULL) {
+        ctl = NULL;
     } else {
-        ActorBody *p = player_sbss_002022E4->body;
+        ActorBody *body = player_actor->body;
 
-        if (p == NULL) {
-            t = NULL;
+        if (body == NULL) {
+            ctl = NULL;
         } else {
-            t = &p->ctl;
+            ctl = &body->ctl;
         }
     }
-    if (t != NULL) {
-        sceVu0CopyVector(&t->body->pos.x, a);
-        sceVu0CopyVector((((f32 *)t->body) + 4), a);
-        sceVu0CopyVector((((f32 *)t->body) + 8), b);
-        sceVu0CopyVector((((f32 *)t->body) + 12), b);
-        sceVu0CopyVector((((f32 *)t->body) + 16), (s8 *)&zero_vec_003139A0);
+    if (ctl != NULL) {
+        sceVu0CopyVector(&ctl->body->pos.x, pos);
+        sceVu0CopyVector(&ctl->body->prev_pos, pos);
+        sceVu0CopyVector(&ctl->body->rot, rot);
+        sceVu0CopyVector(&ctl->body->prev_rot, rot);
+        sceVu0CopyVector(&ctl->body->velocity, &vec_zero);
     }
 }
 
-void Player_LoadStartPos(s32 a0) {
-    Vec *r;
-    ActorCtl *s;
-    Vec v;
+void Player_LoadStartPos(MapObjArea *area) {
+    Vec *start;
+    ActorCtl *ctl;
+    Vec rot;
 
-    if (a0 != NULL) {
-        r = *(Vec **)(a0 + 0x158);
-        s = Player_GetCtl();
-        if (s != NULL) {
-            v.x = 0.0f;
-            v.y = WRAP(r->w);
-            v.w = 0.0f;
-            v.z = 0.0f;
-            sceVu0CopyVector(&((Vec *)s->body)[0], r);
-            sceVu0CopyVector(&((Vec *)s->body)[1], r);
-            sceVu0CopyVector(&((Vec *)s->body)[2], &v);
-            sceVu0CopyVector(&((Vec *)s->body)[3], &v);
-            sceVu0CopyVector(&((Vec *)s->body)[4], ((s8 *)&zero_vec_003139A0));
+    if (area != NULL) {
+        start = &area->sys->start_pos;
+        ctl = Player_GetCtlInline();
+        if (ctl != NULL) {
+            rot.x = 0.0f;
+            rot.y = WRAP(start->w);
+            rot.w = 0.0f;
+            rot.z = 0.0f;
+            sceVu0CopyVector(&ctl->body->pos, start);
+            sceVu0CopyVector(&ctl->body->prev_pos, start);
+            sceVu0CopyVector(&ctl->body->rot, &rot);
+            sceVu0CopyVector(&ctl->body->prev_rot, &rot);
+            sceVu0CopyVector(&ctl->body->velocity, (&vec_zero));
         }
     }
 }
 
-void Player_UpdateFrame(void) {
-    ActorCtl *v;
+void Player_StorePosition(void) {
+    ActorCtl *ctl;
 
-    if (player_sbss_002022E4 == NULL) {
-        v = NULL;
-    } else if (player_sbss_002022E4->body == 0) {
-        v = NULL;
+    if (player_actor == NULL) {
+        ctl = NULL;
+    } else if (player_actor->body == 0) {
+        ctl = NULL;
     } else {
-        v = &player_sbss_002022E4->body->ctl;
+        ctl = &player_actor->body->ctl;
     }
-    if (v != NULL) {
-        player_sdata_00201E20->unk_F = sound_sbss_002022B8;
-        if (player_sbss_002022BC != NULL && *player_sbss_002022BC != NULL) {
-            player_sdata_00201E20->pos[0] = (s32)(v->pos.x - (*player_sbss_002022BC)->offset.x);
-            player_sdata_00201E20->pos[1] =
-                    (s32)(((f32 *)&v->pos)[1] - (*player_sbss_002022BC)->offset.y);
-            player_sdata_00201E20->pos[2] =
-                    (s32)(((f32 *)&v->pos)[2] - (*player_sbss_002022BC)->offset.z);
+    if (ctl != NULL) {
+        cur_player_data->summary.location = player_area_id;
+        if (player_map_area != NULL && *player_map_area != NULL) {
+            cur_player_data->pos[0] = (s32)(ctl->pos.x - (*player_map_area)->offset.x);
+            cur_player_data->pos[1] = (s32)(ctl->pos.y - (*player_map_area)->offset.y);
+            cur_player_data->pos[2] = (s32)(ctl->pos.z - (*player_map_area)->offset.z);
         } else {
-            player_sdata_00201E20->pos[0] = (s32)v->pos.x;
-            player_sdata_00201E20->pos[1] = (s32)v->pos.y;
-            player_sdata_00201E20->pos[2] = (s32)v->pos.z;
+            cur_player_data->pos[0] = (s32)ctl->pos.x;
+            cur_player_data->pos[1] = (s32)ctl->pos.y;
+            cur_player_data->pos[2] = (s32)ctl->pos.z;
         }
-        player_sdata_00201E20->rot[0] = (s32)(4096.0f * v->body->rot.x);
-        player_sdata_00201E20->rot[1] = (s32)(4096.0f * v->body->rot.y);
+        cur_player_data->rot[0] = (s32)(4096.0f * ctl->body->rot.x);
+        cur_player_data->rot[1] = (s32)(4096.0f * ctl->body->rot.y);
     }
 }
 
@@ -4358,223 +4034,207 @@ s32 Player_IsBusy(void) {
     return Game_GetBusy() != 0;
 }
 
-s16 Player_GetHpS16(void) {
-    ActorCtl *t;
+s16 Player_GetHp(void) {
+    ActorCtl *ctl;
 
-    if (player_sbss_002022E4 == NULL) {
-        t = NULL;
+    if (player_actor == NULL) {
+        ctl = NULL;
     } else {
-        ActorBody *p = player_sbss_002022E4->body;
+        ActorBody *body = player_actor->body;
 
-        if (p == NULL) {
-            t = NULL;
+        if (body == NULL) {
+            ctl = NULL;
         } else {
-            t = &p->ctl;
+            ctl = &body->ctl;
         }
     }
-    if (t == NULL) {
+    if (ctl == NULL) {
         return 0;
     }
-    return (t->status)->hp;
+    return (ctl->status)->summary.hp;
 }
 
-s32 Player_IsCrouching(void) {
-    ActorCtl *t;
+s32 Player_IsAttacking(void) {
+    ActorCtl *ctl;
 
-    if (player_sbss_002022E4 == NULL) {
-        t = NULL;
+    if (player_actor == NULL) {
+        ctl = NULL;
     } else {
-        ActorBody *p = player_sbss_002022E4->body;
+        ActorBody *body = player_actor->body;
 
-        if (p == NULL) {
-            t = NULL;
+        if (body == NULL) {
+            ctl = NULL;
         } else {
-            t = &p->ctl;
+            ctl = &body->ctl;
         }
     }
-    if (t == NULL) {
+    if (ctl == NULL) {
         return 0;
     }
-    return t->unk_3D6.b & 1;
+    return ctl->attacking;
 }
 
-s32 Player_IsMoving(void) {
-    ActorCtl *t;
+s32 Player_IsCasting(void) {
+    ActorCtl *ctl;
 
-    if (player_sbss_002022E4 == NULL) {
-        t = NULL;
+    if (player_actor == NULL) {
+        ctl = NULL;
     } else {
-        ActorBody *p = player_sbss_002022E4->body;
+        ActorBody *body = player_actor->body;
 
-        if (p == NULL) {
-            t = NULL;
+        if (body == NULL) {
+            ctl = NULL;
         } else {
-            t = &p->ctl;
+            ctl = &body->ctl;
         }
     }
-    if (t == NULL) {
+    if (ctl == NULL) {
         return 0;
     }
-    return ((ActorCtl *)t)->unk_3A2.f.b3;
+    return ctl->spell_cast;
 }
 
 u32 Player_IsActionLocked(void) {
-    ActorCtl *t;
+    ActorCtl *ctl;
 
-    if (player_sbss_002022E4 == NULL) {
-        t = NULL;
+    if (player_actor == NULL) {
+        ctl = NULL;
     } else {
-        ActorBody *p = player_sbss_002022E4->body;
+        ActorBody *body = player_actor->body;
 
-        if (p == NULL) {
-            t = NULL;
+        if (body == NULL) {
+            ctl = NULL;
         } else {
-            t = &p->ctl;
+            ctl = &body->ctl;
         }
     }
-    if (t == NULL) {
+    if (ctl == NULL) {
         return 0;
     }
-    return ((ActorCtl *)t)->w14;
+    return ctl->pickup_reach;
 }
 
-s8 *Player_GetCameraData(void) {
-    return ((s32 *)player_bss_004B4C40);
+MdlLights *Player_GetLights(void) {
+    return &player_lights;
 }
 
-s32 Player_GetCameraMode(void) {
-    return player_sbss_002022D8;
+s32 Player_GetAreaSlot(void) {
+    return player_area_slot;
 }
 
-ActorCtl *Player_GetBodyState(void) {
-    ActorBody *temp_2;
+ActorCtl *Player_GetCtl(void) {
+    ActorBody *body;
 
-    if (player_sbss_002022E4 == NULL) {
+    if (player_actor == NULL) {
         return 0;
     }
-    temp_2 = player_sbss_002022E4->body;
-    if (temp_2 == 0) {
+    body = player_actor->body;
+    if (body == 0) {
         return 0;
     }
-    return &temp_2->ctl;
+    return &body->ctl;
 }
 
 PlayerData *PlayerData_Get(void) {
-    return player_sdata_00201E20;
+    return cur_player_data;
 }
 
-void PlayerData_Load(PlayerData *arg0) {
-    memcpy(player_sdata_00201E20, arg0, sizeof(PlayerData));
+void PlayerData_Load(PlayerData *src) {
+    memcpy(cur_player_data, src, sizeof(PlayerData));
     Player_RecalcStats(3);
-    Player_RefreshEquipModel(0);
+    Player_SetupGauges(0);
 }
 
 s32 Player_Exists(void) {
-    return player_sbss_002022E4 != 0;
+    return player_actor != 0;
 }
 
-u8 Player_CopyLightPos(f32 *v) {
+u8 Player_CopyLightPos(Vec *v) {
     if (v) {
-        sceVu0CopyVector(v, (f32 *)player_bss_004B4CE0);
+        sceVu0CopyVector(v, &player_light_dir);
     }
-    return player_sdata_00201E24;
+    return player_light_level;
 }
 
 void Player_Destroy(void) {
-    ActorCtl *temp_s0;
+    ActorCtl *ctl;
 
-    if (player_sbss_002022E4 != NULL) {
-        temp_s0 = &player_sbss_002022E4->body->ctl;
-        memset(hud_marker_bss_004B4BE0, 0, 0x58);
-        Tex_Release(temp_s0->tex[0]);
-        Tex_Release(temp_s0->tex[1]);
-        Tex_Release(temp_s0->unk_3B0);
-        Tex_Release(temp_s0->unk_3B4);
-        Tex_Release(temp_s0->unk_450);
-        Pool_Free(enemy_list_sbss_00202278, temp_s0->unk_3A8);
-        Enemy_Destroy(ActorList_FromHandle(player_sbss_002022E4));
-        player_sbss_002022E4 = NULL;
+    if (player_actor != NULL) {
+        ctl = &player_actor->body->ctl;
+        memset(hud_splats, 0, sizeof(hud_splats));
+        Tex_Release(ctl->tex[0]);
+        Tex_Release(ctl->tex[1]);
+        Tex_Release(ctl->scope_tex);
+        Tex_Release(ctl->status_tex);
+        Tex_Release(ctl->crosshair_tex);
+        Pool_Free(enemy_pool, ctl->textures);
+        Enemy_Destroy(Actor_GetHandle(player_actor));
+        player_actor = NULL;
     }
     Player_ReleaseHeldItem();
 }
 
-void Player_LoadModel(Actor *a) {
-    ActorCtl *o;
-    s32 tmp;
+void Player_InitActor(Actor *actor, f32 dt) {
+    ActorCtl *ctl;
+    s32 size;
 
-    o = &a->body->ctl;
-    player_sbss_002022E4 = a;
-    Enemy_UpdateModelMatrix(a);
-    a->animate = PlayerProc_Animate;
-    a->collide = PlayerProc_Collide;
-    a->update = PlayerProc_Update;
-    a->update_move = PlayerProc_UpdateMove;
-    a->attack = PlayerProc_Attack;
-    a->unk_4AE = -1;
-    o->body->ctl.unk_370 = 0;
-    o->body->ctl.status = player_sdata_00201E20;
-    o->body->ctl.unk_3B8 = -1;
-    o->body->ctl.unk_3BA = -1;
-    o->unk_39C = 0;
-    Arc_LoadFile(0x374169A, enemy_list_sbss_00202278, &o->unk_3A8, (u32 *)&tmp);
-    o->unk_3B0 = Tex_Find(Tex_HashName("RIFLE01"), o->unk_3A8);
-    o->unk_3B4 = Tex_Find(Tex_HashName("JYO"), o->unk_3A8);
-    o->tex[0] = Tex_Find(Tex_HashName("DM_09"), o->unk_3A8);
-    o->tex[1] = Tex_Find(Tex_HashName("DM_10"), o->unk_3A8);
-    o->unk_450 = Tex_Find(Tex_HashName("TEN"), o->unk_3A8);
-    memset(hud_marker_bss_004B4BE0, 0, 0x58);
+    ctl = &actor->body->ctl;
+    player_actor = actor;
+    Enemy_UpdateModelMatrix(actor);
+    actor->animate = PlayerProc_Animate;
+    actor->collide = PlayerProc_Collide;
+    actor->update = PlayerProc_Update;
+    actor->update_move = PlayerProc_UpdateMove;
+    actor->motion_event = PlayerProc_MotionEvent;
+    actor->light_index = -1;
+    ctl->body->ctl.unk_370 = 0;
+    ctl->body->ctl.status = cur_player_data;
+    ctl->body->ctl.weapon_r_id = -1;
+    ctl->body->ctl.weapon_l_id = -1;
+    ctl->weapon_type = 0;
+    Arc_LoadFile(0x374169A, enemy_pool, &ctl->textures, (u32 *)&size);
+    ctl->scope_tex = Tex_Find(Tex_HashName("RIFLE01"), ctl->textures);
+    ctl->status_tex = Tex_Find(Tex_HashName("JYO"), ctl->textures);
+    ctl->tex[0] = Tex_Find(Tex_HashName("DM_09"), ctl->textures);
+    ctl->tex[1] = Tex_Find(Tex_HashName("DM_10"), ctl->textures);
+    ctl->crosshair_tex = Tex_Find(Tex_HashName("TEN"), ctl->textures);
+    memset(hud_splats, 0, sizeof(hud_splats));
 }
 
 void Player_Respawn(void) {
-    void **temp_3;
-    void *temp_5;
+    MdlInst **handle;
+    MdlInst *inst;
 
-    Enemy_Respawn(player_sbss_002022E4);
-    temp_3 = player_sbss_002022E4->body->inst;
-    if ((temp_3 != NULL) || (*temp_3 != NULL)) {
-        temp_5 = *temp_3;
-        ((MdlInst *)temp_5)->blend_normalize = 1;
+    Enemy_Respawn(player_actor);
+    handle = player_actor->body->inst;
+    if ((handle != NULL) || (*handle != NULL)) {
+        inst = *handle;
+        inst->blend_normalize = 1;
     }
     Player_RecalcStats(3);
-    Player_RefreshEquipModel(1);
+    Player_SetupGauges(1);
 }
 
 void PlayerData_InitNew(void) {
     s32 i;
 
-    memset(player_sdata_00201E20, 0, sizeof(PlayerData));
-    player_sdata_00201E20->stats[0] = 15;
-    player_sdata_00201E20->stats[1] = 12;
-    player_sdata_00201E20->stats[2] = 12;
-    player_sdata_00201E20->stats[3] = 10;
-    player_sdata_00201E20->stats[4] = 12;
-    player_sdata_00201E20->stats[5] = 8;
-    player_sdata_00201E20->stats[6] = 8;
-    player_sdata_00201E20->stats[7] = 8;
-    player_sdata_00201E20->hp = 9999;
-    player_sdata_00201E20->mp = 9999;
+    memset(cur_player_data, 0, sizeof(PlayerData));
+    cur_player_data->stats[0] = 15;
+    cur_player_data->stats[1] = 12;
+    cur_player_data->stats[2] = 12;
+    cur_player_data->stats[3] = 10;
+    cur_player_data->stats[4] = 12;
+    cur_player_data->stats[5] = 8;
+    cur_player_data->stats[6] = 8;
+    cur_player_data->stats[7] = 8;
+    cur_player_data->summary.hp = 9999;
+    cur_player_data->summary.mp = 9999;
     for (i = 0; i < 10; i++) {
-        player_sdata_00201E20->equip[i] = -1;
+        cur_player_data->equip[i] = -1;
     }
     Inventory_ChangeCount(0x14, 4, 0);
     Inventory_Give(0x3B6);
     Equip_SetSlot(0, 0x3B6);
 }
 
-/* .rodata */
-
-/* .bss */
-PlayerData player_bss_004B4D10;
-f32 player_bss_004B4D00[0x4];
-Vec player_bss_004B4CF0;
-u8 player_bss_004B4CE0[0x10];
-u8 player_bss_004B4CD0[0x10];
-Vec player_bss_004B4CC0[0x1];
-Vec player_bss_004B4CB0[0x1];
-Vec player_bss_004B4CA0[0x1];
-Vec player_bss_004B4C90[0x1];
-Vec player_bss_004B4C80[0x1];
-Vec player_bss_004B4C70[0x1];
-Vec player_bss_004B4C60[0x1];
-Vec player_bss_004B4C50[0x1];
-u8 player_bss_004B4C40[0x10];
+MdlLights player_lights;

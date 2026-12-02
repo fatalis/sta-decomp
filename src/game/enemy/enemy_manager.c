@@ -1,50 +1,29 @@
-#include "game/core.h"
-#include "game/data.h"
-#include "actor.h"
+#include "game/enemy.h"
 
-typedef struct {
-    volatile s32 v;
-    s8 pad[0x24];
-} E;
-
-extern u8 enemy_data_tbl_004A43B0[0x10];
-extern u8 enemy_manager_bss_004A43B4[];
-extern u8 enemy_manager_bss_004A43B8[];
-extern u8 enemy_manager_bss_004A43BC[];
-extern u8 enemy_manager_bss_004A43C8[];
-extern u8 enemy_manager_bss_004A43CC[];
-extern u8 enemy_manager_bss_004A43D0[0x170];
-
-void EnemyMgr_FreeSlot(Actor **arg0) {
+void EnemyMgr_ReleaseData(Actor **handle) {
     s16 idx;
-    E *p;
 
-    idx = ((Actor *)*arg0)->data_slot - 1;
-    ((E *)enemy_manager_bss_004A43BC)[idx].v--;
-    if (((E *)enemy_manager_bss_004A43BC)[idx].v <= 0) {
-        if (enemy_mgr_update_sdata_00201DA8 == idx &&
-                ((E *)enemy_manager_bss_004A43B4)[idx].v == 0) {
-            p = &((E *)enemy_manager_bss_004A43C8)[idx];
-            if (p->v != 0) {
-                Pool_Free(enemy_list_sbss_00202278, (void *)p->v);
-                p->v = 0;
+    idx = (*handle)->data_slot - 1;
+    enemy_data_table.entries[idx].ref_count--;
+    if (enemy_data_table.entries[idx].ref_count <= 0) {
+        if (enemy_data_loading == idx && enemy_data_table.entries[idx].loaded == 0) {
+            if (enemy_data_table.entries[idx].data_handle != NULL) {
+                Pool_Free(enemy_pool, enemy_data_table.entries[idx].data_handle);
+                enemy_data_table.entries[idx].data_handle = NULL;
             }
-            if (enemy_mgr_update_sdata_00201DA8 != -1 &&
-                    ((E *)enemy_manager_bss_004A43B8)[enemy_mgr_update_sdata_00201DA8].v != 0) {
-                Task_RunWrap(((E *)enemy_manager_bss_004A43B8)[enemy_mgr_update_sdata_00201DA8].v);
-                ((E *)enemy_manager_bss_004A43B8)[enemy_mgr_update_sdata_00201DA8].v = 0;
+            if (enemy_data_loading != -1 &&
+                    enemy_data_table.entries[enemy_data_loading].task != 0) {
+                Res_Free(enemy_data_table.entries[enemy_data_loading].task);
+                enemy_data_table.entries[enemy_data_loading].task = 0;
             }
-            enemy_mgr_update_sdata_00201DA8 = -1;
+            enemy_data_loading = -1;
         }
-        ((E *)enemy_manager_bss_004A43B4)[idx].v = 0;
-        ((E *)enemy_data_tbl_004A43B0)[idx].v = -1;
-        ((E *)enemy_manager_bss_004A43CC)[idx].v = 0;
-        ((E *)enemy_manager_bss_004A43D0)[idx].v = 0;
+        enemy_data_table.entries[idx].loaded = 0;
+        enemy_data_table.entries[idx].key = -1;
+        enemy_data_table.entries[idx].textures = NULL;
+        enemy_data_table.entries[idx].lz_pending = 0;
     }
 }
 
-/* .bss */
-u8 enemy_manager_bss_004A4540[0x30];
-u8 enemy_manager_bss_004A43D0[0x170];
-u8 enemy_manager_bss_004A43C0[0x10];
-u8 enemy_data_tbl_004A43B0[0x10];
+/* volatile: retail reads it from memory each time it is named, in source order. */
+volatile EnemyDataTable enemy_data_table;

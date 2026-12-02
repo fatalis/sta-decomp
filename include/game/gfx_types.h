@@ -1,62 +1,63 @@
-/* Records several units share, merged from their views (tools/type_views.py merge);
- * a member is named by its offset until it is understood. */
 #ifndef GAME_GFX_TYPES_H
 #define GAME_GFX_TYPES_H
 
 #include "common.h"
+#include "sdk/libvu0.h"
 
-/* glow_fx_slots_004BAC50. */
+/* A glow that fades out over a time (GlowFx_Start / GlowFx_Stop): its Glow_Add handle and the
+ * values GlowFx_Update scales down by the time left. */
 typedef struct {
-    s32 x0;
-    union { /* 0x004 */
-        s8 x4[0x3c];
-        struct {
-            s32 x4i;
-            s32 x8;
-            s32 xC;
-            s8 x10[0x20];
-            f32 x30;
-            f32 x34;
-            s8 x38[8];
-        };
-        struct {
-            f32 x4f;
-            f32 x8f;
-            u8 qB_C[0x4];
-            u8 x10b[0x10];
-            u8 x20[0x10];
-        };
-    };
+    s32 glow; /* -1 free */
+    f32 time; /* left */
+    f32 duration; /* 0: no fade */
+    u8 pad_0C[4];
+    Vec pos; /* Glow_SetParams' arguments */
+    Vec color;
+    f32 radius;
+    f32 height;
+    u8 pad_38[8];
 } GlowFxSlot;
 
-/* text_colour_bss_0030D9A0. */
+/* A glow's position and colour as the VU1 program reads them, one copy per frame buffer
+ * (Glow_UploadList). */
 typedef struct {
-    union { /* 0x000 */
-        s8 x0[0x60];
+    sceVu0FVECTOR pos; /* w: -1 / radius^2 */
+    sceVu0FVECTOR color; /* w: the height, -1 while off */
+} GlowRegs;
+
+/* A glow: a sphere of light the models near it are lit by (Glow_Add, Glow_FindNear). */
+typedef struct {
+    GlowRegs regs[2];
+    sceVu0FVECTOR pos; /* w: -1 / radius^2 */
+    union {
+        s32 flags;
         struct {
-            f32 x0f[2][2][4];
-            f32 x40[4];
-            s32 x50;
-            f32 x54;
-            f32 x58;
-            s32 x5C;
-        };
-        struct {
-            u8 q7_0[0x4c];
-            f32 x4C;
-            struct {
-                u8 b50_0 : 1;
-                u8 : 7;
-            };
-        };
-        struct {
-            u8 qA_0[0x50];
-            struct {
-                u8 b50_0_ : 1;
-                u8 b50_1 : 1;
-                u8 b50_2w6 : 6;
-            };
+            u8 used : 1;
+            u8 released : 1; /* Glow_Release: Glow_Reset drops it from its kind's list */
+            u8 kind : 6;
         };
     };
-} TextColourSlot;
+    f32 radius;
+    f32 height;
+    s32 unk_5C;
+} Glow;
+
+/* The glows of one kind (Glow.kind), by index into glows. */
+typedef struct {
+    u16 n;
+    u16 idx[0x40];
+} GlowList;
+
+/* The glow pool's bookkeeping: the glows in use, the free indices (a stack) and the lists. */
+typedef struct {
+    s32 count;
+    s32 free_count;
+    s32 free[0x100];
+    GlowList lists[8];
+} GlowPool;
+
+extern GlowPool glow_pool;
+extern Glow glows[0x100];
+
+Glow *Glow_Get(int i);
 #endif

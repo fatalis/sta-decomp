@@ -1,61 +1,80 @@
-#include "m2c.h"
 #include "game/item.h"
 #include "sdk/string.h"
 
-static inline u16 sc(u16 v, u8 k, u8 n) {
-    s32 b;
+static inline u16 Item_ScaleStat(u16 value, u8 durability, u8 max) {
+    s32 base;
 
-    if (n == 0) {
+    if (max == 0) {
         return 0;
     }
-    b = v * 70 / 100;
-    return b + (v - b) * k / n;
+    base = value * 70 / 100;
+    return base + (value - base) * durability / max;
 }
 
-void Item_GetStatBlock(ItemDefinition *d, s16 idx, u8 k) {
-    ItemDefinition *src;
+void Item_GetStatBlock(ItemDefinition *out, s16 item_id, u8 durability) {
+    ItemDefinition *items;
 
-    src = Item_GetTable();
-    memset(d, 0, sizeof(ItemDefinition));
-    if (idx <= 0 || idx >= 800) {
-        d->weapon_ex.unk_40[0] = d->weapon_ex.unk_40[1] = d->weapon_ex.unk_40[2] =
-                d->weapon_ex.unk_40[3] = 1.0f;
+    items = Item_GetTable();
+    memset(out, 0, sizeof(ItemDefinition));
+    if (item_id <= 0 || item_id >= 800) {
+        out->weapon_ex.attack_scale[0] = out->weapon_ex.attack_scale[1] =
+                out->weapon_ex.attack_scale[2] = out->weapon_ex.attack_scale[3] = 1.0f;
     }
-    if (idx <= 0 || k == 0) {
+    if (item_id <= 0 || durability == 0) {
         return;
     }
     {
-        *d = src[idx];
-        if (d->category == 1) {
-            d->armour.stat_bonus[0] = sc(d->armour.stat_bonus[0], k, d->max_durability);
-            d->armour.stat_bonus[1] = sc(d->armour.stat_bonus[1], k, d->max_durability);
-            d->armour.stat_bonus[2] = sc(d->armour.stat_bonus[2], k, d->max_durability);
-            d->armour.stat_bonus[3] = sc(d->armour.stat_bonus[3], k, d->max_durability);
-            d->armour.stat_bonus[4] = sc(d->armour.stat_bonus[4], k, d->max_durability);
-            d->armour.stat_bonus[5] = sc(d->armour.stat_bonus[5], k, d->max_durability);
-            d->armour.stat_bonus[6] = sc(d->armour.stat_bonus[6], k, d->max_durability);
-            d->armour.stat_bonus[7] = sc(d->armour.stat_bonus[7], k, d->max_durability);
-            if (d->type == 4) {
-                d->armour_ex.defense[0] = sc(d->armour_ex.defense[0], k, d->max_durability);
-                d->armour_ex.defense[1] = sc(d->armour_ex.defense[1], k, d->max_durability);
-                d->armour_ex.defense[2] = sc(d->armour_ex.defense[2], k, d->max_durability);
-                d->armour_ex.defense[3] = sc(d->armour_ex.defense[3], k, d->max_durability);
-                d->armour_ex.defense[4] = sc(d->armour_ex.defense[4], k, d->max_durability);
-                d->armour_ex.defense[5] = sc(d->armour_ex.defense[5], k, d->max_durability);
+        *out = items[item_id];
+        if (out->category == 1) {
+            out->armour.stat_bonus[0] =
+                    Item_ScaleStat(out->armour.stat_bonus[0], durability, out->max_durability);
+            out->armour.stat_bonus[1] =
+                    Item_ScaleStat(out->armour.stat_bonus[1], durability, out->max_durability);
+            out->armour.stat_bonus[2] =
+                    Item_ScaleStat(out->armour.stat_bonus[2], durability, out->max_durability);
+            out->armour.stat_bonus[3] =
+                    Item_ScaleStat(out->armour.stat_bonus[3], durability, out->max_durability);
+            out->armour.stat_bonus[4] =
+                    Item_ScaleStat(out->armour.stat_bonus[4], durability, out->max_durability);
+            out->armour.stat_bonus[5] =
+                    Item_ScaleStat(out->armour.stat_bonus[5], durability, out->max_durability);
+            out->armour.stat_bonus[6] =
+                    Item_ScaleStat(out->armour.stat_bonus[6], durability, out->max_durability);
+            out->armour.stat_bonus[7] =
+                    Item_ScaleStat(out->armour.stat_bonus[7], durability, out->max_durability);
+            if (out->type == 4) {
+                out->armour_ex.defense[0] =
+                        Item_ScaleStat(out->armour_ex.defense[0], durability, out->max_durability);
+                out->armour_ex.defense[1] =
+                        Item_ScaleStat(out->armour_ex.defense[1], durability, out->max_durability);
+                out->armour_ex.defense[2] =
+                        Item_ScaleStat(out->armour_ex.defense[2], durability, out->max_durability);
+                out->armour_ex.defense[3] =
+                        Item_ScaleStat(out->armour_ex.defense[3], durability, out->max_durability);
+                out->armour_ex.defense[4] =
+                        Item_ScaleStat(out->armour_ex.defense[4], durability, out->max_durability);
+                out->armour_ex.defense[5] =
+                        Item_ScaleStat(out->armour_ex.defense[5], durability, out->max_durability);
             }
-        } else if (d->category == 2) {
-            d->weapon.attack[0] = sc(d->weapon.attack[0], k, d->max_durability);
-            d->weapon.attack[1] = sc(d->weapon.attack[1], k, d->max_durability);
-            d->weapon.attack[2] = sc(d->weapon.attack[2], k, d->max_durability);
-            d->weapon.attack[3] = sc(d->weapon.attack[3], k, d->max_durability);
-            d->weapon.attack[4] = sc(d->weapon.attack[4], k, d->max_durability);
-            d->weapon.attack[5] = sc(d->weapon.attack[5], k, d->max_durability);
+        } else if (out->category == 2) {
+            out->weapon.attack[0] =
+                    Item_ScaleStat(out->weapon.attack[0], durability, out->max_durability);
+            out->weapon.attack[1] =
+                    Item_ScaleStat(out->weapon.attack[1], durability, out->max_durability);
+            out->weapon.attack[2] =
+                    Item_ScaleStat(out->weapon.attack[2], durability, out->max_durability);
+            out->weapon.attack[3] =
+                    Item_ScaleStat(out->weapon.attack[3], durability, out->max_durability);
+            out->weapon.attack[4] =
+                    Item_ScaleStat(out->weapon.attack[4], durability, out->max_durability);
+            out->weapon.attack[5] =
+                    Item_ScaleStat(out->weapon.attack[5], durability, out->max_durability);
         }
     }
 }
 
-s32 ItemType_IsTwoHanded(s32 x) {
-    switch (x) {
+s32 ItemType_IsTwoHanded(s32 type) {
+    switch (type) {
     case 2:
     case 4:
     case 6:
@@ -73,9 +92,9 @@ s32 ItemType_IsTwoHanded(s32 x) {
     return 0;
 }
 
-/* MATCH only with MWCC=mwcps2-3.0b38-030307 (b52 emits addiu at the switch range check) */
-s32 ItemType_GetRangedKind(s32 x) {
-    switch (x) {
+/* Needs mwcps2-3.0b38 (config/game_cflags.txt): b52 emits addiu at the switch range check. */
+s32 ItemType_GetRangedKind(s32 type) {
+    switch (type) {
     case 7:
     case 8:
     case 10:
@@ -95,20 +114,20 @@ s32 ItemType_GetRangedKind(s32 x) {
     return 0;
 }
 
-s32 ItemType_IsBow(s32 v) {
-    if (v == 9 || v == 19) {
+s32 ItemType_IsBow(s32 type) {
+    if (type == 9 || type == 19) {
         return 1;
     }
     return 0;
 }
 
-s32 ItemType_IsFullAuto(s32 v) {
-    if (v == 15 || v == 16) {
+s32 ItemType_IsFullAuto(s32 type) {
+    if (type == 15 || type == 16) {
         return 1;
     }
     return 0;
 }
 
-s32 ItemType_IsSniperRifle(s32 arg0) {
-    return arg0 == 0xC;
+s32 ItemType_IsSniperRifle(s32 type) {
+    return type == 0xC;
 }

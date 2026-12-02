@@ -1,7 +1,7 @@
-#include "game/data.h"
+#include "game/player.h"
 
-void Equip_Reset(s32 *unused0) {
-    (*equip_draw_bss_004A28C0) = 0;
-    equip_draw_sbss_002021B0 = 0;
-    equip_draw_sdata_00201D48 = 6;
+void Equip_Reset(MenuEvent *ev) {
+    equip_menu.cursor = 0;
+    equip_menu_slot_pos = 0;
+    equip_menu_slot = 6;
 }

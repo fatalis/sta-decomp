@@ -1,152 +1,109 @@
-#include "actor.h"
-#include "game/fx.h"
 #include "game/gfx.h"
-#include "game/texture.h"
 #include "game/map_object.h"
+#include "game/entity.h"
 
-typedef struct {
-    u32 t : 3;
-    u32 b3 : 1;
-    u32 A : 2;
-    u32 B : 2;
-    u32 C : 2;
-    u32 D : 2;
-    u32 fix : 8;
-    u32 b20 : 1;
-    u32 r : 11;
-    u8 e0 : 5;
-    u8 e5 : 1;
-    u8 e6 : 1;
-    u8 e7 : 1;
-} S;
-
-typedef struct {
-    u8 pad[7];
-    u8 g0 : 7;
-    u8 g7 : 1;
-    u8 pad8[2];
-    u8 a0 : 1;
-    u8 a1 : 7;
-    u8 padB[0x39];
-    f32 x44;
-} M;
-
-typedef struct {
-    u8 pad[0x20];
-    f32 x20;
-    f32 x24;
-    f32 x28;
-    f32 x2C;
-} R;
-
-extern s32 sfx_all_sbss_00201F2C;
-extern s32 sfx_draw_billboard_sbss_00201F40;
-extern FxLink *sfx_system_sbss_00201FD4;
-extern f32 matrix_from_data_001F2160[0x4];
-
-f32 Vec_Distance(Vec *, Vec *);
-
-void Sfx_DrawBillboard(FxInstance *e, FxNode *sub, M *m, S *s) {
-    Vec t;
+void Sfx_DrawBillboard(FxInstance *inst, FxNode *node, FxEmitter *emitter, FxDraw *draw) {
+    Vec pos;
     Qword tag;
-    u64 tes;
-    u64 tst;
-    u8 ca;
-    u8 b;
-    s32 alt;
-    u8 d;
-    u8 cc;
-    u8 fix;
-    u8 th;
-    u8 ab;
+    u64 test;
+    u64 zbuf;
+    u8 alpha_a;
+    u8 alpha_b;
+    s32 hidden;
+    u8 alpha_d;
+    u8 alpha_c;
+    u8 alpha_fix;
+    u8 pabe;
+    u8 ztst;
     u16 idx;
-    FxParticle *bp;
-    FxPrim *cp;
-    FxPrim *c;
-    u8 *pa;
-    R *r;
-    f32 lo;
-    f32 hi;
-    f32 a0;
-    f32 a1;
+    FxParticle *part;
+    FxPrim *prims;
+    FxPrim *prim;
+    u8 *alpha_out;
+    MapFog *fog;
+    f32 fog_near;
+    f32 fog_far;
+    f32 fade_near;
+    f32 fade_far;
     f32 f;
-    f32 g;
-    void *ap;
-    s32 ok;
-    s32 fl;
+    f32 fog_vis;
+    void *eye;
+    s32 has_body;
+    s32 raised;
     s32 ofs;
 
-    if (s->t == 1 && sub->res) {
-        Tex_Bind(sub->res);
+    if (draw->type == 1 && node->tex) {
+        Tex_Bind(node->tex);
         GsPkt_CloseChain();
     }
-    alt = 0;
-    if (m->x44 == 0.0f && !(e->b2 != 0) != 0) {
-        alt = 1;
+    hidden = 0;
+    if (emitter->life.v == 0.0f && !(inst->enabled != 0) != 0) {
+        hidden = 1;
     }
-    ab = s->e5 ? 1 : 3;
-    tes = ((u64)ab << 17) | 0x11011;
-    tst = ((u64)s->e6 << 32) | 0x3A000118;
-    ca = s->A;
-    b = s->B;
-    cc = s->C;
-    d = s->D;
-    fix = s->fix;
-    th = s->b20;
-    if (alt) {
-        cc = 2;
-        fix = 0;
+    ztst = draw->mode.no_depth_test ? 1 : 3;
+    test = ((u64)ztst << 17) | 0x11011;
+    zbuf = ((u64)draw->mode.no_depth_write << 32) | 0x3A000118;
+    alpha_a = draw->alpha_a;
+    alpha_b = draw->alpha_b;
+    alpha_c = draw->alpha_c;
+    alpha_d = draw->alpha_d;
+    alpha_fix = draw->alpha_fix;
+    pabe = draw->pabe;
+    if (hidden) {
+        alpha_c = 2;
+        alpha_fix = 0;
     }
     GsPkt_BeginAD();
-    GsPkt_SetReg(0x4E, tst);
-    GsPkt_SetReg(0x47, tes);
-    GsPkt_SetReg(0x42, (u64)ca | ((u64)b << 2) | ((u64)cc << 4) | ((u64)d << 6) | ((u64)fix << 32));
-    GsPkt_SetReg(0x49, th);
+    GsPkt_SetReg(0x4E, zbuf);
+    GsPkt_SetReg(0x47, test);
+    GsPkt_SetReg(0x42, (u64)alpha_a | ((u64)alpha_b << 2) | ((u64)alpha_c << 4) |
+                               ((u64)alpha_d << 6) | ((u64)alpha_fix << 32));
+    GsPkt_SetReg(0x49, pabe);
     GsPkt_Flush();
-    for (idx = sub->head; idx != 0xFFFF; idx = sfx_system_sbss_00201FD4[idx].sibling) {
-        bp = &sfx_system_sbss_00201FC0[idx];
-        cp = sfx_all_sbss_00201FD0[idx];
-        if (!m->a0) {
-            pa = &cp[sfx_all_sbss_00201F2C].a;
-            t.x = cp[sfx_all_sbss_00201F2C].x;
-            t.y = cp[sfx_all_sbss_00201F2C].y;
-            t.z = cp[sfx_all_sbss_00201F2C].z;
-            t.w = 1.0f;
-            r = (R *)Map_GetDefaultLight();
-            lo = r->x20;
-            hi = r->x24;
-            a0 = r->x28;
-            a1 = r->x2C;
-            ok = 0;
-            if (player_sbss_002022E4 && player_sbss_002022E4->body) {
-                ok = 1;
+    for (idx = node->head; idx != 0xFFFF; idx = fx_links[idx].sibling) {
+        part = &fx_particles[idx];
+        prims = fx_prims[idx];
+        if (!emitter->no_fog) {
+            alpha_out = &prims[gs_dbuff_index].a;
+            pos.x = prims[gs_dbuff_index].x;
+            pos.y = prims[gs_dbuff_index].y;
+            pos.z = prims[gs_dbuff_index].z;
+            pos.w = 1.0f;
+            fog = Map_GetDefaultFog();
+            fog_near = fog->range.x;
+            fog_far = fog->range.y;
+            fade_near = fog->range.z;
+            fade_far = fog->range.w;
+            has_body = 0;
+            if (player_actor && player_actor->body) {
+                has_body = 1;
             }
-            if (ok) {
-                ap = &player_sbss_002022E4->body->ctl.pos;
+            if (has_body) {
+                eye = &player_actor->body->ctl.pos;
             } else {
-                ap = matrix_from_data_001F2160;
+                eye = &vec_origin;
             }
-            f = (Vec_Distance(ap, &t) - lo) / (hi - lo);
+            f = (Vec_Distance(eye, &pos) - fog_near) / (fog_far - fog_near);
             if (1.0f < f) {
                 f = 1.0f;
             }
             if (0.0f < f) {
-                f = a0 + f * (a1 - a0);
-                g = 1.0f - f;
+                f = fade_near + f * (fade_far - fade_near);
+                fog_vis = 1.0f - f;
             } else {
-                g = 1.0f;
+                fog_vis = 1.0f;
             }
-            if (g < 0.05f) {
-                g = 0.05f;
+            if (fog_vis < 0.05f) {
+                fog_vis = 0.05f;
             }
-            *pa = e->alpha * (bp->color.w * e->header->values[4].v);
-            *pa = u2fScale(*pa, g);
+            *alpha_out = inst->alpha * (part->color.w * inst->header->values[4].v);
+            *alpha_out = u2fScale(*alpha_out, fog_vis);
         }
-        fl = m->g7;
-        ofs = sfx_draw_billboard_sbss_00201F40;
-        c = &cp[sfx_all_sbss_00201F2C];
+        raised = emitter->b7;
+        ofs = vu1_billboard_addr;
+        prim = &prims[gs_dbuff_index];
         {
-            Qword *q = (Qword *)GsPkt_Alloc(6);
+            Qword *q = GsPkt_Alloc(6);
 
             tag.q = 0;
             tag.w[0] = 0x10000001;
@@ -155,7 +112,7 @@ void Sfx_DrawBillboard(FxInstance *e, FxNode *sub, M *m, S *s) {
             f = 0.0f;
             tag.f[0] = f;
             tag.f[1] = f;
-            f = fl ? 200.0f : f;
+            f = raised ? 200.0f : f;
             tag.f[2] = f;
             tag.w[3] = 0;
             q[1] = tag;
@@ -169,7 +126,7 @@ void Sfx_DrawBillboard(FxInstance *e, FxNode *sub, M *m, S *s) {
             q[3] = tag;
             tag.q = 0;
             tag.w[0] = 0x30000003;
-            tag.w[1] = (u32)c;
+            tag.w[1] = (u32)prim;
             tag.w[3] = 0x6C03C002;
             q[4] = tag;
             tag.q = 0;

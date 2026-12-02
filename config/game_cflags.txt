@@ -8,14 +8,14 @@
 # leaves the state, as tools/mwcc_state.py lists it; that unit has to be C in
 # both builds (see tools/compile_c.sh).
 src/game/enemy/enemy_flag.c -O4
-src/game/script/map_command_item.c -O4
+src/game/script/map_command_message.c -O4
 src/game/map_object/map_object_find.c -O4
 src/game/player/player_level_up.c -O4
 
 # mwccps2 3.0b38: switch range checks use addi (see tools/compile_c.sh)
 src/game/ui/ui_gauge.c -O4,p mwcc=mwcps2-3.0b38-030307 prime=src/game/math/quat_slerp.c
-src/game/ui/save_menu_slot.c -O4,p mwcc=mwcps2-3.0b38-030307
-src/game/ui/load_menu.c -O4,p mwcc=mwcps2-3.0b38-030307
+src/game/ui/load_menu_slot.c -O4,p mwcc=mwcps2-3.0b38-030307
+src/game/ui/save_menu.c -O4,p mwcc=mwcps2-3.0b38-030307
 src/game/ui/hud_draw.c -O4,p mwcc=mwcps2-3.0b38-030307
 src/game/item/inventory_item.c -O4,p mwcc=mwcps2-3.0b38-030307
 src/game/player/player_stats.c -O4,p mwcc=mwcps2-3.0b38-030307
@@ -29,7 +29,7 @@ src/game/ui/ui_draw.c -O4,p mwcc=mwcps2-3.0b38-030307
 src/game/math/quat_slerp.c -O4,p prime=src/game/gfx/glow.c
 src/game/ui/item_menu_draw.c -O4,p prime=src/game/math/quat_slerp.c
 src/game/ui/databook_item_draw.c -O4,p prime=src/game/math/quat_slerp.c
-src/game/ui/databook_char_update_wrap.c -O4,p prime=src/game/math/quat_slerp.c
+src/game/ui/databook_char_update.c -O4,p prime=src/game/math/quat_slerp.c
 
 # ee-gcc units (src/game/ee/): options added to the modules' -O2 -G 8
 # -fno-strict-aliasing. Sjis_DecodeChar keeps `p = s` as a register copy and
@@ -41,5 +41,8 @@ src/game/ee/sjis_decode_char.c -fno-gcse -fno-rerun-cse-after-loop
 
 # This binder needs type-based alias analysis for the color-key pointer load
 # to fall between the text and draw stores.
-src/game/ee/credits_bind_callbacks.c -fstrict-aliasing
+src/game/ee/credits_init_text_node.c -fstrict-aliasing
 src/game/ee/mc.c -G 0
+# data files whose objects do not sit where the default small-data threshold (8)
+# puts them
+src/game/data/text_credits_sdata.c -O4,p -sdatathreshold 32767

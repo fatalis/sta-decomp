@@ -4,12 +4,16 @@
 
 #include "common.h"
 
-/* The damage part of an attack (GAME.md, Damage): copied in two rows (head, tail). */
+/* The damage part of an attack: copied in two rows (head, tail). */
+typedef struct {
+    f32 v[8];
+} Float8a;
+
 typedef struct AttackDamage {
     union {
         struct {
             u16 damage[6]; /* Slash, Break, Pierce, Element, Solvent, Spirit */
-            f32 scale; /* Combat_RandomizeDamage multiplies physical damage by it */
+            f32 scale; /* Combat_CalcDamage multiplies physical damage by it */
         };
         Float4 head;
     };
@@ -23,7 +27,7 @@ typedef struct AttackDamage {
  * and the EnemyType records' damage part. */
 typedef struct Attack {
     AttackDamage hit;
-    union { /* 0x030 */
+    union {
         u32 flags;
         struct {
             u8 part : 4; /* the body part the armour wear goes to, 4 = any (Equip_WearArmor) */
@@ -36,8 +40,8 @@ typedef struct Attack {
             u8 unk_31_4 : 4;
         };
     };
-    u16 unk_34; /* EnemyCmd_ChooseAttack: the script's argument must be in [unk_34, unk_36) */
-    u16 unk_36;
+    u16 min_range; /* EnemyCmd_ChooseAttack: the distance must be in [min_range, max_range) */
+    u16 max_range;
     u8 angle; /* degrees: the cone the script's cosine is tested against */
     u8 priority; /* the lowest of the attacks that pass is chosen */
     u8 chance; /* percent */

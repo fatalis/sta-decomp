@@ -13,10 +13,10 @@ for the hand-written config/linker_syms.txt and config/data_aliases.txt
 (already relative). Addresses outside the image (hardware, scratchpad, the
 stack) stay absolute.
 
-A name NAME__as_PART (a merged unit's part that declared NAME its own way,
-tools/merge_tu.py) is written as NAME.
+A name NAME__as_PART (a merged unit's part that declared NAME its own way)
+is written as NAME.
 
-Owners: the sized globals tools/carve.py lists (config/symbol_addrs.carve.txt)
+Owners: the sized globals of config/symbol_addrs.carve.txt
 and the labels of splat's asm (asm/**/*.s, a label running to the next one).
 Statics are not owners: ld cannot see them. A name an object defines is
 dropped (an assignment would override the object's symbol); an owner must be
@@ -85,7 +85,7 @@ def main() -> None:
     have, want = symbols(sys.argv[2:])
     want |= {"_gp", "_end", "_fbss", "_stack", "_stack_size", "_heap_size"}
     # a merged unit's part that declared a name its own way refers to it as
-    # NAME__as_<part> (tools/merge_tu.py): the same address
+    # NAME__as_<part>: the same address
     aliases = sorted(n for n in want if ALIAS.match(n))
     want |= {ALIAS.match(n).group(1) for n in aliases}
     table = [t for t in owners() if t[2] in have]
@@ -131,7 +131,7 @@ def main() -> None:
                 continue
             lines.append(f"{name} = {o[0]} + 0x{o[1]:X};")
     if aliases:
-        lines.append("/* tools/merge_tu.py aliases */")
+        lines.append("/* merged units' aliases */")
         lines += [f"{n} = {ALIAS.match(n).group(1)};" for n in aliases]
     if missing:
         print("tools/rel_syms.py: in-image addresses with no owner (left absolute):\n  "

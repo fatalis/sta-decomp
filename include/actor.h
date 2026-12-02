@@ -1,6 +1,6 @@
 /* Actors: the player (id 0) and the enemies. EnemyData_Alloc allocates
- * one (0x750) and puts its handle in a slot of enemy_list_bss_004A4570; the player's
- * is also player_sbss_002022E4. Members named by offset are not understood. */
+ * one (0x750) and puts its handle in a slot of actor_list; the player's
+ * is also player_actor. */
 #ifndef ACTOR_H
 #define ACTOR_H
 
@@ -18,19 +18,6 @@ struct ActorDef;
 struct Obj3D;
 struct PlayerData;
 
-typedef union {
-    u8 b;
-    struct {
-        u8 b0 : 1;
-        u8 b1 : 1;
-        u8 b2 : 1;
-        u8 b3 : 1;
-        u8 b4 : 2;
-        u8 b6 : 1;
-        u8 b7 : 1;
-    } f;
-} ActorFlags5B5;
-
 typedef struct {
     u16 unk_0 : 5;
     u16 unk_5 : 5;
@@ -45,234 +32,167 @@ typedef struct {
 } ActorMotion;
 
 /* Motion/collision state inside ActorBody. The player's goes on from 0x360. */
-typedef struct {
-    f32 scale[3]; /* 0x000 Enemy_UpdateModelMatrix puts them on the matrix diagonal */
-    MdlRes **model; /* 0x00C the actor's unk_4 */
-    struct ActorBody *base; /* 0x010 */
+typedef struct ActorCtl {
+    f32 scale[3]; /* Enemy_UpdateModelMatrix puts them on the matrix diagonal */
+    MdlRes **model; /* the actor's model */
+    struct ActorBody *base;
     struct ActorPart *parts;
-    struct ActorBody *body; /* 0x018 the same as base */
+    struct ActorBody *body; /* the same as base */
     struct ActorDef *def;
     ActorMotion *motions; /* the actor's motion table */
     MdlInst **inst_handle;
     MdlInst *inst;
-    s8 *frame; /* 0x02C */
+    MdlFrame *frame; /* the current frame (Mdl_GetFrameData) */
     u8 pad_30[0x10];
-    Vec pos; /* 0x040 */
-    Vec unk_50;
-    Mtx unk_60;
-    Vec unk_A0;
-    Rec20D unk_B0;
-    CollHit unk_D0;
-    Vec unk_110;
+    Vec pos;
+    Vec velocity;
+    Mtx orient;
+    Vec root_motion;
+    CollLine ground_ray;
+    CollHit ground_hit;
+    Vec probe; /* a sphere (w: radius) cast against the map while moving */
     Vec unk_120;
-    Vec unk_130;
-    Vec unk_140;
-    u8 pad_150[0x4];
-    s32 unk_154;
-    u8 pad_158[0x4];
-    s8 *unk_15C;
-    u8 pad_160[0x120];
+    CollHit probe_hit;
+    u8 pad_170[0x110];
     Vec unk_280;
     u8 pad_290[0xD4];
     s32 unk_364;
     u8 pad_368[0x8];
     f32 unk_370;
-    f32 unk_374;
-    s8 *unk_378;
-    f32 unk_37C;
-    f32 unk_380;
-    f32 unk_384;
-    f32 unk_388;
-    u32 unk_38C;
-    struct PlayerData *status; /* 0x390 the player data (PlayerData_Get) */
-    s8 attack_gauge_max; /* 0x394 HUD pips: 1-3 by weapon weight + Vitality / 300, or the magazine */
-    s8 magic_gauge_max; /* 0x395 1-3 by the ring's MP cost + Mind / 300 */
-    s8 attack_gauge; /* 0x396 filled at a rate from the weapon weight and Dexterity */
-    s8 magic_gauge; /* 0x397 filled at a rate from the ring's MP cost and Concentration */
+    f32 cast_delay;
+    struct FxInstance *spell_sfx;
+    f32 look_at_speed;
+    f32 bob;
+    f32 bob_pos;
+    f32 bob_vel;
+    u32 bob_phase;
+    struct PlayerData *status; /* the player data (PlayerData_Get) */
+    s8 attack_gauge_max; /* HUD pips: 1-3 by weapon weight + Vitality / 300, or the magazine */
+    s8 magic_gauge_max; /* 1-3 by the ring's MP cost + Mind / 300 */
+    s8 attack_gauge; /* filled at a rate from the weapon weight and Dexterity */
+    s8 magic_gauge; /* filled at a rate from the ring's MP cost and Concentration */
     s16 attack_gauge_timer;
     s16 magic_gauge_timer;
-    union { /* 0x39C */
-        struct {
-            u8 unk_39C;
-            union {
-                struct {
-                    u8 d0 : 4;
-                    u8 d4 : 1;
-                    u8 d5 : 3;
-                };
-                u8 unk_39D;
-            };
-            union {
-                struct {
-                    u16 e0 : 6;
-                    u16 e6 : 6;
-                    u16 e12 : 1;
-                    u16 e13 : 3;
-                };
-                struct {
-                    u8 unk_39E;
-                    u8 f0 : 4;
-                    u8 f4 : 1;
-                    u8 f5 : 3;
-                };
-            };
-        };
-        struct {
-            u32 w0 : 8;
-            u32 w8 : 5;
-            u32 w13 : 1;
-            u32 w14 : 4;
-            u32 w18 : 4;
-            u32 w22 : 6;
-            u32 w28 : 4;
-        };
-    };
-    union { /* 0x3A0 */
-        struct {
-            u16 g0 : 7;
-            u16 g7 : 6;
-            u16 g13 : 3;
-        };
-        struct {
-            Flags8 unk_3A0;
-            union {
-                Flags8 unk_3A1;
-                struct {
-                    u8 h0 : 5;
-                    u8 h5 : 1;
-                    u8 h6 : 1;
-                    u8 h7 : 1;
-                };
-                struct {
-                    u8 hlo : 5;
-                    u8 hmid : 1;
-                    u8 hhi : 2;
-                };
-                struct {
-                    u8 h06 : 7;
-                    u8 h067 : 1;
-                };
-            };
-        };
-    };
-    union { /* 0x3A2 */
-        Flags8 unk_3A2;
-        struct {
-            u8 i0 : 5;
-            u8 i5 : 2;
-            u8 i7 : 1;
-        };
-    };
+    u32 weapon_type : 8; /* Item_GetType of the weapon in hand */
+    u32 air_level_time : 4;
+    u32 unk_39D_4 : 1;
+    u32 pickup_put_back : 1; /* the picked item is put back, not taken */
+    u32 pickup_reach : 4; /* frames of the hand moving to the item, up to 15 */
+    u32 pickup_return : 4; /* frames of the hand coming back */
+    u32 climb_time : 6; /* Player_UpdateClimb runs while it is non-zero */
+    u32 unk_39F_4 : 1;
+    u32 climb_off_time : 3;
+    u16 free_move : 1; /* Player_UpdateFreeMove runs while it is set */
+    u16 unk_3A0_1 : 6;
+    u16 air_time : 6; /* frames since the ground was touched, up to 63 */
+    u16 running : 1;
+    u16 hurt : 1;
+    u16 in_water : 1;
+    u8 on_ground : 1;
+    u8 look_at_pending : 1; /* Camera_SetLookAt's look_at waits for Camera_LookAt */
+    u8 step_se_played : 1;
+    u8 spell_cast : 1;
+    u8 dead : 1;
+    u8 ranged_kind : 2; /* 0 none, 1 ranged weapon, 2 sniper rifle */
+    u8 unk_3A2_7 : 1;
     u8 unk_3A3;
-    f32 unk_3A4;
-    s32 **unk_3A8; /* the texture archive Player_LoadModel loads */
-    u8 unk_3AC;
-    s8 unk_3AD;
-    s8 unk_3AE;
-    u8 unk_3AF;
-    void *unk_3B0;
-    void *unk_3B4;
-    s16 unk_3B8;
-    s16 unk_3BA;
-    s16 unk_3BC;
-    u8 unk_3BE;
-    u8 unk_3BF;
-    struct Obj3D *unk_3C0;
-    struct Obj3D *unk_3C4;
-    struct Obj3D *unk_3C8;
-    s8 unk_3CC;
-    s8 unk_3CD;
-    s8 unk_3CE;
-    s8 unk_3CF;
-    f32 unk_3D0;
-    u8 unk_3D4;
-    u8 unk_3D5;
-    union {
-        Flags8 unk_3D6;
-        struct {
-            u8 unk_3D6_lo : 4;
-            u8 unk_3D6_hi : 4;
-        };
-    };
-    union {
-        Flags8 unk_3D7;
-        struct {
-            u8 k0 : 1;
-            u8 k1 : 2;
-            u8 k3 : 5;
-        };
-    };
+    f32 fall_pitch;
+    struct MemPoolBlock *textures; /* the texture archive Player_InitActor loads */
+    u8 bubble_timer;
+    s8 recoil_x;
+    s8 recoil_y;
+    u8 spawn_time;
+    struct Texture *scope_tex;
+    struct Texture *status_tex;
+    s16 weapon_r_id;
+    s16 weapon_l_id;
+    s16 arms_id;
+    u8 hurt_flash;
+    u8 surface;
+    struct Obj3D *weapon_r_obj;
+    struct Obj3D *weapon_l_obj;
+    struct Obj3D *arms_obj;
+    s8 attack_input;
+    s8 attack_kind;
+    s8 last_attack_kind;
+    s8 motion_row;
+    f32 scope_zoom;
+    u8 aim_timer;
+    u8 arm_state;
+    u8 attacking : 1;
+    u8 reloading : 1;
+    u8 hit_event : 1;
+    u8 hand_switch : 1;
+    u8 unk_3D6_4 : 1;
+    u8 bounced : 1;
+    u8 attack_held : 1;
+    u8 motion_loop : 1;
+    u8 motion_reverse : 1;
+    u8 motion_ended : 2;
+    u8 unk_3D7_3 : 5;
     u8 pad_3D8[0x8];
-    u16 unk_3E0[8];
-    Vec unk_3F0;
-    u8 pad_400[0x10];
-    s32 unk_410;
-    struct Obj3D *unk_414;
-    u16 weight; /* 0x418 carried, in tenths */
+    u16 hit_slots[8];
+    Vec impulse;
+    Vec look_at;
+    s32 last_damage;
+    struct Obj3D *pickup_target;
+    u16 weight; /* carried, in tenths */
     u16 weight_limit;
     u8 pad_41C[0x2];
-    u16 unk_41E;
-    s8 worst_status; /* 0x420 Player_GetWorstStatus: the status effect to show, -1 none */
+    u16 death_time;
+    s8 worst_status; /* Player_GetWorstStatus: the status effect to show, -1 none */
     s8 worst_status_level;
-    u16 unk_422;
+    u16 status_time;
     u8 pad_424[0x4];
-    f32 unk_428;
-    f32 unk_42C;
-    f32 unk_430;
-    f32 unk_434;
-    f32 unk_438[4];
-    GsTex0 *tex[2]; /* 0x448 Player_LoadModel's Tex_Find results */
-    void *unk_450;
-    f32 unk_454;
+    f32 move_speed;
+    f32 turn_speed;
+    f32 shake_x;
+    f32 shake_y;
+    f32 shake[4];
+    struct Texture *tex[2]; /* Player_InitActor's Tex_Find results */
+    struct Texture *crosshair_tex;
+    f32 prev_bob;
     u8 pad_458[0x8];
-    u16 stats[8]; /* 0x460 the base stats with the equipment's added */
-    u16 attack[8]; /* 0x470 Slash, Break, Pierce, Element, Solvent, Spirit (Stats_CalcDefense) */
-    u32 inflict[8]; /* 0x480 the status the weapons inflict */
-    u32 resist[8]; /* 0x4A0 the armour's status resist, percent */
+    u16 stats[8]; /* the base stats with the equipment's added */
+    u16 attack[8]; /* Slash, Break, Pierce, Element, Solvent, Spirit (Stats_CalcHandsAttack) */
+    u32 inflict[8]; /* the status the weapons inflict */
+    u32 resist[8]; /* the armour's status resist, percent */
 } ActorCtl;
 
 typedef struct ActorBody {
-    Vec pos; /* 0x000 */
-    Vec unk_10;
-    Vec rot; /* 0x020 .y is the yaw */
-    Vec unk_30;
-    Vec unk_40;
-    Vec scale; /* 0x050 */
-    Mtx m; /* 0x060 */
-    Vec unk_A0;
-    MdlInst **inst; /* 0x0B0 handle */
-    u8 unk_B4;
-    u8 unk_B5;
-    u8 unk_B6;
-    u8 unk_B7;
+    Vec pos;
+    Vec prev_pos;
+    Vec rot; /* .y is the yaw */
+    Vec prev_rot;
+    Vec velocity;
+    Vec scale;
+    Mtx m;
+    Vec prev_root_pos;
+    MdlInst **inst; /* handle */
+    u8 base_bone;
+    u8 body_bone;
+    u8 base_part;
+    u8 body_part;
     u8 pad_B8[0x8];
-    MapObjArea *area; /* 0x0C0 the area MapObj_FindCollider found it in */
-    MapPart *floor_part; /* 0x0C4 the area part the ground ray (ctl.unk_D0) hit, */
-    MapObjEntry *floor_entry; /* 0x0C8 or the placed object */
-    MapObjState *floor_state; /* 0x0CC and its state (Actor_ProcessHitEvents) */
-    u8 pad_D0[0x30];
-    Vec unk_100;
+    MapObjArea *area; /* the area MapObj_FindCollider found it in */
+    MapPart *floor_part; /* the area part the ground ray hit, */
+    MapObjEntry *floor_entry; /* or the placed object */
+    MapObjState *floor_state; /* and its state (Actor_ProcessHitEvents) */
+    Mtx floor_matrix; /* the floor object's bone matrix last frame (Enemy_GetAttachMatrix) */
     s32 unk_110;
     s32 unk_114;
     u8 pad_118[0x8];
-    union {
-        Flags8 unk_120;
-        struct {
-            u16 unk_120_lo : 2;
-            u16 unk_120_mid : 8;
-        };
-        struct {
-            u8 : 2;
-            u8 unk_120_hi : 6;
-        };
-    };
+    u16 dead : 1; /* Enemy_Kill sets it, Enemy_IsDead reads it */
+    u16 look_blend_rising : 1;
+    u16 effects_loaded : 8; /* bit i: effects[i] was spawned from a loaded effect */
+    u16 unk_121_2 : 6;
     u8 pad_122[0x2];
-    struct FxInstance *effects[8]; /* 0x124 ActorDef.effects spawned (Enemy_LoadSfx) */
+    struct FxInstance *effects[8]; /* ActorDef.effects spawned (Enemy_LoadSfx) */
     u8 unk_144[0x28];
-    s32 unk_16C; /* the def's unk_0 at the start */
-    f32 height; /* 0x170 between bones unk_B5 and unk_B4 */
+    s32 hp; /* starts as, and is kept within, the def's max_hp */
+    f32 height; /* between body_bone and base_bone */
     u8 pad_174[0xC];
-    ActorCtl ctl; /* 0x180 */
+    ActorCtl ctl;
 } ActorBody;
 
 /* One body part; the table follows the body. */
@@ -282,17 +202,15 @@ typedef struct ActorPart {
     Mtx unk_20;
     Vec unk_60;
     Vec unk_70;
-    u8 pad_80[0xC];
-    s32 unk_8C;
-    u8 unk_90[0xC];
-    s32 unk_9C;
-    Vec unk_A0;
+    Vec collider_start; /* .w is the radius */
+    Vec collider_end;
+    Vec detach_pos;
     Vec unk_B0;
-    Vec unk_C0;
-    Vec unk_D0;
-    Mtx unk_E0;
+    Vec detach_scale;
+    Vec detach_velocity;
+    Mtx detach_rot;
     Vec unk_120;
-    Vec unk_130;
+    Vec detach_spin;
     s16 id;
     u8 unk_142[0x2];
     f32 unk_144;
@@ -300,38 +218,29 @@ typedef struct ActorPart {
     u8 unk_14C[0x4];
     f32 unk_150;
     u8 pad_154[0x8];
-    u16 value; /* 0x15C starts as the def's value */
+    u16 value; /* starts as the def's value */
     u8 unk_15E[0x2];
     Flags8 unk_160;
     u8 unk_161[0x3];
-    struct FxInstance *sfx; /* 0x164 the part definition's effect (Enemy_LoadSfx) */
+    struct FxInstance *sfx; /* the part definition's effect (Enemy_LoadSfx) */
     u8 unk_168[0x8];
 } ActorPart;
 
-typedef union {
-    u32 w;
-    f32 f;
-    Flags8 f8;
-    struct {
-        u8 r, g, b, a;
-    } c;
-} ActorColor;
-
-/* One record of the enemy type table (EnemyType_Get; GAME.md, Files: 0x03F114AF, 64 bytes each):
+/* One record of the enemy type table (EnemyType_Get; 64 bytes each):
  * the attack that spell and projectile effects started from it carry. */
 typedef struct EnemyType {
     u32 unk_0;
     u32 flags; /* copied to Attack.flags */
     f32 unk_8; /* Sfx_AimMatrix's two angles */
     f32 unk_C;
-    AttackDamage hit; /* 0x010 */
+    AttackDamage hit;
 } EnemyType;
 
-/* An actor's or a part's eight stats (GAME.md, Stats) as a defender: Enemy_ScaleStats scales
- * them and Combat_SumResist / Combat_RandomizeDamage take them as the resistance. */
+/* An actor's or a part's eight stats as a defender: Enemy_ScaleStats scales
+ * them and Combat_SumDamage / Combat_CalcDamage take them as the resistance. */
 typedef struct ActorStats {
     u16 stats[8]; /* 0-3 times the script's physical factor, 4-7 times the magic one */
-    u16 bonus[8]; /* added to them while Actor.unk_5B3 bit 7 is set (Enemy_ScaleStats) */
+    u16 bonus[8]; /* added to them while Actor.enemy.bonus_stats is set */
     u8 unk_20[4];
     u8 status_resist[4]; /* percent against inflict[0], [2], [3], [5]; 100 or more is immune */
     u8 unk_28[8];
@@ -343,7 +252,7 @@ typedef struct ActorSenses {
     u16 sight_angle; /* degrees either side of the forward vector */
     u16 sight_height;
     u16 unk_6;
-    u16 active_range; /* while the player crouches or moves */
+    u16 active_range; /* while the player attacks, casts or runs */
     u8 unk_A[6];
     u16 unk_10; /* Enemy_GetParamAngles' first value */
     u16 unk_12; /* degrees: Enemy_GetParamAngles returns its cosine */
@@ -353,9 +262,9 @@ typedef struct ActorSenses {
 
 /* How the actor moves (Enemy_GetMoveParams). */
 typedef struct ActorMoveParams {
-    f32 unk_0; /* Enemy_CalcSpeedScale */
+    f32 unk_0; /* Enemy_CalcAlpha */
     f32 fade_time; /* seconds to fade out (Enemy_UpdateFade); 0 vanishes at once */
-    f32 unk_8; /* Enemy_GetParam298 */
+    f32 unk_8; /* Enemy_GetRevealTime */
     u8 unk_C[4];
     f32 turn_rate; /* degrees (Enemy_GetTurnRateRad) */
     u8 unk_14[4];
@@ -389,220 +298,246 @@ typedef struct {
 
 /* File data of an actor and of a part. */
 typedef struct ActorDef {
-    u16 unk_0;
-    u8 unk_2[8];
-    u16 radius; /* 0x00A */
-    u8 unk_C_0 : 3; /* Equip_WearArmor's wear factor: 0 doubles it, 1 keeps it, others x4 */
+    u16 max_hp;
+    u8 unk_2[2];
+    u16 unk_4;
+    u8 hp_variance; /* Enemy_GetHpVariance */
+    u8 unk_7[3];
+    u16 radius;
+    u8 material : 3; /* Equip_WearArmor's wear factor: 0 doubles it, 1 keeps it, others x4 */
     u8 unk_C_3 : 3;
     u8 has_effects : 1; /* effects[] are spawned, placed and released */
     u8 unk_C_7 : 1;
     u8 unk_D;
-    u16 height; /* 0x00E */
-    Attack attacks[8]; /* 0x010 */
-    ActorStats stats; /* 0x210 */
-    ActorColor unk_240;
-    u16 unk_244;
-    u16 unk_246;
-    u16 unk_248;
+    u16 height;
+    Attack attacks[8];
+    ActorStats stats;
+    MdlDrawMode draw_mode;
+    u16 scale_x;
+    u16 scale_y;
+    u16 scale_z;
     u8 unk_24A[6];
-    ActorReward reward; /* 0x250 */
-    ActorSenses senses; /* 0x270 */
-    ActorMoveParams move; /* 0x290 */
+    ActorReward reward;
+    ActorSenses senses;
+    ActorMoveParams move;
     ActorEffectDef effects[8]; /* 0x2B0, used while has_effects */
 } ActorDef;
 
 typedef struct {
     Vec unk_0;
     Vec unk_10;
-    u16 value; /* 0x20 */
+    u16 max_value;
     u16 unk_22;
-    s16 unk_24;
+    s16 motion_base;
     u16 unk_26;
     u8 unk_28[2];
-    u8 unk_2A;
+    u8 bone;
     u8 unk_2B;
-    union {
-        struct {
-            union {
-                u8 unk_2C;
-                struct {
-                    u8 kind : 3;
-                    u8 k3 : 3;
-                    u8 k6 : 2;
-                };
-                struct {
-                    u8 kindB : 3;
-                    u8 k3B : 5;
-                };
-            };
-            union {
-                Flags8 unk_2D;
-                struct {
-                    u8 l0 : 5;
-                    u8 l5 : 1;
-                    u8 l6 : 2;
-                };
-            };
-        };
-        struct {
-            u32 y0 : 14;
-            u32 sfxId : 10;
-            u32 y24 : 8;
-        };
-    };
-    ActorStats stats; /* 0x030 */
-    ActorColor unk_60;
+    u32 kind : 3;
+    u32 material : 3;
+    u32 unk_2C_6 : 2;
+    u32 unk_2D_0 : 1;
+    u32 switches_motion_set : 1;
+    u32 scatters : 1;
+    u32 unk_2D_3 : 1;
+    u32 own_draw_mode : 1;
+    u32 hittable : 1;
+    u32 sfx_id : 10; /* the part's effect (Enemy_LoadSfx); 0 for none */
+    u32 unk_2F : 8;
+    ActorStats stats;
+    MdlDrawMode draw_mode;
     u8 unk_64[0x3C];
     Vec unk_A0;
 } ActorPartDef;
 
 typedef void (*ActorProc)(struct Actor *, f32);
 
+/* The enemy-only part of an Actor, 0x5B0..0x70F: Enemy_InitState clears and sets it up
+ * through a pointer to it. */
+typedef struct EnemyState {
+    union {
+        u32 flag_words[2]; /* Enemy_InitState also clears the flags as two words */
+        struct {
+            u8 motion_set : 1;
+            u8 unk_0_1 : 1;
+            u8 unk_0_2 : 1;
+            u8 mode : 3;
+            u8 attack_active : 1;
+            u8 unk_0_7 : 1;
+            u8 invulnerable : 1;
+            u8 talkable : 1;
+            u8 camera_focus : 1;
+            u8 unk_1_3 : 1;
+            u8 unk_1_4 : 1;
+            u8 in_motion : 1;
+            u8 immovable : 1;
+            u8 no_object_collision : 1;
+            u8 no_actor_collision : 1;
+            u8 no_wall_collision : 1;
+            u8 always_active : 1;
+            u8 removed : 1;
+            u8 one_hit_kill : 1;
+            u8 on_ground : 1;
+            u8 air_state : 2;
+            u8 spawn_frames : 2;
+            u8 dying : 1;
+            u8 remove_pending : 1;
+            u8 move_mode : 2;
+            u8 no_drops : 1;
+            u8 bonus_stats : 1;
+            u8 hit_actor : 1;
+            u8 hit_wall : 1;
+            u8 sight_tick : 1;
+            u8 fading_in : 1;
+            u8 ignore_player : 1;
+            u8 ai_stops_on_death : 1;
+            u8 force_visible : 1;
+            u8 revealed : 1;
+            u8 status : 4;
+            u8 status_tint : 2;
+            u8 mode_motion : 1;
+            u8 end_motion : 1;
+            u8 jump_pending : 1;
+            u8 no_reward : 1;
+            u8 frame_invulnerable : 1;
+            u8 frame_unhittable : 1;
+            u8 targeting_player : 1;
+            u8 out_of_range : 1;
+            u8 unk_6_6 : 1;
+            u8 unk_6_7 : 1;
+            u8 unk_7_0 : 1;
+            u8 unk_7_1 : 1;
+            u8 unk_7_2 : 1;
+            u8 unk_7_3 : 1;
+            u8 unk_7_4 : 1;
+            u8 unk_7_5 : 1;
+            u8 unk_7_6 : 1;
+            u8 flash : 1;
+        };
+    };
+    f32 alpha_target;
+    f32 alpha;
+    f32 fade;
+    f32 status_pulse;
+    f32 fade_in_time;
+    f32 look_blend;
+    f32 poison_timer;
+    f32 visibility;
+    f32 reveal_timer;
+    f32 floor_y;
+    f32 attack_cooldown[7];
+    u8 attack_flags[7];
+    u8 unk_53;
+    u16 attack_dist;
+    u8 pad_56[0x2];
+    s8 floor_type;
+    s8 splatter_kind;
+    s8 last_attack_kind;
+    s8 target_kind;
+    u8 pad_5C[0x4];
+    u8 move_kind;
+    s8 unk_61;
+    u8 turn_speed;
+    u8 move_interval;
+    f32 move_timer;
+    u8 pad_68[0x8];
+    Vec goal_pos;
+    Vec goal_rot;
+    Vec route_pos;
+    Vec route_rot;
+    Vec home_pos;
+    Vec home_rot;
+    Vec target_pos;
+    Vec target_rot;
+    Vec wall_push;
+    u16 near_range;
+    u16 far_range;
+    u16 action_flags[2]; /* indexed by motion_set */
+    u8 hits_taken;
+    u8 hits_landed;
+    s16 hp_change;
+    f32 home_extent;
+    u8 waypoint;
+    u8 unk_111;
+    u8 pad_112[0xE];
+    s16 motion;
+    s16 next_motion;
+    s8 unk_124;
+    s8 unk_125;
+    u8 next_motion_flags;
+    u8 pad_127[0x9];
+    Vec head_pos;
+    Vec body_pos;
+    Vec camera_target;
+} EnemyState;
+
 typedef struct Actor {
-    u16 id; /* 0x000 0 is the player */
+    u16 id; /* 0 is the player */
     u16 slot;
-    MdlRes **model; /* 0x004 handle of its model data */
-    ActorBody **body_handle; /* 0x008 */
-    u8 **data_handle;
-    s32 unk_10; /* offsets into the data, from here */
-    s32 unk_14;
-    s32 unk_18[24];
+    MdlRes **model; /* handle of its model data */
+    ActorBody **body_handle;
+    MemPoolBlock *data_handle;
+    s32 def_offset; /* offsets into the data, from here */
+    s32 motions_offset;
+    s32 part_def_offsets[24];
     s32 unk_78;
-    s32 part_count; /* 0x07C */
-    u8 unk_80;
-    u8 unk_81; /* count; 0 means none (Enemy_GetCollider) */
-    u8 unk_82[0x18]; /* indexed by u8 into the parts table */
-    u8 unk_9A[4][0x100];
+    s32 part_count;
+    u8 detached_count;
+    u8 collider_count;
+    u8 collider_parts[0x18]; /* indexes into parts */
+    u8 bone_parts[0x100];
+    u8 bone_draw_parts[0x100];
+    u8 bone_hit_parts[0x100];
+    u8 bone_hp_parts[0x100];
     u8 pad_49A[0x2];
-    s32 unk_49C;
-    s32 unk_4A0;
-    ScriptMgr **script; /* 0x4A4 handle of its script context */
+    void *unk_49C;
+    s32 script_offset;
+    ScriptMgr **script; /* handle of its script context */
     MapObjArea **area;
-    u16 unk_4AC;
-    s16 unk_4AE;
-    ActorDef *def; /* 0x4B0 */
+    u16 spawn_index;
+    s16 light_index;
+    ActorDef *def;
     ActorPartDef *part_defs[24];
-    ActorMotion *motions; /* 0x514 */
+    ActorMotion *motions;
     ActorBody *body;
-    ActorPart *parts; /* 0x51C */
-    u8 pad_520[0x18];
-    ActorProc animate; /* 0x538 callbacks; the player's are PlayerProc_* */
+    ActorPart *parts;
+    u8 detached_parts[0x18];
+    ActorProc animate; /* callbacks; the player's are PlayerProc_* */
     ActorProc collide;
     ActorProc update;
     ActorProc update_move;
-    void *attack;
+    MdlMotionEventFn motion_event;
     u8 pad_54C[0x4];
-    Vec unk_550;
-    Vec unk_560;
-    f32 unk_570[4];
-    u8 unk_580[0x20];
-    union { /* 0x5A0 */
-        struct {
-            u16 h0 : 1;
-            u16 h1 : 1;
-            u16 h2 : 1;
-            u16 data_slot : 8;
-        };
-        struct {
-            Flags8 unk_5A0;
-            Flags8 unk_5A1;
-        };
-    };
+    Vec fog_color; /* the fog Actor_UpdateFog takes from where the actor stands */
+    Vec fog_range;
+    f32 fog_intensity;
+    u8 pad_574[0xC];
+    struct MdlRes **sfx_list[8]; /* its effects' models (Sfx_LoadStam) */
+    u16 spawned : 1;
+    u16 awaiting_data : 1;
+    u16 active : 1;
+    u16 data_slot : 8; /* its EnemyDataTable entry + 1 (EnemyMgr_RequestData) */
+    u16 own_ids : 1;
+    u16 unk_5A1_4 : 1;
+    u16 unk_5A1_5 : 1;
+    u16 unk_5A1_6 : 1;
+    u16 unk_5A1_7 : 1;
     u8 pad_5A2[0xE];
-    union {
-        Flags8 unk_5B0;
-        struct {
-            u8 a0 : 3;
-            u8 a3 : 3;
-            u8 a6 : 2;
-        };
-    };
-    Flags8 unk_5B1;
-    union {
-        Flags8_6x2 unk_5B2;
-        struct {
-            u8 c0 : 2;
-            u8 c2 : 4;
-            u8 c6 : 2;
-        };
-    };
-    union {
-        Flags8 unk_5B3;
-        struct {
-            u8 d0 : 2;
-            u8 d2 : 2;
-            u8 d4 : 2;
-            u8 d6 : 2;
-        };
-    };
-    union {
-        Flags8 unk_5B4;
-        struct {
-            u8 e0 : 7;
-            u8 e7 : 1;
-        };
-    };
-    union {
-        ActorFlags5B5 unk_5B5;
-        struct {
-            u8 f0 : 4;
-            u8 f4 : 2;
-            u8 f6 : 2;
-        };
-    };
-    Flags8 unk_5B6;
-    Flags8 unk_5B7;
-    f32 unk_5B8[9];
-    f32 unk_5DC;
-    f32 unk_5E0[7];
-    u8 unk_5FC[7];
-    u8 unk_603;
-    u16 unk_604;
-    u8 pad_606[0x2];
-    s8 unk_608;
-    s8 unk_609;
-    s8 unk_60A;
-    s8 unk_60B;
-    u8 pad_60C[0x4];
-    u8 unk_610;
-    s8 unk_611;
-    u8 unk_612;
-    u8 unk_613;
-    f32 unk_614;
-    u8 pad_618[0x8];
-    Vec unk_620[8];
-    Vec unk_6A0;
-    u16 unk_6B0;
-    u16 unk_6B2;
-    u16 unk_6B4[2]; /* indexed by unk_5B0.f.b0 */
-    u8 unk_6B8;
-    u8 unk_6B9;
-    s16 unk_6BA;
-    f32 unk_6BC;
-    u8 unk_6C0;
-    u8 unk_6C1;
-    u8 pad_6C2[0xE];
-    s16 unk_6D0;
-    s16 unk_6D2;
-    s8 unk_6D4;
-    s8 unk_6D5;
-    u8 unk_6D6;
-    u8 pad_6D7[0x9];
-    Vec unk_6E0[3];
-    u16 unk_710;
-    u16 unk_712;
+    EnemyState enemy;
+    u16 spawn_id;
+    u16 area_id;
     u8 pad_714[0x3C];
 } Actor;
 
-extern Actor *player_sbss_002022E4;
+extern Actor *player_actor;
 
-static inline ActorCtl *Player_GetCtl(void) {
-    if (player_sbss_002022E4 == 0) {
+static inline ActorCtl *Player_GetCtlInline(void) {
+    if (player_actor == 0) {
         return 0;
     }
-    if (player_sbss_002022E4->body == 0) {
+    if (player_actor->body == 0) {
         return 0;
     }
-    return &player_sbss_002022E4->body->ctl;
+    return &player_actor->body->ctl;
 }
 #endif

@@ -1,26 +1,26 @@
 #include "game/math.h"
 #include "sdk/math.h"
 
-M2 *Mtx2_Rotate(M2 *o, f32 x) {
-    M2 t;
-    f32 s = sinf(x);
-    f32 c = cosf(x);
+Mtx2 *Mtx2_Rotate(Mtx2 *out, f32 angle) {
+    Mtx2 r;
+    f32 s = sinf(angle);
+    f32 c = cosf(angle);
 
-    t.a[0] = c;
-    t.a[1] = -s;
-    t.a[2] = s;
-    t.a[3] = c;
-    *o = t;
-    return o;
+    r.m[0] = c;
+    r.m[1] = -s;
+    r.m[2] = s;
+    r.m[3] = c;
+    *out = r;
+    return out;
 }
 
-M2 *Mtx2_Mul(M2 *o, M2 *a, M2 *b) {
-    M2 t;
+Mtx2 *Mtx2_Mul(Mtx2 *out, Mtx2 *a, Mtx2 *b) {
+    Mtx2 r;
 
-    t.a[0] = a->a[0] * b->a[0] + a->a[1] * b->a[2];
-    t.a[2] = a->a[2] * b->a[0] + a->a[3] * b->a[2];
-    t.a[1] = a->a[0] * b->a[1] + a->a[1] * b->a[3];
-    t.a[3] = a->a[2] * b->a[1] + a->a[3] * b->a[3];
-    *o = t;
-    return o;
+    r.m[0] = a->m[0] * b->m[0] + a->m[1] * b->m[2];
+    r.m[2] = a->m[2] * b->m[0] + a->m[3] * b->m[2];
+    r.m[1] = a->m[0] * b->m[1] + a->m[1] * b->m[3];
+    r.m[3] = a->m[2] * b->m[1] + a->m[3] * b->m[3];
+    *out = r;
+    return out;
 }

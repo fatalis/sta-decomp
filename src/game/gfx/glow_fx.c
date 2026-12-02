@@ -1,83 +1,50 @@
 #include "game/gfx.h"
-#include "game/data.h"
+#include "game/math.h"
 #include "game/gfx_types.h"
-#include "sdk/libvu0.h"
 
-typedef struct {
-    s32 h;
-    f32 x4;
-    f32 x8;
-    char p[0x34];
-} E_GlowFx_Stop;
-
-typedef struct {
-    s32 h;
-    s32 pad[3];
-    f32 a[4];
-    f32 b[4];
-    f32 x;
-    f32 y;
-    s32 pad2[2];
-} E_GlowFx_SetParams;
-
-/* a view of GlowFxSlot, not merged */
-typedef struct {
-    s32 h;
-    s32 x4, x8, xC;
-    char p[0x20];
-    f32 x30, x34;
-    char q[8];
-} E_GlowFx_Start;
-
-typedef union {
-    E_GlowFx_Stop a;
-    E_GlowFx_Start b;
-} U_gGlowFxSlots_004BAC50;
-
-extern U_gGlowFxSlots_004BAC50 glow_fx_slots_004BAC50[16];
-extern Vec matrix_from_data_001F2160;
-
-void Glow_SetParams(s32, u8 *, u8 *, f32, f32);
+GlowFxSlot glow_fx_slots[16];
+u8 glow_fx_count;
 
 void GlowFx_Update(f32 dt) {
     s32 i;
-    GlowFxSlot *e = ((GlowFxSlot *)glow_fx_slots_004BAC50);
+    GlowFxSlot *slot = glow_fx_slots;
 
-    for (i = 0; i < 16; i++, e++) {
-        if (e->x0 != -1 && e->x8f != 0.0f) {
-            f32 t = e->x4f - dt;
+    for (i = 0; i < 16; i++, slot++) {
+        if (slot->glow != -1 && slot->duration != 0.0f) {
+            f32 t = slot->time - dt;
 
-            e->x4f = t;
+            slot->time = t;
             if (t < 0.0f) {
                 s32 ok;
 
                 if (i < 0 || i >= 16) {
                     ok = 0;
-                } else if (e->x0 == -1) {
+                } else if (slot->glow == -1) {
                     ok = 0;
                 } else {
                     ok = 1;
                 }
                 if (ok) {
-                    Glow_Enable(e->x0);
-                    e->x0 = -1;
-                    glow_fx_sbss_002023AC--;
+                    Glow_Release(slot->glow);
+                    slot->glow = -1;
+                    glow_fx_count--;
                 }
             } else {
-                f32 r = t / e->x8f;
+                f32 frac = t / slot->duration;
 
-                Glow_SetParams(e->x0, (u8 *)(e->x10b), (u8 *)(e->x20), r * e->x30, r * e->x34);
+                Glow_SetParams(slot->glow, &slot->pos, &slot->color, frac * slot->radius,
+                        frac * slot->height);
             }
         }
     }
 }
 
-static inline s32 valid_GlowFx_Stop(s32 i) {
+static inline s32 GlowFx_IsLive(s32 i) {
     s32 ok;
 
     if (i < 0 || i >= 16) {
         ok = 0;
-    } else if (glow_fx_slots_004BAC50[i].a.h == -1) {
+    } else if (glow_fx_slots[i].glow == -1) {
         ok = 0;
     } else {
         ok = 1;
@@ -85,12 +52,12 @@ static inline s32 valid_GlowFx_Stop(s32 i) {
     return ok;
 }
 
-static inline s32 release(s32 i) {
+static inline s32 GlowFx_ReleaseSlot(s32 slot) {
     s32 ok;
 
-    if (i < 0 || i >= 16) {
+    if (slot < 0 || slot >= 16) {
         ok = 0;
-    } else if (glow_fx_slots_004BAC50[i].a.h == -1) {
+    } else if (glow_fx_slots[slot].glow == -1) {
         ok = 0;
     } else {
         ok = 1;
@@ -98,55 +65,54 @@ static inline s32 release(s32 i) {
     if (!ok) {
         return 0;
     }
-    Glow_Enable(glow_fx_slots_004BAC50[i].a.h);
-    glow_fx_slots_004BAC50[i].a.h = -1;
-    glow_fx_sbss_002023AC--;
+    Glow_Release(glow_fx_slots[slot].glow);
+    glow_fx_slots[slot].glow = -1;
+    glow_fx_count--;
     return 1;
 }
 
-s32 GlowFx_Stop(s32 i, s32 unused, f32 t) {
-    if (!valid_GlowFx_Stop(i)) {
+s32 GlowFx_Stop(f32 fade, s32 slot) {
+    if (!GlowFx_IsLive(slot)) {
         return 0;
     }
-    if (t == 0.0f) {
-        return release(i);
+    if (fade == 0.0f) {
+        return GlowFx_ReleaseSlot(slot);
     }
-    glow_fx_slots_004BAC50[i].a.x4 = t;
-    glow_fx_slots_004BAC50[i].a.x8 = t;
+    glow_fx_slots[slot].time = fade;
+    glow_fx_slots[slot].duration = fade;
     return 1;
 }
 
 s32 GlowFx_StopAll(void) {
     s32 i;
-    GlowFxSlot *e = ((GlowFxSlot *)glow_fx_slots_004BAC50);
+    GlowFxSlot *slot = glow_fx_slots;
 
-    for (i = 0; i < 16; i++, e++) {
+    for (i = 0; i < 16; i++, slot++) {
         s32 ok;
 
         if (i < 0 || i >= 16) {
             ok = 0;
-        } else if (e->x0 == -1) {
+        } else if (slot->glow == -1) {
             ok = 0;
         } else {
             ok = 1;
         }
         if (ok) {
-            Glow_Enable(e->x0);
-            e->x0 = -1;
-            glow_fx_sbss_002023AC--;
+            Glow_Release(slot->glow);
+            slot->glow = -1;
+            glow_fx_count--;
         }
     }
     return 1;
 }
 
-s32 GlowFx_SetParams(s32 i, s32 p, s32 q, f32 x, f32 y) {
+s32 GlowFx_SetParams(s32 slot, Vec *pos, Vec *color, f32 radius, f32 height) {
     s32 ok;
-    s32 off;
-    E_GlowFx_SetParams *e;
+    GlowFxSlot *entry;
 
-    if (i < 0 || i >= 16) {
+    if (slot < 0 || slot >= 16) {
         ok = 0;
-    } else if (((GlowFxSlot *)glow_fx_slots_004BAC50)[i].x0 == -1) {
+    } else if (glow_fx_slots[slot].glow == -1) {
         ok = 0;
     } else {
         ok = 1;
@@ -154,89 +120,71 @@ s32 GlowFx_SetParams(s32 i, s32 p, s32 q, f32 x, f32 y) {
     if (!ok) {
         return 0;
     }
-    off = i << 6;
-    e = (E_GlowFx_SetParams *)((u8 *)((GlowFxSlot *)glow_fx_slots_004BAC50) + off);
-    sceVu0CopyVector(e->a, (void *)p);
-    sceVu0CopyVector(e->b, (void *)q);
-    *(f32 *)((u8 *)&((GlowFxSlot *)glow_fx_slots_004BAC50)[0].x30 + off) = x;
-    *(f32 *)((u8 *)&((GlowFxSlot *)glow_fx_slots_004BAC50)[0].x34 + off) = y;
-    Glow_SetParams(e->h, (u8 *)((void *)p), (u8 *)((void *)q), x, y);
+    entry = &glow_fx_slots[slot];
+    sceVu0CopyVector(&entry->pos, pos);
+    sceVu0CopyVector(&glow_fx_slots[slot].color, color);
+    glow_fx_slots[slot].radius = radius;
+    glow_fx_slots[slot].height = height;
+    Glow_SetParams(entry->glow, pos, color, radius, height);
     return 1;
 }
 
-static inline s32 find(void) {
+static inline s32 GlowFx_FindFree(void) {
     s32 i;
-    GlowFxSlot *e;
+    GlowFxSlot *slot;
 
-    if (glow_fx_sbss_002023AC == 16) {
+    if (glow_fx_count == 16) {
         return -1;
     }
-    for (i = 0, e = (GlowFxSlot *)glow_fx_slots_004BAC50; i < 16; i++, e++) {
-        if (e->x0 == -1) {
+    for (i = 0, slot = glow_fx_slots; i < 16; i++, slot++) {
+        if (slot->glow == -1) {
             return i;
         }
     }
     return -1;
 }
 
-static inline s32 valid_GlowFx_Start(s32 i) {
+static inline void GlowFx_ResetSlot(s32 slot) {
     s32 ok;
+    GlowFxSlot *entry;
 
-    if (i < 0 || i >= 16) {
+    if (slot < 0 || slot >= 16) {
         ok = 0;
-    } else if (glow_fx_slots_004BAC50[i].b.h == -1) {
-        ok = 0;
-    } else {
-        ok = 1;
-    }
-    return ok;
-}
-
-static inline void setup(s32 i) {
-    s32 ok;
-    E_GlowFx_Start *f;
-
-    if (i < 0 || i >= 16) {
-        ok = 0;
-    } else if (glow_fx_slots_004BAC50[i].b.h == -1) {
+    } else if (glow_fx_slots[slot].glow == -1) {
         ok = 0;
     } else {
         ok = 1;
     }
     if (ok) {
-        f = (E_GlowFx_Start *)((s32)(E_GlowFx_Start *)glow_fx_slots_004BAC50 + (i << 6));
-        sceVu0CopyVector(f->p, (void *)((s32)&matrix_from_data_001F2160));
-        sceVu0CopyVector(f->p + 0x10, (void *)((s32)&zero_vec_003139A0));
-        glow_fx_slots_004BAC50[i].b.x30 = 0.0f;
-        glow_fx_slots_004BAC50[i].b.x34 = 0.0f;
-        Glow_SetParams(f->h, (u8 *)(&matrix_from_data_001F2160), (u8 *)(&zero_vec_003139A0),
-                (f32)(0.0f), (f32)(0.0f));
+        entry = (GlowFxSlot *)((s32)glow_fx_slots + (slot << 6));
+        sceVu0CopyVector(&entry->pos, &vec_origin);
+        sceVu0CopyVector(&entry->color, &vec_zero);
+        glow_fx_slots[slot].radius = 0.0f;
+        glow_fx_slots[slot].height = 0.0f;
+        Glow_SetParams(entry->glow, &vec_origin, &vec_zero, 0.0f, 0.0f);
     }
 }
 
 s32 GlowFx_Start(void) {
-    s32 i = find();
+    s32 slot = GlowFx_FindFree();
 
-    if (i != -1) {
-        s32 h = Glow_Add((s32)(0), (f32 *)(&matrix_from_data_001F2160), (f32 *)(&zero_vec_003139A0),
-                (f32)(0.0f), (f32)(0.0f));
-        E_GlowFx_Start *e = &glow_fx_slots_004BAC50[i].b;
+    if (slot != -1) {
+        s32 glow = Glow_Add(0, &vec_origin, &vec_zero, 0.0f, 0.0f);
+        GlowFxSlot *entry = &glow_fx_slots[slot];
 
-        e->h = h;
-        glow_fx_slots_004BAC50[i].b.x4 = 0;
-        glow_fx_slots_004BAC50[i].b.x8 = 0;
-        setup(i);
-        glow_fx_sbss_002023AC++;
+        entry->glow = glow;
+        glow_fx_slots[slot].time = 0;
+        glow_fx_slots[slot].duration = 0;
+        GlowFx_ResetSlot(slot);
+        glow_fx_count++;
     }
-    return i;
+    return slot;
 }
 
 void GlowFx_Init(void) {
     s32 i;
 
     for (i = 15; i >= 0; i--) {
-        ((GlowFxSlot *)glow_fx_slots_004BAC50)[i].x0 = -1;
+        glow_fx_slots[i].glow = -1;
     }
 }
-
-u8 glow_fx_sbss_002023AC;

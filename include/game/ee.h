@@ -1,48 +1,36 @@
-/* Declarations src/game/ee/ owns (or that only it uses so far). */
 #ifndef GAME_EE_H
 #define GAME_EE_H
 
 #include "common.h"
-
-typedef struct {
-    f32 x;
-    f32 y;
-    f32 z;
-    f32 w;
-    s32 x10;
-    s32 x14;
-    s32 x18;
-    s32 x1C;
-} V;
-
-typedef struct {
-    u32 start;
-    char p[0x1C];
-    u32 end;
-} EaseSpan;
+#include "sdk/libmc.h"
 
 /* The memory-card driver state. Mc_Start* fill the request fields and set cmd,
  * Mc_Step* advance step. */
+typedef union {
+    u32 w;
+    u8 b[4];
+} ColorWord;
+
 typedef struct {
-    s32 type[2][4]; /* 0x00 [port][slot] */
-    s32 free[2][4]; /* 0x20 */
-    s32 format[2][4]; /* 0x40 */
-    s32 res[2][4]; /* 0x60 */
-    s32 port; /* 0x80 */
-    s32 slot; /* 0x84 */
-    s32 cmd; /* 0x88 */
-    s32 step; /* 0x8C */
-    s32 status; /* 0x90 */
-    s32 result; /* 0x94 */
-    s32 err; /* 0x98 */
-    s32 retry; /* 0x9C */
-    s32 name; /* 0xA0 path or file name */
-    s32 xA4;
-    u32 size; /* 0xA8 */
-    s32 xAC;
-    s32 xB0;
-    u8 *buf; /* 0xB4 */
-    s32 xB8;
+    s32 type[2][4]; /* [port][slot] */
+    s32 free[2][4];
+    s32 format[2][4];
+    s32 res[2][4];
+    s32 port;
+    s32 slot;
+    s32 cmd;
+    s32 step;
+    s32 status;
+    s32 result;
+    s32 err;
+    s32 retry;
+    char *name; /* path or file name */
+    char *path2; /* sceMcChdir's current-directory buffer, the host file a copy reads */
+    u32 size; /* the byte count, or sceMcGetDir's mode */
+    s32 count; /* sceMcGetDir's maxent, the copy's byte count (0: the whole file) */
+    sceMcTblGetDir *dir_table;
+    u8 *buf; /* where a read goes */
+    u8 *data; /* what a write sends */
 } McState;
 
 /* Codes lo..hi map to glyphs base + (code - lo). */
@@ -77,6 +65,7 @@ typedef struct {
  * color. GsText_SetVertex needs the two float arrays: ee-gcc keeps a constant
  * array index in the variable part of the address, so each store gets its own
  * address sum, which combine and reload then leave apart. */
+/* 8-aligned: retail copies it with doubleword moves (ld/sd). */
 typedef struct {
     f32 pos[4];
     union {
@@ -92,10 +81,7 @@ typedef struct {
     s32 clip;
     s32 pad88[2];
 } GsTextPacket;
-/* *gs_text_00201E5C, the text renderer's packet state (src/game/ee/gs_text_*.c,
- * 0x138 bytes from GsText_Init). Units that reach the font or packet through
- * their own pointee types keep their own view. */
-/* *gs_text_00201E5C, the text renderer's packet state (src/game/ee/gs_text_*.c). */
+/* *gs_text, the text renderer's packet state (0x138 bytes from GsText_Init). */
 typedef struct {
     union {
         u64 flags;
@@ -131,7 +117,8 @@ typedef struct {
     u16 wide_len;
     u16 *wide_buf;
 } GsTextState;
-extern GsTextState *gs_text_00201E5C;
+extern s32 gs_text_heap;
+extern GsTextState *gs_text;
 /* The attributes the text escapes set (GsText_ParseEscape; the escape character is '#'):
  * #C colour, #c default colour, #B/#b bold, #I/#i italic, #R/#r ruby (small text above the
  * line that does not advance the pen). */
@@ -141,7 +128,7 @@ typedef struct {
     s32 italic;
     s32 ruby;
 } GsTextAttr;
-/* *gs_text_style_00201E60, the text renderer's pen and style (0x90 bytes from GsText_Init). */
+/* *gs_text_style, the text renderer's pen and style (0x90 bytes from GsText_Init). */
 typedef struct {
     f32 line_x; /* where a new line starts */
     u8 pad04[0xC];
@@ -165,19 +152,19 @@ typedef struct {
     u16 escape_char;
     u8 pad82[0xE];
 } GsTextStyle;
-extern GsTextStyle *gs_text_style_00201E60;
+extern GsTextStyle *gs_text_style;
 void *GsText_Alloc(s32 size, s32 align);
-void GsText_Init(s32 arg0, u8 auto_flush, u16 wide_len);
+void GsText_Init(s32 heap, u8 auto_flush, u16 wide_len);
 void GsText_ResetState(void);
 void GsText_SetFont(GsFont *font);
-void GsText_SetQword(s32, s64, s64);
-void GsText_SetVram(s32 arg0, u32 arg1);
-s32 GsText_GetVramOffset(s32);
-s32 GsText_PackColor(s32, s32);
-void GsText_SetFlag(s32);
-void GsText_SetRange(s32 arg0, s32 arg1);
+void GsText_SetQword(s32 idx, s64 tex0, s64 tex1);
+void GsText_SetPacketBuf(s32 buf, u32 bytes);
+s32 GsText_GetWorkSize(s32 wide_len);
+s32 GsText_GetPacketSize(s32 mode, s32 glyphs);
+void GsText_SetFlag(s32 on);
+void GsText_SetQueue(s32 base, s32 bytes);
 s32 GsText_GetCount(void);
-int GsText_GlyphSize(u16 x);
+int GsText_GlyphSize(u16 glyph);
 s32 GsText_Begin(void);
 s32 GsText_End(void);
 void GsText_FlushPacket(void);
@@ -192,7 +179,7 @@ s32 GsText_Measure(u16 *text, f32 *width, f32 *height, s32 single_line);
 GsGlyph *GsText_FindGlyph(u16 code);
 s32 GsText_EmitGlyph(GsGlyph *glyph);
 s32 GsText_EmitQuad(GsTextPacket *packet);
-void GsText_EmitTag(GsTextVertex *v);
+void GsText_EmitTag(GsTextVertex *vert);
 void GsText_SetVertex(GsTextPacket *packet, s32 index, f32 x, f32 y, f32 u, f32 v);
 u16 *GsText_ParseEscape(u16 *p, GsTextAttr *attr);
 u16 *GsText_ParseHex(u16 *p, u32 *out);
@@ -209,83 +196,172 @@ void GsText_SetItalicSlant(f32 slant);
 void GsText_SetPos(f32 *pos);
 void GsText_GetPos(f32 *pos);
 void GsText_SetScale(Vec2 *scale);
-void GsText_SetScaleUniform(f32 height);
+void GsText_SetScaleUniform(f32 size);
 void GsText_SetRubyScale(Vec2 *scale);
 void GsText_SetClip(f32 left, f32 right, f32 top, f32 bottom);
+/* The credits file: this header, entry_count entries from 0x20, then the keys, texts, fonts
+ * and font textures the entries and the resource table point to. */
+typedef struct CreditsFile {
+    u8 pad_0[4];
+    u32 length; /* the time the credits end at */
+    u16 entry_count; /* Credits_GetWorkSize: one CreditsNode each */
+    u8 unk_A;
+    u8 unk_B; /* Credits_Load: 0-3 picks CreditsState.step */
+    u32 res_offset; /* a table of three font texture offsets, a word, three font offsets */
+    u8 pad_10[0x10];
+} CreditsFile;
+/* One animation key of an entry. From `time` the entry moves towards the next key's value,
+ * eased by credits_ease_funcs[ease]. The rectangle keys and the colour keys hold their value
+ * in different places. */
 typedef struct {
-    u16 rectKeyCount, colorKeyCount;
-    u8 type;
-    u8 pad05[3];
-    s32 rectOffset;
-    u8 *relativeColorKeys; /* Stored relative to the start of this entry. */
+    u32 time;
+    u32 unk_4;
+    u8 unk_8; /* 1: the entry is not drawn until the next key */
+    u8 ease;
+    u8 pad_A[6];
     union {
-        s32 textOffset;
-        s32 imageOffset;
-    };
-    u8 pad14[0xC];
-    struct {
-        u16 x, y, width, height;
-    } imageUv; /* Image entries, in thousandths. */
-    u8 pad28[0x18];
+        Vec rect; /* x, y, width, height */
+        struct {
+            u8 pad_10[0xC];
+            Color color;
+        } c;
+    } value;
+} CreditsKey;
+/* One entry of the credits file: a text (type 0 or 1) or an image (type 2). */
+typedef struct {
+    u16 key_count[2]; /* the rectangle keys, the colour keys */
+    u8 type;
+    u8 align; /* low nibble: 0 centre, 1 left, 2 right; high nibble: 0 centre vertically */
+    u8 pad_6[2];
+    u8 *keys[2]; /* the rectangle and the colour keys, relative to the entry */
+    s32 data_offset; /* the text or the image, from the entry */
+    u32 start; /* the time the entry appears at */
+    u8 pad_18[8];
+    union {
+        struct {
+            u16 x, y, width, height; /* thousandths */
+        } image_uv;
+        struct {
+            u32 font;
+            u8 pad_24[4];
+            f32 line_spacing;
+            s8 key_pos; /* nonzero: the position comes from the keys, else it follows the pen */
+        } text;
+    } u;
+    u8 pad_30[0x10];
 } CreditsEntry;
 typedef struct {
     f32 x, y;
 } CreditsPoint;
+/* A CreditsPoint copied as 8 bytes: the text nodes' position copies are unaligned (ldl/sdl). */
+typedef struct {
+    u8 b[8];
+} CreditsPointBytes;
+/* A text position: copied as doublewords (ld/sd). */
+typedef struct {
+    f32 x, y;
+    s32 end[0];
+} __attribute__((aligned(8))) CreditsPen;
+/* One corner Credits_EvalAnim writes (four per entry). */
+typedef struct {
+    CreditsPoint pos;
+    f32 z, w;
+    u32 color; /* 0xAARRGGBB */
+    u8 pad_14[8];
+} CreditsVertex;
 typedef struct CreditsNode {
     struct CreditsNode *next;
     CreditsEntry *entry;
     void (*update)(struct CreditsNode *);
     void (*draw)(struct CreditsNode *);
-    u8 *rectKeys, *colorKeys;
+    u8 *rect_keys;
+    u8 *color_keys;
     union {
         u16 *text;
-        u8 *imageResource;
-    };
-    s32 skipDraw;
-    /* Image nodes use this area for four corners. Text nodes have their own layout. */
-    struct {
-        CreditsPoint position[4]; /* 0x20 */
-        u8 color[4][4]; /* 0x40 */
-        CreditsPoint uv[4]; /* 0x50 */
-    } image;
-    u8 pad70[0x10];
+        u8 *tim;
+    } data;
+    s32 hidden;
+    union {
+        struct {
+            CreditsPoint position[4];
+            u8 color[4][4];
+            CreditsPoint uv[4];
+        } image;
+        struct {
+            union {
+                CreditsPoint pt;
+                CreditsPointBytes bytes;
+            } pos;
+            u8 pad_28[8];
+            u8 color[4];
+            u8 flags; /* 1: trail filled */
+            u8 pad_35[0xB];
+            CreditsPointBytes trail[8]; /* the positions of the last frames, newest first */
+        } text;
+    } u;
 } CreditsNode;
+/* credits_state, the credits player. */
+typedef struct {
+    f32 time;
+    f32 step; /* added to time by each Credits_Step */
+    CreditsFile *file;
+    CreditsEntry *entries;
+    s32 unk_10;
+    s32 heap; /* Credits_Alloc's cursor in the work area */
+    CreditsNode *nodes;
+    GsFont *fonts[3];
+    void *tims[3]; /* the font textures */
+    u8 pad_34[4];
+    u64 tex0[3];
+    u64 tex1[3];
+    u8 pad_68[8];
+    CreditsPen pen; /* where the last text ended */
+    u32 speed; /* Credits_SetSpeed (0-8): the trail drawn behind the texts */
+    u8 pad_7C[4];
+} CreditsState;
+extern CreditsState credits_state;
+extern u16 credits_empty_text[];
+typedef f32 (*CreditsEaseFunc)(CreditsKey *key, u32 time);
+extern CreditsEaseFunc credits_ease_funcs[6];
 typedef struct {
     s32 x0, y0, x1, y1;
 } Rect;
-void Gs_DrawSpriteDirect(Rect *, u32 *, CreditsNode *);
-s32 Credits_Alloc(s32 arg0, s32 arg1);
-void Credits_BindCallbacks(CreditsNode *);
-void Credits_ParseHeader(CreditsNode *);
-/* Below: generated by tools/headers.py from the units' own declarations. */
-
-extern s32 AlignUpB(s32, s32);
-s32 AlignUp(s32 arg0, u32 arg1);
+void Gs_DrawSpriteDirect(Rect *rect, u32 *uv, CreditsNode *node);
+void *Credits_Alloc(s32 size, s32 align);
+void Credits_InitTextNode(CreditsNode *);
+void Credits_InitImageNode(CreditsNode *);
+s32 Credits_EvalAnim(u32 time, CreditsEntry *entry, CreditsVertex *v);
+void Credits_EvalColor(u32 time, CreditsKey *key, CreditsVertex *verts);
+Color Credits_InterpColor(u32 time, CreditsKey *key);
+Vec Credits_InterpRect(u32 time, CreditsKey *key);
+void Credits_Nop(void);
+extern s32 AlignUpB(s32 value, s32 align);
+s32 AlignUp(s32 value, u32 align);
+void CreditsCb_UpdateImage(CreditsNode *node);
 void CreditsCb_DrawImage(CreditsNode *);
-void CreditsCb_DrawRect(CreditsNode *);
-void CreditsCb_DrawSprites(CreditsNode *);
-void CreditsCb_DrawText(CreditsNode *);
+void CreditsCb_UpdateText(CreditsNode *node);
+void CreditsCb_DrawText(CreditsNode *node);
 s32 Credits_Run(void);
-void Credits_SetSpeed(u32);
+void Credits_SetSpeed(u32 speed);
 void Credits_Setup(void);
 s32 Credits_Step(void);
-void Gs_UploadTim(void *, u64 *, u64 *);
+void Gs_UploadTim(void *image_data, u64 *tex0, u64 *tex1);
 s32 HexDigit(u16 c);
-s32 Mc_GetCardStatus(s32, s32);
-s32 Mc_GetFreeClusters(s32, s32);
-s32 Mc_GetInfoStatus(s32 n);
+s32 Mc_GetCardStatus(s32 port, s32 slot);
+s32 Mc_GetFreeClusters(s32 port, s32 slot);
+s32 Mc_GetInfoStatus(s32 result);
 s32 Mc_GetResult(void);
-s32 Mc_GetState(void);
+s32 Mc_GetError(void);
 s32 Mc_Init();
-void Mc_SetErrorStatus(s32);
-s32 Mc_StartReadChecked(u32 a, u32 b, s32 c, s32 d, s32 e);
+void Mc_SetErrorStatus(s32 result);
+s32 Mc_StartReadChecked(u32 port, u32 slot, char *name, void *buf, s32 size);
 s32 Mc_StepChdir(void);
-s32 Mc_StepCheck(void);
+s32 Mc_StepGetInfo(void);
 s32 Mc_StepCopyFile(void);
 s32 Mc_StepFindFile(void);
 s32 Mc_StepFormat(void);
 s32 Mc_StepGetDir(void);
-s32 Mc_StepGetInfo(s32 a0, s32 a1, s32 *type, s32 *free, s32 *format, u32 st);
+s32 Mc_PollGetInfo(s32 port, s32 slot, s32 *type, s32 *free, s32 *format, u32 step);
 s32 Mc_StepMkdir(void);
 s32 Mc_StepReadChecked(void);
 s32 Mc_StepRead(void);
@@ -295,25 +371,33 @@ u8 *Sjis_DecodeChar(u16 *c, u8 *s);
 void Vu0_CopyQword(void *, void *);
 void Vu0_LoadMatrixVf1(Mtx *);
 void Vu0_ProjectToScreen(void *, Vec *);
-/* Declared here by their owner, for the units that call them (the definition's spelling). */
 CreditsNode *Credits_AllocNode(CreditsEntry *a);
-void Credits_EvalRect(s32 a, s32 b, V *v, u8 flags);
-s32 Credits_InitText(s32 arg0);
-s32 Credits_Load(s32 data_in, s32 size);
-f32 Ease_InOut(EaseSpan *r, u32 x);
-f32 Ease_In(EaseSpan *r, u32 x);
-f32 Ease_Linear(EaseSpan *r, u32 x);
-f32 Ease_Out(EaseSpan *r, u32 x);
-f32 Ease_Smooth(EaseSpan *r, u32 x);
+void Credits_EvalRect(u32 time, CreditsKey *key, CreditsVertex *verts, u8 align);
+s32 Credits_GetWorkSize(CreditsFile *file);
+s32 Credits_Load(CreditsFile *file, s32 work);
+f32 Ease_OutCubic(CreditsKey *key, u32 time);
+f32 Ease_OutQuad(CreditsKey *key, u32 time);
+f32 Ease_Linear(CreditsKey *key, u32 time);
+f32 Ease_InQuad(CreditsKey *key, u32 time);
+f32 Ease_InCubic(CreditsKey *key, u32 time);
+extern const u16 sjis_table_81[31][0xBD];
+extern u16 sjis_table_e0[11][0xBD];
 u32 *GifTag_Build(void *p, s32 nloop, s32 eop, s32 prim, s32 flg, s32 nreg, u64 regs);
-u32 *GifTag_SetAd(u64 *p, u16 a, s32 b);
-u32 *GifTag_SetReg(void *arg0, s64 arg1, s64 arg2);
-s32 Mc_StartChdir(u32 a, u32 b, char *c);
-s32 Mc_StartCheck(u32 a, u32 b);
-s32 Mc_StartFormat(u32 a, u32 b);
-s32 Mc_StartRead(u32 a, u32 b, const void *c, s32 d, s32 e, const void *f);
-s32 Mc_StartWriteChecked(s32 a_in, s32 b_in, char *c_in, s32 d, u32 e_in);
-s32 Mc_StartWrite(s32 a_in, s32 b_in, char *c_in, void *d_in, u32 e_in);
-s32 Sjis_ToWide(u16 *d, s32 n, u8 *s, s32 len);
-u32 *Vec4i_Set(void *p_in, u32 a, u32 b, u32 c, u32 d);
+u32 *DmaTag_Set(u64 *p, u16 qwc, s32 id);
+u64 *GifTag_SetReg(u64 *p, u64 addr, u64 data);
+s32 Mc_StartMkdir(u32 port, u32 slot, char *name);
+s32 Mc_StartFormat(u32 port, u32 slot);
+s32 Mc_StartGetInfo(u32 port, u32 slot);
+s32 Mc_StartGetDir(
+        u32 port, u32 slot, char *name, s32 mode, s32 max_entries, sceMcTblGetDir *table);
+s32 Mc_StartWriteChecked(s32 port_in, s32 slot_in, char *name, void *data, u32 size);
+s32 Mc_StartWrite(s32 port_in, s32 slot_in, char *name, void *data, u32 size);
+s32 Sjis_ToWide(u16 *dst, s32 dst_len, const u8 *src, s32 src_len);
+u32 *Vec4i_Set(u32 *p, u32 x, u32 y, u32 z, u32 w);
+extern f32 credits_trail_spacing;
+extern volatile f32 credits_load_sdata_00201B88;
+extern volatile f32 credits_load_sdata_00201B8C;
+extern const f32 gs_text_subpixel_bias;
+extern const f32 gs_text_ruby_scale_default;
+s32 Mc_StepWriteChecked(void);
 #endif

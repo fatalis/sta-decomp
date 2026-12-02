@@ -10,14 +10,14 @@
 
 /* the file entry the search fills in: the first sector, the byte size, the
    name and the date, copied as bytes */
-struct sceCdlFILE {
+typedef struct {
     unsigned char b[0x24];
-};
+} CdlFileBytes;
 
 /* the search RPC's request record: the 0x24-byte file entry the reply fills,
    the 256-byte name, then the request's own address. */
 typedef struct {
-    sceCdlFILE file;
+    CdlFileBytes file;
     char name[0x100];
     void *addr;
     int layer;
@@ -342,7 +342,7 @@ int sceCdLayerSearchFile(sceCdlFILE *fp, const char *name, int layer) {
         SignalSema(*(volatile int *)&_sceCd_ncmd_semid);
         return 0;
     }
-    *fp = *(sceCdlFILE *)((int)req | 0x20000000);
+    *(CdlFileBytes *)fp = *(CdlFileBytes *)((int)req | 0x20000000);
     if (SCE_CD_debug > 0) {
         scePrintf("search name %s\n", (char *)fp + 8);
     }

@@ -1,99 +1,100 @@
 #include "game/mdl.h"
-#include "sdk/libvu0.h"
 #include "sdk/string.h"
 #include "sdk/eekernel.h"
-#include "game/core.h"
 
-MdlInst **Mdl_CreateInstance(s32 *pool, MdlRes **sourceHandle, s32 firstNode, s32 count) {
-    s8 *entry;
-    s32 nodeCount;
-    MdlInst *instance;
+MdlInst **Mdl_CreateInstance(MdlPool *mp, MdlRes **res_handle, s32 first_mesh, s32 count) {
+    void *entry;
+    s32 bone_count;
+    MdlInst *inst;
     s32 size;
-    MdlInst **instanceHandle;
+    MdlInst **handle;
     s32 i;
     s32 j;
-    MdlFrame *blk;
+    MdlFrame *frame;
     u8 *base;
-    MdlRes *src;
-    s32 entries;
-    s32 v;
-    u8 parentIndex;
-    MdlMesh *e;
+    MdlRes *res;
+    MdlMesh *meshes;
+    s32 parent;
+    u8 parent_mesh;
+    MdlMesh *mesh;
 
-    src = *sourceHandle;
-    nodeCount = 0;
-    if (firstNode == -1) {
-        firstNode = 0;
+    res = *res_handle;
+    bone_count = 0;
+    if (first_mesh == -1) {
+        first_mesh = 0;
         if (count == -1) {
-            nodeCount = src->mesh_count;
+            bone_count = res->mesh_count;
         }
     }
     if (count != -1) {
-        nodeCount = count;
+        bone_count = count;
     }
     FlushCache(0);
-    size = (nodeCount * 0x140 + 0x200) * 2 + 0x40;
-    instanceHandle = Pool_Alloc((MemPool *)*pool, size);
-    entry = (s8 *)instanceHandle;
-    if (instanceHandle == NULL) {
+    size = (bone_count * 0x140 + 0x200) * 2 + 0x40;
+    handle = Pool_Alloc(mp->pool, size);
+    entry = handle;
+    if (handle == NULL) {
         return NULL;
     }
-    Pool_ArrayAppend(pool + 0x34 / 4, entry);
-    memset(*instanceHandle, 0, size);
-    instance = *instanceHandle;
-    instance->res = sourceHandle;
-    instance->first_mesh = firstNode;
-    instance->bone_count = nodeCount;
-    instance->motion_w = 0;
-    instance->frame = 0.0f;
-    instance->prev_frame = 0.0f;
-    instance->unk_14 = 1.0f;
-    instance->unk_18 = 0.0f;
-    instance->unk_1C = 0.0f;
-    instance->flags = 0;
-    instance->b0 = 1;
-    instance->b1 = 1;
-    instance->b2 = 1;
-    instance->b3 = 1;
-    instance->b4 = 1;
-    instance->b5 = 1;
-    instance->b6 = 0;
-    src->ref_count++;
+    Pool_ListAppend(&mp->instances, entry);
+    memset(*handle, 0, size);
+    inst = *handle;
+    inst->res = res_handle;
+    inst->first_mesh = first_mesh;
+    inst->bone_count = bone_count;
+    inst->motion_w = 0;
+    inst->frame = 0.0f;
+    inst->prev_frame = 0.0f;
+    inst->speed = 1.0f;
+    inst->blend_in = 0.0f;
+    inst->blend_out = 0.0f;
+    inst->flags = 0;
+    inst->b0 = 1;
+    inst->visible = 1;
+    inst->b2 = 1;
+    inst->batch_materials = 1;
+    inst->textured = 1;
+    inst->skinned = 1;
+    inst->hide_frames = 0;
+    res->ref_count++;
     if (count == -1) {
         for (i = 0; i < 2; i++) {
-            blk = (MdlFrame *)((s32)instance->data + (u32)i * (nodeCount * 0x140 + 0x200));
-            base = *src->base;
-            entries = (s32)src->meshes;
-            sceVu0CopyMatrix(&blk->bones[0].base, &mtx_identity_001F2340);
-            sceVu0CopyMatrix(&blk->bones[0].m, &mtx_identity_001F2340);
-            blk->bones[0].index = 0xFF;
-            blk->bones[0].x132 = 0xFF;
-            blk->bones[0].scale = 1.0f;
-            blk->kind = src->kind;
-            blk->unk_4 = 0;
-            for (j = 0; j < nodeCount; j++) {
-                e = (MdlMesh *)(entries + (firstNode + j) * 16);
-                if (e->worldMtx == 0) {
-                    sceVu0CopyMatrix(&blk->bones[j + 1].m, &mtx_identity_001F2340);
-                    sceVu0CopyMatrix(&blk->bones[j + 1].base, &mtx_identity_001F2340);
+            frame = (MdlFrame *)((s32)inst->data + (u32)i * (bone_count * 0x140 + 0x200));
+            base = res->file->addr;
+            meshes = res->meshes;
+            sceVu0CopyMatrix(&frame->bones[0].base, &mdl_mtx_identity);
+            sceVu0CopyMatrix(&frame->bones[0].m, &mdl_mtx_identity);
+            frame->bones[0].index = 0xFF;
+            frame->bones[0].coll_mesh = 0xFF;
+            frame->bones[0].scale = 1.0f;
+            frame->kind = res->kind;
+            frame->glow_count = 0;
+            for (j = 0; j < bone_count; j++) {
+                mesh = &meshes[first_mesh + j];
+                if (mesh->world_mtx == 0) {
+                    sceVu0CopyMatrix(&frame->bones[j + 1].m, &mdl_mtx_identity);
+                    sceVu0CopyMatrix(&frame->bones[j + 1].base, &mdl_mtx_identity);
                 } else {
-                    sceVu0CopyMatrix(&blk->bones[j + 1].m, (Mtx *)(base + e->worldMtx));
-                    sceVu0CopyMatrix(&blk->bones[j + 1].base, (Mtx *)(base + e->localMtx));
+                    sceVu0CopyMatrix(&frame->bones[j + 1].m, (Mtx *)(base + mesh->world_mtx));
+                    sceVu0CopyMatrix(&frame->bones[j + 1].base, (Mtx *)(base + mesh->local_mtx));
                 }
-                parentIndex = (base + e->geom)[2];
-                v = 0;
-                if (parentIndex != 0xFF) {
-                    v = parentIndex - firstNode + 1;
-                    if (v <= 0) {
-                        v = 0;
+                parent_mesh = ((MdlMeshHeader *)(base + mesh->geom))->parent;
+                parent = 0;
+                if (parent_mesh != 0xFF) {
+                    parent = parent_mesh - first_mesh + 1;
+                    if (parent <= 0) {
+                        parent = 0;
                     }
                 }
-                blk->bones[j + 1].index = j;
-                blk->bones[j + 1].x132 = j;
-                blk->bones[j + 1].parent = v;
-                blk->bones[j + 1].scale = 1.0f;
+                frame->bones[j + 1].index = j;
+                frame->bones[j + 1].coll_mesh = j;
+                frame->bones[j + 1].parent = parent;
+                frame->bones[j + 1].scale = 1.0f;
             }
         }
     }
-    return instanceHandle;
+    return handle;
 }
+
+Mtx mdl_mtx_identity = { { { 1.0f, 0.0f, 0.0f, 0.0f }, { 0.0f, 1.0f, 0.0f, 0.0f },
+        { 0.0f, 0.0f, 1.0f, 0.0f }, { 0.0f, 0.0f, 0.0f, 1.0f } } };

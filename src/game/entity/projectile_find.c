@@ -1,75 +1,59 @@
-#include "m2c.h"
-#include "actor.h"
-#include "sdk/libvu0.h"
-#include "game/collision.h"
 #include "game/enemy.h"
 #include "game/entity.h"
 
-typedef struct {
-    u8 pad[0xC];
-    f32 d;
-    u8 pad2[0x20];
-    s32 flag;
-    u8 pad3[0xC];
-} Hit;
+/* Its result is used unmasked as s32; the definition returns u8, so no header has it. */
+s32 Actor_IsFlag1Clear(FxInstance *, Actor *, ActorPart *, ActorPartDef *);
 
-void Seg_Init(void *, s32, s32);
-s32 Enemy_IsBusy(void *);
-s32 Actor_IsFlag1Clear(s32, void *, u8 *, u8 *);
+s32 Proj_FindTarget(Vec *start, Vec *end, Actor *target, s32 *out_part, Vec *out_pos, f32 radius) {
+    s32 best_idx, i;
+    ActorPart *part;
+    ActorPartDef *part_def;
+    CollSegment seg;
+    CollClosestPoints best;
+    Vec target_pos;
+    CollClosestPoints cur;
+    f32 best_dist;
 
-s32 Proj_FindTarget(void *a0_in, Vec *a1_in, void *a2_in, s32 *a3, Vec *t0_in, f32 unused5) {
-    s32 a0 = (s32)a0_in;
-    s32 a1 = (s32)a1_in;
-    Actor *a2 = (Actor *)a2_in;
-    f32 *t0 = (f32 *)t0_in;
-    s32 bi, i;
-    u8 *rec;
-    u8 *e;
-    u8 buf0[0x20];
-    Hit best;
-    Vec buf1;
-    Hit cur;
-    f32 d;
-
-    Seg_Init(buf0, a0, a1);
-    d = 5.0f;
-    bi = -1;
-    if (Enemy_IsBusy(a2) != 0) {
+    Seg_Init(&seg, start, end, radius);
+    best_dist = 5.0f;
+    best_idx = -1;
+    if (Enemy_IsBusy(target) != 0) {
         return 0;
     }
-    Enemy_CopyPosition(a2, &buf1);
-    if (Coll_CylinderVsSegment(buf0, &buf1, u2f(a2->def->radius), u2f(a2->def->height)) == 0) {
-        *a3 = 0;
+    Enemy_CopyPosition(target, &target_pos);
+    if (Coll_CylinderVsSegment(
+                &seg, &target_pos, u2f(target->def->radius), u2f(target->def->height)) == 0) {
+        *out_part = 0;
         return 0;
     }
-    for (i = 0; i < a2->part_count; i++) {
-        rec = &a2->parts[i];
-        e = ((u8 **)a2)[i + 0x4B4 / 4];
-        if (((ActorPartDef *)e)->unk_2D.f.b5) {
-            if (a2->id != 0 && (e[0x2C] & 7) == 1) {
+    for (i = 0; i < target->part_count; i++) {
+        part = &target->parts[i];
+        part_def = target->part_defs[i];
+        if (part_def->hittable) {
+            if (target->id != 0 && part_def->kind == 1) {
                 continue;
             }
-            if ((e[0x2C] & 7) == 2 && a2->id != 0) {
+            if (part_def->kind == 2 && target->id != 0) {
                 continue;
             }
-            if (Actor_IsFlag1Clear(0, a2, rec, e) != 0) {
-                Seg_ClosestPoints(&cur, buf0, rec);
-                if (cur.flag != 0 && cur.d < d) {
-                    d = cur.d;
-                    bi = i;
+            if (Actor_IsFlag1Clear(0, target, part, part_def) != 0) {
+                Seg_ClosestPoints(&cur, &seg, part);
+                if (cur.hit != 0 && cur.a.w < best_dist) {
+                    best_dist = cur.a.w;
+                    best_idx = i;
                     best = cur;
                 }
             }
         }
     }
-    if (bi != -1) {
-        *a3 = bi;
-        if (t0 != 0) {
-            sceVu0CopyVector(t0, &best);
-            t0[3] = 1.0f;
+    if (best_idx != -1) {
+        *out_part = best_idx;
+        if (out_pos != 0) {
+            sceVu0CopyVector(out_pos, &best);
+            out_pos->w = 1.0f;
         }
         return 1;
     }
-    *a3 = 0;
+    *out_part = 0;
     return 0;
 }

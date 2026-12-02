@@ -6,8 +6,8 @@
 #
 # The compiler follows where the code came from:
 #   src/sce/libc|libm|libgcc   ee-gcc 2.96-ee-001003-1 -O2 -G 0 -fno-builtin,
-#                              SCE ee-as 2.10 (find_lib_matches: 69 of ICO's
-#                              91 libc functions match under 2.96, 12 under 2.9)
+#                              SCE ee-as 2.10 (69 of ICO's 91 libc functions
+#                              match under 2.96, 12 under 2.9)
 #   src/sce/*                  Sony SDK 2.5 archives: ee-gcc 2.9-ee-991111-01
 #                              -O2 -G 0, SCE ee-as 2.10 (286 of 301 libkernl
 #                              functions match under 2.9, 168 under 2.96)
@@ -18,8 +18,8 @@
 #   everything else (the game) Metrowerks CodeWarrior mwccps2 3.0 beta -O4,p,
 #                              run under wibo
 #
-# tools/probe_compiler.py settles the game's compilers: its probes match
-# under mwccps2 3.0b38, 3.0b50 and 3.0b52 at -O4,p only (b50 and b52 emit
+# The game's code matches under mwccps2 3.0b38, 3.0b50 and 3.0b52 at -O4,p
+# only (b50 and b52 emit
 # identical code on everything tried), and the gcc modules under ee-gcc 2.96
 # with -fno-strict-aliasing only. b52 is the default. b38 emits a trapping
 # addi for a switch range check with a nonzero lowest case (b50/b52: addiu)
@@ -94,12 +94,6 @@ case "${SRC}" in
         # config/game_cflags.txt lists the units built with other flags
         UNIT_CFLAGS="$(awk -v s="${SRC#"${ROOT}"/}" '$1 == s { $1 = ""; print substr($0, 2) }' \
             "${ROOT}/config/game_cflags.txt")"
-        # data-only units (tools/data_to_c.py): small objects stay in .data/.bss
-        # (the .sdata and .sbss units: every object stays small data)
-        case "${SRC#"${ROOT}"/}" in
-            src/game/data/sdata*.c|src/game/data/sbss*.c) UNIT_CFLAGS="${UNIT_CFLAGS:--O4,p} -sdatathreshold 32767" ;;
-            src/game/data/*) UNIT_CFLAGS="${UNIT_CFLAGS:--O4,p} -sdatathreshold 0" ;;
-        esac
         # a "mwcc=<tools/cc dir>" token picks another CodeWarrior build for the unit
         case " ${UNIT_CFLAGS} " in *" mwcc="*)
             B="${UNIT_CFLAGS##*mwcc=}"; B="${B%% *}"

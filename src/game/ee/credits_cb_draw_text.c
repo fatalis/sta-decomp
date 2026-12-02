@@ -1,127 +1,96 @@
 #include "game/ee.h"
-#include "game/ee_types.h"
-#include "game/data.h"
 
-typedef struct {
-    u8 b[8];
-} B8;
-
-typedef struct {
-    f32 x, y;
-    s32 z[0];
-} __attribute__((aligned(8))) V2;
-typedef struct {
-    u8 p0[5];
-    u8 x5;
-    u8 p6[0x1A];
-    u32 x20;
-    u8 p24[4];
-    f32 x28;
-} O;
-typedef struct {
-    u8 p0[4];
-    O *x4;
-    u8 p8[0x10];
-    u16 *x18;
-    s32 x1C;
-    f32 x20;
-    f32 x24;
-    u8 p28[8];
-    u8 x30[4];
-    u8 x34;
-    u8 p35[0xB];
-    B8 x40[8];
-} T;
-extern CreditsState credits_load_bss_004BC2F0;
-extern f32 save_system_step_bss_004BC360[];
 void CreditsCb_DrawText(CreditsNode *node) {
-    T *p = (T *)node;
-    V2 pos;
-    V2 t;
-    u32 n;
-    s32 m = 0;
-    u16 *s;
+    CreditsPen pos;
+    CreditsPen ghost;
+    u32 font;
+    s32 align = 0;
+    u16 *text;
     f32 w, h;
-    u8 a;
+    u8 alpha;
     s32 i;
-    s32 k;
-    f32 f;
+    s32 spread;
+    f32 spacing;
 
-    t.x = p->x20;
-    t.y = p->x24;
-    pos = t;
-    n = p->x4->x20;
-    if (n >= 3) {
-        n = 2;
+    ghost.x = node->u.text.pos.pt.x;
+    ghost.y = node->u.text.pos.pt.y;
+    pos = ghost;
+    font = node->entry->u.text.font;
+    if (font >= 3) {
+        font = 2;
     }
-    GsText_SetFont((GsFont *)credits_load_bss_004BC2F0.x1Ci[n]);
-    GsText_SetQword(0, credits_load_bss_004BC2F0.x38[n], credits_load_bss_004BC2F0.x50[n]);
+    GsText_SetFont(credits_state.fonts[font]);
+    GsText_SetQword(0, credits_state.tex0[font], credits_state.tex1[font]);
     GsText_Begin();
-    switch (p->x4->x5 & 0xF) {
+    switch (node->entry->align & 0xF) {
     case 0:
-        m = 2;
+        align = 2;
         break;
     case 1:
         break;
     case 2:
-        m = 1;
+        align = 1;
         break;
     }
-    GsText_SetAlign((p->x4->x5 >> 4) ? m : (m | 4));
-    GsText_SetLineSpacing(p->x4->x28);
-    s = p->x18;
-    if (*s != 10) {
+    GsText_SetAlign((node->entry->align >> 4) ? align : (align | 4));
+    GsText_SetLineSpacing(node->entry->u.text.line_spacing);
+    text = node->data.text;
+    if (*text != '\n') {
         h = w = 0.0f;
-        GsText_Measure(s, &w, &h, 1);
+        GsText_Measure(text, &w, &h, 1);
         if (pos.x > 640.0f || pos.x + (s32)w < 0.0f || pos.y > 448.0f || pos.y + (s32)h < 0.0f) {
-            GsText_DrawString(&pos, credits_cb_draw_text_sdata_00201E68);
+            GsText_DrawString(&pos.x, credits_empty_text);
         } else {
-            Byte4 col = { p->x30[0], p->x30[1], p->x30[2], p->x30[3] };
+            u8 col[4] = { node->u.text.color[0], node->u.text.color[1], node->u.text.color[2],
+                node->u.text.color[3] };
 
-            a = col.b[3];
-            if (credits_load_bss_004BC2F0.x78 != 0) {
-                col.b[3] = a / (u8)(credits_load_bss_004BC2F0.x78 + 1);
+            alpha = col[3];
+            if (credits_state.speed != 0) {
+                col[3] = alpha / (u8)(credits_state.speed + 1);
                 GsText_SetColor(*(s32 *)&col);
-                i = credits_load_bss_004BC2F0.x78 - 1;
+                i = credits_state.speed - 1;
                 if (i >= 0) {
-                    f = credits_cb_draw_text_sdata_00201B90;
-                    k = credits_load_bss_004BC2F0.x78 + 1;
+                    spacing = credits_trail_spacing;
+                    spread = credits_state.speed + 1;
                     do {
                         {
-                            V2 u;
+                            CreditsPen base;
 
-                            u.x = pos.x;
-                            u.y = pos.y;
-                            t = u;
+                            base.x = pos.x;
+                            base.y = pos.y;
+                            ghost = base;
                         }
                         if (!(i & 1)) {
-                            t.y += (k / 2) * f;
-                            GsText_DrawString(&t, s);
+                            ghost.y += (spread / 2) * spacing;
+                            GsText_DrawString(&ghost.x, text);
                         } else {
-                            t.y -= (k / 2) * f;
-                            GsText_DrawString(&t, s);
+                            ghost.y -= (spread / 2) * spacing;
+                            GsText_DrawString(&ghost.x, text);
                         }
                         i--;
-                        k--;
+                        spread--;
                     } while (i >= 0);
                 }
-                col.b[3] = a - col.b[3] * credits_load_bss_004BC2F0.x78;
+                col[3] = alpha - col[3] * credits_state.speed;
             }
             GsText_SetColor(*(s32 *)&col);
-            GsText_DrawString(&pos, s);
+            GsText_DrawString(&pos.x, text);
         }
-        for (i = credits_load_bss_004BC2F0.x78 - 1; i >= 0; i--) {
+        for (i = credits_state.speed - 1; i >= 0; i--) {
             if (i == 0) {
-                p->x40[0] = *(B8 *)&pos;
+                node->u.text.trail[0] = *(CreditsPointBytes *)&pos;
             } else {
-                *(B8 *)((u8 *)p + i * 8 + 0x40) = *(B8 *)((u8 *)p + i * 8 + 0x38);
+                /* trail[i] = trail[i - 1], spelled from the node: retail's loop steps one
+                 * pointer from the node */
+                *(CreditsPointBytes *)((u8 *)node + i * 8 + 0x40) =
+                        *(CreditsPointBytes *)((u8 *)node + i * 8 + 0x38);
             }
         }
-        GsText_GetPos(save_system_step_bss_004BC360);
+        GsText_GetPos(&credits_state.pen.x);
     } else {
-        GsText_DrawString(&pos, s);
-        GsText_GetPos(save_system_step_bss_004BC360);
-        save_system_step_bss_004BC360[0] = pos.x;
+        GsText_DrawString(&pos.x, text);
+        GsText_GetPos(&credits_state.pen.x);
+        credits_state.pen.x = pos.x;
     }
     GsText_End();
 }

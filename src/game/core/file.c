@@ -1,114 +1,105 @@
-#include "m2c.h"
 #include "game/core.h"
-#include "game/data.h"
 #include "sdk/string.h"
 #include "sdk/stdio.h"
-#include "sdk/libgraph.h"
-#include "sdk/libcdvd.h"
+#include "sdk/sifdev.h"
 
-extern ArcDir file_bss_002F20C0;
-
-/* .bss, from the top down (CodeWarrior writes it in reverse) */
-/* .bss */
-FileHandle file_bss_0030A0D0[0x10];
-/* .rodata */
-
-/* .bss */
-ArcDir file_bss_002F20C0;
-s32 file_sbss_00201F8C;
-s32 file_sbss_00201F88;
-s32 cd_sbss_00201F84;
-FileHandle *file_sbss_00201F80;
+/* Declared top down: CodeWarrior emits .bss in reverse. */
+FileHandle file_handles[0x10];
+ArcDir arc_dir;
+s32 host_read_busy;
+s32 arc_on_host;
+s32 cd_initialized;
+FileHandle *arc_file;
 
 void Arc_LoadFileTo(s32 hash, void *dst, s32 size) {
     u8 *out = dst;
-    FileHandle *f;
-    u32 a;
-    u32 b;
-    u32 total;
+    FileHandle *file;
+    u32 buf_size;
+    u32 packed_size;
+    u32 unpacked;
     u32 done;
     u8 *src;
-    u32 n;
+    u32 len;
     u32 step;
 
-    f = Arc_FindByHash(hash);
-    switch (f->flags & 1) {
+    file = Arc_FindByHash(hash);
+    switch (file->flags & 1) {
     case 0:
-        a = f->entry->buf_size;
+        buf_size = file->entry->buf_size;
         break;
     case 1:
-        a = f->size;
+        buf_size = file->size;
         break;
     default:
-        a = 0;
+        buf_size = 0;
         break;
     }
-    switch (f->flags & 1) {
+    switch (file->flags & 1) {
     case 0:
-        b = f->entry->packed_size;
+        packed_size = file->entry->packed_size;
         break;
     case 1:
-        b = f->size;
+        packed_size = file->size;
         break;
     default:
-        b = 0;
+        packed_size = 0;
         break;
     }
-    switch (f->flags & 1) {
+    switch (file->flags & 1) {
     case 0:
-        total = f->entry->size;
+        unpacked = file->entry->size;
         break;
     case 1:
-        total = f->size;
+        unpacked = file->size;
         break;
     default:
-        total = 0;
+        unpacked = 0;
         break;
     }
     done = 0;
     src = out;
-    if (f->compression != 0) {
-        src = out + ((a - (b + 1)) & ~0xF);
+    if (file->compression != 0) {
+        src = out + ((buf_size - (packed_size + 1)) & ~0xF);
     }
-    File_Read(f, src, b, 1);
+    File_Read(file, src, packed_size, 1);
     Timer_GetTicks();
-    for (; done < total;) {
-        switch (f->compression) {
+    for (; done < unpacked;) {
+        switch (file->compression) {
         case 0:
-            n = 0x4000;
-            step = n;
+            len = 0x4000;
+            step = len;
             break;
         case 1:
-            n = *(u16 *)src;
+            len = *(u16 *)src;
             step = *(u16 *)(src + 2);
-            if (total - done < n) {
-                n = total - done;
+            if (unpacked - done < len) {
+                len = unpacked - done;
             }
-            Lz_DecompressB(out, src, step, n);
+            Lz_DecompressB(out, src, step, len);
             break;
         case 2:
-            n = *(u16 *)src;
+            len = *(u16 *)src;
             step = *(u16 *)(src + 2);
-            if (total - done < n) {
-                n = total - done;
+            if (unpacked - done < len) {
+                len = unpacked - done;
             }
-            Lz_Decompress(out, src, step, n);
+            Lz_Decompress(out, src, step, len);
             break;
         default:
-            n = 0;
+            len = 0;
             step = 0;
             break;
         }
-        done += n;
+        done += len;
         src += step;
-        out += n;
+        out += len;
     }
-    if (f->fd >= 0) {
-        sceClose(f->fd);
-        f->fd = -1;
+    if (file->fd >= 0) {
+        sceClose(file->fd);
+        file->fd = -1;
     }
-    f->size = 0;
-    f->start = 0;
+    file->size = 0;
+    file->start = 0;
 }
 
 void File_GetEntry(FileHandle *f, ArcEntry **out) {
@@ -116,10 +107,7 @@ void File_GetEntry(FileHandle *f, ArcEntry **out) {
 }
 
 s32 File_GetBufSize(FileHandle *f) {
-    s32 temp_3;
-
-    temp_3 = f->flags & 1;
-    switch (temp_3) { /* irregular */
+    switch (f->flags & 1) {
     case 0:
         return f->entry->buf_size;
     case 1:
@@ -130,10 +118,7 @@ s32 File_GetBufSize(FileHandle *f) {
 }
 
 s32 File_GetSize(FileHandle *f) {
-    s32 temp_3;
-
-    temp_3 = f->flags & 1;
-    switch (temp_3) { /* irregular */
+    switch (f->flags & 1) {
     case 0:
         return f->entry->size;
     case 1:
@@ -143,42 +128,42 @@ s32 File_GetSize(FileHandle *f) {
     }
 }
 
-s32 File_WaitRead(FileHandle *a0, s32 a1) {
-    s32 r = 1;
+s32 File_WaitRead(FileHandle *f, s32 wait) {
+    s32 status = 1;
 
-    if (file_sbss_00201F88) {
-        if (!(a0->flags & 1)) {
-            a0 = file_sbss_00201F80;
+    if (arc_on_host) {
+        if (!(f->flags & 1)) {
+            f = arc_file;
         }
-        if (a1 == 0) {
-            sceIoctl(a0->fd, 1, &r);
-            if (a0 == file_sbss_00201F80 && r == 0) {
-                file_sbss_00201F8C = 0;
+        if (wait == 0) {
+            sceIoctl(f->fd, 1, &status);
+            if (f == arc_file && status == 0) {
+                host_read_busy = 0;
             }
         } else {
             do {
-                sceIoctl(a0->fd, 1, &r);
+                sceIoctl(f->fd, 1, &status);
                 sceGsSyncV(0);
-            } while (r);
-            if (a0 == file_sbss_00201F80) {
-                file_sbss_00201F8C = 0;
+            } while (status);
+            if (f == arc_file) {
+                host_read_busy = 0;
             }
         }
     } else {
-        r = sceCdSync(a1 != 1);
+        status = sceCdSync(wait != 1);
     }
-    return r;
+    return status;
 }
 
-static inline void seek(FileHandle *f) {
-    switch ((s32) * (u16 *)&f->flags) {
+static inline void File_SeekInline(FileHandle *f) {
+    switch (*(u16 *)&f->flags) {
     case 0x100:
     case 0x200:
     case 0x101:
     case 0x201:
         break;
     case 0:
-        sceLseek(file_sbss_00201F80->fd, f->pos, 0);
+        sceLseek(arc_file->fd, f->pos, 0);
         break;
     case 1:
         sceLseek(f->fd, f->pos, 0);
@@ -186,15 +171,15 @@ static inline void seek(FileHandle *f) {
     }
 }
 
-static inline void seek2(FileHandle *f) {
-    switch ((s32)f->flags) {
+static inline void File_SeekInlineB(FileHandle *f) {
+    switch (f->flags) {
     case 0x100:
     case 0x200:
     case 0x101:
     case 0x201:
         break;
     case 0:
-        sceLseek(file_sbss_00201F80->fd, f->pos, 0);
+        sceLseek(arc_file->fd, f->pos, 0);
         break;
     case 1:
         sceLseek(f->fd, f->pos, 0);
@@ -205,158 +190,158 @@ static inline void seek2(FileHandle *f) {
 s32 File_Read(FileHandle *f, void *buf_in, u32 n_in, s32 mode) {
     u8 *buf = buf_in;
     s32 n = n_in;
-    u8 sec[0x800];
-    u8 sec2[0x800];
-    u8 st[4];
-    s32 rem;
-    s32 cnt;
-    s32 res;
-    s32 ns;
+    u8 sector[0x800];
+    u8 sector2[0x800];
+    u8 cd_mode[4];
+    s32 left;
+    s32 len;
+    s32 err;
+    s32 sectors;
     s32 off;
 
-    rem = f->size - (f->pos - f->start);
-    cnt = n;
-    if (rem <= 0) {
+    left = f->size - (f->pos - f->start);
+    len = n;
+    if (left <= 0) {
         return 0;
     }
-    if (rem < n) {
-        cnt = rem;
+    if (left < n) {
+        len = left;
     }
     if ((*(u16 *)&f->flags & 1) && f->fd >= 0) {
         if (mode) {
-            seek(f);
+            File_SeekInline(f);
             sceRead(f->fd, buf, n);
             File_WaitRead(f, mode);
             f->pos += n;
         } else {
-            seek(f);
-            sceRead(f->fd, buf, (cnt + 0x7FF) & ~0x7FF);
-            f->pos += cnt;
+            File_SeekInline(f);
+            sceRead(f->fd, buf, (len + 0x7FF) & ~0x7FF);
+            f->pos += len;
         }
-        return rem;
+        return left;
     }
-    if (file_sbss_00201F88) {
-        if (file_sbss_00201F8C) {
-            return rem;
+    if (arc_on_host) {
+        if (host_read_busy) {
+            return left;
         }
-        if (file_sbss_00201F80->fd >= 0) {
+        if (arc_file->fd >= 0) {
             if (mode) {
-                seek2(f);
-                sceRead(file_sbss_00201F80->fd, buf, n);
+                File_SeekInlineB(f);
+                sceRead(arc_file->fd, buf, n);
                 File_WaitRead(f, mode);
                 f->pos += n;
             } else {
-                seek2(f);
-                file_sbss_00201F8C = 1;
-                sceRead(file_sbss_00201F80->fd, buf, (cnt + 0x7FF) & ~0x7FF);
-                f->pos += cnt;
+                File_SeekInlineB(f);
+                host_read_busy = 1;
+                sceRead(arc_file->fd, buf, (len + 0x7FF) & ~0x7FF);
+                f->pos += len;
             }
         }
     } else {
-        memset(st, 0, 4);
-        st[0] = 0;
-        st[1] = 1;
-        st[2] = 0;
-        st[3] = 0;
+        memset(cd_mode, 0, 4);
+        cd_mode[0] = 0;
+        cd_mode[1] = 1;
+        cd_mode[2] = 0;
+        cd_mode[3] = 0;
         if (!mode) {
             goto nm;
         }
         {
-            res = 0;
+            err = 0;
             off = f->pos & 0x7FF;
             if (off) {
-                cnt = 0x800 - off;
-                if (rem < cnt) {
-                    cnt = rem;
+                len = 0x800 - off;
+                if (left < len) {
+                    len = left;
                 }
-                if (n < cnt) {
-                    cnt = n;
+                if (n < len) {
+                    len = n;
                 }
-                memset(st, 0, 4);
-                st[0] = 0;
-                st[1] = 1;
-                st[2] = 0;
-                st[3] = 0;
+                memset(cd_mode, 0, 4);
+                cd_mode[0] = 0;
+                cd_mode[1] = 1;
+                cd_mode[2] = 0;
+                cd_mode[3] = 0;
                 do {
-                    while (sceCdRead(f->pos >> 11, 1, sec, st) == 0) {
+                    while (sceCdRead(f->pos >> 11, 1, sector, cd_mode) == 0) {
                     }
                     if (!File_WaitRead(f, mode)) {
-                        res = sceCdGetError();
+                        err = sceCdGetError();
                     }
-                } while (res != 0 && res != 1);
-                memcpy(buf, sec + (f->pos & 0x7FF), cnt);
-                f->pos += cnt;
-                rem -= cnt;
-                buf += cnt;
-                n -= cnt;
-                if (rem == 0) {
+                } while (err != 0 && err != 1);
+                memcpy(buf, sector + (f->pos & 0x7FF), len);
+                f->pos += len;
+                left -= len;
+                buf += len;
+                n -= len;
+                if (left == 0) {
                     return 0;
                 }
                 if (n == 0) {
-                    return rem;
+                    return left;
                 }
             }
-            cnt = (n / 0x800) << 11;
-            if (rem < cnt) {
-                cnt = rem;
+            len = (n / 0x800) << 11;
+            if (left < len) {
+                len = left;
             }
-            if (n < cnt) {
-                cnt = n;
+            if (n < len) {
+                len = n;
             }
-            if (cnt) {
-                ns = cnt / 0x800;
+            if (len) {
+                sectors = len / 0x800;
                 do {
-                    while (sceCdRead(f->pos >> 11, ns, buf, st) == 0) {
+                    while (sceCdRead(f->pos >> 11, sectors, buf, cd_mode) == 0) {
                     }
                     if (!File_WaitRead(f, mode)) {
-                        res = sceCdGetError();
+                        err = sceCdGetError();
                     }
-                } while (res != 0 && res != 1);
+                } while (err != 0 && err != 1);
             }
-            f->pos += cnt;
-            rem -= cnt;
-            buf += cnt;
-            n -= cnt;
-            if (rem == 0) {
+            f->pos += len;
+            left -= len;
+            buf += len;
+            n -= len;
+            if (left == 0) {
                 return 0;
             }
             if (n == 0) {
-                return rem;
+                return left;
             }
             if (n) {
-                memset(st, 0, 4);
-                st[0] = 0;
-                st[1] = 1;
-                st[2] = 0;
-                st[3] = 0;
+                memset(cd_mode, 0, 4);
+                cd_mode[0] = 0;
+                cd_mode[1] = 1;
+                cd_mode[2] = 0;
+                cd_mode[3] = 0;
                 do {
-                    while (sceCdRead(f->pos >> 11, 1, sec2, st) == 0) {
+                    while (sceCdRead(f->pos >> 11, 1, sector2, cd_mode) == 0) {
                     }
                     if (!File_WaitRead(f, mode)) {
-                        res = sceCdGetError();
+                        err = sceCdGetError();
                     }
-                } while (res != 0 && res != 1);
-                memcpy(buf, sec2, n);
+                } while (err != 0 && err != 1);
+                memcpy(buf, sector2, n);
                 f->pos += n;
-                rem -= n;
-                if (rem == 0) {
+                left -= n;
+                if (left == 0) {
                     return 0;
                 }
-                return rem;
+                return left;
             }
-            rem = 0;
+            left = 0;
             goto out;
         }
 rd:
-        if (sceCdRead(f->pos >> 11, n, buf, st) == 0) {
+        if (sceCdRead(f->pos >> 11, n, buf, cd_mode) == 0) {
             goto rd;
         }
-        f->pos += cnt;
+        f->pos += len;
     }
 out:
-    return rem;
+    return left;
 nm:
-    n = ((cnt + 0x7FF) & ~0x7FF) / 0x800;
+    n = ((len + 0x7FF) & ~0x7FF) / 0x800;
     goto rd;
 }
 
@@ -369,77 +354,66 @@ void File_Close(FileHandle *f) {
     f->start = 0;
 }
 
-static inline FileHandle *findFree_Arc_FindByHash(void) {
+static inline FileHandle *File_FindFreeInline(void) {
     s32 i;
 
     for (i = 0; i < 16; i++) {
-        if (file_bss_0030A0D0[i].size == 0) {
-            return &file_bss_0030A0D0[i];
+        if (file_handles[i].size == 0) {
+            return &file_handles[i];
         }
     }
     return NULL;
 }
 
-FileHandle *Arc_FindByHash(s32 key) {
-    s32 n;
-    ArcEntry *e;
+FileHandle *Arc_FindByHash(s32 hash) {
+    s32 count;
+    ArcEntry *entry;
     s32 i;
-    FileHandle *f;
+    FileHandle *file;
 
-    n = file_bss_002F20C0.count;
-    e = NULL;
-    if (file_sdata_00201C7C == 3 && file_sbss_00201F88 == 0) {
+    count = arc_dir.count;
+    entry = NULL;
+    if (arc_mode == 3 && arc_on_host == 0) {
         return NULL;
     }
-    for (i = 0; i < n; i++) {
-        e = &file_bss_002F20C0.entries[i];
-        if (key == e->hash) {
+    for (i = 0; i < count; i++) {
+        entry = &arc_dir.entries[i];
+        if (hash == entry->hash) {
             break;
         }
     }
-    if (i == n) {
+    if (i == count) {
         return NULL;
     }
-    f = findFree_Arc_FindByHash();
-    f->start = file_sbss_00201F80->start + (e->sector << 11);
-    f->pos = f->start;
-    f->hash = e->hash;
-    f->entry = e;
-    f->flags = file_sbss_00201F80->flags;
-    f->flags &= 0x300;
-    f->compression = e->tag[3] - 0x30;
-    f->fd = -1;
-    f->size = e->packed_size;
-    return f;
+    file = File_FindFreeInline();
+    file->start = arc_file->start + (entry->sector << 11);
+    file->pos = file->start;
+    file->hash = entry->hash;
+    file->entry = entry;
+    file->flags = arc_file->flags;
+    file->flags &= 0x300;
+    file->compression = (u8)entry->tag[3] - '0';
+    file->fd = -1;
+    file->size = entry->packed_size;
+    return file;
 }
 
-static inline FileHandle *findFree_Arc_Mount(void) {
-    s32 i;
-
-    for (i = 0; i < 16; i++) {
-        if (file_bss_0030A0D0[i].size == 0) {
-            return &file_bss_0030A0D0[i];
-        }
-    }
-    return NULL;
-}
-
-void Arc_Mount(s8 *arg0, s32 arg1, s32 arg2) {
+void Arc_Mount(s8 *arc_path, s32 mode, s32 entry_count) {
     s8 path[0x100];
     s8 name[0x100];
-    s32 st[12];
-    s32 mode;
+    s32 cd_file[12];
+    s32 cd_mode;
     s8 *p;
     s8 c;
     FileHandle *f;
 
-    mode = arg1 & 0x300;
-    file_sbss_00201F88 = mode == 0;
-    file_sdata_00201C7C = arg1 & 3;
-    Cd_Init(mode, 0);
-    file_sbss_00201F80 = findFree_Arc_Mount();
-    if (file_sbss_00201F88 != 0) {
-        strcpy(name, arg0);
+    cd_mode = mode & 0x300;
+    arc_on_host = cd_mode == 0;
+    arc_mode = mode & 3;
+    Cd_Init(cd_mode, 0);
+    arc_file = File_FindFreeInline();
+    if (arc_on_host != 0) {
+        strcpy(name, arc_path);
         c = name[0];
         p = name;
         if (c != 0) {
@@ -452,32 +426,32 @@ void Arc_Mount(s8 *arg0, s32 arg1, s32 arg2) {
             } while (c != 0);
         }
         sprintf(path, "%s%s%s", "host0:", "S:/STA/", name + 1);
-        file_sbss_00201F80->start = 0;
-        file_sbss_00201F80->pos = 0;
-        file_sbss_00201F80->hash = 0;
-        file_sbss_00201F80->entry = NULL;
-        file_sbss_00201F80->flags = 1;
-        file_sbss_00201F80->fd = sceOpen(path, 0x8001, 0x124);
-        if (file_sdata_00201C7C != 0) {
-            file_sbss_00201F80->size = 0x800;
+        arc_file->start = 0;
+        arc_file->pos = 0;
+        arc_file->hash = 0;
+        arc_file->entry = NULL;
+        arc_file->flags = 1;
+        arc_file->fd = sceOpen(path, 0x8001, 0x124);
+        if (arc_mode != 0) {
+            arc_file->size = 0x800;
         }
     } else {
         strcpy(path, "");
-        strcat(path, arg0);
+        strcat(path, arc_path);
         strcat(path, ";1");
-        memset(st, 0, 0x24);
-        sceCdSearchFile(st, path);
-        file_sbss_00201F80->start = st[0] << 11;
-        file_sbss_00201F80->pos = file_sbss_00201F80->start;
-        file_sbss_00201F80->hash = 0;
-        file_sbss_00201F80->entry = NULL;
-        file_sbss_00201F80->flags = mode | 1;
-        file_sbss_00201F80->fd = -1;
-        file_sbss_00201F80->size = 0x800;
+        memset(cd_file, 0, 0x24);
+        sceCdSearchFile(cd_file, path);
+        arc_file->start = cd_file[0] << 11;
+        arc_file->pos = arc_file->start;
+        arc_file->hash = 0;
+        arc_file->entry = NULL;
+        arc_file->flags = cd_mode | 1;
+        arc_file->fd = -1;
+        arc_file->size = 0x800;
     }
-    if (arg2 == 0) {
-        File_Read(file_sbss_00201F80, &file_bss_002F20C0, 0x800, 1);
-        f = file_sbss_00201F80;
+    if (entry_count == 0) {
+        File_Read(arc_file, &arc_dir, 0x800, 1);
+        f = arc_file;
         switch (f->flags) {
         case 0x100:
         case 0x200:
@@ -489,37 +463,37 @@ void Arc_Mount(s8 *arg0, s32 arg1, s32 arg2) {
             break;
         case 0:
             f->pos = f->start;
-            sceLseek(file_sbss_00201F80->fd, f->pos, 0);
+            sceLseek(arc_file->fd, f->pos, 0);
             break;
         case 1:
             f->pos = 0;
             sceLseek(f->fd, f->pos, 0);
             break;
         }
-        arg2 = file_bss_002F20C0.count;
-        file_sbss_00201F80->size = (arg2 << 5) + 0x10;
+        entry_count = arc_dir.count;
+        arc_file->size = (entry_count << 5) + 0x10;
     }
-    File_Read(file_sbss_00201F80, &file_bss_002F20C0, (arg2 << 5) + 0x10, 1);
-    file_sbss_00201F80->size = file_bss_002F20C0.size;
+    File_Read(arc_file, &arc_dir, (entry_count << 5) + 0x10, 1);
+    arc_file->size = arc_dir.size;
 }
 
-void Cd_Init(s32 arg0, s32 arg1) {
-    if ((cd_sbss_00201F84 == 0) || (arg1 != 0)) {
-        if (arg0 != 0) {
+void Cd_Init(s32 mode, s32 force) {
+    if ((cd_initialized == 0) || (force != 0)) {
+        if (mode != 0) {
             do {
             } while (sceCdInit(0) == 0);
-            if (arg0 == 0x100) {
+            if (mode == 0x100) {
                 sceCdMmode(1);
-            } else if (arg0 == 0x200) {
+            } else if (mode == 0x200) {
                 sceCdMmode(2);
             }
         }
-        if (cd_sbss_00201F84 == 0) {
-            memset(file_bss_0030A0D0, 0, 0x1C0);
-            memset(&file_bss_002F20C0, 0, sizeof(file_bss_002F20C0));
-            cd_sbss_00201F84 = 1;
+        if (cd_initialized == 0) {
+            memset(file_handles, 0, 0x1C0);
+            memset(&arc_dir, 0, sizeof(arc_dir));
+            cd_initialized = 1;
         }
     }
 }
 
-s32 file_sdata_00201C7C = 3;
+s32 arc_mode = 3;

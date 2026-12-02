@@ -5,22 +5,22 @@
 
 typedef struct {
     u16 buttons;
-    u16 previousButtons;
-    u16 buttonMask;
-    u16 previousMask;
+    u16 previous_buttons;
+    u16 button_mask;
+    u16 previous_mask;
     u16 pressed;
     u16 repeated;
-    f32 rightX;
-    f32 rightY;
-    f32 leftX;
-    f32 leftY;
+    f32 right_x;
+    f32 right_y;
+    f32 left_x;
+    f32 left_y;
     f32 pressure[12];
     u8 pad4C[4];
-    u16 repeatMask;
-    u8 repeatDelay;
-    u8 repeatInterval : 6;
+    u16 repeat_mask;
+    u8 repeat_delay;
+    u8 repeat_interval : 6;
     u8 mode : 2;
-    u8 settleFrames;
+    u8 settle_frames;
     u8 pad55[3];
 } InputPort;
 
@@ -84,12 +84,12 @@ typedef struct PadState {
     u8 open[2];
 } PadState;
 
-extern PadState pad_state_004B6900;
+extern PadState pad_state;
 
-s32 Pad_Read(PadPort *port, s32 port_no, s32 slot);
-void Pad_StepRepeat(PadPort *port);
+s32 Pad_Read(PadPort *pad, s32 port, s32 slot);
+void Pad_StepRepeat(PadPort *pad);
 
-extern InputPort menu_bss_00317230[2];
+extern InputPort input_ports[2];
 
 void Input_Update(s32 port);
 s32 Pad_Init(s32 mode);
@@ -108,8 +108,8 @@ void Pad_ClearRepeat(s32 port, s32 slot, u16 mask);
 s32 Pad_RequestPressure(s32 port, s32 slot);
 s32 Pad_RequestAnalog(s32 port, s32 slot, s32 lock);
 void Pad_RequestDigital(s32 port, s32 slot, s8 lock);
-void Pad_SetEnabled(s32 port, s32 slot, u8 v);
+void Pad_SetEnabled(s32 port, s32 slot, u8 on);
 void Pad_SetActBuffer(s32 port, s32 slot, u8 *src);
-void Pad_SetRumble(s32 port, s32 slot, u32 v_in);
-void Pad_SetRumbleLarge(s32 port, s32 slot, u16 v);
+void Pad_SetRumble(s32 port, s32 slot, u32 level_in);
+void Pad_SetRumbleSmall(s32 port, s32 slot, u16 level);
 #endif

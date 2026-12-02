@@ -1,5 +1,6 @@
-#include "m2c.h"
-#include "game/data.h"
+#include "game/core.h"
+#include "game/mdl.h"
+#include "game/ui_types.h"
 #include "game/ui.h"
 #include "game/gfx.h"
 #include "game/math.h"
@@ -9,412 +10,410 @@
 #include "game/item.h"
 #include "game/player.h"
 
-__attribute__((aligned(16)));
+#define PACK_CHANNEL(channel, index)                            \
+    do {                                                        \
+        if ((channel) < 0)                                      \
+            (channel) = 0;                                      \
+        if ((channel) > 255)                                    \
+            (channel) = 255;                                    \
+        color.b[index] = ((channel) >> 1) | ((channel) >= 128); \
+    } while (0)
 
-typedef struct {
-    s32 first;
-    s32 x;
-    u8 b0 : 1;
-    u8 b1 : 1;
-    u8 b2 : 1;
-} O_Ui_LoadItemImageSmall;
+UiSprite item_image_small_sprites[10];
+UiColor ui_elem_colors[12];
+ImageSlot *item_image_small_slots[0xc];
+UiSprite ui_image_sprite;
+UiElem menu_image_elem;
+UiElem menu_item_image_elem;
+f32 menu_status_alpha[0x8];
+s32 menu_stat_diff_alpha[0x10];
+s32 menu_stat_value_alpha[0x10];
+s32 menu_stat_diff[0x10];
+s32 menu_stat_value[0x10];
+char menu_text_buf[0x100];
+f32 ui_gauge_sbss_002020BC;
+f32 ui_gauge_sbss_002020B8;
+f32 ui_gauge_sbss_002020B4;
+f32 ui_gauge_sbss_002020B0;
+ImageSlot *ui_image_slot;
+UiColor ui_image_color;
+f32 ui_side_arrow_phase;
+f32 ui_scroll_bar_pos_b;
+f32 ui_gauge_sbss_0020209C;
+f32 ui_gauge_sbss_00202098;
+f32 ui_gauge_sbss_00202094;
+f32 ui_gauge_sbss_00202090;
+f32 ui_gauge_sbss_0020208C;
+f32 ui_gauge_sbss_00202088;
+f32 ui_gauge_sbss_00202084;
+s32 menu_mp_diff;
+s32 menu_hp_diff;
+s32 menu_status_shown;
+s32 menu_status_fading;
 
-typedef struct {
-    u8 b[0x100];
-} Buf_Ui_LoadItemImageSmall;
+void Ui_DrawElem(UiElem *elem, UiSpriteGroup *group) {
+    UiColor color;
+    f32 pos[4];
+    Mtx2 identity;
+    Mtx2 rotation;
+    Mtx2 transform;
+    u32 i;
+    s16 red, green, blue, alpha;
 
-typedef struct {
-    u8 a : 1;
-    u8 b : 1;
-    u8 c : 1;
-} BF_Ui_DrawGauge;
+    for (i = 0; i < group->count; i++) {
+        red = elem->color.c.r;
+        green = elem->color.c.g;
+        blue = elem->color.c.b;
+        alpha = elem->color.c.a;
+        PACK_CHANNEL(red, 0);
+        PACK_CHANNEL(green, 1);
+        PACK_CHANNEL(blue, 2);
+        PACK_CHANNEL(alpha, 3);
+        {
+            UiSprite *sprite = &group->sprites[i];
+            f32 scaled_left, scaled_top, scaled_right, scaled_bottom;
+            f32 stretch_x = elem->scale_x;
+            f32 stretch_y = elem->scale_y;
+            f32 zoom_y = elem->zoom_y;
+            f32 zoom_x = elem->zoom_x;
+            f32 left = sprite->rect[0];
+            f32 top = sprite->rect[1];
+            f32 right = sprite->rect[2];
+            f32 bottom = sprite->rect[3];
 
-typedef struct {
-    s32 x0;
-    s32 x4;
-    Flags8 f8;
-} Res;
-
-extern UiXform ui_gauge_data_001F2770;
-extern O_Ui_LoadItemImageSmall *ui_gauge_bss_0048D110[];
-extern UiColor ui_gauge_sbss_002020A8;
-extern UiSprite ui_gauge_bss_0048D0E0;
-extern s8 *ui_gauge_sbss_002020AC;
-extern UiElem ui_gauge_bss_0048D060;
-extern char ui_gauge_bss_0048CE40[0x100];
-extern s32 ui_gauge_bss_0048CF40[0x10];
-extern s32 ui_gauge_bss_0048CFC0[0x10];
-extern s32 ui_gauge_bss_0048CF80[0x10];
-extern s32 ui_gauge_bss_0048D000[0x10];
-extern f32 ui_gauge_sbss_002020A4;
-extern f32 ui_gauge_sbss_002020A0;
-extern s32 ui_gauge_sdata_00201CDC;
-extern s32 ui_gauge_sdata_00201CE0;
-extern s32 ui_gauge_sdata_00201CE4;
-extern s32 ui_gauge_sdata_00201CE8;
-extern f32 ui_gauge_sbss_00202084;
-extern f32 ui_gauge_sbss_002020B0;
-extern f32 ui_gauge_sbss_002020B4;
-extern f32 ui_gauge_sbss_002020B8;
-extern f32 ui_gauge_sbss_002020BC;
-extern s32 ui_gauge_sbss_0020207C;
-extern s32 ui_gauge_sbss_00202080;
-extern f32 ui_gauge_sbss_00202088;
-extern f32 ui_gauge_sbss_0020208C;
-extern f32 ui_gauge_sbss_00202090;
-extern f32 ui_gauge_sbss_00202094;
-extern f32 ui_gauge_sbss_00202098;
-extern f32 ui_gauge_sbss_0020209C;
-
-void MenuProc_DrawScrolled(UiSpriteDraw *a0, s32 a1, u32 n);
-void MenuProc_DrawGauge(UiSpriteDraw *o, s32 a1, u32 mode, u32 a3);
-void MenuProc_DrawHpMp(UiSpriteDraw *o, s32 a1, u32 mode, s16 *a3);
-void Ui_DrawSpriteRotated(f32, s32, f32 *, s8 *, s32 *, s32);
-void *ImageLoader_Request(void *, s32);
-s16 Tex_Release(void *);
-void *Tex_Find(s32, s32);
-s32 Tex_HashName(void *);
-void MenuProc_DrawItemStats(UiSpriteDraw *o, s32 a1, u32 mode, s32 id);
-void MenuProc_DrawWeight(UiSpriteDraw *o, s32 a1, u32 mode, Stats_MenuProc_DrawWeight *a3);
-
-/* .bss */
-/* .data */
-/* .rodata */
-/* .rodata */
-
-UiXform ui_gauge_data_001F2630 = { { 1.0f, 0.0f, 0.0f, 1.0f }, 0.0f, 0.0f };
-UiXform ui_gauge_data_001F2650 = { { 1.0f, 0.0f, 0.0f, 1.0f }, 0.0f, 0.0f };
-UiXform ui_gauge_data_001F2670 = { { 1.0f, 0.0f, 0.0f, 1.0f }, 0.0f, 0.0f };
-
-s8 *menu_proc_draw_weight_data_001F2690[0x8] = { "Poison", "Paralyze", "Darkness", "Gravity",
-    "Curse", "Seal", 0, 0 };
-
-UiXform menu_proc_draw_weight_data_001F26B0 = { { 1.0f, 0.0f, 0.0f, 1.0f }, 0.0f, 0.0f };
-UiXform ui_gauge_data_001F26D0 = { { 1.0f, 0.0f, 0.0f, 1.0f }, 0.0f, 0.0f };
-Qword ui_gauge_data_001F26F0[0x1] = { { .f = { 615.0f, 275.0f, 619.0f, 399.0f } } };
-UiXform ui_gauge_data_001F2700 = { { 1.0f, 0.0f, 0.0f, 1.0f }, 0.0f, 0.0f };
-UiXform menu_proc_draw_item_stats_data_001F2720 = { { 1.0f, 0.0f, 0.0f, 1.0f }, 0.0f, 0.0f };
-UiSprite ui_gauge_bss_0048D170[10];
-
-void Ui_DrawGauge(s32 x0, s32 y0, s32 x1, s32 y1, f32 u0, f32 u1, f32 alpha) {
-    UiXform t;
-    Color col;
-    s8 *o;
-
-    t = ui_gauge_data_001F2770;
-    o = *(s8 **)((s8 *)MenuLayout_GetGroups(0) + 0x84);
-    col.r = 0x80;
-    col.g = 0x80;
-    col.b = 0x80;
-    ui_gauge_sbss_002020A4 += 0.1f;
-    col.a = alpha / 2.0f;
-    t.x = (f32)x0 + 6.0f * sinf(ui_gauge_sbss_002020A4);
-    t.y = (f32)y0;
-    Ui_DrawSprite(*(s32 *)(o + 4), o + 0x10, o + 0x20, &col, &t, 0);
-    t.x = (f32)x1 - 6.0f * sinf(ui_gauge_sbss_002020A4);
-    t.y = (f32)y1;
-    Ui_DrawSprite(*(s32 *)(o + 4), o + 0x10, o + 0x20, &col, &t, 1);
+            scaled_left = stretch_x * (left * zoom_x);
+            scaled_top = stretch_y * (top * zoom_y);
+            scaled_right = stretch_x * (right * zoom_x);
+            scaled_bottom = stretch_y * (bottom * zoom_y);
+            pos[0] = scaled_left + elem->ofs_x;
+            pos[1] = scaled_top + elem->ofs_y;
+            pos[2] = scaled_right + elem->ofs_x;
+            pos[3] = scaled_bottom + elem->ofs_y;
+        }
+        identity = ui_gauge_data_001F2790;
+        Mtx2_Rotate(&rotation, elem->angle);
+        Mtx2_Mul(&transform, &identity, &rotation);
+        transform.x = elem->x;
+        transform.y = elem->y;
+        Ui_DrawSprite(group->sprites[i].tex, pos, group->sprites[i].uv.v, &color, &transform,
+                group->sprites[i].mode);
+    }
 }
 
-void Ui_DrawCursorB(f32 *arg0, s32 arg1, s32 arg2, s32 arg3) {
-    s32 col;
-    f32 c[4];
-    f32 b[4];
-    f32 a[4];
-    f32 h, step, d;
-    UiSpriteGroup *s0;
-    s32 n;
+static void MenuProc_DrawItemImage(UiSpriteDraw *s, s32 id, u32 mode);
+static void MenuProc_DrawSlotCursor(UiSpriteDraw *s, s32 elem_id, u32 mode, u32 slot);
+static void MenuProc_DrawHpMp(UiSpriteDraw *s, s32 elem_id, u32 mode, s16 *hp_mp);
+static void MenuProc_DrawItemStats(UiSpriteDraw *s, s32 elem_id, u32 mode, s32 id);
+static void MenuProc_DrawWeight(UiSpriteDraw *s, s32 elem_id, u32 mode, ActorCtl *ctl);
 
-    s0 = MenuLayout_GetGroups(0);
-    col = 0x80404040;
-    if (arg2 != 0) {
-        d = arg0[3] - arg0[1];
-        h = 1.0f / (f32)(arg2 - (arg1 - 1));
-        h *= d;
-        if (arg1 == arg2) {
-            ui_gauge_sbss_002020A0 = 0.0f;
+Mtx2 ui_gauge_data_001F2630 = { { 1.0f, 0.0f, 0.0f, 1.0f }, 0.0f, 0.0f };
+Mtx2 ui_gauge_data_001F2650 = { { 1.0f, 0.0f, 0.0f, 1.0f }, 0.0f, 0.0f };
+Mtx2 ui_gauge_data_001F2670 = { { 1.0f, 0.0f, 0.0f, 1.0f }, 0.0f, 0.0f };
+s8 *status_names[0x8] = { "Poison", "Paralyze", "Darkness", "Gravity", "Curse", "Seal", 0, 0 };
+Mtx2 ui_gauge_data_001F26B0 = { { 1.0f, 0.0f, 0.0f, 1.0f }, 0.0f, 0.0f };
+Mtx2 ui_gauge_data_001F26D0 = { { 1.0f, 0.0f, 0.0f, 1.0f }, 0.0f, 0.0f };
+Qword menu_frame_track[0x1] = { { .f = { 615.0f, 275.0f, 619.0f, 399.0f } } };
+Mtx2 ui_gauge_data_001F2700 = { { 1.0f, 0.0f, 0.0f, 1.0f }, 0.0f, 0.0f };
+Mtx2 ui_gauge_data_001F2720 = { { 1.0f, 0.0f, 0.0f, 1.0f }, 0.0f, 0.0f };
+s32 item_image_small_ids[0xc] = { -0x1 };
+
+void Ui_DrawSideArrows(s32 x0, s32 y0, s32 x1, s32 y1, f32 u0, f32 u1, f32 alpha) {
+    Mtx2 m = { { 1.0f, 0.0f, 0.0f, 1.0f }, 0.0f, 0.0f };
+    UiColor col;
+    UiSprite *sprite;
+
+    sprite = MenuLayout_GetGroups(0)[16].sprites;
+    col.c.r = 0x80;
+    col.c.g = 0x80;
+    col.c.b = 0x80;
+    ui_side_arrow_phase += 0.1f;
+    col.c.a = alpha / 2.0f;
+    m.x = (f32)x0 + 6.0f * sinf(ui_side_arrow_phase);
+    m.y = (f32)y0;
+    Ui_DrawSprite(sprite->tex, sprite->rect, sprite->uv.v, &col, &m, 0);
+    m.x = (f32)x1 - 6.0f * sinf(ui_side_arrow_phase);
+    m.y = (f32)y1;
+    Ui_DrawSprite(sprite->tex, sprite->rect, sprite->uv.v, &col, &m, 1);
+}
+
+static void Ui_DrawScrollBarB(f32 *track, s32 first, s32 last, s32 row) {
+    UiColor col;
+    f32 body[4];
+    f32 top[4];
+    f32 bottom[4];
+    f32 thumb_h, row_step, track_h;
+    UiSpriteGroup *groups;
+    Texture *tex;
+
+    groups = MenuLayout_GetGroups(0);
+    col.w = 0x80404040;
+    if (last != 0) {
+        track_h = track[3] - track[1];
+        thumb_h = 1.0f / (f32)(last - (first - 1));
+        thumb_h *= track_h;
+        if (first == last) {
+            ui_scroll_bar_pos_b = 0.0f;
         } else {
-            step = h;
-            if (h < 10.0f) {
-                h = 10.0f;
-                step = (d - 10.0f) / (f32)(arg2 - arg1);
+            row_step = thumb_h;
+            if (thumb_h < 10.0f) {
+                thumb_h = 10.0f;
+                row_step = (track_h - 10.0f) / (f32)(last - first);
             }
-            if (arg2 < arg3 + arg1) {
-                ui_gauge_sbss_002020A0 = step * (f32)(arg2 - arg1);
+            if (last < row + first) {
+                ui_scroll_bar_pos_b = row_step * (f32)(last - first);
             } else {
-                if (arg3 < 0) {
-                    arg3 = 0;
+                if (row < 0) {
+                    row = 0;
                 }
-                ui_gauge_sbss_002020A0 = (f32)arg3 * step;
+                ui_scroll_bar_pos_b = (f32)row * row_step;
             }
         }
-        b[0] = arg0[0];
-        b[1] = ui_gauge_sbss_002020A0 + arg0[1];
-        b[2] = arg0[2];
-        b[3] = 4.0f + (ui_gauge_sbss_002020A0 + arg0[1]);
-        c[0] = arg0[0];
-        c[1] = 4.0f + (ui_gauge_sbss_002020A0 + arg0[1]);
-        c[2] = arg0[2];
-        c[3] = h + (ui_gauge_sbss_002020A0 + arg0[1]);
-        a[0] = arg0[0];
-        a[1] = h + (ui_gauge_sbss_002020A0 + arg0[1]);
-        a[2] = arg0[2];
-        a[3] = h + (4.0f + (ui_gauge_sbss_002020A0 + arg0[1]));
-        Menu_DrawBackground(0);
-        n = s0[13].sprites[0].tex;
-        Ui_DrawSpriteRotated(0.0f, n, b, s0[13].sprites[0].uv.v, &col, 0);
-        Ui_DrawSpriteRotated(0.0f, n, c, s0[13].sprites[1].uv.v, &col, 0);
-        Ui_DrawSpriteRotated(0.0f, n, a, s0[13].sprites[2].uv.v, &col, 0);
+        top[0] = track[0];
+        top[1] = ui_scroll_bar_pos_b + track[1];
+        top[2] = track[2];
+        top[3] = 4.0f + (ui_scroll_bar_pos_b + track[1]);
+        body[0] = track[0];
+        body[1] = 4.0f + (ui_scroll_bar_pos_b + track[1]);
+        body[2] = track[2];
+        body[3] = thumb_h + (ui_scroll_bar_pos_b + track[1]);
+        bottom[0] = track[0];
+        bottom[1] = thumb_h + (ui_scroll_bar_pos_b + track[1]);
+        bottom[2] = track[2];
+        bottom[3] = thumb_h + (4.0f + (ui_scroll_bar_pos_b + track[1]));
+        Text_DrawGlyphs(0);
+        tex = groups[13].sprites[0].tex;
+        Ui_DrawSpriteRotated(tex, top, groups[13].sprites[0].uv.v, &col, 0.0f, 0);
+        Ui_DrawSpriteRotated(tex, body, groups[13].sprites[1].uv.v, &col, 0.0f, 0);
+        Ui_DrawSpriteRotated(tex, bottom, groups[13].sprites[2].uv.v, &col, 0.0f, 0);
     }
 }
 
-/* .bss, from the top down (CodeWarrior writes it in reverse) */
-UiColor D_0048D140[12];
+static void Ui_DrawItemImageSmall(UiElem *elem, s32 slot, s32 mode) {
+    /* Retail puts this local in a 16-byte aligned stack slot. */
+    UiSpriteGroup group __attribute__((aligned(16))) = { 0 };
+    UiSprite *sprite;
+    UiColor *col;
 
-void Ui_DrawElemAt(UiElem *e, s32 i, s32 mode) {
-    UiSpriteGroup s __attribute__((aligned(16))) = { 0 };
-    UiSprite *sp;
-    UiColor *c;
-
-    sp = &ui_gauge_bss_0048D170[i];
-    sp->mode = mode;
-    s.count = 1;
-    c = &D_0048D140[i];
-    s.sprites = sp;
-    e->zoom_x = 1.0f;
-    e->zoom_y = 1.0f;
-    c->c.r = 0xFF;
-    D_0048D140[i].c.g = 0xFF;
-    D_0048D140[i].c.b = 0xFF;
-    if (D_0048D140[i].c.a > 0xD0) {
-        D_0048D140[i].c.a = 0xFF;
+    sprite = &item_image_small_sprites[slot];
+    sprite->mode = mode;
+    group.count = 1;
+    col = &ui_elem_colors[slot];
+    group.sprites = sprite;
+    elem->zoom_x = 1.0f;
+    elem->zoom_y = 1.0f;
+    col->c.r = 0xFF;
+    ui_elem_colors[slot].c.g = 0xFF;
+    ui_elem_colors[slot].c.b = 0xFF;
+    if (ui_elem_colors[slot].c.a > 0xD0) {
+        ui_elem_colors[slot].c.a = 0xFF;
     } else {
-        D_0048D140[i].c.a += 0x20;
+        ui_elem_colors[slot].c.a += 0x20;
     }
-    e->color = D_0048D140[i];
-    if (sp->tex != 0) {
-        Ui_DrawElem(e, &s);
+    elem->color = ui_elem_colors[slot];
+    if (sprite->tex != 0) {
+        Ui_DrawElem(elem, &group);
     } else {
-        D_0048D140[i].w = 0;
+        ui_elem_colors[slot].w = 0;
     }
 }
 
-s32 D_001F2740[0xc] = { -0x1 };
-
-static inline O_Ui_LoadItemImageSmall **getp(s32 i) {
-    return &ui_gauge_bss_0048D110[i];
+static inline ImageSlot **Ui_ItemImageSmallSlot(s32 i) {
+    return &item_image_small_slots[i];
 }
 
-void Ui_LoadItemImageSmall(s32 arg0, s32 arg1) {
-    UiSprite *e;
-    O_Ui_LoadItemImageSmall *o;
-    s32 x;
-    s32 *cur;
-    O_Ui_LoadItemImageSmall **pp;
+void Ui_LoadItemImageSmall(s32 id, s32 slot) {
+    UiSprite *sprite;
+    ImageSlot *loader;
+    MemPoolBlock *image;
+    s32 *cur_id;
+    ImageSlot **loader_p;
 
-    e = &ui_gauge_bss_0048D170[arg1];
-    if (arg0 <= 0) {
-        pp = getp(arg1);
-        if (*pp != NULL && (*pp)->b2) {
-            if (e->tex != 0) {
-                Tex_Release((void *)(e->tex));
-                e->tex = 0;
-                D_001F2740[arg1] = -1;
-                *pp = NULL;
+    sprite = &item_image_small_sprites[slot];
+    if (id <= 0) {
+        loader_p = Ui_ItemImageSmallSlot(slot);
+        if (*loader_p != NULL && (*loader_p)->used) {
+            if (sprite->tex != 0) {
+                Tex_Release(sprite->tex);
+                sprite->tex = 0;
+                item_image_small_ids[slot] = -1;
+                *loader_p = NULL;
             }
         }
         return;
     }
-    cur = &D_001F2740[arg1];
-    if (arg0 != *cur) {
-        pp = getp(arg1);
-        o = *pp;
-        if (o != NULL && o->b1) {
+    cur_id = &item_image_small_ids[slot];
+    if (id != *cur_id) {
+        loader_p = Ui_ItemImageSmallSlot(slot);
+        loader = *loader_p;
+        if (loader != NULL && loader->loading) {
             return;
         }
-        *cur = arg0;
-        if (o != NULL && o->b2) {
-            if (e->tex != 0) {
-                Tex_Release((void *)(e->tex));
-                e->tex = 0;
+        *cur_id = id;
+        if (loader != NULL && loader->used) {
+            if (sprite->tex != 0) {
+                Tex_Release(sprite->tex);
+                sprite->tex = 0;
             }
         }
         {
-            Buf_Ui_LoadItemImageSmall s = { 0 };
+            char path[0x100] = { 0 };
 
-            sprintf(&s, ("item/imgs%04d.tdc"), *cur);
-            *pp = (O_Ui_LoadItemImageSmall *)ImageLoader_Request((void *)(&s), arg1);
+            sprintf(path, "item/imgs%04d.tdc", *cur_id);
+            *loader_p = ImageLoader_Request(path, slot);
         }
-        e->rect[0] = 4.0f;
-        e->rect[1] = 4.0f;
-        e->rect[2] = 50.0f;
-        e->rect[3] = 50.0f;
-        e->rect[4] = 0.0f;
-        e->rect[5] = 0.0f;
-        e->rect[6] = 64.0f;
-        e->rect[7] = 64.0f;
+        sprite->rect[0] = 4.0f;
+        sprite->rect[1] = 4.0f;
+        sprite->rect[2] = 50.0f;
+        sprite->rect[3] = 50.0f;
+        sprite->rect[4] = 0.0f;
+        sprite->rect[5] = 0.0f;
+        sprite->rect[6] = 64.0f;
+        sprite->rect[7] = 64.0f;
     }
-    pp = getp(arg1);
-    o = *pp;
-    if (o != NULL && !o->b1 && !o->b2 && o->b0) {
-        u8 buf2[16];
+    loader_p = Ui_ItemImageSmallSlot(slot);
+    loader = *loader_p;
+    if (loader != NULL && !loader->loading && !loader->used && loader->ready) {
+        u8 name[16];
 
-        sprintf(buf2, ("imgs%04d"), *cur);
-        if ((x = (*pp)->first) != 0) {
-            e->tex = (s32)Tex_Find(Tex_HashName(buf2), x);
-            (*(O_Ui_LoadItemImageSmall **)((s8 *)ui_gauge_bss_0048D110 + arg1 * 4))->b2 = 1;
+        sprintf(name, ("imgs%04d"), *cur_id);
+        if ((image = (*loader_p)->image) != 0) {
+            sprite->tex = Tex_Find(Tex_HashName(name), image);
+            (*(ImageSlot **)((s8 *)item_image_small_slots + slot * 4))->used = 1;
         }
     }
 }
 
-void Ui_DrawWindow(UiElem *e) {
-    UiSpriteGroup s __attribute__((aligned(16))) = { 0 };
+void Ui_DrawImage(UiElem *elem) {
+    /* Retail puts this local in a 16-byte aligned stack slot. */
+    UiSpriteGroup group __attribute__((aligned(16))) = { 0 };
 
-    if (ui_gauge_bss_0048D0E0.tex != 0) {
-        if (ui_gauge_sbss_002020A8.c.a > 0xD0) {
-            ui_gauge_sbss_002020A8.c.a = 0xFF;
+    if (ui_image_sprite.tex != 0) {
+        if (ui_image_color.c.a > 0xD0) {
+            ui_image_color.c.a = 0xFF;
         } else {
-            ui_gauge_sbss_002020A8.c.a += 0x20;
+            ui_image_color.c.a += 0x20;
         }
-        s.count = 1;
-        s.sprites = &ui_gauge_bss_0048D0E0;
-        e->zoom_x = 1.0f;
-        e->zoom_y = 1.0f;
-        ui_gauge_sbss_002020A8.c.r = 0xFF;
-        ui_gauge_sbss_002020A8.c.g = 0xFF;
-        ui_gauge_sbss_002020A8.c.b = 0xFF;
-        e->color.c.r = ui_gauge_sbss_002020A8.c.r;
-        e->color.c.g = ui_gauge_sbss_002020A8.c.g;
-        e->color.c.b = ui_gauge_sbss_002020A8.c.b;
-        e->color.c.a = (ui_gauge_sbss_002020A8.c.a * e->color.c.a) / 128;
-        Ui_DrawElem(e, &s);
+        group.count = 1;
+        group.sprites = &ui_image_sprite;
+        elem->zoom_x = 1.0f;
+        elem->zoom_y = 1.0f;
+        ui_image_color.c.r = 0xFF;
+        ui_image_color.c.g = 0xFF;
+        ui_image_color.c.b = 0xFF;
+        elem->color.c.r = ui_image_color.c.r;
+        elem->color.c.g = ui_image_color.c.g;
+        elem->color.c.b = ui_image_color.c.b;
+        elem->color.c.a = (ui_image_color.c.a * elem->color.c.a) / 128;
+        Ui_DrawElem(elem, &group);
         return;
     }
-    ui_gauge_sbss_002020A8.w = 0;
+    ui_image_color.w = 0;
 }
 
-void Ui_LoadMapSheet(s32 arg0) {
-    s32 temp_s0;
-    u8 temp_a0;
+void Ui_LoadMapSheet(s32 sheet) {
+    MemPoolBlock *image;
 
-    if (arg0 <= 0) {
-        if ((ui_gauge_sbss_002020AC != NULL) &&
-                (((u64)((s64)M2C_FIELD(ui_gauge_sbss_002020AC, u8 *, 8) << 0x3D) >> 0x3F) != 0) &&
-                (ui_gauge_bss_0048D0E0.tex != 0)) {
-            Tex_Release((void *)ui_gauge_bss_0048D0E0.tex);
-            ui_gauge_bss_0048D0E0.tex = 0;
-            ui_gauge_sdata_00201CE8 = -1;
+    if (sheet <= 0) {
+        if ((ui_image_slot != NULL) && ui_image_slot->used && (ui_image_sprite.tex != 0)) {
+            Tex_Release(ui_image_sprite.tex);
+            ui_image_sprite.tex = 0;
+            ui_map_sheet_id = -1;
         }
         return;
     }
-    if (ui_gauge_sdata_00201CE8 != arg0) {
-        if (ui_gauge_sbss_002020AC != NULL &&
-                (((u64)((s64)M2C_FIELD(ui_gauge_sbss_002020AC, u8 *, 8) << 0x3E) >> 0x3F) != 0)) {
+    if (ui_map_sheet_id != sheet) {
+        if (ui_image_slot != NULL && ui_image_slot->loading) {
             return;
         }
-        if ((ui_gauge_sbss_002020AC != NULL) &&
-                (((u64)((s64)M2C_FIELD(ui_gauge_sbss_002020AC, u8 *, 8) << 0x3D) >> 0x3F) != 0) &&
-                (ui_gauge_bss_0048D0E0.tex != 0)) {
-            Tex_Release((void *)ui_gauge_bss_0048D0E0.tex);
-            ui_gauge_bss_0048D0E0.tex = 0;
+        if ((ui_image_slot != NULL) && ui_image_slot->used && (ui_image_sprite.tex != 0)) {
+            Tex_Release(ui_image_sprite.tex);
+            ui_image_sprite.tex = 0;
         }
-        ui_gauge_sdata_00201CE8 = arg0;
-        ui_gauge_sdata_00201CE0 = -1;
-        ui_gauge_sdata_00201CDC = -1;
-        ui_gauge_sdata_00201CE4 = -1;
+        ui_map_sheet_id = sheet;
+        ui_char_image_id = -1;
+        ui_item_image_id = -1;
+        ui_area_image_id = -1;
         {
-            Byte256 s = { 0 };
+            char path[0x100] = { 0 };
 
-            sprintf(s.b, "mapsheet/ms%04d.tdc", ui_gauge_sdata_00201CE8);
-            ui_gauge_sbss_002020AC =
-                    (O_Ui_LoadItemImageSmall *)ImageLoader_Request((void *)(s.b), (s32)(0xA));
-            ui_gauge_bss_0048D0E0.rect[0] = 0.0f;
-            ui_gauge_bss_0048D0E0.rect[1] = 0.0f;
-            ui_gauge_sbss_002020A8.w = 0;
-            ui_gauge_bss_0048D0E0.rect[2] = 256.0f;
-            ui_gauge_bss_0048D0E0.rect[3] = 256.0f;
-            ui_gauge_bss_0048D0E0.uv.v[0] = 0.0f;
-            ui_gauge_bss_0048D0E0.uv.v[1] = 0.0f;
-            ui_gauge_bss_0048D0E0.uv.v[2] = 256.0f;
-            ui_gauge_bss_0048D0E0.uv.v[3] = 256.0f;
+            sprintf(path, "mapsheet/ms%04d.tdc", ui_map_sheet_id);
+            ui_image_slot = ImageLoader_Request(path, 10);
+            ui_image_sprite.rect[0] = 0.0f;
+            ui_image_sprite.rect[1] = 0.0f;
+            ui_image_color.w = 0;
+            ui_image_sprite.rect[2] = 256.0f;
+            ui_image_sprite.rect[3] = 256.0f;
+            ui_image_sprite.uv.v[0] = 0.0f;
+            ui_image_sprite.uv.v[1] = 0.0f;
+            ui_image_sprite.uv.v[2] = 256.0f;
+            ui_image_sprite.uv.v[3] = 256.0f;
         }
     }
     {
         u8 name[16];
 
-        if (ui_gauge_sbss_002020AC != NULL) {
-            temp_a0 = M2C_FIELD(ui_gauge_sbss_002020AC, u8 *, 8);
-            if ((((u64)((s64)temp_a0 << 0x3E) >> 0x3F) == 0) &&
-                    (((u64)((s64)temp_a0 << 0x3D) >> 0x3F) == 0) && (temp_a0 & 1)) {
-                sprintf(name, "ms%04d", ui_gauge_sdata_00201CE8);
-                temp_s0 = M2C_FIELD(ui_gauge_sbss_002020AC, s32 *, 0);
-                if (temp_s0 != 0) {
-                    ui_gauge_bss_0048D0E0.tex = (s32)Tex_Find(Tex_HashName(name), temp_s0);
-                    ((BF_Ui_DrawGauge *)(ui_gauge_sbss_002020AC + 8))->c = 1;
+        if (ui_image_slot != NULL) {
+            if (!ui_image_slot->loading && !ui_image_slot->used && ui_image_slot->ready) {
+                sprintf(name, "ms%04d", ui_map_sheet_id);
+                image = ui_image_slot->image;
+                if (image != 0) {
+                    ui_image_sprite.tex = Tex_Find(Tex_HashName(name), image);
+                    ui_image_slot->used = 1;
                 }
             }
         }
     }
 }
 
-void Ui_LoadAreaImage(s32 arg0) {
-    s32 temp_s0;
-    u8 temp_a0;
+void Ui_LoadAreaImage(s32 area) {
+    MemPoolBlock *image;
 
-    if (arg0 <= 0) {
-        if ((ui_gauge_sbss_002020AC != NULL) &&
-                (((u64)((s64)M2C_FIELD(ui_gauge_sbss_002020AC, u8 *, 8) << 0x3D) >> 0x3F) != 0) &&
-                (ui_gauge_bss_0048D0E0.tex != 0)) {
-            Tex_Release((void *)ui_gauge_bss_0048D0E0.tex);
-            ui_gauge_bss_0048D0E0.tex = 0;
-            ui_gauge_sdata_00201CE4 = -1;
+    if (area <= 0) {
+        if ((ui_image_slot != NULL) && ui_image_slot->used && (ui_image_sprite.tex != 0)) {
+            Tex_Release(ui_image_sprite.tex);
+            ui_image_sprite.tex = 0;
+            ui_area_image_id = -1;
         }
         return;
     }
-    if (ui_gauge_sdata_00201CE4 != arg0) {
-        if (ui_gauge_sbss_002020AC != NULL &&
-                (((u64)((s64)M2C_FIELD(ui_gauge_sbss_002020AC, u8 *, 8) << 0x3E) >> 0x3F) != 0)) {
+    if (ui_area_image_id != area) {
+        if (ui_image_slot != NULL && ui_image_slot->loading) {
             return;
         }
-        if ((ui_gauge_sbss_002020AC != NULL) &&
-                (((u64)((s64)M2C_FIELD(ui_gauge_sbss_002020AC, u8 *, 8) << 0x3D) >> 0x3F) != 0) &&
-                (ui_gauge_bss_0048D0E0.tex != 0)) {
-            Tex_Release((void *)ui_gauge_bss_0048D0E0.tex);
-            ui_gauge_bss_0048D0E0.tex = 0;
+        if ((ui_image_slot != NULL) && ui_image_slot->used && (ui_image_sprite.tex != 0)) {
+            Tex_Release(ui_image_sprite.tex);
+            ui_image_sprite.tex = 0;
         }
-        ui_gauge_sdata_00201CE4 = arg0;
-        ui_gauge_sdata_00201CE0 = -1;
-        ui_gauge_sdata_00201CDC = -1;
-        ui_gauge_sdata_00201CE8 = -1;
+        ui_area_image_id = area;
+        ui_char_image_id = -1;
+        ui_item_image_id = -1;
+        ui_map_sheet_id = -1;
         {
-            Byte256 s = { 0 };
+            char path[0x100] = { 0 };
 
-            sprintf(s.b, "area/m%04d.tdc", ui_gauge_sdata_00201CE4);
-            ui_gauge_sbss_002020AC =
-                    (O_Ui_LoadItemImageSmall *)ImageLoader_Request((void *)(s.b), (s32)(0xA));
-            ui_gauge_bss_0048D0E0.rect[0] = 0.0f;
-            ui_gauge_bss_0048D0E0.rect[1] = 0.0f;
-            ui_gauge_sbss_002020A8.w = 0;
-            ui_gauge_bss_0048D0E0.rect[2] = 128.0f;
-            ui_gauge_bss_0048D0E0.rect[3] = 128.0f;
-            ui_gauge_bss_0048D0E0.uv.v[0] = 0.0f;
-            ui_gauge_bss_0048D0E0.uv.v[1] = 0.0f;
-            ui_gauge_bss_0048D0E0.uv.v[2] = 128.0f;
-            ui_gauge_bss_0048D0E0.uv.v[3] = 128.0f;
+            sprintf(path, "area/m%04d.tdc", ui_area_image_id);
+            ui_image_slot = ImageLoader_Request(path, 10);
+            ui_image_sprite.rect[0] = 0.0f;
+            ui_image_sprite.rect[1] = 0.0f;
+            ui_image_color.w = 0;
+            ui_image_sprite.rect[2] = 128.0f;
+            ui_image_sprite.rect[3] = 128.0f;
+            ui_image_sprite.uv.v[0] = 0.0f;
+            ui_image_sprite.uv.v[1] = 0.0f;
+            ui_image_sprite.uv.v[2] = 128.0f;
+            ui_image_sprite.uv.v[3] = 128.0f;
         }
     }
     {
         u8 name[16];
 
-        if (ui_gauge_sbss_002020AC != NULL) {
-            temp_a0 = M2C_FIELD(ui_gauge_sbss_002020AC, u8 *, 8);
-            if ((((u64)((s64)temp_a0 << 0x3E) >> 0x3F) == 0) &&
-                    (((u64)((s64)temp_a0 << 0x3D) >> 0x3F) == 0) && (temp_a0 & 1)) {
-                sprintf(name, "m%04d", ui_gauge_sdata_00201CE4);
-                temp_s0 = M2C_FIELD(ui_gauge_sbss_002020AC, s32 *, 0);
-                if (temp_s0 != 0) {
-                    ui_gauge_bss_0048D0E0.tex = (s32)Tex_Find(Tex_HashName(name), temp_s0);
-                    ((BF_Ui_DrawGauge *)(ui_gauge_sbss_002020AC + 8))->c = 1;
+        if (ui_image_slot != NULL) {
+            if (!ui_image_slot->loading && !ui_image_slot->used && ui_image_slot->ready) {
+                sprintf(name, "m%04d", ui_area_image_id);
+                image = ui_image_slot->image;
+                if (image != 0) {
+                    ui_image_sprite.tex = Tex_Find(Tex_HashName(name), image);
+                    ui_image_slot->used = 1;
                 }
             }
         }
@@ -422,118 +421,105 @@ void Ui_LoadAreaImage(s32 arg0) {
 }
 
 void Ui_LoadCharImage(s32 id) {
-    s32 r;
+    MemPoolBlock *image;
 
     if (id == -1 || id == 0) {
-        if (((Res *)ui_gauge_sbss_002020AC) && ((Res *)ui_gauge_sbss_002020AC)->f8.f.b2 &&
-                ui_gauge_bss_0048D0E0.tex) {
-            Tex_Release((void *)ui_gauge_bss_0048D0E0.tex);
-            ui_gauge_bss_0048D0E0.tex = 0;
-            ui_gauge_sdata_00201CE0 = -1;
+        if (ui_image_slot && ui_image_slot->used && ui_image_sprite.tex) {
+            Tex_Release(ui_image_sprite.tex);
+            ui_image_sprite.tex = 0;
+            ui_char_image_id = -1;
         }
         return;
     }
-    if (ui_gauge_sdata_00201CE0 != id) {
-        if (((Res *)ui_gauge_sbss_002020AC) && ((Res *)ui_gauge_sbss_002020AC)->f8.f.b1) {
+    if (ui_char_image_id != id) {
+        if (ui_image_slot && ui_image_slot->loading) {
             return;
         }
-        if (((Res *)ui_gauge_sbss_002020AC) && ((Res *)ui_gauge_sbss_002020AC)->f8.f.b2 &&
-                ui_gauge_bss_0048D0E0.tex) {
-            Tex_Release((void *)ui_gauge_bss_0048D0E0.tex);
-            ui_gauge_bss_0048D0E0.tex = 0;
+        if (ui_image_slot && ui_image_slot->used && ui_image_sprite.tex) {
+            Tex_Release(ui_image_sprite.tex);
+            ui_image_sprite.tex = 0;
         }
-        ui_gauge_sdata_00201CE0 = id;
-        ui_gauge_sdata_00201CE4 = -1;
-        ui_gauge_sdata_00201CDC = -1;
-        ui_gauge_sdata_00201CE8 = -1;
+        ui_char_image_id = id;
+        ui_area_image_id = -1;
+        ui_item_image_id = -1;
+        ui_map_sheet_id = -1;
         {
-            s8 buf[0x100] = { 0 };
+            s8 path[0x100] = { 0 };
 
-            sprintf(buf, ("chrimg/cimg%04d.tdc"), ui_gauge_sdata_00201CE0);
-            ((Res *)ui_gauge_sbss_002020AC) =
-                    (O_Ui_LoadItemImageSmall *)ImageLoader_Request((void *)(buf), (s32)(10));
-            ui_gauge_bss_0048D0E0.rect[0] = 0.0f;
-            ui_gauge_bss_0048D0E0.rect[1] = 0.0f;
-            ui_gauge_sbss_002020A8.w = 0;
-            ui_gauge_bss_0048D0E0.rect[2] = 128.0f;
-            ui_gauge_bss_0048D0E0.rect[3] = 128.0f;
-            ui_gauge_bss_0048D0E0.uv.v[0] = 0.0f;
-            ui_gauge_bss_0048D0E0.uv.v[1] = 0.0f;
-            ui_gauge_bss_0048D0E0.uv.v[2] = 128.0f;
-            ui_gauge_bss_0048D0E0.uv.v[3] = 128.0f;
+            sprintf(path, ("chrimg/cimg%04d.tdc"), ui_char_image_id);
+            ui_image_slot = ImageLoader_Request((char *)path, 10);
+            ui_image_sprite.rect[0] = 0.0f;
+            ui_image_sprite.rect[1] = 0.0f;
+            ui_image_color.w = 0;
+            ui_image_sprite.rect[2] = 128.0f;
+            ui_image_sprite.rect[3] = 128.0f;
+            ui_image_sprite.uv.v[0] = 0.0f;
+            ui_image_sprite.uv.v[1] = 0.0f;
+            ui_image_sprite.uv.v[2] = 128.0f;
+            ui_image_sprite.uv.v[3] = 128.0f;
         }
     }
-    if (((Res *)ui_gauge_sbss_002020AC) && !((Res *)ui_gauge_sbss_002020AC)->f8.f.b1 &&
-            !((Res *)ui_gauge_sbss_002020AC)->f8.f.b2 && ((Res *)ui_gauge_sbss_002020AC)->f8.f.b0) {
+    if (ui_image_slot && !ui_image_slot->loading && !ui_image_slot->used && ui_image_slot->ready) {
         s8 name[16];
 
-        sprintf(name, ("cimg%04d"), ui_gauge_sdata_00201CE0);
-        r = ((Res *)ui_gauge_sbss_002020AC)->x0;
-        if (r) {
-            ui_gauge_bss_0048D0E0.tex = (s32)Tex_Find(Tex_HashName(name), r);
-            ((Res *)ui_gauge_sbss_002020AC)->f8.f.b2 = 1;
+        sprintf(name, ("cimg%04d"), ui_char_image_id);
+        image = ui_image_slot->image;
+        if (image) {
+            ui_image_sprite.tex = Tex_Find(Tex_HashName(name), image);
+            ui_image_slot->used = 1;
         }
     }
 }
 
-void Ui_LoadItemImage(s32 arg0) {
-    s32 temp_s0;
-    u8 temp_a0;
+void Ui_LoadItemImage(s32 id) {
+    MemPoolBlock *image;
 
-    if (arg0 == -1 || arg0 == 0) {
-        if ((ui_gauge_sbss_002020AC != NULL) &&
-                (((u64)((s64)M2C_FIELD(ui_gauge_sbss_002020AC, u8 *, 8) << 0x3D) >> 0x3F) != 0) &&
-                (ui_gauge_bss_0048D0E0.tex != 0)) {
-            Tex_Release((void *)ui_gauge_bss_0048D0E0.tex);
-            ui_gauge_bss_0048D0E0.tex = 0;
-            ui_gauge_sdata_00201CDC = -1;
+    if (id == -1 || id == 0) {
+        if ((ui_image_slot != NULL) && ui_image_slot->used && (ui_image_sprite.tex != 0)) {
+            Tex_Release(ui_image_sprite.tex);
+            ui_image_sprite.tex = 0;
+            ui_item_image_id = -1;
         }
         return;
     }
-    if (ui_gauge_sdata_00201CDC != arg0) {
-        if (ui_gauge_sbss_002020AC != NULL &&
-                (((u64)((s64)M2C_FIELD(ui_gauge_sbss_002020AC, u8 *, 8) << 0x3E) >> 0x3F) != 0)) {
+    if (ui_item_image_id != id) {
+        if (ui_image_slot != NULL && ui_image_slot->loading) {
             return;
         }
-        if ((ui_gauge_sbss_002020AC != NULL) &&
-                (((u64)((s64)M2C_FIELD(ui_gauge_sbss_002020AC, u8 *, 8) << 0x3D) >> 0x3F) != 0) &&
-                (ui_gauge_bss_0048D0E0.tex != 0)) {
-            Tex_Release((void *)ui_gauge_bss_0048D0E0.tex);
-            ui_gauge_bss_0048D0E0.tex = 0;
+        if ((ui_image_slot != NULL) && ui_image_slot->used && (ui_image_sprite.tex != 0)) {
+            Tex_Release(ui_image_sprite.tex);
+            ui_image_sprite.tex = 0;
         }
-        ui_gauge_sdata_00201CDC = arg0;
-        ui_gauge_sdata_00201CE4 = -1;
-        ui_gauge_sdata_00201CE0 = -1;
-        ui_gauge_sdata_00201CE8 = -1;
+        ui_item_image_id = id;
+        ui_area_image_id = -1;
+        ui_char_image_id = -1;
+        ui_map_sheet_id = -1;
         {
-            Byte256 s = { 0 };
+            char path[0x100] = { 0 };
 
-            sprintf(s.b, "item/img%04d.tdc", ui_gauge_sdata_00201CDC);
-            ui_gauge_sbss_002020AC =
-                    (O_Ui_LoadItemImageSmall *)ImageLoader_Request((void *)(s.b), (s32)(0xA));
-            ui_gauge_bss_0048D0E0.rect[0] = 0.0f;
-            ui_gauge_bss_0048D0E0.rect[1] = 0.0f;
-            ui_gauge_sbss_002020A8.w = 0;
-            ui_gauge_bss_0048D0E0.rect[2] = 128.0f;
-            ui_gauge_bss_0048D0E0.rect[3] = 128.0f;
-            ui_gauge_bss_0048D0E0.uv.v[0] = 0.0f;
-            ui_gauge_bss_0048D0E0.uv.v[1] = 0.0f;
-            ui_gauge_bss_0048D0E0.uv.v[2] = 128.0f;
-            ui_gauge_bss_0048D0E0.uv.v[3] = 128.0f;
+            sprintf(path, "item/img%04d.tdc", ui_item_image_id);
+            ui_image_slot = ImageLoader_Request(path, 10);
+            ui_image_sprite.rect[0] = 0.0f;
+            ui_image_sprite.rect[1] = 0.0f;
+            ui_image_color.w = 0;
+            ui_image_sprite.rect[2] = 128.0f;
+            ui_image_sprite.rect[3] = 128.0f;
+            ui_image_sprite.uv.v[0] = 0.0f;
+            ui_image_sprite.uv.v[1] = 0.0f;
+            ui_image_sprite.uv.v[2] = 128.0f;
+            ui_image_sprite.uv.v[3] = 128.0f;
         }
     }
     {
         u8 name[16];
 
-        if (ui_gauge_sbss_002020AC != NULL) {
-            temp_a0 = M2C_FIELD(ui_gauge_sbss_002020AC, u8 *, 8);
-            if ((((u64)((s64)temp_a0 << 0x3E) >> 0x3F) == 0) &&
-                    (((u64)((s64)temp_a0 << 0x3D) >> 0x3F) == 0) && (temp_a0 & 1)) {
-                sprintf(name, "img%04d", ui_gauge_sdata_00201CDC);
-                temp_s0 = M2C_FIELD(ui_gauge_sbss_002020AC, s32 *, 0);
-                if (temp_s0 != 0) {
-                    ui_gauge_bss_0048D0E0.tex = (s32)Tex_Find(Tex_HashName(name), temp_s0);
-                    ((BF_Ui_DrawGauge *)(ui_gauge_sbss_002020AC + 8))->c = 1;
+        if (ui_image_slot != NULL) {
+            if (!ui_image_slot->loading && !ui_image_slot->used && ui_image_slot->ready) {
+                sprintf(name, "img%04d", ui_item_image_id);
+                image = ui_image_slot->image;
+                if (image != 0) {
+                    ui_image_sprite.tex = Tex_Find(Tex_HashName(name), image);
+                    ui_image_slot->used = 1;
                 }
             }
         }
@@ -541,108 +527,101 @@ void Ui_LoadItemImage(s32 arg0) {
 }
 
 s32 Ui_IsImageLoading(void) {
-    if (((Res *)ui_gauge_sbss_002020AC) == NULL) {
+    if (ui_image_slot == NULL) {
         return 0;
     }
     goto test;
 one:
     return 1;
 test:
-    if (((Res *)ui_gauge_sbss_002020AC)->f8.f.b1) {
+    if (ui_image_slot->loading) {
         goto one;
     }
-    ui_gauge_sdata_00201CDC = -1;
-    ui_gauge_sdata_00201CE0 = -1;
-    ui_gauge_sdata_00201CE4 = -1;
-    ui_gauge_sdata_00201CE8 = -1;
+    ui_item_image_id = -1;
+    ui_char_image_id = -1;
+    ui_area_image_id = -1;
+    ui_map_sheet_id = -1;
     return 0;
 }
 
-void Menu_DrawRingA(s32 a0, f32 ang) {
+void Menu_DrawItemStatsRing(s32 item_id, f32 angle) {
     u32 i;
-    UiList *l;
-    UiSpriteGroup *t;
-    UiElem o;
+    UiList *list;
+    UiSpriteGroup *groups;
+    UiElem elem;
 
-    l = MenuLayout_Get(2)->lists[5];
-    t = MenuLayout_GetGroups(2);
-    Menu_DrawBackground(0);
-    for (i = 0; i < l->count; i++) {
-        o = l->elems[i];
+    list = MenuLayout_Get(2)->lists[5];
+    groups = MenuLayout_GetGroups(2);
+    Text_DrawGlyphs(0);
+    for (i = 0; i < list->count; i++) {
+        elem = list->elems[i];
         {
-            Rec8b c = { 0 };
-            f32 d, dx, dz, a, r;
+            VecXZ center = { 0 };
+            f32 dist, dx, dz, elem_ang, turned;
             f32 ox, oz;
             f32 fx, fz;
 
-            c.x = 735.0f;
-            c.z = 129.0f;
-            fx = o.x;
-            fz = o.y;
+            center.x = 735.0f;
+            center.z = 129.0f;
+            fx = elem.x;
+            fz = elem.y;
             ox = fx - 735.0f;
             oz = fz - 129.0f;
-            d = sqrtf(ox * ox + oz * oz);
-            dx = fx - c.x;
-            dz = fz - c.z;
+            dist = sqrtf(ox * ox + oz * oz);
+            dx = fx - center.x;
+            dz = fz - center.z;
             if (dx == 0.0f) {
-                a = 0.0f;
+                elem_ang = 0.0f;
             } else {
-                a = atanf(dx / dz);
+                elem_ang = atanf(dx / dz);
             }
             if (dz < 0.0f) {
-                a += 3.141592f;
+                elem_ang += 3.141592f;
             }
-            r = a + ang;
-            o.x = 735.0f + d * sinf(r);
-            o.y = 129.0f + d * cosf(r);
+            turned = elem_ang + angle;
+            elem.x = 735.0f + dist * sinf(turned);
+            elem.y = 129.0f + dist * cosf(turned);
         }
-        Ui_DrawList(&o, &t[l->elems[i].group], MenuProc_DrawItemStats, a0);
+        Ui_DrawList(&elem, &groups[list->elems[i].group], MenuProc_DrawItemStats, item_id);
     }
 }
 
-extern s8 ui_gauge_bss_0048D0A0[0x30];
-extern f32 ui_gauge_bss_0048D0CC[];
-extern f32 ui_gauge_bss_0048D0D0[0x4];
-extern s32 ui_gauge_bss_0048D0DC[];
-extern f32 ui_gauge_bss_0048D0B4[];
-extern f32 D_0048D0B8[];
-
-static inline void txt_MenuProc_DrawItemStats(s8 *s, f32 x, f32 y, UiColor *c, TextParam *t) {
-    if (s == 0) {
+static inline void MenuProc_DrawStatText(s8 *str, f32 x, f32 y, UiColor *col, TextParam *param) {
+    if (str == 0) {
         return;
     }
-    TextParam_Init(t, s, strlen(s));
-    t->width_scale = 1.0f;
-    t->align = 0;
-    t->scale = 0.9f;
-    t->fade_time = 4096.0f;
-    t->x = x;
-    t->y = y;
-    Text_Render(t, *c);
+    TextParam_Init(param, str, strlen(str));
+    param->width_scale = 1.0f;
+    param->align = 0;
+    param->scale = 0.9f;
+    param->fade_time = 4096.0f;
+    param->x = x;
+    param->y = y;
+    Text_Render(param, *col);
 }
 
-void MenuProc_DrawItemStats(UiSpriteDraw *o, s32 a1, u32 mode, s32 id) {
-    UiXform buf;
-    TextParam t1;
-    TextParam t2;
-    TextParam t3;
-    UiColor c1;
-    UiColor c3;
-    UiColor c2;
-    UiSprite *r;
-    ItemDefinition *e;
+static void MenuProc_DrawItemStats(UiSpriteDraw *s, s32 elem_id, u32 mode, s32 id) {
+    Mtx2 m;
+    TextParam dur_param;
+    TextParam max_param;
+    TextParam weight_param;
+    UiColor dur_col;
+    UiColor weight_col;
+    UiColor max_col;
+    UiSprite *sprite;
+    ItemDefinition *item;
     s32 k;
 
-    buf = menu_proc_draw_item_stats_data_001F2720;
+    m = ui_gauge_data_001F2720;
     if (mode < 600) {
-        buf.x = o->x;
-        buf.y = o->y;
+        m.x = s->x;
+        m.y = s->y;
         if (mode == 0) {
-            o->color.b[0] = 0x40;
-            o->color.b[1] = 0x40;
-            o->color.b[2] = 0x40;
+            s->color.b[0] = 0x40;
+            s->color.b[1] = 0x40;
+            s->color.b[2] = 0x40;
         }
-        Ui_DrawSprite(o->tex, &o->rect, &o->uv, &o->color, &buf, mode);
+        Ui_DrawSprite(s->tex, s->rect.f, s->uv.v, &s->color, &m, mode);
         return;
     }
     switch (mode) {
@@ -651,158 +630,157 @@ void MenuProc_DrawItemStats(UiSpriteDraw *o, s32 a1, u32 mode, s32 id) {
     case 0x25A:
         break;
     case 0x25B:
-        r = &MenuLayout_GetGroups(0)[10].sprites[16];
-        buf.x = o->left;
-        buf.y = o->top;
-        Ui_DrawSprite(r->tex, r->rect, r->uv.v, &o->color.b[0], &buf, 0);
+        sprite = &MenuLayout_GetGroups(0)[10].sprites[16];
+        m.x = s->left;
+        m.y = s->top;
+        Ui_DrawSprite(sprite->tex, sprite->rect, sprite->uv.v, &s->color, &m, 0);
         break;
     case 0x25C:
-        r = &MenuLayout_GetGroups(0)[11].sprites[16];
-        buf.x = o->left;
-        buf.y = o->top;
-        Ui_DrawSprite(r->tex, r->rect, r->uv.v, &o->color.b[0], &buf, 0);
+        sprite = &MenuLayout_GetGroups(0)[11].sprites[16];
+        m.x = s->left;
+        m.y = s->top;
+        Ui_DrawSprite(sprite->tex, sprite->rect, sprite->uv.v, &s->color, &m, 0);
         break;
     case 0x25D:
         if (id > 0) {
-            Item_GetDurability(id);
+            Item_GetMaxDurability(id);
             (u8 *)Inventory_GetEntry(id);
-            if (Item_GetStatValue(id, 0)) {
-                c1.w = 0x80404080;
+            if (Item_IsDurabilityLow(id, 0)) {
+                dur_col.w = 0x80404080;
             } else {
-                c1.w = 0x80808080;
+                dur_col.w = 0x80808080;
             }
-            sprintf(ui_gauge_bss_0048CE40, ("%3d"), Inventory_GetEntry(id)->durability);
+            sprintf(menu_text_buf, ("%3d"), Inventory_GetEntry(id)->durability);
             k = (s16)id;
             if (Item_GetCategory(k) == 0) {
-                strcpy(ui_gauge_bss_0048CE40, ("---"));
+                strcpy(menu_text_buf, ("---"));
             } else if (Item_GetCategory(k) == 1) {
                 switch (Item_GetTable()[id].type) {
                 case 5:
                 case 6:
-                    strcpy(ui_gauge_bss_0048CE40, ("---"));
+                    strcpy(menu_text_buf, ("---"));
                 }
             }
-            txt_MenuProc_DrawItemStats(ui_gauge_bss_0048CE40, o->left, o->top, &c1, &t1);
+            MenuProc_DrawStatText(menu_text_buf, s->left, s->top, &dur_col, &dur_param);
         }
         break;
     case 0x25E:
         if (id > 0) {
-            k = Item_GetDurability(id);
-            c2.w = 0x80808080;
+            k = Item_GetMaxDurability(id);
+            max_col.w = 0x80808080;
             if (k == 0) {
-                strcpy(ui_gauge_bss_0048CE40, ("/---"));
+                strcpy(menu_text_buf, ("/---"));
             } else {
-                sprintf(ui_gauge_bss_0048CE40, ("/%3d"), k);
+                sprintf(menu_text_buf, ("/%3d"), k);
             }
-            txt_MenuProc_DrawItemStats(ui_gauge_bss_0048CE40, o->left, o->top, &c2, &t2);
+            MenuProc_DrawStatText(menu_text_buf, s->left, s->top, &max_col, &max_param);
         }
         break;
     case 0x25F:
-        r = &MenuLayout_GetGroups(0)[10].sprites[17];
-        buf.x = o->left;
-        buf.y = o->top;
-        Ui_DrawSprite(r->tex, r->rect, r->uv.v, &o->color.b[0], &buf, 0);
+        sprite = &MenuLayout_GetGroups(0)[10].sprites[17];
+        m.x = s->left;
+        m.y = s->top;
+        Ui_DrawSprite(sprite->tex, sprite->rect, sprite->uv.v, &s->color, &m, 0);
         break;
     case 0x260:
-        r = &MenuLayout_GetGroups(0)[11].sprites[17];
-        buf.x = o->left;
-        buf.y = o->top;
-        Ui_DrawSprite(r->tex, r->rect, r->uv.v, &o->color.b[0], &buf, 0);
+        sprite = &MenuLayout_GetGroups(0)[11].sprites[17];
+        m.x = s->left;
+        m.y = s->top;
+        Ui_DrawSprite(sprite->tex, sprite->rect, sprite->uv.v, &s->color, &m, 0);
         break;
     case 0x261:
         if (id > 0) {
-            e = &Item_GetTable()[id];
-            c3.w = 0x80808080;
-            /* float to double: an fptodp call generated with stale argument
-             * registers (tools/mwcc_state.py, config/game_cflags.txt) */
-            sprintf(ui_gauge_bss_0048CE40, ("%3.1f"), e->weight / 10.0f);
-            txt_MenuProc_DrawItemStats(ui_gauge_bss_0048CE40, o->left, o->top, &c3, &t3);
+            item = &Item_GetTable()[id];
+            weight_col.w = 0x80808080;
+            /* The float to double conversion needs the fptodp state of config/game_cflags.txt. */
+            sprintf(menu_text_buf, ("%3.1f"), item->weight / 10.0f);
+            MenuProc_DrawStatText(menu_text_buf, s->left, s->top, &weight_col, &weight_param);
         }
         break;
     case 0x2711:
-        ui_gauge_bss_0048D0CC[0] = o->left;
-        ui_gauge_bss_0048D0D0[0] = o->top;
-        ui_gauge_bss_0048D0B4[0] = 1.0f;
-        D_0048D0B8[0] = 1.0f;
-        ui_gauge_bss_0048D0DC[0] = 0x80FFFFFF;
-        Ui_DrawWindow(ui_gauge_bss_0048D0A0);
+        menu_image_elem.x = s->left;
+        menu_image_elem.y = s->top;
+        menu_image_elem.scale_x = 1.0f;
+        menu_image_elem.scale_y = 1.0f;
+        menu_image_elem.color.w = 0x80FFFFFF;
+        Ui_DrawImage(&menu_image_elem);
         break;
     }
 }
 
-s32 Item_GetDurability(s32 a) {
-    s32 r = 0;
-    ItemDefinition *e = Item_GetTable() + a;
+s32 Item_GetMaxDurability(s32 id) {
+    s32 max = 0;
+    ItemDefinition *item = Item_GetTable() + id;
 
-    if (e == NULL || a == -1) {
+    if (item == NULL || id == -1) {
         return -1;
     }
-    if (e->category == 1) {
-        switch (e->type) {
+    if (item->category == 1) {
+        switch (item->type) {
         case 5:
         case 6:
-            r = 0;
+            max = 0;
             break;
         default:
-            r = e->max_durability;
+            max = item->max_durability;
             break;
         }
-    } else if (e->category == 2) {
-        r = e->max_durability;
+    } else if (item->category == 2) {
+        max = item->max_durability;
     }
-    return r;
+    return max;
 }
 
-void Menu_DrawRingB(s8 *a0_in, f32 ang) {
-    s32 a0 = (s32)a0_in;
+void Menu_DrawItemImageRing(s8 *arg_in, f32 angle) {
+    s32 arg = (s32)arg_in;
     u32 i;
-    UiList *l;
-    UiSpriteGroup *t;
-    UiElem o;
-    f32 v;
+    UiList *list;
+    UiSpriteGroup *groups;
+    UiElem elem;
+    f32 speed;
 
-    l = MenuLayout_Get(2)->lists[4];
-    t = MenuLayout_GetGroups(2);
-    Menu_DrawBackground(0);
-    for (i = 0; i < l->count; i++) {
-        o = l->elems[i];
+    list = MenuLayout_Get(2)->lists[4];
+    groups = MenuLayout_GetGroups(2);
+    Text_DrawGlyphs(0);
+    for (i = 0; i < list->count; i++) {
+        elem = list->elems[i];
         {
-            Rec8b c = { 0 };
-            f32 d, dx, dz, a, r;
+            VecXZ center = { 0 };
+            f32 dist, dx, dz, elem_ang, turned;
             f32 ox, oz;
             f32 fx, fz;
 
-            c.x = 108.0f;
-            c.z = 72.0f;
-            fx = o.x;
-            fz = o.y;
+            center.x = 108.0f;
+            center.z = 72.0f;
+            fx = elem.x;
+            fz = elem.y;
             ox = fx - 108.0f;
             oz = fz - 72.0f;
-            d = sqrtf(ox * ox + oz * oz);
-            dx = fx - c.x;
-            dz = fz - c.z;
+            dist = sqrtf(ox * ox + oz * oz);
+            dx = fx - center.x;
+            dz = fz - center.z;
             if (dx == 0.0f) {
-                a = 0.0f;
+                elem_ang = 0.0f;
             } else {
-                a = atanf(dx / dz);
+                elem_ang = atanf(dx / dz);
             }
             if (dz < 0.0f) {
-                a += 3.141592f;
+                elem_ang += 3.141592f;
             }
-            r = a + ang;
-            o.x = 108.0f + d * sinf(r);
-            o.y = 72.0f + d * cosf(r);
+            turned = elem_ang + angle;
+            elem.x = 108.0f + dist * sinf(turned);
+            elem.y = 72.0f + dist * cosf(turned);
         }
-        Ui_DrawList(&o, &t[l->elems[i].group], MenuProc_DrawScrolled, a0);
+        Ui_DrawList(&elem, &groups[list->elems[i].group], MenuProc_DrawItemImage, arg);
     }
-    Ui_BeginSprites();
+    Ui_FlushSprites();
     GsPkt_BeginAD();
     GsPkt_SetReg(0x42, 0x48);
     GsPkt_Flush();
     MenuLayout_GetGroups(0);
-    v = ui_gauge_sbss_0020208C;
-    ui_gauge_sbss_00202088 += v;
-    ui_gauge_sbss_0020208C = v - (v - (v - 1.0f) / 10.0f);
+    speed = ui_gauge_sbss_0020208C;
+    ui_gauge_sbss_00202088 += speed;
+    ui_gauge_sbss_0020208C = speed - (speed - (speed - 1.0f) / 10.0f);
     ui_gauge_sbss_00202090 = Approachf(ui_gauge_sbss_00202090, ui_gauge_sbss_002020BC, 10.0f);
     ui_gauge_sbss_00202094 = Approachf(ui_gauge_sbss_00202094, ui_gauge_sbss_002020B8, 10.0f);
     if (!(fabsf(ui_gauge_sbss_002020BC - ui_gauge_sbss_00202090) <= 5.0f)) {
@@ -814,20 +792,20 @@ void Menu_DrawRingB(s8 *a0_in, f32 ang) {
     ui_gauge_sbss_0020209C = Approachf(ui_gauge_sbss_0020209C, ui_gauge_sbss_002020B0, 10.0f);
     cosf(3.14f + ui_gauge_sbss_00202088);
     sinf(3.14f + ui_gauge_sbss_00202088);
-    Ui_BeginSprites();
+    Ui_FlushSprites();
     GsPkt_BeginAD();
     GsPkt_SetReg(0x42, 0x44);
     GsPkt_Flush();
 }
 
-void MenuProc_DrawScrolled(UiSpriteDraw *a0, s32 a1, u32 n) {
-    if (n >= 500) {
-        ui_gauge_bss_0048D060.x = a0->left;
-        ui_gauge_bss_0048D060.y = a0->top;
-        ui_gauge_bss_0048D060.scale_x = 1.0f;
-        ui_gauge_bss_0048D060.scale_y = 1.0f;
-        ui_gauge_bss_0048D060.color.w = 0x80FFFFFF;
-        switch (n - 500) {
+static void MenuProc_DrawItemImage(UiSpriteDraw *s, s32 id, u32 mode) {
+    if (mode >= 500) {
+        menu_item_image_elem.x = s->left;
+        menu_item_image_elem.y = s->top;
+        menu_item_image_elem.scale_x = 1.0f;
+        menu_item_image_elem.scale_y = 1.0f;
+        menu_item_image_elem.color.w = 0x80FFFFFF;
+        switch (mode - 500) {
         case 0:
         case 1:
         case 2:
@@ -839,106 +817,106 @@ void MenuProc_DrawScrolled(UiSpriteDraw *a0, s32 a1, u32 n) {
         case 7:
         case 8:
         case 9:
-            ui_gauge_bss_0048D060.x = 3.0f + a0->left;
-            ui_gauge_bss_0048D060.y = 3.0f + a0->top;
+            menu_item_image_elem.x = 3.0f + s->left;
+            menu_item_image_elem.y = 3.0f + s->top;
             break;
         }
-        if (n > 1000) {
-            Ui_DrawElemAt(&ui_gauge_bss_0048D060, n - 1500, 1);
+        if (mode > 1000) {
+            Ui_DrawItemImageSmall(&menu_item_image_elem, mode - 1500, 1);
         } else {
-            Ui_DrawElemAt(&ui_gauge_bss_0048D060, n - 500, 0);
+            Ui_DrawItemImageSmall(&menu_item_image_elem, mode - 500, 0);
         }
     }
 }
 
-void Menu_DrawRingC(s32 a0, f32 ang) {
+void Menu_DrawSlotCursorRing(s32 slot, f32 angle) {
     u32 i;
-    UiList *l;
-    UiSpriteGroup *t;
-    UiElem o;
+    UiList *list;
+    UiSpriteGroup *groups;
+    UiElem elem;
 
-    l = MenuLayout_Get(2)->lists[4];
-    t = MenuLayout_GetGroups(2);
-    Menu_DrawBackground(0);
-    for (i = 0; i < l->count; i++) {
-        o = l->elems[i];
+    list = MenuLayout_Get(2)->lists[4];
+    groups = MenuLayout_GetGroups(2);
+    Text_DrawGlyphs(0);
+    for (i = 0; i < list->count; i++) {
+        elem = list->elems[i];
         {
-            Rec8b c = { 0 };
-            f32 d, dx, dz, a, r;
+            VecXZ center = { 0 };
+            f32 dist, dx, dz, elem_ang, turned;
             f32 ox, oz;
             f32 fx, fz;
 
-            c.x = 108.0f;
-            c.z = 72.0f;
-            fx = o.x;
-            fz = o.y;
+            center.x = 108.0f;
+            center.z = 72.0f;
+            fx = elem.x;
+            fz = elem.y;
             ox = fx - 108.0f;
             oz = fz - 72.0f;
-            d = sqrtf(ox * ox + oz * oz);
-            dx = fx - c.x;
-            dz = fz - c.z;
+            dist = sqrtf(ox * ox + oz * oz);
+            dx = fx - center.x;
+            dz = fz - center.z;
             if (dx == 0.0f) {
-                a = 0.0f;
+                elem_ang = 0.0f;
             } else {
-                a = atanf(dx / dz);
+                elem_ang = atanf(dx / dz);
             }
             if (dz < 0.0f) {
-                a += 3.141592f;
+                elem_ang += 3.141592f;
             }
-            r = a + ang;
-            o.x = 108.0f + d * sinf(r);
-            o.y = 72.0f + d * cosf(r);
+            turned = elem_ang + angle;
+            elem.x = 108.0f + dist * sinf(turned);
+            elem.y = 72.0f + dist * cosf(turned);
         }
-        Ui_DrawList(&o, &t[l->elems[i].group], MenuProc_DrawGauge, a0);
+        Ui_DrawList(&elem, &groups[list->elems[i].group], MenuProc_DrawSlotCursor, slot);
     }
 }
 
-static inline void glow(UiSpriteDraw *o, UiSprite *r, UiXform *buf, u32 mode) {
-    s32 k;
+static inline void MenuProc_DrawPulse(UiSpriteDraw *s, UiSprite *sprite, Mtx2 *m, u32 mode) {
+    s32 level;
 
-    buf->x = o->left;
-    buf->y = o->top;
-    buf->m[3] = 1.0f;
-    buf->m[0] = 1.0f;
-    k = 96.0f + fabsf(128.0f * sinf(0.05f * hud_draw_sbss_002020D4));
-    o->color.b[0] = o->color.b[0] * k / 128;
-    o->color.b[1] = o->color.b[1] * k / 128;
-    o->color.b[2] = o->color.b[2] * k / 128;
-    Ui_DrawSprite(r->tex, r->rect, r->uv.v, &o->color.b[0], buf, mode);
+    m->x = s->left;
+    m->y = s->top;
+    m->m[3] = 1.0f;
+    m->m[0] = 1.0f;
+    level = 96.0f + fabsf(128.0f * sinf(0.05f * ui_clock));
+    s->color.b[0] = s->color.b[0] * level / 128;
+    s->color.b[1] = s->color.b[1] * level / 128;
+    s->color.b[2] = s->color.b[2] * level / 128;
+    Ui_DrawSprite(sprite->tex, sprite->rect, sprite->uv.v, &s->color, m, mode);
 }
 
-void MenuProc_DrawGauge(UiSpriteDraw *o, s32 a1, u32 mode, u32 a3) {
-    UiXform buf;
-    UiSprite *r;
-    s32 n;
+static void MenuProc_DrawSlotCursor(UiSpriteDraw *s, s32 elem_id, u32 mode, u32 slot) {
+    Mtx2 m;
+    UiSprite *sprite;
+    s32 frame;
 
-    buf = ui_gauge_data_001F2700;
+    m = ui_gauge_data_001F2700;
     ui_gauge_sbss_00202084 += 0.01f;
     if (mode < 2000) {
-        buf.x = o->x;
-        buf.y = o->y;
+        m.x = s->x;
+        m.y = s->y;
         if (mode == 0) {
-            o->color.b[0] = 0x40;
-            o->color.b[1] = 0x40;
-            o->color.b[2] = 0x40;
+            s->color.b[0] = 0x40;
+            s->color.b[1] = 0x40;
+            s->color.b[2] = 0x40;
         }
-        Ui_DrawSprite(o->tex, &o->rect, &o->uv, &o->color, &buf, mode);
+        Ui_DrawSprite(s->tex, s->rect.f, s->uv.v, &s->color, &m, mode);
     }
-    if (a3 == mode - 1500) {
-        ui_gauge_sbss_002020B4 = o->left;
-        ui_gauge_sbss_002020B0 = o->top;
-        r = MenuLayout_GetGroups(0)[15].sprites;
-        glow(o, r, &buf, mode);
+    if (slot == mode - 1500) {
+        ui_gauge_sbss_002020B4 = s->left;
+        ui_gauge_sbss_002020B0 = s->top;
+        sprite = MenuLayout_GetGroups(0)[15].sprites;
+        MenuProc_DrawPulse(s, sprite, &m, mode);
     }
-    if (a3 == mode - 500) {
-        ui_gauge_sbss_002020BC = o->left;
-        ui_gauge_sbss_002020B8 = o->top;
-        if (a3 != 4) {
-            ui_gauge_sbss_002020B4 = o->left;
-            ui_gauge_sbss_002020B0 = o->top;
+    if (slot == mode - 500) {
+        ui_gauge_sbss_002020BC = s->left;
+        ui_gauge_sbss_002020B8 = s->top;
+        if (slot != 4) {
+            ui_gauge_sbss_002020B4 = s->left;
+            ui_gauge_sbss_002020B0 = s->top;
         }
-        n = 0;
-        switch (a3) {
+        frame = 0;
+        switch (slot) {
         case 0:
         case 1:
         case 2:
@@ -954,454 +932,423 @@ void MenuProc_DrawGauge(UiSpriteDraw *o, s32 a1, u32 mode, u32 a3) {
         case 7:
         case 8:
         case 9:
-            n = 1;
+            frame = 1;
             break;
         }
-        r = MenuLayout_GetGroups(0)[15].sprites + n;
-        glow(o, r, &buf, mode);
+        sprite = MenuLayout_GetGroups(0)[15].sprites + frame;
+        MenuProc_DrawPulse(s, sprite, &m, mode);
     }
 }
 
-void Menu_DrawFrame(s32 a0, s32 a1, s32 a2, f32 f) {
-    UiElem el;
-    Qword v;
+void Menu_DrawFrame(f32 slide, s32 first, s32 last, s32 row) {
+    UiElem elem;
+    Qword track;
     u32 i;
     UiList *list;
-    UiSpriteGroup *base;
+    UiSpriteGroup *groups;
 
     list = MenuLayout_Get(0)->lists[7];
-    base = MenuLayout_GetGroups(0);
-    Menu_DrawBackground(0);
+    groups = MenuLayout_GetGroups(0);
+    Text_DrawGlyphs(0);
     for (i = 0; i < list->count; i++) {
-        el = list->elems[i];
-        el.x -= 40.0f * f;
-        Ui_DrawElem(&el, &base[list->elems[i].group]);
+        elem = list->elems[i];
+        elem.x -= 40.0f * slide;
+        Ui_DrawElem(&elem, &groups[list->elems[i].group]);
     }
-    v = ui_gauge_data_001F26F0[0];
-    v.f[0] -= 40.0f * f;
-    v.f[2] -= 40.0f * f;
-    Ui_DrawCursorB(&v, a0, a1, a2);
+    track = menu_frame_track[0];
+    track.f[0] -= 40.0f * slide;
+    track.f[2] -= 40.0f * slide;
+    Ui_DrawScrollBarB(&track, first, last, row);
 }
 
-static inline f32 d2d_Menu_DrawRingD(f32 x, f32 y, f32 cx, f32 cy) {
-    f32 u = x - cx;
-    f32 v = y - cy;
+static inline f32 Menu_Distance(f32 x, f32 y, f32 cx, f32 cy) {
+    f32 dx = x - cx;
+    f32 dy = y - cy;
 
-    return sqrtf(u * u + v * v);
+    return sqrtf(dx * dx + dy * dy);
 }
 
-void Menu_DrawRingD(s32 a0, f32 f) {
-    UiElem el;
+void Menu_DrawHpMpRing(f32 angle, s16 *hp_mp) {
+    UiElem elem;
     u32 i;
     UiList *list;
-    UiSpriteGroup *base;
+    UiSpriteGroup *groups;
     f32 dist;
     f32 dx;
     f32 dy;
-    f32 ang;
+    f32 elem_ang;
     f32 px;
     f32 py;
 
     list = MenuLayout_Get(0)->lists[6];
-    base = MenuLayout_GetGroups(0);
+    groups = MenuLayout_GetGroups(0);
     for (i = 0; i < list->count; i++) {
-        el = list->elems[i];
+        elem = list->elems[i];
         {
-            Vec2 c = { 0 };
+            Vec2 center = { 0 };
 
-            c.x = -70.0f;
-            c.y = 276.0f;
-            px = el.x;
-            py = el.y;
-            dist = d2d_Menu_DrawRingD(px, py, -70.0f, 276.0f);
-            dx = px - c.x;
-            dy = py - c.y;
+            center.x = -70.0f;
+            center.y = 276.0f;
+            px = elem.x;
+            py = elem.y;
+            dist = Menu_Distance(px, py, -70.0f, 276.0f);
+            dx = px - center.x;
+            dy = py - center.y;
             if (dx == 0.0f) {
-                ang = 0.0f;
+                elem_ang = 0.0f;
             } else {
-                ang = atanf(dx / dy);
+                elem_ang = atanf(dx / dy);
             }
             if (dy < 0.0f) {
-                ang += 3.141592f;
+                elem_ang += 3.141592f;
             }
-            dy = ang + f;
-            el.x = -70.0f + dist * sinf(dy);
-            el.y = 276.0f + dist * cosf(dy);
+            dy = elem_ang + angle;
+            elem.x = -70.0f + dist * sinf(dy);
+            elem.y = 276.0f + dist * cosf(dy);
         }
-        Ui_DrawList(&el, &base[list->elems[i].group], MenuProc_DrawHpMp, a0);
+        Ui_DrawList(&elem, &groups[list->elems[i].group], MenuProc_DrawHpMp, (s32)hp_mp);
     }
 }
 
-static inline void draw_Item_GetDurability(char *s, f32 x, f32 y, UiColor *c) {
+static inline void MenuProc_DrawSmallText(char *str, f32 x, f32 y, UiColor *col) {
     TextParam t;
 
-    if (s) {
-        TextParam_Init(&t, s, strlen(s));
+    if (str) {
+        TextParam_Init(&t, str, strlen(str));
         t.align = 0;
         t.width_scale = 1.0f;
         t.scale = 0.9f;
         t.fade_time = 4096.0f;
         t.x = x;
         t.y = y;
-        Text_Render(&t, *c);
+        Text_Render(&t, *col);
     }
 }
 
-void MenuProc_DrawHpMp(UiSpriteDraw *o, s32 a1, u32 mode, s16 *a3) {
-    UiColor c8;
-    UiColor cb;
-    UiColor ca;
-    UiColor c9;
+static void MenuProc_DrawHpMp(UiSpriteDraw *s, s32 elem_id, u32 mode, s16 *hp_mp) {
+    UiColor hp_col;
+    UiColor mp_diff_col;
+    UiColor hp_diff_col;
+    UiColor mp_col;
     f32 x;
     f32 y;
-    s32 v;
+    s32 diff;
 
     if (mode < 200) {
-        UiXform buf;
+        Mtx2 buf;
 
         buf = ui_gauge_data_001F26D0;
-        buf.x = o->x;
-        buf.y = o->y;
-        Ui_DrawSprite(o->tex, &o->rect, &o->uv, &o->color, &buf, mode);
+        buf.x = s->x;
+        buf.y = s->y;
+        Ui_DrawSprite(s->tex, s->rect.f, s->uv.v, &s->color, &buf, mode);
         return;
     }
     switch (mode) {
     case 200:
-        c8.w = 0x80808080;
-        sprintf(ui_gauge_bss_0048CE40, "HP %4d/%4d", a3[2], a3[0]);
-        *(f32 *)((s32)o + 0x38) += 4.0f;
-        draw_Item_GetDurability(ui_gauge_bss_0048CE40, o->left, o->top, &c8);
+        hp_col.w = 0x80808080;
+        sprintf(menu_text_buf, "HP %4d/%4d", hp_mp[2], hp_mp[0]);
+        s->left += 4.0f;
+        MenuProc_DrawSmallText(menu_text_buf, s->left, s->top, &hp_col);
         break;
     case 201:
-        c9.w = 0x80808080;
-        sprintf(ui_gauge_bss_0048CE40, "MP %4d/%4d", a3[3], a3[1]);
-        draw_Item_GetDurability(ui_gauge_bss_0048CE40, o->left, o->top, &c9);
+        mp_col.w = 0x80808080;
+        sprintf(menu_text_buf, "MP %4d/%4d", hp_mp[3], hp_mp[1]);
+        MenuProc_DrawSmallText(menu_text_buf, s->left, s->top, &mp_col);
         break;
     case 202:
-        v = ui_gauge_sbss_0020207C;
-        if (v == 0) {
+        diff = menu_hp_diff;
+        if (diff == 0) {
             break;
         }
-        if (v < 0) {
-            ca.w = 0x80404080;
-            sprintf(ui_gauge_bss_0048CE40, " %d", v);
+        if (diff < 0) {
+            hp_diff_col.w = 0x80404080;
+            sprintf(menu_text_buf, " %d", diff);
         } else {
-            ca.w = 0x80804040;
-            sprintf(ui_gauge_bss_0048CE40, " +%d", v);
+            hp_diff_col.w = 0x80804040;
+            sprintf(menu_text_buf, " +%d", diff);
         }
-        x = o->left + 10.0f;
-        y = o->top;
-        draw_Item_GetDurability(ui_gauge_bss_0048CE40, x, y, &ca);
+        x = s->left + 10.0f;
+        y = s->top;
+        MenuProc_DrawSmallText(menu_text_buf, x, y, &hp_diff_col);
         break;
     case 203:
-        v = ui_gauge_sbss_00202080;
-        if (v == 0) {
+        diff = menu_mp_diff;
+        if (diff == 0) {
             break;
         }
-        if (v < 0) {
-            cb.w = 0x80404080;
-            sprintf(ui_gauge_bss_0048CE40, " %d", v);
+        if (diff < 0) {
+            mp_diff_col.w = 0x80404080;
+            sprintf(menu_text_buf, " %d", diff);
         } else {
-            cb.w = 0x80804040;
-            sprintf(ui_gauge_bss_0048CE40, " +%d", v);
+            mp_diff_col.w = 0x80804040;
+            sprintf(menu_text_buf, " +%d", diff);
         }
-        x = o->left + 10.0f;
-        y = o->top;
-        draw_Item_GetDurability(ui_gauge_bss_0048CE40, x, y, &cb);
+        x = s->left + 10.0f;
+        y = s->top;
+        MenuProc_DrawSmallText(menu_text_buf, x, y, &mp_diff_col);
         break;
     }
 }
 
-void Menu_SetOffset(s32 arg0, s32 arg1) {
-    ui_gauge_sbss_0020207C = arg0;
-    ui_gauge_sbss_00202080 = arg1;
+void Menu_SetHpMpDiff(s32 hp_diff, s32 mp_diff) {
+    menu_hp_diff = hp_diff;
+    menu_mp_diff = mp_diff;
 }
 
-static inline f32 d2d_Menu_DrawRingE(f32 x, f32 y, f32 cx, f32 cy) {
-    f32 u = x - cx;
-    f32 v = y - cy;
-
-    return sqrtf(u * u + v * v);
-}
-
-void Menu_DrawRingE(s32 a0, f32 f) {
-    UiElem el;
+void Menu_DrawWeightRing(f32 angle, ActorCtl *ctl) {
+    UiElem elem;
     u32 i;
     UiList *list;
-    UiSpriteGroup *base;
+    UiSpriteGroup *groups;
     f32 dist;
     f32 dx;
     f32 dy;
-    f32 ang;
+    f32 elem_ang;
     f32 px;
     f32 py;
 
     list = MenuLayout_Get(0)->lists[8];
-    base = MenuLayout_GetGroups(0);
+    groups = MenuLayout_GetGroups(0);
     for (i = 0; i < list->count; i++) {
-        el = list->elems[i];
+        elem = list->elems[i];
         {
-            Vec2 c = { 0 };
+            Vec2 center = { 0 };
 
-            c.x = -70.0f;
-            c.y = 276.0f;
-            px = el.x;
-            py = el.y;
-            dist = d2d_Menu_DrawRingE(px, py, -70.0f, 276.0f);
-            dx = px - c.x;
-            dy = py - c.y;
+            center.x = -70.0f;
+            center.y = 276.0f;
+            px = elem.x;
+            py = elem.y;
+            dist = Menu_Distance(px, py, -70.0f, 276.0f);
+            dx = px - center.x;
+            dy = py - center.y;
             if (dx == 0.0f) {
-                ang = 0.0f;
+                elem_ang = 0.0f;
             } else {
-                ang = atanf(dx / dy);
+                elem_ang = atanf(dx / dy);
             }
             if (dy < 0.0f) {
-                ang += 3.141592f;
+                elem_ang += 3.141592f;
             }
-            dy = ang + f;
-            el.x = -70.0f + dist * sinf(dy);
-            el.y = 276.0f + dist * cosf(dy);
+            dy = elem_ang + angle;
+            elem.x = -70.0f + dist * sinf(dy);
+            elem.y = 276.0f + dist * cosf(dy);
         }
-        Ui_DrawList(&el, &base[list->elems[i].group], MenuProc_DrawWeight, a0);
+        Ui_DrawList(&elem, &groups[list->elems[i].group], MenuProc_DrawWeight, (s32)ctl);
     }
 }
 
-extern f32 ui_gauge_bss_0048D040[0x8];
-extern s32 menu_proc_draw_weight_sbss_00202078;
-extern s32 menu_proc_draw_weight_sbss_00202074;
-
-static inline void txt_MenuProc_DrawWeight(s8 *s, UiColor c, UiSpriteDraw *o, s32 k, f32 sc) {
+static inline void MenuProc_DrawTextAt(
+        s8 *str, UiColor col, UiSpriteDraw *sprite, s32 align, f32 scale) {
     TextParam t;
     f32 x;
     f32 y;
 
-    y = o->top;
-    x = o->left;
-    if (s) {
-        TextParam_Init(&t, s, strlen(s));
+    y = sprite->top;
+    x = sprite->left;
+    if (str) {
+        TextParam_Init(&t, str, strlen(str));
         t.x = x;
         t.y = y;
-        t.align = k;
+        t.align = align;
         t.width_scale = 1.0f;
-        t.scale = sc;
+        t.scale = scale;
         t.fade_time = 4096.0f;
-        Text_Render(&t, c);
+        Text_Render(&t, col);
     }
 }
 
-void MenuProc_DrawWeight(UiSpriteDraw *o, s32 a1, u32 mode, Stats_MenuProc_DrawWeight *a3) {
-    UiXform buf;
+static void MenuProc_DrawWeight(UiSpriteDraw *s, s32 elem_id, u32 mode, ActorCtl *ctl) {
+    Mtx2 m;
     UiColor col;
     s32 i;
-    s32 r;
-    UiSprite *g;
+    s32 level;
+    UiSprite *sprite;
 
-    buf = menu_proc_draw_weight_data_001F26B0;
+    m = ui_gauge_data_001F26B0;
     if (mode < 300) {
-        buf.x = o->x;
-        buf.y = o->y;
-        Ui_DrawSprite(o->tex, &o->rect, &o->uv, &o->color, &buf, mode);
+        m.x = s->x;
+        m.y = s->y;
+        Ui_DrawSprite(s->tex, s->rect.f, s->uv.v, &s->color, &m, mode);
         return;
     }
     switch (mode) {
     case 300:
-        if (a3 == NULL) {
+        if (ctl == NULL) {
             break;
         }
-        ui_gauge_bss_0048CE40[0] = 0;
+        menu_text_buf[0] = 0;
         for (i = 0; i < 6; i++) {
-            r = PlayerData_GetStatusLevel(i);
-            if (r == 0) {
-                ui_gauge_bss_0048D040[i] = 0.0f;
-                if (menu_proc_draw_weight_sbss_00202078 == i) {
-                    menu_proc_draw_weight_sbss_00202078 =
-                            (menu_proc_draw_weight_sbss_00202078 + 1) % 6;
+            level = PlayerData_GetStatusLevel(i);
+            if (level == 0) {
+                menu_status_alpha[i] = 0.0f;
+                if (menu_status_shown == i) {
+                    menu_status_shown = (menu_status_shown + 1) % 6;
                 }
-            } else if (menu_proc_draw_weight_sbss_00202078 == i) {
-                strcpy(ui_gauge_bss_0048CE40, menu_proc_draw_weight_data_001F2690[i]);
-                if (r == 1) {
+            } else if (menu_status_shown == i) {
+                strcpy(menu_text_buf, status_names[i]);
+                if (level == 1) {
                     col.w = 0x80808080;
-                } else if (r == 2) {
+                } else if (level == 2) {
                     col.w = 0x80404080;
                 }
-                if (menu_proc_draw_weight_sbss_00202074) {
-                    ui_gauge_bss_0048D040[i] -= 16.0f;
-                    if (ui_gauge_bss_0048D040[i] < 0.0f) {
-                        ui_gauge_bss_0048D040[i] = 0.0f;
-                        menu_proc_draw_weight_sbss_00202074 = 0;
-                        menu_proc_draw_weight_sbss_00202078 =
-                                (menu_proc_draw_weight_sbss_00202078 + 1) % 6;
+                if (menu_status_fading) {
+                    menu_status_alpha[i] -= 16.0f;
+                    if (menu_status_alpha[i] < 0.0f) {
+                        menu_status_alpha[i] = 0.0f;
+                        menu_status_fading = 0;
+                        menu_status_shown = (menu_status_shown + 1) % 6;
                     }
                 } else {
-                    ui_gauge_bss_0048D040[i] += 12.0f;
-                    if (!(ui_gauge_bss_0048D040[i] <= 250.0f)) {
-                        menu_proc_draw_weight_sbss_00202074 = 1;
+                    menu_status_alpha[i] += 12.0f;
+                    if (!(menu_status_alpha[i] <= 250.0f)) {
+                        menu_status_fading = 1;
                     }
                 }
-                col.c.a =
-                        (ui_gauge_bss_0048D040[i] > 192.0f) ? 0xC0 : (s32)ui_gauge_bss_0048D040[i];
-                txt_MenuProc_DrawWeight(ui_gauge_bss_0048CE40, col, o, 1, 0.9f);
+                col.c.a = (menu_status_alpha[i] > 192.0f) ? 0xC0 : (s32)menu_status_alpha[i];
+                MenuProc_DrawTextAt(menu_text_buf, col, s, 1, 0.9f);
             }
         }
         break;
     case 301:
-        g = &MenuLayout_GetGroups(0)[10].sprites[18];
+        sprite = &MenuLayout_GetGroups(0)[10].sprites[18];
         col.w = 0x30808080;
-        buf.x = o->left;
-        buf.y = o->top;
-        Ui_DrawSprite(g->tex, g->rect, g->uv.v, &col, &buf, 0);
+        m.x = s->left;
+        m.y = s->top;
+        Ui_DrawSprite(sprite->tex, sprite->rect, sprite->uv.v, &col, &m, 0);
         break;
     case 302:
-        if (a3->max < 0) {
-            a3->max = 0;
+        if ((s16)ctl->weight < 0) {
+            ctl->weight = 0;
         }
-        if (a3->max > 999) {
-            a3->max = 999;
+        if ((s16)ctl->weight > 999) {
+            ctl->weight = 999;
         }
-        if (a3->hp < 0) {
-            a3->hp = 0;
+        if ((s16)ctl->weight_limit < 0) {
+            ctl->weight_limit = 0;
         }
-        if (a3->hp > 999) {
-            a3->hp = 999;
+        if ((s16)ctl->weight_limit > 999) {
+            ctl->weight_limit = 999;
         }
-        if ((u16)a3->max > (u16)a3->hp) {
+        if (ctl->weight > ctl->weight_limit) {
             col.w = 0x80404080;
         } else {
             col.w = 0x80808080;
         }
-        /* float to double: fptodp calls generated with stale argument registers
-         * (tools/mwcc_state.py, config/game_cflags.txt); here that reaches back
-         * to the function's entry, where a0 and a1 stay unused */
-        sprintf(ui_gauge_bss_0048CE40, ("%3.1f"), (u16)a3->max / 10.0f);
-        txt_MenuProc_DrawWeight(ui_gauge_bss_0048CE40, col, o, 2, 0.8f);
+        /* The float to double conversion needs the fptodp state of config/game_cflags.txt. */
+        sprintf(menu_text_buf, ("%3.1f"), ctl->weight / 10.0f);
+        MenuProc_DrawTextAt(menu_text_buf, col, s, 2, 0.8f);
         break;
     case 303:
-        if (a3->max < 0) {
-            a3->max = 0;
+        if ((s16)ctl->weight < 0) {
+            ctl->weight = 0;
         }
-        if (a3->max > 999) {
-            a3->max = 999;
+        if ((s16)ctl->weight > 999) {
+            ctl->weight = 999;
         }
-        if (a3->hp < 0) {
-            a3->hp = 0;
+        if ((s16)ctl->weight_limit < 0) {
+            ctl->weight_limit = 0;
         }
-        if (a3->hp > 999) {
-            a3->hp = 999;
+        if ((s16)ctl->weight_limit > 999) {
+            ctl->weight_limit = 999;
         }
         col.w = 0x80808080;
-        sprintf(ui_gauge_bss_0048CE40, "/%3.1f", (u16)a3->hp / 10.0f);
-        txt_MenuProc_DrawWeight(ui_gauge_bss_0048CE40, col, o, 0, 0.8f);
+        sprintf(menu_text_buf, "/%3.1f", ctl->weight_limit / 10.0f);
+        MenuProc_DrawTextAt(menu_text_buf, col, s, 0, 0.8f);
         break;
     case 304:
-        g = &MenuLayout_GetGroups(0)[11].sprites[18];
+        sprite = &MenuLayout_GetGroups(0)[11].sprites[18];
         col.w = 0x30808080;
-        buf.m[0] = 1.1f;
-        buf.m[3] = 1.0f;
-        buf.x = 30.0f + o->left;
-        buf.y = o->top;
-        Ui_DrawSprite(g->tex, g->rect, g->uv.v, &col, &buf, 0);
+        m.m[0] = 1.1f;
+        m.m[3] = 1.0f;
+        m.x = 30.0f + s->left;
+        m.y = s->top;
+        Ui_DrawSprite(sprite->tex, sprite->rect, sprite->uv.v, &col, &m, 0);
         break;
     }
 }
 
-/* rodata_001FCB08 */
-/* rodata_001FCB08: the game's data at 0x001FCB08..., one object per label. */
-/* used by: MenuProc_DrawHpMp, text_00185740.s */
-
-/* func_00186440_ */
-
-static inline f32 d2d(f32 x, f32 y, f32 cx, f32 cy) {
-    f32 u = x - cx;
-    f32 v = y - cy;
-
-    return sqrtf(u * u + v * v);
-}
-
-void Menu_DrawStatRing(s32 a0, s32 a1, s32 a2, s32 a3, f32 f) {
-    UiElem el;
+void Menu_DrawStatRing(f32 angle, u16 *stats, u16 *damage, u16 *stats_diff, u16 *damage_diff) {
+    UiElem elem;
     u32 i;
     UiList *list;
-    UiSpriteGroup *base;
+    UiSpriteGroup *groups;
     f32 dist;
     f32 dx;
     f32 dy;
-    f32 ang;
+    f32 elem_ang;
     f32 px;
     f32 py;
 
     list = MenuLayout_Get(0)->lists[4];
-    base = MenuLayout_GetGroups(0);
+    groups = MenuLayout_GetGroups(0);
     for (i = 0; i < list->count; i++) {
-        el = list->elems[i];
+        elem = list->elems[i];
         {
-            Vec2 c = { 0 };
+            Vec2 center = { 0 };
 
-            c.x = -70.0f;
-            c.y = 276.0f;
-            px = el.x;
-            py = el.y;
-            dist = d2d(px, py, -70.0f, 276.0f);
-            dx = px - c.x;
-            dy = py - c.y;
+            center.x = -70.0f;
+            center.y = 276.0f;
+            px = elem.x;
+            py = elem.y;
+            dist = Menu_Distance(px, py, -70.0f, 276.0f);
+            dx = px - center.x;
+            dy = py - center.y;
             if (dx == 0.0f) {
-                ang = 0.0f;
+                elem_ang = 0.0f;
             } else {
-                ang = atanf(dx / dy);
+                elem_ang = atanf(dx / dy);
             }
             if (dy < 0.0f) {
-                ang += 3.141592f;
+                elem_ang += 3.141592f;
             }
-            dy = ang + f;
-            el.x = -70.0f + dist * sinf(dy);
-            el.y = 276.0f + dist * cosf(dy);
+            dy = elem_ang + angle;
+            elem.x = -70.0f + dist * sinf(dy);
+            elem.y = 276.0f + dist * cosf(dy);
         }
-        Ui_DrawList(&el, &base[list->elems[i].group], MenuProc_DrawStatValue,
-                Menu_CalcStatBar(el.id, (void *)a0, (void *)a1, (void *)a2, (void *)a3));
+        Ui_DrawList(&elem, &groups[list->elems[i].group], MenuProc_DrawStatValue,
+                Menu_PackStatValue(elem.id, stats, damage, stats_diff, damage_diff));
     }
 }
 
-/* MATCH only with MWCC=mwcps2-3.0b38-030307 (b52 emits addiu at the switch range check) */
-static inline u32 get(u16 *p, s32 i) {
-    return p ? p[i] : 0;
+/* Needs mwcps2-3.0b38 (config/game_cflags.txt): b52 emits addiu at the switch range check. */
+static inline u32 Menu_StatAt(u16 *values, s32 i) {
+    return values ? values[i] : 0;
 }
 
-static inline u32 mk(u32 lo, u32 hi) {
+static inline u32 Menu_PackPair(u32 lo, u32 hi) {
     return (u16)lo | ((u16)hi << 16);
 }
 
-u32 Menu_CalcStatBar(s32 a0, u16 *a1, u16 *a2, u16 *a3, u16 *t0) {
-    u32 t;
-    u16 lo, hi;
-
-    switch (a0) {
+u32 Menu_PackStatValue(s32 id, u16 *stats, u16 *damage, u16 *stats_diff, u16 *damage_diff) {
+    switch (id) {
     case 3001:
-        return mk(get(a1, 0), get(a3, 0));
+        return Menu_PackPair(Menu_StatAt(stats, 0), Menu_StatAt(stats_diff, 0));
     case 3002:
-        return mk(get(a1, 1), get(a3, 1));
+        return Menu_PackPair(Menu_StatAt(stats, 1), Menu_StatAt(stats_diff, 1));
     case 3003:
-        return mk(get(a1, 2), get(a3, 2));
+        return Menu_PackPair(Menu_StatAt(stats, 2), Menu_StatAt(stats_diff, 2));
     case 3004:
-        return mk(get(a1, 3), get(a3, 3));
+        return Menu_PackPair(Menu_StatAt(stats, 3), Menu_StatAt(stats_diff, 3));
     case 3005:
-        return mk(get(a1, 4), get(a3, 4));
+        return Menu_PackPair(Menu_StatAt(stats, 4), Menu_StatAt(stats_diff, 4));
     case 3006:
-        return mk(get(a1, 5), get(a3, 5));
+        return Menu_PackPair(Menu_StatAt(stats, 5), Menu_StatAt(stats_diff, 5));
     case 3007:
-        return mk(get(a1, 6), get(a3, 6));
+        return Menu_PackPair(Menu_StatAt(stats, 6), Menu_StatAt(stats_diff, 6));
     case 3008:
-        return mk(get(a1, 7), get(a3, 7));
+        return Menu_PackPair(Menu_StatAt(stats, 7), Menu_StatAt(stats_diff, 7));
     case 3011:
-        return mk(get(a2, 0), get(t0, 0));
+        return Menu_PackPair(Menu_StatAt(damage, 0), Menu_StatAt(damage_diff, 0));
     case 3012:
-        return mk(get(a2, 1), get(t0, 1));
+        return Menu_PackPair(Menu_StatAt(damage, 1), Menu_StatAt(damage_diff, 1));
     case 3013:
-        return mk(get(a2, 2), get(t0, 2));
+        return Menu_PackPair(Menu_StatAt(damage, 2), Menu_StatAt(damage_diff, 2));
     case 3014:
-        return mk(get(a2, 3), get(t0, 3));
+        return Menu_PackPair(Menu_StatAt(damage, 3), Menu_StatAt(damage_diff, 3));
     case 3015:
-        return mk(get(a2, 4), get(t0, 4));
+        return Menu_PackPair(Menu_StatAt(damage, 4), Menu_StatAt(damage_diff, 4));
     case 3016:
-        return mk(get(a2, 5), get(t0, 5));
+        return Menu_PackPair(Menu_StatAt(damage, 5), Menu_StatAt(damage_diff, 5));
     case 3009:
     case 3010:
     default:
@@ -1409,7 +1356,7 @@ u32 Menu_CalcStatBar(s32 a0, u16 *a1, u16 *a2, u16 *a3, u16 *t0) {
     }
 }
 
-static inline void draw_Menu_DrawStatRing(f32 x, f32 y, s8 *str, UiColor col, f32 sc) {
+static inline void MenuProc_DrawStatValueText(f32 x, f32 y, s8 *str, UiColor col, f32 scale) {
     TextParam t;
 
     if (str == 0) {
@@ -1418,125 +1365,109 @@ static inline void draw_Menu_DrawStatRing(f32 x, f32 y, s8 *str, UiColor col, f3
     TextParam_Init(&t, str, strlen(str));
     t.align = 0;
     t.width_scale = 1.0f;
-    t.scale = sc;
+    t.scale = scale;
     t.fade_time = 4096.0f;
     t.x = x;
     t.y = y;
     Text_Render(&t, col);
 }
 
-void MenuProc_DrawStatValue(UiSpriteDraw *o, s32 id, u32 mode, u32 p) {
-    UiXform buf;
+void MenuProc_DrawStatValue(UiSpriteDraw *s, s32 id, u32 mode, u32 pair) {
+    Mtx2 m;
     UiColor col;
     s32 lo;
     s32 hi;
-    s32 idx;
-    s32 *cnt;
+    s32 row;
+    s32 *alpha;
 
-    buf = ui_gauge_data_001F2630;
-    lo = (s16)(p & 0xFFFF);
-    hi = (s16)((p >> 16) & 0xFFFF);
-    idx = id - 0xBB9;
+    m = ui_gauge_data_001F2630;
+    lo = (s16)(pair & 0xFFFF);
+    hi = (s16)((pair >> 16) & 0xFFFF);
+    row = id - 0xBB9;
     if (mode < 100) {
-        UiXform b2;
+        Mtx2 m2;
 
-        b2 = ui_gauge_data_001F2650;
-        b2.x = o->x;
-        b2.y = o->y;
-        Ui_DrawSprite(o->tex, &o->rect, &o->uv, &o->color, &b2, mode);
+        m2 = ui_gauge_data_001F2650;
+        m2.x = s->x;
+        m2.y = s->y;
+        Ui_DrawSprite(s->tex, s->rect.f, s->uv.v, &s->color, &m2, mode);
         return;
     }
     switch (mode) {
     case 100: {
-        UiXform b3;
-        UiSprite *r;
+        Mtx2 m3;
+        UiSprite *sprite;
 
-        b3 = ui_gauge_data_001F2670;
-        r = &MenuLayout_GetGroups(0)[10].sprites[id - 0xBB9];
+        m3 = ui_gauge_data_001F2670;
+        sprite = &MenuLayout_GetGroups(0)[10].sprites[id - 0xBB9];
         col.w = (0x30808080);
-        b3.x = o->left;
-        b3.y = o->top;
-        Ui_DrawSprite(r->tex, r->rect, r->uv.v, &col, &b3, mode);
+        m3.x = s->left;
+        m3.y = s->top;
+        Ui_DrawSprite(sprite->tex, sprite->rect, sprite->uv.v, &col, &m3, mode);
         break;
     }
     case 101: {
-        UiSprite *r;
+        UiSprite *sprite;
 
-        r = &MenuLayout_GetGroups(0)[11].sprites[id - 0xBB9];
+        sprite = &MenuLayout_GetGroups(0)[11].sprites[id - 0xBB9];
         col.w = 0x30808080;
-        buf.m[0] = 1.1f;
-        buf.m[3] = 1.0f;
-        buf.x = o->left - 5.0f;
-        buf.y = o->top - 4.0f;
-        Ui_DrawSprite(r->tex, r->rect, r->uv.v, &col, &buf, mode);
+        m.m[0] = 1.1f;
+        m.m[3] = 1.0f;
+        m.x = s->left - 5.0f;
+        m.y = s->top - 4.0f;
+        Ui_DrawSprite(sprite->tex, sprite->rect, sprite->uv.v, &col, &m, mode);
         break;
     }
     case 102: {
         s32 v = (s16)lo;
 
-        if (v != ui_gauge_bss_0048CF40[idx]) {
-            ui_gauge_bss_0048CFC0[idx] = 0;
-            ui_gauge_bss_0048CF40[idx] = v;
+        if (v != menu_stat_value[row]) {
+            menu_stat_value_alpha[row] = 0;
+            menu_stat_value[row] = v;
         }
-        if (ui_gauge_bss_0048CFC0[idx] < 0x80) {
-            ui_gauge_bss_0048CFC0[idx] += 0x10;
+        if (menu_stat_value_alpha[row] < 0x80) {
+            menu_stat_value_alpha[row] += 0x10;
         }
         col.w = 0x80808080;
-        col.c.a = ui_gauge_bss_0048CFC0[idx];
+        col.c.a = menu_stat_value_alpha[row];
         if (v >= 0) {
-            sprintf(ui_gauge_bss_0048CE40, ("%3d"), v);
+            sprintf(menu_text_buf, ("%3d"), v);
         } else {
-            sprintf(ui_gauge_bss_0048CE40, ("---"), v);
+            sprintf(menu_text_buf, ("---"), v);
         }
-        draw_Menu_DrawStatRing(o->left, o->top, ui_gauge_bss_0048CE40, col, 0.9f);
+        MenuProc_DrawStatValueText(s->left, s->top, menu_text_buf, col, 0.9f);
         break;
     }
     case 103: {
         s32 v = (s16)hi;
 
-        if (v != ui_gauge_bss_0048CF80[idx]) {
-            ui_gauge_bss_0048D000[idx] = 0;
-            ui_gauge_bss_0048CF80[idx] = v;
+        if (v != menu_stat_diff[row]) {
+            menu_stat_diff_alpha[row] = 0;
+            menu_stat_diff[row] = v;
         }
-        cnt = &ui_gauge_bss_0048D000[idx];
-        if (*cnt < 0x80) {
-            *cnt += 0x10;
+        alpha = &menu_stat_diff_alpha[row];
+        if (*alpha < 0x80) {
+            *alpha += 0x10;
         }
         if (v < 0) {
             col.w = 0x80404080;
-            sprintf(ui_gauge_bss_0048CE40, ("%d"), v);
+            sprintf(menu_text_buf, ("%d"), v);
         } else if (v > 0) {
             col.w = 0x80804040;
-            sprintf(ui_gauge_bss_0048CE40, ("+%d"), v);
+            sprintf(menu_text_buf, ("+%d"), v);
         } else {
             col.w = 0x80808080;
-            sprintf(ui_gauge_bss_0048CE40, (" "), v);
+            sprintf(menu_text_buf, (" "), v);
         }
-        col.c.a = *cnt;
-        draw_Menu_DrawStatRing(o->left, o->top, ui_gauge_bss_0048CE40, col, 0.8f);
+        col.c.a = *alpha;
+        MenuProc_DrawStatValueText(s->left, s->top, menu_text_buf, col, 0.8f);
         break;
     }
     }
 }
 
-/* .bss */
-O_Ui_LoadItemImageSmall *ui_gauge_bss_0048D110[0xc];
-UiSprite ui_gauge_bss_0048D0E0;
-f32 ui_gauge_bss_0048D0D0[0x4];
-s8 ui_gauge_bss_0048D0A0[0x30];
-UiElem ui_gauge_bss_0048D060;
-f32 ui_gauge_bss_0048D040[0x8];
-s32 ui_gauge_bss_0048D000[0x10];
-s32 ui_gauge_bss_0048CFC0[0x10];
-s32 ui_gauge_bss_0048CF80[0x10];
-s32 ui_gauge_bss_0048CF40[0x10];
-char ui_gauge_bss_0048CE40[0x100];
-u8 ui_gauge_bss_0048C4B0[0x990];
-u8 ui_gauge_bss_004884B0[0x4000];
-u8 ui_gauge_bss_004880B0[0x400];
-s8 ui_gauge_bss_004870B0[0x1000];
-UiAnim ui_anims[24];
-/* .data */
-UiXform ui_gauge_data_001F2770 = { { 1.0f, 0.0f, 0.0f, 1.0f }, 0.0f, 0.0f };
-
-/* .rodata */
+Mtx2 ui_gauge_data_001F2790 = { { 1.0f, 0.0f, 0.0f, 1.0f }, 0.0f, 0.0f };
+s32 ui_item_image_id = -1;
+s32 ui_char_image_id = -1;
+s32 ui_area_image_id = -1;
+s32 ui_map_sheet_id = -1;

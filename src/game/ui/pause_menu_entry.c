@@ -1,166 +1,145 @@
-#include "game/data.h"
 #include "game/ui.h"
-#include "game/core.h"
 #include "game/sound.h"
 
-extern f32 D_004A32CC[];
+/* Declared top down: CodeWarrior emits .bss in reverse. */
 
-/* .bss, from the top down (CodeWarrior writes it in reverse) */
-/* .bss */
-/* .rodata */
-
-f32 D_004A32B0[0xc];
-s32 pause_menu_entry_sbss_00202208;
+PauseMenuState pause_menu_state;
+s32 pause_menu_list_mode;
 s32 pause_menu_entry_sbss_00202204;
 
-void PauseMenu_Open(Word1 *arg0) {
-    UiAnimDraw q;
-    UiAnimList a;
+void PauseMenu_Update(MenuEvent *ev) {
+    UiAnimDraw draw;
+    UiAnimList list;
 
-    switch (arg0->x0) {
+    switch (ev->event) {
     case 0x19:
-        pause_menu_entry_bss_004A32C8[0] = 0;
-        pause_menu_entry_sbss_00202208 = 0;
-        q = pause_menu_open_data_001F31C0;
-        a.keys = pause_menu_open_data_001F3160;
-        a.count = 5;
-        a.lookup = PauseMenu_GetEntry;
-        a.pos = -3.0f;
-        a.elem_of = 0;
-        a.step = 0;
-        a.place = 0;
-        UiAnim_Set(0, &q, &a);
+        pause_menu_state.cursor = 0;
+        pause_menu_list_mode = 0;
+        draw = pause_menu_draw;
+        list.keys = pause_menu_ids;
+        list.count = 5;
+        list.lookup = PauseMenu_GetEntry;
+        list.pos = -3.0f;
+        list.elem_of = 0;
+        list.step = 0;
+        list.place = 0;
+        UiAnim_Set(0, &draw, &list);
         UiAnim_SetVisible(0, 1, 1);
-        UiAnim_SetTarget(0, 1, pause_menu_entry_bss_004A32C8[0]);
+        UiAnim_SetTarget(0, 1, pause_menu_state.cursor);
         break;
     case 0x16:
-        if (!(D_004A32CC[0] <= 0.0f)) {
-            D_004A32CC[0] -= 1.0f;
+        if (!(pause_menu_state.delay <= 0.0f)) {
+            pause_menu_state.delay -= 1.0f;
         } else {
-            PauseMenu_Update(arg0);
+            PauseMenu_HandleInput(ev);
         }
         break;
     }
 }
 
-typedef struct {
-    s32 state;
-    s32 buttons;
-    u8 next;
-    u8 pad[5];
-    u8 pad_e;
-} Menu;
-
-typedef struct {
-    s32 x0;
-    u32 x4;
-    u8 b8;
-    char p9[5];
-    u8 bE;
-} Obj;
-
-void PauseMenu_Update(Word1 *m_in) {
-    Menu *m = (Menu *)m_in;
-    UiAnim *info;
+void PauseMenu_HandleInput(MenuEvent *ev) {
+    UiAnim *anim;
     s32 i;
     s32 n;
-    s32 sel = pause_menu_entry_bss_004A32C8[0];
+    s32 next = pause_menu_state.cursor;
 
-    if (m->buttons & 0x2000) {
-        Snd_PlaySe(0x69, m->pad_e);
-        switch (pause_menu_entry_bss_004A32C8[0]) {
+    if (ev->buttons & 0x2000) {
+        Snd_PlaySe(0x69, ev->se_volume);
+        switch (pause_menu_state.cursor) {
         case 0:
-            m->next = 0x15;
+            ev->menu = 0x15;
             break;
         case 1:
-            m->next = 0x16;
+            ev->menu = 0x16;
             break;
         case 2:
-            m->next = 0x18;
+            ev->menu = 0x18;
             break;
         case 3:
-            m->next = 9;
+            ev->menu = 9;
             MenuStack_Push(0x14);
-            Loading_SetVisible(0);
+            Option_SetFirstSetup(0);
             break;
         case 4:
-            m->next = 0xD;
+            ev->menu = 0xD;
             MenuStack_Push(0x14);
-            Loading_SetVisible(0);
+            Option_SetFirstSetup(0);
             break;
         }
-        D_004A32CC[0] = 0.0f;
-        if (pause_menu_entry_sbss_00202208 == 0) {
-            UiAnim_Get(0, &info);
-            n = info->draw.key_count;
+        pause_menu_state.delay = 0.0f;
+        if (pause_menu_list_mode == 0) {
+            UiAnim_Get(0, &anim);
+            n = anim->draw.key_count;
             for (i = 0; i < n; i++) {
-                D_004A32B0[i] = info->list.pos - (f32)i;
+                pause_menu_state.pos[i] = anim->list.pos - (f32)i;
             }
         }
-        pause_menu_entry_sbss_00202208 = 1;
-        m->buttons = 0;
-        m->state = 0x1A;
+        pause_menu_list_mode = 1;
+        ev->buttons = 0;
+        ev->event = 0x1A;
         UiAnim_SetVisible(0, 0, 0);
         pause_menu_entry_sbss_00202204 = 0;
         return;
     }
-    if (m->buttons & 0x4000) {
-        m->next = 0x12;
-        m->buttons = 0;
-        m->state = 0x1A;
+    if (ev->buttons & 0x4000) {
+        ev->menu = 0x12;
+        ev->buttons = 0;
+        ev->event = 0x1A;
         UiAnim_SetVisible(0, 0, 0);
         pause_menu_entry_sbss_00202204 = 0;
-        pause_menu_entry_sbss_00202208 = 3;
-        Snd_PlaySe(0x65, m->pad_e);
+        pause_menu_list_mode = 3;
+        Snd_PlaySe(0x65, ev->se_volume);
         SndEmit_SetEnabled(1);
         SndCh_ResumePaused();
         return;
     }
-    if (m->buttons & 0x10) {
-        sel = pause_menu_entry_bss_004A32C8[0] - 1;
-    } else if (m->buttons & 0x40) {
-        sel = pause_menu_entry_bss_004A32C8[0] + 1;
+    if (ev->buttons & 0x10) {
+        next = pause_menu_state.cursor - 1;
+    } else if (ev->buttons & 0x40) {
+        next = pause_menu_state.cursor + 1;
     }
-    if (UiAnim_SetTarget(0, 0, pause_menu_entry_bss_004A32C8[0]) != 0) {
-        if (pause_menu_entry_bss_004A32C8[0] != sel) {
-            Snd_PlaySe(0x66, m->pad_e);
+    if (UiAnim_SetTarget(0, 0, pause_menu_state.cursor) != 0) {
+        if (pause_menu_state.cursor != next) {
+            Snd_PlaySe(0x66, ev->se_volume);
         }
-        pause_menu_entry_sbss_00202208 = 0;
-        pause_menu_entry_bss_004A32C8[0] = (sel + 5) % 5;
+        pause_menu_list_mode = 0;
+        pause_menu_state.cursor = (next + 5) % 5;
     }
 }
 
-s32 D_001F3140[0x8] = { (s32) "ITEM", (s32) "EQUIPMENT", (s32) "DATABOOK", (s32) "LOAD GAME",
+s32 pause_menu_labels[0x8] = { (s32) "ITEM", (s32) "EQUIPMENT", (s32) "DATABOOK", (s32) "LOAD GAME",
     (s32) "OPTION" };
 
-s32 PauseMenu_GetEntry(s32 i) {
-    if (i < 0 || i > 5) {
+s32 PauseMenu_GetEntry(s32 entry) {
+    if (entry < 0 || entry > 5) {
         return 0;
     }
-    return D_001F3140[i];
+    return pause_menu_labels[entry];
 }
 
-void Pause_DrawText(void) {
-    UiColor c;
+void Pause_DrawText(MenuEvent *ev) {
+    UiColor color;
 
-    *(u32 *)&c = 0x80808080;
-    Text_Draw(320.0f, 200.0f, "\202o\202`\202t\202r\202d", 1, c, 1.0f); /* ＰＡＵＳＥ */
+    *(u32 *)&color = 0x80808080;
+    Text_Draw(320.0f, 200.0f, "\202o\202`\202t\202r\202d", 1, color, 1.0f); /* ＰＡＵＳＥ */
 }
 
-void Pause_HandleEvent(Obj *o) {
-    if (o->x0 == 25) {
+void Pause_HandleEvent(MenuEvent *ev) {
+    if (ev->event == 25) {
         PlayTime_Pause();
     }
-    if (o->x0 == 22 && ((o->x4 & 1) || (o->x4 & 0x4000))) {
-        Snd_PlaySe(0x65, o->bE);
-        o->b8 = 18;
-        o->x4 = 0;
-        o->x0 = 31;
+    if (ev->event == 22 && ((ev->buttons & 1) || (ev->buttons & 0x4000))) {
+        Snd_PlaySe(0x65, ev->se_volume);
+        ev->menu = 18;
+        ev->buttons = 0;
+        ev->event = 31;
         PlayTime_Resume();
     }
 }
 
-s32 pause_menu_open_data_001F3160[0x8] = { 0, 1, 2, 3, 4, 0, 0, 0 };
+s32 pause_menu_ids[0x8] = { 0, 1, 2, 3, 4, 0, 0, 0 };
 
-UiAnimKey pause_menu_open_data_001F3180[8] = { { -3.0f, 4006 }, { -2.0f, 4005 }, { -1.0f, 4004 },
-    { 0.0f, 4003 }, { 1.0f, 4002 }, { 2.0f, 4001 }, { 3.0f, 4000 }, { 0.0f, 0 } };
+UiAnimKey pause_menu_keys[8] = { { -3.0f, 4006 }, { -2.0f, 4005 }, { -1.0f, 4004 }, { 0.0f, 4003 },
+    { 1.0f, 4002 }, { 2.0f, 4001 }, { 3.0f, 4000 }, { 0.0f, 0 } };
+
+UiAnimDraw pause_menu_draw = { 0, 5, 0, pause_menu_keys, 7, -3.0f, 0, 0 };

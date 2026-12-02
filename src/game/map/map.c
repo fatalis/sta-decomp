@@ -1,521 +1,422 @@
-#include "m2c.h"
-#include "game/core.h"
-#include "sdk/libvu0.h"
+#include "game/map_object.h"
 #include "sdk/string.h"
 #include "sdk/eekernel.h"
 #include "game/map.h"
+#include "game/script.h"
 #include "game/item.h"
 #include "game/math.h"
 #include "game/effect.h"
 
-typedef struct {
-    u8 lo : 3;
-    u8 f3 : 3;
-} BF;
+MapStream map_stream;
 
-typedef struct {
-    f32 v[4];
-    s32 x10;
-    u8 b14;
-    char p15[3];
-    s32 x18;
-} Out;
+static void Map_StreamUpdate(void) {
+    u8 path[0x100];
+    s32 chunk;
+    s32 qwords;
+    s32 bulk;
+    s32 rest;
+    u8 *data;
 
-typedef struct {
-    u8 pad[0x1C];
-    u16 x1C;
-    u8 p[0xA];
-} T_Map_StreamUpdate;
-
-typedef struct {
-    s32 id;
-} O_Map_GetLightIndex;
-
-extern MemPool *D_002022C4;
-extern BF D_00222A54[];
-extern u8 load_buf_00270F40[0x80000];
-extern f32 map_bss_004B4B90[0x8];
-extern s16 map_bss_004B4BBC[];
-extern s16 D_004B4BBE[];
-extern s32 map_bss_004B4BB4[];
-extern s32 map_bss_004B4BC4[];
-extern s32 map_bss_004B4BC8[];
-extern s32 map_bss_004B4BCC[];
-extern s32 map_bss_004B4BB8[];
-extern f32 map_bss_004B4B94[];
-
-/* .bss, from the top down (CodeWarrior writes it in reverse) */
-/* .bss */
-s32 map_bss_004B4BC0[0x4];
-s32 map_bss_004B4BB0[0x4];
-
-extern f32 D_004B4B98[];
-extern s32 D_004B4B9C[];
-
-typedef struct {
-    f32 v[4];
-    char p10[0x14];
-    s32 x24;
-    char p28[8];
-    s32 h;
-    s32 x34;
-} View_Map_StreamGetResult;
-
-extern MapObjArea **map_sbss_00201E80[2];
-extern MapObjArea **map_sbss_00201E88;
-extern MapObjArea **map_sbss_00201E8C;
-
-s32 Task_KillWrap(s32);
-s32 Task_SetPriorityWrap(u8 *, s32, u8 *);
-s32 Obj_SetTimerEx(s32, s32, s32, s32);
-void Map_FreeArea(void *);
-void Task_Register(void (*)());
-void ItemObj_DropToGround(MapObjArea **, s32, MapObjArea *);
-void *ItemObj_Drop(void *, s16, void *, void *, s32, s32);
-void Script_SendEvent(s32, s32, s32);
-
-void Map_StreamUpdate(void) {
-    u8 buf[0x100];
-    s32 n;
-    s32 q;
-    s32 off;
-    s32 r;
-    s32 x;
-
-    if (D_002022C4 == 0) {
+    if (map_area_pool == 0) {
         return;
     }
-    if (D_002022C4->planned && D_002022C4->dead_count != 0) {
+    if (map_area_pool->planned && map_area_pool->dead_count != 0) {
         return;
     }
-    if (map_bss_004B4BB0[0] != -1) {
-        if (map_bss_004B4BC0[0] != 0) {
-            if ((u8)Task_KillWrap(map_bss_004B4BC0[0])) {
-                Task_AddWrap(map_bss_004B4BC0[0]);
+    if (map_stream.request != -1) {
+        if (map_stream.task != 0) {
+            if ((u8)Res_GetState(map_stream.task)) {
+                Res_Release(map_stream.task);
             } else {
-                Task_RunWrap(map_bss_004B4BC0[0]);
-                map_bss_004B4BC0[0] = 0;
+                Res_Free(map_stream.task);
+                map_stream.task = 0;
             }
         }
-        if (map_bss_004B4BC0[0] != 0) {
+        if (map_stream.task != 0) {
             return;
         }
-        map_bss_004B4BBC[0] = 0;
-        map_bss_004B4BB4[0] = map_bss_004B4BB0[0];
-        map_bss_004B4B90[0] = map_bss_004B4B90[0];
-        map_bss_004B4B90[1] = map_bss_004B4B90[1];
-        map_bss_004B4B90[2] = map_bss_004B4B90[2];
-        map_bss_004B4B90[3] = map_bss_004B4B90[3];
-        map_bss_004B4BB0[0] = -1;
-        Map_GetFile(map_bss_004B4BB4[0], buf, map_bss_004B4BC8);
-        map_bss_004B4BC4[0] = (s32)Map_AllocAreaBuf(map_bss_004B4BB4[0]);
-        map_bss_004B4BCC[0] = 0;
-        map_bss_004B4BC0[0] = Task_SetPriorityWrap(buf, 0x100, load_buf_00270F40);
-        map_bss_004B4BCC[0] = Obj_FreeTimer(map_bss_004B4BC0[0]);
-        D_004B4BBE[0] = 0;
-        Task_FlushWrap(map_bss_004B4BC0[0], 0);
-    } else if (map_bss_004B4BB4[0] != -1) {
-        switch ((u8)Task_KillWrap(map_bss_004B4BC0[0])) {
+        map_stream.ready = 0;
+        map_stream.id = map_stream.request;
+        map_stream.origin.x = map_stream.origin.x;
+        map_stream.origin.y = map_stream.origin.y;
+        map_stream.origin.z = map_stream.origin.z;
+        map_stream.origin.w = map_stream.origin.w;
+        map_stream.request = -1;
+        Map_GetFile(map_stream.id, path, &map_stream.size);
+        map_stream.area = Map_AllocAreaBuf(map_stream.id);
+        map_stream.copied = 0;
+        map_stream.task = Res_StartRead(path, 0x100, load_buf);
+        map_stream.copied = Res_GetPackedOffset(map_stream.task);
+        map_stream.lz_started = 0;
+        Res_SetContinuous(map_stream.task, 0);
+    } else if (map_stream.id != -1) {
+        switch ((u8)Res_GetState(map_stream.task)) {
         case 0:
             break;
         case 5:
-            n = map_bss_004B4BC8[0] - map_bss_004B4BCC[0];
-            n = umin(n, 0x80000);
-            q = n >> 4;
-            off = q << 4;
-            r = n - off;
+            chunk = map_stream.size - map_stream.copied;
+            chunk = umin(chunk, 0x80000);
+            qwords = chunk >> 4;
+            bulk = qwords << 4;
+            rest = chunk - bulk;
             FlushCache(0);
-            Dma_SprCopy(
-                    (u8 *)(**(s32 **)(*(s32 *)map_bss_004B4BC4[0] + 0x24) + map_bss_004B4BCC[0]),
-                    load_buf_00270F40, q);
-            if (r > 0) {
-                memcpy((u8 *)(**(s32 **)(*(s32 *)map_bss_004B4BC4[0] + 0x24) +
-                               map_bss_004B4BCC[0]) +
-                                off,
-                        load_buf_00270F40 + off, r);
+            Dma_SprCopy(((*map_stream.area)->file->addr + map_stream.copied), load_buf, qwords);
+            if (rest > 0) {
+                memcpy(((*map_stream.area)->file->addr + map_stream.copied) + bulk, load_buf + bulk,
+                        rest);
             }
-            map_bss_004B4BCC[0] += n;
-            Task_RemoveWrap(map_bss_004B4BC0[0]);
+            map_stream.copied += chunk;
+            Res_Resume(map_stream.task);
             break;
         case 3:
         case 6:
-            if (map_bss_004B4BBC[0] == 0) {
-                x = **(s32 **)(*(s32 *)map_bss_004B4BC4[0] + 0x24);
-                if (D_004B4BBE[0] == 0) {
-                    if (Obj_SetTimerEx(map_bss_004B4BC0[0], x, x, map_bss_004B4BC8[0])) {
-                        D_004B4BBE[0] = 1;
+            if (map_stream.ready == 0) {
+                data = (*map_stream.area)->file->addr;
+                if (map_stream.lz_started == 0) {
+                    if (Res_LzInit(map_stream.task, data, data, map_stream.size)) {
+                        map_stream.lz_started = 1;
                     }
                 }
-                if (D_004B4BBE[0]) {
-                    if (Obj_SetTimer(map_bss_004B4BC0[0], 2)) {
+                if (map_stream.lz_started) {
+                    if (Res_LzStep(map_stream.task, 2)) {
                         break;
                     }
                 }
-                D_004B4BBE[0] = 0;
-                Map_LoadTextures(map_bss_004B4BC4[0]);
-                Map_SetOrigin(*(s32 *)map_bss_004B4BC4[0], map_bss_004B4B90);
-                map_bss_004B4BBC[0] = 1;
+                map_stream.lz_started = 0;
+                Map_LoadTextures(map_stream.area);
+                Map_SetOrigin(*map_stream.area, &map_stream.origin);
+                map_stream.ready = 1;
             }
             break;
         case 1:
         case 2:
         case 4:
-            D_00222A54[0].f3 = 1;
+            game_settings.loading = 1;
             break;
         }
     }
 }
 
 void Map_StreamFlush(void) {
-    if ((*map_bss_004B4BC0) != 0) {
-        Task_AddWrap((*map_bss_004B4BC0));
-        (*map_bss_004B4BC0) = 0;
+    if (map_stream.task != 0) {
+        Res_Release(map_stream.task);
+        map_stream.task = 0;
     }
-    (*map_bss_004B4BB8) = 0;
-    (*map_bss_004B4BC0) = 0;
-    (*map_bss_004B4BB4) = -1;
-    (*map_bss_004B4BB0) = -1;
-    (*map_bss_004B4BBC) = 0;
-    (*map_bss_004B4BC4) = 0;
-    (*D_004B4BBE) = 0;
+    map_stream.forced = 0;
+    map_stream.task = 0;
+    map_stream.id = -1;
+    map_stream.request = -1;
+    map_stream.ready = 0;
+    map_stream.area = 0;
+    map_stream.lz_started = 0;
 }
 
-static inline void reset(void) {
-    if (map_bss_004B4BC0[0] != 0) {
-        Task_AddWrap(map_bss_004B4BC0[0]);
-        map_bss_004B4BC0[0] = 0;
+static inline void Map_StreamFlushInline(void) {
+    if (map_stream.task != 0) {
+        Res_Release(map_stream.task);
+        map_stream.task = 0;
     }
-    map_bss_004B4BB8[0] = 0;
-    map_bss_004B4BC0[0] = 0;
-    map_bss_004B4BB4[0] = -1;
-    map_bss_004B4BB0[0] = -1;
-    map_bss_004B4BBC[0] = 0;
-    map_bss_004B4BC4[0] = 0;
-    D_004B4BBE[0] = 0;
+    map_stream.forced = 0;
+    map_stream.task = 0;
+    map_stream.id = -1;
+    map_stream.request = -1;
+    map_stream.ready = 0;
+    map_stream.area = 0;
+    map_stream.lz_started = 0;
 }
 
-static inline s32 status(void) {
-    s32 r = 0;
+static inline s32 Map_StreamGetStateInline(void) {
+    s32 state = 0;
 
-    if (map_bss_004B4BC0[0] != 0) {
-        r = Task_KillWrap(map_bss_004B4BC0[0]);
+    if (map_stream.task != 0) {
+        state = Res_GetState(map_stream.task);
     }
-    return r;
+    return state;
 }
 
 void Map_StreamStart(void) {
-    s8 *p;
-    s32 x;
+    MapObjArea *area;
+    u8 *data;
 
-    if (map_bss_004B4BB4[0] != -1) {
-        if ((u8)status() != 3 && (u8)status() != 6) {
-            while (!map_bss_004B4BBC[0]) {
-                Task_InitWrap();
+    if (map_stream.id != -1) {
+        if ((u8)Map_StreamGetStateInline() != 3 && (u8)Map_StreamGetStateInline() != 6) {
+            while (!map_stream.ready) {
+                Res_Update();
             }
-        } else if (map_bss_004B4BBC[0] == 0) {
-            x = **(s32 **)(*(s8 **)map_bss_004B4BC4[0] + 0x24);
-            if (D_004B4BBE[0] == 0) {
-                if (Obj_SetTimerEx(map_bss_004B4BC0[0], x, x, map_bss_004B4BC8[0])) {
-                    D_004B4BBE[0] = 1;
+        } else if (map_stream.ready == 0) {
+            data = (*map_stream.area)->file->addr;
+            if (map_stream.lz_started == 0) {
+                if (Res_LzInit(map_stream.task, data, data, map_stream.size)) {
+                    map_stream.lz_started = 1;
                 }
             }
-            if (D_004B4BBE[0]) {
-                while (Obj_SetTimer(map_bss_004B4BC0[0], 2)) {
+            if (map_stream.lz_started) {
+                while (Res_LzStep(map_stream.task, 2)) {
                 }
             }
-            Map_LoadTextures(map_bss_004B4BC4[0]);
-            Map_SetOrigin(*(s32 *)map_bss_004B4BC4[0], map_bss_004B4B90);
+            Map_LoadTextures(map_stream.area);
+            Map_SetOrigin(*map_stream.area, &map_stream.origin);
         }
-        p = *(s8 **)map_bss_004B4BC4[0];
-        Map_OnAreaLoadedWrap(map_bss_004B4BC4[0]);
-        ((Flags8_6x2 *)(**(s8 ***)*(s8 **)(p + 0x178) + 0x24))->f.b6 = 1;
-        reset();
+        area = *map_stream.area;
+        Map_OnAreaLoadedWrap(map_stream.area);
+        (*area->part_states->model)->hide_frames = 1;
+        Map_StreamFlushInline();
     }
 }
 
-s32 Map_StreamGetResult(Out *o) {
-    s32 r = 0;
+s32 Map_StreamGetResult(MapStreamResult *out) {
+    s32 state = 0;
 
-    if (((View_Map_StreamGetResult *)map_bss_004B4B90)->h) {
-        r = Task_KillWrap(((View_Map_StreamGetResult *)map_bss_004B4B90)->h);
+    if (map_stream.task) {
+        state = Res_GetState(map_stream.task);
     }
-    if (o) {
-        sceVu0CopyVector(o->v, ((View_Map_StreamGetResult *)map_bss_004B4B90)->v);
-        o->x10 = ((View_Map_StreamGetResult *)map_bss_004B4B90)->x24;
-        o->b14 = r;
-        o->x18 = ((View_Map_StreamGetResult *)map_bss_004B4B90)->x34;
+    if (out) {
+        sceVu0CopyVector(out->origin, &map_stream.origin);
+        out->area_id = map_stream.id;
+        out->state = state;
+        out->area = map_stream.area;
     }
-    return r;
+    return state;
 }
 
-void Map_RequestArea(s32 arg0, f32 *arg1, s32 arg2) {
-    if (map_bss_004B4BB4[0] != arg0 && (map_bss_004B4BB8[0] == 0 || arg2 != 0)) {
-        if (map_bss_004B4BBC[0] == 0 && map_bss_004B4BB4[0] != -1) {
-            Map_FreeArea((void *)(map_bss_004B4BC4[0]));
+void Map_RequestArea(s32 area_id, Vec *pos, s32 force) {
+    if (map_stream.id != area_id && (map_stream.forced == 0 || force != 0)) {
+        if (map_stream.ready == 0 && map_stream.id != -1) {
+            Map_FreeArea(map_stream.area);
         }
-        map_bss_004B4BB0[0] = arg0;
-        map_bss_004B4B90[0] = -arg1[0];
-        map_bss_004B4B94[0] = -arg1[1];
-        D_004B4B98[0] = -arg1[2];
-        map_bss_004B4BB8[0] = arg2;
-        D_004B4B9C[0] = 0;
+        map_stream.request = area_id;
+        map_stream.origin.x = -pos->x;
+        map_stream.origin.y = -pos->y;
+        map_stream.origin.z = -pos->z;
+        map_stream.forced = force;
+        map_stream.origin.w = 0.0f;
     }
 }
 
 void Map_StreamInit(void) {
-    if ((*map_bss_004B4BC0) != 0) {
-        Task_AddWrap((*map_bss_004B4BC0));
-        (*map_bss_004B4BC0) = 0;
+    if (map_stream.task != 0) {
+        Res_Release(map_stream.task);
+        map_stream.task = 0;
     }
-    (*map_bss_004B4BB8) = 0;
-    (*map_bss_004B4BC0) = 0;
-    (*map_bss_004B4BB4) = -1;
-    (*map_bss_004B4BB0) = -1;
-    (*map_bss_004B4BBC) = 0;
-    (*map_bss_004B4BC4) = 0;
-    (*D_004B4BBE) = 0;
-    (*map_bss_004B4B90) = 0;
-    (*map_bss_004B4B94) = 0;
-    (*D_004B4B98) = 0;
-    (*D_004B4B9C) = 0;
-    Task_Register(Map_StreamUpdate);
-    memset(map_bss_004B4B90, 0, 0x40);
-    (*map_bss_004B4BB4) = -1;
-    (*map_bss_004B4BB0) = -1;
+    map_stream.forced = 0;
+    map_stream.task = 0;
+    map_stream.id = -1;
+    map_stream.request = -1;
+    map_stream.ready = 0;
+    map_stream.area = 0;
+    map_stream.lz_started = 0;
+    map_stream.origin.x = 0.0f;
+    map_stream.origin.y = 0.0f;
+    map_stream.origin.z = 0.0f;
+    map_stream.origin.w = 0.0f;
+    Res_RegisterPoller(Map_StreamUpdate);
+    memset(&map_stream, 0, sizeof(MapStream));
+    map_stream.id = -1;
+    map_stream.request = -1;
 }
 
-#define C (map_sbss_00201E80[2])
-#define D (map_sbss_00201E80[3])
-
-void MapObj_DropItem(u16 a0, u16 a1) {
-    MapObjArea **h;
+void MapObj_DropItem(u16 area_id, u16 map_item_id) {
+    MapObjArea **handle;
     s32 i;
-    MapObjArea *o;
+    MapObjArea *unused;
 
-    h = 0;
-    if (C) {
-        MapObjArea *t = *C;
+    handle = 0;
+    if (map_areas[0]) {
+        MapObjArea *cur = *map_areas[0];
 
-        if (t && t->id == a0) {
-            h = C;
+        if (cur && cur->id == area_id) {
+            handle = map_areas[0];
         }
     }
-    if (D) {
-        MapObjArea *t = *D;
+    if (map_areas[1]) {
+        MapObjArea *cur = *map_areas[1];
 
-        if (t && t->id == a0) {
-            h = D;
+        if (cur && cur->id == area_id) {
+            handle = map_areas[1];
         }
     }
-    if (h == 0) {
+    if (handle == 0) {
         return;
     }
     i = 0;
-    if (0 < (*h)->ite_count) {
+    if (0 < (*handle)->ite_count) {
         do {
-            Word2 *u;
-            T_Map_StreamUpdate *t;
+            MapItemState *state;
+            MapItem *cur;
 
-            t = &((T_Map_StreamUpdate *)(*h)->items)[i];
-            u = &((Word2 *)(*h)->item_states)[i];
-            if (t->x1C == a1) {
-                ItemObj_DropToGround(h, u->x0, *h);
+            cur = &(*handle)->items[i];
+            state = &(*handle)->item_states[i];
+            if (cur->id == map_item_id) {
+                ItemObj_DropToGround(handle, state->object, *handle);
             }
             i++;
-        } while (i < (*h)->ite_count);
+        } while (i < (*handle)->ite_count);
     }
 }
 
-#undef C
-#undef D
+void MapObj_SpawnItem(
+        s32 item_id, Vec *pos, Vec *rot, Vec *unused, u16 unused2, u16 area_id, s32 ground) {
+    MapObjArea **handle;
+    MapObjArea **cand;
 
-void MapObj_SpawnItem(s32 a0, s32 a1, s32 a2, s32 a3, s32 t0, u16 id, s32 t2) {
-    Rec4 *o;
-    Rec4 *p;
-
-    o = 0;
-    p = map_sbss_00201E80[2];
-    if (p && p->p && *p->p == id) {
-        o = p;
+    handle = 0;
+    cand = map_areas[0];
+    if (cand && *cand && (*cand)->id == area_id) {
+        handle = cand;
     }
-    p = map_sbss_00201E80[3];
-    if (p && p->p && *p->p == id) {
-        o = p;
+    cand = map_areas[1];
+    if (cand && *cand && (*cand)->id == area_id) {
+        handle = cand;
     }
-    if (o && (u32)a0 < 0x400 && id < 200 && Inventory_CountItem(a0, 1)) {
-        ItemObj_Drop((void *)(o), a0, (void *)(a1), (void *)(a2), t2, (s32)(0));
+    if (handle && (u32)item_id < 0x400 && area_id < 200 && Inventory_CanObtain(item_id, 1)) {
+        ItemObj_Drop(handle, item_id, pos, rot, ground, 0);
     }
 }
 
-void MapObj_SendEvent(void *arg0, s32 arg1) {
-    s32 *temp_6;
+void MapObj_SendEvent(MapObjArea *area, s32 entered) {
+    ScriptMgr **script;
 
-    if (arg0 != NULL) {
-        temp_6 = M2C_FIELD(arg0, s32 **, 0xC);
-        if ((temp_6 != NULL) && (M2C_FIELD(arg0, u8 *, 0x1D8) & 1)) {
-            Script_SendEvent(*temp_6, (arg1 != 0) ? 0x7FFE : 0x7FFD, 0);
+    if (area != NULL) {
+        script = area->script;
+        if ((script != NULL) && (area->flags.b & 1)) {
+            Script_SendEvent(*script, (entered != 0) ? 0x7FFE : 0x7FFD, 0);
         }
     }
 }
 
-#undef C
-#undef D
-#undef C
-#undef D
-
-s32 *Map_FindLoaded(s32 arg0) {
-    if ((M2C_FIELD(&map_sbss_00201E80, s32 **, 8) != NULL) &&
-            (*M2C_FIELD(&map_sbss_00201E80, s32 **, 8) == arg0)) {
-        return M2C_FIELD(&map_sbss_00201E80, s32 **, 8);
+MapObjArea **Map_FindLoaded(MapObjArea *area) {
+    if ((map_areas[0] != NULL) && (*map_areas[0] == area)) {
+        return map_areas[0];
     }
-    if ((M2C_FIELD(&map_sbss_00201E80, s32 **, 0xC) != NULL) &&
-            (*M2C_FIELD(&map_sbss_00201E80, s32 **, 0xC) == arg0)) {
-        return M2C_FIELD(&map_sbss_00201E80, s32 **, 0xC);
+    if ((map_areas[1] != NULL) && (*map_areas[1] == area)) {
+        return map_areas[1];
     }
     return NULL;
 }
 
-void Map_SetVar(s32 arg0, s16 arg1) {
-    MapObjArea *r = 0;
+void Map_SetGroupOverride(s32 area_id, s32 group) {
+    MapObjArea *area = 0;
 
-    if ((map_sbss_00201E88 ? (*map_sbss_00201E88)->flags.f.b0 != 0 : 0) &&
-            ((MapObjArea *)*map_sbss_00201E88)->id == arg0) {
-        r = (MapObjArea *)*map_sbss_00201E88;
+    if ((map_areas[0] ? (*map_areas[0])->flags.f.b0 != 0 : 0) && (*map_areas[0])->id == area_id) {
+        area = *map_areas[0];
     }
-    if ((map_sbss_00201E8C ? (*map_sbss_00201E8C)->flags.f.b0 != 0 : 0) &&
-            ((MapObjArea *)*map_sbss_00201E8C)->id == arg0) {
-        r = (MapObjArea *)*map_sbss_00201E8C;
+    if ((map_areas[1] ? (*map_areas[1])->flags.f.b0 != 0 : 0) && (*map_areas[1])->id == area_id) {
+        area = *map_areas[1];
     }
-    if (r) {
-        r->unk_8E = arg1;
+    if (area) {
+        area->group_override = group;
     }
 }
 
-static inline s32 act(O_Map_GetLightIndex **p) {
-    return p ? (((MapObjArea *)*p)->flags.f.b0 != 0) : 0;
+static inline s32 Map_IsActiveInline(MapObjArea **handle) {
+    return handle ? ((*handle)->flags.f.b0 != 0) : 0;
 }
 
 s16 Map_GetLightIndex(s32 id, s32 base) {
-    s32 r = -1;
+    s32 slot = -1;
 
-    if (act(((O_Map_GetLightIndex **)map_sbss_00201E88)) &&
-            (*((O_Map_GetLightIndex **)map_sbss_00201E88))->id == id) {
-        r = 0;
+    if (Map_IsActiveInline(map_areas[0]) && (*map_areas[0])->id == id) {
+        slot = 0;
     }
-    if (act(((O_Map_GetLightIndex **)map_sbss_00201E8C)) &&
-            (*((O_Map_GetLightIndex **)map_sbss_00201E8C))->id == id) {
-        r = 1;
+    if (Map_IsActiveInline(map_areas[1]) && (*map_areas[1])->id == id) {
+        slot = 1;
     }
-    if (r == -1) {
-        return r;
+    if (slot == -1) {
+        return slot;
     }
-    return base + r * 64;
+    return base + slot * 64;
 }
 
-#define TB ((MapObjArea ***)&map_sbss_00201E80)
+static inline MapObjArea *Map_FindActiveInline(s32 area_id) {
+    s32 active0;
+    s32 active1;
+    MapObjArea *area0;
+    MapObjArea *area1;
+    MapObjArea *area;
 
-static inline MapObjArea *get(s32 arg0) {
-    s32 var_v1;
-    s32 var_v1_2;
-    MapObjArea *t;
-    MapObjArea *t2;
-    MapObjArea *r;
-
-    r = NULL;
-    if (TB[2] != NULL) {
-        var_v1 = ((*TB[2])->flags.b & 1) != 0;
+    area = NULL;
+    if (map_areas[0] != NULL) {
+        active0 = ((*map_areas[0])->flags.b & 1) != 0;
     } else {
-        var_v1 = 0;
+        active0 = 0;
     }
-    if (var_v1 != 0) {
-        t = *TB[2];
-        if (t->id == arg0) {
-            r = t;
+    if (active0 != 0) {
+        area0 = *map_areas[0];
+        if (area0->id == area_id) {
+            area = area0;
         }
     }
-    var_v1_2 = TB[3] != NULL ? ((*TB[3])->flags.b & 1) != 0 : 0;
-    if (var_v1_2 != 0) {
-        t2 = *TB[3];
-        if (t2->id == arg0) {
-            r = t2;
+    active1 = map_areas[1] != NULL ? ((*map_areas[1])->flags.b & 1) != 0 : 0;
+    if (active1 != 0) {
+        area1 = *map_areas[1];
+        if (area1->id == area_id) {
+            area = area1;
         }
     }
-    return r;
+    return area;
 }
 
-u16 Map_GetGlowIndex(s32 arg0, s32 arg1) {
-    MapObjArea *p;
-    MapGlow *e;
+u16 Map_GetGlowIndex(s32 area_id, s32 glow_id) {
+    MapObjArea *area;
+    MapGlow *unused;
     s32 i;
 
-    p = get(arg0);
-    if (p != NULL) {
-        for (i = 0; i < p->ltp_count; i++) {
-            if (arg1 == p->ltp[i].id % 100) {
-                return p->glows[i];
+    area = Map_FindActiveInline(area_id);
+    if (area != NULL) {
+        for (i = 0; i < area->ltp_count; i++) {
+            if (glow_id == area->ltp[i].id % 100) {
+                return area->glows[i];
             }
         }
     }
     return 0;
 }
 
-#undef TB
-#undef TB
-#undef C
-#undef D
-#undef TB
+void MapObj_SpawnSfx(s16 area_id, s16 effect_id, Vec *pos, Vec *rot) {
+    Mtx mtx;
+    Vec scale;
+    s32 loaded0;
+    s32 loaded1;
+    MapObjArea *area0;
+    MapObjArea *area1;
+    MapObjArea *area;
+    FxInstance *fx;
 
-void MapObj_SpawnSfx(s16 arg0, s16 arg1, Vec *arg2_in, Vec *arg3_in) {
-    s32 arg2 = (s32)arg2_in;
-    s32 arg3 = (s32)arg3_in;
-    f32 mtx[16];
-    f32 scale[4];
-    s32 var_v1;
-    s32 var_v1_2;
-    s8 *temp_a1;
-    s8 *temp_a1_2;
-    s8 *o;
-    s32 h;
-
-    o = NULL;
-    if (M2C_FIELD(&map_sbss_00201E80, s8 ***, 8) != NULL) {
-        var_v1 = (M2C_FIELD(*M2C_FIELD(&map_sbss_00201E80, s8 ***, 8), u8 *, 0x1D8) & 1) != 0;
+    area = NULL;
+    if (map_areas[0] != NULL) {
+        loaded0 = ((*map_areas[0])->flags.b & 1) != 0;
     } else {
-        var_v1 = 0;
+        loaded0 = 0;
     }
-    if (var_v1 != 0) {
-        temp_a1 = *M2C_FIELD(&map_sbss_00201E80, s8 ***, 8);
-        if (M2C_FIELD(temp_a1, s32 *, 0) == arg0) {
-            o = temp_a1;
+    if (loaded0 != 0) {
+        area0 = *map_areas[0];
+        if (area0->id == area_id) {
+            area = area0;
         }
     }
-    if (M2C_FIELD(&map_sbss_00201E80, s8 ***, 0xC) != NULL) {
-        var_v1_2 = (M2C_FIELD(*M2C_FIELD(&map_sbss_00201E80, s8 ***, 0xC), u8 *, 0x1D8) & 1) != 0;
+    if (map_areas[1] != NULL) {
+        loaded1 = ((*map_areas[1])->flags.b & 1) != 0;
     } else {
-        var_v1_2 = 0;
+        loaded1 = 0;
     }
-    if (var_v1_2 != 0) {
-        temp_a1_2 = *M2C_FIELD(&map_sbss_00201E80, s8 ***, 0xC);
-        if (M2C_FIELD(temp_a1_2, s32 *, 0) == arg0) {
-            o = temp_a1_2;
+    if (loaded1 != 0) {
+        area1 = *map_areas[1];
+        if (area1->id == area_id) {
+            area = area1;
         }
     }
-    if (arg1 <= 0 || arg1 > 0x3FF) {
+    if (effect_id <= 0 || effect_id > 0x3FF) {
         return;
     }
-    h = (s32)Sfx_Spawn(arg1, 0, 0, 0);
-    if (h != 0) {
-        if (o != NULL) {
-            sceVu0AddVector((void *)arg2, (void *)arg2, o + 0x10);
+    fx = Sfx_Spawn(effect_id, 0, 0, 0);
+    if (fx != NULL) {
+        if (area != NULL) {
+            sceVu0AddVector(pos, pos, &area->offset);
         }
-        scale[2] = 1.0f;
-        scale[1] = 1.0f;
-        scale[0] = 1.0f;
-        Mtx_Compose((Mtx *)(mtx), (Vec *)(arg2), (Vec *)(arg3), (Vec *)(scale));
-        Sfx_SetTransform((s8 *)(h), (s8 *)(mtx));
+        scale.z = 1.0f;
+        scale.y = 1.0f;
+        scale.x = 1.0f;
+        Mtx_Compose(&mtx, pos, rot, &scale);
+        Sfx_SetTransform(fx, &mtx);
     }
 }
-
-/* .bss */
-f32 map_bss_004B4B90[0x8];
-const s32 map_area_load_rodata_001FDA5C[0x1] = { 0 };

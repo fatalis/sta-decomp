@@ -1,89 +1,79 @@
+#include "game/map.h"
 #include "game/vu0.h"
-#include "game/map_object_records.h"
-#include "sdk/libvu0.h"
 
-typedef struct {
-    Vec a;
-    Vec b;
-} Ray;
-
-s32 MapColl_CapsuleCast(void *, void *, void *, u16, u8, u8);
-
-extern s32 map_sbss_00201E80;
-
-static inline void vdist(Vec *out, Vec *a, Vec *b) {
+static inline void Map_DistInline(Vec *out, Vec *a, Vec *b) {
     VU0_DIST(out, a, b);
 }
 
-s32 Map_RaycastSegment(Vec *a_, Vec *b, u8 m, s32 n, Quad4 *out_) {
-    f32 best[2];
-    s32 ok[2];
-    Quad4 hit[2];
-    Ray ray;
-    Quad4 res;
-    Vec dv;
-    Quad4 *out;
+s32 Map_RaycastSegment(Vec *start_in, Vec *end, u8 mask, s32 first_hit, CollHit *out_in) {
+    f32 dist[2];
+    s32 found[2];
+    CollHit hits[2];
+    Vec seg[2];
+    CollHit cur;
+    Vec delta;
+    CollHit *out;
     s32 i;
-    Vec *a;
+    Vec *start;
     s32 j;
-    s32 cnt;
-    MapObjArea ***q;
-    s32 *okp;
-    Quad4 *hp;
-    f32 *bp;
+    s32 count;
+    MapObjArea ***handle;
+    s32 *found_p;
+    CollHit *hit_p;
+    f32 *dist_p;
     f32 min;
-    Quad4 *p;
-    MapObjArea *o;
-    s32 o0;
-    s32 r;
+    CollHit *nearest;
+    MapObjArea *area;
+    s32 found0;
+    s32 unused;
 
-    out = out_;
-    a = a_;
-    sceVu0CopyVector(&ray.a, a);
-    sceVu0CopyVector(&ray.b, b);
+    out = out_in;
+    start = start_in;
+    sceVu0CopyVector(&seg[0], start);
+    sceVu0CopyVector(&seg[1], end);
     i = 0;
-    q = (MapObjArea ***)(&map_sbss_00201E80 + 2);
-    okp = ok;
-    hp = hit;
-    bp = best;
+    handle = map_areas;
+    found_p = found;
+    hit_p = hits;
+    dist_p = dist;
     do {
-        if (*q == 0 || !((o = **q)->flags.b & 1)) {
-            *okp = 0;
+        if (*handle == 0 || !((area = **handle)->flags.b & 1)) {
+            *found_p = 0;
         } else {
             min = 100000.0f;
-            cnt = 0;
+            count = 0;
             j = 0;
-            if (0 < o->entry_count) {
+            if (0 < area->entry_count) {
                 do {
-                    if (MapColl_CapsuleCast((void *)(o), (void *)(&res), (void *)(&ray), j, m, n)) {
-                        vdist(&dv, a, (Vec *)&res);
-                        if (dv.x < min) {
-                            min = dv.x;
-                            cnt++;
-                            *hp = res;
+                    if (MapColl_CapsuleCast(area, &cur, seg, j, mask, first_hit)) {
+                        Map_DistInline(&delta, start, cur.contact[0]);
+                        if (delta.x < min) {
+                            min = delta.x;
+                            count++;
+                            *hit_p = cur;
                         }
                     }
                     j++;
-                } while (j < (o = **q)->entry_count);
+                } while (j < (area = **handle)->entry_count);
             }
-            *okp = cnt > 0;
-            *bp = min;
+            *found_p = count > 0;
+            *dist_p = min;
         }
         i++;
-        q++;
-        okp++;
-        hp++;
-        bp++;
+        handle++;
+        found_p++;
+        hit_p++;
+        dist_p++;
     } while (i < 2);
-    o0 = ok[0];
-    if (o0 && ok[1]) {
-        p = hit;
-        p = (best[1] < best[0]) ? &hit[1] : p;
-        *out = *p;
-    } else if (o0) {
-        *out = hit[0];
-    } else if (ok[1]) {
-        *out = hit[1];
+    found0 = found[0];
+    if (found0 && found[1]) {
+        nearest = hits;
+        nearest = (dist[1] < dist[0]) ? &hits[1] : nearest;
+        *out = *nearest;
+    } else if (found0) {
+        *out = hits[0];
+    } else if (found[1]) {
+        *out = hits[1];
     }
-    return o0 != 0 || ok[1] != 0;
+    return found0 != 0 || found[1] != 0;
 }

@@ -1,135 +1,131 @@
 #include "game/gfx.h"
-#include "game/map_object_records.h"
-#include "sdk/libvu0.h"
 #include "sdk/string.h"
-#include "game/fx.h"
-#include "game/math.h"
 #include "game/player.h"
 #include "game/map_object.h"
+#include "game/effect.h"
+#include "game/map.h"
+#include "game/model.h"
 
-void Sfx_SetFlag(FxInstance *, int);
-void Map_BuildNodeMatrix(void *, void *);
-void Mdl_DrawMeshes(s32 *, s32 *, s8 *, Key);
-void Mdl_DrawMeshesB(s32 *, s32 *, s8 *, Key);
-
-void MapObj_DrawAll(MapObjArea *o, s32 (*cb)(s32 **, Key), u32 m1, u32 m0, s16 sel) {
+void MapObj_DrawAll(MapObjArea *area, s32 (*filter)(MdlInst **, MdlDrawMode), u32 mask,
+        u32 drawn_groups, s16 group) {
     s32 i;
-    s32 *hh;
-    s32 *s7;
-    MapObjNode *c;
-    s8 *s3;
-    s32 **h;
-    s8 *s2;
-    MapObjState *b;
-    MapObjEntry *a;
-    s32 k;
-    MdlLights *src;
-    Key key;
-    Mtx m;
-    Vec v;
-    Vec q;
-    Vec v2;
-    MdlLights buf;
+    MdlInst *model;
+    MdlRes *res;
+    MapObjNode *node;
+    MdlFrame *frame;
+    MdlInst **handle;
+    MapFog *fog;
+    MapObjState *state;
+    MapObjEntry *entry;
+    s32 light;
+    MdlLights *lights;
+    MdlDrawMode mode;
+    Mtx mtx;
+    Vec player_pos;
+    Vec fog_range;
+    Vec bounds;
+    MdlLights lights_buf;
 
-    for (i = 0; i < o->entry_count; i++) {
-        a = &o->entries[i];
-        b = &o->states[i];
-        c = &o->nodes[a->node_index];
-        if (b->status && c->flags.f.b3) {
-            c = &o->nodes[c->alternate_node_index];
-            h = b->alternate_model;
+    for (i = 0; i < area->entry_count; i++) {
+        entry = &area->entries[i];
+        state = &area->states[i];
+        node = &area->nodes[entry->node_index];
+        if (state->status && node->flags.f.b3) {
+            node = &area->nodes[node->alternate_node_index];
+            handle = state->alternate_model;
         } else {
-            h = b->model;
+            handle = state->model;
         }
-        hh = *h;
-        key.w = c->unk_1C.w;
-        if (b->sfx != NULL) {
-            Sfx_SetFlag(b->sfx, 0);
+        model = *handle;
+        mode.w = node->draw_mode.w;
+        if (state->sfx != NULL) {
+            Sfx_SetEnabled(state->sfx, 0);
         }
-        b->drawn = 0;
-        if (!b->b19) {
+        state->drawn = 0;
+        if (!state->visible) {
             continue;
         }
-        if (c->id == 0xFFFF) {
+        if (node->id == 0xFFFF) {
             continue;
         }
-        if (sel == -1) {
-            if (!(m0 & (1 << a->unk_20))) {
+        if (group == -1) {
+            if (!(drawn_groups & (1 << entry->group))) {
                 continue;
             }
-        } else if (!(m1 & (1 << a->unk_20))) {
+        } else if (!(mask & (1 << entry->group))) {
             continue;
         }
-        if (b->alpha < 1.0f) {
-            key.f.a.f.b4 = 1;
-            key.f.c.f.b4 = 1;
+        if (state->alpha < 1.0f) {
+            mode.depth_sort = 1;
+            mode.blend.translucent = 1;
         }
-        if (cb(h, key) != 0) {
+        if (filter(handle, mode) != 0) {
             continue;
         }
-        if (b->sfx != NULL) {
-            Sfx_SetFlag(b->sfx, 1);
+        if (state->sfx != NULL) {
+            Sfx_SetEnabled(state->sfx, 1);
         }
-        b->drawn = 1;
-        s7 = *(s32 **)*hh;
-        s3 = (s8 *)Mdl_GetFrameData(h);
-        if (a->flags.b1) {
-            Map_BuildNodeMatrix((void *)(&m), (void *)(a));
-            Player_GetPosB(&v);
-            sceVu0AddVector(&m.m[3], &m.m[3], &v);
-            m.m[3].w = 1.0f;
-            sceVu0CopyMatrix(b, &m);
+        state->drawn = 1;
+        res = *model->res;
+        frame = Mdl_GetFrameData(handle);
+        if (entry->flags.b1) {
+            Map_BuildNodeMatrix(&mtx, (MapTransform *)entry);
+            Player_GetHeadPos(&player_pos);
+            sceVu0AddVector(&mtx.m[3], &mtx.m[3], &player_pos);
+            mtx.m[3].w = 1.0f;
+            sceVu0CopyMatrix(state, &mtx);
         }
-        s2 = NULL;
-        if (a->flags.b5) {
-            s2 = Map_FindSfxEntry(o, a->unk_22);
+        fog = NULL;
+        if (entry->flags.b5) {
+            fog = Map_FindFog(area, entry->fog_id);
         }
-        if (s2 != NULL) {
-            Light_CopyColor(&q, s2 + 0x20);
-            Fog_SetReg(&q, s2 + 0x10);
+        if (fog != NULL) {
+            Fog_RangeToParams(&fog_range, &fog->range);
+            Fog_SetReg(&fog_range, &fog->color);
         } else {
             Fog_ApplyDefault();
         }
-        sceVu0CopyVector(&v2, s7);
-        v2.w *= b->unk_60;
-        k = a->unk_21;
-        if (b->light_index != 0xFF) {
-            k = (s8)b->light_index;
+        sceVu0CopyVector(&bounds, &res->center);
+        bounds.w *= state->max_scale;
+        light = entry->light_index;
+        if (state->light_index != 0xFF) {
+            light = (s8)state->light_index;
         }
-        if ((s8)k == -1) {
-            src = &glow_init_bss_0030D0E0;
+        if ((s8)light == -1) {
+            lights = &default_lights;
         } else {
-            src = &o->lights[(s8)k];
+            lights = &area->lights[(s8)light];
         }
-        if (c->flags.f.b5) {
-            *(MdlLights *)(s3 + 0x10) = *src;
-            if (b->alpha < 1.0f) {
-                Mtx_ScaleRotation(s3 + 0x10, b->alpha);
+        if (node->flags.f.b5) {
+            frame->lights = *lights;
+            if (state->alpha < 1.0f) {
+                Mdl_ScaleLightAlpha(&frame->lights, state->alpha);
             }
-            Mdl_DrawLitWrap(s3, NULL, &v2, s3 + 0x200, 0, 2);
+            Mdl_UploadLightsCopy(frame, NULL, &bounds, &frame->bones[1].m, 0, 2);
         } else {
-            if (b->alpha < 1.0f) {
-                memcpy(&buf, src, 0xA0);
-                Mtx_ScaleRotation(&buf, b->alpha);
-                src = &buf;
+            if (state->alpha < 1.0f) {
+                memcpy(&lights_buf, lights, 0xA0);
+                Mdl_ScaleLightAlpha(&lights_buf, state->alpha);
+                lights = &lights_buf;
             }
-            Mdl_DrawLitWrap(s3, src, &v2, s3 + 0x200, 0xC, 0);
+            Mdl_UploadLightsCopy(frame, lights, &bounds, &frame->bones[1].m, 0xC, 0);
         }
-        if (key.f.b.f.b7) {
-            Mdl_DrawMeshes(s7, hh, s3, key);
+        if (mode.unk_1_7) {
+            Mdl_DrawMeshes(res, model, frame, mode);
         } else {
-            Mdl_DrawMeshesB(s7, hh, s3, key);
+            Mdl_DrawMeshesB(res, model, frame, mode);
         }
-        o->unk_8A++;
+        area->objects_drawn++;
         GsPkt_CloseChain();
     }
 }
 
-u8 MapObj_IsSame(s32 arg0, s32 arg1) {
-    if ((arg0 == NULL) || (arg1 == NULL)) {
+u8 MapObj_GetMaterial(MapObjArea *area, MapObjEntry *entry) {
+    MapObjNode *node;
+
+    if ((area == NULL) || (entry == NULL)) {
         return 0;
     }
-    return M2C_FIELD((M2C_FIELD(arg0, s32 *, 0x170) + (M2C_FIELD(arg1, u16 *, 0x18) << 6)), u8 *,
-                   0x13) &
-           7;
+    node = &area->nodes[entry->node_index];
+    return node->unk_13.b & 7;
 }

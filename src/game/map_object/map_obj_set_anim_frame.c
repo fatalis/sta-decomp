@@ -1,13 +1,13 @@
-#include "game/map_object_records.h"
 #include "game/model.h"
+#include "game/map_object.h"
 
 void MapObj_SetAnimFrame(MapObjArea *area, u32 index, s32 anim, s32 flags, f32 frame, f32 speed) {
     MapObjState *state;
     MdlInst *model;
-    MdlRes **motion;
-    MdlInst **modelHandle;
-    u16 animationIndex;
-    u16 nodeIndex;
+    MdlRes **res;
+    MdlInst **handle;
+    u16 anim_idx;
+    u16 node_idx;
     MapObjNode *nodes;
     MapObjNode *node;
     MapObjAnimationMap *animation;
@@ -19,27 +19,28 @@ void MapObj_SetAnimFrame(MapObjArea *area, u32 index, s32 anim, s32 flags, f32 f
     if (area == NULL || index >= area->entry_count) {
         return;
     }
+    /* volatile: retail reads it from memory each time it is named, in source order. */
     states = ((volatile MapObjArea *)area)->states;
     state = &states[index];
     status = state->status;
     entry = &area->entries[index];
-    nodeIndex = entry->node_index;
+    node_idx = entry->node_index;
     nodes = area->nodes;
-    node = &nodes[nodeIndex];
+    node = &nodes[node_idx];
     if (status && node->flags.f.b3) {
-        animationIndex = area->nodes[node->alternate_node_index].id;
-        modelHandle = state->alternate_model;
+        anim_idx = area->nodes[node->alternate_node_index].id;
+        handle = state->alternate_model;
     } else {
-        modelHandle = state->model;
-        animationIndex = nodeIndex;
+        handle = state->model;
+        anim_idx = node_idx;
     }
-    model = *modelHandle;
-    motion = model->res;
-    animation = &area->animations[animationIndex];
-    if (motion == NULL || *motion == NULL) {
+    model = *handle;
+    res = model->res;
+    animation = &area->animations[anim_idx];
+    if (res == NULL || *res == NULL) {
         return;
     }
-    if ((*motion)->motion_count <= 0) {
+    if ((*res)->motion_count <= 0) {
         return;
     }
     if (anim < 0 || (u32)anim >= animation->count) {
@@ -49,19 +50,19 @@ void MapObj_SetAnimFrame(MapObjArea *area, u32 index, s32 anim, s32 flags, f32 f
     if (anim == 0xFF) {
         return;
     }
-    Mdl_SetBoneRotation(model, anim, speed, 0.0f, 0.0f);
-    state->b2 = 1;
-    state->b4 = 0;
-    length = Mdl_GetMotionLength(*motion, anim);
+    Mdl_StartMotion(model, anim, speed, 0.0f, 0.0f);
+    state->anim_playing = 1;
+    state->anim_done = 0;
+    length = Mdl_GetMotionLength(*res, anim);
     if (flags & 0x80) {
-        state->b3 = 1;
+        state->anim_loop = 1;
     } else {
-        state->b3 = 0;
+        state->anim_loop = 0;
     }
     if (flags & 0x40) {
-        state->b5 = 1;
+        state->anim_reverse = 1;
     } else {
-        state->b5 = 0;
+        state->anim_reverse = 0;
     }
     if (!(flags & 1)) {
         model->frame = frame;

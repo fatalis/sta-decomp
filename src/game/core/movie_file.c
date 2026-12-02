@@ -1,30 +1,19 @@
 #include "game/core.h"
 #include "sdk/stdio.h"
 #include "sdk/sifdev.h"
-#include "sdk/libcdvd.h"
 
-const char D_00201870[0x28] = "sceCdStRead Error count=%d err=%d\012\000\000\000\000\000\000";
-const char D_00201898[0x18] __attribute__((aligned(8))) =
-        "sceCdStStop\012\000\000\000\000\000\000\000\000\000\000\000\000";
-const char D_002018B0[0x20] =
-        "sceCdDiskReady...\012\000\000\000\000\000\000\000\000\000\000\000\000\000\000";
-const char D_002018D0[0x17] = "sceCdStSeek... lsn=%d\012\000";
-const char D_002018E8[0x18] __attribute__((aligned(8))) =
-        "retry...\012\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000";
-const char D_00201900[0x15] = "read error retry %d\012\000";
-
-s32 MovieFile_Read(s32 *a0, void *buf, s32 size, u32 lsn) {
+s32 MovieFile_Read(MovieStrFile *f, void *buf, s32 size, u32 lsn) {
     u32 err;
     sceCdRMode mode;
-    s32 r;
+    s32 len;
 
-    if (a0[0] != 0) {
+    if (f->is_on_cd != 0) {
         do {
-            r = sceCdStRead(size >> 11, buf, 1, &err);
+            len = sceCdStRead(size >> 11, buf, 1, &err);
             if (err != 0) {
-                printf(D_00201870, r, err);
+                printf("sceCdStRead Error count=%d err=%d\n", len, err);
                 if (err == 1) {
-                    printf(D_00201898);
+                    printf("sceCdStStop\n");
                     while (!sceCdStStop() != 0) {
                     }
                     mode.trycount = 0;
@@ -33,23 +22,23 @@ s32 MovieFile_Read(s32 *a0, void *buf, s32 size, u32 lsn) {
                     while (!sceCdStStart(lsn, &mode) != 0) {
                     }
                 } else {
-                    printf(D_002018B0);
+                    printf("sceCdDiskReady...\n");
                     sceCdDiskReady(0);
-                    printf(D_002018D0, lsn);
+                    printf("sceCdStSeek... lsn=%d\n", lsn);
                     while (!sceCdStSeek(lsn) != 0) {
                     }
-                    printf(D_002018E8);
+                    printf("retry...\n");
                 }
             }
         } while (err != 0);
-        r <<= 11;
+        len <<= 11;
     } else {
         do {
-            r = sceRead(a0[12], buf, size);
-            if (r < 0) {
-                printf(D_00201900, r);
+            len = sceRead(f->fd, buf, size);
+            if (len < 0) {
+                printf("read error retry %d\n", len);
             }
-        } while (r < 0);
+        } while (len < 0);
     }
-    return r;
+    return len;
 }

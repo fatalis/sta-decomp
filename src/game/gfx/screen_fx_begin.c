@@ -1,39 +1,29 @@
 #include "game/gfx.h"
 
-extern s32 screen_fx_begin_sbss_00201EF0;
-extern s32 screen_fx_draw_sbss_00201EF4;
-extern s32 screen_fx_begin_sbss_00201EEC;
-extern u32 screen_fx_begin_sbss_00201EF8;
-extern u32 screen_fx_begin_sbss_00201EFC;
-extern u32 screen_fx_draw_sbss_00201F00;
-extern u16 screen_fx_begin_sbss_00201F04;
-extern u16 screen_fx_begin_sbss_00201F08;
-extern u8 screen_fx_begin_sbss_00201F0C[4];
-
-u8 screen_fx_begin_sbss_00201F0C[4];
-u16 screen_fx_begin_sbss_00201F08;
-u16 screen_fx_begin_sbss_00201F04;
-u32 screen_fx_draw_sbss_00201F00;
+u8 offscreen_active;
+u16 offscreen_h;
+u16 offscreen_w;
+u32 offscreen_zbp;
 u32 screen_fx_begin_sbss_00201EFC;
-u32 screen_fx_begin_sbss_00201EF8;
-s32 screen_fx_draw_sbss_00201EF4;
-s32 screen_fx_begin_sbss_00201EF0;
-s32 screen_fx_begin_sbss_00201EEC;
+u32 offscreen_end;
+u32 offscreen_fbp;
+u32 offscreen_tbp;
+s32 offscreen_addr;
 
-void ScreenFx_Begin(s32 n, s32 w, s32 h) {
-    if (!screen_fx_begin_sbss_00201F0C[0]) {
-        u32 width = (u16)w;
+void ScreenFx_BeginOffscreen(s32 fbp, s32 width, s32 height) {
+    if (!offscreen_active) {
+        u32 w16 = (u16)width;
 
-        screen_fx_begin_sbss_00201EF0 = n << 5;
-        screen_fx_draw_sbss_00201EF4 = n;
-        screen_fx_begin_sbss_00201EEC = n << 13;
-        (*(u32 *)&screen_fx_begin_sbss_00201F04) = width;
-        (*(u32 *)&screen_fx_begin_sbss_00201F08) = (u16)h;
-        screen_fx_begin_sbss_00201EF8 = screen_fx_begin_sbss_00201EEC + (width * (u16)h * 2);
-        screen_fx_begin_sbss_00201EF8 = (screen_fx_begin_sbss_00201EF8 + 0x1FFF) & ~0x1FFF;
-        screen_fx_begin_sbss_00201F0C[0] = 1;
-        screen_fx_begin_sbss_00201EFC = screen_fx_begin_sbss_00201EF8 >> 8;
-        screen_fx_draw_sbss_00201F00 = screen_fx_begin_sbss_00201EF8 >> 13;
-        ScreenFx_DrawCopy(w, h);
+        offscreen_tbp = fbp << 5;
+        offscreen_fbp = fbp;
+        offscreen_addr = fbp << 13;
+        (*(u32 *)&offscreen_w) = w16;
+        (*(u32 *)&offscreen_h) = (u16)height;
+        offscreen_end = offscreen_addr + (w16 * (u16)height * 2);
+        offscreen_end = (offscreen_end + 0x1FFF) & ~0x1FFF;
+        offscreen_active = 1;
+        screen_fx_begin_sbss_00201EFC = offscreen_end >> 8;
+        offscreen_zbp = offscreen_end >> 13;
+        ScreenFx_DrawCopy(width, height);
     }
 }

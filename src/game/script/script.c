@@ -1,436 +1,403 @@
-#include "m2c.h"
 #include "game/script.h"
 
-typedef struct {
-    u8 type;
-    u8 pad[3];
-    s32 val;
-} Ent;
+/* Declared top down: CodeWarrior emits .bss in reverse. */
+s8 *script_local_ptrs[0x10];
+ScriptSlot *script_cur_slot;
+ScriptMgr *script_cur_mgr;
 
-typedef ScrVal Val;
+static s8 *Script_ResolveOperand(ScriptMgr *mgr, ScriptSlot *slot, ScrVar *var);
 
-extern s32 script_event_sbss_00201FA4;
-extern ScriptSlot *enemy_script_sbss_00201FA8;
-extern s8 *script_data_001F1C50[];
-
-s8 *D_001F2300[0x10] = { (s8 *)ScrCmd_NopE, (s8 *)ScrCmd_NopE, (s8 *)ScrCmd_NopE, (s8 *)ScrCmd_NopE,
-    (s8 *)ScrCmd_NopE, (s8 *)ScrCmd_NopE, (s8 *)ScrCmd_NopE, (s8 *)ScrCmd_NopE, (s8 *)ScrCmd_NopE,
-    (s8 *)ScrCmd_NopE, (s8 *)ScrCmd_NopE, (s8 *)ScrCmd_NopE, (s8 *)ScrCmd_NopE, (s8 *)ScrCmd_NopE,
-    (s8 *)ScrCmd_NopE, (s8 *)ScrCmd_NopE };
-
-/* .bss, from the top down (CodeWarrior writes it in reverse) */
-s8 *D_0033F500[0x10];
-ScriptSlot *enemy_script_sbss_00201FA8;
-s32 script_event_sbss_00201FA4;
-
-s8 *Script_ResolveOperand(s32 arg0, ScriptSlot *arg1, Ent *arg2);
-
-void Script_ResetSlot(ScriptSlot *a) {
+void Script_ResetSlot(ScriptSlot *slot) {
     u8 i;
-    u32 n;
+    u32 depth;
 
-    if (a != 0 && a->event != 0) {
-        n = a->depthu;
-        for (i = 0; i < n; i++) {
+    if (slot != 0 && slot->event != 0) {
+        depth = slot->depthu;
+        for (i = 0; i < depth; i++) {
         }
     }
 }
 
-f32 Script_GetResultF32(ScriptMgr *o, u8 i, s32 j_in) {
-    u8 j = (u8)j_in;
-    ScrVar *row = o->slots[i].vars;
+f32 Script_GetResultF32(ScriptMgr *mgr, u8 slot, s32 idx_in) {
+    u8 idx = (u8)idx_in;
+    ScrVar *vars = mgr->slots[slot].vars;
 
-    return row[j].v.f;
+    return vars[idx].v.f;
 }
 
-s8 Script_GetResultS8(ScriptMgr *o, u8 i, s32 j_in) {
-    u8 j = (u8)j_in;
-    ScrVar *row = o->slots[i].vars;
+s8 Script_GetResultS8(ScriptMgr *mgr, u8 slot, s32 idx_in) {
+    u8 idx = (u8)idx_in;
+    ScrVar *vars = mgr->slots[slot].vars;
 
-    return row[j].v.c;
+    return vars[idx].v.c;
 }
 
-u8 Script_GetResultU8(ScriptMgr *o, u8 i, u8 j) {
-    ScrVar *row = o->slots[i].vars;
+s32 Script_GetResultU8(ScriptMgr *mgr, u8 slot, u8 idx) {
+    ScrVar *vars = mgr->slots[slot].vars;
 
-    return row[j].v.uc;
+    return vars[idx].v.uc;
 }
 
-void Script_SetArgF32(ScriptMgr *o, u8 i, s32 j_in, f32 f) {
-    u8 j = (u8)j_in;
-    ScrVar *row = o->slots[i].vars;
-    ScrVar *p = &row[j];
+void Script_SetArgF32(ScriptMgr *mgr, u8 slot, s32 idx_in, f32 value) {
+    u8 idx = (u8)idx_in;
+    ScrVar *vars = mgr->slots[slot].vars;
+    ScrVar *var = &vars[idx];
 
-    p->type = 6;
-    p->v.f = f;
+    var->type = 6;
+    var->v.f = value;
 }
 
-void Script_SetArgS8(ScriptMgr *o, u8 i, s32 j_in, s32 v_in) {
-    u8 j = (u8)j_in;
-    s8 v = (s8)v_in;
-    ScrVar *row = o->slots[i].vars;
-    ScrVar *p = &row[j];
+void Script_SetArgS8(ScriptMgr *mgr, u8 slot, s32 idx_in, s32 value_in) {
+    u8 idx = (u8)idx_in;
+    s8 value = (s8)value_in;
+    ScrVar *vars = mgr->slots[slot].vars;
+    ScrVar *var = &vars[idx];
 
-    p->type = 0;
-    p->v.i = v;
+    var->type = 0;
+    var->v.i = value;
 }
 
-void Script_SetArgU8(ScriptMgr *o, u8 i, s32 j_in, u32 v_in) {
-    u8 j = (u8)j_in;
-    u8 v = (u8)v_in;
-    ScrVar *row = o->slots[i].vars;
-    ScrVar *p = &row[j];
+void Script_SetArgU8(ScriptMgr *mgr, u8 slot, s32 idx_in, u32 value_in) {
+    u8 idx = (u8)idx_in;
+    u8 value = (u8)value_in;
+    ScrVar *vars = mgr->slots[slot].vars;
+    ScrVar *var = &vars[idx];
 
-    p->type = 1;
-    p->v.i = v;
+    var->type = 1;
+    var->v.i = value;
 }
 
-void Script_SetArgS16(ScriptMgr *o, u8 i, s32 j_in, s32 v_in) {
-    u8 j = (u8)j_in;
-    s16 v = (s16)v_in;
-    ScrVar *row = o->slots[i].vars;
-    ScrVar *p = &row[j];
+void Script_SetArgS16(ScriptMgr *mgr, u8 slot, s32 idx_in, s32 value_in) {
+    u8 idx = (u8)idx_in;
+    s16 value = (s16)value_in;
+    ScrVar *vars = mgr->slots[slot].vars;
+    ScrVar *var = &vars[idx];
 
-    p->type = 2;
-    p->v.i = v;
+    var->type = 2;
+    var->v.i = value;
 }
 
-void Script_SetArgU16(ScriptMgr *o, u8 i, s32 j_in, u16 v) {
-    u8 j = (u8)j_in;
-    ScrVar *row = o->slots[i].vars;
-    ScrVar *p = &row[j];
+void Script_SetArgU16(ScriptMgr *mgr, u8 slot, s32 idx_in, u16 value) {
+    u8 idx = (u8)idx_in;
+    ScrVar *vars = mgr->slots[slot].vars;
+    ScrVar *var = &vars[idx];
 
-    p->type = 3;
-    p->v.i = v;
+    var->type = 3;
+    var->v.i = value;
 }
 
-void Script_GetArgPtr(s32 arg0, s32 arg1) {
-    Script_ResolveOperand(script_event_sbss_00201FA4, enemy_script_sbss_00201FA8,
-            (void *)(arg0 + ((arg1 & 0xFF) * 8) + 4));
+void *Script_GetArgPtr(ScriptCmd *cmd, s32 i) {
+    return Script_ResolveOperand(script_cur_mgr, script_cur_slot, &cmd->args[i & 0xFF]);
 }
 
-static inline s8 *get(u8 i, s32 v) {
-    s8 *r = NULL;
+static inline s8 *Script_TablePtr(u8 table, s32 off) {
+    s8 *ptr = NULL;
 
-    if (i < 0x40) {
-        if (i >= 0x20) {
-            r = (s8 *)(D_001F2300[i] + v);
-        } else if (i >= 0x10) {
-            r = (s8 *)(script_data_001F1C50[i] + v);
+    if (table < 0x40) {
+        if (table >= 0x20) {
+            ptr = script_map_ptrs[table - 0x20] + off;
+        } else if (table >= 0x10) {
+            ptr = script_enemy_ptrs[table - 0x10] + off;
         } else {
-            r = (s8 *)(D_0033F500[i] + v);
+            ptr = script_local_ptrs[table] + off;
         }
     }
-    return r;
+    return ptr;
 }
 
-s8 *Script_ResolveOperand(s32 arg0, ScriptSlot *arg1, Ent *arg2) {
-    s32 t = arg2->type;
-    s8 *ret = NULL;
+static s8 *Script_ResolveOperand(ScriptMgr *mgr, ScriptSlot *slot, ScrVar *var) {
+    s32 kind = (u8)var->type;
+    s8 *ptr = NULL;
 
-    switch ((s64)t) {
+    switch ((s64)kind) {
     case 0x11:
-        ret = get(t, arg2->val);
+        ptr = Script_TablePtr(kind, var->v.i);
         break;
     case 0x12: {
-        s32 v = arg2->val;
-        u32 sz = ((s32)v + 7) & ~3;
+        s32 off = var->v.i;
+        u32 end = ((s32)off + 7) & ~3;
 
-        if ((u32)arg1->stack_top < sz) {
-            arg1->stack_top = sz;
+        if ((u32)slot->stack_top < end) {
+            slot->stack_top = end;
         }
-        ret = (s8 *)(v + (arg1->stack_base + (s32)arg1) + 0x158);
+        ptr = (s8 *)(off + (slot->stack_base + (s32)slot) + 0x158);
         break;
     }
-    case 0x13:
-        ret = (s8 *)(arg2->val + arg0 + 0x14);
+    case 0x13: {
+        u8 *globals = mgr->globals;
+
+        ptr = (s8 *)&globals[var->v.i];
         break;
     }
-    return ret;
+    }
+    return ptr;
 }
 
-void Script_StoreLocal(s32 a0, ScrVar *src, ScriptSlot *h, s32 a3, s32 v) {
-    u16 t = (a3 & 0xFFFF00) >> 8;
-    u32 sz = (v + 7) & ~3;
-    Val *d;
+void Script_StoreStack(ScriptMgr *mgr, ScrVar *src, ScriptSlot *slot, s32 key, s32 off) {
+    u16 type = (key & 0xFFFF00) >> 8;
+    u32 end = (off + 7) & ~3;
+    ScrVal *dst;
 
-    if ((u32)h->stack_top < sz) {
-        h->stack_top = sz;
+    if ((u32)slot->stack_top < end) {
+        slot->stack_top = end;
     }
-    d = (Val *)(v + (h->stack_base + (s32)h) + 0x158);
-    switch (t) {
+    dst = (ScrVal *)(off + (slot->stack_base + (s32)slot) + 0x158);
+    switch (type) {
     case 0:
-        d->c = src->v.c;
+        dst->c = src->v.c;
         break;
     case 1:
-        d->uc = src->v.uc;
+        dst->uc = src->v.uc;
         break;
     case 2:
-        d->s = src->v.s;
+        dst->s = src->v.s;
         break;
     case 3:
-        d->us = src->v.us;
+        dst->us = src->v.us;
         break;
     case 4:
-        d->i = src->v.i;
+        dst->i = src->v.i;
         break;
     case 5:
-        d->u = src->v.u;
+        dst->u = src->v.u;
         break;
     case 6:
-        d->f = src->v.f;
+        dst->f = src->v.f;
         break;
     }
 }
 
-void Script_StoreGlobal(void *a0_in, ScrVar *a1_in, s32 a2, s32 a3) {
-    s32 a0 = (s32)a0_in;
-    u8 *a1 = (u8 *)a1_in;
-    u8 *d = (u8 *)(a3 + a0) + 0x14;
+void Script_StoreGlobal(ScriptMgr *mgr, ScrVar *src, s32 key, s32 off) {
+    u8 *globals = mgr->globals;
+    ScrVal *dst = (ScrVal *)&globals[off];
 
-    switch ((u16)((a2 & 0xFFFF00) >> 8)) {
+    switch ((u16)((key & 0xFFFF00) >> 8)) {
     case 0:
-        *(s8 *)d = *(s8 *)(a1 + 4);
+        dst->c = src->v.c;
         break;
     case 1:
-        *(u8 *)d = *(u8 *)(a1 + 4);
+        dst->uc = src->v.uc;
         break;
     case 2:
-        *(s16 *)d = *(s16 *)(a1 + 4);
+        dst->s = src->v.s;
         break;
     case 3:
-        *(u16 *)d = *(u16 *)(a1 + 4);
+        dst->us = src->v.us;
         break;
     case 4:
-        *(s32 *)d = *(s32 *)(a1 + 4);
+        dst->i = src->v.i;
         break;
     case 5:
-        *(u32 *)d = *(u32 *)(a1 + 4);
+        dst->u = src->v.u;
         break;
     case 6:
-        *(f32 *)d = *(f32 *)(a1 + 4);
+        dst->f = src->v.f;
         break;
     }
 }
 
-void Script_LoadLocal(ScrVar *a0_in, s32 a1, s32 a2) {
-    u8 *a0 = (u8 *)a0_in;
-    u16 k;
-    u8 *p;
+void Script_StoreTable(ScrVar *src, s32 key, s32 off) {
+    u16 type;
+    ScriptMgr *mgr;
     u32 i;
-    u8 *dst;
-    u8 *q;
-    s32 t;
+    ScrVal *dst;
+    s32 table;
 
     dst = 0;
-    k = (a1 & 0xFFFF00) >> 8;
-    t = a1 & 0xFF;
-    if (t >= 0x40) {
-        p = ((u8 *)script_event_sbss_00201FA4);
-        if (p != 0) {
-            i = 0;
-            if (i < *(u32 *)(p + 4)) {
-                q = p;
-                do {
-                    if (*(u32 *)(q + 0x294) != 0) {
-                        Script_ResetSlot(q + 0x294);
-                    }
-                    q += 0x258;
-                    i++;
-                } while (i < *(u32 *)(p + 4));
+    type = (key & 0xFFFF00) >> 8;
+    table = key & 0xFF;
+    if (table >= 0x40) {
+        mgr = script_cur_mgr;
+        if (mgr != 0) {
+            for (i = 0; i < mgr->count; i++) {
+                if (mgr->slots[i].event != 0) {
+                    Script_ResetSlot(&mgr->slots[i]);
+                }
             }
         }
-    } else if (t >= 0x20) {
-        dst = D_001F2300[t] + a2;
-    } else if (t >= 0x10) {
-        dst = script_data_001F1C50[t] + a2;
+    } else if (table >= 0x20) {
+        dst = (ScrVal *)(script_map_ptrs[table - 0x20] + off);
+    } else if (table >= 0x10) {
+        dst = (ScrVal *)(script_enemy_ptrs[table - 0x10] + off);
     } else {
-        dst = D_0033F500[t] + a2;
+        dst = (ScrVal *)(script_local_ptrs[table] + off);
     }
-    switch (k) {
+    switch (type) {
     case 0:
-        *(s8 *)dst = *(s8 *)(a0 + 4);
+        dst->c = src->v.c;
         break;
     case 1:
-        *(u8 *)dst = *(u8 *)(a0 + 4);
+        dst->uc = src->v.uc;
         break;
     case 2:
-        *(s16 *)dst = *(s16 *)(a0 + 4);
+        dst->s = src->v.s;
         break;
     case 3:
-        *(u16 *)dst = *(u16 *)(a0 + 4);
+        dst->us = src->v.us;
         break;
     case 4:
-        *(s32 *)dst = *(s32 *)(a0 + 4);
+        dst->i = src->v.i;
         break;
     case 5:
-        *(u32 *)dst = *(u32 *)(a0 + 4);
+        dst->u = src->v.u;
         break;
     case 6:
-        *(f32 *)dst = *(f32 *)(a0 + 4);
+        dst->f = src->v.f;
         break;
     }
 }
 
-void Script_LoadStack(void *a0, ScrVar *out, ScriptSlot *h, s32 key, s32 off) {
+void Script_LoadStack(ScriptMgr *mgr, ScrVar *out, ScriptSlot *slot, s32 key, s32 off) {
     u16 type;
-    u8 *p;
+    ScrVal *src;
     u32 end;
 
     type = (key & 0xFFFF00) >> 8;
     end = (off + 7) & ~3;
-    if (h->stack_top < end) {
-        h->stack_top = end;
+    if (slot->stack_top < end) {
+        slot->stack_top = end;
     }
-    p = (u8 *)(off + (h->stack_base + (s32)h) + 0x158);
+    src = (ScrVal *)(off + (slot->stack_base + (s32)slot) + 0x158);
     switch (type) {
     case 0:
-        out->v.i = *(s8 *)p;
+        out->v.i = src->c;
         break;
     case 1:
-        out->v.i = *(u8 *)p;
+        out->v.i = src->uc;
         break;
     case 2:
-        out->v.i = *(s16 *)p;
+        out->v.i = src->s;
         break;
     case 3:
-        out->v.i = *(u16 *)p;
+        out->v.i = src->us;
         break;
     case 4:
-        out->v.i = *(s32 *)p;
+        out->v.i = src->i;
         break;
     case 5:
-        out->v.u = *(u32 *)p;
+        out->v.u = src->u;
         break;
     case 6:
-        out->v.f = *(f32 *)p;
+        out->v.f = src->f;
         break;
     }
     out->type = type;
 }
 
-void Script_LoadGlobal(u8 *a0, ScrVar *out, s32 key, s32 off) {
+void Script_LoadGlobal(ScriptMgr *mgr, ScrVar *out, s32 key, s32 off) {
     u16 type;
-    u8 *p;
+    ScrVal *src;
+    u8 *globals = mgr->globals;
 
-    p = (u8 *)(off + (s32)a0 + 0x14);
+    src = (ScrVal *)&globals[off];
     type = (key & 0xFFFF00) >> 8;
     switch (type) {
     case 0:
-        out->v.i = *(s8 *)p;
+        out->v.i = src->c;
         break;
     case 1:
-        out->v.i = *(u8 *)p;
+        out->v.i = src->uc;
         break;
     case 2:
-        out->v.i = *(s16 *)p;
+        out->v.i = src->s;
         break;
     case 3:
-        out->v.i = *(u16 *)p;
+        out->v.i = src->us;
         break;
     case 4:
-        out->v.i = *(s32 *)p;
+        out->v.i = src->i;
         break;
     case 5:
-        out->v.u = *(u32 *)p;
+        out->v.u = src->u;
         break;
     case 6:
-        out->v.f = *(f32 *)p;
+        out->v.f = src->f;
         break;
     }
     out->type = type;
 }
 
-void Script_LoadLocalB(u8 *a0, s32 a1, s32 a2) {
-    u16 k;
-    u8 *p;
+void Script_LoadTable(ScrVar *out, s32 key, s32 off) {
+    u16 type;
+    ScriptMgr *mgr;
     u32 i;
-    u8 *src;
-    u8 *q;
-    s32 t;
+    ScrVal *src;
+    s32 table;
 
     src = 0;
-    k = (a1 & 0xFFFF00) >> 8;
-    t = a1 & 0xFF;
-    if (t >= 0x40) {
-        p = ((u8 *)script_event_sbss_00201FA4);
-        if (p != 0) {
-            i = 0;
-            if (i < *(u32 *)(p + 4)) {
-                q = p;
-                do {
-                    if (*(u32 *)(q + 0x294) != 0) {
-                        Script_ResetSlot(q + 0x294);
-                    }
-                    q += 0x258;
-                    i++;
-                } while (i < *(u32 *)(p + 4));
+    type = (key & 0xFFFF00) >> 8;
+    table = key & 0xFF;
+    if (table >= 0x40) {
+        mgr = script_cur_mgr;
+        if (mgr != 0) {
+            for (i = 0; i < mgr->count; i++) {
+                if (mgr->slots[i].event != 0) {
+                    Script_ResetSlot(&mgr->slots[i]);
+                }
             }
         }
-    } else if (t >= 0x20) {
-        src = D_001F2300[t] + a2;
-    } else if (t >= 0x10) {
-        src = script_data_001F1C50[t] + a2;
+    } else if (table >= 0x20) {
+        src = (ScrVal *)(script_map_ptrs[table - 0x20] + off);
+    } else if (table >= 0x10) {
+        src = (ScrVal *)(script_enemy_ptrs[table - 0x10] + off);
     } else {
-        src = D_0033F500[t] + a2;
+        src = (ScrVal *)(script_local_ptrs[table] + off);
     }
-    switch (k) {
+    switch (type) {
     case 0:
-        *(s32 *)(a0 + 4) = *(s8 *)src;
+        out->v.i = src->c;
         break;
     case 1:
-        *(s32 *)(a0 + 4) = *(u8 *)src;
+        out->v.i = src->uc;
         break;
     case 2:
-        *(s32 *)(a0 + 4) = *(s16 *)src;
+        out->v.i = src->s;
         break;
     case 3:
-        *(s32 *)(a0 + 4) = *(u16 *)src;
+        out->v.i = src->us;
         break;
     case 4:
-        *(s32 *)(a0 + 4) = *(s32 *)src;
+        out->v.i = src->i;
         break;
     case 5:
-        *(u32 *)(a0 + 4) = *(u32 *)src;
+        out->v.u = src->u;
         break;
     case 6:
-        *(f32 *)(a0 + 4) = *(f32 *)src;
+        out->v.f = src->f;
         break;
     }
-    *(u32 *)a0 = k;
+    out->type = type;
 }
 
-void Script_FetchOperand(void *a0, void *a1, void *a2_in, void *a3_in) {
-    u32 *a2 = (u32 *)a2_in;
-    u32 *a3 = (u32 *)a3_in;
-    u32 w;
-    u32 hi;
-    u32 w1;
-    u32 mid;
+void Script_FetchOperand(ScriptMgr *mgr, ScriptSlot *slot, u32 *operand, ScrVar *out) {
+    u32 word;
+    u32 imm_type;
+    u32 value;
+    u32 key;
 
-    w = a2[0];
-    w1 = a2[1];
-    hi = (w & 0xFFFF0000) >> 16;
-    mid = (w & 0xFFFFFF00) >> 8;
-    switch (w & 0xFF) {
+    word = operand[0];
+    value = operand[1];
+    imm_type = (word & 0xFFFF0000) >> 16;
+    key = (word & 0xFFFFFF00) >> 8;
+    switch (word & 0xFF) {
     case 1:
-        Script_LoadLocalB(a3, mid, w1);
+        Script_LoadTable(out, key, value);
         break;
     case 2:
-        Script_LoadStack(a0, a3, a1, mid, w1);
+        Script_LoadStack(mgr, out, slot, key, value);
         break;
     case 3:
-        Script_LoadGlobal(a0, a3, mid, w1);
+        Script_LoadGlobal(mgr, out, key, value);
         break;
     case 0:
-        a3[0] = hi;
-        a3[1] = w1;
+        out->type = imm_type;
+        out->v.u = value;
         break;
     case 0x11:
     case 0x12:
     case 0x13:
-        a3[0] = w;
-        a3[1] = w1;
+        out->type = word;
+        out->v.u = value;
         break;
     }
 }

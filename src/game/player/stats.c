@@ -1,12 +1,12 @@
-#include "m2c.h"
 #include "sdk/string.h"
 #include "game/item.h"
 #include "game/player.h"
 
-extern ItemDefinition stats_bss_004B5DD0[];
+u8 stats_bss_004B62E0[0xa0];
+ItemDefinition stats_equip_blocks[9];
 
-static inline s32 isType_Stats_CalcAttack(u16 t) {
-    switch (t) {
+static inline s32 Item_IsTwoHandedTypeInline(u16 type) {
+    switch (type) {
     case 2:
     case 4:
     case 6:
@@ -24,294 +24,276 @@ static inline s32 isType_Stats_CalcAttack(u16 t) {
     return 0;
 }
 
-static inline void addv(AttackDamage *a0, ItemDefinition *e, f32 k) {
-    a0->damage[0] = a0->damage[0] + (s32)(u32)(k * u2f(e->weapon.attack[0]));
-    a0->damage[1] = a0->damage[1] + (s32)(u32)(k * u2f(e->weapon.attack[1]));
-    a0->damage[2] = a0->damage[2] + (s32)(u32)(k * u2f(e->weapon.attack[2]));
-    a0->damage[3] = a0->damage[3] + (s32)(u32)(k * u2f(e->weapon.attack[3]));
-    a0->damage[4] = a0->damage[4] + (s32)(u32)(k * u2f(e->weapon.attack[4]));
-    a0->damage[5] = a0->damage[5] + (s32)(u32)(k * u2f(e->weapon.attack[5]));
+static inline void Stats_AddWeaponAttackInline(AttackDamage *out, ItemDefinition *item, f32 scale) {
+    out->damage[0] = out->damage[0] + (s32)(u32)(scale * u2f(item->weapon.attack[0]));
+    out->damage[1] = out->damage[1] + (s32)(u32)(scale * u2f(item->weapon.attack[1]));
+    out->damage[2] = out->damage[2] + (s32)(u32)(scale * u2f(item->weapon.attack[2]));
+    out->damage[3] = out->damage[3] + (s32)(u32)(scale * u2f(item->weapon.attack[3]));
+    out->damage[4] = out->damage[4] + (s32)(u32)(scale * u2f(item->weapon.attack[4]));
+    out->damage[5] = out->damage[5] + (s32)(u32)(scale * u2f(item->weapon.attack[5]));
 }
 
-void Stats_CalcAttack(
-        AttackDamage *a0, u32 *a1, u16 *stats, s16 *a3, InventoryEntry *t0, s32 sel, s32 k) {
-    ItemDefinition *e;
-    s32 t;
+void Stats_CalcAttack(AttackDamage *out, u32 *inflict, u16 *stats, s16 *equip,
+        InventoryEntry *entries, s32 hand, s32 attack_kind) {
+    ItemDefinition *unused;
+    s32 value;
 
-    memset(a0, 0, 0x10);
-    memset(a1, 0, 0x20);
-    Item_GetStatBlock(&stats_bss_004B5DD0[0], a3[0], t0[0].durability);
-    Item_GetStatBlock(&stats_bss_004B5DD0[1], a3[1], t0[1].durability);
-    Item_GetStatBlock(&stats_bss_004B5DD0[6], a3[6], t0[6].durability);
-    a0->scale = stats_bss_004B5DD0[sel].weapon_ex.unk_40[k - 1];
-    addv(a0, &stats_bss_004B5DD0[sel], 1.0f);
-    a1[0] += stats_bss_004B5DD0[sel].weapon.inflict[0];
-    a1[1] += stats_bss_004B5DD0[sel].weapon.inflict[1];
-    a1[2] += stats_bss_004B5DD0[sel].weapon.inflict[2];
-    a1[3] += stats_bss_004B5DD0[sel].weapon.inflict[4];
-    a1[4] += stats_bss_004B5DD0[sel].weapon.inflict[3];
-    a1[5] += stats_bss_004B5DD0[sel].weapon.inflict[5];
-    if (!isType_Stats_CalcAttack(stats_bss_004B5DD0[sel].type)) {
-        sel = !sel;
-        addv(a0, &stats_bss_004B5DD0[sel], 0.1f);
+    memset(out, 0, 0x10);
+    memset(inflict, 0, 0x20);
+    Item_GetStatBlock(&stats_equip_blocks[0], equip[0], entries[0].durability);
+    Item_GetStatBlock(&stats_equip_blocks[1], equip[1], entries[1].durability);
+    Item_GetStatBlock(&stats_equip_blocks[6], equip[6], entries[6].durability);
+    out->scale = stats_equip_blocks[hand].weapon_ex.attack_scale[attack_kind - 1];
+    Stats_AddWeaponAttackInline(out, &stats_equip_blocks[hand], 1.0f);
+    inflict[0] += stats_equip_blocks[hand].weapon.inflict[0];
+    inflict[1] += stats_equip_blocks[hand].weapon.inflict[1];
+    inflict[2] += stats_equip_blocks[hand].weapon.inflict[2];
+    inflict[3] += stats_equip_blocks[hand].weapon.inflict[4];
+    inflict[4] += stats_equip_blocks[hand].weapon.inflict[3];
+    inflict[5] += stats_equip_blocks[hand].weapon.inflict[5];
+    if (!Item_IsTwoHandedTypeInline(stats_equip_blocks[hand].type)) {
+        hand = !hand;
+        Stats_AddWeaponAttackInline(out, &stats_equip_blocks[hand], 0.1f);
     }
-    if (a3[6] != -1) {
-        t = stats_bss_004B5DD0[6].armour_ex.defense[0];
-        a0->damage[0] += t;
-        t = stats_bss_004B5DD0[6].armour_ex.defense[1];
-        a0->damage[1] += t;
-        t = stats_bss_004B5DD0[6].armour_ex.defense[2];
-        a0->damage[2] += t;
-        t = stats_bss_004B5DD0[6].armour_ex.defense[3];
-        a0->damage[3] += t;
-        t = stats_bss_004B5DD0[6].armour_ex.defense[4];
-        a0->damage[4] += t;
-        t = stats_bss_004B5DD0[6].armour_ex.defense[5];
-        a0->damage[5] += t;
+    if (equip[6] != -1) {
+        value = stats_equip_blocks[6].armour_ex.defense[0];
+        out->damage[0] += value;
+        value = stats_equip_blocks[6].armour_ex.defense[1];
+        out->damage[1] += value;
+        value = stats_equip_blocks[6].armour_ex.defense[2];
+        out->damage[2] += value;
+        value = stats_equip_blocks[6].armour_ex.defense[3];
+        out->damage[3] += value;
+        value = stats_equip_blocks[6].armour_ex.defense[4];
+        out->damage[4] += value;
+        value = stats_equip_blocks[6].armour_ex.defense[5];
+        out->damage[5] += value;
     }
-    Stats_AddWeighted(a0->damage, stats);
-    if ((s16)a1[0] < 0) {
-        a1[0] = 0;
+    Stats_AddWeighted(out->damage, stats);
+    if ((s16)inflict[0] < 0) {
+        inflict[0] = 0;
     }
-    if ((s16)a1[0] > 100) {
-        a1[0] = 100;
+    if ((s16)inflict[0] > 100) {
+        inflict[0] = 100;
     }
-    if ((s16)a1[1] < 0) {
-        a1[1] = 0;
+    if ((s16)inflict[1] < 0) {
+        inflict[1] = 0;
     }
-    if ((s16)a1[1] > 100) {
-        a1[1] = 100;
+    if ((s16)inflict[1] > 100) {
+        inflict[1] = 100;
     }
-    if ((s16)a1[2] < 0) {
-        a1[2] = 0;
+    if ((s16)inflict[2] < 0) {
+        inflict[2] = 0;
     }
-    if ((s16)a1[2] > 100) {
-        a1[2] = 100;
+    if ((s16)inflict[2] > 100) {
+        inflict[2] = 100;
     }
-    if ((s16)a1[3] < 0) {
-        a1[3] = 0;
+    if ((s16)inflict[3] < 0) {
+        inflict[3] = 0;
     }
-    if ((s16)a1[3] > 100) {
-        a1[3] = 100;
+    if ((s16)inflict[3] > 100) {
+        inflict[3] = 100;
     }
-    if ((s16)a1[4] < 0) {
-        a1[4] = 0;
+    if ((s16)inflict[4] < 0) {
+        inflict[4] = 0;
     }
-    if ((s16)a1[4] > 100) {
-        a1[4] = 100;
+    if ((s16)inflict[4] > 100) {
+        inflict[4] = 100;
     }
-    if ((s16)a1[5] < 0) {
-        a1[5] = 0;
+    if ((s16)inflict[5] < 0) {
+        inflict[5] = 0;
     }
-    if ((s16)a1[5] > 100) {
-        a1[5] = 100;
+    if ((s16)inflict[5] > 100) {
+        inflict[5] = 100;
     }
 }
 
-static inline s32 isType_Stats_CalcDefense(u16 t) {
-    switch (t) {
-    case 2:
-    case 4:
-    case 6:
-    case 9:
-    case 0xB:
-    case 0xC:
-    case 0xD:
-    case 0xF:
-    case 0x10:
-    case 0x11:
-    case 0x12:
-    case 0x13:
-        return 1;
-    }
-    return 0;
-}
+void Stats_CalcHandsAttack(
+        u16 *attack, u32 *inflict, u16 *stats, s16 *equip, InventoryEntry *entries, u32 hands) {
+    s32 right;
+    s32 left;
+    s32 value;
 
-void Stats_CalcDefense(u16 *a0, u32 *a1, u16 *stats, s16 *a3, InventoryEntry *t0, u32 f) {
-    s32 f1;
-    s32 f2;
-    s32 t;
-
-    memset(a0, 0, 0x10);
-    Item_GetStatBlock(&stats_bss_004B5DD0[0], a3[0], t0[0].durability);
-    Item_GetStatBlock(&stats_bss_004B5DD0[1], a3[1], t0[1].durability);
-    Item_GetStatBlock(&stats_bss_004B5DD0[6], a3[6], t0[6].durability);
-    f1 = f & 1;
-    if (f1) {
-        t = stats_bss_004B5DD0[0].weapon.attack[0];
-        a0[0] += t;
-        t = stats_bss_004B5DD0[0].weapon.attack[1];
-        a0[1] += t;
-        t = stats_bss_004B5DD0[0].weapon.attack[2];
-        a0[2] += t;
-        t = stats_bss_004B5DD0[0].weapon.attack[3];
-        a0[3] += t;
-        t = stats_bss_004B5DD0[0].weapon.attack[4];
-        a0[4] += t;
-        t = stats_bss_004B5DD0[0].weapon.attack[5];
-        a0[5] += t;
+    memset(attack, 0, 0x10);
+    Item_GetStatBlock(&stats_equip_blocks[0], equip[0], entries[0].durability);
+    Item_GetStatBlock(&stats_equip_blocks[1], equip[1], entries[1].durability);
+    Item_GetStatBlock(&stats_equip_blocks[6], equip[6], entries[6].durability);
+    right = hands & 1;
+    if (right) {
+        value = stats_equip_blocks[0].weapon.attack[0];
+        attack[0] += value;
+        value = stats_equip_blocks[0].weapon.attack[1];
+        attack[1] += value;
+        value = stats_equip_blocks[0].weapon.attack[2];
+        attack[2] += value;
+        value = stats_equip_blocks[0].weapon.attack[3];
+        attack[3] += value;
+        value = stats_equip_blocks[0].weapon.attack[4];
+        attack[4] += value;
+        value = stats_equip_blocks[0].weapon.attack[5];
+        attack[5] += value;
     }
-    f2 = f & 2;
-    if (f2) {
-        t = stats_bss_004B5DD0[1].weapon.attack[0];
-        a0[0] += t;
-        t = stats_bss_004B5DD0[1].weapon.attack[1];
-        a0[1] += t;
-        t = stats_bss_004B5DD0[1].weapon.attack[2];
-        a0[2] += t;
-        t = stats_bss_004B5DD0[1].weapon.attack[3];
-        a0[3] += t;
-        t = stats_bss_004B5DD0[1].weapon.attack[4];
-        a0[4] += t;
-        t = stats_bss_004B5DD0[1].weapon.attack[5];
-        a0[5] += t;
+    left = hands & 2;
+    if (left) {
+        value = stats_equip_blocks[1].weapon.attack[0];
+        attack[0] += value;
+        value = stats_equip_blocks[1].weapon.attack[1];
+        attack[1] += value;
+        value = stats_equip_blocks[1].weapon.attack[2];
+        attack[2] += value;
+        value = stats_equip_blocks[1].weapon.attack[3];
+        attack[3] += value;
+        value = stats_equip_blocks[1].weapon.attack[4];
+        attack[4] += value;
+        value = stats_equip_blocks[1].weapon.attack[5];
+        attack[5] += value;
     }
-    if (isType_Stats_CalcDefense(stats_bss_004B5DD0[0].type)) {
-        a0[0] = stats_bss_004B5DD0[0].weapon.attack[0];
-        a0[1] = stats_bss_004B5DD0[0].weapon.attack[1];
-        a0[2] = stats_bss_004B5DD0[0].weapon.attack[2];
-        a0[3] = stats_bss_004B5DD0[0].weapon.attack[3];
-        a0[4] = stats_bss_004B5DD0[0].weapon.attack[4];
-        a0[5] = stats_bss_004B5DD0[0].weapon.attack[5];
+    if (Item_IsTwoHandedTypeInline(stats_equip_blocks[0].type)) {
+        attack[0] = stats_equip_blocks[0].weapon.attack[0];
+        attack[1] = stats_equip_blocks[0].weapon.attack[1];
+        attack[2] = stats_equip_blocks[0].weapon.attack[2];
+        attack[3] = stats_equip_blocks[0].weapon.attack[3];
+        attack[4] = stats_equip_blocks[0].weapon.attack[4];
+        attack[5] = stats_equip_blocks[0].weapon.attack[5];
     }
-    if (a3[6] != -1) {
-        t = stats_bss_004B5DD0[6].armour_ex.defense[0];
-        a0[0] += t;
-        t = stats_bss_004B5DD0[6].armour_ex.defense[1];
-        a0[1] += t;
-        t = stats_bss_004B5DD0[6].armour_ex.defense[2];
-        a0[2] += t;
-        t = stats_bss_004B5DD0[6].armour_ex.defense[3];
-        a0[3] += t;
-        t = stats_bss_004B5DD0[6].armour_ex.defense[4];
-        a0[4] += t;
-        t = stats_bss_004B5DD0[6].armour_ex.defense[5];
-        a0[5] += t;
+    if (equip[6] != -1) {
+        value = stats_equip_blocks[6].armour_ex.defense[0];
+        attack[0] += value;
+        value = stats_equip_blocks[6].armour_ex.defense[1];
+        attack[1] += value;
+        value = stats_equip_blocks[6].armour_ex.defense[2];
+        attack[2] += value;
+        value = stats_equip_blocks[6].armour_ex.defense[3];
+        attack[3] += value;
+        value = stats_equip_blocks[6].armour_ex.defense[4];
+        attack[4] += value;
+        value = stats_equip_blocks[6].armour_ex.defense[5];
+        attack[5] += value;
     }
-    Stats_AddWeighted(a0, stats);
-    if (a1 != NULL) {
-        memset(a1, 0, 0x20);
-        if (f1) {
-            a1[0] += stats_bss_004B5DD0[0].weapon.inflict[0];
-            a1[1] += stats_bss_004B5DD0[0].weapon.inflict[1];
-            a1[2] += stats_bss_004B5DD0[0].weapon.inflict[2];
-            a1[3] += stats_bss_004B5DD0[0].weapon.inflict[4];
-            a1[4] += stats_bss_004B5DD0[0].weapon.inflict[3];
-            a1[5] += stats_bss_004B5DD0[0].weapon.inflict[5];
+    Stats_AddWeighted(attack, stats);
+    if (inflict != NULL) {
+        memset(inflict, 0, 0x20);
+        if (right) {
+            inflict[0] += stats_equip_blocks[0].weapon.inflict[0];
+            inflict[1] += stats_equip_blocks[0].weapon.inflict[1];
+            inflict[2] += stats_equip_blocks[0].weapon.inflict[2];
+            inflict[3] += stats_equip_blocks[0].weapon.inflict[4];
+            inflict[4] += stats_equip_blocks[0].weapon.inflict[3];
+            inflict[5] += stats_equip_blocks[0].weapon.inflict[5];
         }
-        if (f2) {
-            a1[0] += stats_bss_004B5DD0[1].weapon.inflict[0];
-            a1[1] += stats_bss_004B5DD0[1].weapon.inflict[1];
-            a1[2] += stats_bss_004B5DD0[1].weapon.inflict[2];
-            a1[3] += stats_bss_004B5DD0[1].weapon.inflict[4];
-            a1[4] += stats_bss_004B5DD0[1].weapon.inflict[3];
-            a1[5] += stats_bss_004B5DD0[1].weapon.inflict[5];
+        if (left) {
+            inflict[0] += stats_equip_blocks[1].weapon.inflict[0];
+            inflict[1] += stats_equip_blocks[1].weapon.inflict[1];
+            inflict[2] += stats_equip_blocks[1].weapon.inflict[2];
+            inflict[3] += stats_equip_blocks[1].weapon.inflict[4];
+            inflict[4] += stats_equip_blocks[1].weapon.inflict[3];
+            inflict[5] += stats_equip_blocks[1].weapon.inflict[5];
         }
-        if (isType_Stats_CalcDefense(stats_bss_004B5DD0[0].type)) {
-            a1[0] = stats_bss_004B5DD0[0].weapon.inflict[0];
-            a1[1] = stats_bss_004B5DD0[0].weapon.inflict[1];
-            a1[2] = stats_bss_004B5DD0[0].weapon.inflict[2];
-            a1[3] = stats_bss_004B5DD0[0].weapon.inflict[4];
-            a1[4] = stats_bss_004B5DD0[0].weapon.inflict[3];
-            a1[5] = stats_bss_004B5DD0[0].weapon.inflict[5];
+        if (Item_IsTwoHandedTypeInline(stats_equip_blocks[0].type)) {
+            inflict[0] = stats_equip_blocks[0].weapon.inflict[0];
+            inflict[1] = stats_equip_blocks[0].weapon.inflict[1];
+            inflict[2] = stats_equip_blocks[0].weapon.inflict[2];
+            inflict[3] = stats_equip_blocks[0].weapon.inflict[4];
+            inflict[4] = stats_equip_blocks[0].weapon.inflict[3];
+            inflict[5] = stats_equip_blocks[0].weapon.inflict[5];
         }
-        if ((s16)a1[0] < 0) {
-            a1[0] = 0;
+        if ((s16)inflict[0] < 0) {
+            inflict[0] = 0;
         }
-        if ((s16)a1[0] > 100) {
-            a1[0] = 100;
+        if ((s16)inflict[0] > 100) {
+            inflict[0] = 100;
         }
-        if ((s16)a1[1] < 0) {
-            a1[1] = 0;
+        if ((s16)inflict[1] < 0) {
+            inflict[1] = 0;
         }
-        if ((s16)a1[1] > 100) {
-            a1[1] = 100;
+        if ((s16)inflict[1] > 100) {
+            inflict[1] = 100;
         }
-        if ((s16)a1[2] < 0) {
-            a1[2] = 0;
+        if ((s16)inflict[2] < 0) {
+            inflict[2] = 0;
         }
-        if ((s16)a1[2] > 100) {
-            a1[2] = 100;
+        if ((s16)inflict[2] > 100) {
+            inflict[2] = 100;
         }
-        if ((s16)a1[3] < 0) {
-            a1[3] = 0;
+        if ((s16)inflict[3] < 0) {
+            inflict[3] = 0;
         }
-        if ((s16)a1[3] > 100) {
-            a1[3] = 100;
+        if ((s16)inflict[3] > 100) {
+            inflict[3] = 100;
         }
-        if ((s16)a1[4] < 0) {
-            a1[4] = 0;
+        if ((s16)inflict[4] < 0) {
+            inflict[4] = 0;
         }
-        if ((s16)a1[4] > 100) {
-            a1[4] = 100;
+        if ((s16)inflict[4] > 100) {
+            inflict[4] = 100;
         }
-        if ((s16)a1[5] < 0) {
-            a1[5] = 0;
+        if ((s16)inflict[5] < 0) {
+            inflict[5] = 0;
         }
-        if ((s16)a1[5] > 100) {
-            a1[5] = 100;
+        if ((s16)inflict[5] > 100) {
+            inflict[5] = 100;
         }
     }
 }
 
-void Stats_AddWeighted(u16 *a, u16 *b) {
-    a[0] += (b[0] + b[3] + ((b[1] + b[2]) >> 1)) / 15;
-    a[1] += ((b[1] >> 1) + ((b[0] >> 1) + b[2] * 2)) / 15;
-    a[2] += ((b[1] >> 1) + ((b[0] >> 1) + b[3] * 2)) / 15;
-    a[3] += (b[4] + b[5] + ((b[6] + b[7]) >> 1)) / 15;
-    a[4] += ((b[7] >> 1) + ((b[4] >> 1) + b[6] * 2)) / 15;
-    a[5] += ((b[7] >> 1) + ((b[4] >> 1) + b[5] * 2)) / 15;
-    if ((s16)a[0] < 0) {
-        a[0] = 0;
+void Stats_AddWeighted(u16 *damage, u16 *stats) {
+    damage[0] += (stats[0] + stats[3] + ((stats[1] + stats[2]) >> 1)) / 15;
+    damage[1] += ((stats[1] >> 1) + ((stats[0] >> 1) + stats[2] * 2)) / 15;
+    damage[2] += ((stats[1] >> 1) + ((stats[0] >> 1) + stats[3] * 2)) / 15;
+    damage[3] += (stats[4] + stats[5] + ((stats[6] + stats[7]) >> 1)) / 15;
+    damage[4] += ((stats[7] >> 1) + ((stats[4] >> 1) + stats[6] * 2)) / 15;
+    damage[5] += ((stats[7] >> 1) + ((stats[4] >> 1) + stats[5] * 2)) / 15;
+    if ((s16)damage[0] < 0) {
+        damage[0] = 0;
     }
-    if ((s16)a[0] > 999) {
-        a[0] = 999;
+    if ((s16)damage[0] > 999) {
+        damage[0] = 999;
     }
-    if ((s16)a[1] < 0) {
-        a[1] = 0;
+    if ((s16)damage[1] < 0) {
+        damage[1] = 0;
     }
-    if ((s16)a[1] > 999) {
-        a[1] = 999;
+    if ((s16)damage[1] > 999) {
+        damage[1] = 999;
     }
-    if ((s16)a[2] < 0) {
-        a[2] = 0;
+    if ((s16)damage[2] < 0) {
+        damage[2] = 0;
     }
-    if ((s16)a[2] > 999) {
-        a[2] = 999;
+    if ((s16)damage[2] > 999) {
+        damage[2] = 999;
     }
-    if ((s16)a[3] < 0) {
-        a[3] = 0;
+    if ((s16)damage[3] < 0) {
+        damage[3] = 0;
     }
-    if ((s16)a[3] > 999) {
-        a[3] = 999;
+    if ((s16)damage[3] > 999) {
+        damage[3] = 999;
     }
-    if ((s16)a[4] < 0) {
-        a[4] = 0;
+    if ((s16)damage[4] < 0) {
+        damage[4] = 0;
     }
-    if ((s16)a[4] > 999) {
-        a[4] = 999;
+    if ((s16)damage[4] > 999) {
+        damage[4] = 999;
     }
-    if ((s16)a[5] < 0) {
-        a[5] = 0;
+    if ((s16)damage[5] < 0) {
+        damage[5] = 0;
     }
-    if ((s16)a[5] > 999) {
-        a[5] = 999;
+    if ((s16)damage[5] > 999) {
+        damage[5] = 999;
     }
 }
 
 #define SH(i)                                                               \
-    out[i] = base[i] + (stats_bss_004B5DD0[2].armour.stat_bonus[i] +        \
-                               stats_bss_004B5DD0[3].armour.stat_bonus[i] + \
-                               stats_bss_004B5DD0[4].armour.stat_bonus[i] + \
-                               stats_bss_004B5DD0[5].armour.stat_bonus[i] + \
-                               stats_bss_004B5DD0[6].armour.stat_bonus[i] + \
-                               stats_bss_004B5DD0[7].armour.stat_bonus[i] + \
-                               stats_bss_004B5DD0[8].armour.stat_bonus[i])
+    out[i] = base[i] + (stats_equip_blocks[2].armour.stat_bonus[i] +        \
+                               stats_equip_blocks[3].armour.stat_bonus[i] + \
+                               stats_equip_blocks[4].armour.stat_bonus[i] + \
+                               stats_equip_blocks[5].armour.stat_bonus[i] + \
+                               stats_equip_blocks[6].armour.stat_bonus[i] + \
+                               stats_equip_blocks[7].armour.stat_bonus[i] + \
+                               stats_equip_blocks[8].armour.stat_bonus[i])
 #define SB(i, k)                                                                              \
-    st[i] = stats_bss_004B5DD0[2].armour.resist[k] + stats_bss_004B5DD0[3].armour.resist[k] + \
-            stats_bss_004B5DD0[4].armour.resist[k] + stats_bss_004B5DD0[5].armour.resist[k] + \
-            stats_bss_004B5DD0[6].armour.resist[k] + stats_bss_004B5DD0[7].armour.resist[k] + \
-            stats_bss_004B5DD0[8].armour.resist[k]
+    st[i] = stats_equip_blocks[2].armour.resist[k] + stats_equip_blocks[3].armour.resist[k] + \
+            stats_equip_blocks[4].armour.resist[k] + stats_equip_blocks[5].armour.resist[k] + \
+            stats_equip_blocks[6].armour.resist[k] + stats_equip_blocks[7].armour.resist[k] + \
+            stats_equip_blocks[8].armour.resist[k]
 #define CH(i)              \
     if ((s16)out[i] < 0)   \
         out[i] = 0;        \
@@ -323,14 +305,14 @@ void Stats_AddWeighted(u16 *a, u16 *b) {
     if (*(s16 *)&st[i] > 100) \
     st[i] = 100
 
-void Stats_CalcBase(u16 *out, u32 *st, s16 *a, InventoryEntry *b) {
+void Stats_CalcBase(u16 *out, u32 *st, s16 *equip, InventoryEntry *entries) {
     u16 *base;
     s32 i;
 
     base = PlayerData_Get()->stats;
     memset(out, 0, 0x10);
     for (i = 2; i < 9; i++) {
-        Item_GetStatBlock(&stats_bss_004B5DD0[i], a[i], b[i].durability);
+        Item_GetStatBlock(&stats_equip_blocks[i], equip[i], entries[i].durability);
     }
     SH(0);
     SH(1);
@@ -366,44 +348,40 @@ void Stats_CalcBase(u16 *out, u32 *st, s16 *a, InventoryEntry *b) {
 }
 
 u16 Stats_CalcMaxMp(u16 *stats) {
-    u16 v = stats[4] * 4 + 500 + (stats[7] + (stats[5] + stats[6])) * 2;
+    u16 max = stats[4] * 4 + 500 + (stats[7] + (stats[5] + stats[6])) * 2;
 
-    if ((s16)v < 0) {
-        v = 0;
+    if ((s16)max < 0) {
+        max = 0;
     }
-    if ((s16)v > 9999) {
-        v = 9999;
+    if ((s16)max > 9999) {
+        max = 9999;
     }
-    return v;
+    return max;
 }
 
 u16 Stats_CalcMaxHp(u16 *stats) {
-    u16 v = stats[0] * 4 + 500 + (stats[3] + (stats[1] + stats[2])) * 2;
+    u16 max = stats[0] * 4 + 500 + (stats[3] + (stats[1] + stats[2])) * 2;
 
-    if ((s16)v < 0) {
-        v = 0;
+    if ((s16)max < 0) {
+        max = 0;
     }
-    if ((s16)v > 9999) {
-        v = 9999;
+    if ((s16)max > 9999) {
+        max = 9999;
     }
-    return v;
+    return max;
 }
 
 s32 Stats_CalcWeight(void) {
-    PlayerData *s;
-    ItemDefinition *e;
+    PlayerData *pd;
+    ItemDefinition *items;
     u32 i;
-    s32 sum;
+    s32 weight;
 
-    s = PlayerData_Get();
-    e = Item_GetTable();
-    sum = 0;
+    pd = PlayerData_Get();
+    items = Item_GetTable();
+    weight = 0;
     for (i = 0; i < 1024; i++) {
-        sum += s->inventory[i].count * e[i].weight;
+        weight += pd->inventory[i].count * items[i].weight;
     }
-    return sum;
+    return weight;
 }
-
-/* .bss */
-u8 stats_bss_004B62E0[0xa0];
-ItemDefinition stats_bss_004B5DD0[9];

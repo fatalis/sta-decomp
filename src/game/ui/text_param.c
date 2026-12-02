@@ -1,6 +1,6 @@
 #include "game/ui.h"
 
-void TextParam_Init(TextParam *t, void *text, u64 len) {
+void TextParam_Init(TextParam *t, const void *text, u64 len) {
     *(u64 *)&t->x = 0;
     t->fade_time = 0;
     t->width_scale = 1.0f;

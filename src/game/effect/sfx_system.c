@@ -1,200 +1,184 @@
-#include "m2c.h"
-#include "game/core.h"
-#include "game/data.h"
 #include "game/effect.h"
 #include "game/gfx.h"
 #include "game/math.h"
-#include "sdk/libvu0.h"
 #include "sdk/string.h"
-#include "game/model.h"
 #include "game/texture.h"
 
-extern FxLink *sfx_system_sbss_00201FD4;
-extern u16 sfx_system_sbss_00201FD8;
-extern u8 sfx_bss_003406D0[0x10];
-extern s32 sound_bank_load_bss_00222B64[];
-extern s8 sfx_all_bss_0042D7E0[];
-extern s32 *sfx_system_sbss_00201FE8;
-extern s32 sfx_system_bss_003406E0[];
+static void Sfx_LoadSystemStam(void);
 
-void Sfx_LoadSystemStam(void);
-s32 Sfx_LoadStam(s32 *, MdlRes ***, u32);
-
-s8 Sfx_BuildNodeTree(s8 *base, StamChunk *n, s8 idx, FxNode *tbl) {
-    StamChunk *c = (StamChunk *)((s8 *)n + n->child_offset);
+s8 Sfx_BuildNodeTree(u8 *base, StamChunk *chunk, s8 node, FxNode *nodes) {
+    StamChunk *child = (StamChunk *)((s8 *)chunk + chunk->child_offset);
     s32 i;
-    s8 cur;
+    s8 child_node;
 
-    if (n->tag != sfx_create_sdata_00201CAC && n->tag != sfx_system_sdata_00201CB0) {
-        return idx;
+    if (chunk->tag != sfx_tag_effect && chunk->tag != sfx_tag_emitter) {
+        return node;
     }
-    if (n->child_count != 0) {
-        tbl[idx].child = idx + 1;
+    if (chunk->child_count != 0) {
+        nodes[node].child = node + 1;
     }
-    tbl[idx].off = (s32)Stam_GetChunkData(n) - (s32)base;
-    idx++;
-    for (i = 0; i < n->child_count; i++) {
-        cur = idx;
-        idx = Sfx_BuildNodeTree(base, c, idx, tbl);
-        if (i != n->child_count - 1) {
-            c = (StamChunk *)((s8 *)c + c->size);
-            if (c->tag != sfx_system_sdata_00201CB0) {
-                return idx;
+    nodes[node].off = (s32)Stam_GetChunkData(chunk) - (s32)base;
+    node++;
+    for (i = 0; i < chunk->child_count; i++) {
+        child_node = node;
+        node = Sfx_BuildNodeTree(base, child, node, nodes);
+        if (i != chunk->child_count - 1) {
+            child = (StamChunk *)((s8 *)child + child->size);
+            if (child->tag != sfx_tag_emitter) {
+                return node;
             }
-            tbl[cur].next = idx;
+            nodes[child_node].next = node;
         }
     }
-    return idx;
+    return node;
 }
 
 void Sfx_ClearAll(void) {
     s32 i;
-    FxInstance *e;
+    FxInstance *inst;
     u32 j;
 
-    for (i = 0, e = sfx_system_bss_003407E0; i < 0x100; i++, e++) {
-        if (e >= sfx_system_bss_003407E0 && !(&sfx_system_bss_003407E0[0xFF] < e)) {
-            Sfx_Free(e);
-            e->active = 1;
-            e->b4 = 1;
-            e->stop = 1;
+    for (i = 0, inst = sfx_instances; i < 0x100; i++, inst++) {
+        if (inst >= sfx_instances && !(&sfx_instances[0xFF] < inst)) {
+            Sfx_Free(inst);
+            inst->active = 1;
+            inst->released = 1;
+            inst->stop = 1;
         }
     }
     Sfx_UpdateAll(1.0f);
     Sfx_UpdateAll(1.0f);
     GlowFx_StopAll();
-    sceVu0CopyVector(sfx_bss_003406D0, &zero_vec_003139A0);
-    memset(sfx_system_sbss_00201FC0, 0, sfx_system_sbss_00201FAC * 0x120);
-    sfx_system_sbss_00201FD8 = sfx_system_sbss_00201FAC;
-    for (j = 0; j < sfx_system_sbss_00201FAC; j++) {
-        ((FxLink *)sfx_system_sbss_00201FD4)[j].prev = j - 1;
-        ((FxLink *)sfx_system_sbss_00201FD4)[j].next = j + 1;
-        ((FxLink *)sfx_system_sbss_00201FD4)[j].sibling = 0xFFFF;
+    sceVu0CopyVector(sfx_world_offset, &vec_zero);
+    memset(fx_particles, 0, fx_particle_max * 0x120);
+    fx_free_count = fx_particle_max;
+    for (j = 0; j < fx_particle_max; j++) {
+        fx_links[j].prev = j - 1;
+        fx_links[j].next = j + 1;
+        fx_links[j].sibling = 0xFFFF;
     }
-    ((FxLink *)sfx_system_sbss_00201FD4)[0].prev = 0xFFFF;
-    (*(FxLink **)&sfx_system_sbss_00201FD4)[sfx_system_sbss_00201FAC - 1].next = 0xFFFF;
-    (*(s16 *)&sfx_system_sdata_00201CA0) = 0;
-    memset(sfx_system_bss_003407E0, 0, sizeof(FxInstance) * 0x100);
+    fx_links[0].prev = 0xFFFF;
+    fx_links[fx_particle_max - 1].next = 0xFFFF;
+    fx_free_head = 0;
+    memset(sfx_instances, 0, sizeof(FxInstance) * 0x100);
 }
 
-s32 Sfx_InitSystem(s32 a0, u32 a1, s32 a2) {
-    u32 t;
+s32 Sfx_InitSystem(void *mem, s32 size, s32 file_hash) {
+    u32 loaded_size;
 
-    Pool_Init(&sfx_system_bss_0042D850, (void *)sound_bank_load_bss_00222B64[0],
-            sound_bank_load_bss_00222B84[0], 0x200);
-    if (!(s32)Mdl_InitPool(sfx_all_bss_0042D7E0, &sfx_system_bss_0042D850)) {
+    Pool_Init(&sfx_pool, mem_regions.base[5], mem_regions.size[5], 0x200);
+    if (!Mdl_InitPool(&sfx_mdl_pool, &sfx_pool)) {
         return 0;
     }
-    sfx_system_sbss_00201FC0 = (FxParticle *)a0;
-    sfx_system_sbss_00201FAC = a1 / 390;
-    sfx_all_sbss_00201FD0 = (FxPrim(*)[2])(sfx_system_sbss_00201FC0 + sfx_system_sbss_00201FAC);
-    sfx_system_sbss_00201FD4 = (FxLink *)(sfx_all_sbss_00201FD0 + sfx_system_sbss_00201FAC);
+    fx_particles = mem;
+    fx_particle_max = (u32)size / 390;
+    fx_prims = (FxPrim(*)[2])(fx_particles + fx_particle_max);
+    fx_links = (FxLink *)(fx_prims + fx_particle_max);
     Noise_InitWrap();
     CosTable_Init();
-    Arc_LoadFile(a2, &sfx_system_bss_0042D850, &sfx_system_sbss_00201FE8, &t);
+    Arc_LoadFile(file_hash, &sfx_pool, &sfx_system_file, &loaded_size);
     Sfx_LoadSystemStam();
     GlowFx_Init();
     Sfx_ClearAll();
     return 1;
 }
 
-void Sfx_LoadSystemStam(void) {
-    StamChunk *b;
-    StamChunk *p;
+static void Sfx_LoadSystemStam(void) {
+    StamChunk *chunk;
+    StamChunk *list;
     u32 i;
     u32 j;
 
-    b = *((StamChunk **)sfx_system_sbss_00201FE8);
-    memset(sfx_all_bss_0033F6D0, 0, 0x1000);
-    p = (StamChunk *)((u8 *)b + b->child_offset);
-    for (i = 0; i < b->child_count; i++) {
-        if (p->tag == sfx_all_sdata_00201CA8) {
+    chunk = (StamChunk *)sfx_system_file->addr;
+    memset(sfx_system_offsets, 0, 0x1000);
+    list = (StamChunk *)((u8 *)chunk + chunk->child_offset);
+    for (i = 0; i < chunk->child_count; i++) {
+        if (list->tag == sfx_tag_list) {
             break;
         }
-        p = (StamChunk *)((u8 *)p + p->size);
+        list = (StamChunk *)((u8 *)list + list->size);
     }
-    b = (StamChunk *)((u8 *)p + p->child_offset);
-    for (j = 0; j < p->child_count; j++) {
-        if (b->tag == sfx_create_sdata_00201CAC) {
-            sfx_all_bss_0033F6D0[b->block.count] =
-                    (u8 *)b - (u8 *)*((StamChunk **)sfx_system_sbss_00201FE8);
+    chunk = (StamChunk *)((u8 *)list + list->child_offset);
+    for (j = 0; j < list->child_count; j++) {
+        if (chunk->tag == sfx_tag_effect) {
+            sfx_system_offsets[chunk->block.count] = (u8 *)chunk - sfx_system_file->addr;
         }
-        b = (StamChunk *)((u8 *)b + b->size);
+        chunk = (StamChunk *)((u8 *)chunk + chunk->size);
     }
-    Sfx_LoadStam(((StamChunk **)sfx_system_sbss_00201FE8), sfx_system_bss_003406E0, 0x40);
-    Tex_RegisterTtix(((StamChunk **)sfx_system_sbss_00201FE8));
+    Sfx_LoadStam(sfx_system_file, sfx_system_models, 0x40);
+    Tex_RegisterTtix(sfx_system_file);
 }
 
-void Sfx_ListInsert(u16 a0, u16 id, s32 which) {
-    u16 *h;
-    u16 k;
+void Fx_FreeParticle(u16 head, u16 id, s32 sorted) {
+    u16 *list_head;
+    u16 cur;
 
-    h = which ? &sfx_all_sdata_00201CA4 : &sfx_all_sdata_00201C9C;
-    if (sfx_system_sbss_00201FD4[id].prev != 0xFFFF) {
-        sfx_system_sbss_00201FD4[sfx_system_sbss_00201FD4[id].prev].next =
-                sfx_system_sbss_00201FD4[id].next;
+    list_head = sorted ? &fx_sorted_head : &fx_live_head;
+    if (fx_links[id].prev != 0xFFFF) {
+        fx_links[fx_links[id].prev].next = fx_links[id].next;
     }
-    if (sfx_system_sbss_00201FD4[id].next != 0xFFFF) {
-        sfx_system_sbss_00201FD4[sfx_system_sbss_00201FD4[id].next].prev =
-                sfx_system_sbss_00201FD4[id].prev;
+    if (fx_links[id].next != 0xFFFF) {
+        fx_links[fx_links[id].next].prev = fx_links[id].prev;
     }
-    if (sfx_system_sbss_00201FD4[id].prev == 0xFFFF) {
-        *h = sfx_system_sbss_00201FD4[id].next;
+    if (fx_links[id].prev == 0xFFFF) {
+        *list_head = fx_links[id].next;
     }
-    if ((*(u16 *)&(*(s16 *)&sfx_system_sdata_00201CA0)) != 0xFFFF) {
-        sfx_system_sbss_00201FD4[(*(u16 *)&(*(s16 *)&sfx_system_sdata_00201CA0))].prev = id;
+    if (fx_free_head != 0xFFFF) {
+        fx_links[fx_free_head].prev = id;
     }
-    sfx_system_sbss_00201FD4[id].next = (*(u16 *)&(*(s16 *)&sfx_system_sdata_00201CA0));
-    sfx_system_sbss_00201FD4[id].prev = 0xFFFF;
-    (*(u16 *)&(*(s16 *)&sfx_system_sdata_00201CA0)) = id;
-    (*(u16 *)&sfx_system_sbss_00201FD8)++;
-    for (k = a0; k != 0xFFFF; k = sfx_system_sbss_00201FD4[k].sibling) {
-        if (id == sfx_system_sbss_00201FD4[k].sibling) {
-            sfx_system_sbss_00201FD4[k].sibling = sfx_system_sbss_00201FD4[id].sibling;
+    fx_links[id].next = fx_free_head;
+    fx_links[id].prev = 0xFFFF;
+    fx_free_head = id;
+    fx_free_count++;
+    for (cur = head; cur != 0xFFFF; cur = fx_links[cur].sibling) {
+        if (id == fx_links[cur].sibling) {
+            fx_links[cur].sibling = fx_links[id].sibling;
             break;
         }
     }
-    sfx_system_sbss_00201FD4[id].sibling = 0xFFFF;
-    sfx_system_sbss_00201FC0[id].active = 0;
-    sfx_system_sbss_00201FC0[id].dead = 0;
+    fx_links[id].sibling = 0xFFFF;
+    fx_particles[id].active = 0;
+    fx_particles[id].dead = 0;
 }
 
-u16 Sfx_ListAlloc(u16 a0, s32 which) {
-    u16 *h;
+u16 Fx_AllocParticle(u16 head, s32 sorted) {
+    u16 *list_head;
     u16 id;
 
-    h = which ? &sfx_all_sdata_00201CA4 : &sfx_all_sdata_00201C9C;
-    if ((*(u16 *)&sfx_system_sbss_00201FD8) == 0) {
+    list_head = sorted ? &fx_sorted_head : &fx_live_head;
+    if (fx_free_count == 0) {
         return 0xFFFF;
     }
-    id = sfx_system_sdata_00201CA0;
-    sfx_system_sdata_00201CA0 = (*(FxLink **)&sfx_system_sbss_00201FD4)[id].next;
-    if (sfx_system_sdata_00201CA0 != 0xFFFF) {
-        ((FxLink *)sfx_system_sbss_00201FD4)[sfx_system_sdata_00201CA0].prev = 0xFFFF;
+    id = fx_free_head;
+    fx_free_head = fx_links[id].next;
+    if (fx_free_head != 0xFFFF) {
+        fx_links[fx_free_head].prev = 0xFFFF;
     }
-    ((FxLink *)sfx_system_sbss_00201FD4)[id].prev = 0xFFFF;
-    (*(FxLink **)&sfx_system_sbss_00201FD4)[id].next = *h;
-    if (*h != 0xFFFF) {
-        ((FxLink *)sfx_system_sbss_00201FD4)[*h].prev = id;
+    fx_links[id].prev = 0xFFFF;
+    fx_links[id].next = *list_head;
+    if (*list_head != 0xFFFF) {
+        fx_links[*list_head].prev = id;
     }
-    *h = id;
-    (*(u16 *)&sfx_system_sbss_00201FD8)--;
-    (*(FxLink **)&sfx_system_sbss_00201FD4)[id].sibling = a0;
-    sfx_system_sbss_00201FC0[id].active = 1;
+    *list_head = id;
+    fx_free_count--;
+    fx_links[id].sibling = head;
+    fx_particles[id].active = 1;
     return id;
 }
 
-void Sfx_SetOwnerFlag(FxInstance *o, int v) {
-    o->header->b3 = v;
+void Sfx_SetDrawLayer(FxInstance *inst, int on) {
+    inst->header->b3 = on;
 }
 
 u16 Sfx_GetFreeSlots(void) {
-    return Pool_GetBlockUsable(&sfx_system_bss_0042D850) / 1728;
+    return Pool_GetBlockUsable(&sfx_pool) / 1728;
 }
 
-/* .bss */
-MemPool sfx_system_bss_0042D850;
-s32 sfx_all_sdata_00201CA8 = 0x49535453;
-s32 sfx_create_sdata_00201CAC = 0x61545452;
-s32 sfx_system_sdata_00201CB0 = 0x61495450;
-s32 *sfx_system_sbss_00201FE8;
+MemPool sfx_pool;
+u16 fx_live_head = 0xFFFF;
+u16 fx_free_head = 0xFFFF;
+u16 fx_sorted_head = 0xFFFF;
+s32 sfx_tag_list = 0x49535453;
+s32 sfx_tag_effect = 0x61545452;
+s32 sfx_tag_emitter = 0x61495450;
+MemPoolBlock *sfx_system_file;

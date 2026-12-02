@@ -2,101 +2,101 @@
 #include "sdk/sifdev.h"
 
 void Arc_LoadFile(s32 hash, MemPool *pool, void *handle_out, u32 *size_out) {
-    FileHandle *h;
-    u32 total;
-    u32 skip;
-    u32 count;
+    FileHandle *file;
+    u32 buf_size;
+    u32 packed_size;
+    u32 size;
     u32 done;
-    u8 **res;
+    u8 **handle;
     u8 *dst;
     u8 *src;
-    u32 n;
-    u32 adv;
+    u32 len;
+    u32 step;
 
-    h = Arc_FindByHash(hash);
-    switch (h->flags & 1) {
+    file = Arc_FindByHash(hash);
+    switch (file->flags & 1) {
     case 0:
-        total = h->entry->buf_size;
+        buf_size = file->entry->buf_size;
         break;
     case 1:
-        total = h->size;
+        buf_size = file->size;
         break;
     default:
-        total = 0;
+        buf_size = 0;
         break;
     }
-    switch (h->flags & 1) {
+    switch (file->flags & 1) {
     case 0:
-        skip = h->entry->packed_size;
+        packed_size = file->entry->packed_size;
         break;
     case 1:
-        skip = h->size;
+        packed_size = file->size;
         break;
     default:
-        skip = 0;
+        packed_size = 0;
         break;
     }
-    switch (h->flags & 1) {
+    switch (file->flags & 1) {
     case 0:
-        count = h->entry->size;
+        size = file->entry->size;
         break;
     case 1:
-        count = h->size;
+        size = file->size;
         break;
     default:
-        count = 0;
+        size = 0;
         break;
     }
     done = 0;
-    res = Pool_Alloc(pool, total);
-    dst = *res;
+    handle = Pool_Alloc(pool, buf_size);
+    dst = *handle;
     src = dst;
-    if (h->compression != 0) {
-        src = dst + ((total - (skip + 1)) & ~0xF);
+    if (file->compression != 0) {
+        src = dst + ((buf_size - (packed_size + 1)) & ~0xF);
     }
-    File_Read(h, src, skip, 1);
+    File_Read(file, src, packed_size, 1);
     Timer_GetTicks();
-    while (done < count) {
-        switch (h->compression) {
+    while (done < size) {
+        switch (file->compression) {
         case 0:
-            n = 0x4000;
-            adv = 0x4000;
+            len = 0x4000;
+            step = 0x4000;
             break;
         case 1:
-            n = *(u16 *)src;
-            adv = *(u16 *)(src + 2);
-            if (count - done < n) {
-                n = count - done;
+            len = *(u16 *)src;
+            step = *(u16 *)(src + 2);
+            if (size - done < len) {
+                len = size - done;
             }
-            Lz_DecompressB(dst, src, adv, n);
+            Lz_DecompressB(dst, src, step, len);
             break;
         case 2:
-            n = *(u16 *)src;
-            adv = *(u16 *)(src + 2);
-            if (count - done < n) {
-                n = count - done;
+            len = *(u16 *)src;
+            step = *(u16 *)(src + 2);
+            if (size - done < len) {
+                len = size - done;
             }
-            Lz_Decompress(dst, src, adv, n);
+            Lz_Decompress(dst, src, step, len);
             break;
         default:
-            n = 0;
-            adv = 0;
+            len = 0;
+            step = 0;
             break;
         }
-        done += n;
-        src += adv;
-        dst += n;
+        done += len;
+        src += step;
+        dst += len;
     }
-    if (h->fd >= 0) {
-        sceClose(h->fd);
-        h->fd = -1;
+    if (file->fd >= 0) {
+        sceClose(file->fd);
+        file->fd = -1;
     }
-    h->size = 0;
-    h->start = 0;
+    file->size = 0;
+    file->start = 0;
     if (size_out != NULL) {
-        *size_out = count;
+        *size_out = size;
     }
     if (handle_out != NULL) {
-        *(u8 ***)handle_out = res;
+        *(u8 ***)handle_out = handle;
     }
 }

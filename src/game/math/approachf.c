@@ -1,34 +1,34 @@
 #include "types.h"
 #include "sdk/math.h"
 
-f32 Approachf(f32 cur, f32 tgt, f32 spd) {
-    f32 d = tgt - cur;
-    f32 s;
+f32 Approachf(f32 cur, f32 target, f32 rate) {
+    f32 diff = target - cur;
+    f32 step;
 
-    if (fabsf(d) > 0.6f) {
-        s = 1.0f / spd;
-        if (d > 0.0f) {
-            cur += s;
+    if (fabsf(diff) > 0.6f) {
+        step = 1.0f / rate;
+        if (diff > 0.0f) {
+            cur += step;
         } else {
-            cur -= s;
+            cur -= step;
         }
-        if (d > 0.0f) {
-            if (tgt - cur > 0.0f) {
+        if (diff > 0.0f) {
+            if (target - cur > 0.0f) {
                 cur = cur;
             } else {
-                cur = tgt;
+                cur = target;
             }
         } else {
-            if (tgt - cur < 0.0f) {
+            if (target - cur < 0.0f) {
                 cur = cur;
             } else {
-                cur = tgt;
+                cur = target;
             }
         }
     } else {
-        cur += d / spd;
-        if (fabsf(tgt - cur) < 0.003f) {
-            cur = tgt;
+        cur += diff / rate;
+        if (fabsf(target - cur) < 0.003f) {
+            cur = target;
         }
     }
     return cur;

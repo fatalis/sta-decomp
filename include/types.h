@@ -1,4 +1,4 @@
-/* Base integer and float types, and m2c's helper macros. */
+/* Base integer and float types. */
 #ifndef TYPES_H
 #define TYPES_H
 
@@ -24,10 +24,5 @@ typedef unsigned int u128 __attribute__((mode(TI)));
 #ifndef NULL
 #define NULL 0
 #endif
-
-/* m2c's accessor for a field of an unknown struct */
-#define M2C_FIELD(expr, type, offset) (*(type)((char *)(expr) + (offset)))
-/* m2c's bit reinterpretation (a value conversion here: only for starting points) */
-#define M2C_BITWISE(type, expr) ((type)(expr))
 
 #endif

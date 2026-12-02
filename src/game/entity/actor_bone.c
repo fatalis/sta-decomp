@@ -1,73 +1,60 @@
-#include "game/data.h"
+#include "game/gfx.h"
 #include "game/entity.h"
-#include "game/math.h"
-#include "sdk/libvu0.h"
 
-typedef struct {
-    f32 a[8];
-    f32 v[4];
-    f32 b[4];
-} T;
+s32 Actor_GetBoneWorldMatrix(Actor *actor, u8 idx, Mtx *out) {
+    Mtx flip;
+    Vec pos;
+    MdlInst *inst;
+    MdlBone *bone;
 
-extern Mtx matrix_from_data_001F2170;
-
-s32 Actor_GetBoneWorldMatrix(s32 a_in, u8 idx, void *out_in) {
-    Actor *a = (Actor *)a_in;
-    Mtx *out = (Mtx *)out_in;
-    Mtx m;
-    Vec v;
-    MdlInst *h;
-    MdlBone *b;
-
-    h = a->body->ctl.inst;
-    b = &((MdlBone *)((u8 *)((s32)h + 0x40) +
-                      sfx_all_sbss_00201F2C * (h->bone_count * 0x140 + 0x200) + 0xC0))[idx + 1];
-    if (b != 0) {
-        sceVu0CopyVector(&v, &b->m.m[3]);
-        Mtx_AxisAngle(&m, &b->m.m[1], PI);
-        sceVu0MulMatrix(out, &m, b);
-        sceVu0CopyVector(&out->m[3], &v);
+    inst = actor->body->ctl.inst;
+    bone = &((MdlBone *)((u8 *)((s32)inst + 0x40) +
+                         gs_dbuff_index * (inst->bone_count * 0x140 + 0x200) + 0xC0))[idx + 1];
+    if (bone != 0) {
+        sceVu0CopyVector(&pos, &bone->m.m[3]);
+        Mtx_AxisAngle(&flip, &bone->m.m[1], PI);
+        sceVu0MulMatrix(out, &flip, bone);
+        sceVu0CopyVector(&out->m[3], &pos);
         return 1;
     }
     return 0;
 }
 
-void Actor_GetDirNormalized(Actor *a, f32 *v) {
-    T t;
+void Actor_GetDirNormalized(Actor *actor, f32 *out) {
+    Mtx mtx;
 
-    Actor_BuildRotMatrix(a, (void *)&t);
-    sceVu0CopyVector(v, t.v);
-    v[1] = 0.0f;
-    sceVu0Normalize(v, v);
+    Actor_BuildRotMatrix(actor, &mtx);
+    sceVu0CopyVector(out, &mtx.m[2]);
+    out[1] = 0.0f;
+    sceVu0Normalize(out, out);
 }
 
-void Actor_GetDir(void *a, f32 *v) {
-    T t;
+void Actor_GetDir(void *actor, f32 *out) {
+    Mtx mtx;
 
-    Actor_BuildRotMatrix(a, (void *)&t);
-    sceVu0CopyVector(v, t.v);
+    Actor_BuildRotMatrix(actor, &mtx);
+    sceVu0CopyVector(out, &mtx.m[2]);
 }
 
-void Actor_BuildRotMatrix(Actor *a, Mtx *m) {
-    ActorCtl *s;
+void Actor_BuildRotMatrix(Actor *actor, Mtx *out) {
+    ActorCtl *ctl;
 
-    if (a != NULL) {
-        s = &a->body->ctl;
-        sceVu0RotMatrixX(m, &matrix_from_data_001F2170, WRAP(WRAP(s->body->rot.x)));
-        sceVu0RotMatrixY(m, m, WRAP(WRAP(PI + s->body->rot.y)));
-        sceVu0CopyVector(&m->m[3], s->body);
-        m->m[3].w = 1.0f;
+    if (actor != NULL) {
+        ctl = &actor->body->ctl;
+        sceVu0RotMatrixX(out, &mtx_identity, WRAP(WRAP(ctl->body->rot.x)));
+        sceVu0RotMatrixY(out, out, WRAP(WRAP(PI + ctl->body->rot.y)));
+        sceVu0CopyVector(&out->m[3], ctl->body);
+        out->m[3].w = 1.0f;
     } else {
-        sceVu0CopyMatrix(m, &matrix_from_data_001F2170);
+        sceVu0CopyMatrix(out, &mtx_identity);
     }
 }
 
-MdlBone *Actor_GetBone(s32 a_in, u32 idx_in) {
-    Actor *a = (Actor *)a_in;
+MdlBone *Actor_GetBone(Actor *actor, u32 idx_in) {
     u8 idx = (u8)idx_in;
-    MdlInst *h;
+    MdlInst *inst;
 
-    h = a->body->ctl.inst;
-    return &((MdlBone *)((u8 *)((s32)h + 0x40) +
-                         sfx_all_sbss_00201F2C * (h->bone_count * 0x140 + 0x200) + 0xC0))[idx + 1];
+    inst = actor->body->ctl.inst;
+    return &((MdlBone *)((u8 *)((s32)inst + 0x40) +
+                         gs_dbuff_index * (inst->bone_count * 0x140 + 0x200) + 0xC0))[idx + 1];
 }

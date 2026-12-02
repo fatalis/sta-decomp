@@ -1,79 +1,42 @@
-#include "game/data.h"
 #include "game/ui.h"
 #include "game/ee.h"
-#include "game/core.h"
 
+/* A glyph of the font file: GsGlyph's layout, its sizes read unsigned here. */
 typedef struct {
-    u8 pad[0x14];
-    s32 x14;
-    s32 x18;
-} Hdr;
+    f32 u0, v0, u1, v1;
+    u16 bearing, width, advance, page;
+} FontGlyph;
 
-extern Hdr *font_load_sbss_002020C8;
-extern s32 font_load_bss_0048D350[0x4];
-
-typedef struct {
-    f32 x0, x4, x8, xC;
-    u16 x10;
-    u16 x12;
-    u16 x14;
-    u16 x16;
-} R;
-
-typedef struct {
-    GsTex0 *n;
-    f32 f[4];
-    s16 h[4];
-    Word1b col;
-} E;
-
-extern E menu_draw_bss_0048DB60[];
-extern u16 text_render_bss_0048D360[0x400];
-extern s32 font_load_bss_0048D354[];
-extern s32 font_load_bss_0048D358[];
-extern Hdr **font_load_sbss_002020CC;
-
-s32 Tex_HashName(const void *);
-s32 Tex_Find(s32, s32);
-R *Font_FindGlyph(s32, u16);
+static FontGlyph *Font_FindGlyph(GsFont *font, u16 ch);
 
 u8 equip_draw_bss_00496B60[0x1000];
 u8 equip_draw_bss_00495B60[0x1000];
-E menu_draw_bss_0048DB60[0x8000 / sizeof(E)];
-/* .rodata */
-
-/* .bss */
-u16 text_render_bss_0048D360[0x400];
-s32 font_load_bss_0048D350[0x4];
-s32 font_load_sbss_002020D0;
-Hdr **font_load_sbss_002020CC;
-Hdr *font_load_sbss_002020C8;
-s32 font_load_sbss_002020C4;
-s32 menu_draw_sbss_002020C0;
-
-/* The glyph's texel size (du, dv) is finished before the entry is written:
- * du = tw * (r->x8 - u0) - 0.5f as one expression, ahead of the e->n /
- * e->f[] stores. Kept as separate subtract / multiply / bias steps at the
- * e->h[] stores, the 22.0f and 0.5f constants and the du/dv/tw registers
- * come out in each other's places. */
+TextGlyph text_glyphs[0x400];
+u16 text_wide_buf[0x400];
+Texture *font_textures[0x4];
+MemPoolBlock *font_tex_file;
+GsFont **font_file;
+GsFont *ui_font;
+MemPool *font_pool;
+s32 text_glyph_count;
 
 s32 Text_Render(TextParam *t, UiColor col) {
     f32 x;
     f32 y;
     s32 ret;
-    s32 n;
-    u16 c;
-    u16 *s;
-    u32 cc;
-    u8 a;
-    R *r;
-    f32 f;
-    GsTex0 *g;
-    E *e;
+    s32 glyph_no;
+    u16 ch;
+    const u16 *s;
+    u32 code;
+    u8 base_alpha;
+    FontGlyph *glyph;
+    f32 fade;
+    Texture *tex;
+    TextGlyph *out;
 
     y = x = 0.0f;
     ret = 0;
-    n = 0;
+    glyph_no = 0;
     s = 0;
     if (t->len == 0) {
         return 0;
@@ -83,14 +46,14 @@ s32 Text_Render(TextParam *t, UiColor col) {
     }
     switch (t->wide) {
     case 0:
-        Sjis_ToWide((u16 *)(text_render_bss_0048D360), (s32)(0x800), t->text, t->len);
-        s = text_render_bss_0048D360;
+        Sjis_ToWide((u16 *)(text_wide_buf), (s32)(0x800), t->text, t->len);
+        s = text_wide_buf;
         break;
     case 1:
         s = t->text;
         break;
     }
-    c = 0xFFFF;
+    ch = 0xFFFF;
     switch (t->align) {
     case 0:
         x = 4.0f;
@@ -102,26 +65,26 @@ s32 Text_Render(TextParam *t, UiColor col) {
         x = 4.0f - Text_MeasureWidth(s, t->spacing, t->scale, t->width_scale);
         break;
     }
-    while (c) {
-        a = col.c.a;
+    while (ch) {
+        base_alpha = col.c.a;
         s = Text_ParseEscape(s, col.b);
-        c = *s;
-        f = t->fade_rate * (t->fade_time - (f32)n * t->fade_delay);
-        if (!(f <= 1.0f)) {
-            f = 1.0f;
+        ch = *s;
+        fade = t->fade_rate * (t->fade_time - (f32)glyph_no * t->fade_delay);
+        if (!(fade <= 1.0f)) {
+            fade = 1.0f;
         }
-        if (f < 0.0f) {
-            f = 0.0f;
+        if (fade < 0.0f) {
+            fade = 0.0f;
         }
-        col.c.a = u2fScale(col.c.a, f);
+        col.c.a = u2fScale(col.c.a, fade);
         if (col.c.a >= 0x80) {
             ret = 1;
         } else {
             ret = 0;
         }
         if (t->period_break == 0) {
-            cc = (u16)c;
-            if (cc == 10) {
+            code = (u16)ch;
+            if (code == 10) {
                 switch (t->align) {
                 case 0:
                     x = 4.0f;
@@ -138,8 +101,8 @@ s32 Text_Render(TextParam *t, UiColor col) {
                 goto next;
             }
         } else {
-            cc = (u16)c;
-            if (cc == 10) {
+            code = (u16)ch;
+            if (code == 10) {
                 goto next;
             }
         }
@@ -157,51 +120,52 @@ s32 Text_Render(TextParam *t, UiColor col) {
             }
             y += 24.0f * t->scale;
         }
-        if (cc != 0) {
-            n++;
-            r = Font_FindGlyph((s32)font_load_sbss_002020C8, c);
-            if (r == 0) {
-                r = Font_FindGlyph((s32)font_load_sbss_002020C8, 0xFF1F);
+        if (code != 0) {
+            glyph_no++;
+            glyph = Font_FindGlyph(ui_font, ch);
+            if (glyph == 0) {
+                glyph = Font_FindGlyph(ui_font, 0xFF1F);
             }
-            if (r != 0) {
-                Vec v = { 0 };
+            if (glyph != 0) {
+                Vec rect = { 0 };
                 f32 u0, v0, th, tw, du, dv;
 
-                v.x = t->x + x;
-                v.y = t->y + y;
-                v.z = t->x + x +
-                      (text_render_sdata_00201CEC / 22.0f) *
-                              (t->width_scale * u2fScale(r->x12, t->scale));
-                v.w = t->y + y + text_render_sdata_00201CEC * t->scale;
-                g = (GsTex0 *)font_load_bss_0048D350[r->x16];
-                u0 = r->x0;
-                v0 = r->x4;
-                th = 1 << g->th;
-                e = &menu_draw_bss_0048DB60[menu_draw_sbss_002020C0];
-                tw = 1 << g->tw;
-                du = tw * (r->x8 - u0) - 0.5f;
-                dv = th * (r->xC - v0) - 0.5f;
-                e->n = g;
-                e->f[0] = v.x;
-                e->f[1] = v.y;
-                e->f[2] = v.z;
-                e->f[3] = v.w;
-                e->h[0] = u0 * tw;
-                e->h[1] = v0 * th;
-                e->h[2] = du;
-                e->h[3] = dv;
-                e->col.w = col.w;
-                menu_draw_sbss_002020C0++;
+                rect.x = t->x + x;
+                rect.y = t->y + y;
+                rect.z = t->x + x +
+                         (text_glyph_height / 22.0f) *
+                                 (t->width_scale * u2fScale(glyph->width, t->scale));
+                rect.w = t->y + y + text_glyph_height * t->scale;
+                tex = font_textures[glyph->page];
+                u0 = glyph->u0;
+                v0 = glyph->v0;
+                th = 1 << tex->tex0.TH;
+                out = &text_glyphs[text_glyph_count];
+                tw = 1 << tex->tex0.TW;
+                /* du and dv are computed before the glyph is written: the retail order. */
+                du = tw * (glyph->u1 - u0) - 0.5f;
+                dv = th * (glyph->v1 - v0) - 0.5f;
+                out->tex = tex;
+                out->rect[0] = rect.x;
+                out->rect[1] = rect.y;
+                out->rect[2] = rect.z;
+                out->rect[3] = rect.w;
+                out->uv[0] = u0 * tw;
+                out->uv[1] = v0 * th;
+                out->uv[2] = du;
+                out->uv[3] = dv;
+                out->color.w = col.w;
+                text_glyph_count++;
                 if (t->fixed_pitch) {
                     x += (f32)t->spacing;
                 } else {
                     x += (f32)(t->spacing + 2) +
-                         (text_render_sdata_00201CEC / 22.0f) *
-                                 (t->width_scale * u2fScale(r->x14, t->scale));
+                         (text_glyph_height / 22.0f) *
+                                 (t->width_scale * u2fScale(glyph->advance, t->scale));
                 }
             }
-            col.c.a = a;
-            if (t->period_break && cc == 0x3002) {
+            col.c.a = base_alpha;
+            if (t->period_break && code == 0x3002) {
                 switch (t->align) {
                 case 0:
                     x = 4.0f;
@@ -222,21 +186,70 @@ next:
     return ret;
 }
 
-void Font_Load(void *a0_in) {
-    s32 a0 = (s32)a0_in;
-    u32 x;
+void Font_Load(MemPool *pool) {
+    u32 size;
 
-    font_load_sbss_002020C4 = a0;
-    Arc_LoadFile(0x84A34CE9, (MemPool *)a0, &font_load_sbss_002020D0, &x);
-    Arc_LoadFile(0x84A23D27, (MemPool *)a0, &font_load_sbss_002020CC, &x);
-    font_load_bss_0048D350[0] = Tex_Find(Tex_HashName("sta_font_00"), font_load_sbss_002020D0);
-    font_load_bss_0048D354[0] = Tex_Find(Tex_HashName("sta_font_01"), font_load_sbss_002020D0);
-    font_load_bss_0048D358[0] = Tex_Find(Tex_HashName("sta_font_02"), font_load_sbss_002020D0);
-    font_load_sbss_002020C8 = *font_load_sbss_002020CC;
-    font_load_sbss_002020C8->x14 =
-            (s32)((u8 *)font_load_sbss_002020C8 + font_load_sbss_002020C8->x14);
-    font_load_sbss_002020C8->x18 =
-            (s32)((u8 *)font_load_sbss_002020C8 + font_load_sbss_002020C8->x18);
+    font_pool = pool;
+    Arc_LoadFile(0x84A34CE9, pool, &font_tex_file, &size);
+    Arc_LoadFile(0x84A23D27, pool, &font_file, &size);
+    font_textures[0] = Tex_Find(Tex_HashName("sta_font_00"), font_tex_file);
+    font_textures[1] = Tex_Find(Tex_HashName("sta_font_01"), font_tex_file);
+    font_textures[2] = Tex_Find(Tex_HashName("sta_font_02"), font_tex_file);
+    ui_font = *font_file;
+    ui_font->ranges = (s32)((u8 *)ui_font + ui_font->ranges);
+    ui_font->glyphs = (s32)((u8 *)ui_font + ui_font->glyphs);
 }
 
-f32 text_render_sdata_00201CEC = 22.0f;
+static FontGlyph *Font_FindGlyph(GsFont *font, u16 ch) {
+    GsFontRange *range;
+    s32 lo;
+    s32 hi;
+    s32 mid;
+
+    if (font == NULL) {
+        return NULL;
+    }
+    lo = 0;
+    hi = font->range_count - 1;
+    for (;;) {
+        mid = (lo + hi) / 2;
+        range = &((GsFontRange *)font->ranges)[mid];
+        if (ch < range->lo) {
+            if (!(lo < hi)) {
+                break;
+            }
+            hi = mid - 1;
+        } else if (range->hi < ch) {
+            if (!(lo < hi)) {
+                break;
+            }
+            lo = mid + 1;
+        } else {
+            return &((FontGlyph *)font->glyphs)[range->base + ch - range->lo];
+        }
+    }
+    return NULL;
+}
+
+f32 Text_MeasureWidth(const u16 *s, s32 spacing, f32 scale, f32 width_scale) {
+    f32 width;
+    FontGlyph *glyph;
+    s32 color;
+
+    width = 0.0f;
+    while (*s != 10 && *s != 0) {
+        s = Text_ParseEscape(s, (u8 *)&color);
+        glyph = Font_FindGlyph(ui_font, (u32)*s);
+        if (glyph == NULL) {
+            glyph = Font_FindGlyph(ui_font, 0xFF1F);
+        }
+        if (glyph != NULL) {
+            width += (f32)(spacing + 2) +
+                     (text_glyph_height / 22.0f) * (width_scale * u2fScale(glyph->advance, scale));
+        }
+        s++;
+    }
+    return width;
+}
+
+f32 text_glyph_height = 22.0f;

@@ -1,26 +1,15 @@
-#include "common.h"
+#include "game/ee.h"
 
-typedef struct {
-    u8 pad[9];
-    u8 type;
-    u8 pada[6];
-    Vec a;
-    u8 pad2[0x10];
-    Vec b;
-} O;
+Vec Credits_InterpRect(u32 time, CreditsKey *key) {
+    Vec rect;
 
-extern f32 (*credits_interp_color_data_001F3AC8[])(O *);
+    if (credits_ease_funcs[key->ease]) {
+        f32 t = credits_ease_funcs[key->ease](key, time);
 
-Vec Credits_InterpRect(s32 a1, O *o) {
-    Vec r;
-
-    if (credits_interp_color_data_001F3AC8[o->type]) {
-        f32 t = credits_interp_color_data_001F3AC8[o->type](o);
-
-        r.x = o->a.x + t * (o->b.x - o->a.x);
-        r.y = o->a.y + t * (o->b.y - o->a.y);
-        r.z = o->a.z + t * (o->b.z - o->a.z);
-        r.w = o->a.w + t * (o->b.w - o->a.w);
+        rect.x = key[0].value.rect.x + t * (key[1].value.rect.x - key[0].value.rect.x);
+        rect.y = key[0].value.rect.y + t * (key[1].value.rect.y - key[0].value.rect.y);
+        rect.z = key[0].value.rect.z + t * (key[1].value.rect.z - key[0].value.rect.z);
+        rect.w = key[0].value.rect.w + t * (key[1].value.rect.w - key[0].value.rect.w);
     }
-    return r;
+    return rect;
 }

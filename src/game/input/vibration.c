@@ -1,117 +1,79 @@
 #include "game/math.h"
-#include "game/ee.h"
 #include "sdk/string.h"
 #include "sdk/math.h"
 #include "game/input_port.h"
+#include "game/input.h"
 
-typedef struct {
-    f32 f0;
-    f32 f4;
-    f32 f8;
-    f32 fC;
-    f32 f10;
-    f32 f14;
-    u8 f18;
-    u8 f19;
-    u8 pad[6];
-} Ent;
+static inline Vibration *Vibe_FindFree(void) {
+    s32 i;
 
-extern s32 vibration_bss_003172E0[0x80];
-extern Flags8 vibration_bss_003174E0[0x10 / sizeof(Flags8)];
-
-void Vibe_StartA(f32 fparg0, f32 fparg1, f32 fparg2, f32 fparg3, f32 fparg4) {
-    u8 *var_4_2;
-    s32 var_5;
-    s32 *var_4;
-
-    var_5 = 0;
-    var_4 = (s32 *)(vibration_bss_003172E0);
-loop_1:
-    if (M2C_FIELD(var_4, u8 *, 0x19) == 0) {
-        var_4_2 = (u8 *)((s32 *)((u8 *)vibration_bss_003172E0 + (var_5 << 5)));
-    } else {
-        var_5 += 1;
-        var_4 = (s32 *)((u8 *)var_4 + 0x20);
-        if (var_5 >= 0x10) {
-            var_4_2 = (u8 *)(NULL);
-        } else {
-            goto loop_1;
+    for (i = 0; i < 16; i++) {
+        if (vibe_state.ch[i].active == 0) {
+            return &vibe_state.ch[i];
         }
     }
-    if (var_4_2 != NULL) {
-        M2C_FIELD(var_4_2, f32 *, 0) = fparg0;
-        M2C_FIELD(var_4_2, f32 *, 4) = fparg1;
-        M2C_FIELD(var_4_2, f32 *, 8) = fparg2;
-        M2C_FIELD(var_4_2, f32 *, 0xC) = fparg3;
-        M2C_FIELD(var_4_2, f32 *, 0x10) = (f32)(16.0f * fparg4);
-        M2C_FIELD(var_4_2, s32 *, 0x14) = 0;
-        M2C_FIELD(var_4_2, s8 *, 0x18) = 1;
-        M2C_FIELD(var_4_2, s8 *, 0x19) = 1;
+    return NULL;
+}
+
+void Vibe_StartLarge(f32 scale, f32 amp, f32 base, f32 duration, f32 rate) {
+    Vibration *v = Vibe_FindFree();
+
+    if (v != NULL) {
+        v->scale = scale;
+        v->amp = amp;
+        v->base = base;
+        v->duration = duration;
+        v->rate = 16.0f * rate;
+        v->time = 0;
+        v->motor = 1;
+        v->active = 1;
     }
 }
 
-void Vibe_StartB(f32 fparg0, f32 fparg1, f32 fparg2, f32 fparg3, f32 fparg4) {
-    u8 *var_4_2;
-    s32 var_5;
-    s32 *var_4;
+void Vibe_StartSmall(f32 scale, f32 amp, f32 base, f32 duration, f32 rate) {
+    Vibration *v = Vibe_FindFree();
 
-    var_5 = 0;
-    var_4 = (s32 *)(vibration_bss_003172E0);
-loop_1:
-    if (M2C_FIELD(var_4, u8 *, 0x19) == 0) {
-        var_4_2 = (u8 *)((s32 *)((u8 *)vibration_bss_003172E0 + (var_5 << 5)));
-    } else {
-        var_5 += 1;
-        var_4 = (s32 *)((u8 *)var_4 + 0x20);
-        if (var_5 >= 0x10) {
-            var_4_2 = (u8 *)(NULL);
-        } else {
-            goto loop_1;
-        }
-    }
-    if (var_4_2 != NULL) {
-        M2C_FIELD(var_4_2, f32 *, 0) = fparg0;
-        M2C_FIELD(var_4_2, f32 *, 4) = fparg1;
-        M2C_FIELD(var_4_2, f32 *, 8) = fparg2;
-        M2C_FIELD(var_4_2, f32 *, 0xC) = fparg3;
-        M2C_FIELD(var_4_2, f32 *, 0x10) = (f32)(16.0f * fparg4);
-        M2C_FIELD(var_4_2, s32 *, 0x14) = 0;
-        M2C_FIELD(var_4_2, s8 *, 0x18) = 0;
-        M2C_FIELD(var_4_2, s8 *, 0x19) = 1;
+    if (v != NULL) {
+        v->scale = scale;
+        v->amp = amp;
+        v->base = base;
+        v->duration = duration;
+        v->rate = 16.0f * rate;
+        v->time = 0;
+        v->motor = 0;
+        v->active = 1;
     }
 }
 
-static inline s32 en_Vibe_Update(void) {
-    return !vibration_bss_003174E0[0].f.b1 && vibration_bss_003174E0[0].f.b0;
+static inline s32 Vibe_IsRunning(void) {
+    return !vibe_state.flags.f.b1 && vibe_state.flags.f.b0;
 }
 
 void Vibe_Update(s32 on, f32 dt) {
-    f32 r;
+    f32 sample;
     f32 acc[2] = { 0 };
-    Noise nz;
+    Noise noise;
     s32 i;
-    f32 v;
+    f32 level;
 
-    vibration_bss_003174E0[0].f.b0 = on != 0;
-    nz.f4 = 1;
-    nz.f5 = 1;
-    nz.idx[0] = 0;
-    nz.base = 0;
+    vibe_state.flags.f.b0 = on != 0;
+    noise.fbm = 1;
+    noise.fade_ends = 1;
+    noise.idx[0] = 0;
+    noise.base = 0;
     for (i = 0; i < 16; i++) {
-        if (((Ent *)vibration_bss_003172E0)[i].f19 != 0) {
-            nz.w1 = 0.25f * ((Ent *)vibration_bss_003172E0)[i].fC;
-            nz.w2 = 0.25f * ((Ent *)vibration_bss_003172E0)[i].fC;
-            nz.amp = ((Ent *)vibration_bss_003172E0)[i].f4;
-            nz.base = ((Ent *)vibration_bss_003172E0)[i].f8;
-            nz.scale = ((Ent *)vibration_bss_003172E0)[i].f0;
-            nz.f1C = ((Ent *)vibration_bss_003172E0)[i].f10;
-            Noise_Eval(&nz, 1, &r, ((Ent *)vibration_bss_003172E0)[i].f14, 0.0f,
-                    ((Ent *)vibration_bss_003172E0)[i].fC);
-            acc[((Ent *)vibration_bss_003172E0)[i].f18] += r;
-            ((Ent *)vibration_bss_003172E0)[i].f14 += dt;
-            if (!(((Ent *)vibration_bss_003172E0)[i].f14 <=
-                        ((Ent *)vibration_bss_003172E0)[i].fC)) {
-                ((Ent *)vibration_bss_003172E0)[i].f19 = 0;
+        if (vibe_state.ch[i].active != 0) {
+            noise.fade_in = 0.25f * vibe_state.ch[i].duration;
+            noise.fade_out = 0.25f * vibe_state.ch[i].duration;
+            noise.amp = vibe_state.ch[i].amp;
+            noise.base = vibe_state.ch[i].base;
+            noise.scale = vibe_state.ch[i].scale;
+            noise.roughness = vibe_state.ch[i].rate;
+            Noise_Eval(&noise, 1, &sample, vibe_state.ch[i].time, 0.0f, vibe_state.ch[i].duration);
+            acc[vibe_state.ch[i].motor] += sample;
+            vibe_state.ch[i].time += dt;
+            if (!(vibe_state.ch[i].time <= vibe_state.ch[i].duration)) {
+                vibe_state.ch[i].active = 0;
             }
         }
     }
@@ -121,33 +83,29 @@ void Vibe_Update(s32 on, f32 dt) {
     if (acc[1] < 0.0f) {
         acc[1] = 0.0f;
     }
-    if (!vibration_bss_003174E0[0].f.b1 && vibration_bss_003174E0[0].f.b0) {
-        if (en_Vibe_Update()) {
-            Pad_SetRumbleLarge(0, 0, (s32)acc[0]);
+    if (!vibe_state.flags.f.b1 && vibe_state.flags.f.b0) {
+        if (Vibe_IsRunning()) {
+            Pad_SetRumbleSmall(0, 0, (s32)acc[0]);
         } else {
-            Pad_SetRumbleLarge(0, 0, 0);
+            Pad_SetRumbleSmall(0, 0, 0);
         }
-        v = (f32)(s32)acc[1] / 255.0f;
-        if (vibration_bss_003174E0[0].f.b1 || !vibration_bss_003174E0[0].f.b0) {
+        level = (f32)(s32)acc[1] / 255.0f;
+        if (vibe_state.flags.f.b1 || !vibe_state.flags.f.b0) {
             Pad_SetRumble(0, 0, 0);
         }
-        Pad_SetRumble(0, 0, 255.0f * powf(v, 0.5f));
+        Pad_SetRumble(0, 0, 255.0f * powf(level, 0.5f));
     }
 }
 
-static inline s32 en_Vibe_Enable(void) {
-    return !vibration_bss_003174E0[0].f.b1 && vibration_bss_003174E0[0].f.b0;
-}
-
 void Vibe_Enable(s32 on) {
-    vibration_bss_003174E0[0].f.b1 = on != 0;
+    vibe_state.flags.f.b1 = on != 0;
     if (on) {
-        if (en_Vibe_Enable()) {
-            Pad_SetRumbleLarge(0, 0, 0);
+        if (Vibe_IsRunning()) {
+            Pad_SetRumbleSmall(0, 0, 0);
         } else {
-            Pad_SetRumbleLarge(0, 0, on - on);
+            Pad_SetRumbleSmall(0, 0, on - on);
         }
-        if (vibration_bss_003174E0[0].f.b1 || !vibration_bss_003174E0[0].f.b0) {
+        if (vibe_state.flags.f.b1 || !vibe_state.flags.f.b0) {
             Pad_SetRumble(0, 0, 0);
         }
         Pad_SetRumble(0, 0, 255.0f * powf(0.0f, 0.5f));
@@ -155,15 +113,13 @@ void Vibe_Enable(s32 on) {
 }
 
 void Vibe_StopAll(void) {
-    Pad_SetRumbleLarge(0, 0, 0);
+    Pad_SetRumbleSmall(0, 0, 0);
     Pad_SetRumble(0, 0, 0);
-    memset(vibration_bss_003172E0, 0, 0x200);
+    memset(vibe_state.ch, 0, sizeof(vibe_state.ch));
 }
 
 void Vibe_Clear(void) {
-    memset(vibration_bss_003172E0, 0, 0x204);
+    memset(&vibe_state, 0, 0x204);
 }
 
-/* .bss */
-Flags8 vibration_bss_003174E0[0x10 / sizeof(Flags8)];
-s32 vibration_bss_003172E0[0x80];
+VibeState vibe_state;

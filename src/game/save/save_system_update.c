@@ -1,105 +1,96 @@
-#include "game/data.h"
 #include "game/ee.h"
 #include "game/save.h"
 #include "sdk/string.h"
 
-extern s32 save_system_start_sbss_002023DC;
-extern s32 save_system_step_bss_004BC380[];
-
-s32 save_system_step_sbss_002023E8;
-s32 save_system_step_sbss_002023E4;
-s32 save_system_step_sbss_002023E0;
-s32 save_system_start_sbss_002023DC;
+s32 save_poll_port;
+s32 save_port;
+s32 save_mc_slot;
+s32 save_request;
 
 s32 SaveSys_Update(void) {
-    s32 r;
+    s32 result;
 
-    if (save_system_step_sbss_002023D8 < 0) {
-        save_system_step_sbss_002023D8 = 0;
-        save_system_start_sbss_002023DC = 1;
+    if (save_step < 0) {
+        save_step = 0;
+        save_request = 1;
     }
-    r = Mc_Update();
-    if (0 < r) {
+    result = Mc_Update();
+    if (0 < result) {
         return 0;
     }
-    switch (save_system_start_sbss_002023DC) {
+    switch (save_request) {
     case 0:
         break;
     case 1:
-        SaveSys_StepCheckSpace(r);
+        SaveSys_StepPollCards(result);
         break;
     case 2:
-        SaveSys_StepScan(r);
+        SaveSys_StepScan(result);
         break;
     case 5:
-        SaveSys_StepSave(r);
+        SaveSys_StepSave(result);
         break;
     case 6:
-        SaveSys_StepLoad(r);
+        SaveSys_StepLoad(result);
         break;
     case 3:
-        SaveSys_StepCheckCard(r);
+        SaveSys_StepFormat(result);
         break;
     case 4:
-        SaveSys_StepUnformat(r);
+        SaveSys_StepUnformat(result);
         break;
     }
     return 0;
 }
 
-s32 SaveSys_Init(s32 arg0, s32 arg1, s32 *arg2, s32 arg3, s32 arg4) {
-    s32 var_4_2;
-    s32 *var_4;
-    s32 var_3;
-    s32 *var_16;
-    s32 *var_3_2;
+s32 SaveSys_Init(s32 port, s32 slot, sceMcIconSys *icon_sys, s8 *icon_file, s32 icon_size) {
+    s32 i;
+    s32 *dst;
+    s32 n;
+    s32 *src;
+    SaveCard *card;
 
-    var_16 = (s32 *)(arg2);
-    if (save_system_start_sbss_002023B8 != 0) {
+    src = (s32 *)icon_sys;
+    if (save_sys_ready != 0) {
         return -1;
     }
     if (Mc_Init() != 0) {
         return -1;
     }
-    save_system_step_sbss_002023E4 = arg0;
-    save_system_step_sbss_002023E0 = arg1;
-    save_system_step_sbss_002023E8 = 0;
-    save_system_start_sbss_002023D0 = 0;
-    save_system_step_sbss_002023D4 = 0;
-    memset(save_system_step_bss_004BCBC0, 0, 0x206);
-    save_system_step_sbss_002023C8 = arg3;
-    var_4 = (s32 *)(save_system_step_bss_004BCF40);
-    save_system_step_sbss_002023C4 = arg4;
-    var_3 = 0xF1;
-    save_system_start_sbss_002023CC = 0;
+    save_port = port;
+    save_mc_slot = slot;
+    save_poll_port = 0;
+    save_io_buf = NULL;
+    save_file_no = 0;
+    memset(save_dir_probe, 0, 0x206);
+    save_icon_file = icon_file;
+    dst = (s32 *)save_icon_sys;
+    save_icon_size = icon_size;
+    n = 0xF1;
+    save_io_size = 0;
     do {
-        var_3 -= 1;
-        *var_4 = *var_16;
-        var_16 = (s32 *)((u8 *)var_16 + 4);
-        var_4 = (s32 *)((u8 *)var_4 + 4);
-    } while (var_3 > 0);
-    var_4_2 = 0;
-    var_3_2 = (s32 *)(save_system_step_bss_004BC380);
+        n -= 1;
+        *dst++ = *src++;
+    } while (n > 0);
+    i = 0;
+    card = save_cards;
     do {
-        M2C_FIELD(var_3_2, s32 *, 0) = 0;
-        M2C_FIELD(var_3_2, s32 *, 4) = 0;
-        var_4_2 += 1;
-        M2C_FIELD(var_3_2, s32 *, 8) = 0;
-        M2C_FIELD(var_3_2, s32 *, 0xC) = 0;
-        M2C_FIELD(var_3_2, s32 *, 0x10) = 0;
-        M2C_FIELD(var_3_2, s32 *, 0x14) = 0;
-        M2C_FIELD(var_3_2, s32 *, 0x18) = 0;
-        M2C_FIELD(var_3_2, s32 *, 0x1C) = 0;
-        M2C_FIELD(var_3_2, s32 *, 0x20) = 0;
-        M2C_FIELD(var_3_2, s32 *, 0x3C0) = 0;
-        M2C_FIELD(var_3_2, s32 *, 0x3C4) = 0;
-        var_3_2 = (s32 *)((u8 *)var_3_2 + 0x400);
-    } while (var_4_2 < 2);
-    save_system_step_sbss_002023D8 = 0;
-    save_system_start_sbss_002023DC = 1;
-    save_system_start_sbss_002023B8 = 1;
+        card->info_valid = 0;
+        card->present = 0;
+        i += 1;
+        card->formatted = 0;
+        card->dir_exists = 0;
+        card->dir_valid = 0;
+        card->free_clusters = 0;
+        card->request = 0;
+        card->status = 0;
+        card->dir_count = 0;
+        card->files = 0;
+        card->empty_files = 0;
+        card++;
+    } while (i < 2);
+    save_step = 0;
+    save_request = 1;
+    save_sys_ready = 1;
     return 0;
 }
-
-/* .rodata */
-const int save_system_update_rodata_0020186C[0x1] = { 0 };

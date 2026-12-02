@@ -11,9 +11,14 @@
 
 extern const char _ctype_[];
 
+int toupper(int c);
+int tolower(int c);
+
 #define isspace(c) ((_ctype_ + 1)[(int)(c)] & _S)
 #define isupper(c) ((_ctype_ + 1)[(int)(c)] & _U)
 #define islower(c) ((_ctype_ + 1)[(int)(c)] & _L)
+/* libc's own macro forms (GCC statement expressions); CodeWarrior calls the functions. */
+#ifndef __MWERKS__
 #define toupper(c)                              \
     ({                                          \
         int __x = (c);                          \
@@ -24,4 +29,5 @@ extern const char _ctype_[];
         int __x = (c);                          \
         isupper(__x) ? (__x - 'A' + 'a') : __x; \
     })
+#endif
 #endif /* SCE_LIBC_CTYPE_H */

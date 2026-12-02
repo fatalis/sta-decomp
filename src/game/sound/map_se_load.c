@@ -1,94 +1,78 @@
-#include "game/core.h"
-#include "game/data.h"
+#include "game/map_object.h"
 #include "game/sound.h"
 #include "sdk/string.h"
 #include "sdk/stdio.h"
 #include "sdk/eekernel.h"
 
-extern MemPool *D_002022C4;
-extern s32 load_buf_00270F40[];
-extern s32 map_se_load_bss_004BC2D0[0x4];
-extern s32 map_se_load_bss_004BC2D4[];
-extern s32 map_se_load_bss_004BC2D8[];
-extern s32 map_se_load_bss_004BC2DC[];
-extern s32 map_se_load_bss_004BC2E0[0x4];
-extern u32 map_se_load_bss_004BC2E4[];
-extern u32 map_se_load_bss_004BC2E8[];
+const char map_se_path_fmt[0x10] = "se/m%3.03ds.mse\000";
+MapSeLoad map_se_load_state;
 
-s32 Task_KillWrap(s32);
-s32 Task_SetPriorityWrap(s8 *, s32, s32 *);
-void Task_Register(void (*)());
+static void MapSe_LoadTask(void) {
+    s8 path[256];
+    s32 rest;
+    s32 qwords;
+    s32 size;
+    s32 chunk;
+    FileHandle *file;
+    s32 bulk;
 
-const char map_se_stream_rodata_001FE8A0[0x10] = "se/m%3.03ds.mse\000";
-
-void MapSe_LoadTask(void) {
-    s8 buf[256];
-    s32 rem;
-    s32 q;
-    s32 sz;
-    s32 n;
-    FileHandle *h;
-    s32 off;
-
-    if (D_002022C4 == 0) {
+    if (map_area_pool == 0) {
         return;
     }
-    if (D_002022C4->planned && D_002022C4->dead_count != 0) {
+    if (map_area_pool->planned && map_area_pool->dead_count != 0) {
         return;
     }
-    if (*map_se_load_bss_004BC2D0 != -1) {
-        if (*map_se_load_bss_004BC2E0 != 0) {
-            if ((u8)Task_KillWrap(*map_se_load_bss_004BC2E0)) {
-                Task_AddWrap(*map_se_load_bss_004BC2E0);
+    if (map_se_load_state.request != -1) {
+        if (map_se_load_state.task != 0) {
+            if ((u8)Res_GetState(map_se_load_state.task)) {
+                Res_Release(map_se_load_state.task);
             } else {
-                Task_RunWrap(*map_se_load_bss_004BC2E0);
-                *map_se_load_bss_004BC2E0 = 0;
+                Res_Free(map_se_load_state.task);
+                map_se_load_state.task = 0;
             }
         }
-        if (*map_se_load_bss_004BC2E0 == 0) {
-            *map_se_load_bss_004BC2DC = 0;
-            *map_se_load_bss_004BC2D4 = *map_se_load_bss_004BC2D0;
-            *map_se_load_bss_004BC2D0 = -1;
-            sprintf(buf, map_se_stream_rodata_001FE8A0, *map_se_load_bss_004BC2D4 / 10);
-            h = Arc_FindByHash((s32)File_HashName((s8 *)(buf)));
-            sz = File_GetBufSize(h);
-            File_Close(h);
-            *map_se_load_bss_004BC2E4 = sz;
-            *map_se_load_bss_004BC2E8 = 0;
-            *map_se_load_bss_004BC2E0 = Task_SetPriorityWrap(buf, 0x101, load_buf_00270F40);
-            if (*map_se_load_bss_004BC2E0 == 0) {
-                if (*map_se_load_bss_004BC2E0 != 0) {
-                    Task_AddWrap(*map_se_load_bss_004BC2E0);
-                    *map_se_load_bss_004BC2E0 = 0;
+        if (map_se_load_state.task == 0) {
+            map_se_load_state.ready = 0;
+            map_se_load_state.id = map_se_load_state.request;
+            map_se_load_state.request = -1;
+            sprintf(path, map_se_path_fmt, map_se_load_state.id / 10);
+            file = Arc_FindByHash(File_HashName(path));
+            size = File_GetBufSize(file);
+            File_Close(file);
+            map_se_load_state.size = size;
+            map_se_load_state.copied = 0;
+            map_se_load_state.task = Res_StartRead(path, 0x101, load_buf);
+            if (map_se_load_state.task == 0) {
+                if (map_se_load_state.task != 0) {
+                    Res_Release(map_se_load_state.task);
+                    map_se_load_state.task = 0;
                 }
-                *map_se_load_bss_004BC2D8 = 0;
-                *map_se_load_bss_004BC2E0 = 0;
-                *map_se_load_bss_004BC2D4 = -1;
-                *map_se_load_bss_004BC2D0 = -1;
-                *map_se_load_bss_004BC2DC = 0;
+                map_se_load_state.forced = 0;
+                map_se_load_state.task = 0;
+                map_se_load_state.id = -1;
+                map_se_load_state.request = -1;
+                map_se_load_state.ready = 0;
                 return;
             }
-            Task_FlushWrap(*map_se_load_bss_004BC2E0, 0);
+            Res_SetContinuous(map_se_load_state.task, 0);
         }
-    } else if (*map_se_load_bss_004BC2D4 != -1) {
-        switch ((u8)Task_KillWrap(*map_se_load_bss_004BC2E0)) {
+    } else if (map_se_load_state.id != -1) {
+        switch ((u8)Res_GetState(map_se_load_state.task)) {
         case 0:
             break;
         case 5:
-            n = *map_se_load_bss_004BC2E4 - *map_se_load_bss_004BC2E8;
-            n = umin(n, 0x80000);
-            q = n >> 4;
-            off = q << 4;
-            rem = n - off;
+            chunk = map_se_load_state.size - map_se_load_state.copied;
+            chunk = umin(chunk, 0x80000);
+            qwords = chunk >> 4;
+            bulk = qwords << 4;
+            rest = chunk - bulk;
             FlushCache(0);
-            Dma_SprCopy((void *)(*sound_bank_load_bss_00222B54 + *map_se_load_bss_004BC2E8),
-                    load_buf_00270F40, q);
-            if (rem > 0) {
-                memcpy((void *)(*sound_bank_load_bss_00222B54 + off),
-                        (s32 *)((u8 *)load_buf_00270F40 + off), rem);
+            Dma_SprCopy(mem_regions.base[1] + map_se_load_state.copied, load_buf, qwords);
+            if (rest > 0) {
+                memcpy(mem_regions.base[1] + bulk, (s32 *)(load_buf + bulk), rest);
             }
-            *map_se_load_bss_004BC2E8 += n;
-            Task_RemoveWrap(*map_se_load_bss_004BC2E0);
+            map_se_load_state.copied += chunk;
+            Res_Resume(map_se_load_state.task);
             break;
         case 1:
         case 2:
@@ -96,12 +80,11 @@ void MapSe_LoadTask(void) {
             break;
         case 3:
         case 6:
-            if (*map_se_load_bss_004BC2DC == 0) {
-                MapSe_BindBank(
-                        (void *)(*sound_bank_load_bss_00222B54), *sound_bank_load_bss_00222B54);
-                Snd_SetStreamId(*map_se_load_bss_004BC2D4);
-                Snd_StartStream1(*map_se_load_bss_004BC2D4);
-                *map_se_load_bss_004BC2DC = 1;
+            if (map_se_load_state.ready == 0) {
+                MapSe_BindBank((StamChunk *)mem_regions.base[1], (s32)mem_regions.base[1]);
+                Snd_SetBankArea(map_se_load_state.id);
+                Snd_RequestMapSeBank(map_se_load_state.id);
+                map_se_load_state.ready = 1;
             }
             break;
         }
@@ -109,51 +92,47 @@ void MapSe_LoadTask(void) {
 }
 
 void MapSe_Flush(void) {
-    if ((*map_se_load_bss_004BC2E0) != 0) {
-        Task_AddWrap((*map_se_load_bss_004BC2E0));
-        (*map_se_load_bss_004BC2E0) = 0;
+    if (map_se_load_state.task != 0) {
+        Res_Release(map_se_load_state.task);
+        map_se_load_state.task = 0;
     }
-    (*map_se_load_bss_004BC2D8) = 0;
-    (*map_se_load_bss_004BC2E0) = 0;
-    (*map_se_load_bss_004BC2D4) = -1;
-    (*map_se_load_bss_004BC2D0) = -1;
-    (*map_se_load_bss_004BC2DC) = 0;
+    map_se_load_state.forced = 0;
+    map_se_load_state.task = 0;
+    map_se_load_state.id = -1;
+    map_se_load_state.request = -1;
+    map_se_load_state.ready = 0;
 }
 
-s32 MapSe_GetState(void) {
-    return map_se_load_bss_004BC2DC[0];
+s32 MapSe_IsReady(void) {
+    return map_se_load_state.ready;
 }
 
-void MapSe_Request(s32 arg0, s32 arg1) {
-    if ((*map_se_load_bss_004BC2D4) != arg0) {
-        if ((*map_se_load_bss_004BC2D8) != 0) {
-            if (arg1 != 0) {
+void MapSe_Request(s32 area_id, s32 force) {
+    if (map_se_load_state.id != area_id) {
+        if (map_se_load_state.forced != 0) {
+            if (force != 0) {
                 goto block_4;
             }
         } else {
 block_4:
-            (*map_se_load_bss_004BC2D0) = arg0;
-            (*map_se_load_bss_004BC2D8) = arg1;
+            map_se_load_state.request = area_id;
+            map_se_load_state.forced = force;
         }
     }
 }
 
 void MapSe_Init(void) {
-    if ((*map_se_load_bss_004BC2E0) != 0) {
-        Task_AddWrap((*map_se_load_bss_004BC2E0));
-        (*map_se_load_bss_004BC2E0) = 0;
+    if (map_se_load_state.task != 0) {
+        Res_Release(map_se_load_state.task);
+        map_se_load_state.task = 0;
     }
-    (*map_se_load_bss_004BC2D8) = 0;
-    (*map_se_load_bss_004BC2E0) = 0;
-    (*map_se_load_bss_004BC2D4) = -1;
-    (*map_se_load_bss_004BC2D0) = -1;
-    (*map_se_load_bss_004BC2DC) = 0;
-    Task_Register(MapSe_LoadTask);
-    memset(map_se_load_bss_004BC2D0, 0, 0x20);
-    (*map_se_load_bss_004BC2D4) = -1;
-    (*map_se_load_bss_004BC2D0) = -1;
+    map_se_load_state.forced = 0;
+    map_se_load_state.task = 0;
+    map_se_load_state.id = -1;
+    map_se_load_state.request = -1;
+    map_se_load_state.ready = 0;
+    Res_RegisterPoller(MapSe_LoadTask);
+    memset(&map_se_load_state, 0, sizeof(MapSeLoad));
+    map_se_load_state.id = -1;
+    map_se_load_state.request = -1;
 }
-
-/* .bss */
-s32 map_se_load_bss_004BC2E0[0x4];
-s32 map_se_load_bss_004BC2D0[0x4];

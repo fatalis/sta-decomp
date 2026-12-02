@@ -1,4 +1,3 @@
-#include "game/data.h"
 #include "sdk/libvu0.h"
 #include "sdk/math.h"
 #include "game/math.h"
@@ -40,24 +39,23 @@ static inline f32 hs(f32 *d, f32 x) {
     return 1.0f / (4.0f * *d);
 }
 
-void Mtx_ToQuat(f32 *out, f32 (*a)[4]) {
+void Mtx_ToQuat(f32 *out, f32 (*mtx)[4]) {
     f32 m[4][4];
     f32 q[4];
-    f32 t;
-    f32 s;
+    f32 trace;
     f32 f;
     s32 i;
     s32 j;
     s32 k;
 
-    sceVu0Normalize(m[0], a[0]);
-    sceVu0Normalize(m[1], a[1]);
-    sceVu0Normalize(m[2], a[2]);
-    sceVu0CopyVector(m[3], &zero_vec_003139A0);
+    sceVu0Normalize(m[0], mtx[0]);
+    sceVu0Normalize(m[1], mtx[1]);
+    sceVu0Normalize(m[2], mtx[2]);
+    sceVu0CopyVector(m[3], &vec_zero);
     m[3][3] = 1.0f;
-    t = m[0][0] + m[1][1] + m[2][2] + 1.0f;
-    if (!(t < 1.0f)) {
-        f = hs(&q[3], t);
+    trace = m[0][0] + m[1][1] + m[2][2] + 1.0f;
+    if (!(trace < 1.0f)) {
+        f = hs(&q[3], trace);
         q[0] = f * (m[1][2] - m[2][1]);
         q[1] = f * (m[2][0] - m[0][2]);
         q[2] = f * (m[0][1] - m[1][0]);
@@ -85,18 +83,16 @@ void Mtx_ToQuat(f32 *out, f32 (*a)[4]) {
     sceVu0CopyVector(out, q);
 }
 
-/* Warning: Gap in callee-saved word stack region.
- * Saved: [0x0, 0x10, 0x14, 0x18, 0x1c, 0x20, 0x24, 0x28, 0x2c, 0x30, 0x34], gap at: 0x8. */
-void Quat_FromAxisAngle(void *arg0, void *arg1, f32 fparg0) {
-    f32 temp_f0;
-    f32 temp_f20;
+void Quat_FromAxisAngle(Vec *q, Vec *axis, f32 angle) {
+    f32 s;
+    f32 half;
 
-    temp_f20 = 0.5f * fparg0;
-    temp_f0 = sinf(temp_f20);
-    M2C_FIELD(arg0, f32 *, 0) = (f32)(M2C_FIELD(arg1, f32 *, 0) * temp_f0);
-    M2C_FIELD(arg0, f32 *, 4) = (f32)(M2C_FIELD(arg1, f32 *, 4) * temp_f0);
-    M2C_FIELD(arg0, f32 *, 8) = (f32)(M2C_FIELD(arg1, f32 *, 8) * temp_f0);
-    M2C_FIELD(arg0, f32 *, 0xC) = cosf(temp_f20);
+    half = 0.5f * angle;
+    s = sinf(half);
+    q->x = axis->x * s;
+    q->y = axis->y * s;
+    q->z = axis->z * s;
+    q->w = cosf(half);
 }
 
 void Quat_ToMatrixB(f32 *m, Vec *q) {
@@ -141,4 +137,4 @@ void Quat_ToMatrixB(f32 *m, Vec *q) {
     m[15] = 1.0f;
 }
 
-Vec zero_vec_003139A0;
+Vec vec_zero;

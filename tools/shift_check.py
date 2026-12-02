@@ -18,8 +18,8 @@ A value that stayed v although map(v) != v did not follow. Where it is
 decides what it is (build/sta.map gives the object):
   asm (splat's or hand-written)   an error: a pointer written as a number;
   a relocated word of a C object  an error: a symbol the link did not move;
-  C (src/game/data/)              an error unless the value is one
-                                  tools/fake_pointers.py found to be a number;
+  C (src/game/data/)              an error unless the value is listed
+                                  as a number (ignored_ in symbol_addrs.txt);
   other C, unrelocated            a number in the source (a constant), so
                                   counted but not an error.
 Exit status 1 on any error.
@@ -36,7 +36,7 @@ ROOT = __import__("pathlib").Path(__file__).resolve().parent.parent
 
 
 def known_numbers():
-    """Values tools/fake_pointers.py found to be numbers that only look like
+    """Values known to be numbers that only look like
     image addresses (ignored_ entries in config/symbol_addrs.txt)."""
     import re
     text = (ROOT / "config/symbol_addrs.txt").read_text()

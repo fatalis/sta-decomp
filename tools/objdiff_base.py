@@ -244,7 +244,7 @@ def main() -> None:
     for key, name in data_syms(out).items():
         if name.startswith("@") and key in want:
             names[name] = want[key]
-    # a merged unit's per-part alias (NAME__as_PART, tools/merge_tu.py) is
+    # a merged unit's per-part alias (NAME__as_PART) is
     # NAME to the target
     for name in all_syms(out):
         m = re.match(r"^(\w+?)__as_\w+$", name)

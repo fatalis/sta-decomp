@@ -1,16 +1,14 @@
 #include "sdk/math.h"
 #include "game/entity.h"
 
-void Actor_GetYawPitch(void *a, void *yaw_in, void *pitch_in) {
-    f32 *yaw = (f32 *)yaw_in;
-    f32 *pitch = (f32 *)pitch_in;
-    f32 v[4];
+void Actor_GetYawPitch(Actor *actor, f32 *yaw, f32 *pitch) {
+    f32 dir[4];
 
-    Actor_GetDir(a, v);
+    Actor_GetDir(actor, dir);
     if (yaw) {
-        *yaw = atan2f(v[0], v[2]);
+        *yaw = atan2f(dir[0], dir[2]);
     }
     if (pitch) {
-        *pitch = -asinf(v[1]);
+        *pitch = -asinf(dir[1]);
     }
 }

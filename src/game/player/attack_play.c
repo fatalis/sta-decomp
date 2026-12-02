@@ -1,110 +1,84 @@
-#include "m2c.h"
 #include "game/enemy.h"
 #include "game/effect.h"
-#include "game/data.h"
-#include "sdk/libvu0.h"
+#include "game/gfx.h"
 #include "sdk/string.h"
-#include "game/math.h"
 #include "game/sound.h"
-
-typedef struct {
-    u8 pad[6];
-    u16 m6;
-    u8 pad8[0x38];
-    u8 m40[1];
-} Mdl;
-
-typedef struct {
-    u8 pad[0xA];
-    u16 xA;
-    u8 xC;
-    u8 padD;
-    u16 xE;
-} S;
-
-typedef struct {
-    MdlRes **o;
-    u8 pad4[2];
-    u16 x6;
-    u8 pad8[0x38];
-    s8 x40[1];
-} A0;
-
-typedef struct {
-    u8 pad[0xA];
-    u16 xA;
-    u8 xC;
-    u8 pad2;
-    u16 xE;
-} E;
+#include "game/player.h"
 
 typedef union {
     u16 h;
-    Rec1e f;
-} FU;
+    struct {
+        u8 b0 : 1;
+        u8 b1 : 1;
+        u8 b2 : 1;
+    } f;
+} SpawnFlags;
 
-void Attack_PlaySe(Mdl *m, u8 id, S *s, f32 *tbl, s32 unused) {
-    Vec v;
-    f32 *p;
-    s8 *base;
+void Attack_PlaySe(
+        MdlInst *inst, u8 bone, MdlMotionEvent *ev, MdlMotionParam *params, s32 starting) {
+    Vec pos;
+    f32 *volume;
+    MdlFrame *frame;
 
-    p = tbl + s->xE + s->xC;
-    base = (s8 *)(sfx_all_sbss_00201F2C * (m->m6 * 0x140 + 0x200) + (s32)m->m40);
-    sceVu0CopyVector(&v, base + (id + 1) * 0x140 + 0xF0);
-    Snd_PlaySeAt(s->xA, (s32)*p, &v);
+    volume = &params[ev->param].f + ev->offset;
+    frame = (MdlFrame *)(gs_dbuff_index * (inst->bone_count * 0x140 + 0x200) + (s32)inst->data);
+    sceVu0CopyVector(&pos, &frame->bones[bone + 1].m.m[3]);
+    Snd_PlaySeAt(ev->id, (s32)*volume, &pos);
 }
 
-s8 *Attack_SpawnSfx(A0 *a0, void *a1, s32 a2, u8 a3, E *e, s32 *tbl, s32 unused) {
-    FU fl;
-    f32 mat[4][4];
-    Attack d;
+s8 *Attack_SpawnSfx(MdlInst *inst, MdlRes **list, s32 motion, f32 t, u8 bone, MdlMotionEvent *ev,
+        MdlMotionParam *params, s32 starting) {
+    SpawnFlags spawn_flags;
+    f32 mtx[4][4];
+    Attack attack;
     f32 pos[4];
     f32 rot[4];
     f32 scl[4];
-    s32 *base;
-    f32 *s5;
-    s8 *s4;
+    MdlMotionParam *param;
+    f32 *xform;
+    MdlFrame *frame;
     s32 id;
     s8 *obj;
-    EnemyType *src;
-    s32 k;
+    EnemyType *type;
+    s32 type_id;
 
-    s4 = (s8 *)((s32)a0 + 0x40) + sfx_all_sbss_00201F2C * (a0->x6 * 0x140 + 0x200);
-    base = &tbl[e->xE];
-    s5 = (f32 *)&base[e->xC];
-    id = base[0];
-    fl.h = base[1];
+    frame = (MdlFrame *)((s32)inst->data + gs_dbuff_index * (inst->bone_count * 0x140 + 0x200));
+    param = &params[ev->param];
+    xform = &param[ev->offset].f;
+    id = param[0].i;
+    spawn_flags.h = param[1].i;
     if (id == 0) {
         return 0;
     }
     if (Sfx_IsLoaded(id)) {
-        obj = (s8 *)Sfx_Spawn(id, fl.f.b0, fl.f.b1, fl.f.b2);
+        obj = (s8 *)Sfx_Spawn(id, spawn_flags.f.b0, spawn_flags.f.b1, spawn_flags.f.b2);
     } else {
-        obj = (s8 *)Sfx_SpawnFromStam(id, (*a0->o)->base, a1, fl.f.b0, fl.f.b1, fl.f.b2);
+        obj = (s8 *)Sfx_SpawnFromStam(
+                id, (*inst->res)->file, list, spawn_flags.f.b0, spawn_flags.f.b1, spawn_flags.f.b2);
     }
     if (obj != 0) {
-        pos[0] = s5[0];
-        pos[1] = s5[1];
-        pos[2] = s5[2];
-        rot[0] = PI * s5[3] / 180.0f;
-        rot[1] = PI * s5[4] / 180.0f;
-        rot[2] = PI * s5[5] / 180.0f;
-        scl[0] = s5[6];
-        scl[1] = s5[7];
-        scl[2] = s5[8];
-        Mtx_Compose(mat, pos, rot, scl);
-        sceVu0MulMatrix(mat, s4 + (a3 + 1) * 0x140 + 0xC0, mat);
-        Sfx_SetTransform(obj, mat);
-        if ((k = e->xA) != 0) {
-            src = EnemyType_Get((u16)k);
-            if (src != 0) {
-                memset(&d, 0, 0x40);
-                d.hit.head = src->hit.head;
-                d.hit.tail = src->hit.tail;
-                d.flags = src->flags;
-                d.magic = 1;
-                Sfx_SetAttack((void *)obj, &d);
-                Sfx_AimMatrix(obj, src->unk_8, src->unk_C);
+        pos[0] = xform[0];
+        pos[1] = xform[1];
+        pos[2] = xform[2];
+        rot[0] = PI * xform[3] / 180.0f;
+        rot[1] = PI * xform[4] / 180.0f;
+        rot[2] = PI * xform[5] / 180.0f;
+        scl[0] = xform[6];
+        scl[1] = xform[7];
+        scl[2] = xform[8];
+        Mtx_Compose(mtx, pos, rot, scl);
+        sceVu0MulMatrix(mtx, &frame->bones[bone + 1].m, mtx);
+        Sfx_SetTransform(obj, mtx);
+        if ((type_id = ev->id) != 0) {
+            type = EnemyType_Get((u16)type_id);
+            if (type != 0) {
+                memset(&attack, 0, 0x40);
+                attack.hit.head = type->hit.head;
+                attack.hit.tail = type->hit.tail;
+                attack.flags = type->flags;
+                attack.magic = 1;
+                Sfx_SetAttack((void *)obj, &attack);
+                Sfx_AimMatrix(obj, type->unk_8, type->unk_C);
             }
         }
     }

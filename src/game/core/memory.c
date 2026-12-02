@@ -1,29 +1,22 @@
-#include "common.h"
+#include "game/core.h"
 
-typedef struct {
-    s32 off[8];
-    s32 sz[8];
-} T;
+void Mem_LayoutRegions(s32 *unused) {
+    u8 *cur = mem_heap;
 
-extern T sound_bank_load_bss_00222B50;
-extern s32 map_sbss_00201E80[2];
-
-void Mem_LayoutRegions(s32 *unused0) {
-    s32 v = map_sbss_00201E80[0];
-
-    sound_bank_load_bss_00222B50.off[0] = v;
-    v += sound_bank_load_bss_00222B50.sz[0];
-    sound_bank_load_bss_00222B50.off[1] = v;
-    v += sound_bank_load_bss_00222B50.sz[1];
-    sound_bank_load_bss_00222B50.off[2] = v;
-    v += sound_bank_load_bss_00222B50.sz[2];
-    sound_bank_load_bss_00222B50.off[3] = v;
-    v += sound_bank_load_bss_00222B50.sz[3];
-    sound_bank_load_bss_00222B50.off[4] = v;
-    v += sound_bank_load_bss_00222B50.sz[4];
-    sound_bank_load_bss_00222B50.off[5] = v;
-    v += sound_bank_load_bss_00222B50.sz[5];
-    sound_bank_load_bss_00222B50.off[6] = v;
+    mem_regions.base[0] = cur;
+    cur += mem_regions.size[0];
+    mem_regions.base[1] = cur;
+    cur += mem_regions.size[1];
+    mem_regions.base[2] = cur;
+    cur += mem_regions.size[2];
+    mem_regions.base[3] = cur;
+    cur += mem_regions.size[3];
+    mem_regions.base[4] = cur;
+    cur += mem_regions.size[4];
+    mem_regions.base[5] = cur;
+    cur += mem_regions.size[5];
+    mem_regions.base[6] = cur;
 }
 
-s32 map_sbss_00201E80[2];
+s32 map_slot;
+void *mem_heap;

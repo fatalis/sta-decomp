@@ -1,134 +1,102 @@
-#include "common.h"
-#include "m2c.h"
 #include "game/script.h"
 
-typedef ScrVal Val;
-
-/* a view of ScrVar, not merged */
-
-/* a view of ScriptCmd, not merged */
-typedef struct {
-    char p0[8];
-    u8 idx;
-    char p9[7];
-    s32 type;
-    char p14[4];
-    union {
-        s8 c;
-        u8 uc;
-        s16 h;
-        u16 uh;
-        s32 i;
-        u32 u;
-        f32 f;
-    } v;
-} A;
-
-extern ScriptSlot *enemy_script_sbss_00201FA8;
-extern ScriptMgr *script_event_sbss_00201FA4;
-
-void *Script_GetArgPtr(void *, u8);
-
-void ScrCmd_GetArg0(ScriptCmd *arg0) {
-    Script_GetArgPtr((void *)arg0, 0);
+void ScrCmd_GetArg0(ScriptCmd *cmd) {
+    Script_GetArgPtr(cmd, 0);
 }
 
-void ScrCmd_Nop(void) {}
+void ScrCmd_Nop(ScriptCmd *cmd) {}
 
-void ScrCmd_GetVar(ScriptCmd *a0) {
-    ScrVar *e = (ScrVar *)(((s8 *)enemy_script_sbss_00201FA8) + a0->args[0].v.i * 8 + 0xD8);
-    s32 t = e->type;
-    Val *d = Script_GetArgPtr(a0, 2);
+void ScrCmd_GetVar(ScriptCmd *cmd) {
+    ScrVar *var = &script_cur_slot->vars[cmd->args[0].v.i];
+    s32 type = var->type;
+    ScrVal *dst = Script_GetArgPtr(cmd, 2);
 
-    switch (t) {
+    switch (type) {
     case 0:
-        d->c = e->v.c;
+        dst->c = var->v.c;
         break;
     case 1:
-        d->uc = e->v.uc;
+        dst->uc = var->v.uc;
         break;
     case 2:
-        d->s = e->v.s;
+        dst->s = var->v.s;
         break;
     case 3:
-        d->us = e->v.us;
+        dst->us = var->v.us;
         break;
     case 4:
-        d->i = e->v.i;
+        dst->i = var->v.i;
         break;
     case 5:
-        d->u = e->v.u;
+        dst->u = var->v.u;
         break;
     case 6:
-        d->f = e->v.f;
+        dst->f = var->v.f;
         break;
     }
 }
 
-void ScrCmd_SetVar(A *a) {
-    ScrVar *e = &enemy_script_sbss_00201FA8->vars[a->idx];
+void ScrCmd_SetVar(ScriptCmd *cmd) {
+    ScrVar *var = &script_cur_slot->vars[cmd->args[0].v.uc];
 
-    e->type = a->type;
-    switch (e->type) {
+    var->type = cmd->args[1].v.i;
+    switch (var->type) {
     case 0:
-        e->v.i = a->v.c;
+        var->v.i = cmd->args[2].v.c;
         break;
     case 1:
-        e->v.i = a->v.uc;
+        var->v.i = cmd->args[2].v.uc;
         break;
     case 2:
-        e->v.i = a->v.h;
+        var->v.i = cmd->args[2].v.s;
         break;
     case 3:
-        e->v.i = a->v.uh;
+        var->v.i = cmd->args[2].v.us;
         break;
     case 4:
-        e->v.i = a->v.i;
+        var->v.i = cmd->args[2].v.i;
         break;
     case 5:
-        e->v.i = a->v.u;
+        var->v.i = cmd->args[2].v.u;
         break;
     case 6:
-        e->v.f = a->v.f;
+        var->v.f = cmd->args[2].v.f;
         break;
     }
 }
 
-void ScrCmd_ResetAllSlots(void) {
+void ScrCmd_ResetAllSlots(ScriptCmd *cmd) {
     s32 i;
 
-    for (i = 0; i < (s32)script_event_sbss_00201FA4->count; i++) {
-        script_event_sbss_00201FA4->slots[i].event = 0;
+    for (i = 0; i < (s32)script_cur_mgr->count; i++) {
+        script_cur_mgr->slots[i].event = 0;
     }
 }
 
-void ScrCmd_NopB(void) {}
+void ScrCmd_NopB(ScriptCmd *cmd) {}
 
-void ScrCmd_NopC(void) {}
+void ScrCmd_NopC(ScriptCmd *cmd) {}
 
-void ScrCmd_SendEvent(ScriptCmd *arg0) {
-    Script_SendEventImpl(script_event_sbss_00201FA4, arg0->args[0].v.i, 0);
+void ScrCmd_SendEvent(ScriptCmd *cmd) {
+    Script_SendEventImpl(script_cur_mgr, cmd->args[0].v.i, 0);
 }
 
-void ScrCmd_NopD(void) {}
+void ScrCmd_NopD(ScriptCmd *cmd) {}
 
-void ScrCmd_NopE(void) {}
+void ScrCmd_NopE(ScriptCmd *cmd) {}
 
-s32 matrix_from_data_001F21B0[0x54] = { (s32)ScrCmd_NopE, (s32)ScrCmd_NopD, (s32)ScrCmd_NopD,
-    (s32)ScrCmd_NopC, (s32)ScrCmd_NopB, (s32)ScrCmd_ResetAllSlots, (s32)ScrCmd_SendEvent,
-    (s32)ScrCmd_NopD, (s32)ScrCmd_SetVar, (s32)ScrCmd_GetVar, (s32)ScrCmd_Nop, (s32)ScrCmd_GetArg0,
-    (s32)ScrCmd_NopE, (s32)ScrCmd_NopE, (s32)ScrCmd_NopE, (s32)ScrCmd_NopE, (s32)ScrCmd_NopE,
-    (s32)ScrCmd_NopE, (s32)ScrCmd_NopE, (s32)ScrCmd_NopE, (s32)ScrCmd_NopE, (s32)ScrCmd_NopE,
-    (s32)ScrCmd_NopE, (s32)ScrCmd_NopE, (s32)ScrCmd_NopE, (s32)ScrCmd_NopE, (s32)ScrCmd_NopE,
-    (s32)ScrCmd_NopE, (s32)ScrCmd_NopE, (s32)ScrCmd_NopE, (s32)ScrCmd_NopE, (s32)ScrCmd_NopE,
-    (s32)ScrCmd_NopE, (s32)ScrCmd_NopE, (s32)ScrCmd_NopE, (s32)ScrCmd_NopE, (s32)ScrCmd_NopE,
-    (s32)ScrCmd_NopE, (s32)ScrCmd_NopE, (s32)ScrCmd_NopE, (s32)ScrCmd_NopE, (s32)ScrCmd_NopE,
-    (s32)ScrCmd_NopE, (s32)ScrCmd_NopE, (s32)ScrCmd_NopE, (s32)ScrCmd_NopE, (s32)ScrCmd_NopE,
-    (s32)ScrCmd_NopE, (s32)ScrCmd_NopE, (s32)ScrCmd_NopE, (s32)ScrCmd_NopE, (s32)ScrCmd_NopE,
-    (s32)ScrCmd_NopE, (s32)ScrCmd_NopE, (s32)ScrCmd_NopE, (s32)ScrCmd_NopE, (s32)ScrCmd_NopE,
-    (s32)ScrCmd_NopE, (s32)ScrCmd_NopE, (s32)ScrCmd_NopE, (s32)ScrCmd_NopE, (s32)ScrCmd_NopE,
-    (s32)ScrCmd_NopE, (s32)ScrCmd_NopE, (s32)ScrCmd_NopE, (s32)ScrCmd_NopE, (s32)ScrCmd_NopE,
-    (s32)ScrCmd_NopE, (s32)ScrCmd_NopE, (s32)ScrCmd_NopE, (s32)ScrCmd_NopE, (s32)ScrCmd_NopE,
-    (s32)ScrCmd_NopE, (s32)ScrCmd_NopE, (s32)ScrCmd_NopE, (s32)ScrCmd_NopE, (s32)ScrCmd_NopE,
-    (s32)ScrCmd_NopE, (s32)ScrCmd_NopE, (s32)ScrCmd_NopE, (s32)ScrCmd_NopE, (s32)ScrCmd_NopE,
-    (s32)ScrCmd_NopE, (s32)ScrCmd_NopE };
+ScriptOpFn scr_cmd_table[0x64] = { ScrCmd_NopE, ScrCmd_NopD, ScrCmd_NopD, ScrCmd_NopC, ScrCmd_NopB,
+    ScrCmd_ResetAllSlots, ScrCmd_SendEvent, ScrCmd_NopD, ScrCmd_SetVar, ScrCmd_GetVar, ScrCmd_Nop,
+    ScrCmd_GetArg0, ScrCmd_NopE, ScrCmd_NopE, ScrCmd_NopE, ScrCmd_NopE, ScrCmd_NopE, ScrCmd_NopE,
+    ScrCmd_NopE, ScrCmd_NopE, ScrCmd_NopE, ScrCmd_NopE, ScrCmd_NopE, ScrCmd_NopE, ScrCmd_NopE,
+    ScrCmd_NopE, ScrCmd_NopE, ScrCmd_NopE, ScrCmd_NopE, ScrCmd_NopE, ScrCmd_NopE, ScrCmd_NopE,
+    ScrCmd_NopE, ScrCmd_NopE, ScrCmd_NopE, ScrCmd_NopE, ScrCmd_NopE, ScrCmd_NopE, ScrCmd_NopE,
+    ScrCmd_NopE, ScrCmd_NopE, ScrCmd_NopE, ScrCmd_NopE, ScrCmd_NopE, ScrCmd_NopE, ScrCmd_NopE,
+    ScrCmd_NopE, ScrCmd_NopE, ScrCmd_NopE, ScrCmd_NopE, ScrCmd_NopE, ScrCmd_NopE, ScrCmd_NopE,
+    ScrCmd_NopE, ScrCmd_NopE, ScrCmd_NopE, ScrCmd_NopE, ScrCmd_NopE, ScrCmd_NopE, ScrCmd_NopE,
+    ScrCmd_NopE, ScrCmd_NopE, ScrCmd_NopE, ScrCmd_NopE, ScrCmd_NopE, ScrCmd_NopE, ScrCmd_NopE,
+    ScrCmd_NopE, ScrCmd_NopE, ScrCmd_NopE, ScrCmd_NopE, ScrCmd_NopE, ScrCmd_NopE, ScrCmd_NopE,
+    ScrCmd_NopE, ScrCmd_NopE, ScrCmd_NopE, ScrCmd_NopE, ScrCmd_NopE, ScrCmd_NopE, ScrCmd_NopE,
+    ScrCmd_NopE, ScrCmd_NopE, ScrCmd_NopE, ScrCmd_NopE, ScrCmd_NopE, ScrCmd_NopE, ScrCmd_NopE,
+    ScrCmd_NopE, ScrCmd_NopE, ScrCmd_NopE, ScrCmd_NopE, ScrCmd_NopE, ScrCmd_NopE, ScrCmd_NopE,
+    ScrCmd_NopE, ScrCmd_NopE, ScrCmd_NopE, ScrCmd_NopE, ScrCmd_NopE };

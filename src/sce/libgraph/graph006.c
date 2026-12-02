@@ -3,16 +3,18 @@
 
 int sceGsSetDefDrawEnv(sceGsDrawEnv1 *draw, short psm, short w, short h, short ztest, short zpsm) {
     draw->frame1addr = 0x4C;
-    draw->frame1 = ((u_long)(((w + 63) >> 6) & 0x3F) << 16) | ((u_long)(psm & 0xF) << 24);
+    *(u_long *)&draw->frame1 =
+            ((u_long)(((w + 63) >> 6) & 0x3F) << 16) | ((u_long)(psm & 0xF) << 24);
     draw->zbuf1addr = 0x4E;
     if (ztest == 0) {
-        draw->zbuf1 = (u_long)(short)sceGszbufaddr(psm, w, h) | ((u_long)(zpsm & 0xF) << 24) |
-                      ((u_long)1 << 32);
+        *(u_long *)&draw->zbuf1 = (u_long)(short)sceGszbufaddr(psm, w, h) |
+                                  ((u_long)(zpsm & 0xF) << 24) | ((u_long)1 << 32);
     } else {
-        draw->zbuf1 = (u_long)(short)sceGszbufaddr(psm, w, h) | ((u_long)(zpsm & 0xF) << 24);
+        *(u_long *)&draw->zbuf1 =
+                (u_long)(short)sceGszbufaddr(psm, w, h) | ((u_long)(zpsm & 0xF) << 24);
     }
     draw->xyoffset1addr = 0x18;
-    draw->xyoffset1 =
+    *(u_long *)&draw->xyoffset1 =
             (((u_long)0x800 - (short)(w >> 1)) << 4) | (((u_long)0x800 - (short)(h >> 1)) << 36);
     draw->scissor1addr = 0x40;
     draw->scissor1 = ((u_long)(w - 1) << 16) | ((u_long)(h - 1) << 48);

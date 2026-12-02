@@ -1,120 +1,70 @@
-#include "common.h"
-#include "m2c.h"
-#include "game/data.h"
 #include "game/gfx.h"
 #include "game/sound.h"
 #include "game/ee.h"
 #include "sdk/eekernel.h"
-#include "sdk/libgraph.h"
 #include "game/ui.h"
-#include "game/core.h"
 
-typedef struct {
-    char pad[0x14];
-    unsigned char : 3;
-    unsigned char f : 1;
-} BF_14_3_1;
+static void Ending_PlayStaffRoll(void);
 
-typedef struct {
-    u64 pmode;
-    u64 smode2;
-    u64 dispfb;
-    u64 display;
-    u64 bgcolor;
-} DispEnv;
+CreditsFile **staff_roll_file;
+s32 *staff_roll_work;
+CreditsFile *staff_roll_data;
+s32 staff_roll_buf;
 
-typedef struct {
-    u64 r[16];
-} DrawEnv1;
-
-typedef struct {
-    u64 testa;
-    u64 testaaddr;
-    u64 prim;
-    u64 primaddr;
-    u64 rgbaq;
-    u64 rgbaqaddr;
-    u64 xyz2a;
-    u64 xyz2aaddr;
-    u64 xyz2b;
-    u64 xyz2baddr;
-    u64 testb;
-    u64 testbaddr;
-} Clear;
-
-typedef struct {
-    DispEnv disp[2];
-    u64 giftag0[2];
-    DrawEnv1 draw0;
-    Clear clear0;
-    u64 giftag1[2];
-    DrawEnv1 draw1;
-    Clear clear1;
-} DBuff;
-
-void Ending_StaffRoll(void);
-s32 Strm_PlayFile(const s8 *, s32, s32);
-
-s32 *ending_play_sbss_00202150;
-s32 *ending_play_sbss_0020214C;
-s32 ending_play_sbss_00202148;
-s32 ending_play_sbss_00202144;
-
-void Ending_PlayMovie(void *arg0) {
-    if (M2C_FIELD(arg0, s32 *, 0) == 0) {
+void Ending_PlayMovie(MenuEvent *ev) {
+    if (ev->event == 0) {
         GsPkt_EndLayer();
-        Movie_Play((s32) "cdrom0:\\TARGET\\ENDING.PSS;1");
+        Movie_Play("cdrom0:\\TARGET\\ENDING.PSS;1");
         GsPkt_SetLayer(5, 0);
         GsPkt_EndLayer();
-        Ending_StaffRoll();
+        Ending_PlayStaffRoll();
         GsPkt_SetLayer(5, 0);
-        ((BF_14_3_1 *)arg0)->f = 1;
+        ev->unk_14.f.b3 = 1;
     }
 }
 
-void Ending_OpenLoadMenu(void *arg0) {
-    if (M2C_FIELD(arg0, s32 *, 0) == 0x16) {
-        M2C_FIELD(arg0, s8 *, 8) = 0xA;
+void Ending_OpenSaveMenu(MenuEvent *ev) {
+    if (ev->event == 0x16) {
+        ev->menu = 0xA;
         MenuStack_Push(5);
-        LoadMenu_SetFromTitle(1);
-        M2C_FIELD(arg0, s32 *, 4) = 0;
-        M2C_FIELD(arg0, s32 *, 0) = 0x1A;
+        SaveMenu_SetClearData(1);
+        ev->buttons = 0;
+        ev->event = 0x1A;
     }
 }
 
-void Ending_StaffRoll(void) {
-    DBuff db;
-    u32 x;
-    s32 fr;
+static void Ending_PlayStaffRoll(void) {
+    sceGsDBuff db;
+    u32 size;
+    s32 field;
     s32 i;
 
     GsPkt_EndLayer();
     GsPkt_ResetLayer();
     Gfx_FlipBuffers();
-    Gfx_WaitDraw();
-    Gfx_KickFrame();
+    Gfx_SendPacket();
+    Gfx_BeginFramePacket();
     GsPkt_DrawClearRect();
     GsPkt_ResetLayer();
     Gfx_FlipBuffers();
-    Gfx_WaitDraw();
+    Gfx_SendPacket();
     sceGsSyncV(0);
     sceGsResetGraph(0, 1, 2, 1);
-    x = 0;
-    Arc_LoadFile(0xC6EE908E, &game_main_bss_00222AF0, &ending_play_sbss_00202150, &x);
-    ending_play_sbss_00202148 = *ending_play_sbss_00202150;
-    ending_play_sbss_0020214C =
-            Pool_Alloc(&game_main_bss_00222AF0, Credits_InitText(ending_play_sbss_00202148));
-    ending_play_sbss_00202144 = *ending_play_sbss_0020214C;
-    Credits_Load(ending_play_sbss_00202148, ending_play_sbss_00202144);
+    size = 0;
+    Arc_LoadFile(0xC6EE908E, &game_pool, &staff_roll_file, &size);
+    staff_roll_data = *staff_roll_file;
+    staff_roll_work = Pool_Alloc(&game_pool, Credits_GetWorkSize(staff_roll_data));
+    staff_roll_buf = *staff_roll_work;
+    Credits_Load(staff_roll_data, staff_roll_buf);
     Credits_SetSpeed(2);
     sceGsSetDefDBuff(&db, 0, 0x280, 0xE0, 3, 0x3A, 1);
     db.clear1.rgbaq = db.clear0.rgbaq = ((u64)0x80 << 24) | ((u64)0x3F800000 << 32);
     FlushCache(0);
     Strm_PlayFile("\\TARGET\\STA_SR.ADX", 0, 0);
-    fr = sceGsSyncV(0);
+    field = sceGsSyncV(0);
 loop:
     FlushCache(0);
-    sceGsSwapDBuff(&db, fr);
+    sceGsSwapDBuff(&db, field);
     sceGsSyncPath(0, 0);
     if (Credits_Step() == 0) {
         goto flip;
@@ -122,27 +72,27 @@ loop:
     i = 0;
     Strm_SetFadeStep(-0x100);
     for (; i < 0x80; i++) {
-        sceGsSetHalfOffset(fr ? &db.draw0 : &db.draw1, 0x800, 0x800, fr);
-        fr = !(fr != 0);
+        sceGsSetHalfOffset(field ? &db.draw0 : &db.draw1, 0x800, 0x800, field);
+        field = !(field != 0);
         Strm_Update();
         sceGsSyncV(0);
         FlushCache(0);
-        sceGsSwapDBuff(&db, fr);
+        sceGsSwapDBuff(&db, field);
         sceGsSyncPath(0, 0);
     }
     goto done;
 flip:
-    sceGsSetHalfOffset(fr ? &db.draw0 : &db.draw1, 0x800, 0x800, fr);
-    fr = !(fr != 0);
+    sceGsSetHalfOffset(field ? &db.draw0 : &db.draw1, 0x800, 0x800, field);
+    field = !(field != 0);
     Strm_Update();
     sceGsSyncV(0);
     goto loop;
 done:
     Strm_Stop();
-    Pool_Free(&game_main_bss_00222AF0, ending_play_sbss_0020214C);
-    Pool_Free(&game_main_bss_00222AF0, ending_play_sbss_00202150);
+    Pool_Free(&game_pool, staff_roll_work);
+    Pool_Free(&game_pool, staff_roll_file);
     Gfx_Nop();
-    Gfx_KickFrame();
+    Gfx_BeginFramePacket();
     GsPkt_SetLayer(5, -2);
     GsPkt_BeginAD();
     GsPkt_SetReg(0x40, 0x27F0000 | ((u64)0x1BF0000 << 32));
@@ -150,5 +100,3 @@ done:
     GsPkt_SetReg(0x49, 0);
     GsPkt_Flush();
 }
-
-/* .rodata */

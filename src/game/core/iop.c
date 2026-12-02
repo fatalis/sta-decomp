@@ -1,72 +1,76 @@
 #include "game/core.h"
-#include "game/data.h"
 #include "sdk/stdlib.h"
 #include "sdk/sifdev.h"
 #include "sdk/sifrpc.h"
 
+/* An archive file of IOP modules: magic 'IRXS', count entries from offset 0x10. */
+typedef struct {
+    s32 magic;
+    s32 unk_4;
+    s32 unk_8;
+    u16 count;
+    u16 unk_E;
+} IrxPack;
+
+/* One module of an IrxPack: a header of name_size bytes (16-aligned) after this record, then the
+   module, size bytes; the next entry is next bytes on. */
 typedef struct {
     s32 next;
-    s32 len;
-    s32 f8;
-    s32 dsz;
-} Ent;
+    s32 size;
+    s32 unk_8;
+    s32 name_size;
+} IrxPackEntry;
 
-extern u8 _end[];
-
-void Iop_LoadModulesFromArc(s32 a0) {
-    s32 *buf;
-    s32 n;
-    Ent *e;
+void Iop_LoadModulesFromArc(s32 hash) {
+    IrxPack *pack;
+    s32 count;
+    IrxPackEntry *entry;
     s32 i;
     s8 *src;
     s32 len;
-    s32 mem;
-    FileHandle *h;
-    s32 sz;
-    sceSifDmaData r;
+    s32 iop_addr;
+    FileHandle *file;
+    s32 size;
+    sceSifDmaData dma;
 
-    h = Arc_FindByHash(a0);
-    sz = File_GetBufSize(h);
-    buf = memalign(0x40, sz);
-    File_Close(h);
-    Arc_LoadFileTo(a0, buf, sz);
-    switch (buf[0]) {
+    file = Arc_FindByHash(hash);
+    size = File_GetBufSize(file);
+    pack = memalign(0x40, size);
+    File_Close(file);
+    Arc_LoadFileTo(hash, pack, size);
+    switch (pack->magic) {
     case 0x53585249:
-        n = *(u16 *)((s8 *)buf + 0xC);
-        e = (Ent *)((s8 *)buf + 0x10);
-        for (i = 0; i < n; i++) {
-            src = (s8 *)((s32)(e + 1) + ((e->dsz + 15) & ~15));
-            len = e->len;
-            mem = sceSifAllocIopHeap((len + 63) & ~63);
-            r.src = (u32)src;
-            r.dest = mem;
-            r.size = len;
-            r.u.attr = 0;
-            sceSifSetDma(&r, 1);
-            sceSifLoadModuleBuffer((void *)mem, 0, 0);
-            sceSifFreeSysMemory(mem);
-            e = (Ent *)((s8 *)e + e->next);
+        count = pack->count;
+        entry = (IrxPackEntry *)(pack + 1);
+        for (i = 0; i < count; i++) {
+            src = (s8 *)((s32)(entry + 1) + ((entry->name_size + 15) & ~15));
+            len = entry->size;
+            iop_addr = sceSifAllocIopHeap((len + 63) & ~63);
+            dma.src = (u32)src;
+            dma.dest = iop_addr;
+            dma.size = len;
+            dma.u.attr = 0;
+            sceSifSetDma(&dma, 1);
+            sceSifLoadModuleBuffer((void *)iop_addr, 0, 0);
+            sceSifFreeSysMemory(iop_addr);
+            entry = (IrxPackEntry *)((s8 *)entry + entry->next);
         }
         break;
     }
-    free(buf);
+    free(pack);
 }
 
-static inline s32 sub(s32 a, s32 b) {
+static inline s32 Iop_SubInline(s32 a, s32 b) {
     return a - b;
 }
 
-static inline s32 top(void) {
+static inline s32 Iop_ImageBaseInline(void) {
     return (s32)func_00100000 + 0x1000;
 }
 
-static inline s32 add(s32 a, s32 b) {
-    return a + b;
-}
-
 void Iop_Reboot(void) {
-    s32 n;
-    s32 *p;
+    s32 size;
+    s32 *probe;
 
     sceSifInitRpc(0);
     Cd_Init(0x200, 1);
@@ -79,13 +83,12 @@ void Iop_Reboot(void) {
     sceSifLoadFileReset();
     sceFsReset();
     Cd_Init(0x200, 1);
-    n = sub(0x2000000, (s32)_end + top() + 0x1000) - 0x10;
-    p = malloc(n);
-    if (p != 0) {
-        free(p);
+    size = Iop_SubInline(0x2000000, (s32)_end + Iop_ImageBaseInline() + 0x1000) - 0x10;
+    probe = malloc(size);
+    if (probe != 0) {
+        free(probe);
     }
-    game_main_sbss_00201F90 = n;
+    mem_free_size = size;
 }
 
-/* .rodata */
-s32 game_main_sbss_00201F90;
+s32 mem_free_size;

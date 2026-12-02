@@ -1,46 +1,41 @@
-#include "m2c.h"
-#include "game/data.h"
 #include "game/ui.h"
+#include "game/gfx.h"
 
-UiXform loading_draw_data_001F2A70 = { { 1.0f, 0.0f, 0.0f, 1.0f }, 0.0f, 0.0f };
+static void Loading_DrawText(UiSpriteDraw *s, s32 id, s32 mode);
 
-void Loading_DrawText(UiSpriteDraw *a0, s32 a1, s32 a2);
-void Color_Pulse(f32, UiColor *);
-
-void Loading_DrawFrame(void) {
+void Loading_DrawFrame(MenuEvent *ev) {
     u32 i;
-    UiList *l;
-    UiSpriteGroup *b;
+    UiList *list;
+    UiSpriteGroup *groups;
 
-    l = MenuLayout_Get(0)->lists[12];
-    b = MenuLayout_GetGroups(0);
-    for (i = 0; i < l->count; i++) {
-        Ui_DrawList(&l->elems[i], &b[l->elems[i].group], Loading_DrawText, 0);
+    list = MenuLayout_Get(0)->lists[12];
+    groups = MenuLayout_GetGroups(0);
+    for (i = 0; i < list->count; i++) {
+        Ui_DrawList(&list->elems[i], &groups[list->elems[i].group], Loading_DrawText, 0);
     }
-    Menu_DrawBackground(0);
-    Ui_BeginSprites();
+    Text_DrawGlyphs(0);
+    Ui_FlushSprites();
 }
 
-void Loading_DrawText(UiSpriteDraw *a0, s32 a1, s32 a2) {
-    UiXform t;
+static void Loading_DrawText(UiSpriteDraw *s, s32 id, s32 mode) {
+    Mtx2 m = { { 1.0f, 0.0f, 0.0f, 1.0f }, 0.0f, 0.0f };
     UiColor col;
 
-    t = loading_draw_data_001F2A70;
-    t.x = a0->x;
-    t.y = a0->y;
-    a0->color.w = 0xA0A0A0A0;
-    a0->color.b[3] = 0x80;
-    if (a2 == 100) {
+    m.x = s->x;
+    m.y = s->y;
+    s->color.w = 0xA0A0A0A0;
+    s->color.b[3] = 0x80;
+    if (mode == 100) {
         col.w = 0x80808080;
-        Text_Draw(a0->left, a0->top,
+        Text_Draw(s->left, s->top,
                 "\x82\x6D\x82\x6E\x82\x76 \x82\x6B\x82\x6E\x82\x60\x82\x63\x82\x68\x82\x6D\x82\x66",
                 1, col, 1.0f);
-    } else if (a1 != 0) {
+    } else if (id != 0) {
         col.w = 0x80808080;
         col.b[3] = 0x30;
-        Color_Pulse(hud_draw_sbss_002020D4, &col);
-        Ui_DrawSprite(a0->tex, &a0->rect, &a0->uv, &col, &t, a2);
+        Color_Pulse(ui_clock, col.b);
+        Ui_DrawSprite(s->tex, s->rect.f, s->uv.v, &col, &m, mode);
     } else {
-        Ui_DrawSprite(a0->tex, &a0->rect, &a0->uv, &a0->color, &t, a2);
+        Ui_DrawSprite(s->tex, s->rect.f, s->uv.v, &s->color, &m, mode);
     }
 }

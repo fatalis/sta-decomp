@@ -1,25 +1,25 @@
 #include "game/input_port.h"
 
-void Pad_StepRepeat(PadPort *s) {
+void Pad_StepRepeat(PadPort *pad) {
     s32 i;
-    u16 m;
-    PadRepeat *t;
+    u16 bit;
+    PadRepeat *rep;
 
-    s->rec.repeated = 0;
+    pad->rec.repeated = 0;
     for (i = 0; i < 16; i++) {
-        m = 1 << i;
-        if (s->repeat_mask & m) {
-            t = &s->repeat[i];
-            if (!(s->rec.buttons & m)) {
-                t->state = 0;
-            } else if (s->rec.pressed & m) {
-                s->rec.repeated |= m;
-                t->state = 1;
-                t->count = t->delay;
-            } else if (--t->count == 0) {
-                s->rec.repeated |= m;
-                t->state = 2;
-                t->count = t->interval;
+        bit = 1 << i;
+        if (pad->repeat_mask & bit) {
+            rep = &pad->repeat[i];
+            if (!(pad->rec.buttons & bit)) {
+                rep->state = 0;
+            } else if (pad->rec.pressed & bit) {
+                pad->rec.repeated |= bit;
+                rep->state = 1;
+                rep->count = rep->delay;
+            } else if (--rep->count == 0) {
+                pad->rec.repeated |= bit;
+                rep->state = 2;
+                rep->count = rep->interval;
             }
         }
     }

@@ -1,0 +1,226 @@
+#include "game/ui.h"
+#include "game/core.h"
+#include "game/mdl.h"
+#include "game/ui_types.h"
+#include "game/save.h"
+#include "sdk/string.h"
+#include "sdk/stdio.h"
+#include "game/item.h"
+#include "game/player.h"
+#include "game/sound.h"
+
+static void DbChar_Update(MenuEvent *ev);
+
+s32 dbchar_cursor[0x4];
+UiElem dbchar_window;
+s32 dbchar_ids[0x80];
+s32 dbchar_count;
+s32 dbchar_hp;
+u32 dbchar_killed_percent;
+
+void DbCharProc_DrawInfo(UiSpriteDraw *spr, s32 pane, u32 mode, s32 arg) {
+    Mtx2 xform = dbchar_info_identity;
+    s8 buf[0x100] = { 0 };
+    UiColor color;
+    UiSprite *sprite;
+    ItemDefinition *def;
+
+    if (mode < 300) {
+        xform.x = spr->x;
+        xform.y = spr->y;
+        if (mode == 0) {
+            spr->color.b[2] = spr->color.b[1] = spr->color.b[0] = 0x40;
+        }
+        Ui_DrawSprite(spr->tex, spr->rect.f, spr->uv.v, &spr->color, &xform, mode);
+        return;
+    }
+    if (mode == 500) {
+        sprite = &MenuLayout_GetGroups(0)[10].sprites[19];
+        color.w = 0x30808080;
+        xform.x = spr->left;
+        xform.y = spr->top;
+        Ui_DrawSprite(sprite->tex, sprite->rect, sprite->uv.v, &color, &xform, mode);
+    }
+    if (mode == 501) {
+        color.w = 0x80808080;
+        sprintf(buf, "%d \201\223", dbchar_killed_percent); /* %d ％ */
+        Text_Draw(spr->left, spr->top, buf, 2, color, 0.9f);
+    }
+    if (mode == 1000) {
+        color.w = 0x80808080;
+        if (dbchar_hp != 0) {
+            sprintf(buf, "HP %d", dbchar_hp);
+        } else {
+            sprintf(buf, "HP ----", dbchar_hp);
+        }
+        Text_Draw(spr->left, spr->top, buf, 0, color, 0.9f);
+    }
+    switch (mode) {
+    case 300:
+        sprite = &MenuLayout_GetGroups(0)[10].sprites[pane + 15];
+        color.w = 0x30808080;
+        xform.x = spr->left;
+        xform.y = spr->top;
+        Ui_DrawSprite(sprite->tex, sprite->rect, sprite->uv.v, &color, &xform, mode);
+        break;
+    case 301:
+        sprite = &MenuLayout_GetGroups(0)[11].sprites[pane + 15];
+        color.w = 0x30808080;
+        xform.m[0] = 1.1f;
+        xform.m[3] = 1.0f;
+        xform.x = spr->left - 5.0f;
+        xform.y = spr->top - 4.0f;
+        Ui_DrawSprite(sprite->tex, sprite->rect, sprite->uv.v, &color, &xform, mode);
+        break;
+    }
+    switch (pane) {
+    case 0:
+        switch (mode) {
+        case 10001:
+            dbchar_window.x = spr->left;
+            dbchar_window.y = spr->top;
+            dbchar_window.scale_x = 1.25f;
+            dbchar_window.color.w = 0x80FFFFFF;
+            dbchar_window.scale_y = 1.25f;
+            Ui_DrawImage(&dbchar_window);
+            break;
+        }
+        break;
+    case 1:
+        switch (mode) {
+        case 303:
+            color.w = 0x80808080;
+            if (arg > 0) {
+                sprintf(buf, "%3d", Inventory_GetEntry(arg)->durability);
+                if (Item_GetCategory(arg) == 0) {
+                    strcpy(buf, "---");
+                } else if (Item_GetCategory(arg) == 1) {
+                    u16 type = Item_GetTable()[arg].type;
+
+                    switch (type) {
+                    case 5:
+                    case 6:
+                        strcpy(buf, "---");
+                        break;
+                    }
+                }
+            } else {
+                strcpy(buf, "---");
+            }
+            Text_Draw(spr->left, spr->top, buf, 2, color, 0.9f);
+            break;
+        }
+        break;
+    case 2:
+        switch (mode) {
+        case 302:
+            if (arg > 0) {
+                def = Item_GetTable() + arg;
+                color.w = 0x80808080;
+                /* The float to double conversion needs the fptodp state of config/game_cflags.txt. */
+                sprintf(buf, "%3.1f", def->weight / 10.0f);
+                Text_Draw(spr->left - 20.0f, spr->top - 4.0f, buf, 2, color, 0.9f);
+            } else {
+                color.w = 0x80808080;
+                strcpy(buf, "---");
+                Text_Draw(spr->left - 20.0f, spr->top - 4.0f, buf, 2, color, 0.9f);
+            }
+            break;
+        }
+        break;
+    }
+}
+
+void DbChar_UpdateWrap(MenuEvent *ev) {
+    DbChar_Update(ev);
+}
+
+static void DbChar_Update(MenuEvent *ev) {
+    UiAnimDraw draw;
+    UiAnimList list;
+    TextTable *count_table;
+    TextEntry *count_entry;
+    u32 count_i;
+    s32 killed;
+    u32 total;
+    u32 i;
+    TextTable *table;
+    TextEntry *entry;
+    s32 cur;
+    s32 next;
+
+    switch (ev->event) {
+    case 0x19:
+        dbchar_cursor[0] = 0;
+        table = DbChar_GetTable();
+        dbchar_count = 0;
+        entry = table->entries;
+        for (i = 0; i < table->hdr.count; i++, entry++) {
+            if (Bestiary_WasKilled(entry->id)) {
+                dbchar_ids[dbchar_count] = entry->id;
+            } else {
+                dbchar_ids[dbchar_count] = -1;
+            }
+            dbchar_count++;
+        }
+        count_table = DbChar_GetTable();
+        if (count_table == 0) {
+            break;
+        }
+        killed = 0;
+        total = 0;
+        count_entry = count_table->entries;
+        for (count_i = 0; count_i < count_table->hdr.count; count_i++, count_entry++) {
+            if (Bestiary_WasKilled(count_entry->id)) {
+                killed++;
+            }
+            total++;
+        }
+        dbchar_killed_percent = (u32)(killed * 100) / total;
+        draw = dbchar_list_draw;
+        list.keys = dbchar_ids;
+        list.lookup = DbChar_GetListName;
+        list.pos = -3.0f;
+        list.place = DbCharProc_Place;
+        list.elem_of = 0;
+        list.step = 0;
+        list.count = dbchar_count;
+        UiAnim_Set(0, &draw, &list);
+        UiAnim_SetVisible(0, 1, 0);
+        UiAnim_SetTarget(0, 1, dbchar_cursor[0]);
+        break;
+    case 0x16:
+        cur = dbchar_cursor[0];
+        next = cur;
+        if (ev->buttons & 0x4000) {
+            Snd_PlaySe(0x69, ev->se_volume);
+            ev->menu = 0x18;
+            ev->buttons = 0;
+            ev->event = 0x1A;
+            UiAnim_SetVisible(0, 0, 1);
+            return;
+        }
+        if (ev->buttons & 0x10) {
+            next = cur - 1;
+        } else if (ev->buttons & 0x40) {
+            next = cur + 1;
+        }
+        if (dbchar_count != 0) {
+            next = (next + dbchar_count) % dbchar_count;
+        }
+        if (UiAnim_SetTarget(0, 0, cur)) {
+            if (dbchar_cursor[0] != next) {
+                Snd_PlaySe(0x66, ev->se_volume);
+            }
+            dbchar_cursor[0] = next;
+        }
+        break;
+    }
+    Ui_LoadCharImage(dbchar_ids[dbchar_cursor[0]]);
+}
+
+UiAnimKey dbchar_list_keys[8] = { { -3.0f, 4006 }, { -2.0f, 4005 }, { -1.0f, 4004 }, { 0.0f, 4003 },
+    { 1.0f, 4002 }, { 2.0f, 4001 }, { 3.0f, 4000 }, { 0.0f, 0 } };
+
+UiAnimDraw dbchar_list_draw = { 0, 5, 0, dbchar_list_keys, 7, -3.0f, 0, 0 };
+Mtx2 dbchar_info_identity = { { 1.0f, 0.0f, 0.0f, 1.0f }, 0.0f, 0.0f };

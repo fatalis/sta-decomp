@@ -1,7 +1,7 @@
-#include "m2c.h"
+#include "types.h"
 
-f32 DegToRad(f32 arg0) {
-    f32 z = 0.0f;
+f32 DegToRad(f32 deg) {
+    f32 zero = 0.0f;
 
-    return (arg0 != z) ? 0.01745f * arg0 : z;
+    return (deg != zero) ? 0.01745f * deg : zero;
 }

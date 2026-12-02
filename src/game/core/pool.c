@@ -1,294 +1,293 @@
-#include "m2c.h"
 #include "game/core.h"
 #include "sdk/string.h"
 #include "sdk/eekernel.h"
 
-s32 Pool_Compact(MemPool *p) {
-    u32 flag;
-    MemPoolBlock *n;
+s32 Pool_Compact(MemPool *pool) {
+    u32 plan_done;
+    MemPoolBlock *block;
     MemPoolBlock *next;
     MemPoolBlock *prev;
-    u8 *dst, *src;
+    u8 *from, *to;
     u32 size;
 
-    flag = p->plan_done;
-    if (p->unk_18_3) {
+    plan_done = pool->plan_done;
+    if (pool->compact_locked) {
         return 0;
     }
-    if (p->dead_count == 0) {
-        p->planned = 0;
+    if (pool->dead_count == 0) {
+        pool->planned = 0;
         return 1;
     }
     prev = NULL;
-    for (n = p->head; n != NULL; n = next) {
-        next = n->next;
-        if (n->state == 2) {
+    for (block = pool->head; block != NULL; block = next) {
+        next = block->next;
+        if (block->state == 2) {
             if (prev == NULL) {
-                p->head = next;
+                pool->head = next;
             } else {
                 prev->next = next;
             }
-            if (n == p->tail) {
-                p->tail = prev;
+            if (block == pool->tail) {
+                pool->tail = prev;
             }
-            n->next = p->dead;
-            p->dead = n;
+            block->next = pool->dead;
+            pool->dead = block;
         } else {
-            dst = n->addr;
-            src = n->dest;
-            if (src != dst) {
-                size = n->size;
-                if (size >= 0x1400 && dst - src > 0) {
+            from = block->addr;
+            to = block->dest;
+            if (to != from) {
+                size = block->size;
+                if (size >= 0x1400 && from - to > 0) {
                     FlushCache(0);
-                    Dma_SprCopy(n->dest, n->addr, n->size >> 4);
+                    Dma_SprCopy(block->dest, block->addr, block->size >> 4);
                 } else {
-                    memcpy(src, dst, size);
+                    memcpy(to, from, size);
                 }
-                n->addr = n->dest;
+                block->addr = block->dest;
             }
-            prev = n;
+            prev = block;
         }
     }
-    p->planned = 0;
-    p->plan_done = 0;
-    if (flag) {
+    pool->planned = 0;
+    pool->plan_done = 0;
+    if (plan_done) {
         {
-            MemPoolBlock *mn, *m;
+            MemPoolBlock *next_dead, *dead;
 
-            m = p->dead;
-            if (m != p->free_block) {
+            dead = pool->dead;
+            if (dead != pool->free_block) {
                 do {
-                    mn = m->next;
-                    p->free_block->addr -= m->size;
-                    p->free_block->size += m->size;
-                    m->addr = 0;
-                    m->dest = 0;
-                    m->size = 0;
-                    m->state = 0;
-                    m->next = p->free_block->next;
-                    p->free_block->next = m;
-                    p->free_count++;
-                    p->dead_count--;
-                    m = mn;
-                } while (mn != p->free_block);
+                    next_dead = dead->next;
+                    pool->free_block->addr -= dead->size;
+                    pool->free_block->size += dead->size;
+                    dead->addr = 0;
+                    dead->dest = 0;
+                    dead->size = 0;
+                    dead->state = 0;
+                    dead->next = pool->free_block->next;
+                    pool->free_block->next = dead;
+                    pool->free_count++;
+                    pool->dead_count--;
+                    dead = next_dead;
+                } while (next_dead != pool->free_block);
             }
         }
-        p->dead = p->free_block;
+        pool->dead = pool->free_block;
     }
-    p->unk_18_4 = 0;
-    return flag;
+    pool->unk_18_4 = 0;
+    return plan_done;
 }
 
-void Pool_PlanCompact(MemPool *o, u32 limit) {
-    s32 acc = 0;
-    u32 sum = 0;
-    MemPoolBlock *n;
+void Pool_PlanCompact(MemPool *pool, u32 limit) {
+    s32 shift = 0;
+    u32 moved = 0;
+    MemPoolBlock *block;
     MemPoolBlock *next;
 
-    if (o->unk_18_3 == 0) {
-        o->unk_18_4 = 0;
-        if (o->dead_count == 0) {
-            o->planned = 1;
+    if (pool->compact_locked == 0) {
+        pool->unk_18_4 = 0;
+        if (pool->dead_count == 0) {
+            pool->planned = 1;
             return;
         }
-        for (n = o->head; n != NULL; n = next) {
-            next = n->next;
-            if (n->state) {
-                acc += n->size;
-                n->state = 2;
+        for (block = pool->head; block != NULL; block = next) {
+            next = block->next;
+            if (block->state) {
+                shift += block->size;
+                block->state = 2;
                 continue;
             }
-            if (acc == 0) {
+            if (shift == 0) {
                 continue;
             }
-            n->dest = n->addr - acc;
-            sum += n->size;
-            if (!(sum < limit)) {
+            block->dest = block->addr - shift;
+            moved += block->size;
+            if (!(moved < limit)) {
                 break;
             }
         }
-        if (n == NULL) {
-            o->plan_done = 1;
+        if (block == NULL) {
+            pool->plan_done = 1;
         }
-        o->planned = 1;
-        o->unk_18_4 = 1;
+        pool->planned = 1;
+        pool->unk_18_4 = 1;
     }
 }
 
-void Pool_Free(MemPool *a, void *handle) {
-    MemPoolBlock *b = handle;
+void Pool_Free(MemPool *pool, void *handle) {
+    MemPoolBlock *block = handle;
 
-    a->free += b->size;
-    b->state = 1;
-    a->dead_count++;
+    pool->free += block->size;
+    block->state = 1;
+    pool->dead_count++;
 }
 
-static inline s32 avail(MemPool *h) {
-    s32 v;
+static inline s32 Pool_UsableInline(MemPool *pool) {
+    s32 usable;
 
-    if (h->flags & 1) {
-        if (h->free_count == 1 && h->dead_count == 0) {
+    if (pool->flags & 1) {
+        if (pool->free_count == 1 && pool->dead_count == 0) {
             return 0;
         }
-        v = h->free - 0x3F;
+        usable = pool->free - 0x3F;
     } else {
-        if (h->free_count == 1) {
+        if (pool->free_count == 1) {
             return 0;
         }
-        v = h->free_block->size - 0x3F;
+        usable = pool->free_block->size - 0x3F;
     }
-    if (v < 0) {
-        v = 0;
+    if (usable < 0) {
+        usable = 0;
     }
-    return v;
+    return usable;
 }
 
-s32 Pool_Realloc(MemPool *h, void *handle, u32 n) {
-    MemPoolBlock *b = handle;
-    MemPoolBlock *c;
+s32 Pool_Realloc(MemPool *pool, void *handle, u32 size) {
+    MemPoolBlock *block = handle;
+    MemPoolBlock *new_block;
     MemPoolBlock *prev;
-    MemPoolBlock *p;
-    u32 sz;
-    u8 *t;
-    s32 w;
+    MemPoolBlock *cur;
+    u32 copy_size;
+    u8 *tmp_addr;
+    s32 tmp;
 
-    if (avail(h) <= n) {
+    if (Pool_UsableInline(pool) <= size) {
         return 0;
     }
-    if (n == b->size) {
+    if (size == block->size) {
         return 1;
     }
-    c = Pool_Alloc(h, n);
-    sz = b->size;
-    if (c->size < sz) {
-        sz = c->size;
+    new_block = Pool_Alloc(pool, size);
+    copy_size = block->size;
+    if (new_block->size < copy_size) {
+        copy_size = new_block->size;
     }
-    if ((s32)sz >= 0x1400) {
+    if ((s32)copy_size >= 0x1400) {
         FlushCache(0);
-        Dma_SprCopy(c->addr, b->addr, (s32)sz / 16);
+        Dma_SprCopy(new_block->addr, block->addr, (s32)copy_size / 16);
     } else {
-        memcpy(c->addr, b->addr, sz);
+        memcpy(new_block->addr, block->addr, copy_size);
     }
-    t = b->addr;
-    b->addr = c->addr;
-    c->addr = t;
-    t = b->dest;
-    b->dest = c->dest;
-    c->dest = t;
-    w = b->word_14;
-    b->word_14 = c->word_14;
-    c->word_14 = w;
-    w = b->size;
-    b->size = c->size;
-    c->size = w;
+    tmp_addr = block->addr;
+    block->addr = new_block->addr;
+    new_block->addr = tmp_addr;
+    tmp_addr = block->dest;
+    block->dest = new_block->dest;
+    new_block->dest = tmp_addr;
+    tmp = block->word_14;
+    block->word_14 = new_block->word_14;
+    new_block->word_14 = tmp;
+    tmp = block->size;
+    block->size = new_block->size;
+    new_block->size = tmp;
     prev = NULL;
-    for (p = h->head; p != NULL; p = p->next) {
-        if (p->next == c) {
-            prev = p;
+    for (cur = pool->head; cur != NULL; cur = cur->next) {
+        if (cur->next == new_block) {
+            prev = cur;
             break;
         }
     }
-    if (b == h->head) {
-        h->head = c;
+    if (block == pool->head) {
+        pool->head = new_block;
     } else {
-        for (p = h->head; p != NULL; p = p->next) {
-            if (p->next == b) {
-                p->next = c;
+        for (cur = pool->head; cur != NULL; cur = cur->next) {
+            if (cur->next == block) {
+                cur->next = new_block;
                 break;
             }
         }
     }
-    c->next = b->next;
-    if (c->next == c) {
-        c->next = b;
+    new_block->next = block->next;
+    if (new_block->next == new_block) {
+        new_block->next = block;
     }
-    if (prev != b) {
-        prev->next = b;
+    if (prev != block) {
+        prev->next = block;
     }
-    b->next = NULL;
-    h->tail = b;
-    h->free += c->size;
-    c->state = 1;
-    h->dead_count++;
+    block->next = NULL;
+    pool->tail = block;
+    pool->free += new_block->size;
+    new_block->state = 1;
+    pool->dead_count++;
     return 1;
 }
 
 u32 Pool_GetBlockUsable(MemPool *pool) {
-    return avail(pool);
+    return Pool_UsableInline(pool);
 }
 
-void *Pool_Alloc(MemPool *p, s32 sz) {
-    MemPoolBlock *b;
+void *Pool_Alloc(MemPool *pool, s32 size) {
+    MemPoolBlock *block;
 
-    sz = (sz + 0x3F) & ~0x3F;
-    if (p->free < sz) {
+    size = (size + 0x3F) & ~0x3F;
+    if (pool->free < size) {
         return NULL;
     }
-    if (p->free_block->size < (u32)sz || p->free_count < 2) {
-        if (p->flags & 1) {
-            Pool_PlanCompact(p, -1);
-            Pool_Compact(p);
+    if (pool->free_block->size < (u32)size || pool->free_count < 2) {
+        if (pool->flags & 1) {
+            Pool_PlanCompact(pool, -1);
+            Pool_Compact(pool);
         } else {
             return NULL;
         }
     }
-    b = p->free_block->next;
-    p->free -= sz;
-    p->free_count--;
-    b->addr = p->free_block->addr;
-    p->free_block->next = b->next;
-    p->free_block->size -= sz;
-    p->free_block->addr += sz;
-    if (p->head == NULL) {
-        p->head = b;
+    block = pool->free_block->next;
+    pool->free -= size;
+    pool->free_count--;
+    block->addr = pool->free_block->addr;
+    pool->free_block->next = block->next;
+    pool->free_block->size -= size;
+    pool->free_block->addr += size;
+    if (pool->head == NULL) {
+        pool->head = block;
     }
-    if (p->tail != NULL) {
-        p->tail->next = b;
+    if (pool->tail != NULL) {
+        pool->tail->next = block;
     }
-    p->tail = b;
-    if ((u32)sz >= 0x1400) {
+    pool->tail = block;
+    if ((u32)size >= 0x1400) {
         FlushCache(0);
         Dma_SprInit();
-        Dma_SprClear(b->addr, sz);
+        Dma_SprClear(block->addr, size);
     } else {
-        memset(b->addr, 0, sz);
+        memset(block->addr, 0, size);
     }
-    b->dest = b->addr;
-    b->size = sz;
-    b->state = 0;
-    b->next = NULL;
-    return b;
+    block->dest = block->addr;
+    block->size = size;
+    block->state = 0;
+    block->next = NULL;
+    return block;
 }
 
-void Pool_Init(MemPool *a0, void *area, s32 a2, u32 a3) {
-    MemPoolBlock *a1 = area;
+void Pool_Init(MemPool *pool, void *area, s32 size, u32 block_count) {
+    MemPoolBlock *block = area;
     s32 i;
 
-    a0->blocks = a1;
-    a0->size = a2;
-    a0->free = a2 - a3 * sizeof(MemPoolBlock);
-    a0->block_count = a3;
-    a0->free_count = a3;
-    a0->dead_count = 0;
-    a0->head = 0;
-    a0->tail = 0;
-    a0->planned = 0;
-    a0->plan_done = 0;
-    a0->compactable = 0;
-    a0->unk_18_3 = 0;
-    a0->unk_18_4 = 0;
-    a0->free_block = a1;
-    for (i = 0; i < (s32)a3; i++) {
-        a1->addr = 0;
-        a1->dest = 0;
-        a1->size = 0;
-        a1->state = 0;
-        a1->next = a1 + 1;
-        a1 += 1;
+    pool->blocks = block;
+    pool->size = size;
+    pool->free = size - block_count * sizeof(MemPoolBlock);
+    pool->block_count = block_count;
+    pool->free_count = block_count;
+    pool->dead_count = 0;
+    pool->head = 0;
+    pool->tail = 0;
+    pool->planned = 0;
+    pool->plan_done = 0;
+    pool->compactable = 0;
+    pool->compact_locked = 0;
+    pool->unk_18_4 = 0;
+    pool->free_block = block;
+    for (i = 0; i < (s32)block_count; i++) {
+        block->addr = 0;
+        block->dest = 0;
+        block->size = 0;
+        block->state = 0;
+        block->next = block + 1;
+        block += 1;
     }
-    a0->free_block->addr = (u8 *)(a0->blocks + a3);
-    a0->free_block->dest = a0->free_block->addr;
-    a0->free_block->size = a0->free;
-    a1[-1].next = 0;
-    a0->dead = a0->free_block;
+    pool->free_block->addr = (u8 *)(pool->blocks + block_count);
+    pool->free_block->dest = pool->free_block->addr;
+    pool->free_block->size = pool->free;
+    block[-1].next = 0;
+    pool->dead = pool->free_block;
 }

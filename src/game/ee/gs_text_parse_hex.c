@@ -1,41 +1,41 @@
 #include "game/ee.h"
 
 u16 *GsText_ParseHex(u16 *p, u32 *out) {
-    u8 d[8];
-    s32 i, t;
-    u8 a, b, c, e;
+    u8 digits[8];
+    s32 i, digit;
+    u8 byte0, byte1, byte2, byte3;
 
     if ((u16)(*p - 0x100) < 0x100) {
-        a = *p++;
+        byte0 = *p++;
         if ((u16)(*p - 0x100) >= 0x100) {
             return p;
         }
-        b = *p++;
+        byte1 = *p++;
         if ((u16)(*p - 0x100) >= 0x100) {
             return p;
         }
-        c = *p++;
+        byte2 = *p++;
         if ((u16)(*p - 0x100) >= 0x100) {
             return p;
         }
-        e = *p++;
-        *out = (a << 24) | (b << 16) | (c << 8) | e;
+        byte3 = *p++;
+        *out = (byte0 << 24) | (byte1 << 16) | (byte2 << 8) | byte3;
         return p;
     }
-    t = HexDigit(*p);
-    if (t >= 0) {
-        d[0] = t;
+    digit = HexDigit(*p);
+    if (digit >= 0) {
+        digits[0] = digit;
         p++;
         for (i = 1; i < 8; i++) {
-            t = HexDigit(*p);
-            if (t < 0) {
+            digit = HexDigit(*p);
+            if (digit < 0) {
                 goto end;
             }
-            d[i] = t;
+            digits[i] = digit;
             p++;
         }
-        *out = (d[0] << 28) | (d[1] << 24) | (d[2] << 20) | (d[3] << 16) | (d[4] << 12) |
-               (d[5] << 8) | (d[6] << 4) | d[7];
+        *out = (digits[0] << 28) | (digits[1] << 24) | (digits[2] << 20) | (digits[3] << 16) |
+               (digits[4] << 12) | (digits[5] << 8) | (digits[6] << 4) | digits[7];
     }
 end:
     return p;

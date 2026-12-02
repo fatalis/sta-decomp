@@ -1,229 +1,184 @@
-#include "m2c.h"
-#include "game/core.h"
-#include "game/data.h"
 #include "game/item.h"
 #include "game/save.h"
-#include "sdk/libvu0.h"
 #include "sdk/string.h"
-#include "game/math.h"
 #include "game/map.h"
 #include "game/effect.h"
 
+/* The item overlay file Item_LoadTables reads: a header, then count ItemOverlay records. */
 typedef struct {
-    Vec m[4];
-} Rec40;
-
-typedef struct {
-    f32 v[4];
-} __attribute__((aligned(16))) Vec_ItemObj_Drop;
-typedef struct {
-    u8 b0 : 1;
-    u8 b1 : 1;
-    u8 b2 : 4;
-    u8 b6 : 1;
-    u8 b7 : 1;
-} BF;
-typedef struct {
-    u8 pad[0x18];
-    s32 f18;
-    u16 f1C;
-    u16 pad1e;
-    u8 b0 : 1;
-    u8 b1 : 1;
-    u8 b2 : 6;
-    u8 pad21;
-    u16 f22;
-} Src;
-typedef struct {
-    s16 a[2];
-    s16 n[2];
-    Obj3D *list[2][16];
-} G_ItemObj_Free;
-typedef union {
-    s16 raw[0x48];
-    volatile G_ItemObj_Free g;
-} U_SpawnLists;
-typedef struct {
-    s32 a;
+    s32 unk_00;
     u32 count;
-    s32 b;
-    s32 c;
-} Hdr;
-extern Obj3D *item_object_sbss_00202288;
-extern f32 matrix_from_data_001F2170[0x10];
-extern s32 map_sbss_00201E80;
-extern Vec item_object_spawn_data_001F3820;
-extern Vec item_object_spawn_data_001F3830;
+    s32 unk_08;
+    s32 unk_0C;
+} ItemOverlayFile;
+
 /* .bss, from the top down (CodeWarrior writes it in reverse) */
-/* .bss */
-Obj3D item_object_spawn_bss_004AC630[4];
-/* .bss */
-volatile U_SpawnLists item_object_spawn_bss_004AC5A0;
-s32 item_object_spawn_sbss_0020228C;
-Obj3D *item_object_sbss_00202288;
-extern s16 D_004AC5A4[];
-/* Keep both banks in the same .bss block as their header when the data
- * moves into this unit. CodeWarrior emits .bss definitions in reverse. */
-extern Obj3D *D_004AC5A8[][16];
-extern volatile U_SpawnLists item_object_spawn_bss_004AC5A0;
-extern MemPool *item_object_sbss_00202290;
-extern s16 D_004AC5A2[];
-extern s16 D_004AC5A6[];
-extern s32 *item_object_bss_004B4B80[];
-void ItemObj_ClearTables(void);
-s32 ItemObj_FindGround(s32 *, Vec_ItemObj_Drop *, f32 *);
-void Mdl_DestroyInstance(s32, s32 **);
-void Task_Register(void (*)());
-Obj3D *ItemObj_SpawnAt(s16 id, f32 *a, f32 *b) {
-    Obj3D *s = 0;
-    ItemDefinition *t = item_object_sbss_002022B0;
+ItemDefinition *item_defs;
+s32 item_object_sbss_002022AC;
+s32 item_object_sbss_002022A8;
+struct Obj3D *item_event_obj;
+struct MdlPool *item_mdl_pool;
+s32 item_object_sbss_0020229C;
+s32 item_object_sbss_00202298;
+s32 item_object_sbss_00202294;
+MemPool *item_mem_pool;
+s32 item_mdl_cancel;
+Obj3D *item_mdl_pending;
+Vec item_spawn_from_map_ones = { 1.0f, 1.0f, 1.0f, 1.0f };
+Float4 item_object_spawn_data_001F3820 = { { 1.0f, 1.0f, 1.0f, 1.0f } };
+Float4 item_object_spawn_data_001F3830 = { { 1.0f, 1.0f, 1.0f, 1.0f } };
+
+static void ItemObj_ClearTables(void);
+
+Obj3D *ItemObj_SpawnAt(s16 id, Vec *pos, Vec *rot) {
+    Obj3D *o = 0;
+    ItemDefinition *defs = item_defs;
     s32 i;
 
     for (i = 0; i < 4; i++) {
         if (item_object_spawn_bss_004AC630[i].item_id == -1) {
-            s = &item_object_spawn_bss_004AC630[i];
+            o = &item_object_spawn_bss_004AC630[i];
             break;
         }
     }
-    if (s == 0) {
+    if (o == 0) {
         return 0;
     }
-    s->item_id = id;
-    s->unk_AE = -1;
-    s->unk_A6 = 0x19;
-    s->unk_A7 = -1;
-    s->unk_A8.f.b0 = 0;
-    s->unk_A8.f.b1 = 0;
-    s->unk_A8.f.b2 = 1;
-    s->draw_mode.w = t[id].unk_10;
-    s->alpha = 1.0f;
-    sceVu0CopyVector(&s->pos, a);
-    sceVu0CopyVector(&s->rot, b);
-    s->scale.z = 1.0f;
-    s->scale.y = 1.0f;
-    s->scale.x = 1.0f;
-    s->scale.w = 0.0f;
-    Mtx_Compose(s, a, b, &t[id].model_scale);
-    if (item_object_sbss_00202288 == 0) {
-        item_object_sbss_00202288 = s;
+    o->item_id = id;
+    o->visibility_bit = -1;
+    o->light_index = 0x19;
+    o->fog_id = -1;
+    o->unk_A8.f.b0 = 0;
+    o->unk_A8.f.b1 = 0;
+    o->unk_A8.f.b2 = 1;
+    o->draw_mode.w = defs[id].draw_mode.w;
+    o->alpha = 1.0f;
+    sceVu0CopyVector(&o->pos, pos);
+    sceVu0CopyVector(&o->rot, rot);
+    o->scale.z = 1.0f;
+    o->scale.y = 1.0f;
+    o->scale.x = 1.0f;
+    o->scale.w = 0.0f;
+    Mtx_Compose(o, pos, rot, &defs[id].model_scale);
+    if (item_mdl_pending == 0) {
+        item_mdl_pending = o;
     }
-    return s;
+    return o;
 }
 
 Obj3D *ItemObj_Spawn(s16 id) {
-    Obj3D *s = 0;
-    ItemDefinition *t = item_object_sbss_002022B0;
+    Obj3D *o = 0;
+    ItemDefinition *defs = item_defs;
     s32 i;
 
     for (i = 0; i < 4; i++) {
         if (item_object_spawn_bss_004AC630[i].item_id == -1) {
-            s = &item_object_spawn_bss_004AC630[i];
+            o = &item_object_spawn_bss_004AC630[i];
             break;
         }
     }
-    if (s == 0) {
+    if (o == 0) {
         return 0;
     }
-    s->item_id = id;
-    s->unk_AE = -1;
-    s->unk_A6 = -1;
-    s->unk_A7 = -1;
-    s->unk_A8.f.b0 = 0;
-    s->unk_A8.f.b1 = 0;
-    s->unk_A8.f.b2 = 1;
-    s->draw_mode.w = t[id].unk_10;
-    s->alpha = 1.0f;
-    sceVu0CopyMatrix(s, matrix_from_data_001F2170);
-    if (item_object_sbss_00202288 == 0) {
-        item_object_sbss_00202288 = s;
+    o->item_id = id;
+    o->visibility_bit = -1;
+    o->light_index = -1;
+    o->fog_id = -1;
+    o->unk_A8.f.b0 = 0;
+    o->unk_A8.f.b1 = 0;
+    o->unk_A8.f.b2 = 1;
+    o->draw_mode.w = defs[id].draw_mode.w;
+    o->alpha = 1.0f;
+    sceVu0CopyMatrix(o, &mtx_identity);
+    if (item_mdl_pending == 0) {
+        item_mdl_pending = o;
     }
-    return s;
+    return o;
 }
 
-static inline void upd(Obj3D *n) {
-    ItemDefinition *tbl = item_object_sbss_002022B0;
+static inline void ItemObj_UpdateMatrixB(Obj3D *o) {
+    ItemDefinition *defs = item_defs;
 
-    if (n != NULL && n->item_id != -1) {
-        if (((u64)((s64)n->unk_A9.b << 0x3E) >> 0x3F) != 0) {
-            Mtx_Compose(n, &n->pos, &n->rot, &n->scale);
+    if (o != NULL && o->item_id != -1) {
+        if (((u64)((s64)o->unk_A9.b << 0x3E) >> 0x3F) != 0) {
+            Mtx_Compose(o, &o->pos, &o->rot, &o->scale);
         } else {
-            Mtx tmp;
-            ItemDefinition *e = &tbl[n->item_id];
+            Mtx local;
+            ItemDefinition *def = &defs[o->item_id];
 
-            Mtx_Compose(&tmp, &e->model_pos, &e->model_rot, &e->model_scale);
-            Mtx_Compose(n, &n->pos, &n->rot, &n->scale);
-            sceVu0MulMatrix(n, n, &tmp);
+            Mtx_Compose(&local, &def->model_pos, &def->model_rot, &def->model_scale);
+            Mtx_Compose(o, &o->pos, &o->rot, &o->scale);
+            sceVu0MulMatrix(o, o, &local);
         }
-        sceVu0AddVector(&n->m.m[3], &n->m.m[3], &n->offset);
+        sceVu0AddVector(&o->m.m[3], &o->m.m[3], &o->offset);
     }
 }
 
-Obj3D *ItemObj_Drop(
-        MapObjArea **owner, s16 id, Vec_ItemObj_Drop *a, Vec_ItemObj_Drop *b, s32 ground, s32 rel) {
-    Vec_ItemObj_Drop c;
-    ItemDefinition *t;
-    Obj3D *s;
+Obj3D *ItemObj_Drop(MapObjArea **owner, s16 id, Vec *pos, Vec *rot, s32 ground, s32 rel) {
+    Float4 scale;
+    ItemDefinition *defs;
+    Obj3D *o;
     s32 side;
 
-    t = item_object_sbss_002022B0;
-    c = (*(Vec_ItemObj_Drop *)&item_object_spawn_data_001F3830);
+    defs = item_defs;
+    scale = item_object_spawn_data_001F3830;
     side = -1;
-    if (((s32 **)&map_sbss_00201E80)[2] == owner) {
+    if (map_areas[0] == owner) {
         side = 0;
     }
-    if (((s32 **)&map_sbss_00201E80)[3] == owner) {
+    if (map_areas[1] == owner) {
         side = 1;
     }
-    s = ItemObj_AllocSlot(id, side);
-    if (s == 0) {
+    o = ItemObj_AllocSlot(id, side);
+    if (o == 0) {
         return 0;
     }
-    s->item_id = id;
-    s->unk_AA = 0;
-    s->unk_AE = -1;
-    s->unk_A6 = 0x19;
-    s->unk_A7 = -1;
-    s->unk_AC = 0;
-    s->unk_A8.f.b0 = 0;
-    s->unk_A8.f.b1 = 0;
-    s->unk_A8.f.b6 = ground;
-    s->draw_mode.w = t[id].unk_10;
-    s->area = owner;
-    s->alpha = 1.0f;
-    sceVu0CopyVector(&s->pos, a);
-    sceVu0CopyVector(&s->rot, b);
-    s->rot.z = 0.0f;
-    s->rot.x = 0.0f;
-    sceVu0CopyVector(&s->scale, &c);
+    o->item_id = id;
+    o->map_item_id = 0;
+    o->visibility_bit = -1;
+    o->light_index = 0x19;
+    o->fog_id = -1;
+    o->slot = 0;
+    o->unk_A8.f.b0 = 0;
+    o->unk_A8.f.b1 = 0;
+    o->unk_A8.f.b6 = ground;
+    o->draw_mode.w = defs[id].draw_mode.w;
+    o->area = owner;
+    o->alpha = 1.0f;
+    sceVu0CopyVector(&o->pos, pos);
+    sceVu0CopyVector(&o->rot, rot);
+    o->rot.z = 0.0f;
+    o->rot.x = 0.0f;
+    sceVu0CopyVector(&o->scale, &scale);
     if (owner != 0) {
-        Map_CopyOrigin(*owner, &s->offset);
+        Map_CopyOrigin(*owner, &o->offset);
         if (rel != 0) {
-            sceVu0SubVector(&s->pos, &s->pos, &s->offset);
+            sceVu0SubVector(&o->pos, &o->pos, &o->offset);
         }
     }
-    upd(s);
+    ItemObj_UpdateMatrixB(o);
     if (ground != 0) {
-        if (ItemObj_FindGround(owner, &s->m.m[3], &s->unk_B0) == 0) {
-            s->item_id = -1;
-            *(s16 *)&s->unk_A8 = 0;
-            s->draw_mode.w = 0;
-            s->area = 0;
+        if (ItemObj_FindGround(owner, &o->m.m[3], &o->ground_y) == 0) {
+            o->item_id = -1;
+            *(s16 *)&o->unk_A8 = 0;
+            o->draw_mode.w = 0;
+            o->area = 0;
             return 0;
         }
-        s->unk_B0 -= s->offset.y;
+        o->ground_y -= o->offset.y;
     }
-    D_004AC5A8[side][D_004AC5A4[side]++] = s;
+    item_spawn_lists.list[side][item_spawn_lists.count[side]++] = o;
     ItemObj_SaveState();
-    if (item_object_sbss_00202288 == 0) {
-        item_object_sbss_00202288 = s;
+    if (item_mdl_pending == 0) {
+        item_mdl_pending = o;
     }
-    return s;
+    return o;
 }
 
-static inline void update_ItemObj_Drop(Obj3D *o) {
-    Mtx m;
-    ItemDefinition *e;
-    ItemDefinition *ents = item_object_sbss_002022B0;
+static inline void ItemObj_UpdateMatrix(Obj3D *o) {
+    Mtx local;
+    ItemDefinition *def;
+    ItemDefinition *defs = item_defs;
 
     if (o == NULL) {
         return;
@@ -234,213 +189,167 @@ static inline void update_ItemObj_Drop(Obj3D *o) {
     if (o->unk_A9.f.b1) {
         Mtx_Compose(o, &o->pos, &o->rot, &o->scale);
     } else {
-        e = &ents[o->item_id];
-        Mtx_Compose(&m, &e->model_pos, &e->model_rot, &e->model_scale);
+        def = &defs[o->item_id];
+        Mtx_Compose(&local, &def->model_pos, &def->model_rot, &def->model_scale);
         Mtx_Compose(o, &o->pos, &o->rot, &o->scale);
-        sceVu0MulMatrix(o, o, &m);
+        sceVu0MulMatrix(o, o, &local);
     }
     sceVu0AddVector(&o->m.m[3], &o->m.m[3], &o->offset);
 }
 
-Obj3D *ItemObj_SpawnThrown(
-        MapObjArea **arg0, s16 id, Vec_ItemObj_Drop *a, Vec_ItemObj_Drop *b, Vec_ItemObj_Drop *d) {
-    ItemDefinition *ents;
+Obj3D *ItemObj_SpawnThrown(MapObjArea **area, s16 id, Vec *pos, Vec *rot, Vec *offset) {
+    ItemDefinition *defs;
     s32 side;
     Obj3D *o;
-    s32 k;
-    Vec_ItemObj_Drop c;
+    s32 bank;
+    Float4 scale;
 
-    ents = item_object_sbss_002022B0;
-    c = (*(Vec_ItemObj_Drop *)&item_object_spawn_data_001F3820);
+    defs = item_defs;
+    scale = item_object_spawn_data_001F3820;
     side = -1;
-    if ((MapObjArea **)(&map_sbss_00201E80)[2] == player_sbss_002022BC) {
+    if (map_areas[0] == player_map_area) {
         side = 0;
     }
-    if ((MapObjArea **)(&map_sbss_00201E80)[3] == player_sbss_002022BC) {
+    if (map_areas[1] == player_map_area) {
         side = 1;
     }
-    k = !side;
-    o = ItemObj_AllocSlot(id, k);
+    bank = !side;
+    o = ItemObj_AllocSlot(id, bank);
     if (o == NULL) {
         return NULL;
     }
     o->item_id = id;
-    o->unk_AA = 0;
-    o->unk_AE = -1;
-    o->unk_A6 = 0x19;
-    o->unk_A7 = -1;
-    o->unk_AC = 0;
+    o->map_item_id = 0;
+    o->visibility_bit = -1;
+    o->light_index = 0x19;
+    o->fog_id = -1;
+    o->slot = 0;
     o->unk_A8.f.b0 = 0;
     o->unk_A8.f.b1 = 0;
     o->unk_A8.f.b6 = 0;
-    o->draw_mode.w = ents[id].unk_10;
-    o->area = arg0;
+    o->draw_mode.w = defs[id].draw_mode.w;
+    o->area = area;
     o->alpha = 1.0f;
-    sceVu0CopyVector(&o->pos, a);
-    sceVu0CopyVector(&o->rot, b);
-    sceVu0CopyVector(&o->scale, &c);
-    sceVu0CopyVector(&o->offset, d);
-    update_ItemObj_Drop(o);
-    D_004AC5A8[k][D_004AC5A4[k]++] = o;
-    if (item_object_sbss_00202288 == NULL) {
-        item_object_sbss_00202288 = o;
+    sceVu0CopyVector(&o->pos, pos);
+    sceVu0CopyVector(&o->rot, rot);
+    sceVu0CopyVector(&o->scale, &scale);
+    sceVu0CopyVector(&o->offset, offset);
+    ItemObj_UpdateMatrix(o);
+    item_spawn_lists.list[bank][item_spawn_lists.count[bank]++] = o;
+    if (item_mdl_pending == NULL) {
+        item_mdl_pending = o;
     }
     return o;
 }
 
-Vec D_001F3810 = { 1.0f, 1.0f, 1.0f, 1.0f };
-
-static inline void update_ItemObj_SpawnFromMap(Obj3D *o) {
-    Rec40 m;
-    ItemDefinition *e;
-    ItemDefinition *ents = item_object_sbss_002022B0;
-
-    if (o == NULL) {
-        return;
-    }
-    if (o->item_id == -1) {
-        return;
-    }
-    if (o->unk_A9.f.b1) {
-        Mtx_Compose(o, &o->pos, &o->rot, &o->scale);
-    } else {
-        e = &ents[o->item_id];
-        Mtx_Compose(&m, &e->model_pos, &e->model_rot, &e->model_scale);
-        Mtx_Compose(o, &o->pos, &o->rot, &o->scale);
-        sceVu0MulMatrix(o, o, &m);
-    }
-    sceVu0AddVector(&o->m.m[3], &o->m.m[3], &o->offset);
-}
-
-Obj3D *ItemObj_SpawnFromMap(MapObjArea **arg0, s16 id, Vec *a, Vec *b, s16 arg4) {
-    ItemDefinition *ents;
+Obj3D *ItemObj_SpawnFromMap(MapObjArea **area, s16 id, Vec *pos, Vec *rot, s16 slot) {
+    ItemDefinition *defs;
     s32 side;
     Obj3D *o;
-    s16 *cnt;
-    Vec c;
+    /* volatile: retail reloads every member read through this pointer. */
+    volatile s16 *used;
+    Vec scale;
 
-    ents = item_object_sbss_002022B0;
-    c = D_001F3810;
+    defs = item_defs;
+    scale = item_spawn_from_map_ones;
     side = -1;
-    if ((&map_sbss_00201E80)[2] == (s32)arg0) {
+    if (map_areas[0] == area) {
         side = 0;
     }
-    if ((&map_sbss_00201E80)[3] == (s32)arg0) {
+    if (map_areas[1] == area) {
         side = 1;
     }
-    cnt = (s16 *)&item_object_spawn_bss_004AC5A0.raw[side];
-    if (!(*(volatile s16 *)cnt < 0x40)) {
+    used = &item_spawn_lists.pool_used[side];
+    if (!(*used < 0x40)) {
         return NULL;
     }
-    o = &item_object_bss_004AE370[side][*(volatile s16 *)cnt];
+    o = &item_objs_map[side][*used];
     if (o->item_id != -1) {
         ItemObj_Free(o);
     }
     o->item_id = id;
-    o->unk_AA = 0;
-    o->unk_AE = -1;
-    o->unk_A6 = 0x19;
-    o->unk_A7 = -1;
-    o->unk_AC = arg4;
+    o->map_item_id = 0;
+    o->visibility_bit = -1;
+    o->light_index = 0x19;
+    o->fog_id = -1;
+    o->slot = slot;
     o->unk_A8.f.b0 = 0;
     o->unk_A8.f.b1 = 0;
     o->unk_A9.f.b2 = 1;
-    o->draw_mode.w = ents[id].unk_10;
-    o->area = arg0;
+    o->draw_mode.w = defs[id].draw_mode.w;
+    o->area = area;
     o->alpha = 1.0f;
-    o->unk_A4 = 0x2D;
-    sceVu0CopyVector(&o->pos, a);
-    sceVu0CopyVector(&o->rot, b);
+    o->pick_delay = 0x2D;
+    sceVu0CopyVector(&o->pos, pos);
+    sceVu0CopyVector(&o->rot, rot);
     o->rot.z = 0.0f;
     o->rot.x = 0.0f;
-    sceVu0CopyVector(&o->scale, &c);
-    if (arg0 != NULL) {
-        Map_CopyOrigin(*arg0, &o->offset);
+    sceVu0CopyVector(&o->scale, &scale);
+    if (area != NULL) {
+        Map_CopyOrigin(*area, &o->offset);
     }
-    update_ItemObj_SpawnFromMap(o);
-    (*cnt)++;
-    if (item_object_sbss_00202288 == NULL) {
-        item_object_sbss_00202288 = o;
+    ItemObj_UpdateMatrix(o);
+    (*used)++;
+    if (item_mdl_pending == NULL) {
+        item_mdl_pending = o;
     }
     return o;
 }
 
-static inline void update_ItemObj_SpawnFromSource(Obj3D *o) {
-    Rec40 m;
-    ItemDefinition *e;
-    ItemDefinition *ents = item_object_sbss_002022B0;
-
-    if (o == NULL) {
-        return;
-    }
-    if (o->item_id == -1) {
-        return;
-    }
-    if (o->unk_A9.f.b1) {
-        Mtx_Compose(o, &o->pos, &o->rot, &o->scale);
-    } else {
-        e = &ents[o->item_id];
-        Mtx_Compose(&m, &e->model_pos, &e->model_rot, &e->model_scale);
-        Mtx_Compose(o, &o->pos, &o->rot, &o->scale);
-        sceVu0MulMatrix(o, o, &m);
-    }
-    sceVu0AddVector(&o->m.m[3], &o->m.m[3], &o->offset);
-}
-
-Obj3D *ItemObj_SpawnFromSource(MapObjArea **arg0, Src *arg1, u16 arg2, Vec *arg3) {
-    ItemDefinition *ents;
+Obj3D *ItemObj_SpawnFromSource(MapObjArea **area, MapItem *item, u16 slot, Vec *offset) {
+    ItemDefinition *defs;
     s32 side;
-    s32 k;
+    s32 bank;
     Obj3D *o;
 
-    ents = item_object_sbss_002022B0;
+    defs = item_defs;
     side = -1;
-    if ((MapObjArea **)(&map_sbss_00201E80)[2] == player_sbss_002022BC) {
+    if (map_areas[0] == player_map_area) {
         side = 0;
     }
-    if ((MapObjArea **)(&map_sbss_00201E80)[3] == player_sbss_002022BC) {
+    if (map_areas[1] == player_map_area) {
         side = 1;
     }
-    k = !side;
-    if (arg2 >= 0x40) {
+    bank = !side;
+    if (slot >= 0x40) {
         return NULL;
     }
-    if (arg2 >= item_object_spawn_bss_004AC5A0.raw[k]) {
-        item_object_spawn_bss_004AC5A0.raw[k] = arg2 + 1;
+    if (slot >= item_spawn_lists.pool_used[bank]) {
+        item_spawn_lists.pool_used[bank] = slot + 1;
     }
-    o = &item_object_bss_004AE370[k][arg2];
+    o = &item_objs_map[bank][slot];
     if (o->item_id != -1) {
         ItemObj_Free(o);
     }
-    o->item_id = arg1->f18;
-    o->unk_AA = arg1->f1C;
-    o->unk_AE = arg1->f22;
-    o->unk_A6 = 0x19;
-    o->unk_A7 = -1;
-    o->unk_AC = arg2;
+    o->item_id = item->item_id;
+    o->map_item_id = item->id;
+    o->visibility_bit = item->visibility_bit;
+    o->light_index = 0x19;
+    o->fog_id = -1;
+    o->slot = slot;
     o->unk_A8.f.b0 = 0;
     o->unk_A8.f.b1 = 0;
-    o->unk_A9.f.b1 = arg1->b1;
-    o->draw_mode.w = ents[arg1->f18].unk_10;
-    o->area = arg0;
+    o->unk_A9.f.b1 = item->b1;
+    o->draw_mode.w = defs[item->item_id].draw_mode.w;
+    o->area = area;
     o->alpha = 1.0f;
-    Map_DecodeTransform(arg1, &o->pos, &o->rot, &o->scale);
-    sceVu0CopyVector(&o->offset, arg3);
-    update_ItemObj_SpawnFromSource(o);
-    if (item_object_sbss_00202288 == NULL) {
-        item_object_sbss_00202288 = o;
+    Map_DecodeTransform((MapTransform *)item, &o->pos, &o->rot, &o->scale);
+    sceVu0CopyVector(&o->offset, offset);
+    ItemObj_UpdateMatrix(o);
+    if (item_mdl_pending == NULL) {
+        item_mdl_pending = o;
     }
     return o;
 }
 
 void ItemObj_PickUp(Obj3D *o) {
     if (o->pool == 0) {
-        s32 *p = *o->area;
+        s32 *area = *o->area;
 
         if (o->unk_A9.f.b2) {
-            MapState_SetField(*p, o->unk_AC, MapState_GetField(*p, o->unk_AC) | 2);
+            MapState_SetField(*area, o->slot, MapState_GetField(*area, o->slot) | 2);
         } else {
-            MapState_SetBit(*p, o->unk_AC);
+            MapState_SetBit(*area, o->slot);
         }
     }
     ItemObj_Free(o);
@@ -450,7 +359,7 @@ void ItemObj_PickUp(Obj3D *o) {
 }
 
 void ItemObj_Free(Obj3D *o) {
-    s32 t;
+    s32 bank;
     s32 k;
 
     if (o == 0) {
@@ -459,8 +368,8 @@ void ItemObj_Free(Obj3D *o) {
     if (o->item_id == -1) {
         return;
     }
-    if (o == item_object_sbss_00202288) {
-        item_object_spawn_sbss_0020228C = 1;
+    if (o == item_mdl_pending) {
+        item_mdl_cancel = 1;
     }
     if (o->unk_A8.b & 1) {
         if (o->sfx != 0) {
@@ -474,7 +383,7 @@ void ItemObj_Free(Obj3D *o) {
                 Sfx_Release(o->sfx_armour[k / 2][k % 2]);
             }
         }
-        Mdl_DestroyInstance(item_object_sbss_002022A0, o->mdl);
+        Mdl_DestroyInstance(item_mdl_pool, o->mdl);
         o->mdl = 0;
     }
     o->item_id = -1;
@@ -489,25 +398,24 @@ void ItemObj_Free(Obj3D *o) {
         memset(o, 0, sizeof(Obj3D));
         o->item_id = -1;
         o->pool = 1;
-        for (t = 0; t < 2; t++) {
-            for (k = 0; k < item_object_spawn_bss_004AC5A0.g.n[t]; k++) {
-                if (item_object_spawn_bss_004AC5A0.g.list[t][k] == o) {
+        for (bank = 0; bank < 2; bank++) {
+            for (k = 0; k < item_spawn_lists.count[bank]; k++) {
+                if (item_spawn_lists.list[bank][k] == o) {
                     break;
                 }
             }
-            if (k >= item_object_spawn_bss_004AC5A0.g.n[t]) {
+            if (k >= item_spawn_lists.count[bank]) {
                 continue;
             }
             goto cond;
 body:
-            item_object_spawn_bss_004AC5A0.g.list[t][k] =
-                    item_object_spawn_bss_004AC5A0.g.list[t][k + 1];
+            item_spawn_lists.list[bank][k] = item_spawn_lists.list[bank][k + 1];
             k++;
 cond:
-            if (k < item_object_spawn_bss_004AC5A0.g.n[t] - 1) {
+            if (k < item_spawn_lists.count[bank] - 1) {
                 goto body;
             }
-            item_object_spawn_bss_004AC5A0.g.n[t]--;
+            item_spawn_lists.count[bank]--;
             break;
         }
         break;
@@ -518,240 +426,240 @@ cond:
         break;
     }
     o->alpha = 1.0f;
-    o->unk_AE = -1;
-    o->unk_A7 = -1;
+    o->visibility_bit = -1;
+    o->fog_id = -1;
 }
 
-void ItemObj_FreeOwned(s32 *a0) {
-    s32 k;
+void ItemObj_FreeOwned(s32 *area) {
+    s32 bank;
     s32 i;
     Obj3D *o;
 
-    k = -1;
-    if (((s32 **)&map_sbss_00201E80)[2] == a0) {
-        k = 0;
+    bank = -1;
+    if (map_areas[0] == area) {
+        bank = 0;
     }
-    if (((s32 **)&map_sbss_00201E80)[3] == a0) {
-        k = 1;
+    if (map_areas[1] == area) {
+        bank = 1;
     }
-    for (i = 0, o = item_object_bss_004AE370[k]; i < 64; i++, o++) {
+    for (i = 0, o = item_objs_map[bank]; i < 64; i++, o++) {
         ItemObj_Free(o);
     }
-    for (i = 0, o = item_object_bss_004AC970[k]; i < 16; i++, o++) {
+    for (i = 0, o = item_objs_dropped[bank]; i < 16; i++, o++) {
         ItemObj_Free(o);
     }
-    item_object_spawn_bss_004AC5A0.raw[k] = 0;
-    D_004AC5A4[k] = 0;
+    item_spawn_lists.pool_used[bank] = 0;
+    item_spawn_lists.count[bank] = 0;
 }
 
 void ItemObj_FreeAll(void) {
     s32 i;
 
-    if (*item_object_bss_004B4B80 != 0) {
-        Pool_Free(item_object_sbss_00202290, *item_object_bss_004B4B80);
+    if (item_mdl_load.buf != 0) {
+        Pool_Free(item_mem_pool, item_mdl_load.buf);
     }
-    if (*item_object_bss_004B4B74 != 0) {
-        Task_RunWrap(*item_object_bss_004B4B74);
-        *item_object_bss_004B4B74 = 0;
+    if (item_mdl_load.task != 0) {
+        Res_Free(item_mdl_load.task);
+        item_mdl_load.task = 0;
     }
-    *item_object_bss_004B4B80 = 0;
-    *item_object_bss_004B4B74 = 0;
-    item_object_sbss_00202288 = 0;
-    *item_object_bss_004B4B70 = 0;
-    item_object_spawn_sbss_0020228C = 0;
-    *item_object_bss_004B4B88 = 0;
+    item_mdl_load.buf = 0;
+    item_mdl_load.task = 0;
+    item_mdl_pending = 0;
+    item_mdl_load.loaded = 0;
+    item_mdl_cancel = 0;
+    item_mdl_load.lz_started = 0;
     for (i = 0; i < 64; i++) {
-        ItemObj_Free(&item_object_bss_004AE370[0][i]);
-        ItemObj_Free(&item_object_bss_004AE370[1][i]);
+        ItemObj_Free(&item_objs_map[0][i]);
+        ItemObj_Free(&item_objs_map[1][i]);
     }
     for (i = 0; i < 16; i++) {
-        ItemObj_Free(&item_object_bss_004AC970[0][i]);
-        ItemObj_Free(&item_object_bss_004AC970[1][i]);
+        ItemObj_Free(&item_objs_dropped[0][i]);
+        ItemObj_Free(&item_objs_dropped[1][i]);
     }
     for (i = 0; i < 4; i++) {
         ItemObj_Free(&item_object_spawn_bss_004AC630[i]);
     }
-    item_object_spawn_bss_004AC5A0.raw[0] = 0;
-    *D_004AC5A2 = 0;
-    *D_004AC5A4 = 0;
-    *D_004AC5A6 = 0;
+    item_spawn_lists.pool_used[0] = 0;
+    item_spawn_lists.pool_used[1] = 0;
+    item_spawn_lists.count[0] = 0;
+    item_spawn_lists.count[1] = 0;
 }
 
-void ItemObj_SetPools(MemPool *pool, s32 arg1) {
-    item_object_sbss_00202290 = pool;
-    item_object_sbss_002022A0 = arg1;
+void ItemObj_SetPools(MemPool *pool, struct MdlPool *models) {
+    item_mem_pool = pool;
+    item_mdl_pool = models;
     ItemObj_ClearTables();
 }
 
 void ItemObj_Init(void) {
     ItemObj_ClearTables();
-    memset(item_object_bss_004B4B70, 0, 0x1C);
-    Task_Register(ItemMdl_Update);
-    if ((*item_object_bss_004B4B80) != 0) {
-        Pool_Free(item_object_sbss_00202290, *item_object_bss_004B4B80);
+    memset(&item_mdl_load, 0, 0x1C);
+    Res_RegisterPoller(ItemMdl_Update);
+    if (item_mdl_load.buf != 0) {
+        Pool_Free(item_mem_pool, item_mdl_load.buf);
     }
-    if ((*item_object_bss_004B4B74) != 0) {
-        Task_RunWrap((*item_object_bss_004B4B74));
-        (*item_object_bss_004B4B74) = 0;
+    if (item_mdl_load.task != 0) {
+        Res_Free(item_mdl_load.task);
+        item_mdl_load.task = 0;
     }
-    (*item_object_bss_004B4B80) = 0;
-    item_object_sbss_00202288 = 0;
-    (*item_object_bss_004B4B74) = 0;
-    item_object_spawn_sbss_0020228C = 0;
-    (*item_object_bss_004B4B70) = 0;
-    (*item_object_bss_004B4B88) = 0;
+    item_mdl_load.buf = 0;
+    item_mdl_pending = 0;
+    item_mdl_load.task = 0;
+    item_mdl_cancel = 0;
+    item_mdl_load.loaded = 0;
+    item_mdl_load.lz_started = 0;
 }
 
-static inline void init(Obj3D *e, s16 t) {
-    e->item_id = -1;
-    e->pool = t;
-    e->alpha = 1.0f;
-    e->unk_AE = -1;
-    e->unk_A7 = -1;
+static inline void ItemObj_InitSlot(Obj3D *o, s16 pool) {
+    o->item_id = -1;
+    o->pool = pool;
+    o->alpha = 1.0f;
+    o->visibility_bit = -1;
+    o->fog_id = -1;
 }
 
-void ItemObj_ClearTables(void) {
+static void ItemObj_ClearTables(void) {
     u32 i;
 
-    memset((void *)&item_object_spawn_bss_004AC5A0, 0, 0x88);
-    memset(item_object_bss_004AE370, 0, 0x6800);
-    memset(item_object_bss_004AC970, 0, 0x1A00);
+    memset((void *)&item_spawn_lists, 0, sizeof(ItemSpawnLists));
+    memset(item_objs_map, 0, 0x6800);
+    memset(item_objs_dropped, 0, 0x1A00);
     memset(item_object_spawn_bss_004AC630, 0, 0x340);
     for (i = 0; i < 64; i++) {
-        init(&item_object_bss_004AE370[0][i], 0);
-        init(&item_object_bss_004AE370[1][i], 0);
+        ItemObj_InitSlot(&item_objs_map[0][i], 0);
+        ItemObj_InitSlot(&item_objs_map[1][i], 0);
     }
     for (i = 0; i < 16; i++) {
-        init(&item_object_bss_004AC970[0][i], 1);
-        init(&item_object_bss_004AC970[1][i], 1);
+        ItemObj_InitSlot(&item_objs_dropped[0][i], 1);
+        ItemObj_InitSlot(&item_objs_dropped[1][i], 1);
     }
-    init(&item_object_spawn_bss_004AC630[0], 2);
-    init(&item_object_spawn_bss_004AC630[1], 2);
-    init(&item_object_spawn_bss_004AC630[2], 2);
-    init(&item_object_spawn_bss_004AC630[3], 2);
+    ItemObj_InitSlot(&item_object_spawn_bss_004AC630[0], 2);
+    ItemObj_InitSlot(&item_object_spawn_bss_004AC630[1], 2);
+    ItemObj_InitSlot(&item_object_spawn_bss_004AC630[2], 2);
+    ItemObj_InitSlot(&item_object_spawn_bss_004AC630[3], 2);
 }
 
-s32 Item_GetCategory(s32 arg0) {
-    if ((arg0 >= 0) && (arg0 < 0x64)) {
+s32 Item_GetCategory(s32 item_id) {
+    if ((item_id >= 0) && (item_id < 0x64)) {
         return 0;
     }
-    if ((arg0 >= 0x64) && (arg0 < 0x320)) {
+    if ((item_id >= 0x64) && (item_id < 0x320)) {
         return 1;
     }
-    if ((arg0 >= 0x320) && (arg0 < 0x400)) {
+    if ((item_id >= 0x320) && (item_id < 0x400)) {
         return 2;
     }
     return -1;
 }
 
-ItemDefinition *Item_GetData(s16 i) {
-    if (item_object_sbss_002022B0 && i > 0 && i <= 0x3FF) {
-        return &item_object_sbss_002022B0[i];
+ItemDefinition *Item_GetData(s16 item_id) {
+    if (item_defs && item_id > 0 && item_id <= 0x3FF) {
+        return &item_defs[item_id];
     }
     return NULL;
 }
 
 ItemDefinition *Item_GetTable(void) {
-    return item_object_sbss_002022B0;
+    return item_defs;
 }
 
-static inline ItemDefinition *lookup(s16 id) {
-    if (item_object_sbss_002022B0 != NULL && id > 0 && id < 0x400) {
-        return &item_object_sbss_002022B0[id];
+static inline ItemDefinition *Item_GetDataInline(s16 item_id) {
+    if (item_defs != NULL && item_id > 0 && item_id < 0x400) {
+        return &item_defs[item_id];
     }
     return NULL;
 }
 
 void Item_LoadTables(MemPool *pool) {
-    u32 sz;
-    Hdr **hdr;
-    Hdr *t0;
-    ItemOverlay *e;
+    u32 size;
+    ItemOverlayFile **hdr;
+    ItemOverlayFile *file;
+    ItemOverlay *rec;
     u32 i;
-    ItemDefinition *p;
-    s16 id;
+    ItemDefinition *def;
+    s16 unused_id;
 
-    sz = 0;
-    Arc_LoadFile(0x0DBC359C, pool, &hdr, &sz);
-    t0 = *hdr;
-    e = (ItemOverlay *)(t0 + 1);
-    for (i = 0; i < t0->count; i++, e++) {
-        p = lookup(e->id);
-        if (p != NULL) {
-            switch (p->category) {
+    size = 0;
+    Arc_LoadFile(0x0DBC359C, pool, &hdr, &size);
+    file = *hdr;
+    rec = (ItemOverlay *)(file + 1);
+    for (i = 0; i < file->count; i++, rec++) {
+        def = Item_GetDataInline(rec->id);
+        if (def != NULL) {
+            switch (def->category) {
             case 0:
                 break;
             case 1:
-                p->weight = e->weight;
-                p->unk_06 = e->unk_08;
-                p->unk_07 = e->unk_3D;
-                p->effect_id[0] = e->effect_id[0];
-                p->effect_id[1] = e->effect_id[1];
-                p->effect_value[0] = e->effect_value[0];
-                p->effect_value[1] = e->effect_value[1];
-                p->armour.resist[0] = e->status[0];
-                p->armour.resist[1] = e->status[1];
-                p->armour.resist[2] = e->status[2];
-                p->armour.resist[3] = e->status[3];
-                p->armour.resist[4] = e->status[4];
-                p->armour.resist[5] = e->status[5];
-                p->armour.stat_bonus[0] = e->unk_18[0];
-                p->armour.stat_bonus[1] = e->unk_18[1];
-                p->armour.stat_bonus[2] = e->unk_18[2];
-                p->armour.stat_bonus[3] = e->unk_18[3];
-                p->armour.stat_bonus[4] = e->unk_18[4];
-                p->armour.stat_bonus[5] = e->unk_18[5];
-                p->armour.stat_bonus[6] = e->unk_18[6];
-                p->armour.stat_bonus[7] = e->unk_18[7];
-                p->max_durability = e->max_durability;
-                p->unk_3D = e->unk_0C;
-                p->wear_divisor = e->wear_divisor;
-                p->magazine_size = e->magazine_size;
-                p->armour_ex.spell_inflict[0] = e->spell_inflict[0];
-                p->armour_ex.spell_inflict[1] = e->spell_inflict[1];
-                p->armour_ex.spell_inflict[2] = e->spell_inflict[2];
-                p->armour_ex.spell_inflict[3] = e->spell_inflict[3];
-                p->armour_ex.spell_inflict[4] = e->spell_inflict[4];
-                p->armour_ex.spell_inflict[5] = e->spell_inflict[5];
-                p->armour_ex.defense[0] = e->defense[0];
-                p->armour_ex.defense[1] = e->defense[1];
-                p->armour_ex.defense[2] = e->defense[2];
-                p->armour_ex.defense[3] = e->defense[3];
-                p->armour_ex.defense[4] = e->defense[4];
-                p->armour_ex.defense[5] = e->defense[5];
-                p->armour_ex.cast_delay = e->cast_delay;
-                p->armour_ex.mp_cost = e->mp_cost;
-                p->armour_ex.unk_57 = e->unk_3C;
-                if (p->armour_ex.unk_57 == 0) {
-                    p->armour_ex.unk_57 = 1;
+                def->weight = rec->weight;
+                def->price = rec->unk_08;
+                def->sell_price = rec->unk_3D;
+                def->effect_id[0] = rec->effect_id[0];
+                def->effect_id[1] = rec->effect_id[1];
+                def->effect_value[0] = rec->effect_value[0];
+                def->effect_value[1] = rec->effect_value[1];
+                def->armour.resist[0] = rec->status[0];
+                def->armour.resist[1] = rec->status[1];
+                def->armour.resist[2] = rec->status[2];
+                def->armour.resist[3] = rec->status[3];
+                def->armour.resist[4] = rec->status[4];
+                def->armour.resist[5] = rec->status[5];
+                def->armour.stat_bonus[0] = rec->unk_18[0];
+                def->armour.stat_bonus[1] = rec->unk_18[1];
+                def->armour.stat_bonus[2] = rec->unk_18[2];
+                def->armour.stat_bonus[3] = rec->unk_18[3];
+                def->armour.stat_bonus[4] = rec->unk_18[4];
+                def->armour.stat_bonus[5] = rec->unk_18[5];
+                def->armour.stat_bonus[6] = rec->unk_18[6];
+                def->armour.stat_bonus[7] = rec->unk_18[7];
+                def->max_durability = rec->max_durability;
+                def->repair_cost = rec->unk_0C;
+                def->wear_divisor = rec->wear_divisor;
+                def->magazine_size = rec->magazine_size;
+                def->armour_ex.spell_inflict[0] = rec->spell_inflict[0];
+                def->armour_ex.spell_inflict[1] = rec->spell_inflict[1];
+                def->armour_ex.spell_inflict[2] = rec->spell_inflict[2];
+                def->armour_ex.spell_inflict[3] = rec->spell_inflict[3];
+                def->armour_ex.spell_inflict[4] = rec->spell_inflict[4];
+                def->armour_ex.spell_inflict[5] = rec->spell_inflict[5];
+                def->armour_ex.defense[0] = rec->defense[0];
+                def->armour_ex.defense[1] = rec->defense[1];
+                def->armour_ex.defense[2] = rec->defense[2];
+                def->armour_ex.defense[3] = rec->defense[3];
+                def->armour_ex.defense[4] = rec->defense[4];
+                def->armour_ex.defense[5] = rec->defense[5];
+                def->armour_ex.cast_delay = rec->cast_delay;
+                def->armour_ex.mp_cost = rec->mp_cost;
+                def->armour_ex.unk_57 = rec->unk_3C;
+                if (def->armour_ex.unk_57 == 0) {
+                    def->armour_ex.unk_57 = 1;
                 }
                 break;
             case 2:
-                p->weight = e->weight;
-                p->unk_06 = e->unk_08;
-                p->unk_07 = e->unk_3D;
-                p->effect_id[0] = e->effect_id[0];
-                p->effect_id[1] = e->effect_id[1];
-                p->effect_value[0] = e->effect_value[0];
-                p->effect_value[1] = e->effect_value[1];
-                p->weapon.unk_26 = e->unk_18[0];
-                p->weapon.unk_28 = e->unk_18[1];
-                p->weapon.inflict[0] = e->status[0];
-                p->weapon.inflict[1] = e->status[1];
-                p->weapon.inflict[2] = e->status[2];
-                p->weapon.inflict[3] = e->status[3];
-                p->weapon.inflict[4] = e->status[4];
-                p->weapon.inflict[5] = e->status[5];
-                p->weapon.attack[0] = e->unk_18[2];
-                p->weapon.attack[1] = e->unk_18[3];
-                p->weapon.attack[2] = e->unk_18[4];
-                p->weapon.attack[3] = e->unk_18[5];
-                p->weapon.attack[4] = e->unk_18[6];
-                p->weapon.attack[5] = e->unk_18[7];
-                p->max_durability = e->max_durability;
-                p->unk_3D = e->unk_0C;
-                p->wear_divisor = e->wear_divisor;
-                p->magazine_size = e->magazine_size;
+                def->weight = rec->weight;
+                def->price = rec->unk_08;
+                def->sell_price = rec->unk_3D;
+                def->effect_id[0] = rec->effect_id[0];
+                def->effect_id[1] = rec->effect_id[1];
+                def->effect_value[0] = rec->effect_value[0];
+                def->effect_value[1] = rec->effect_value[1];
+                def->weapon.unk_26 = rec->unk_18[0];
+                def->weapon.unk_28 = rec->unk_18[1];
+                def->weapon.inflict[0] = rec->status[0];
+                def->weapon.inflict[1] = rec->status[1];
+                def->weapon.inflict[2] = rec->status[2];
+                def->weapon.inflict[3] = rec->status[3];
+                def->weapon.inflict[4] = rec->status[4];
+                def->weapon.inflict[5] = rec->status[5];
+                def->weapon.attack[0] = rec->unk_18[2];
+                def->weapon.attack[1] = rec->unk_18[3];
+                def->weapon.attack[2] = rec->unk_18[4];
+                def->weapon.attack[3] = rec->unk_18[5];
+                def->weapon.attack[4] = rec->unk_18[6];
+                def->weapon.attack[5] = rec->unk_18[7];
+                def->max_durability = rec->max_durability;
+                def->repair_cost = rec->unk_0C;
+                def->wear_divisor = rec->wear_divisor;
+                def->magazine_size = rec->magazine_size;
                 break;
             }
         }
@@ -759,23 +667,18 @@ void Item_LoadTables(MemPool *pool) {
 }
 
 s32 Item_LoadTableB(MemPool *pool) {
-    u32 sz;
-    u32 **h;
-    u32 *p;
-    s32 q;
+    u32 size;
+    u32 **hdr;
+    u32 *file;
+    s32 body;
 
-    Arc_LoadFile(0x48F91304, pool, &h, &sz);
-    p = *h;
-    switch (p[0]) {
+    Arc_LoadFile(0x48F91304, pool, &hdr, &size);
+    file = *hdr;
+    switch (file[0]) {
     case 0x4D505449:
-        q = (s32)p + 0x10;
-        item_object_sbss_002022B0 =
-                (ItemDefinition *)(q + 0x10 + ((*(u32 *)(q + 0xC) + 0xF) & ~0xF));
+        body = (s32)file + 0x10;
+        item_defs = (ItemDefinition *)(body + 0x10 + ((*(u32 *)(body + 0xC) + 0xF) & ~0xF));
         break;
     }
     return 0;
 }
-
-/* .data */
-Vec item_object_spawn_data_001F3820 = { 1.0f, 1.0f, 1.0f, 1.0f };
-Vec item_object_spawn_data_001F3830 = { 1.0f, 1.0f, 1.0f, 1.0f };

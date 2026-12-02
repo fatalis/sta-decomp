@@ -3,7 +3,7 @@
 
 #include "types.h"
 
-/* Types shared across the game code (from KiskarFisk's shadow-tower-abyss). */
+/* Types shared across the game code. */
 typedef struct {
     f32 x, y, z, w;
 } Vec;
@@ -12,6 +12,7 @@ typedef struct {
     Vec m[4];
 } Mtx;
 
+/* A vector parameter the callee reads with quadword loads. */
 typedef Vec CollisionVector[1] __attribute__((aligned(16)));
 
 /* A quadword in pieces: GS packets, VU data. */
@@ -22,11 +23,6 @@ typedef union {
     f32 f[4];
     Vec v;
 } Qword;
-
-typedef union {
-    u128 q[2];
-    u32 w[8];
-} Qword2;
 
 typedef struct {
     f32 x, y;
@@ -39,11 +35,6 @@ typedef struct {
 typedef struct {
     u8 r, g, b, a;
 } Color;
-
-typedef union {
-    u32 w;
-    u8 b[4];
-} ColorWord;
 
 /* One flag byte; bN is the bitfield declared after N bits. */
 typedef union {
@@ -59,19 +50,6 @@ typedef union {
         u8 b7 : 1;
     } f;
 } Flags8;
-
-typedef union {
-    u8 b;
-    struct {
-        u8 b0 : 1;
-        u8 b1 : 1;
-        u8 b2 : 1;
-        u8 b3 : 1;
-        u8 b4 : 1;
-        u8 b5 : 1;
-        u8 b6 : 2;
-    } f;
-} Flags8_6x2;
 
 /* One byte of single-bit flags (Flags8 is the same in a union with the byte). */
 typedef struct {
@@ -122,22 +100,7 @@ static inline f32 u2fScale(u32 x, f32 k) {
     return f * k;
 }
 
-/* Plain records the units spelled alike, named by their shape (rename when the use is clear). */
-typedef struct {
-    s32 x0;
-    s32 x4;
-} Word2;
-
-typedef struct {
-    s32 a;
-    s32 b;
-    s32 c8;
-    s32 c;
-} Word4;
-
-typedef struct {
-    s32 a, b;
-} Rec8;
+/* Small records several units share. */
 
 typedef struct {
     Vec p;
@@ -145,141 +108,8 @@ typedef struct {
 } Rec20;
 
 typedef struct {
-    u128 q[4];
-} Quad4;
-
-typedef struct {
-    u128 a, b;
-} Rec20B;
-
-typedef struct {
-    s32 w[16];
-} Word16;
-
-typedef struct {
-    unsigned char : 2;
-    unsigned char f : 1;
-    char pad[15];
-} Rec10;
-
-typedef struct {
-    unsigned char f : 1;
-    char pad[15];
-} Rec10B;
-
-typedef union {
-    u128 q;
-    Vec v;
-} Rec10C;
-
-typedef struct {
-    s32 a, b, c, d;
-} Rec10D;
-
-typedef struct {
-    u64 a;
-    u64 b;
-} Dword2;
-
-typedef struct {
-    Vec m[2];
-} Rec20C;
-
-typedef struct {
-    Vec s;
-    Vec e;
-} Rec20D;
-
-typedef struct {
-    s32 *p;
-} Rec4;
-
-typedef struct {
-    s32 v[12];
-} Word12;
-
-typedef struct {
     s16 x, y;
-} Rec4B;
-
-typedef struct {
-    unsigned char : 4;
-    unsigned char f : 1;
-    char pad[15];
-} Rec10G;
-
-typedef struct {
-    unsigned char : 1;
-    unsigned char f : 1;
-    char pad[15];
-} Rec10H;
-
-typedef struct {
-    unsigned char : 3;
-    unsigned char f : 1;
-    char pad[3];
-} Rec4C;
-
-typedef struct {
-    unsigned char : 2;
-    unsigned char f : 1;
-    char pad[3];
-} Rec4D;
-
-typedef struct {
-    s32 a;
-    s32 b;
-} Word2B;
-
-typedef struct {
-    Qword a;
-    Qword b;
-} Rec20E;
-
-typedef struct {
-    s32 x0;
-    s32 x4;
-    s32 x8;
-    s32 xC;
-} Word4B;
-
-typedef struct {
-    unsigned char : 1;
-    unsigned char f : 1;
-} Rec1;
-
-typedef struct {
-    s32 st;
-    s32 pad[3];
-} Word4C;
-
-/* Plain records the units spelled alike, named by their shape (rename when the use is clear). */
-typedef struct {
-    u8 pad[0x140];
-} Byte320;
-
-typedef struct {
-    f32 a[4];
-    f32 b[4];
-} Float8;
-
-typedef struct {
-    u8 b[4];
-} Byte4;
-
-typedef struct {
-    u8 pad[8];
-    u16 x8;
-} Reca;
-
-typedef struct {
-    u8 a, b, c, d;
-} Rec4a;
-
-typedef struct {
-    f32 x, y, z;
-    s32 w;
-} Word1a;
+} ShortVec2;
 
 typedef struct {
     u8 pad[0x30];
@@ -287,114 +117,15 @@ typedef struct {
 } Rec40a;
 
 typedef struct {
-    u8 p : 1;
-    u8 v : 1;
-} Rec1a;
-
-typedef struct {
-    u8 pad[0x22];
-    s16 x22;
-} Rec24;
-
-typedef struct {
-    u8 pad[0x16];
-    u16 x16;
-} Rec18;
-
-typedef struct {
-    u8 pad[0x10];
-    s32 x10;
-} Rec14;
-
-typedef struct {
-    u8 pad[2];
-    u8 x2;
-} Byte3;
-
-typedef struct {
     f32 a;
     f32 b;
 } Float2;
 
 typedef struct {
-    u8 pad[0xE];
-    u16 xE;
-} Rec10a;
-
-typedef struct {
-    f32 v[8];
-} Float8a;
-
-typedef struct {
-    u8 b0 : 1;
-    u8 b1 : 1;
-    u8 r : 6;
-} Rec1b;
-
-typedef union {
-    u128 q[4];
-    f32 f[16];
-} Rec40c;
-
-typedef struct {
-    u8 b0 : 1;
-} Rec1c;
-
-typedef struct {
-    u8 b[0x40];
-} Byte64;
-
-typedef struct {
-    Vec a;
-    f32 x10;
-    f32 x14;
-    f32 x18;
-    u8 b1C;
-    u8 b1D;
-    u8 b1E;
-    u8 b1F;
-    u16 h20;
-    u8 b22;
-    u8 used;
-    u8 pad[0xC];
-} Rec30;
-
-typedef struct {
-    u8 b0 : 1;
-    u8 b1 : 1;
-    u8 b2 : 1;
-    u8 b3 : 1;
-    u8 b4 : 1;
-} Rec1d;
-
-typedef struct {
-    u8 b0 : 1;
-    u8 b1 : 1;
-    u8 b2 : 1;
-} Rec1e;
-
-typedef struct {
-    u8 p : 2;
-    u8 v : 1;
-} Rec1f;
-
-typedef struct {
     u16 v[8];
-} Half8;
-
-typedef struct {
-    u8 pad[8];
-    u8 x8;
-} Byte9;
-
-typedef union {
-    u32 w;
-    struct {
-        u8 r, g, b, a;
-    } c;
-} Word1b;
+} StatSet;
 
 typedef struct {
     f32 x, z;
-} Rec8b;
+} VecXZ;
 #endif

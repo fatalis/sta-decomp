@@ -2,19 +2,19 @@
 #include "sdk/stdio.h"
 #include "game/core.h"
 
-const char D_001FD970[0x11] = "chr/c%4.04dm.stm\000";
+const char enemy_stm_path_fmt[0x11] = "chr/c%4.04dm.stm\000";
 
-void EnemyData_GetFile(s32 n, char *name, s32 *size) {
+void EnemyData_GetFile(s32 id, char *out_path, s32 *out_size) {
     char buf[0x100];
-    FileHandle *h;
+    FileHandle *file;
 
-    sprintf(buf, D_001FD970, n);
-    if (name) {
-        strcpy(name, buf);
+    sprintf(buf, enemy_stm_path_fmt, id);
+    if (out_path) {
+        strcpy(out_path, buf);
     }
-    if (size) {
-        h = Arc_FindByHash((s32)File_HashName((s8 *)(buf)));
-        *size = File_GetBufSize(h);
-        File_Close(h);
+    if (out_size) {
+        file = Arc_FindByHash(File_HashName(buf));
+        *out_size = File_GetBufSize(file);
+        File_Close(file);
     }
 }

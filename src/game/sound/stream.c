@@ -1,60 +1,54 @@
 #include "game/sound.h"
 #include "sdk/string.h"
 
-extern u16 stream_sbss_0020230C;
-
 s32 Strm_DrvGetStatus(void) {
     SndDrv_Call(5, 1, 0x03030000);
 }
 
-void Strm_DrvSetParamA(s32 arg0) {
-    SndDrv_Call1(5, 1, 0x03040000, arg0);
+void Strm_DrvCloseFile(s32 ch) {
+    SndDrv_Call1(5, 1, 0x03040000, ch);
 }
 
-void Strm_DrvStop(s32 arg0) {
-    SndDrv_Call1(5, 1, 0x03070000, arg0);
+void Strm_DrvStop(s32 ch) {
+    SndDrv_Call1(5, 1, 0x03070000, ch);
 }
 
-void Strm_DrvSetVolume(s32 a, u16 b, u16 c) {
-    SndDrv_CallArgs(5, 1, 0x3090000, a, b, c);
+void Strm_DrvSetVolume(s32 ch, u16 volume0, u16 volume1) {
+    SndDrv_CallArgs(5, 1, 0x3090000, ch, volume0, volume1);
 }
 
-s32 Strm_DrvSetMode(s32 d, s32 e) {
-    SndDrv_CallArgs(5, 1, 0x3060000, d, e);
+s32 Strm_DrvSetMode(s32 ch, s32 loop) {
+    SndDrv_CallArgs(5, 1, 0x3060000, ch, loop);
 }
 
-s32 Strm_DrvOpen(s32 x, s32 y, s32 z) {
-    return SndDrv_CallArgs(5, 1, 0x3020000, x, y, z) != 0;
+s32 Strm_DrvOpen(s32 ch, s32 lsn, s32 buf_size) {
+    return SndDrv_CallArgs(5, 1, 0x3020000, ch, lsn, buf_size) != 0;
 }
 
-s32 Strm_DrvOpenFile(s32 a0, void *s, s32 a2) {
-    s32 n = strlen(s);
+s32 Strm_DrvOpenFile(s32 ch, void *name, s32 buf_size) {
+    s32 len = strlen(name);
 
-    if (!SndDrv_CallArgs(5, 1, 0x3010000, a0, a2)) {
-        SndDrv_CallArgs(5, 1, 0x3040000, a0);
+    if (!SndDrv_CallArgs(5, 1, 0x3010000, ch, buf_size)) {
+        SndDrv_CallArgs(5, 1, 0x3040000, ch);
         return 0;
     }
-    if (!SndDrv_CallWithData(5, 1, n + 1, 0, a0 | 0x30C0000, s)) {
-        SndDrv_Call1(5, 1, 0x3040000, a0);
+    if (!SndDrv_CallWithData(5, 1, len + 1, 0, ch | 0x30C0000, name)) {
+        SndDrv_Call1(5, 1, 0x3040000, ch);
         return 0;
     }
     return 1;
 }
 
 void Strm_DrvClose(void) {
-    if (stream_sbss_0020230C != 0) {
+    if (strm_drv_active != 0) {
         SndDrv_Call(5, 1, 0x40000);
-        stream_sbss_0020230C = 0;
+        strm_drv_active = 0;
     }
 }
 
-/* Turn the sound driver's output on once.
- * cf. KFIV's SoundDriver_EnableOutput (kfiv-decomp src/game/sound/sound.c),
- * which sends the same kind of remote command and sets the same flag. */
-
 void Strm_DrvInit(void) {
-    if (stream_sbss_0020230C != 1) {
+    if (strm_drv_active != 1) {
         SndDrv_Call(5, 1, 0x30000);
-        stream_sbss_0020230C = 1;
+        strm_drv_active = 1;
     }
 }
