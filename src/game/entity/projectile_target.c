@@ -91,7 +91,7 @@ void Proj_AttachToBone(FxParticle *fx, f32 dt) {
     }
 }
 
-void Proj_AttachToBoneB(FxParticle *fx) {
+void Proj_InitAttachToBone(FxParticle *fx) {
     Vec v;
     u8 bone;
     Actor **owner_ref;
@@ -299,7 +299,7 @@ static inline s32 Proj_OwnerValidB(FxParticle *fx) {
     return !(bad_a + bad_c);
 }
 
-void Proj_Update(FxParticle *fx) {
+void Proj_InitHoming(FxParticle *fx) {
     /* volatile: retail keeps this local on the stack and reloads it at each use. */
     volatile f32 yaw;
     Mtx mtx;

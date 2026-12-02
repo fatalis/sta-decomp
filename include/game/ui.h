@@ -324,11 +324,11 @@ char *DbMap_GetLocationName(s32 area);
 s32 ItemSort_GetEntry(s32 list, s32 *pos);
 s32 ItemSort_GetItem(s32 idx);
 char *DbChar_GetListName(s32 creature);
-void DbCharProc_Pos(s32 row, UiAnimDraw *draw, UiAnimList *list);
+void DbCharProc_Place(s32 row, UiAnimDraw *draw, UiAnimList *list);
 void DbChar_CalcStatBars(
         u16 *stats, u16 *damage, u16 *stats_diff, u16 *damage_diff, DbCharEntry *entry);
 char *DbItem_GetListName(s32 item);
-void DbItemProc_Pos(s32 row, UiAnimDraw *draw, UiAnimList *list);
+void DbItemProc_Place(s32 row, UiAnimDraw *draw, UiAnimList *list);
 void Option_LerpLayout(s32 row, UiAnimDraw *draw, UiAnimList *list);
 void Hud_Reset(MenuEvent *ev);
 char *DbItem_GetText(s32 item);

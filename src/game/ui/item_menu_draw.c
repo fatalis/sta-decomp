@@ -18,7 +18,7 @@ static void ItemMenu_DrawRing(f32 angle, s32 item);
 static void ItemMenu_UpdateSoulPot(MenuEvent *ev);
 static void ItemMenu_UpdateList(MenuEvent *ev);
 static void ItemMenu_BuildList(void);
-static void ItemMenuProc_Pos(s32 row, UiAnimDraw *draw, UiAnimList *list);
+static void ItemMenuProc_Place(s32 row, UiAnimDraw *draw, UiAnimList *list);
 static void ItemMenuProc_DrawInfo(UiSpriteDraw *spr, s32 elem_id, u32 mode, s32 item);
 /* Not in player.h: player.c calls it through an s32 prototype. */
 s16 Player_UseItem(s16);
@@ -263,7 +263,7 @@ void ItemMenu_Update(MenuEvent *ev) {
         draw = item_menu_list_draw;
         list.lookup = DbItem_GetName;
         list.pos = -3.0f;
-        list.place = ItemMenuProc_Pos;
+        list.place = ItemMenuProc_Place;
         list.elem_of = 0;
         list.step = 0;
         list.keys = item_menu_items;
@@ -578,7 +578,7 @@ s32 ItemMenu_IsAmmo(s32 item) {
     return 0;
 }
 
-static void ItemMenuProc_Pos(s32 row, UiAnimDraw *draw, UiAnimList *list) {
+static void ItemMenuProc_Place(s32 row, UiAnimDraw *draw, UiAnimList *list) {
     UiAnim *anim;
     f32 pos;
 

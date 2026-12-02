@@ -12,9 +12,9 @@ How sure the name is accurate and representative:
 | certainty | meaning | functions |
 | ---: | --- | ---: |
 | 3 | clear evidence in the function itself (file-path strings, SDK calls, an unambiguous body) | 176 |
-| 2 | well supported by its callees and callers, or by the game data its body reads | 961 |
+| 2 | well supported by its callees and callers, or by the game data its body reads | 970 |
 | 1 | subsystem clear, exact role guessed; or a purely mechanical name (`Enemy_Get5B4b5`) | 489 |
-| 0 | best guess from shape and callees | 597 |
+| 0 | best guess from shape and callees | 588 |
 
 Evidence is what this repository's code and the retail disc show. A name
 shared with another game's decompilation (King's Field IV) is not evidence on
@@ -1043,6 +1043,16 @@ A certainty change without a rename is logged the same way.
 | 2026-12-02 | `001EDCC0` | `Ending_HandleEvent` -> `DemoEnd_Update`, 0 -> 2 | menu 37's update handler, the pair of DemoEnd_Draw: stops the sound, plays STA_GO.ADX, fades to black, fades text 0x191 in, holds it 450 frames, fades it out, stops the stream and sets bit 1 of the event's unk_14 |
 | 2026-12-02 | `001B9360` | `MapObj_OpenFacingChest` -> `MapObj_SearchFacingCorpse`, 1 -> 1 | for the type-5 object the player faces: plays its motion 10 the first time, shows message 0xCA (help.txm 202, that it is dead) once it was emptied or its item cannot be obtained and 0xCC when it cannot be carried, else spawns its item at the object and returns it as Player_TryPickup's target; nothing opens |
 | 2026-12-02 | `0017DF20` | `MapCmd_MoveMapItem` -> `MapCmd_TestOrMoveItem`, 1 -> 2 | mode arg 0: 0 stores Save_TestItemBit(arg 1), the found bit the databook reads; 1 offsets map item arg 2 of area arg 1 (ItemObj_OffsetAll) by args 4, 9, 10 and sets it with ItemMdl_SetTransform, storing the result in arg 5 |
+| 2026-12-02 | `00147E90` | `Proj_Update` -> `Proj_InitHoming`, 0 -> 2 | the init of particle procedure 27 (fx_proc_table): ends the particle unless its owner is valid, takes the start yaw from the owner's bone param_vec.y, sets work.x from params[1] and runs one Proj_UpdateHoming step; Proj_UpdateHoming is the slot's update |
+| 2026-12-02 | `001475F0` | `Proj_AttachToBoneB` -> `Proj_InitAttachToBone`, 0 -> 2 | the init of particle procedure 28: the same body as its update Proj_AttachToBone (the particle placed at its node's sample point on the owner's bone params[0]) |
+| 2026-12-02 | `0014C0E0` | `FxProc_AttachRotatedB` -> `FxProc_InitAttachRotated`, 0 -> 2 | the init of particle procedure 10: the same body as its update FxProc_AttachRotated (the offset param_vec turned by the player's rotation matrix) |
+| 2026-12-02 | `00196CB0` | `DbCharProc_Pos` -> `DbCharProc_Place`, 0 -> 2 | the creature page list's place callback (UiAnimList.place), like DatabookProc_PlaceTab |
+| 2026-12-02 | `00198100` | `DbItemProc_Pos` -> `DbItemProc_Place`, 0 -> 2 | the item page list's place callback (UiAnimList.place), like DatabookProc_PlaceTab |
+| 2026-12-02 | `00199110` | `DbMapProc_Pos` -> `DbMapProc_Place`, 0 -> 2 | the map page list's place callback (UiAnimList.place), like DatabookProc_PlaceTab |
+| 2026-12-02 | `0019A6A0` | `EquipProc_Pos` -> `EquipProc_Place`, 0 -> 2 | the equipment menu list's place callback (UiAnimList.place), like DatabookProc_PlaceTab |
+| 2026-12-02 | `0019DE90` | `ItemMenuProc_Pos` -> `ItemMenuProc_Place`, 0 -> 2 | the item menu list's place callback (UiAnimList.place), like DatabookProc_PlaceTab |
+| 2026-12-02 | `001A2FF0` | `ShopProc_Pos` -> `ShopProc_Place`, 0 -> 2 | the shop lists' place callback (UiAnimList.place), like DatabookProc_PlaceTab |
+| 2026-12-02 | `001A3500` | `MerchantProc_Pos` -> `MerchantProc_Place`, 2 -> 2 | the merchant menu list's place callback (UiAnimList.place): the entry's position against the scroll position |
 
 ## Functions
 
@@ -1557,10 +1567,10 @@ A certainty change without a rename is logged the same way.
 | `001472A0` | Proj_FindBestTarget | 0 |  |
 | `00147450` | Proj_FindNearestEnemy | 0 |  |
 | `00147510` | Proj_AttachToBone | 0 |  |
-| `001475F0` | Proj_AttachToBoneB | 0 |  |
+| `001475F0` | Proj_InitAttachToBone | 2 | the init of particle procedure 28: the same body as its update Proj_AttachToBone (the particle placed at its node's sample point on the owner's bone params[0]) |
 | `001476D0` | Proj_ReleaseEffect | 0 |  |
 | `00147710` | Proj_UpdateHoming | 0 |  |
-| `00147E90` | Proj_Update | 0 |  |
+| `00147E90` | Proj_InitHoming | 2 | the init of particle procedure 27 (fx_proc_table): ends the particle unless its owner is valid, takes the start yaw from the owner's bone param_vec.y, sets work.x from params[1] and runs one Proj_UpdateHoming step; Proj_UpdateHoming is the slot's update |
 | `00148120` | FxProc_Tumble | 1 | adds gravity (+980 on y) and two forces off the particle's axes to its velocity, moves it and turns its matrix about x by a rate from its tilt; proc 26's update |
 | `001484D0` | FxProc_InitTumble | 1 | proc 26's init: picks FxProc_Tumble's three coefficients in unk_B0 from the parameters with random spread, and optionally a random orientation |
 | `001489B0` | FxProc_AimAtEnemyById | 2 | proc 25's init: finds the actor whose id is parameter 0, stores its Enemy_GetAreaSpawnId and turns the particle's matrix toward it |
@@ -1590,7 +1600,7 @@ A certainty change without a rename is logged the same way.
 | `0014BE70` | FxProc_SpawnOnLanding | 2 | ends the particle once it is below the ground point FxProc_FindGround stored and spawns effect parameter 0 there |
 | `0014BF60` | FxProc_FindGround | 2 | proc 11's init: line-tests down from the particle and stores the ground point and whether there is one in unk_B0; it does not move the particle |
 | `0014C060` | FxProc_AttachRotated | 0 |  |
-| `0014C0E0` | FxProc_AttachRotatedB | 0 |  |
+| `0014C0E0` | FxProc_InitAttachRotated | 2 | the init of particle procedure 10: the same body as its update FxProc_AttachRotated (the offset param_vec turned by the player's rotation matrix) |
 | `0014C160` | FxProc_RandomWander | 0 |  |
 | `0014C6F0` | FxProc_FadeByDistance | 2 | sets the particle's alpha from its distance to the player between two ranges; nothing is scaled |
 | `0014C870` | FxProc_InitFadeByDistance | 2 | proc 8's init: sets the bit that makes Fx_UpdateParticle rebuild the colour every frame, for FxProc_FadeByDistance |
@@ -2344,7 +2354,7 @@ A certainty change without a rename is logged the same way.
 | `00196930` | DbChar_UpdateWrap | 0 |  |
 | `00196940` | DbChar_Update | 0 |  |
 | `00196C50` | DbChar_GetListName | 1 |  |
-| `00196CB0` | DbCharProc_Pos | 0 |  |
+| `00196CB0` | DbCharProc_Place | 2 | the creature page list's place callback (UiAnimList.place), like DatabookProc_PlaceTab |
 | `00196D10` | DbChar_CalcStatBars | 0 |  |
 | `00196E20` | DbItem_Draw | 0 |  |
 | `00196F90` | DbItem_DrawStats | 0 |  |
@@ -2355,7 +2365,7 @@ A certainty change without a rename is logged the same way.
 | `00197DD0` | DbItem_SetupList | 2 | computes the share of the items (ids from 100) the player has found (Save_TestItemBit, the "%d %" the info proc prints) and sets up the list animation of the current category |
 | `00197F30` | DbItem_GetListName | 1 |  |
 | `00197F90` | DbItem_BuildList | 2 | fills the item list of a category (equipment slot 0-8 by ItemDefinition category and type, 9 consumables, in itemsort.tbl order) with each found item's id or -1; it loads no entry |
-| `00198100` | DbItemProc_Pos | 0 |  |
+| `00198100` | DbItemProc_Place | 2 | the item page list's place callback (UiAnimList.place), like DatabookProc_PlaceTab |
 | `00198160` | DbMap_Draw | 0 |  |
 | `001982A0` | DbMap_DrawRing | 0 |  |
 | `00198570` | DbMapProc_DrawInfo | 1 |  |
@@ -2364,7 +2374,7 @@ A certainty change without a rename is logged the same way.
 | `00198D80` | DbMap_SetupList | 2 | computes the share of the areas visited (MapState_IsVisited over each area's ten maps, the "%d %" the info proc prints) and sets up the area list animation |
 | `00198F30` | DbMap_GetListName | 1 |  |
 | `00199000` | DbMap_BuildList | 1 |  |
-| `00199110` | DbMapProc_Pos | 0 |  |
+| `00199110` | DbMapProc_Place | 2 | the map page list's place callback (UiAnimList.place), like DatabookProc_PlaceTab |
 | `00199170` | Equip_Reset | 0 |  |
 | `00199190` | Equip_Draw | 0 |  |
 | `00199260` | Equip_DrawStatus | 0 |  |
@@ -2374,7 +2384,7 @@ A certainty change without a rename is logged the same way.
 | `0019A1D0` | Equip_BuildList | 0 |  |
 | `0019A370` | Equip_CalcStatBars | 0 |  |
 | `0019A500` | Player_CalcStats | 0 |  |
-| `0019A6A0` | EquipProc_Pos | 0 |  |
+| `0019A6A0` | EquipProc_Place | 2 | the equipment menu list's place callback (UiAnimList.place), like DatabookProc_PlaceTab |
 | `0019A790` | Hud_IsWorldActive | 2 | returns hud_world_active, which Hud_Update sets while the HUD menu idles (event 0x16) and clears whenever it switches to another menu (pausing the sound channels); after Hud_Reset, whether the HUD menu 0x12 is current; game_main updates and draws the world only while it is set, and Game_IsPaused is its negation |
 | `0019A7E0` | Hud_Reset | 0 |  |
 | `0019A840` | Hud_ClearPipFades | 2 | zeroes the fade alpha of the 64 attack and 64 magic gauge pips Hud_DrawStatus steps; there is no timer |
@@ -2398,7 +2408,7 @@ A certainty change without a rename is logged the same way.
 | `0019DA70` | ItemMenu_UpdateList | 2 | the item list's input: up and down move the cursor, OK on a Soul Pot (items 2 and 80) opens the stat distribution with 5 or 20 points, on another item uses it (Player_UseItem) and returns to the game, cancel goes back to the pause menu |
 | `0019DCF0` | ItemMenu_BuildList | 1 |  |
 | `0019DE30` | ItemMenu_IsAmmo | 2 | tests an item for category 0 with use type 5, ammunition (GAME.md; the item list shows its rounds loaded as "(+%d)"); the equipment screen leaves those out |
-| `0019DE90` | ItemMenuProc_Pos | 0 |  |
+| `0019DE90` | ItemMenuProc_Place | 2 | the item menu list's place callback (UiAnimList.place), like DatabookProc_PlaceTab |
 | `0019DF80` | PauseMenu_Reset | 2 | sets pause_menu_state.cursor to 0; Menu_Open calls it with the other screens' resets (Hud_Reset, GameOver_Reset, Equip_Reset); it touches no item menu state |
 | `0019DF90` | Status_Draw | 0 |  |
 | `0019E090` | Status_DrawStats | 0 |  |
@@ -2435,12 +2445,12 @@ A certainty change without a rename is logged the same way.
 | `001A2DE0` | Shop_ClearNewMarksIfShown | 2 | when the buy page marked the items just stocked (ShopList flag b6), clears the mark table and turns each StockEntry.state 3 (just stocked) into 1 (shown); the storage screen calls it when the merchant is left; it touches no price |
 | `001A2EA0` | Shop_ClearNewMarks | 2 | clears the mark table and turns each StockEntry.state 3 (just stocked) into 1 (shown), unconditionally; called right after Shop_ClearNewMarksIfShown; it computes no price |
 | `001A2F20` | Shop_LoadIcons | 0 |  |
-| `001A2FF0` | ShopProc_Pos | 0 |  |
+| `001A2FF0` | ShopProc_Place | 2 | the shop lists' place callback (UiAnimList.place), like DatabookProc_PlaceTab |
 | `001A30E0` | Merchant_Draw | 2 | menu 0x1F's draw handler: the merchant menu (labels BUY ITEM, SELL ITEM, PUT ITEM, DRAW ITEM, help text 0x8C + cursor) and the status rings |
 | `001A31E0` | Merchant_DrawStatus | 2 | draws the stat, HP/MP and weight rings and the frame of the merchant menu |
 | `001A32A0` | Merchant_Update | 2 | menu 0x1F's update handler: sets up the entry list on event 0x19, then handles input (Merchant_HandleInput) on 0x16; it does more than open |
 | `001A3380` | Merchant_HandleInput | 2 | moves the merchant menu's cursor over its four entries (BUY, SELL, PUT, DRAW ITEM) and opens the shop screen (menu 0x22) at page cursor + 1, or closes back to the HUD |
-| `001A3500` | MerchantProc_Pos | 2 | the merchant menu list's place callback (UiAnimList.place): the entry's position against the scroll position |
+| `001A3500` | MerchantProc_Place | 2 | the merchant menu list's place callback (UiAnimList.place): the entry's position against the scroll position |
 | `001A3560` | Merchant_GetLabel | 2 | returns the label string of merchant menu entry i (merchant_menu_labels: BUY, SELL, PUT, DRAW ITEM), the list's lookup callback |
 | `001A35A0` | Title_DrawCardCheck | 2 | the draw handler of menu 1, the card check at boot (Title_UpdateCardCheck); it draws nothing |
 | `001A35B0` | Title_UpdateCardCheck | 2 | the update handler of menu 1, the card check at boot (game_menu starts at 1): reads both ports' card kinds and scans them (Title_ScanCard), picks the port with the options file, opens help.txm 125 / 131 / 132 / 135 "start without saving?" when no card can take a save, then opens menu 3; it loads no game |

@@ -29,7 +29,7 @@ char *DbChar_GetListName(s32 creature) {
     return "\201H\201H\201H\201H"; /* ？？？？ */
 }
 
-void DbCharProc_Pos(s32 row, UiAnimDraw *draw, UiAnimList *list) {
+void DbCharProc_Place(s32 row, UiAnimDraw *draw, UiAnimList *list) {
     UiAnim *anim;
 
     UiAnim_Get(0, &anim);
@@ -296,7 +296,7 @@ void DbItem_Update(MenuEvent *ev) {
             draw = dbitem_list_draw;
             list.lookup = DbItem_GetListName;
             list.pos = -3.0f;
-            list.place = DbItemProc_Pos;
+            list.place = DbItemProc_Place;
             list.elem_of = 0;
             list.step = 0;
             list.keys = dbitem_ids;

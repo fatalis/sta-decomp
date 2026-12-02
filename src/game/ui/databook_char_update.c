@@ -181,7 +181,7 @@ static void DbChar_Update(MenuEvent *ev) {
         list.keys = dbchar_ids;
         list.lookup = DbChar_GetListName;
         list.pos = -3.0f;
-        list.place = DbCharProc_Pos;
+        list.place = DbCharProc_Place;
         list.elem_of = 0;
         list.step = 0;
         list.count = dbchar_count;

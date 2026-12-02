@@ -12,7 +12,7 @@ static void DbMap_Update(MenuEvent *ev);
 static void DbMap_SetupList(void);
 static s8 *DbMap_GetListName(s32 area);
 static void DbMap_BuildList(void);
-static void DbMapProc_Pos(s32 row, UiAnimDraw *draw, UiAnimList *list);
+static void DbMapProc_Place(s32 row, UiAnimDraw *draw, UiAnimList *list);
 
 DbMapPage dbmap_page;
 UiElem dbmap_window;
@@ -47,7 +47,7 @@ void DbItem_SetupList(void) {
         draw = dbitem_list_draw;
         list.lookup = DbItem_GetListName;
         list.pos = -3.0f;
-        list.place = DbItemProc_Pos;
+        list.place = DbItemProc_Place;
         list.elem_of = 0;
         list.step = 0;
         list.keys = dbitem_ids;
@@ -101,7 +101,7 @@ void DbItem_BuildList(s32 category) {
     }
 }
 
-void DbItemProc_Pos(s32 row, UiAnimDraw *draw, UiAnimList *list) {
+void DbItemProc_Place(s32 row, UiAnimDraw *draw, UiAnimList *list) {
     UiAnim *anim;
 
     UiAnim_Get(0, &anim);
@@ -372,7 +372,7 @@ static void DbMap_SetupList(void) {
         list.keys = dbmap_areas;
         list.lookup = DbMap_GetListName;
         list.pos = -3.0f;
-        list.place = DbMapProc_Pos;
+        list.place = DbMapProc_Place;
         list.elem_of = 0;
         list.step = 0;
         list.count = dbmap_count;
@@ -429,7 +429,7 @@ static void DbMap_BuildList(void) {
     }
 }
 
-static void DbMapProc_Pos(s32 row, UiAnimDraw *draw, UiAnimList *list) {
+static void DbMapProc_Place(s32 row, UiAnimDraw *draw, UiAnimList *list) {
     UiAnim *anim;
 
     UiAnim_Get(0, &anim);

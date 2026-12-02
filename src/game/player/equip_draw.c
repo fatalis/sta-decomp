@@ -15,7 +15,7 @@ UiAnimDraw equip_list_draw = { 0, 5, 0, equip_list_keys, 7, -3.0f, 0, 0 };
 static void Equip_DrawStatus(MenuEvent *ev, f32 fade);
 static void Equip_Update(MenuEvent *ev);
 static void Equip_BuildList(s32 slot);
-static void EquipProc_Pos(s32 i, UiAnimDraw *draw, UiAnimList *list);
+static void EquipProc_Place(s32 i, UiAnimDraw *draw, UiAnimList *list);
 
 EquipMenuState equip_menu;
 u8 equip_draw_bss_004A1A50[0xe70];
@@ -136,7 +136,7 @@ static inline void Equip_OpenListInline(void) {
     draw = equip_list_draw;
     list.lookup = DbItem_GetName;
     list.pos = -3.0f;
-    list.place = EquipProc_Pos;
+    list.place = EquipProc_Place;
     list.elem_of = 0;
     list.step = 0;
     list.keys = (s32 *)((s32 **)equip_menu_items);
@@ -203,7 +203,7 @@ static inline void Equip_ToggleList(MenuEvent *ev, s32 visible) {
         draw = equip_list_draw;
         list.lookup = DbItem_GetName;
         list.pos = -3.0f;
-        list.place = EquipProc_Pos;
+        list.place = EquipProc_Place;
         list.elem_of = 0;
         list.step = 0;
         list.keys = (s32 *)equip_menu_items;
@@ -443,7 +443,7 @@ void Player_CalcStats(u16 *stats, u16 *attack, s32 *weight, s32 *hp_max, s32 *mp
     *mp_max = Stats_CalcMaxMp(stats);
 }
 
-static void EquipProc_Pos(s32 i, UiAnimDraw *draw, UiAnimList *list) {
+static void EquipProc_Place(s32 i, UiAnimDraw *draw, UiAnimList *list) {
     UiAnim *anim;
 
     UiAnim_Get(equip_menu_slot, &anim);

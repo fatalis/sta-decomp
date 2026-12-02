@@ -22,7 +22,7 @@ FxProc fx_proc_table[29] = { { FxProc_ClearState, FxProc_NopC, FxProc_NopA },
     { FxProc_RandomJitter, FxProc_NopC, FxProc_NopA },
     { FxProc_InitFadeByDistance, FxProc_FadeByDistance, FxProc_NopA },
     { FxProc_RandomWander, FxProc_NopC, FxProc_NopA },
-    { FxProc_AttachRotatedB, FxProc_AttachRotated, FxProc_NopA },
+    { FxProc_InitAttachRotated, FxProc_AttachRotated, FxProc_NopA },
     { FxProc_FindGround, FxProc_SpawnOnLanding, FxProc_NopA },
     { FxProc_InitHomeOnEnemy, FxProc_HomeOnEnemy, FxProc_NopA },
     { FxProc_InitBeam, FxProc_UpdateBeam, FxProc_ReleaseChild },
@@ -39,10 +39,10 @@ FxProc fx_proc_table[29] = { { FxProc_ClearState, FxProc_NopC, FxProc_NopA },
     { FxProc_ClearState, FxProc_SpawnEffectDelayed, FxProc_NopA },
     { FxProc_AimAtEnemyById, FxProc_NopC, FxProc_NopA },
     { FxProc_InitTumble, FxProc_Tumble, FxProc_NopA },
-    { Proj_Update, Proj_UpdateHoming, Proj_ReleaseEffect },
-    { Proj_AttachToBoneB, Proj_AttachToBone, FxProc_NopA } };
+    { Proj_InitHoming, Proj_UpdateHoming, Proj_ReleaseEffect },
+    { Proj_InitAttachToBone, Proj_AttachToBone, FxProc_NopA } };
 
-Vec fx_orient_gravity = { 0.0f, 980.0f };
+Vec fx_tumble_gravity = { 0.0f, 980.0f };
 
 void FxProc_Tumble(FxParticle *part, f32 dt) {
     Vec dir;
@@ -70,7 +70,7 @@ void FxProc_Tumble(FxParticle *part, f32 dt) {
     level_k = 18.849556f * *(volatile f32 *)&part->work.y;
     lift_k = part->work.x;
     sceVu0Normalize(&dir, &part->vel);
-    gravity = fx_orient_gravity;
+    gravity = fx_tumble_gravity;
     sceVu0ScaleVector(&gravity_step, &gravity, dt);
     len = speed + sqrtf(sceVu0InnerProduct(&gravity_step, &gravity_step));
     dot = sceVu0InnerProduct(&dir, &part->m.m[1]);
@@ -1210,7 +1210,7 @@ void FxProc_AttachRotated(FxParticle *part, f32 dt) {
     sceVu0CopyVector(&part->m.m[3], &vec_origin);
 }
 
-void FxProc_AttachRotatedB(FxParticle *part) {
+void FxProc_InitAttachRotated(FxParticle *part) {
     f32 rot[4][4];
     f32 offset[4];
 

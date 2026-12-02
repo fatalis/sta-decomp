@@ -6,7 +6,7 @@ s32 merchant_cursor[0x4];
 
 static void Merchant_DrawStatus(MenuEvent *ev, f32 slide);
 static void Merchant_HandleInput(MenuEvent *ev);
-static void MerchantProc_Pos(s32 idx, UiAnimDraw *draw, UiAnimList *list);
+static void MerchantProc_Place(s32 idx, UiAnimDraw *draw, UiAnimList *list);
 
 void Merchant_Draw(MenuEvent *ev) {
     UiColor col;
@@ -61,7 +61,7 @@ void Merchant_Update(MenuEvent *ev) {
         list.count = 4;
         list.lookup = Merchant_GetLabel;
         list.pos = -3.0f;
-        list.place = MerchantProc_Pos;
+        list.place = MerchantProc_Place;
         list.elem_of = 0;
         list.step = 0;
         UiAnim_Set(0, &draw, &list);
@@ -118,7 +118,7 @@ static void Merchant_HandleInput(MenuEvent *ev) {
     ev->buttons = 0;
 }
 
-static void MerchantProc_Pos(s32 idx, UiAnimDraw *draw, UiAnimList *list) {
+static void MerchantProc_Place(s32 idx, UiAnimDraw *draw, UiAnimList *list) {
     UiAnim *anim;
 
     UiAnim_Get(0, &anim);

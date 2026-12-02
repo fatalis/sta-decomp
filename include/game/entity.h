@@ -16,7 +16,7 @@ void Actor_UpdateAllVisibility(void);
 s32 Enemy_TurnTowardTarget(Actor *actor, f32 rate);
 void Proj_AttachToBone(FxParticle *fx, f32 dt);
 void Proj_UpdateHoming(FxParticle *fx, f32 dt);
-void Proj_Update(FxParticle *fx);
+void Proj_InitHoming(FxParticle *fx);
 u8 Actor_CanTarget(FxInstance *fx, Actor *target);
 s32 Actor_GetBoneWorldMatrix(Actor *actor, u8 idx, Mtx *out);
 MdlBone *Actor_GetBone(Actor *actor, u32 idx_in);
@@ -61,7 +61,7 @@ Actor *Proj_FindBestTarget(
 Actor *Proj_FindNearestEnemy(Vec *pos, f32 max_dist);
 Actor *Proj_FindEnemyInCone(Vec *pos, Vec *dir, s32 check_line_of_sight, f32 max_distance,
         f32 pitch_span, f32 yaw_span);
-void Proj_AttachToBoneB(FxParticle *fx);
+void Proj_InitAttachToBone(FxParticle *fx);
 void Proj_ReleaseEffect(FxParticle *fx);
 f32 Vec_Distance(Vec *a, Vec *b);
 void Actor_UpdateCollision(Actor *actor, f32 dt, s32 skip);

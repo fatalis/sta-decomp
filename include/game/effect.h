@@ -53,7 +53,7 @@ extern LightTexCache light_tex_cache;
 void FxProc_PlaceAheadOfPlayer(FxParticle *part);
 void FxProc_PlaceAtBestTarget(FxParticle *part);
 void FxProc_PlaceAtEnemyOnGround(FxParticle *part);
-void FxProc_AttachRotatedB(FxParticle *part);
+void FxProc_InitAttachRotated(FxParticle *part);
 void FxProc_AttachRotated(FxParticle *part, f32 dt);
 void FxProc_ChaseEnemy(FxParticle *part, f32 dt);
 void FxProc_DropToGround(FxParticle *part, f32 dt);

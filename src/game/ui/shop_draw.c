@@ -12,7 +12,7 @@ static void Shop_DrawStatus(MenuEvent *ev, f32 angle);
 static void Shop_UpdateList(MenuEvent *ev);
 static void Shop_BuildList(s32 category, s32 source);
 static void Shop_LoadIcons(u32 page);
-static void ShopProc_Pos(s32 row, UiAnimDraw *draw, UiAnimList *list);
+static void ShopProc_Place(s32 row, UiAnimDraw *draw, UiAnimList *list);
 
 ShopList shop_list;
 s32 shop_new_marks[0x400];
@@ -261,7 +261,7 @@ static inline void Shop_ShowListCountInline(s32 count) {
     list.lookup = DbItem_GetName;
     list.count = count;
     list.pos = -3.0f;
-    list.place = ShopProc_Pos;
+    list.place = ShopProc_Place;
     list.elem_of = 0;
     list.step = 0;
     list.keys = shop_items;
@@ -278,7 +278,7 @@ static inline void Shop_ShowListInline(void) {
     draw = shop_list_draw;
     list.lookup = DbItem_GetName;
     list.pos = -3.0f;
-    list.place = ShopProc_Pos;
+    list.place = ShopProc_Place;
     list.elem_of = 0;
     list.step = 0;
     list.keys = shop_items;
@@ -587,7 +587,7 @@ static void Shop_LoadIcons(u32 page) {
     }
 }
 
-static void ShopProc_Pos(s32 row, UiAnimDraw *draw, UiAnimList *list) {
+static void ShopProc_Place(s32 row, UiAnimDraw *draw, UiAnimList *list) {
     UiAnim *info;
 
     UiAnim_Get(shop_category, &info);
