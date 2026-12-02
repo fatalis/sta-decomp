@@ -12,10 +12,6 @@
 #include "sdk/libvu0.h"
 
 typedef struct {
-    f32 m[4][4];
-} Float16;
-
-typedef struct {
     s32 r[5];
 } R5;
 
@@ -27,10 +23,6 @@ typedef union {
         u8 f3;
     } s;
 } K;
-
-typedef struct {
-    u8 m[0x40];
-} MtxB;
 
 extern const f32 fx_proc_rodata_001FB738[0x2];
 
@@ -582,7 +574,7 @@ void FxProc_AimAlongGround(FxParticle *o) {
     f32 ang;
     s32 res[4];
     f32 v[4];
-    Float16 m;
+    Mtx m;
     f32 a[4];
     f32 b[4];
     f32 w[4];
@@ -1364,7 +1356,7 @@ void FxProc_InitSeekCone(FxParticle *o) {
     Vec a0;
     Vec v90;
     Vec v80;
-    MtxB m;
+    Mtx m;
     Actor *p;
     u16 id;
     f32 t;
