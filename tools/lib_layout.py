@@ -187,7 +187,7 @@ class Obj:
 
 
 def load_symbols(generated=True):
-    """symbol_addrs.txt (and, with `generated`, tools/carve.py's
+    """symbol_addrs.txt (and, with `generated`,
     symbol_addrs.carve.txt) as (name -> addr, addr -> name)."""
     n2a, a2n = {}, {}
     files = ["config/symbol_addrs.txt"] + (["config/symbol_addrs.carve.txt"] if generated else [])

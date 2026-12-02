@@ -6,8 +6,8 @@
 #
 # The compiler follows where the code came from:
 #   src/sce/libc|libm|libgcc   ee-gcc 2.96-ee-001003-1 -O2 -G 0 -fno-builtin,
-#                              SCE ee-as 2.10 (find_lib_matches: 69 of ICO's
-#                              91 libc functions match under 2.96, 12 under 2.9)
+#                              SCE ee-as 2.10 (69 of ICO's 91 libc functions
+#                              match under 2.96, 12 under 2.9)
 #   src/sce/*                  Sony SDK 2.5 archives: ee-gcc 2.9-ee-991111-01
 #                              -O2 -G 0, SCE ee-as 2.10 (286 of 301 libkernl
 #                              functions match under 2.9, 168 under 2.96)
@@ -18,8 +18,8 @@
 #   everything else (the game) Metrowerks CodeWarrior mwccps2 3.0 beta -O4,p,
 #                              run under wibo
 #
-# tools/probe_compiler.py settles the game's compilers: its probes match
-# under mwccps2 3.0b38, 3.0b50 and 3.0b52 at -O4,p only (b50 and b52 emit
+# The game's code matches under mwccps2 3.0b38, 3.0b50 and 3.0b52 at -O4,p
+# only (b50 and b52 emit
 # identical code on everything tried), and the gcc modules under ee-gcc 2.96
 # with -fno-strict-aliasing only. b52 is the default. b38 emits a trapping
 # addi for a switch range check with a nonzero lowest case (b50/b52: addiu)
