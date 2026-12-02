@@ -544,7 +544,7 @@ s32 Timer_GetTicks(void);
 
 extern volatile s32 timer_intr_count; /* timer 0 interrupts since the last Timer_Update */
 extern s32 timer_total_ticks;
-extern s32 timer_init_sbss_00202024;
+extern s32 timer_sbss_00202024;
 
 void Timer_Update(void);
 void func_00100000(void);

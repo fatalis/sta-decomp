@@ -295,18 +295,12 @@ segments:
       - [0x0470F0, c, game/map/map_line]
       - [0x0472A0, c, game/entity/projectile_target]
       - [0x048120, c, game/effect/fx_proc]
-      - [0x04DA70, c, game/core/res_lz]
-      - [0x04DAA0, c, game/core/res_task]
-      - [0x04DB60, c, game/core/res_init]
-      - [0x04DC00, c, game/core/resource]
+      - [0x04DA70, c, game/core/resource]
       - [0x04DCD0, c, game/core/stam_chunk]
       - [0x04DDE0, c, game/collision/collision_vs]
-      - [0x04E680, c, game/collision/coll_sphere_vs_mesh]
       - [0x04EC00, c, game/collision/collision_sphere]
       - [0x04FA30, c, game/collision/coll_ray_vs_model]
       - [0x050020, c, game/collision/collision]
-      - [0x051B20, c, game/collision/segment]
-      - [0x051E50, c, game/collision/coll_sweep_segments_init]
       - [0x0520E0, c, game/collision/collision_test]
       - [0x0531A0, c, game/core/pool_list]
       - [0x053740, c, game/gfx/gs_packet_begin]
@@ -315,8 +309,7 @@ segments:
       - [0x056AF0, c, game/gfx/screen_fx_flash]
       - [0x057320, c, game/gfx/screen_fx]
       - [0x059970, c, game/gfx/screen_fx_update]
-      - [0x059D10, c, game/core/file_hash]
-      - [0x059DD0, c, game/core/archive]
+      - [0x059D10, c, game/core/archive]
       - [0x05A080, c, game/core/file]
       - [0x05B110, c, game/gfx/light]
       - [0x05BDE0, c, game/gfx/point_light]
@@ -374,13 +367,11 @@ segments:
       - [0x0777C0, c, game/gfx/tex_resident]
       - [0x077AF0, c, game/gfx/texture_hash]
       - [0x0781A0, c, game/gfx/vram_init]
-      - [0x078760, c, game/core/timer_ticks]
-      - [0x0787C0, c, game/core/timer_init]
+      - [0x078760, c, game/core/timer]
       - [0x078870, c, game/gfx/display]
       - [0x078910, c, game/gfx/vram_clear]
       - [0x0789E0, c, game/core/dma]
-      - [0x078DD0, c, game/core/lz_stream]
-      - [0x079040, c, game/core/lz_decompress]
+      - [0x078DD0, c, game/core/lz]
       - [0x079DB0, c, game/script/map_command]
       - [0x07ECD0, c, game/script/map_command_message]
       - [0x07ED20, c, game/script/map_command_map_message]
@@ -539,9 +530,7 @@ segments:
       - [0x0DC900, c, game/ui/press_start]
       - [0x0DD700, c, game/ui/shop_menu]
       - [0x0DF670, c, game/core/play_time]
-      - [0x0DFCB0, c, game/core/task_control]
-      - [0x0E02C0, c, game/core/task_request]
-      - [0x0E03C0, c, game/core/task]
+      - [0x0DFCB0, c, game/core/task]
       - [0x0E0C10, c, game/gfx/glow_fx]
       - [0x0E1250, c, game/core/image_loader]
       - [0x0E19A0, c, game/sound/map_se_load]
@@ -625,7 +614,6 @@ segments:
       - [0x0E8500, c, game/save/save_system_update]
       - [0x0E8710, c, game/core/movie_file]
       - [0x0E88C0, c, game/core/movie]
-      - [0x0ED5D0, c, game/core/movie_params]
       - [0x0ED620, c, game/core/map_sheet]
       - [0x0ED850, c, game/ui/demo_screens]
       - [0x0EDE80, .data, sce/libgraph/graph001]
@@ -664,7 +652,7 @@ segments:
       - [0x0F1C10, .data, game/entity/actor]
       - [0x0F1C90, .data, game/enemy/enemy_script]
       - [0x0F1E60, .data, game/effect/fx_proc]
-      - [0x0F2010, .data, game/core/res_init]
+      - [0x0F2010, .data, game/core/resource]
       - [0x0F2020, .data, game/collision/collision_test]
       - [0x0F2040, .data, game/gfx/screen_fx]
       - [0x0F2060, .data, game/gfx/light_default]
@@ -842,7 +830,7 @@ segments:
       - [0x101CB4, .sdata, game/gfx/texture_hash]
       - [0x101CB8, .sdata, game/effect/sfx_tag]
       - [0x101CBC, .sdata, game/model/alpha_test_refs]
-      - [0x101CC0, .sdata, game/core/timer_init]
+      - [0x101CC0, .sdata, game/core/timer]
       - [0x101CC8, .sdata, game/ui/ui_anim]
       - [0x101CD0, .sdata, game/ui/ui_scroll]
       - [0x101CD4, .sdata, game/ui/ui_draw]
@@ -882,8 +870,8 @@ segments:
       - { start: 0x101E80, type: .sbss, vram: 0x00201F10, name: game/enemy/enemy_ai }
       - { start: 0x101E80, type: .sbss, vram: 0x00201F14, name: game/entity/actors }
       - { start: 0x101E80, type: .sbss, vram: 0x00201F18, name: game/enemy/enemy_global }
-      - { start: 0x101E80, type: .sbss, vram: 0x00201F20, name: game/core/res_task }
-      - { start: 0x101E80, type: .sbss, vram: 0x00201F24, name: game/collision/coll_sweep_segments_init }
+      - { start: 0x101E80, type: .sbss, vram: 0x00201F20, name: game/core/resource }
+      - { start: 0x101E80, type: .sbss, vram: 0x00201F24, name: game/collision/collision }
       - { start: 0x101E80, type: .sbss, vram: 0x00201F28, name: game/gfx/gs_packet }
       - { start: 0x101E80, type: .sbss, vram: 0x00201F78, name: game/gfx/screen_fx }
       - { start: 0x101E80, type: .sbss, vram: 0x00201F80, name: game/core/file }
@@ -896,8 +884,8 @@ segments:
       - { start: 0x101E80, type: .sbss, vram: 0x00201FEC, name: game/model/model }
       - { start: 0x101E80, type: .sbss, vram: 0x0020200C, name: game/gfx/texture }
       - { start: 0x101E80, type: .sbss, vram: 0x00202018, name: game/gfx/tex_resident }
-      - { start: 0x101E80, type: .sbss, vram: 0x0020201C, name: game/core/timer_init }
-      - { start: 0x101E80, type: .sbss, vram: 0x00202028, name: game/core/lz_decompress }
+      - { start: 0x101E80, type: .sbss, vram: 0x0020201C, name: game/core/timer }
+      - { start: 0x101E80, type: .sbss, vram: 0x00202028, name: game/core/lz }
       - { start: 0x101E80, type: .sbss, vram: 0x00202030, name: game/script/map_command }
       - { start: 0x101E80, type: .sbss, vram: 0x0020203C, name: game/ui/ui_anim }
       - { start: 0x101E80, type: .sbss, vram: 0x00202060, name: game/ui/font_draw }
@@ -974,9 +962,7 @@ segments:
       - { start: 0x101E80, type: .bss, vram: 0x002704D0, name: game/entity/actor }
       - { start: 0x101E80, type: .bss, vram: 0x00270550, name: game/player/player_pos }
       - { start: 0x101E80, type: .bss, vram: 0x00270560, name: game/math/cos_table_lookup }
-      - { start: 0x101E80, type: .bss, vram: 0x00270F40, name: game/core/load_buf }
-      - { start: 0x101E80, type: .bss, vram: 0x002F0F40, name: game/core/res_task }
-      - { start: 0x101E80, type: .bss, vram: 0x002F0F60, name: game/core/res_init }
+      - { start: 0x101E80, type: .bss, vram: 0x00270F40, name: game/core/resource }
       - { start: 0x101E80, type: .bss, vram: 0x002F1120, name: game/gfx/gs_packet }
       - { start: 0x101E80, type: .bss, vram: 0x002F19B0, name: game/gfx/screen_fx }
       - { start: 0x101E80, type: .bss, vram: 0x002F20C0, name: game/core/file }
@@ -999,7 +985,7 @@ segments:
       - { start: 0x101E80, type: .bss, vram: 0x00437DC0, name: game/gfx/texture_anim }
       - { start: 0x101E80, type: .bss, vram: 0x00438A10, name: game/gfx/texture }
       - { start: 0x101E80, type: .bss, vram: 0x00483100, name: game/core/dma }
-      - { start: 0x101E80, type: .bss, vram: 0x00486100, name: game/core/lz_decompress }
+      - { start: 0x101E80, type: .bss, vram: 0x00486100, name: game/core/lz }
       - { start: 0x101E80, type: .bss, vram: 0x00486980, name: game/ui/ui_anim }
       - { start: 0x101E80, type: .bss, vram: 0x004870B0, name: game/ui/font_draw }
       - { start: 0x101E80, type: .bss, vram: 0x0048C4B0, name: game/ui/ui_draw }
