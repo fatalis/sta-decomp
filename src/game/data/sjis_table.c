@@ -1,8 +1,5 @@
 #include "common.h"
 
-/* rodata_001FE994: the game's data at 0x001FE994..., one object per label. */
-/* used by: save_system_step */
-
 const s32 gfx_upload_rodata_001FE994[0xb73] __attribute__((aligned(4))) = { 0, 0x30013000,
     -0xf3cffe, 0x30fbff0e, -0xe400e6, -0xfe00e1, 0x309c309b, -0xbfff4c, -0xc1ff58, -0xc0001d,
     0x30fe30fd, 0x309e309d, 0x4edd3003, 0x30063005, 0x30fc3007, 0x20102015, -0xc300f1, 0x2225ff5e,

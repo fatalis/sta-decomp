@@ -1,9 +1,5 @@
 #include "game/ee.h"
 
-/* data_001F3AC8: the game's data at 0x001F3AC8..., one object per label. */
-/* used by: credits_interp_color, credits_interp_rect, gfx_upload, shop_menu,
-   text_001E5B18.s */
-
 extern u8 gfx_upload_rodata_001FE994[];
 
 s32 gfx_upload_data_001F4B80[0xf40] = { 0x10000001, 0, 0x1000404, 0x20000000, 0, 0x5000000,
