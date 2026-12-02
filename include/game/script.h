@@ -160,7 +160,7 @@ void MapCmd_SetBgColor(ScriptCmd *cmd);
 void MapCmd_ShakeCamera(ScriptCmd *cmd);
 void MapCmd_SetObjectLight(ScriptCmd *cmd);
 void MapCmd_SpawnItem(ScriptCmd *cmd);
-void MapCmd_SetFlag2034(ScriptCmd *cmd);
+void MapCmd_SetUnusedByte(ScriptCmd *cmd);
 void MapCmd_SetFlagByte(ScriptCmd *cmd);
 void MapCmd_Sqrt(ScriptCmd *cmd);
 void MapCmd_SetGlow(ScriptCmd *cmd);
@@ -241,6 +241,6 @@ extern ScriptOpFn map_cmd_table[0x64];
 extern ScriptOpFn scr_cmd_table[0x64];
 extern s8 *script_enemy_ptrs[0x10];
 extern s8 *script_map_ptrs[0x20];
-extern u8 map_command_sbss_00202034;
+extern u8 map_cmd_unused_byte;
 extern s32 map_busy_count;
 #endif

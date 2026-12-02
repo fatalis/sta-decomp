@@ -16,7 +16,7 @@ static s32 Script_SetPartsLight(s32 area_id, s32 id, s32 light);
 void Inventory_ChangeCount(s32 id, s32 n, s32 durability);
 
 s32 map_busy_count;
-u8 map_command_sbss_00202034;
+u8 map_cmd_unused_byte;
 u8 trigger_item[4];
 
 u8 *Map_FindMessage(s32 area_id, s32 msg_id) {
@@ -228,8 +228,8 @@ static s32 Event_IsPlayerFacing(Actor *actor, f32 *out_dist, f32 *out_facing) {
     return result;
 }
 
-void MapCmd_SetFlag2034(ScriptCmd *cmd) {
-    map_command_sbss_00202034 = cmd->args[0].v.uc;
+void MapCmd_SetUnusedByte(ScriptCmd *cmd) {
+    map_cmd_unused_byte = cmd->args[0].v.uc;
 }
 
 void MapCmd_FadeTo(ScriptCmd *cmd) {
@@ -2217,4 +2217,4 @@ ScriptOpFn map_cmd_table[0x64] = { MapCmd_ShowMapMessage, MapCmd_ShowMessage, Ma
     MapCmd_SetGlow, MapCmd_GetGlow, MapCmd_SetLight, MapCmd_GetLight, MapCmd_NopB, MapCmd_NopA,
     MapCmd_GetLightDef, MapCmd_SetLightDef, MapCmd_GetButtonPressed, MapCmd_MoveMapItem,
     MapCmd_SetFlagByte, MapCmd_GetFlagByte, MapCmd_SetGroupOverride, MapCmd_NotifyEnemies,
-    MapCmd_FadeTo, MapCmd_SetFlag2034 };
+    MapCmd_FadeTo, MapCmd_SetUnusedByte };
