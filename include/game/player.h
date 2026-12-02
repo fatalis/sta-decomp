@@ -171,6 +171,12 @@ void Player_UpdateEquipModel(ActorCtl *ctl, s32 a1);
 s32 Attack_TraceProjectile(FxParticle *o, f32 unused1);
 Vec *Player_GetPosition(void);
 void Attack_TriggerSfxEvent(FxParticle *o, s32 id);
+void Attack_HandleSfxEvent(
+        FxParticle *o, s32 id, FxEvent *e, Mtx *m, Actor *target, CollHit *hit, s32 part);
+s32 Attack_Ricochet(FxParticle *o, CollHit *hit);
+s32 Attack_SpawnHitEffect(FxParticle *o, Actor *a, s32 part, AttackHit *hit, s32 mode);
+FxHitRule *Attack_GetParams(FxParticle *a);
+u8 Attack_GetCollFlags(FxHitRule *a);
 void Player_OnHitEnemy(Actor *a, u32 damage, s32 part, u8 a3);
 void Attack_PlaySe(MdlInst *m, u8 bone, MdlMotionEvent *ev, MdlMotionParam *params, s32 starting);
 s8 *Attack_SpawnSfx(MdlInst *inst, MdlRes **list, s32 motion, f32 t, u8 bone, MdlMotionEvent *ev,

@@ -8,25 +8,6 @@
 
 s32 Actor_IsFlag1Clear(FxInstance *, Actor *, ActorPart *, ActorPartDef *);
 
-typedef struct {
-    u8 pad[0xC];
-    s32 xC;
-} C;
-
-typedef struct {
-    u8 pad[0xC];
-    union {
-        s32 w;
-        Flags8 f;
-    } c;
-} Ent;
-
-typedef struct {
-    u8 pad[0xC];
-    Flags8 c;
-    Flags8 d;
-} S;
-
 extern Vec matrix_from_data_001F2140;
 
 s32 Attack_TestActor(FxParticle *o, Actor *a, CollSegment *ray, AttackHit *out);
@@ -34,10 +15,6 @@ u64 Attack_GetFlagB2(Actor *arg0);
 s32 Attack_IsActive(Actor *o);
 s32 Attack_IsNull(u16 *arg0);
 u8 Attack_GetHitMask(FxParticle *o);
-u8 Attack_GetCollFlags(S *a);
-u8 *Attack_GetParams(FxParticle *a);
-s32 Attack_Ricochet(void *, void *);
-s32 Attack_SpawnHitEffect(FxParticle *, Actor *, u8, AttackHit *, s32);
 
 static inline FxEmitter *ent(FxInstance **t, u16 *i) {
     return (*t)->emitters[*i];
@@ -48,10 +25,10 @@ static inline u8 mask(FxParticle *o) {
     s32 i;
 
     for (i = 0; i < 4; i++) {
-        C *c = (C *)Attack_GetParams((void *)o) + i;
+        FxHitRule *c = Attack_GetParams(o) + i;
 
-        if (c->xC) {
-            m |= Attack_GetCollFlags((void *)c);
+        if (c->flags) {
+            m |= Attack_GetCollFlags(c);
         }
     }
     return m;
@@ -101,19 +78,19 @@ s32 Attack_TraceProjectile(FxParticle *o, f32 unused1) {
     Seg_Init(&ray, &o->unk_100, &pos, (&e->mods[e->x4].x4 + e->x5)[1 + e->x6 * 3]);
     m1 = 0;
     for (i1 = 0; i1 < 4; i1++) {
-        C *c = (C *)Attack_GetParams((void *)o) + i1;
+        FxHitRule *c = Attack_GetParams(o) + i1;
 
-        if (c->xC) {
-            m1 |= Attack_GetCollFlags((void *)c);
+        if (c->flags) {
+            m1 |= Attack_GetCollFlags(c);
         }
     }
     r3 = Map_RaycastCapsule(&o->unk_100, &pos, m1, 0, &h2);
     m2 = 0;
     for (i2 = 0; i2 < 4; i2++) {
-        C *c = (C *)Attack_GetParams((void *)o) + i2;
+        FxHitRule *c = Attack_GetParams(o) + i2;
 
-        if (c->xC) {
-            m2 |= Attack_GetCollFlags((void *)c);
+        if (c->flags) {
+            m2 |= Attack_GetCollFlags(c);
         }
     }
     h = Map_RaycastNearest(&ray, m2, 0, &h1);
@@ -169,16 +146,16 @@ s32 Attack_TraceProjectile(FxParticle *o, f32 unused1) {
     }
     if (idx != -1) {
         if (best.group_counts && best.contact[0][3] < min) {
-            if (Attack_Ricochet((void *)(o), (void *)(&best))) {
+            if (Attack_Ricochet(o, &best)) {
                 ret = 1;
             }
         } else {
-            if (Attack_SpawnHitEffect(o, ba, idx, &bres, 2)) {
+            if (Attack_SpawnHitEffect(o, ba, (u8)idx, &bres, 2)) {
                 ret = 1;
             }
         }
     } else if (best.group_counts) {
-        if (Attack_Ricochet((void *)(o), (void *)(&best))) {
+        if (Attack_Ricochet(o, &best)) {
             ret = 1;
         }
     }
@@ -236,22 +213,22 @@ s32 Attack_IsNull(u16 *arg0) {
     return *arg0 == 0;
 }
 
-static inline u8 bits(Ent *e) {
+static inline u8 bits(FxHitRule *e) {
     u8 m = 0;
 
-    if (e->c.w == 0) {
+    if (e->flags == 0) {
         return 0;
     }
-    if (e->c.f.f.b0) {
+    if (e->player) {
         m |= 1;
     }
-    if (e->c.f.f.b1) {
+    if (e->enemy_1) {
         m |= 2;
     }
-    if (e->c.f.f.b2) {
+    if (e->enemy_2) {
         m |= 4;
     }
-    if (e->c.f.f.b3) {
+    if (e->enemy_3) {
         m |= 8;
     }
     return m;
@@ -261,14 +238,14 @@ u8 Attack_GetHitMask(FxParticle *o) {
     u8 r;
     s32 i;
     FxEmitter *t;
-    Ent *e;
+    FxHitRule *e;
 
     r = 0;
     t = o->inst->emitters[o->node];
     {
         s32 a = t->x4 * 20;
 
-        e = (Ent *)(t->x6 * 12 + (t->x5 * 4 + (a + (s32)t)) + 0x108);
+        e = (FxHitRule *)(t->x6 * 12 + (t->x5 * 4 + (a + (s32)t)) + 0x108);
     }
     for (i = 0; i < 4; i++) {
         r |= bits(&e[i]);
@@ -276,36 +253,36 @@ u8 Attack_GetHitMask(FxParticle *o) {
     return r;
 }
 
-u8 Attack_GetCollFlags(S *a) {
+u8 Attack_GetCollFlags(FxHitRule *a) {
     u8 r = 0;
 
-    if (a->c.f.b4) {
+    if (a->kind_1) {
         r |= 2;
     }
-    if (a->c.f.b5) {
+    if (a->kind_2) {
         r |= 4;
     }
-    if (a->c.f.b6) {
+    if (a->kind_3) {
         r |= 8;
     }
-    if (a->c.f.b7) {
+    if (a->kind_4) {
         r |= 0x10;
     }
-    if (a->d.f.b0) {
+    if (a->kind_5) {
         r |= 0x20;
     }
-    if (a->d.f.b1) {
+    if (a->kind_6) {
         r |= 0x40;
     }
-    if (a->d.f.b2) {
+    if (a->kind_7) {
         r |= 0x80;
     }
     return r;
 }
 
-u8 *Attack_GetParams(FxParticle *a) {
+FxHitRule *Attack_GetParams(FxParticle *a) {
     FxEmitter *t = a->inst->emitters[a->node];
     s32 x = t->x4 * 0x14;
 
-    return (u8 *)(t->x6 * 0xC + (t->x5 * 4 + (x + (s32)t)) + 0x108);
+    return (FxHitRule *)(t->x6 * 0xC + (t->x5 * 4 + (x + (s32)t)) + 0x108);
 }

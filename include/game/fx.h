@@ -152,6 +152,45 @@ typedef struct {
     u8 x104[4];
     FxMod mods[1]; /* 0x108 x4 of them, then x7's tables and the keys */
 } FxEmitter;
+/* How an emitter's particles react to a hit: four of these follow its modifiers and the tables
+ * x5 and x6 count (Attack_GetParams). */
+typedef struct FxHitRule {
+    f32 chance; /* percent that the particle ends at the hit */
+    f32 bounce; /* Attack_Ricochet: percent of the speed it bounces off a map vertex with */
+    u8 pad_8[4];
+    union {
+        u32 flags; /* 0: unused */
+        struct {
+            u8 player : 1; /* hits the player */
+            u8 enemy_1 : 1; /* hits enemies (Attack_SpawnHitEffect) */
+            u8 enemy_2 : 1;
+            u8 enemy_3 : 1; /* hits enemies whose ActorMoveParams.unk_1D.b2 is set */
+            u8 kind_1 : 1; /* kind_n: map vertices whose CollMeshVertex.unk_0D_0 is n */
+            u8 kind_2 : 1;
+            u8 kind_3 : 1;
+            u8 kind_4 : 1;
+            u8 kind_5 : 1;
+            u8 kind_6 : 1;
+            u8 kind_7 : 1;
+            u8 unk_D_3 : 1; /* Attack_SpawnHitEffect: applies whatever its mode */
+            u8 unk_D_4 : 4;
+        };
+    };
+} FxHitRule;
+/* An emitter's event, four after its hit rules (eight while FxEmitter.b1, the first four
+ * skipped): raised by id (Attack_TriggerSfxEvent, Attack_Ricochet, Attack_SpawnHitEffect), it
+ * plays its sounds at the particle and does kind. */
+typedef struct FxEvent {
+    u16 id;
+    u16 rule; /* the hit rule whose hit raises it */
+    u16 kind; /* 1: spawn effect args[0] (args[1]: 0 at the matrix, 1 aimed); 2: hit */
+    u16 unk_6;
+    s32 args[4]; /* the enemy type whose attack a hit uses: [0] for kind 2, [3] if above 0 */
+    struct {
+        u16 id;
+        u16 volume;
+    } se[4];
+} FxEvent;
 /* What a particle draws: two per particle in sfx_all_sbss_00201FD0, the one
  * sfx_all_sbss_00201F2C picks drawn while the other is built. Sfx_DrawBillboard sends a sprite's
  * to VU1 as three quadwords; a model particle keeps its instance in it. */

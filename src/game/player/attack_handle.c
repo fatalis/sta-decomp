@@ -7,74 +7,60 @@
 #include "game/effect.h"
 #include "game/map_object.h"
 #include "game/sound.h"
+#include "game/player.h"
 
-typedef Bits8 B8;
+void Attack_ApplyHit(FxParticle *a0, FxEvent *a1, Actor *a2, CollHit *a3, s32 t0, u8 t1);
+void Combat_ProcessHitWrap(s32, void *, Actor *, s32);
 
-typedef struct {
-    u16 x0;
-    u16 x2;
-    u16 x4;
-    u16 x6;
-    s32 x8;
-    s32 xC;
-    s32 x10;
-    s32 x14;
-    u16 x18;
-    u16 x1A;
-} E;
-
-void Attack_ApplyHit(s8 *a0, s8 *a1, s32 a2, s32 a3, s32 t0, u8 t1);
-void Combat_ProcessHitWrap(s32, void *, s32, s32);
-
-void Attack_HandleSfxEvent(s8 *a0, s32 id, E *e, s8 *a3, s32 t0, s32 t1, s32 t2) {
+void Attack_HandleSfxEvent(
+        FxParticle *a0, s32 id, FxEvent *e, Mtx *a3, Actor *t0, CollHit *t1, s32 t2) {
     Vec V;
-    Vec M2[4];
+    Mtx M2;
     s8 str[0x100];
-    Vec M1[4];
+    Mtx M1;
     s32 i;
-    E *p;
     s32 name;
     s32 mode;
-    s8 *h;
+    FxInstance *h;
 
-    if (e->x0 == id) {
-        for (i = 0, p = e; i < 4; i++, p = (E *)((s8 *)p + 4)) {
-            if (p->x18 != 0) {
-                if (((B8 *)(a0 + 0x114))->b5) {
-                    Fx_GetWorldMatrix(a0, M1);
-                    sceVu0CopyVector(&V, &M1[3]);
+    if (e->id == id) {
+        for (i = 0; i < 4; i++) {
+            if (e->se[i].id != 0) {
+                if (a0->local) {
+                    Fx_GetWorldMatrix(a0, &M1);
+                    sceVu0CopyVector(&V, &M1.m[3]);
                 } else {
-                    sceVu0CopyVector(&V, a0);
+                    sceVu0CopyVector(&V, &a0->pos);
                 }
-                *(s32 *)(a0 + 0x110) = Snd_PlaySeAttached(p->x18, p->x1A, a0 + 0x100);
+                a0->sound = Snd_PlaySeAttached(e->se[i].id, e->se[i].volume, &a0->unk_100.x);
             }
         }
-        switch (e->x4) {
+        switch (e->kind) {
         case 0:
             break;
         case 1:
-            name = e->x8;
-            mode = e->xC;
+            name = e->args[0];
+            mode = e->args[1];
             if (name != 0) {
-                h = (s8 *)Sfx_Spawn(name, 0, 0, 0);
+                h = Sfx_Spawn(name, 0, 0, 0);
                 if (h != 0) {
                     switch (mode) {
                     case 0:
                         Sfx_SetMatrixOrAim(h, a3);
                         break;
                     case 1:
-                        Mtx_RotateToward(M2, *(f32 *)(a3 + 0x20), *(f32 *)(a3 + 0x28));
-                        sceVu0CopyVector(&M2[3], a3 + 0x30);
-                        Sfx_SetMatrixOrAim(h, M2);
+                        Mtx_RotateToward(&M2, a3->m[2].x, a3->m[2].z);
+                        sceVu0CopyVector(&M2.m[3], &a3->m[3]);
+                        Sfx_SetMatrixOrAim(h, &M2);
                         break;
                     default:
                         sprintf(str, "abnormal sfxevent-parameter. in SFX(%d)\n", name);
                         break;
                     }
-                    if (((B8 *)(*(s8 **)(a0 + 0x90) + 0x18A))->b1) {
-                        Sfx_SetAttack((void *)(h), (void *)(Sfx_GetAttack(*(s8 **)(a0 + 0x90))));
+                    if (a0->inst->b17) {
+                        Sfx_SetAttack(h, Sfx_GetAttack(a0->inst));
                     }
-                    Sfx_SetOwner((void *)(h), (void *)(Sfx_GetOwner(*(s8 **)(a0 + 0x90))));
+                    Sfx_SetOwner(h, (Actor *)Sfx_GetOwner(a0->inst));
                 }
             }
             break;
@@ -82,23 +68,23 @@ void Attack_HandleSfxEvent(s8 *a0, s32 id, E *e, s8 *a3, s32 t0, s32 t1, s32 t2)
             Attack_ApplyHit(a0, e, t0, t1, t2, 0);
             break;
         }
-        if (e->x4 != 2 && 0 < e->x14) {
+        if (e->kind != 2 && 0 < e->args[3]) {
             Attack_ApplyHit(a0, e, t0, t1, t2, 3);
         }
     }
 }
 
-void Attack_ApplyHit(s8 *a0, s8 *a1, s32 a2, s32 a3, s32 t0, u8 t1) {
+void Attack_ApplyHit(FxParticle *a0, FxEvent *a1, Actor *a2, CollHit *a3, s32 t0, u8 t1) {
     EnemyType *s;
-    void *p;
-    s8 *o;
+    Attack *p;
+    FxInstance *o;
     Attack buf;
 
-    o = *(s8 **)(a0 + 0x90);
-    if (((Rec1b *)(o + 0x18A))->b1) {
-        p = o + 0xE80;
+    o = a0->inst;
+    if (o->b17) {
+        p = &o->attack;
     } else {
-        s = EnemyType_Get(((s32 *)(a1 + 8))[t1]);
+        s = EnemyType_Get(a1->args[t1]);
         memset(&buf, 0, 0x40);
         p = &buf;
         buf.hit.head = s->hit.head;
@@ -109,7 +95,7 @@ void Attack_ApplyHit(s8 *a0, s8 *a1, s32 a2, s32 a3, s32 t0, u8 t1) {
     if (a2 != 0) {
         Combat_ProcessHitWrap(Sfx_GetOwner(o), p, a2, t0);
     } else if (a3 != 0) {
-        MapObj_Hit((void *)(p), (void *)(a3));
+        MapObj_Hit((u16 *)p, a3);
     }
 }
 
