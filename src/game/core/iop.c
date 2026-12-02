@@ -4,17 +4,28 @@
 #include "sdk/sifdev.h"
 #include "sdk/sifrpc.h"
 
+/* An archive file of IOP modules: magic 'IRXS', count entries from offset 0x10. */
+typedef struct {
+    s32 magic;
+    s32 unk_4;
+    s32 unk_8;
+    u16 count;
+    u16 unk_E;
+} IrxPack;
+
+/* One module of an IrxPack: a header of name_size bytes (16-aligned) after this record, then the
+   module, size bytes; the next entry is next bytes on. */
 typedef struct {
     s32 next;
-    s32 len;
-    s32 f8;
-    s32 dsz;
-} Ent;
+    s32 size;
+    s32 unk_8;
+    s32 name_size;
+} IrxPackEntry;
 
 void Iop_LoadModulesFromArc(s32 a0) {
-    s32 *buf;
+    IrxPack *buf;
     s32 n;
-    Ent *e;
+    IrxPackEntry *e;
     s32 i;
     s8 *src;
     s32 len;
@@ -28,13 +39,13 @@ void Iop_LoadModulesFromArc(s32 a0) {
     buf = memalign(0x40, sz);
     File_Close(h);
     Arc_LoadFileTo(a0, buf, sz);
-    switch (buf[0]) {
+    switch (buf->magic) {
     case 0x53585249:
-        n = *(u16 *)((s8 *)buf + 0xC);
-        e = (Ent *)((s8 *)buf + 0x10);
+        n = buf->count;
+        e = (IrxPackEntry *)(buf + 1);
         for (i = 0; i < n; i++) {
-            src = (s8 *)((s32)(e + 1) + ((e->dsz + 15) & ~15));
-            len = e->len;
+            src = (s8 *)((s32)(e + 1) + ((e->name_size + 15) & ~15));
+            len = e->size;
             mem = sceSifAllocIopHeap((len + 63) & ~63);
             r.src = (u32)src;
             r.dest = mem;
@@ -43,7 +54,7 @@ void Iop_LoadModulesFromArc(s32 a0) {
             sceSifSetDma(&r, 1);
             sceSifLoadModuleBuffer((void *)mem, 0, 0);
             sceSifFreeSysMemory(mem);
-            e = (Ent *)((s8 *)e + e->next);
+            e = (IrxPackEntry *)((s8 *)e + e->next);
         }
         break;
     }
