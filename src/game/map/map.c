@@ -47,7 +47,7 @@ void Map_StreamUpdate(void) {
         map_bss_004B4B90.origin[3] = map_bss_004B4B90.origin[3];
         map_bss_004B4B90.request = -1;
         Map_GetFile(map_bss_004B4B90.id, buf, &map_bss_004B4B90.size);
-        map_bss_004B4B90.area = (s32)Map_AllocAreaBuf(map_bss_004B4B90.id);
+        map_bss_004B4B90.area = Map_AllocAreaBuf(map_bss_004B4B90.id);
         map_bss_004B4B90.copied = 0;
         map_bss_004B4B90.task = Res_StartRead(buf, 0x100, load_buf_00270F40);
         map_bss_004B4B90.copied = Res_LzDone(map_bss_004B4B90.task);
@@ -64,13 +64,10 @@ void Map_StreamUpdate(void) {
             off = q << 4;
             r = n - off;
             FlushCache(0);
-            Dma_SprCopy((u8 *)(**(s32 **)(*(s32 *)map_bss_004B4B90.area + 0x24) +
-                                map_bss_004B4B90.copied),
+            Dma_SprCopy(((*map_bss_004B4B90.area)->file->addr + map_bss_004B4B90.copied),
                     load_buf_00270F40, q);
             if (r > 0) {
-                memcpy((u8 *)(**(s32 **)(*(s32 *)map_bss_004B4B90.area + 0x24) +
-                               map_bss_004B4B90.copied) +
-                                off,
+                memcpy(((*map_bss_004B4B90.area)->file->addr + map_bss_004B4B90.copied) + off,
                         load_buf_00270F40 + off, r);
             }
             map_bss_004B4B90.copied += n;
@@ -79,7 +76,7 @@ void Map_StreamUpdate(void) {
         case 3:
         case 6:
             if (map_bss_004B4B90.ready == 0) {
-                x = **(u8 ***)(*(s32 *)map_bss_004B4B90.area + 0x24);
+                x = (*map_bss_004B4B90.area)->file->addr;
                 if (map_bss_004B4B90.lz_started == 0) {
                     if (Res_LzInit(map_bss_004B4B90.task, x, x, map_bss_004B4B90.size)) {
                         map_bss_004B4B90.lz_started = 1;
@@ -92,7 +89,7 @@ void Map_StreamUpdate(void) {
                 }
                 map_bss_004B4B90.lz_started = 0;
                 Map_LoadTextures(map_bss_004B4B90.area);
-                Map_SetOrigin(*(s32 *)map_bss_004B4B90.area, map_bss_004B4B90.origin);
+                Map_SetOrigin(*map_bss_004B4B90.area, map_bss_004B4B90.origin);
                 map_bss_004B4B90.ready = 1;
             }
             break;
@@ -152,7 +149,7 @@ void Map_StreamStart(void) {
                 Task_InitWrap();
             }
         } else if (map_bss_004B4B90.ready == 0) {
-            x = **(u8 ***)(*(s8 **)map_bss_004B4B90.area + 0x24);
+            x = (*map_bss_004B4B90.area)->file->addr;
             if (map_bss_004B4B90.lz_started == 0) {
                 if (Res_LzInit(map_bss_004B4B90.task, x, x, map_bss_004B4B90.size)) {
                     map_bss_004B4B90.lz_started = 1;
@@ -163,9 +160,9 @@ void Map_StreamStart(void) {
                 }
             }
             Map_LoadTextures(map_bss_004B4B90.area);
-            Map_SetOrigin(*(s32 *)map_bss_004B4B90.area, map_bss_004B4B90.origin);
+            Map_SetOrigin(*map_bss_004B4B90.area, map_bss_004B4B90.origin);
         }
-        p = *(MapObjArea **)map_bss_004B4B90.area;
+        p = *map_bss_004B4B90.area;
         Map_OnAreaLoadedWrap(map_bss_004B4B90.area);
         (*p->part_states->model)->b6 = 1;
         reset();
@@ -182,7 +179,7 @@ s32 Map_StreamGetResult(MapStreamResult *o) {
         sceVu0CopyVector(o->unk_00, map_bss_004B4B90.origin);
         o->area_id = map_bss_004B4B90.id;
         o->state = r;
-        o->area = (MapObjArea **)map_bss_004B4B90.area;
+        o->area = map_bss_004B4B90.area;
     }
     return r;
 }
@@ -190,7 +187,7 @@ s32 Map_StreamGetResult(MapStreamResult *o) {
 void Map_RequestArea(s32 arg0, f32 *arg1, s32 arg2) {
     if (map_bss_004B4B90.id != arg0 && (map_bss_004B4B90.unk_28 == 0 || arg2 != 0)) {
         if (map_bss_004B4B90.ready == 0 && map_bss_004B4B90.id != -1) {
-            Map_FreeArea((void *)(map_bss_004B4B90.area));
+            Map_FreeArea(map_bss_004B4B90.area);
         }
         map_bss_004B4B90.request = arg0;
         map_bss_004B4B90.origin[0] = -arg1[0];

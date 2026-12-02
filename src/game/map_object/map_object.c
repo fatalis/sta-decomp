@@ -152,14 +152,11 @@ void Map_OnAreaLoaded(MapObjArea *a, MapObjArea **h) {
     a->unk_8E = -2;
 }
 
-void Map_OnAreaLoadedWrap(s32 arg0_in) {
-    MapObjArea **h = (MapObjArea **)arg0_in;
-
+void Map_OnAreaLoadedWrap(MapObjArea **h) {
     Map_OnAreaLoaded(*h, h);
 }
 
-void Map_LoadTextures(s32 arg0_in) {
-    MapObjArea **arg0 = (MapObjArea **)arg0_in;
+void Map_LoadTextures(MapObjArea **arg0) {
     MdlRes *res;
     MapObjArea *a;
     MdlRes **h;
@@ -206,18 +203,18 @@ static inline void ld(s32 n, s32 *size) {
     }
 }
 
-s32 **Map_AllocAreaBuf(s32 n) {
+MapObjArea **Map_AllocAreaBuf(s32 n) {
     s32 size;
-    s32 **r;
-    s32 *p;
+    MapObjArea **r;
+    MapObjArea *p;
 
     ld(n, &size);
     map_area_load_sbss_002022B4 = n;
     r = Pool_Alloc(D_002022C4, 0x1E0);
     p = *r;
     memset(p, 0, 0x1E0);
-    p[9] = (s32)Pool_Alloc(D_002022C4, size);
-    p[0] = n;
+    p->file = Pool_Alloc(D_002022C4, size);
+    p->id = n;
     return r;
 }
 

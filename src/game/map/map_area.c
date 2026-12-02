@@ -597,10 +597,7 @@ static inline f32 diff_Map_SetOrigin(f32 *a, f32 *b) {
     return d != 0.0f ? d : 0.0f;
 }
 
-void Map_SetOrigin(s32 o_in, void *v_in) {
-    MapObjArea *o = (MapObjArea *)o_in;
-    f32 *v = (f32 *)v_in;
-
+void Map_SetOrigin(MapObjArea *o, f32 *v) {
     if (diff_Map_SetOrigin((f32 *)&o->offset, v) != 0.0f) {
         sceVu0CopyVector(&o->offset, v);
         o->offset.w = 0.0f;
