@@ -996,7 +996,7 @@ static s32 MovieVideo_Create(void *o0, u32 addr0, void *tags0, s32 n, MovieTimeS
     u32 t;
     MovieViBuf *o;
     s32 addr;
-    Dword2 *tags;
+    u64(*tags)[2];
     s32 i;
     struct SemaParam sp;
 
@@ -1027,10 +1027,10 @@ static s32 MovieVideo_Create(void *o0, u32 addr0, void *tags0, s32 n, MovieTimeS
     sp.maxCount = 1;
     o->sema = CreateSema(&sp);
     for (i = 0; i < o->n; i++) {
-        tags[i].a = ((u64)(u32)addr << 32) | 0x30000080;
+        tags[i][0] = ((u64)(u32)addr << 32) | 0x30000080;
         addr += 0x800;
     }
-    tags[i].a = ((u64)t << 32) | 0x20000000;
+    tags[i][0] = ((u64)t << 32) | 0x20000000;
     *D4_QWC = 0;
     *D4_MADR = o->data & 0x0FFFFFFF;
     *D4_TADR = o->tag & 0x0FFFFFFF;
