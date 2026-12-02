@@ -370,13 +370,6 @@ extern const u8 credits_rodata_001FE714[0x1c] __attribute__((aligned(4)));
 
 extern u16 shop_bss_004A3310[0x8];
 /* Strings the UI draws or formats. */
-extern const char str_savedata_d_001FCD00[];
-extern const char str_hp4d4d_001FCD10[];
-extern const char str_mp4d4d_001FCD20[];
-extern const char save_menu_slot_rodata_001FCD30[];
-extern const char str_time2d2d2d_001FCD40[];
-extern const char str_empty_001FCD58[];
-extern const char save_menu_slot_rodata_001FCD60[];
 extern const char str_sound_setting_001FCE08[];
 extern const char option_rodata_001FCE18[];
 extern const char option_rodata_001FCE30[];

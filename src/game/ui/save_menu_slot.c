@@ -174,22 +174,22 @@ static void SaveMenu_DrawSlotInfo(UiSpriteDraw *o, s32 unused, u32 id, s32 n) {
                 col.c.r = 0x20;
                 col.c.g = 0x20;
             }
-            sprintf(buf, str_savedata_d_001FCD00, n + 1);
+            sprintf(buf, "SAVEDATA %d", n + 1);
             Text_Draw(o->left, o->top, buf, 0, col, 1.0f);
             break;
         case 2003:
-            sprintf(buf, str_hp4d4d_001FCD10, e->hp, e->hp_max);
+            sprintf(buf, "HP %4d/%4d", e->hp, e->hp_max);
             Text_Draw(o->left, o->top, buf, 0, col, 0.9f);
             break;
         case 2004:
-            sprintf(buf, str_mp4d4d_001FCD20, e->mp, e->mp_max);
+            sprintf(buf, "MP %4d/%4d", e->mp, e->mp_max);
             Text_Draw(o->left, o->top, buf, 0, col, 0.9f);
             break;
         case 2005:
-            Text_Draw(o->left, o->top, save_menu_slot_rodata_001FCD30, 0, col, 0.9f);
+            Text_Draw(o->left, o->top, "LOCATION", 0, col, 0.9f);
             break;
         case 2006:
-            sprintf(buf, str_time2d2d2d_001FCD40, e->time_h, e->time_m, e->time_s);
+            sprintf(buf, "TIME %2d:%2d:%2d", e->time_h, e->time_m, e->time_s);
             Text_Draw(o->left, o->top, buf, 0, col, 0.9f);
             break;
         case 2007:
@@ -206,17 +206,17 @@ static void SaveMenu_DrawSlotInfo(UiSpriteDraw *o, s32 unused, u32 id, s32 n) {
                 col.c.a = o->color.b[3] * 2;
                 Text_Draw(o->left, o->top, Msg_GetText(0x69), 0, col, 1.0f);
             } else {
-                Text_Draw(o->left, o->top, str_empty_001FCD58, 0, col, 1.0f);
+                Text_Draw(o->left, o->top, " EMPTY ", 0, col, 1.0f);
             }
             break;
         case 2005:
-            Text_Draw(o->left, o->top, save_menu_slot_rodata_001FCD30, 0, col, 0.9f);
+            Text_Draw(o->left, o->top, "LOCATION", 0, col, 0.9f);
             break;
         case 2003:
         case 2004:
         case 2006:
         case 2007:
-            Text_Draw(o->left, o->top, save_menu_slot_rodata_001FCD60, 0, col, 0.9f);
+            Text_Draw(o->left, o->top, "----", 0, col, 0.9f);
             break;
         }
     }
