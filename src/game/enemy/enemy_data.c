@@ -13,7 +13,7 @@ void EnemyData_GetFile(s32 n, char *name, s32 *size) {
         strcpy(name, buf);
     }
     if (size) {
-        h = Arc_FindByHash((s32)File_HashName((s8 *)(buf)));
+        h = Arc_FindByHash(File_HashName(buf));
         *size = File_GetBufSize(h);
         File_Close(h);
     }

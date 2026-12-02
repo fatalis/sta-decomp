@@ -36,7 +36,7 @@ u8 Enemy_IsOnScreen(Actor *actor, f32 *out) {
 
     getScreenSize(actor, &width, &height);
     sceVu0CopyVector(&offset, &actor->enemy.unk_70[4]);
-    sceVu0SubVector(&offset, &((ActorBody *)actor->body)->ctl.body->pos, &offset);
+    sceVu0SubVector(&offset, &actor->body->ctl.body->pos, &offset);
     vertical = offset.y;
     if (vertical < 0.0f) {
         vertical = -vertical;

@@ -16,8 +16,7 @@ static inline void g(Actor *a, s32 k) {
     F614(a) = u2f(B613(a)) / 10.0f;
 }
 
-void Enemy_UpdateAI(Actor *a_in, f32 dt) {
-    Actor *a = (Actor *)a_in;
+void Enemy_UpdateAI(Actor *a, f32 dt) {
     f32 x0, y0, z0;
     f32 x1, y1, z1;
     f32 r;
@@ -27,7 +26,7 @@ void Enemy_UpdateAI(Actor *a_in, f32 dt) {
     if (Enemy_Get5B4b5(a) && Enemy_IsDead(a)) {
         return;
     }
-    busy = (u8)Enemy_IsOnScreen((Actor *)a, NULL);
+    busy = (u8)Enemy_IsOnScreen(a, NULL);
     EnemyScr_Event200F(a, Enemy_SelectTarget(a, &x0, &y0, &z0), x0, y0, z0, dt);
     r = Combat_CalcHitAngle(a, &x1, &y1, &z1);
     a->enemy.unk_111 = EnemyScr_Event2026(a, a->enemy.unk_111, Enemy_Get5B6b4(a), r, x1, y1, z1);

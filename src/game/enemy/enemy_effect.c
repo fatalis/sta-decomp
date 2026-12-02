@@ -43,8 +43,7 @@ void Enemy_AttachEffect(Actor *a, u8 slot, s16 id, s8 dx, s8 dy, u8 flags) {
         s->inst->unk_1C = 0;
     } else if (flags & 1) {
         m = s->inst;
-        if (m->motion_w == r->motion &&
-                !(m->frame < Mdl_GetMotionLength((void *)(*s->model), r->motion))) {
+        if (m->motion_w == r->motion && !(m->frame < Mdl_GetMotionLength(*s->model, r->motion))) {
             x = 0.0f;
             m->unk_1C = 0;
         }
@@ -313,7 +312,7 @@ void Enemy_UpdateMotion(Actor *a, f32 dt) {
     for (j = 0; j < a->part_count; j++) {
         e = Enemy_GetPart(a, j);
         if (e->unk_150 != 0.0f) {
-            lim = Mdl_GetMotionLength((void *)(*a->body->ctl.model), e->id);
+            lim = Mdl_GetMotionLength(*a->body->ctl.model, e->id);
             t = e->unk_144;
             t += dt * e->unk_148;
             if (!(t <= lim)) {
@@ -334,8 +333,7 @@ u64 Enemy_Get5B7b7(Actor *arg0) {
     return arg0->enemy.unk_7_7;
 }
 
-void Enemy_ResetVectors(void *o_in, u8 unused1) {
-    Actor *o = (Actor *)o_in;
+void Enemy_ResetVectors(Actor *o, u8 unused1) {
     f32 a[4];
     f32 b[4];
     f32 c[4];
@@ -343,8 +341,8 @@ void Enemy_ResetVectors(void *o_in, u8 unused1) {
 
     sceVu0CopyVector(a, &o->enemy.unk_70[4]);
     sceVu0CopyVector(b, &o->enemy.unk_70[5]);
-    sceVu0CopyVector(c, &o->body->ctl.body->pos.x);
-    sceVu0CopyVector(d, ((f32 *)o->body->ctl.body) + 8);
+    sceVu0CopyVector(c, &o->body->ctl.body->pos);
+    sceVu0CopyVector(d, &o->body->ctl.body->rot);
 }
 
 s32 Enemy_RaycastMapA(MapObjArea *o, CollHit *out, CollSegment *v, u8 m2, u8 m1) {

@@ -381,7 +381,7 @@ typedef struct MapObjArea {
     s32 *glows; /* Glow_Add's handle per ltp record */
     MapSfxSlot *sfx_slots;
     MapObjAnimationMap *animations;
-    s32 enemies[16];
+    struct Actor **enemies[16];
     Flags8 flags;
 } MapObjArea;
 #endif

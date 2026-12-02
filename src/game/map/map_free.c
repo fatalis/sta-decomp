@@ -46,7 +46,7 @@ void Map_FreeArea(MapObjArea **handle) {
         }
         for (i = 0; i < area->spawn_count; i++) {
             if (area->spawn_states[i].enemy) {
-                Enemy_Destroy((s32)area->spawn_states[i].enemy);
+                Enemy_Destroy(area->spawn_states[i].enemy);
             }
         }
         ItemObj_FreeOwned(handle);

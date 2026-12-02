@@ -177,9 +177,6 @@ D_0048D078 = ui_gauge_bss_0048D060 + 0x18;
 /* combat_rodata_001FABD0 */
 combat_rodata_001FABD7 = combat_rodata_001FABD0 + 0x7;
 /* enemy_list_rodata_001FD910 */
-enemy_list_rodata_001FD914 = enemy_list_rodata_001FD910 + 0x4;
-enemy_list_rodata_001FD918 = enemy_list_rodata_001FD910 + 0x8;
-enemy_list_rodata_001FD91C = enemy_list_rodata_001FD910 + 0xC;
 /* pieces joined to the object before them (cleanup/units/join_pieces.py) */
 save_parse_rodata_001FD999 = save_tag_system + 0x1;
 save_parse_rodata_001FD99A = save_tag_system + 0x2;

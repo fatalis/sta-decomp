@@ -138,7 +138,7 @@ void Sfx_AimMatrix(s8 *m0, f32 mx, f32 my) {
 }
 
 void Sfx_ReleaseOwned(Actor *p) {
-    s32 id = ActorList_FromHandle(p);
+    Actor **id = Actor_GetHandle(p);
     s32 i = 0;
     FxInstance *e = sfx_system_bss_003407E0;
 
@@ -168,7 +168,7 @@ void Sfx_SetOwner(void *e, Actor *p) {
     FxInstance *o = e;
 
     if (e && p) {
-        o->owner = (s32 *)ActorList_FromHandle(p);
+        o->owner = (s32 *)Actor_GetHandle(p);
     }
 }
 

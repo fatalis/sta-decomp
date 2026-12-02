@@ -5,7 +5,7 @@
 void EnemyMgr_FreeSlot(Actor **arg0) {
     s16 idx;
 
-    idx = ((Actor *)*arg0)->data_slot - 1;
+    idx = (*arg0)->data_slot - 1;
     enemy_data_tbl_004A43B0.entries[idx].refCount--;
     if (enemy_data_tbl_004A43B0.entries[idx].refCount <= 0) {
         if (enemy_mgr_update_sdata_00201DA8 == idx &&

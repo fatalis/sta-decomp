@@ -4286,7 +4286,7 @@ s32 Player_Exists(void) {
     return player_sbss_002022E4 != 0;
 }
 
-u8 Player_CopyLightPos(f32 *v) {
+u8 Player_CopyLightPos(Vec *v) {
     if (v) {
         sceVu0CopyVector(v, &player_bss_004B4CE0);
     }
@@ -4305,13 +4305,13 @@ void Player_Destroy(void) {
         Tex_Release(temp_s0->unk_3B4);
         Tex_Release(temp_s0->unk_450);
         Pool_Free(enemy_list_sbss_00202278, temp_s0->textures);
-        Enemy_Destroy(ActorList_FromHandle(player_sbss_002022E4));
+        Enemy_Destroy(Actor_GetHandle(player_sbss_002022E4));
         player_sbss_002022E4 = NULL;
     }
     Player_ReleaseHeldItem();
 }
 
-void Player_LoadModel(Actor *a) {
+void Player_LoadModel(Actor *a, f32 dt) {
     ActorCtl *o;
     s32 tmp;
 

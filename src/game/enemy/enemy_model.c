@@ -12,8 +12,7 @@
              ((PI + (y)) < 0.0f ? TWO_PI : 0.0f)) -            \
             PI)
 
-void Enemy_UpdateModelMatrix(Actor *a_in) {
-    Actor *a = (Actor *)a_in;
+void Enemy_UpdateModelMatrix(Actor *a) {
     ActorCtl *p;
     f32 *r;
 
@@ -22,7 +21,7 @@ void Enemy_UpdateModelMatrix(Actor *a_in) {
     }
     p = &a->body->ctl;
     p->model = a->model;
-    p->base = (ActorBody *)a->body;
+    p->base = a->body;
     p->parts = a->parts;
     p->body = p->base;
     p->def = a->def;
@@ -76,15 +75,15 @@ EnemyType *EnemyType_Get(s32 i) {
     if (!enemy_model_sbss_00202284) {
         return NULL;
     }
-    return (u8 *)(i * 64) + (s32)enemy_model_sbss_00202284 + 16;
+    return &((EnemyType *)(enemy_model_sbss_00202284 + 16))[i];
 }
 
 s32 EnemyType_LoadTable(MemPool *pool) {
     u32 b;
-    s32 *a;
+    u8 **a;
 
     Arc_LoadFile(0x3F114AF, pool, &a, &b);
-    (*(s32 *)&enemy_model_sbss_00202284) = *a;
+    enemy_model_sbss_00202284 = *a;
     return 0;
 }
 

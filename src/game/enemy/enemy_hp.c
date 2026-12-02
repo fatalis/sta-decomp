@@ -138,7 +138,7 @@ s32 Enemy_CheckReachable(Actor *a) {
         }
         Player_GetPos(&p);
         {
-            f32 dy = p.y - ((Vec *)a->body->ctl.body)->y;
+            f32 dy = p.y - a->body->ctl.body->pos.y;
 
             if (dy < -r || !(dy <= r)) {
                 return 1;

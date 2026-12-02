@@ -5,30 +5,18 @@
 #include "sdk/math.h"
 #include "sdk/stdlib.h"
 
-typedef struct {
-    u8 pad[0x1F8];
-    Flags8 f;
-    u8 rest[0x140 - 0x1F9 + 0x140];
-} E_Enemy_ResetPartAnim;
-
-typedef struct {
-    u8 b[0x140];
-} N;
-
-typedef Bits8 F;
-
-void Enemy_ResetPartAnim(Actor *a, u8 i) {
+void Enemy_ShowPart(Actor *a, u8 i) {
     MdlInst *h;
     s32 off;
     s32 z;
-    s8 *v;
+    u8 *v;
 
     h = *a->body->inst;
     v = h->data;
     off = (a->part_defs[i]->unk_2A + 1) * 0x140;
     z = 0;
-    ((E_Enemy_ResetPartAnim *)(v + off))->f.f.b4 = z;
-    ((E_Enemy_ResetPartAnim *)(v + (h->bone_count * 0x140 + 0x200) + off))->f.f.b4 = z;
+    ((Flags8 *)(v + off))[0x1F8].f.b4 = z;
+    ((Flags8 *)(v + (h->bone_count * 0x140 + 0x200) + off))[0x1F8].f.b4 = z;
 }
 
 void Enemy_ScatterPart(Actor *a, u8 idx) {
@@ -44,7 +32,7 @@ void Enemy_ScatterPart(Actor *a, u8 idx) {
     u8 *b;
     Vec *m2;
     MdlInst *h;
-    F *f;
+    MdlBoneFlags *f;
     u8 *p;
     Mtx m;
     Vec c;
@@ -53,23 +41,23 @@ void Enemy_ScatterPart(Actor *a, u8 idx) {
     Vec t2;
     Vec t3;
 
-    e = (ActorPart *)(&a->parts[idx]);
+    e = &a->parts[idx];
     k = a->part_defs[idx]->unk_2A;
-    h = **(MdlInst ***)&a->body->inst;
+    h = *a->body->inst;
     sz = h->bone_count * 0x140 + 0x200;
-    na = (u8 *)((s32)h + 0x40) + sfx_all_sbss_00201F2C * sz;
-    nb = (u8 *)((s32)h + 0x40) + !sfx_all_sbss_00201F2C * sz;
+    na = (u8 *)((s32)h->data + sfx_all_sbss_00201F2C * sz);
+    nb = (u8 *)((s32)h->data + !sfx_all_sbss_00201F2C * sz);
     off = (k + 1) * 0x140;
-    f = (F *)(na + off + 0x1F8);
-    if (!f->b6) {
+    f = (MdlBoneFlags *)(na + off + 0x1F8);
+    if (!f->detached) {
         a->pad_520[a->unk_80] = idx;
         a->unk_80++;
         b = nb + off;
-        p = &((N *)(na + 0x331))[k].b[0];
+        p = &((MdlBone *)(na + 0x200))[k].parent;
         pk = *p;
-        f->b6 = 1;
+        f->detached = 1;
         src = nb + pk * 0x140 + 0xC0;
-        ((F *)(b + 0x1F8))->b6 = 1;
+        ((MdlBoneFlags *)(b + 0x1F8))->detached = 1;
         sceVu0CopyMatrix(&m, src);
         sceVu0CopyVector(&e->unk_A0, &m.m[3]);
         sceVu0CopyVector(&e->unk_B0, &e->unk_A0);
@@ -108,10 +96,10 @@ void Enemy_ScatterPart(Actor *a, u8 idx) {
 void Enemy_HidePart(Actor *a, u8 id) {
     MdlInst *m;
     s32 o;
-    s8 *t;
+    u8 *t;
 
     m = *a->body->inst;
-    t = (s8 *)m->data;
+    t = m->data;
     o = (a->part_defs[id]->unk_2A + 1) * 0x140;
     ((Flags8 *)(t + o))[0x1F8].f.b4 = 1;
     ((Flags8 *)(t + (m->bone_count * 0x140 + 0x200) + o))[0x1F8].f.b4 = 1;

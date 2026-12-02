@@ -7,7 +7,7 @@
 void Enemy_UpdateBlend5CC(Actor *a, f32 d) {
     f32 v = a->enemy.unk_08[5];
 
-    if (((ActorBody *)a->body)->ctl.base->unk_120_1) {
+    if (a->body->ctl.base->unk_120_1) {
         v += d;
         if (!(v < 1.0f)) {
             v = 1.0f;
@@ -281,10 +281,10 @@ s32 Enemy_CanAct(Actor *arg0) {
 void Enemy_SyncPosition(Actor *o) {
     if (o->enemy.unk_2_6 < 2) {
         if (o->enemy.unk_2_5) {
-            o->enemy.unk_2C = ((Actor *)o)->body->ctl.body->pos.y;
+            o->enemy.unk_2C = o->body->ctl.body->pos.y;
         }
     } else {
-        o->enemy.unk_2C = ((Actor *)o)->body->ctl.body->pos.y;
+        o->enemy.unk_2C = o->body->ctl.body->pos.y;
     }
 }
 

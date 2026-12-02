@@ -12,9 +12,9 @@ How sure the name is accurate and representative:
 | certainty | meaning | functions |
 | ---: | --- | ---: |
 | 3 | clear evidence in the function itself (file-path strings, SDK calls, an unambiguous body) | 172 |
-| 2 | well supported by its callees and callers, or by the game data its body reads | 383 |
-| 1 | subsystem clear, exact role guessed; or a purely mechanical name (`Enemy_Get5B4b5`) | 672 |
-| 0 | best guess from shape and callees | 996 |
+| 2 | well supported by its callees and callers, or by the game data its body reads | 386 |
+| 1 | subsystem clear, exact role guessed; or a purely mechanical name (`Enemy_Get5B4b5`) | 670 |
+| 0 | best guess from shape and callees | 995 |
 
 Evidence is what this repository's code and the retail disc show. A name
 shared with another game's decompilation (King's Field IV) is not evidence on
@@ -380,6 +380,9 @@ A certainty change without a rename is logged the same way.
 | 2026-12-01 | `0013E110` | `Enemy_GetCurrentParamIdx` -> `Enemy_GetAreaSpawnId`, 0 -> 2 | returns area id * 100 + spawn id % 100, both chosen like Enemy_GetAreaId and Enemy_GetSpawnId |
 | 2026-12-01 | `0013EE30` | `Ent_IsNull0` -> `Actor_IsPlayer`, 1 -> 2 | returns Actor.id == 0: Actor.id is the EnemyData_Alloc id (MapSpawn.enemy_id for map enemies), and the game loop allocates the player with id 0 |
 | 2026-12-01 | `0013F5A0` | `Model_GetMotionFrames` -> `Enemy_GetPartMaxValue`, 2 -> 2 | returns ActorPartDef.max_value of part i, the bound Enemy_AddPartValue clamps the part's value to; combat.c divides damage by it for a part as it divides by Enemy_GetMaxHp for the whole enemy |
+| 2026-12-01 | `001A8670` | `Enemy_ResetPartAnim` -> `Enemy_ShowPart`, 1 -> 2 | clears hide_tree on the part's bone in both frames of the instance, the bit Enemy_HidePart sets |
+| 2026-12-01 | `0013F0B0` | `Enemy_LoadPartWrap` -> `Enemy_HidePartWrap`, 0 -> 2 | calls Enemy_HidePart with its arguments |
+| 2026-12-01 | `001A5970` | `ActorList_FromHandle` -> `Actor_GetHandle`, 1 -> 2 | returns the actor list's handle for the actor's slot (enemy_list_bss_004A4570.handles[a->slot]); Enemy_Destroy and the effect owner fields take that handle |
 
 ## Functions
 
@@ -699,7 +702,7 @@ A certainty change without a rename is logged the same way.
 | `0013EF50` | Enemy_IncCounter6B8 | 1 |  |
 | `0013EF80` | Enemy_Kill | 1 |  |
 | `0013F030` | Enemy_GetBoneMatrix | 0 |  |
-| `0013F0B0` | Enemy_LoadPartWrap | 0 |  |
+| `0013F0B0` | Enemy_HidePartWrap | 2 | calls Enemy_HidePart with its arguments |
 | `0013F0C0` | Enemy_UpdatePartStat | 0 |  |
 | `0013F1B0` | Enemy_InitPart | 1 |  |
 | `0013F210` | Enemy_BreakPart | 0 |  |
@@ -1809,7 +1812,7 @@ A certainty change without a rename is logged the same way.
 | `001A5710` | ActorList_NextB | 0 |  |
 | `001A5790` | Actor_TransformRay | 0 |  |
 | `001A58A0` | Actor_ClosestOnSegment | 0 |  |
-| `001A5970` | ActorList_FromHandle | 1 |  |
+| `001A5970` | Actor_GetHandle | 2 | returns the actor list's handle for the actor's slot (enemy_list_bss_004A4570.handles[a->slot]); Enemy_Destroy and the effect owner fields take that handle |
 | `001A5990` | Enemy_DropItems | 0 |  |
 | `001A5AA0` | Enemy_GetAttachMatrix | 0 |  |
 | `001A5CD0` | ActorList_TranslateAll | 1 |  |
@@ -1835,7 +1838,7 @@ A certainty change without a rename is logged the same way.
 | `001A83A0` | EnemyType_LoadTable | 0 |  |
 | `001A83E0` | Enemy_UpdateSfxTransform | 0 |  |
 | `001A8510` | Enemy_InitPartState | 1 |  |
-| `001A8670` | Enemy_ResetPartAnim | 1 |  |
+| `001A8670` | Enemy_ShowPart | 2 | clears hide_tree on the part's bone in both frames of the instance, the bit Enemy_HidePart sets |
 | `001A8700` | Enemy_ScatterPart | 0 |  |
 | `001A8B10` | Enemy_HidePart | 1 |  |
 | `001A8B90` | Save_ParseOptions | 1 |  |

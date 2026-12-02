@@ -1270,7 +1270,7 @@ void EnemyCmd_UpdatePartStat(ScriptCmd *arg0) {
 }
 
 void EnemyCmd_LoadPart(ScriptCmd *arg0) {
-    Enemy_LoadPartWrap(script_cur_slot->owner, arg0->args[0].v.uc);
+    Enemy_HidePartWrap(script_cur_slot->owner, arg0->args[0].v.uc);
 }
 
 void EnemyCmd_InitPart(ScriptCmd *arg0) {

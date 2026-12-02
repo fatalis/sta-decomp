@@ -457,9 +457,9 @@ typedef struct Actor {
     MdlRes **model; /* 0x004 handle of its model data */
     ActorBody **body_handle; /* 0x008 */
     MemPoolBlock *data_handle;
-    s32 unk_10; /* offsets into the data, from here */
-    s32 unk_14;
-    s32 unk_18[24];
+    s32 def_offset; /* offsets into the data, from here */
+    s32 motions_offset;
+    s32 part_def_offsets[24];
     s32 unk_78;
     s32 part_count; /* 0x07C */
     u8 unk_80;
@@ -467,8 +467,8 @@ typedef struct Actor {
     u8 unk_82[0x18]; /* indexed by u8 into the parts table */
     u8 unk_9A[4][0x100];
     u8 pad_49A[0x2];
-    s32 unk_49C;
-    s32 unk_4A0;
+    void *unk_49C;
+    s32 script_offset;
     ScriptMgr **script; /* 0x4A4 handle of its script context */
     MapObjArea **area;
     u16 spawn_index;

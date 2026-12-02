@@ -109,7 +109,7 @@ f32 *Enemy_GetBoneMatrix(Actor *a, u8 i) {
     return &oth->bones[(cur->bones + 1)[a->part_defs[i]->unk_2A].parent].m.m[3].x;
 }
 
-void Enemy_LoadPartWrap(Actor *arg0, u8 arg1) {
+void Enemy_HidePartWrap(Actor *arg0, u8 arg1) {
     Enemy_HidePart(arg0, arg1);
 }
 
@@ -144,7 +144,7 @@ void Enemy_UpdatePartStat(Actor *a, u8 k) {
 
 void Enemy_InitPart(Actor *o, u8 i) {
     Enemy_InitPartState(o, i);
-    Enemy_ResetPartAnim(o, i);
+    Enemy_ShowPart(o, i);
     Enemy_UpdatePartStat(o, o->unk_9A[3][o->part_defs[i]->unk_2A]);
 }
 
