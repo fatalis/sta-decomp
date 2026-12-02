@@ -101,7 +101,7 @@ static inline char *DbTable_GetTextInline(TextTable *table, s32 id) {
 void Databook_Draw(MenuEvent *ev) {
     UiColor color;
 
-    Menu_ShowSwingLists(4);
+    Menu_ShowSwingLists(MENU_SWING_BOTTOM_RIGHT);
     if (ev->menu == MENU_DATABOOK) {
         databook_angle = Approachf(databook_angle, -0.02f, 3.5f);
     } else {

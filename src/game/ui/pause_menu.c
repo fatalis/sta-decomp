@@ -12,7 +12,7 @@ static void Status_DrawStats(f32 angle, MenuEvent *ev);
 void Status_Draw(MenuEvent *ev) {
     UiColor col;
 
-    Menu_ShowSwingLists(0xC);
+    Menu_ShowSwingLists(MENU_SWING_BOTTOM_RIGHT | MENU_SWING_LEFT);
     if (!(status_angle <= -2.49f)) {
         Status_DrawStats(status_angle, ev);
     }

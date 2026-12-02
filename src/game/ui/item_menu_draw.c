@@ -66,7 +66,7 @@ void ItemMenu_Draw(MenuEvent *ev) {
     f32 angle;
 
     menu_draw_handlers[20](ev);
-    Menu_ShowSwingLists(0xC);
+    Menu_ShowSwingLists(MENU_SWING_BOTTOM_RIGHT | MENU_SWING_LEFT);
     if (ev->menu == MENU_ITEMS) {
         item_menu_angle = Approachf(item_menu_angle, -0.02f, 3.5f);
         item = item_menu_items[item_menu.cursor];

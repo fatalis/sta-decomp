@@ -67,7 +67,7 @@ void DbItem_Draw(MenuEvent *ev) {
     UiColor color;
     char *text;
 
-    Menu_ShowSwingLists(0xE);
+    Menu_ShowSwingLists(MENU_SWING_TOP_RIGHT | MENU_SWING_BOTTOM_RIGHT | MENU_SWING_LEFT);
     if (ev->menu == MENU_DB_ITEM) {
         dbitem_angle = Approachf(dbitem_angle, -0.02f, 3.5f);
     } else {

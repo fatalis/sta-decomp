@@ -35,7 +35,7 @@ void SaveMenu_DrawSlotList(MenuEvent *ev) {
 
     list = MenuLayout_Get(LAYOUT_SAVELOAD)->lists[1];
     groups = MenuLayout_GetGroups(LAYOUT_SAVELOAD);
-    Menu_ShowSwingLists(8);
+    Menu_ShowSwingLists(MENU_SWING_LEFT);
     Ui_FlushSprites();
     if (ev->event == MENU_EV_IDLE) {
         save_slot_menu.alpha += 8.0f;

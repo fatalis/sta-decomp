@@ -12,7 +12,7 @@ static void MerchantProc_Place(s32 idx, UiAnimDraw *draw, UiAnimList *list);
 void Merchant_Draw(MenuEvent *ev) {
     UiColor col;
 
-    Menu_ShowSwingLists(0xC);
+    Menu_ShowSwingLists(MENU_SWING_BOTTOM_RIGHT | MENU_SWING_LEFT);
     if (!(merchant_frame_slide <= -2.49f)) {
         Merchant_DrawStatus(ev, merchant_frame_slide);
     }
