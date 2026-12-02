@@ -340,16 +340,16 @@ segments:
       - [0x05FC10, c, game/input/input]
       - [0x05FC60, c, game/input/input_init]
       - [0x05FD90, c, game/input/vibration]
-      - [0x060370, c, game/effect/fx_update_emitter]
+      - [0x060370, c, game/effect/fx_update_particle]
       - [0x061030, c, game/math/deg_to_rad]
       - [0x061060, c, game/effect/fx_spawn]
-      - [0x062700, c, game/effect/fx_update_children]
+      - [0x062700, c, game/effect/fx_emit_nodes]
       - [0x062CE0, c, game/effect/fx_eval]
       - [0x063A10, c, game/effect/fx_random_in_sphere]
       - [0x063C40, c, game/effect/fx]
-      - [0x0643B0, c, game/effect/lightning]
-      - [0x064A60, c, game/effect/fx_hash_key]
-      - [0x064BB0, c, game/effect/lightning_init]
+      - [0x0643B0, c, game/effect/light_tex]
+      - [0x064A60, c, game/effect/light_tex_hash]
+      - [0x064BB0, c, game/effect/light_tex_packet]
       - [0x064CC0, c, game/script/script_command]
       - [0x064F10, c, game/script/script]
       - [0x065A30, c, game/script/script_op_arith]
@@ -993,7 +993,7 @@ segments:
       - { start: 0x101E80, type: .bss, vram: 0x00317230, name: game/input/input_update }
       - { start: 0x101E80, type: .bss, vram: 0x003172E0, name: game/input/vibration }
       - { start: 0x101E80, type: .bss, vram: 0x003174F0, name: game/effect/fx }
-      - { start: 0x101E80, type: .bss, vram: 0x0033E500, name: game/effect/lightning }
+      - { start: 0x101E80, type: .bss, vram: 0x0033E500, name: game/effect/light_tex }
       - { start: 0x101E80, type: .bss, vram: 0x0033F500, name: game/script/script }
       - { start: 0x101E80, type: .bss, vram: 0x0033F540, name: game/script/script_op }
       - { start: 0x101E80, type: .bss, vram: 0x0033F6D0, name: game/effect/sfx }
