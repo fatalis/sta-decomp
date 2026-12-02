@@ -51,13 +51,12 @@ u8 Enemy_UpdateMovement(Actor *actor);
 void Enemy_ExecMoveCmd(Actor *actor, s32 cmd);
 void Enemy_ExecMoveCmdInt(Actor *actor, s32 cmd);
 void Actors_UpdateAll(f32 dt);
-void Actor_GetYawPitch(void *actor, void *yaw_in, void *pitch_in);
+void Actor_GetYawPitch(Actor *actor, f32 *yaw, f32 *pitch);
 void Actor_GetDirNormalized(Actor *actor, f32 *out);
 void Actor_GetDir(void *actor, f32 *out);
 void Proj_SpawnFromSource(FxInstance *fx, CollHit *hit, u32 id);
 void Proj_SpawnAttack(FxInstance *fx, Actor *target, s32 part, u32 id);
-s32 Proj_FindTarget(
-        void *start_in, Vec *end_in, void *target_in, s32 *out_part, Vec *out_pos_in, f32 radius);
+s32 Proj_FindTarget(Vec *start, Vec *end, Actor *target, s32 *out_part, Vec *out_pos, f32 radius);
 Actor *Proj_FindBestTarget(
         Vec *origin, Vec *dir, f32 max_dist, f32 cone, f32 weight_in, s32 unused);
 Actor *Proj_FindNearestEnemy(Vec *pos, f32 max_dist);

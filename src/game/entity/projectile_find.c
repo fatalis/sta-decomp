@@ -6,14 +6,9 @@
 
 s32 Actor_IsFlag1Clear(FxInstance *, Actor *, ActorPart *, ActorPartDef *);
 
-s32 Proj_FindTarget(
-        void *start_in, Vec *end_in, void *target_in, s32 *out_part, Vec *out_pos_in, f32 radius) {
-    s32 start = (s32)start_in;
-    s32 end = (s32)end_in;
-    Actor *target = (Actor *)target_in;
-    f32 *out_pos = (f32 *)out_pos_in;
+s32 Proj_FindTarget(Vec *start, Vec *end, Actor *target, s32 *out_part, Vec *out_pos, f32 radius) {
     s32 best_idx, i;
-    u8 *part;
+    ActorPart *part;
     ActorPartDef *part_def;
     CollSegment seg;
     CollClosestPoints best;
@@ -21,7 +16,7 @@ s32 Proj_FindTarget(
     CollClosestPoints cur;
     f32 best_dist;
 
-    Seg_Init(&seg, start_in, end_in, radius);
+    Seg_Init(&seg, start, end, radius);
     best_dist = 5.0f;
     best_idx = -1;
     if (Enemy_IsBusy(target) != 0) {
@@ -57,7 +52,7 @@ s32 Proj_FindTarget(
         *out_part = best_idx;
         if (out_pos != 0) {
             sceVu0CopyVector(out_pos, &best);
-            out_pos[3] = 1.0f;
+            out_pos->w = 1.0f;
         }
         return 1;
     }

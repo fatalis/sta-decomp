@@ -230,7 +230,7 @@ void Proj_UpdateHoming(FxParticle *fx, f32 dt) {
     sceVu0ScaleVector(&beam_end, &fx->m.m[1], pitch);
     sceVu0AddVector(&beam_end, &beam_end, &fx->pos);
     target = player_actor;
-    if (Proj_FindTarget(fx, &beam_end, target, &part_idx, 0, fx->param_vec.z)) {
+    if (Proj_FindTarget(&fx->pos, &beam_end, target, &part_idx, 0, fx->param_vec.z)) {
         Proj_SpawnAttack(fx->inst, target, (u8)part_idx, 0x2B);
         fx->life = fx->b1 = 0;
         sfx_id = (s32)fx->params[3];
