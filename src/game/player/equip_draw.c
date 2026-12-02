@@ -9,7 +9,10 @@ typedef struct {
     s16 v[10];
 } Ids;
 
-extern UiAnimDraw equip_draw_data_001F3040;
+UiAnimKey equip_draw_data_001F3000[8] = { { -3.0f, 4006 }, { -2.0f, 4005 }, { -1.0f, 4004 },
+    { 0.0f, 4003 }, { 1.0f, 4002 }, { 2.0f, 4001 }, { 3.0f, 4000 }, { 0.0f, 0 } };
+
+UiAnimDraw equip_draw_data_001F3040 = { 0, 5, 0, equip_draw_data_001F3000, 7, -3.0f, 0, 0 };
 
 static void Equip_DrawStatus(MenuEvent *o, f32 f);
 static void Equip_Update(MenuEvent *a0);
@@ -477,11 +480,6 @@ static void EquipProc_Pos(s32 i, UiAnimDraw *a, UiAnimList *b) {
     }
 }
 
-/* .data */
-UiAnimKey equip_draw_data_001F3000[8] = { { -3.0f, 4006 }, { -2.0f, 4005 }, { -1.0f, 4004 },
-    { 0.0f, 4003 }, { 1.0f, 4002 }, { 2.0f, 4001 }, { 3.0f, 4000 }, { 0.0f, 0 } };
-
-UiAnimDraw equip_draw_data_001F3040 = { 0, 5, 0, equip_draw_data_001F3000, 7, -3.0f, 0, 0 };
 s32 equip_draw_sdata_00201D48 = 6;
 s32 *equip_draw_sdata_00201D4C = (s32 *)equip_draw_bss_00495B60;
 f32 *equip_draw_sdata_00201D50 = (f32 *)equip_draw_bss_00496B60;

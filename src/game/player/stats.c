@@ -2,7 +2,8 @@
 #include "game/item.h"
 #include "game/player.h"
 
-extern ItemDefinition stats_bss_004B5DD0[];
+u8 stats_bss_004B62E0[0xa0];
+ItemDefinition stats_bss_004B5DD0[9];
 
 static inline s32 isType_Stats_CalcAttack(u16 t) {
     switch (t) {
@@ -402,7 +403,3 @@ s32 Stats_CalcWeight(void) {
     }
     return sum;
 }
-
-/* .bss */
-u8 stats_bss_004B62E0[0xa0];
-ItemDefinition stats_bss_004B5DD0[9];
