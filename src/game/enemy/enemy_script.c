@@ -30,15 +30,15 @@ void *Script_GetArgPtr(void *, s32);
 s32 Enemy_GetCollider(Actor *, u8, Vec **, Vec **);
 
 Vec *Enemy_Ptr700(Actor *arg0) {
-    return &arg0->unk_6E0[2];
+    return &arg0->enemy.unk_130[2];
 }
 
 Vec *Enemy_Ptr6F0(Actor *arg0) {
-    return &arg0->unk_6E0[1];
+    return &arg0->enemy.unk_130[1];
 }
 
 Vec *Enemy_Ptr6E0(Actor *arg0) {
-    return arg0->unk_6E0;
+    return arg0->enemy.unk_130;
 }
 
 f32 Enemy_GetAngleToPlayer(Actor *a0) {
@@ -93,27 +93,27 @@ f32 Enemy_GetDistSqToPlayer(Actor *o) {
 }
 
 void Enemy_CopyVec690(Actor *obj, Vec *v) {
-    sceVu0CopyVector(v, &obj->unk_620[7]);
+    sceVu0CopyVector(v, &obj->enemy.unk_70[7]);
 }
 
 void Enemy_CopyVec680(Actor *obj, Vec *v) {
-    sceVu0CopyVector(v, &obj->unk_620[6]);
+    sceVu0CopyVector(v, &obj->enemy.unk_70[6]);
 }
 
 Vec *Enemy_PtrVec670(Actor *arg0) {
-    return &arg0->unk_620[5];
+    return &arg0->enemy.unk_70[5];
 }
 
 void Enemy_CopyVec670(Actor *obj, Vec *v) {
-    sceVu0CopyVector(v, &obj->unk_620[5]);
+    sceVu0CopyVector(v, &obj->enemy.unk_70[5]);
 }
 
 Vec *Enemy_PtrVec660(Actor *arg0) {
-    return &arg0->unk_620[4];
+    return &arg0->enemy.unk_70[4];
 }
 
 void Enemy_CopyVec660(Actor *obj, Vec *v) {
-    sceVu0CopyVector(v, &obj->unk_620[4]);
+    sceVu0CopyVector(v, &obj->enemy.unk_70[4]);
 }
 
 void Enemy_GetRightVector(Actor *o, Vec *v) {
@@ -1477,24 +1477,24 @@ void EnemyCmd_ChooseAttack(ScriptCmd *m) {
     best = 0xFFFF;
     n = 0;
     *res = 0xFF;
-    o->unk_5FC[0] = 0;
-    o->unk_5FC[1] = 0;
-    o->unk_5FC[2] = 0;
-    o->unk_5FC[3] = 0;
-    o->unk_5FC[4] = 0;
-    o->unk_5FC[5] = 0;
-    o->unk_5FC[6] = 0;
-    o->unk_604 = id;
+    o->enemy.unk_4C[0] = 0;
+    o->enemy.unk_4C[1] = 0;
+    o->enemy.unk_4C[2] = 0;
+    o->enemy.unk_4C[3] = 0;
+    o->enemy.unk_4C[4] = 0;
+    o->enemy.unk_4C[5] = 0;
+    o->enemy.unk_4C[6] = 0;
+    o->enemy.unk_54 = id;
     if (mask == 0) {
         return;
     }
     for (i = 0; i < 7; i++) {
         if (mask & (1 << i)) {
-            o->unk_5FC[i] |= 1;
-            if (!(o->unk_5E0[i] <= f21)) {
-                o->unk_5E0[i] -= f21;
+            o->enemy.unk_4C[i] |= 1;
+            if (!(o->enemy.unk_30[i] <= f21)) {
+                o->enemy.unk_30[i] -= f21;
             } else {
-                o->unk_5E0[i] = 0.0f;
+                o->enemy.unk_30[i] = 0.0f;
             }
         }
     }
@@ -1507,13 +1507,13 @@ void EnemyCmd_ChooseAttack(ScriptCmd *m) {
     for (i = 0; i < 7; i++) {
         if (mask & 1) {
             ok = 0;
-            p = &o->unk_5FC[i];
+            p = &o->enemy.unk_4C[i];
             *p |= 1;
             if (id < e->unk_36 && !(id < e->unk_34)) {
                 if (!(f20 <= cosf(PI * (e->angle / 180.0f)))) {
                     *p |= 2;
-                    if (o->unk_5E0[i] == 0.0f) {
-                        o->unk_5E0[i] = e->cooldown / 10.0f;
+                    if (o->enemy.unk_30[i] == 0.0f) {
+                        o->enemy.unk_30[i] = e->cooldown / 10.0f;
                         ok = 1;
                     }
                 }
@@ -1834,17 +1834,17 @@ void EnemyCmd_AddPartValue(ScriptCmd *arg0) {
     b = arg0->args[2].v.uc;
     c = arg0->args[3].v.uc;
     if (a != 0xFF) {
-        p->unk_610 = a;
+        p->enemy.unk_60 = a;
     }
     if ((b & 0xFF) != 0xFF) {
-        p->unk_612 = b;
+        p->enemy.unk_62 = b;
     }
     if (c & 0xFF) {
-        p->unk_613 = c;
+        p->enemy.unk_63 = c;
     }
     if (d != 0) {
-        p->unk_611 = 0;
-        p->unk_614 = 0;
+        p->enemy.unk_61 = 0;
+        p->enemy.unk_64 = 0;
     }
 }
 
@@ -1865,7 +1865,7 @@ void EnemyCmd_SelectMotionB(ScriptCmd *arg0) {
 }
 
 void EnemyCmd_Set609(ScriptCmd *arg0) {
-    ((Actor *)enemy_script_sbss_00201FA8->owner)->unk_609 = (s8)arg0->args[0].v.c;
+    ((Actor *)enemy_script_sbss_00201FA8->owner)->enemy.unk_59 = (s8)arg0->args[0].v.c;
 }
 
 void EnemyCmd_RestoreHpMp(ScriptCmd *o) {

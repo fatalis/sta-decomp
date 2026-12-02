@@ -10,7 +10,7 @@ static inline void getScreenSize(Actor *actor, f32 *outWidth, f32 *outHeight) {
     f32 width = 4000.0f;
     f32 height = 4000.0f;
 
-    if (!actor->unk_5A1.f.b3) {
+    if (!actor->unk_5A1_3) {
         MapSpawn *entry = getScreenSizeEntry(actor->area, actor->unk_4AC);
 
         if (entry) {
@@ -35,7 +35,7 @@ u8 Enemy_IsOnScreen(Actor *actor, f32 *out) {
     f32 heightRatio, widthRatio;
 
     getScreenSize(actor, &width, &height);
-    sceVu0CopyVector(&offset, &actor->unk_620[4]);
+    sceVu0CopyVector(&offset, &actor->enemy.unk_70[4]);
     sceVu0SubVector(&offset, &((ActorBody *)actor->body)->ctl.body->pos, &offset);
     vertical = offset.y;
     if (vertical < 0.0f) {
@@ -57,7 +57,7 @@ u8 Enemy_IsOnScreen(Actor *actor, f32 *out) {
     if (widthRatio < heightRatio) {
         widthRatio = heightRatio;
     }
-    actor->unk_6BC = widthRatio;
+    actor->enemy.unk_10C = widthRatio;
     return visible;
 }
 

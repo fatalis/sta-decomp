@@ -32,7 +32,7 @@ s32 Enemy_GetMotionId(void *arg0) {
 s32 Enemy_GetTargetHandle(Actor *o) {
     s32 r;
 
-    if (o->unk_5A1.f.b3) {
+    if (o->unk_5A1_3) {
         r = o->unk_712;
     } else if (((Rec4 *)o->area)) {
         r = *((Rec4 *)o->area)->p;
@@ -52,15 +52,15 @@ s32 Enemy_IsBusy(Actor *o) {
     u8 r = 0;
 
     r |= ((Actor *)o)->body->ctl.base->unk_120.f.b0;
-    r |= o->unk_5A1.f.b5;
-    r |= o->unk_5B6.f.b3;
+    r |= o->unk_5A1_5;
+    r |= o->enemy.unk_6_3;
     return r;
 }
 
 /* Bitfield setter on an object's flag byte at 0x5A1. */
 
 void Enemy_Set5A1b5(Actor *o, u8 v) {
-    o->unk_5A1.f.b5 = v;
+    o->unk_5A1_5 = v;
 }
 
 void Enemy_SetDeadFlag(Actor *o, u8 v) {
@@ -72,24 +72,24 @@ s32 Enemy_IsDead(Actor *arg0) {
 }
 
 s32 Enemy_Get6B9(Actor *arg0) {
-    return arg0->unk_6B9;
+    return arg0->enemy.unk_109;
 }
 
 void Enemy_IncCounter6B9(Actor *o) {
-    o->unk_6B9++;
-    if (o->unk_6B9 > 0x80) {
-        o->unk_6B9 = 0x80;
+    o->enemy.unk_109++;
+    if (o->enemy.unk_109 > 0x80) {
+        o->enemy.unk_109 = 0x80;
     }
 }
 
 s32 Enemy_Get6B8(Actor *arg0) {
-    return arg0->unk_6B8;
+    return arg0->enemy.unk_108;
 }
 
 void Enemy_IncCounter6B8(Actor *o) {
-    o->unk_6B8++;
-    if (o->unk_6B8 > 0x80) {
-        o->unk_6B8 = 0x80;
+    o->enemy.unk_108++;
+    if (o->enemy.unk_108 > 0x80) {
+        o->enemy.unk_108 = 0x80;
     }
 }
 
@@ -100,10 +100,10 @@ void Enemy_Kill(Actor *a, s32 d) {
         f->f.b0 = 1;
         EnemyScr_Event2017OnDeath(a, d);
         if (a->body->ctl.base->unk_120.f.b0) {
-            if (!a->unk_5B3.f.b6) {
+            if (!a->enemy.unk_3_6) {
                 Enemy_DropItems(a);
             }
-            if (!a->unk_5B6.f.b1) {
+            if (!a->enemy.unk_6_1) {
                 Player_AddBaseStats(a->def->reward.stats);
             }
         }
@@ -198,7 +198,7 @@ void Enemy_BreakPart(s8 *a_in, u8 idx, s32 flag) {
     p = a->part_defs[k];
     pp = &a->part_defs[k];
     e = &a->parts[k];
-    a->unk_5B4.f.b7 = 1;
+    a->enemy.unk_4_7 = 1;
     e->unk_160.f.b0 = 1;
     e->unk_160.f.b2 = 1;
     base = a->body->ctl.frame->bones;
@@ -229,17 +229,17 @@ void Enemy_BreakPart(s8 *a_in, u8 idx, s32 flag) {
             }
             *f = (u16)v;
         }
-        a->unk_6BA = neg;
+        a->enemy.unk_10A = neg;
         Enemy_HidePart(a, k);
         if ((*pp)->unk_2D.f.b1) {
-            a->unk_5B0.f.b0 = 1;
+            a->enemy.unk_0_0 = 1;
             EnemyScr_Event2010(a);
         }
     } else {
         h = (MdlInst *)*a->body->inst;
         b0 = (MdlFrame *)((s32)h->data + sfx_all_sbss_00201F2C * (h->bone_count * 0x140 + 0x200));
         b1 = (MdlFrame *)((s32)h->data + !sfx_all_sbss_00201F2C * (h->bone_count * 0x140 + 0x200));
-        Hud_AddMarker(&b1->bones[(b0->bones + 1)[(*pp)->unk_2A].parent].m.m[3].x, a->unk_609);
+        Hud_AddMarker(&b1->bones[(b0->bones + 1)[(*pp)->unk_2A].parent].m.m[3].x, a->enemy.unk_59);
         if (p->unk_2D.f.b2) {
             Enemy_ScatterPart(a, k);
         } else {

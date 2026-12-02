@@ -87,8 +87,7 @@ Actor *ActorList_Next(s32 *it) {
     while (i < 0x81) {
         o = enemy_list_bss_004A4570.handles[0x80 - i];
         i++;
-        if (o != 0 && (*o)->unk_5A0.f.b0 && (*o)->unk_5A0.f.b2 &&
-                (u8)Enemy_Get5B2b3((void *)(*o)) == 0) {
+        if (o != 0 && (*o)->unk_5A0_0 && (*o)->unk_5A0_2 && (u8)Enemy_Get5B2b3((void *)(*o)) == 0) {
             r = *o;
             break;
         }
@@ -107,7 +106,7 @@ Actor **ActorList_AllocSlot(void) {
     }
     goto setup;
 body:
-    if (*p != NULL && ((**p)->unk_5A0.f.b0 || (**p)->unk_5A0.f.b1)) {
+    if (*p != NULL && ((**p)->unk_5A0_0 || (**p)->unk_5A0_1)) {
         enemy_list_sbss_00202274 = i + 1;
         return enemy_list_bss_004A4570.handles[i];
     }
@@ -129,7 +128,7 @@ Actor **ActorList_FindFree(void) {
 
     enemy_list_sbss_00202274 = 0;
     for (i = 0, p = enemy_list_bss_004A4570.handles; i < 0x81; i++, p++) {
-        if (*p && (((**p)->unk_5A0.b & 1) || (**p)->unk_5A0.f.b1)) {
+        if (*p && (((**p)->unk_5A0_0) || (**p)->unk_5A0_1)) {
             enemy_list_sbss_00202274 = i + 1;
             return enemy_list_bss_004A4570.handles[i];
         }
@@ -146,7 +145,7 @@ Actor *ActorList_NextTargetable(void) {
     }
     goto setup;
 body:
-    if (*p && ((**p)->unk_5A0.b & 1) && (**p)->unk_5A0.f.b2) {
+    if (*p && ((**p)->unk_5A0_0) && (**p)->unk_5A0_2) {
         enemy_list_sbss_00202274 = i + 1;
         return *enemy_list_bss_004A4570.handles[i];
     }
@@ -168,7 +167,7 @@ Actor *ActorList_NextB(void) {
 
     enemy_list_sbss_00202274 = 0;
     for (i = 0, p = enemy_list_bss_004A4570.handles; i < 0x81; i++, p++) {
-        if (*p && ((**p)->unk_5A0.b & 1) && (**p)->unk_5A0.f.b2) {
+        if (*p && ((**p)->unk_5A0_0) && (**p)->unk_5A0_2) {
             enemy_list_sbss_00202274 = i + 1;
             return *enemy_list_bss_004A4570.handles[i];
         }
@@ -312,7 +311,7 @@ void ActorList_TranslateAll(Vec *arg0) {
         o = *pp;
         if (o != NULL) {
             a = *o;
-            if ((a->unk_5A0.b & 1) && a->unk_5A0.f.b2) {
+            if ((a->unk_5A0_0) && a->unk_5A0_2) {
                 t = a->body;
                 sceVu0AddVector(&t->pos, &t->pos, arg0);
                 v = &(*o)->body->unk_10;
@@ -450,7 +449,7 @@ void Enemy_Draw(Actor *o) {
         r->lights = g->lights[idx];
     }
     Enemy_SetVisible(o, 1, 0);
-    o->unk_5A1.f.b6 = 1;
+    o->unk_5A1_6 = 1;
     if (low) {
         Mdl_SetLayerForMesh(h, o->def->draw_mode, 0);
         Mdl_DrawLitWrap(r, NULL, &x->center, &r->bones[1].base, 0, 2);
@@ -563,7 +562,7 @@ void Enemy_Draw(Actor *o) {
 }
 
 static inline void setb6(Actor *p, s32 v) {
-    p->unk_5A1.f.b6 = v;
+    p->unk_5A1_6 = v;
 }
 
 void Enemies_DrawAll(void) {
@@ -587,14 +586,12 @@ void Enemies_DrawAll(void) {
             if (p != NULL && p->id != 0) {
                 Enemy_SetVisible(p, 0, 0);
                 setb6(p, 0);
-                if (!p->unk_5A1.f.b5) {
+                if (!p->unk_5A1_5) {
                     MapObjArea **rr = p->area;
                     MapObjArea *r;
 
                     if (rr == NULL || (r = *rr) == NULL || !r->flags.f.b3) {
-                        u8 f = p->unk_5A0.b;
-
-                        if ((f & 1) && ((u64)((s64)f << 0x3D) >> 0x3F) && Enemy_CanAct(p) != 0) {
+                        if (p->unk_5A0_0 && p->unk_5A0_2 && Enemy_CanAct(p) != 0) {
                             Enemy_Draw(p);
                         }
                     }
@@ -620,7 +617,7 @@ void Enemies_ResetFlags(void) {
         if (p) {
             Actor *a = *p;
 
-            if (a->unk_5A0.b & 1) {
+            if (a->unk_5A0_0) {
                 s32 j;
                 u8 *base = (*a->model)->file->addr;
 
@@ -688,12 +685,12 @@ void Enemy_Destroy(s32 a0_in) {
 
 void Enemy_Despawn(Actor *a) {
     if (a != NULL) {
-        if (!a->unk_5A0.f.b0 || !a->unk_5A0.f.b2) {
+        if (!a->unk_5A0_0 || !a->unk_5A0_2) {
             return;
         }
         Enemy_SetVisible(a, 0, 1);
         Sfx_ReleaseOwned(a);
-        a->unk_5A0.f.b2 = 0;
+        a->unk_5A0_2 = 0;
     }
 }
 
@@ -703,12 +700,12 @@ void Enemy_Respawn(Actor *arg0) {
     ActorBody *temp_16;
 
     if (arg0 != NULL) {
-        if (!(arg0->unk_5A0.b & 1)) {
-            ((Actor *)arg0)->unk_5A1.f.b4 = 1;
+        if (!(arg0->unk_5A0_0)) {
+            ((Actor *)arg0)->unk_5A1_4 = 1;
             return;
         }
-        ((Actor *)arg0)->unk_5A1.f.b4 = 0;
-        ((Actor *)arg0)->unk_5A0.f.b2 = 1;
+        ((Actor *)arg0)->unk_5A1_4 = 0;
+        ((Actor *)arg0)->unk_5A0_2 = 1;
         temp_2 = arg0->area;
         if (temp_2 != NULL) {
             temp_17 = *temp_2;
@@ -761,7 +758,7 @@ void Enemy_InitBody(Actor *a0) {
         }
         memset(a0->pad_520, 0, 0x18);
         a0->unk_80 = 0;
-        a0->unk_5A1.f.b5 = 0;
+        a0->unk_5A1_5 = 0;
         Script_InitContext(a0->script, a0->data_handle, a0->unk_4A0, 8);
         Mdl_UpdateBoneMatrices((MdlInst *)(*b->inst), &matrix_from_data_001F2170, (s32)(0));
         Mdl_UpdateBoneMatrices((MdlInst *)(*b->inst), &matrix_from_data_001F2170, (s32)(1));
@@ -956,8 +953,8 @@ void Enemy_Spawn(Actor **pp) {
         Enemy_UpdateModelMatrix(a);
     }
     Enemy_LoadSfx(a);
-    a->unk_5A0.f.b1 = 0;
-    a->unk_5A0.f.b0 = 1;
+    a->unk_5A0_1 = 0;
+    a->unk_5A0_0 = 1;
 }
 
 void EnemyData_Parse(Actor **a0, MdlRes **a1) {

@@ -759,7 +759,6 @@ void Loading_Loop(s32 arg0) {
     Rec10C b;
     Mtx m;
     s32 st;
-    u64 f;
     s32 i;
     s32 **p;
 
@@ -784,8 +783,8 @@ void Loading_Loop(s32 arg0) {
             st++;
             break;
         case 2:
-            if (player_sbss_002022E4 != NULL && ((f = player_sbss_002022E4->unk_5A0.b) & 1) &&
-                    !((f & 1) && ((f << 61) >> 63))) {
+            if (player_sbss_002022E4 != NULL && player_sbss_002022E4->unk_5A0_0 &&
+                    !(player_sbss_002022E4->unk_5A0_0 && player_sbss_002022E4->unk_5A0_2)) {
                 Player_Respawn();
                 if (game_main_sbss_00201EA4 == 1) {
                     Save_ApplyLoaded();

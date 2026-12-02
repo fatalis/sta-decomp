@@ -18,19 +18,6 @@ struct ActorDef;
 struct Obj3D;
 struct PlayerData;
 
-typedef union {
-    u8 b;
-    struct {
-        u8 b0 : 1;
-        u8 b1 : 1;
-        u8 b2 : 1;
-        u8 b3 : 1;
-        u8 b4 : 2;
-        u8 b6 : 1;
-        u8 b7 : 1;
-    } f;
-} ActorFlags5B5;
-
 typedef struct {
     u16 unk_0 : 5;
     u16 unk_5 : 5;
@@ -314,7 +301,7 @@ typedef struct EnemyType {
  * them and Combat_SumResist / Combat_RandomizeDamage take them as the resistance. */
 typedef struct ActorStats {
     u16 stats[8]; /* 0-3 times the script's physical factor, 4-7 times the magic one */
-    u16 bonus[8]; /* added to them while Actor.unk_5B3 bit 7 is set (Enemy_ScaleStats) */
+    u16 bonus[8]; /* added to them while Actor.enemy.unk_3_7 is set (Enemy_ScaleStats) */
     u8 unk_20[4];
     u8 status_resist[4]; /* percent against inflict[0], [2], [3], [5]; 100 or more is immune */
     u8 unk_28[8];
@@ -441,6 +428,108 @@ typedef struct {
 
 typedef void (*ActorProc)(struct Actor *, f32);
 
+/* The enemy-only part of an Actor, 0x5B0..0x70F: Enemy_InitState clears and sets it up
+ * through a pointer to it. */
+typedef struct EnemyState {
+    union {
+        u32 flag_words[2]; /* Enemy_InitState also clears the flags as two words */
+        struct {
+            u8 unk_0_0 : 1; /* 0x00 */
+            u8 unk_0_1 : 1;
+            u8 unk_0_2 : 1;
+            u8 unk_0_3 : 3;
+            u8 unk_0_6 : 1;
+            u8 unk_0_7 : 1;
+            u8 unk_1_0 : 1;
+            u8 unk_1_1 : 1;
+            u8 unk_1_2 : 1;
+            u8 unk_1_3 : 1;
+            u8 unk_1_4 : 1;
+            u8 unk_1_5 : 1;
+            u8 unk_1_6 : 1;
+            u8 unk_1_7 : 1;
+            u8 unk_2_0 : 1;
+            u8 unk_2_1 : 1;
+            u8 unk_2_2 : 1;
+            u8 unk_2_3 : 1;
+            u8 unk_2_4 : 1;
+            u8 unk_2_5 : 1;
+            u8 unk_2_6 : 2;
+            u8 unk_3_0 : 2;
+            u8 unk_3_2 : 1;
+            u8 unk_3_3 : 1;
+            u8 unk_3_4 : 2;
+            u8 unk_3_6 : 1;
+            u8 unk_3_7 : 1;
+            u8 unk_4_0 : 1;
+            u8 unk_4_1 : 1;
+            u8 unk_4_2 : 1;
+            u8 unk_4_3 : 1;
+            u8 unk_4_4 : 1;
+            u8 unk_4_5 : 1;
+            u8 unk_4_6 : 1;
+            u8 unk_4_7 : 1;
+            u8 unk_5_0 : 4;
+            u8 unk_5_4 : 2;
+            u8 unk_5_6 : 1;
+            u8 unk_5_7 : 1;
+            u8 unk_6_0 : 1;
+            u8 unk_6_1 : 1;
+            u8 unk_6_2 : 1;
+            u8 unk_6_3 : 1;
+            u8 unk_6_4 : 1;
+            u8 unk_6_5 : 1;
+            u8 unk_6_6 : 1;
+            u8 unk_6_7 : 1;
+            u8 unk_7_0 : 1;
+            u8 unk_7_1 : 1;
+            u8 unk_7_2 : 1;
+            u8 unk_7_3 : 1;
+            u8 unk_7_4 : 1;
+            u8 unk_7_5 : 1;
+            u8 unk_7_6 : 1;
+            u8 unk_7_7 : 1;
+        };
+    };
+    f32 unk_08[9];
+    f32 unk_2C;
+    f32 unk_30[7];
+    u8 unk_4C[7];
+    u8 unk_53;
+    u16 unk_54;
+    u8 pad_56[0x2];
+    s8 unk_58;
+    s8 unk_59;
+    s8 unk_5A;
+    s8 unk_5B;
+    u8 pad_5C[0x4];
+    u8 unk_60;
+    s8 unk_61;
+    u8 unk_62;
+    u8 unk_63;
+    f32 unk_64;
+    u8 pad_68[0x8];
+    Vec unk_70[8];
+    Vec unk_F0;
+    u16 unk_100;
+    u16 unk_102;
+    u16 unk_104[2]; /* indexed by unk_0_0 */
+    u8 unk_108;
+    u8 unk_109;
+    s16 unk_10A;
+    f32 unk_10C;
+    u8 unk_110;
+    u8 unk_111;
+    u8 pad_112[0xE];
+    s16 unk_120;
+    s16 unk_122;
+    s8 unk_124;
+    s8 unk_125;
+    u8 unk_126;
+    u8 pad_127[0x9];
+    Vec unk_130[3];
+} EnemyState;
+
 typedef struct Actor {
     u16 id; /* 0x000 0 is the player */
     u16 slot;
@@ -480,99 +569,17 @@ typedef struct Actor {
     f32 fog_intensity;
     u8 pad_574[0xC];
     struct MdlRes **sfx_list[8]; /* 0x580 its effects' models (Sfx_LoadStam) */
-    union { /* 0x5A0 */
-        struct {
-            u16 h0 : 1;
-            u16 h1 : 1;
-            u16 h2 : 1;
-            u16 data_slot : 8;
-        };
-        struct {
-            Flags8 unk_5A0;
-            Flags8 unk_5A1;
-        };
-    };
+    u16 unk_5A0_0 : 1; /* 0x5A0 */
+    u16 unk_5A0_1 : 1;
+    u16 unk_5A0_2 : 1;
+    u16 data_slot : 8; /* its EnemyDataTable entry + 1 (EnemyMgr_ReleaseData) */
+    u16 unk_5A1_3 : 1;
+    u16 unk_5A1_4 : 1;
+    u16 unk_5A1_5 : 1;
+    u16 unk_5A1_6 : 1;
+    u16 unk_5A1_7 : 1;
     u8 pad_5A2[0xE];
-    union {
-        Flags8 unk_5B0;
-        struct {
-            u8 a0 : 3;
-            u8 a3 : 3;
-            u8 a6 : 2;
-        };
-    };
-    Flags8 unk_5B1;
-    union {
-        Flags8_6x2 unk_5B2;
-        struct {
-            u8 c0 : 2;
-            u8 c2 : 4;
-            u8 c6 : 2;
-        };
-    };
-    union {
-        Flags8 unk_5B3;
-        struct {
-            u8 d0 : 2;
-            u8 d2 : 2;
-            u8 d4 : 2;
-            u8 d6 : 2;
-        };
-    };
-    union {
-        Flags8 unk_5B4;
-        struct {
-            u8 e0 : 7;
-            u8 e7 : 1;
-        };
-    };
-    union {
-        ActorFlags5B5 unk_5B5;
-        struct {
-            u8 f0 : 4;
-            u8 f4 : 2;
-            u8 f6 : 2;
-        };
-    };
-    Flags8 unk_5B6;
-    Flags8 unk_5B7;
-    f32 unk_5B8[9];
-    f32 unk_5DC;
-    f32 unk_5E0[7];
-    u8 unk_5FC[7];
-    u8 unk_603;
-    u16 unk_604;
-    u8 pad_606[0x2];
-    s8 unk_608;
-    s8 unk_609;
-    s8 unk_60A;
-    s8 unk_60B;
-    u8 pad_60C[0x4];
-    u8 unk_610;
-    s8 unk_611;
-    u8 unk_612;
-    u8 unk_613;
-    f32 unk_614;
-    u8 pad_618[0x8];
-    Vec unk_620[8];
-    Vec unk_6A0;
-    u16 unk_6B0;
-    u16 unk_6B2;
-    u16 unk_6B4[2]; /* indexed by unk_5B0.f.b0 */
-    u8 unk_6B8;
-    u8 unk_6B9;
-    s16 unk_6BA;
-    f32 unk_6BC;
-    u8 unk_6C0;
-    u8 unk_6C1;
-    u8 pad_6C2[0xE];
-    s16 unk_6D0;
-    s16 unk_6D2;
-    s8 unk_6D4;
-    s8 unk_6D5;
-    u8 unk_6D6;
-    u8 pad_6D7[0x9];
-    Vec unk_6E0[3];
+    EnemyState enemy; /* 0x5B0 */
     u16 unk_710;
     u16 unk_712;
     u8 pad_714[0x3C];

@@ -154,8 +154,8 @@ void Actors_UpdateAll(f32 dt) {
                     {
                         Actor *a = (Actor *)o;
 
-                        if (a->d0 < 3) {
-                            a->d0 = a->d0 + 1;
+                        if (a->enemy.unk_3_0 < 3) {
+                            a->enemy.unk_3_0 = a->enemy.unk_3_0 + 1;
                         }
                     }
                 }

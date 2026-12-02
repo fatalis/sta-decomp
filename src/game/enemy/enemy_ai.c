@@ -4,89 +4,8 @@
 #include "sdk/string.h"
 #include "game/core.h"
 
-typedef struct {
-    u8 b0 : 1;
-    u8 b1 : 1;
-    u8 b2 : 1;
-    u8 b3 : 3;
-    u8 b6 : 1;
-    u8 b7 : 1;
-} F0;
-
-typedef Bits8 F1;
-
-typedef struct {
-    u8 b0 : 1;
-    u8 b1 : 1;
-    u8 b2 : 1;
-    u8 b3 : 1;
-    u8 b4 : 1;
-    u8 b5 : 1;
-    u8 b6 : 2;
-} F2;
-
-typedef struct {
-    u8 b0 : 2;
-    u8 b2 : 1;
-    u8 b3 : 1;
-    u8 b4 : 2;
-    u8 b6 : 1;
-    u8 b7 : 1;
-} F3;
-
-typedef struct {
-    u8 b0 : 4;
-    u8 b4 : 2;
-    u8 b6 : 1;
-    u8 b7 : 1;
-} F5;
-
-typedef struct {
-    union {
-        struct {
-            s32 w0;
-            s32 w4;
-        } w;
-        struct {
-            F0 a;
-            F1 b;
-            F2 c;
-            F3 d;
-            F1 e;
-            F5 f;
-            F1 g;
-            F1 h;
-        } f;
-    } u;
-    f32 x8[9];
-    f32 x2C;
-    s32 x30[7];
-    s32 x4C;
-    u8 pad50[4];
-    s16 x54;
-    u8 pad56[2];
-    s8 x58, x59, x5A, x5B;
-    u8 pad5C[4];
-    u8 x60, x61, x62, x63;
-    s32 x64;
-    u8 pad68[8];
-    Vec x70[8];
-    s32 xF0, xF4, xF8, xFC;
-    u16 x100, x102;
-    s16 x104, x106;
-    u8 x108, x109;
-    s16 x10A;
-    s32 x10C;
-    u8 x110, x111;
-    u8 pad112[0xE];
-    s16 x120, x122;
-    u8 x124, x125, x126;
-    u8 pad127[9];
-    Vec x130[3];
-} S;
-
-#define B613(a) ((a)->unk_613)
-#define F614(a) ((a)->unk_614)
+#define B613(a) ((a)->enemy.unk_63)
+#define F614(a) ((a)->enemy.unk_64)
 
 static inline void g(Actor *a, s32 k) {
     if (Enemy_Get5B0b7(a)) {
@@ -112,7 +31,7 @@ void Enemy_UpdateAI(Actor *a_in, f32 dt) {
     busy = (u8)Enemy_IsOnScreen((Actor *)a, NULL);
     EnemyScr_Event200F(a, Enemy_SelectAttack(a, &x0, &y0, &z0), x0, y0, z0, dt);
     r = Combat_CalcHitAngle(a, &x1, &y1, &z1);
-    a->unk_6C1 = EnemyScr_Event2026(a, a->unk_6C1, Enemy_Get5B6b4(a), r, x1, y1, z1);
+    a->enemy.unk_111 = EnemyScr_Event2026(a, a->enemy.unk_111, Enemy_Get5B6b4(a), r, x1, y1, z1);
     F614(a) -= dt;
     if (F614(a) <= 0.0f) {
         if (Enemy_Get5B0b7(a)) {
@@ -121,8 +40,8 @@ void Enemy_UpdateAI(Actor *a_in, f32 dt) {
             Enemy_ExecMoveCmdInt(a, 0);
         }
         if (!Enemy_IsDead(a) && !(u8)busy) {
-            Enemy_CopyVec660(a, &a->unk_620[0]);
-            Enemy_CopyVec670(a, &a->unk_620[1]);
+            Enemy_CopyVec660(a, &a->enemy.unk_70[0]);
+            Enemy_CopyVec670(a, &a->enemy.unk_70[1]);
             B613(a) = 0xFA;
         }
         Enemy_UpdateMovement(a);
@@ -139,133 +58,133 @@ void Enemy_UpdateAI(Actor *a_in, f32 dt) {
 }
 
 void Enemy_InitState(Actor *a0) {
-    S *p;
+    EnemyState *p;
     Attack *r;
     u32 m;
     u32 n;
     u32 k;
 
-    p = (S *)&a0->unk_5B0;
-    memset(p, 0, 0x160);
+    p = &a0->enemy;
+    memset(p, 0, sizeof(EnemyState));
     Enemy_UpdateModelMatrix(a0);
-    p->u.w.w0 = 0;
-    p->u.w.w4 = 0;
-    p->u.f.a.b0 = 0;
-    p->u.f.a.b1 = 0;
-    p->u.f.a.b2 = 0;
-    p->u.f.a.b3 = 0;
-    p->u.f.a.b7 = 0;
-    p->u.f.b.b0 = 0;
-    p->u.f.b.b1 = 0;
-    p->u.f.b.b2 = 0;
-    p->u.f.b.b3 = 0;
-    p->u.f.b.b4 = 0;
-    p->u.f.b.b5 = 0;
-    p->u.f.b.b6 = 0;
-    p->u.f.b.b7 = 0;
-    p->u.f.c.b0 = 0;
-    p->u.f.c.b1 = 0;
-    p->u.f.c.b2 = 0;
-    p->u.f.c.b3 = 0;
-    p->u.f.c.b4 = 0;
-    p->u.f.c.b6 = (Enemy_GetMoveParams(a0)->unk_1C_0 == 2) ? 3 : 0;
-    p->u.f.d.b0 = 0;
-    p->u.f.d.b2 = 0;
-    p->u.f.d.b3 = 0;
-    p->u.f.d.b4 = 0;
-    p->u.f.d.b6 = 0;
-    p->u.f.d.b7 = 0;
-    p->u.f.e.b0 = 0;
-    p->u.f.e.b1 = 0;
-    p->u.f.e.b2 = 0;
-    p->u.f.e.b3 = 0;
-    p->u.f.e.b4 = 0;
-    p->u.f.e.b5 = 1;
-    p->u.f.e.b6 = 0;
-    p->u.f.e.b7 = 0;
-    p->u.f.f.b0 = 0;
-    p->u.f.f.b4 = 0;
-    p->u.f.f.b6 = 0;
-    p->u.f.f.b7 = 0;
-    p->u.f.g.b0 = 0;
-    p->u.f.g.b1 = 0;
-    p->u.f.g.b2 = 0;
-    p->u.f.g.b3 = 0;
-    p->u.f.g.b4 = 0;
-    p->u.f.g.b5 = 0;
-    p->u.f.h.b2 = 0;
-    p->u.f.h.b3 = 0;
-    p->u.f.h.b4 = 0;
-    p->u.f.h.b5 = 0;
-    p->u.f.h.b6 = 0;
-    p->u.f.h.b7 = 0;
-    p->x8[0] = 1.0f;
-    p->x8[1] = 1.0f;
-    p->x8[2] = 1.0f;
-    p->x8[3] = 0.0f;
-    p->x8[4] = 1.0f;
-    p->x8[5] = 0.0f;
-    p->x8[6] = 0.0f;
-    p->x8[7] = 1.0f;
-    p->x8[8] = 0.0f;
-    p->x2C = Enemy_GetPositionPtr(a0)->y;
-    p->x30[0] = 0;
-    ((u8 *)&p->x4C)[0] = 0;
-    p->x30[1] = 0;
-    ((u8 *)&p->x4C)[1] = 0;
-    p->x30[2] = 0;
-    ((u8 *)&p->x4C)[2] = 0;
-    p->x30[3] = 0;
-    ((u8 *)&p->x4C)[3] = 0;
-    p->x30[4] = 0;
-    ((u8 *)&p->x4C)[4] = 0;
-    p->x30[5] = 0;
-    ((u8 *)&p->x4C)[5] = 0;
-    p->x30[6] = 0;
-    ((u8 *)&p->x4C)[6] = 0;
-    p->x4C = 0;
-    ((u8 *)&p->x4C)[7] = 0;
-    p->x54 = 0;
-    p->x58 = -1;
-    p->x59 = -1;
-    p->x5A = -1;
-    p->x5B = 0;
-    p->x60 = 0;
-    p->x61 = 0;
-    p->x62 = 2;
-    p->x63 = 10;
-    p->x64 = 0;
-    Enemy_CopyPosition(a0, &p->x70[0]);
-    Enemy_CopyRotation(a0, &p->x70[1]);
-    Enemy_CopyPosition(a0, &p->x70[2]);
-    Enemy_CopyRotation(a0, &p->x70[3]);
-    Enemy_CopyPosition(a0, &p->x70[4]);
-    Enemy_CopyRotation(a0, &p->x70[5]);
-    Enemy_CopyPosition(a0, &p->x70[6]);
-    Enemy_CopyRotation(a0, &p->x70[7]);
-    p->xF0 = 0;
-    p->xF4 = 0;
-    p->xF8 = 0;
-    p->xFC = 0;
+    p->flag_words[0] = 0;
+    p->flag_words[1] = 0;
+    p->unk_0_0 = 0;
+    p->unk_0_1 = 0;
+    p->unk_0_2 = 0;
+    p->unk_0_3 = 0;
+    p->unk_0_7 = 0;
+    p->unk_1_0 = 0;
+    p->unk_1_1 = 0;
+    p->unk_1_2 = 0;
+    p->unk_1_3 = 0;
+    p->unk_1_4 = 0;
+    p->unk_1_5 = 0;
+    p->unk_1_6 = 0;
+    p->unk_1_7 = 0;
+    p->unk_2_0 = 0;
+    p->unk_2_1 = 0;
+    p->unk_2_2 = 0;
+    p->unk_2_3 = 0;
+    p->unk_2_4 = 0;
+    p->unk_2_6 = (Enemy_GetMoveParams(a0)->unk_1C_0 == 2) ? 3 : 0;
+    p->unk_3_0 = 0;
+    p->unk_3_2 = 0;
+    p->unk_3_3 = 0;
+    p->unk_3_4 = 0;
+    p->unk_3_6 = 0;
+    p->unk_3_7 = 0;
+    p->unk_4_0 = 0;
+    p->unk_4_1 = 0;
+    p->unk_4_2 = 0;
+    p->unk_4_3 = 0;
+    p->unk_4_4 = 0;
+    p->unk_4_5 = 1;
+    p->unk_4_6 = 0;
+    p->unk_4_7 = 0;
+    p->unk_5_0 = 0;
+    p->unk_5_4 = 0;
+    p->unk_5_6 = 0;
+    p->unk_5_7 = 0;
+    p->unk_6_0 = 0;
+    p->unk_6_1 = 0;
+    p->unk_6_2 = 0;
+    p->unk_6_3 = 0;
+    p->unk_6_4 = 0;
+    p->unk_6_5 = 0;
+    p->unk_7_2 = 0;
+    p->unk_7_3 = 0;
+    p->unk_7_4 = 0;
+    p->unk_7_5 = 0;
+    p->unk_7_6 = 0;
+    p->unk_7_7 = 0;
+    p->unk_08[0] = 1.0f;
+    p->unk_08[1] = 1.0f;
+    p->unk_08[2] = 1.0f;
+    p->unk_08[3] = 0.0f;
+    p->unk_08[4] = 1.0f;
+    p->unk_08[5] = 0.0f;
+    p->unk_08[6] = 0.0f;
+    p->unk_08[7] = 1.0f;
+    p->unk_08[8] = 0.0f;
+    p->unk_2C = Enemy_GetPositionPtr(a0)->y;
+    p->unk_30[0] = 0.0f;
+    p->unk_4C[0] = 0;
+    p->unk_30[1] = 0.0f;
+    p->unk_4C[1] = 0;
+    p->unk_30[2] = 0.0f;
+    p->unk_4C[2] = 0;
+    p->unk_30[3] = 0.0f;
+    p->unk_4C[3] = 0;
+    p->unk_30[4] = 0.0f;
+    p->unk_4C[4] = 0;
+    p->unk_30[5] = 0.0f;
+    p->unk_4C[5] = 0;
+    p->unk_30[6] = 0.0f;
+    p->unk_4C[6] = 0;
+    p->unk_30[7] = 0.0f;
+    p->unk_53 = 0;
+    p->unk_54 = 0;
+    p->unk_58 = -1;
+    p->unk_59 = -1;
+    p->unk_5A = -1;
+    p->unk_5B = 0;
+    p->unk_60 = 0;
+    p->unk_61 = 0;
+    p->unk_62 = 2;
+    p->unk_63 = 10;
+    p->unk_64 = 0.0f;
+    Enemy_CopyPosition(a0, &p->unk_70[0]);
+    Enemy_CopyRotation(a0, &p->unk_70[1]);
+    Enemy_CopyPosition(a0, &p->unk_70[2]);
+    Enemy_CopyRotation(a0, &p->unk_70[3]);
+    Enemy_CopyPosition(a0, &p->unk_70[4]);
+    Enemy_CopyRotation(a0, &p->unk_70[5]);
+    Enemy_CopyPosition(a0, &p->unk_70[6]);
+    Enemy_CopyRotation(a0, &p->unk_70[7]);
+    p->unk_F0.x = 0.0f;
+    p->unk_F0.y = 0.0f;
+    p->unk_F0.z = 0.0f;
+    p->unk_F0.w = 0.0f;
     r = Enemy_GetAttacks(a0);
-    p->x100 = r[7].unk_34;
-    p->x102 = r[7].unk_36;
-    p->x104 = 0;
-    p->x106 = 0;
-    p->x108 = 0;
-    p->x109 = 0;
-    p->x10A = 0;
-    p->x10C = 0;
-    p->x110 = 0xFF;
-    p->x111 = 0;
-    p->x120 = -1;
-    p->x122 = -1;
-    p->x124 = 0;
-    p->x125 = 0;
-    p->x126 = 0;
-    Enemy_CopyPosition(a0, &p->x130[0]);
-    Enemy_CopyPosition(a0, &p->x130[1]);
-    Enemy_CopyPosition(a0, &p->x130[2]);
+    p->unk_100 = r[7].unk_34;
+    p->unk_102 = r[7].unk_36;
+    p->unk_104[0] = 0;
+    p->unk_104[1] = 0;
+    p->unk_108 = 0;
+    p->unk_109 = 0;
+    p->unk_10A = 0;
+    p->unk_10C = 0.0f;
+    p->unk_110 = 0xFF;
+    p->unk_111 = 0;
+    p->unk_120 = -1;
+    p->unk_122 = -1;
+    p->unk_124 = 0;
+    p->unk_125 = 0;
+    p->unk_126 = 0;
+    Enemy_CopyPosition(a0, &p->unk_130[0]);
+    Enemy_CopyPosition(a0, &p->unk_130[1]);
+    Enemy_CopyPosition(a0, &p->unk_130[2]);
     m = Enemy_GetMaxHp(a0);
     m *= Enemy_GetParamByte6(a0);
     k = Rand_Range(100);

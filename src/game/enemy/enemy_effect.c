@@ -62,14 +62,14 @@ void Enemy_AttachEffect(Actor *a, u8 slot, s16 id, s8 dx, s8 dy, u8 flags) {
 static void Enemy_SetMotion(void *p, s16 v, s8 b, s8 c, s32 d) {
     Actor *a = p;
 
-    a->unk_6D2 = v;
-    a->unk_6D4 = b;
-    a->unk_6D5 = c;
-    a->unk_6D6 = d;
+    a->enemy.unk_122 = v;
+    a->enemy.unk_124 = b;
+    a->enemy.unk_125 = c;
+    a->enemy.unk_126 = d;
     if ((v >= 8 && v < 12) || (v >= 16 && v < 19) || (v >= 40 && v < 44) || (v >= 48 && v < 51)) {
-        a->unk_5B5.f.b6 = 1;
+        a->enemy.unk_5_6 = 1;
     } else {
-        a->unk_5B5.f.b6 = 0;
+        a->enemy.unk_5_6 = 0;
     }
 }
 
@@ -78,47 +78,47 @@ void Enemy_SelectMotion(Actor *a, u8 kind, s16 v, s32 a3) {
 
     switch (kind) {
     case 0:
-        if (v == 0 && (a->unk_6B4[a->unk_5B0.f.b0] & 0x400)) {
+        if (v == 0 && (a->enemy.unk_104[a->enemy.unk_0_0] & 0x400)) {
             v = !((Rand_Next() & 3) != 0);
         }
-        id = (a->unk_5B0.f.b0 << 5) + (v | a->unk_5B0.f.b2);
+        id = (a->enemy.unk_0_0 << 5) + (v | a->enemy.unk_0_2);
         break;
     case 1:
-        id = (a->unk_5B0.f.b0 << 5) + 2;
+        id = (a->enemy.unk_0_0 << 5) + 2;
         break;
     case 2:
-        id = (a->unk_5B0.f.b0 << 5) + 3;
+        id = (a->enemy.unk_0_0 << 5) + 3;
         break;
     case 3:
-        id = v + ((a->unk_5B0.f.b0 << 5) + 4) + a->unk_5B0.f.b1 * 2;
+        id = v + ((a->enemy.unk_0_0 << 5) + 4) + a->enemy.unk_0_1 * 2;
         break;
     case 4:
-        if (a->a3 < 4) {
-            id = a->a3 + ((a->unk_5B0.f.b0 << 5) + 8);
+        if (a->enemy.unk_0_3 < 4) {
+            id = a->enemy.unk_0_3 + ((a->enemy.unk_0_0 << 5) + 8);
         } else {
-            id = (a->a3 - 4) + ((a->unk_5B0.f.b0 << 5) + 0x10);
+            id = (a->enemy.unk_0_3 - 4) + ((a->enemy.unk_0_0 << 5) + 0x10);
         }
         break;
     case 7:
-        id = (a->unk_5B0.f.b0 << 5) + 0x14;
+        id = (a->enemy.unk_0_0 << 5) + 0x14;
         break;
     case 8:
-        id = (a->unk_5B0.f.b0 << 5) + 0x15;
+        id = (a->enemy.unk_0_0 << 5) + 0x15;
         break;
     case 9:
-        id = (a->unk_5B0.f.b0 << 5) + 0x16;
+        id = (a->enemy.unk_0_0 << 5) + 0x16;
         break;
     case 13:
-        id = (a->unk_5B0.f.b0 << 5) + 0x1A;
+        id = (a->enemy.unk_0_0 << 5) + 0x1A;
         break;
     case 14:
-        id = (a->unk_5B0.f.b0 << 5) + 0x1B;
+        id = (a->enemy.unk_0_0 << 5) + 0x1B;
         break;
     case 15:
-        id = (a->unk_5B0.f.b0 << 5) + 0x1C;
+        id = (a->enemy.unk_0_0 << 5) + 0x1C;
         break;
     case 16:
-        id = (a->unk_5B0.f.b0 + 0xA0) + v * 2;
+        id = (a->enemy.unk_0_0 + 0xA0) + v * 2;
         break;
     case 0xFF:
         id = v;
@@ -131,7 +131,7 @@ void Enemy_SelectMotion(Actor *a, u8 kind, s16 v, s32 a3) {
 
 s32 Enemy_StartIdleMotion(Actor *o) {
     if (Enemy_Get5B1b5(o) == 0) {
-        Enemy_SetMotion(o, (o->unk_5B0.b & 1) * 32 + 0x13, 0, 0, 2);
+        Enemy_SetMotion(o, (o->enemy.unk_0_0) * 32 + 0x13, 0, 0, 2);
         Enemy_Set5B1b5(o, 1);
     }
     return 0;
@@ -139,7 +139,7 @@ s32 Enemy_StartIdleMotion(Actor *o) {
 
 u8 Enemy_TryStartMoveMotion(Actor *o) {
     u8 r;
-    s16 k = (o->d4 & 3) + (o->unk_5B0.f.b0 * 32 + 12);
+    s16 k = (o->enemy.unk_3_4 & 3) + (o->enemy.unk_0_0 * 32 + 12);
 
     r = EnemyScr_Event2009Move(o, k);
     if (!r) {
@@ -153,12 +153,12 @@ u8 Enemy_TryStartTurnMotion(Actor *a) {
     u8 r;
     s16 v;
 
-    v = (a->unk_5B0.f.b0 << 5) + 0x19;
+    v = (a->enemy.unk_0_0 << 5) + 0x19;
     if ((u8)Enemy_Get5B2b6w2(a) == 2) {
-        v = (a->unk_5B0.f.b0 << 5) + 0x17;
-        a->unk_5B6.f.b0 = 1;
+        v = (a->enemy.unk_0_0 << 5) + 0x17;
+        a->enemy.unk_6_0 = 1;
     } else if ((u8)Enemy_Get5B2b6w2(a) == 1) {
-        v = (a->unk_5B0.f.b0 << 5) + 0x17;
+        v = (a->enemy.unk_0_0 << 5) + 0x17;
     }
     r = EnemyScr_Event2005Turn(a, v);
     if (r == 0) {
@@ -173,10 +173,10 @@ u8 Enemy_TryStartAttackMotion(Actor *a, u8 b, u8 c) {
     s16 v;
 
     if (b == 0xFF) {
-        v = (a->unk_5B0.f.b0 << 5) + 0x18;
+        v = (a->enemy.unk_0_0 << 5) + 0x18;
     } else {
         v = Enemy_GetPartAngle(a, b);
-        v += (s16)(a->unk_5B0.f.b0 + 2 + c * 2);
+        v += (s16)(a->enemy.unk_0_0 + 2 + c * 2);
     }
     r = EnemyScr_Event2004Attack(a, v, (u8)b);
     if (r == 0) {
@@ -191,14 +191,14 @@ u8 Enemy_TryStartReactMotion(Actor *a, u8 b) {
     u8 r;
 
     if ((u8)Enemy_Get5B2b6w2(a) == 2) {
-        v = a->unk_5B0.f.b0 * 32 + 0x17;
+        v = a->enemy.unk_0_0 * 32 + 0x17;
     } else if ((u8)Enemy_Get5B2b6w2(a) == 1) {
-        v = a->unk_5B0.f.b0 * 32 + 0x17;
+        v = a->enemy.unk_0_0 * 32 + 0x17;
     } else if (b == 0xFF) {
-        v = a->unk_5B0.f.b0 * 32 + 0x18;
+        v = a->enemy.unk_0_0 * 32 + 0x18;
     } else {
         v = Enemy_GetPartAngle(a, b);
-        v += a->unk_5B0.b & 1;
+        v += (s32)a->enemy.unk_0_0;
     }
     r = EnemyScr_Event2003React(a, v);
     if (r == 0) {
@@ -206,7 +206,7 @@ u8 Enemy_TryStartReactMotion(Actor *a, u8 b) {
     }
     Enemy_Set5B1b5(a, 1);
     if ((u8)Enemy_Get5B2b6w2(a) == 2) {
-        a->unk_5B6.f.b0 = 1;
+        a->enemy.unk_6_0 = 1;
     }
     return r;
 }
@@ -234,29 +234,30 @@ void Enemy_UpdateMotion(Actor *a, f32 dt) {
 
     rem = dt;
     if ((u8)Enemy_Get5B2b6w2(a) == 2) {
-        if (a->unk_5B6.f.b0) {
+        if (a->enemy.unk_6_0) {
             jump(a, dt);
-            a->unk_5B6.f.b0 = 0;
+            a->enemy.unk_6_0 = 0;
         }
     } else {
-        a->unk_5B6.f.b0 = 0;
+        a->enemy.unk_6_0 = 0;
     }
     if ((u8)Enemy_Get5B2b6w2(a) == 1 && Enemy_Get5B2b5(a)) {
         Enemy_Set5B2b6w2(a, 0);
         Enemy_SetMotion(a,
-                Enemy_IsDead(a) ? (s16)((a->unk_5B0.f.b0 << 5) + 0x1F)
-                                : (s16)((a->unk_5B0.f.b0 << 5) + 0x1E),
+                Enemy_IsDead(a) ? (s16)((a->enemy.unk_0_0 << 5) + 0x1F)
+                                : (s16)((a->enemy.unk_0_0 << 5) + 0x1E),
                 5, 0, 2);
         Enemy_Set5B1b5(a, 1);
     }
     for (i = 0; (rem > 0.0f) && i < 4; i++) {
-        if (a->unk_6D2 >= 0) {
-            if (a->unk_6D0 < 0) {
-                a->unk_6D6 = 2;
+        if (a->enemy.unk_122 >= 0) {
+            if (a->enemy.unk_120 < 0) {
+                a->enemy.unk_126 = 2;
             }
-            Enemy_AttachEffect(a, 0xFF, a->unk_6D2, a->unk_6D4, a->unk_6D5, a->unk_6D6);
-            a->unk_6D0 = a->unk_6D2;
-            a->unk_6D2 = -1;
+            Enemy_AttachEffect(a, 0xFF, a->enemy.unk_122, a->enemy.unk_124, a->enemy.unk_125,
+                    a->enemy.unk_126);
+            a->enemy.unk_120 = a->enemy.unk_122;
+            a->enemy.unk_122 = -1;
         }
         if (Enemy_Get5B5b7(a)) {
             Enemy_Set5B5b7(a, 0);
@@ -266,7 +267,7 @@ void Enemy_UpdateMotion(Actor *a, f32 dt) {
             Enemy_Set5B5b7(a, 0);
             Enemy_Set5B1b3IfUnlocked(a, 0);
             Enemy_Set5B1b4IfUnlocked(a, 0);
-        } else if (Enemy_Get5B1b4(a) && !a->unk_5B0.f.b7) {
+        } else if (Enemy_Get5B1b4(a) && !a->enemy.unk_0_7) {
             Enemy_Set5B5b7(a, 0);
             Enemy_Set5B1b3IfUnlocked(a, 0);
             Enemy_Set5B1b4IfUnlocked(a, 0);
@@ -293,9 +294,9 @@ void Enemy_UpdateMotion(Actor *a, f32 dt) {
                 jump(a, dt);
             }
             if ((u8)Enemy_Get5B2b6w2(a) == 1) {
-                Enemy_SetMotion(a, (a->unk_5B0.f.b0 << 5) + 0x1D, 5, 0, 1);
+                Enemy_SetMotion(a, (a->enemy.unk_0_0 << 5) + 0x1D, 5, 0, 1);
                 Enemy_Set5B1b5(a, 1);
-            } else if (!a->unk_5B0.f.b7) {
+            } else if (!a->enemy.unk_0_7) {
                 if (!Enemy_IsDead(a) && !(u8)EnemyScr_Event2002(a)) {
                     rem = 0.0f;
                 }
@@ -306,7 +307,7 @@ void Enemy_UpdateMotion(Actor *a, f32 dt) {
             }
         }
     }
-    if (!a->unk_5B0.f.b7 && !(rem <= 0.0f) && Enemy_IsDead(a)) {
+    if (!a->enemy.unk_0_7 && !(rem <= 0.0f) && Enemy_IsDead(a)) {
         Enemy_Set5B2b0(a, 1);
         Enemy_SetStateResetTimer(a, 1);
     }
@@ -327,11 +328,11 @@ void Enemy_UpdateMotion(Actor *a, f32 dt) {
 void Enemy_Clear5B7b7(Actor *o) {
     int v = 0;
 
-    o->unk_5B7.f.b7 = v;
+    o->enemy.unk_7_7 = v;
 }
 
 u64 Enemy_Get5B7b7(Actor *arg0) {
-    return (u64)((s64)arg0->unk_5B7.b << 0x38) >> 0x3F;
+    return arg0->enemy.unk_7_7;
 }
 
 void Enemy_ResetVectors(void *o_in, u8 unused1) {
@@ -341,8 +342,8 @@ void Enemy_ResetVectors(void *o_in, u8 unused1) {
     f32 c[4];
     f32 d[4];
 
-    sceVu0CopyVector(a, &o->unk_620[4]);
-    sceVu0CopyVector(b, &o->unk_620[5]);
+    sceVu0CopyVector(a, &o->enemy.unk_70[4]);
+    sceVu0CopyVector(b, &o->enemy.unk_70[5]);
     sceVu0CopyVector(c, &o->body->ctl.body->pos.x);
     sceVu0CopyVector(d, ((f32 *)o->body->ctl.body) + 8);
 }

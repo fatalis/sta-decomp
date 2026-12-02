@@ -27,7 +27,7 @@ static inline void bindActors(u32 index) {
     while (actorHandle != NULL) {
         actor = *actorHandle;
         slotNumber = actor->data_slot;
-        if (!actor->h1) {
+        if (!actor->unk_5A0_1) {
             actorHandle = ActorList_AllocSlot();
             continue;
         }
@@ -65,7 +65,7 @@ void EnemyMgr_Update(void) {
                 while (actorHandle != NULL) {
                     actor = *actorHandle;
                     slotNumber = actor->data_slot;
-                    if (!actor->h1) {
+                    if (!actor->unk_5A0_1) {
                         actorHandle = ActorList_AllocSlot();
                         continue;
                     }

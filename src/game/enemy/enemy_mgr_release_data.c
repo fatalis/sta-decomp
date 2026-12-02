@@ -21,7 +21,7 @@ void EnemyMgr_ReleaseData(Actor **handle) {
     }
     if (i != ENEMY_DATA_CAPACITY) {
         data->data_handle = enemy_data_tbl_004A43B0.entries[i].dataHandle;
-        data->h1 = 1;
+        data->unk_5A0_1 = 1;
         data->data_slot = i + 1;
         return;
     }
@@ -34,6 +34,6 @@ void EnemyMgr_ReleaseData(Actor **handle) {
     *slotWord(&enemy_data_tbl_004A43B0.entries[0].loaded, i) = 0;
     *slotWord(&enemy_data_tbl_004A43B0.entries[0].transferPending, i) = 0;
     data->data_handle = 0;
-    data->h1 = 1;
+    data->unk_5A0_1 = 1;
     data->data_slot = i + 1;
 }

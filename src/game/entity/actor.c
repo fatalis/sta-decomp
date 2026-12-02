@@ -217,7 +217,7 @@ void Actor_UpdateFog(Actor *arg0, MapObjArea *arg1, MapPart *arg2, MapObjEntry *
         }
     }
     if (v != NULL) {
-        if ((arg0->unk_5B3.b & 3) < 3) {
+        if ((arg0->enemy.unk_3_0) < 3) {
             arg0->fog_color.x = v->color.x;
             arg0->fog_color.y = v->color.y;
             arg0->fog_color.z = v->color.z;
@@ -1267,7 +1267,7 @@ void Actor_ResolveWallCollision(Actor *a, f32 unused1) {
     s32 ok;
     Vec A = { 0 };
 
-    sceVu0CopyVector(&a->unk_6A0, &A);
+    sceVu0CopyVector(&a->enemy.unk_F0, &A);
     if (a->def->move.unk_1C_5 && !Enemy_Get5B2b1(a)) {
         if (!Enemy_Get5B1b7(a)) {
             m1 |= 2;
@@ -1292,7 +1292,7 @@ void Actor_ResolveWallCollision(Actor *a, f32 unused1) {
                         sceVu0AddVector(((Vec *)(base + 0x40)), ((Vec *)(base + 0x40)), &A);
                         Actor_OffsetColliders(a, &A);
                         Enemy_Set5B4b1(a, 1);
-                        sceVu0CopyVector(&a->unk_6A0, &A);
+                        sceVu0CopyVector(&a->enemy.unk_F0, &A);
                     }
                 }
             } else {

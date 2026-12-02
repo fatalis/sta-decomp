@@ -45,7 +45,7 @@ void Actor_UpdateAttachments(Actor *a0, f32 f) {
     if (*(u16 *)(*((s8 **)b->ctl.model) + 0x16) == 0) {
         return;
     }
-    if (a0->unk_5B7.f.b6) {
+    if (a0->enemy.unk_7_6) {
         f = 0.0f;
     }
     cb = *(void (**)(Actor *, f32))((s8 *)a0 + 0x538);
@@ -381,10 +381,10 @@ void Actor_Translate(Actor *arg0, Vec *arg1) {
     u8 i;
     u8 n;
 
-    sceVu0AddVector(&arg0->unk_620[0], &arg0->unk_620[0], arg1);
-    sceVu0AddVector(&arg0->unk_620[2], &arg0->unk_620[2], arg1);
-    sceVu0AddVector(&arg0->unk_620[4], &arg0->unk_620[4], arg1);
-    sceVu0AddVector(&arg0->unk_620[6], &arg0->unk_620[6], arg1);
+    sceVu0AddVector(&arg0->enemy.unk_70[0], &arg0->enemy.unk_70[0], arg1);
+    sceVu0AddVector(&arg0->enemy.unk_70[2], &arg0->enemy.unk_70[2], arg1);
+    sceVu0AddVector(&arg0->enemy.unk_70[4], &arg0->enemy.unk_70[4], arg1);
+    sceVu0AddVector(&arg0->enemy.unk_70[6], &arg0->enemy.unk_70[6], arg1);
     n = Enemy_Get81(arg0);
     for (i = 0; i < n; i++) {
         a[0] = 0;
@@ -421,7 +421,7 @@ u8 Actor_CanTarget(FxInstance *a0, Actor *a1) {
 
     ok = 1;
     o = (Actor *)Sfx_GetOwner(a0);
-    if (o && o->unk_5A0.f.b0 && o->unk_5A0.f.b2) {
+    if (o && o->unk_5A0_0 && o->unk_5A0_2) {
         if (Enemy_IsAiDisabled()) {
             r = 0;
         } else {

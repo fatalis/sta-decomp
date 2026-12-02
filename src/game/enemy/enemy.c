@@ -5,7 +5,7 @@
 #include "sdk/math.h"
 
 void Enemy_UpdateBlend5CC(Actor *a, f32 d) {
-    f32 v = a->unk_5B8[5];
+    f32 v = a->enemy.unk_08[5];
 
     if (((ActorBody *)a->body)->ctl.base->unk_120.f.b1) {
         v += d;
@@ -17,15 +17,15 @@ void Enemy_UpdateBlend5CC(Actor *a, f32 d) {
     } else {
         v = 0.0f;
     }
-    a->unk_5B8[5] = v;
+    a->enemy.unk_08[5] = v;
 }
 
 void Enemy_UpdateLerp(Actor *o, f32 f) {
     f32 b;
     f32 a;
 
-    a = o->unk_5B8[0];
-    b = o->unk_5B8[1];
+    a = o->enemy.unk_08[0];
+    b = o->enemy.unk_08[1];
     if (a != b) {
         if (a > b) {
             b += f / 0.5f;
@@ -38,44 +38,44 @@ void Enemy_UpdateLerp(Actor *o, f32 f) {
                 b = a;
             }
         }
-        o->unk_5B8[1] = b;
+        o->enemy.unk_08[1] = b;
     }
 }
 
 void Enemy_UpdateTimer5C0(Actor *a, f32 dt) {
     f32 t;
 
-    if (a->unk_5B4.f.b3) {
-        dt /= a->unk_5B8[4];
-        t = a->unk_5B8[2];
+    if (a->enemy.unk_4_3) {
+        dt /= a->enemy.unk_08[4];
+        t = a->enemy.unk_08[2];
         t += dt;
         if (t >= 1.0f) {
             t = 1.0f;
-            a->unk_5B4.f.b3 = 0;
+            a->enemy.unk_4_3 = 0;
         }
-        a->unk_5B8[2] = t;
+        a->enemy.unk_08[2] = t;
     }
 }
 
 void Enemy_UpdateDeath(Actor *a, f32 dt) {
     f32 t;
 
-    if (a->unk_5B3.f.b3) {
-        a->unk_5B2.f.b3 = 1;
+    if (a->enemy.unk_3_3) {
+        a->enemy.unk_2_3 = 1;
     }
-    if (a->unk_5B3.f.b2) {
-        t = a->unk_5B8[2];
+    if (a->enemy.unk_3_2) {
+        t = a->enemy.unk_08[2];
         if (t > dt) {
             t = t - dt;
         } else {
             t = 0.0f;
         }
-        a->unk_5B8[2] = t;
-        if (t == 0.0f && !a->unk_5B3.f.b3) {
+        a->enemy.unk_08[2] = t;
+        if (t == 0.0f && !a->enemy.unk_3_3) {
             EnemyScr_Event2022(a);
-            a->unk_5B3.f.b3 = 1;
+            a->enemy.unk_3_3 = 1;
         }
-        a->unk_5B4.f.b3 = 0;
+        a->enemy.unk_4_3 = 0;
     }
 }
 
@@ -142,7 +142,7 @@ void Enemy_ScaleStats(Actor *obj, ActorStats *in, u16 *out) {
     u8 i;
     f32 one = 1.0f;
 
-    flag = obj->unk_5B3.f.b7;
+    flag = obj->enemy.unk_3_7;
     sx = 1.0f;
     sy = 1.0f;
     EnemyScr_Event200DGetStats(obj, NULL, NULL, &sx, &sy);
@@ -202,7 +202,7 @@ u32 Enemy_GetCurrentParamIdx(Actor *arg0) {
     MapObjArea **pp;
     MapSpawn *q;
 
-    flag = ((u64)((s64)arg0->unk_5A1.b << 0x3C) >> 0x3F);
+    flag = (arg0->unk_5A1_3);
     if (flag) {
         hi = arg0->unk_712;
     } else {
@@ -234,63 +234,64 @@ u8 Ent_GetTypeByte(u16 *p) {
 }
 
 u8 Enemy_Get60B(Actor *arg0) {
-    return arg0->unk_60B;
+    return arg0->enemy.unk_5B;
 }
 
 void Enemy_Set60B(Actor *arg0, u8 arg1) {
-    arg0->unk_60B = arg1;
+    arg0->enemy.unk_5B = arg1;
 }
 
 s8 Enemy_Get609(Actor *arg0) {
-    return arg0->unk_609;
+    return arg0->enemy.unk_59;
 }
 
 s8 Enemy_Get60A(Actor *arg0) {
-    return arg0->unk_60A;
+    return arg0->enemy.unk_5A;
 }
 
 void Enemy_Set60A(Actor *arg0, s32 arg1) {
-    arg0->unk_60A = arg1;
+    arg0->enemy.unk_5A = arg1;
 }
 
 s8 Enemy_Get608(Actor *arg0) {
-    return arg0->unk_608;
+    return arg0->enemy.unk_58;
 }
 
 void Enemy_Set608(Actor *arg0, s8 arg1) {
-    arg0->unk_608 = arg1;
+    arg0->enemy.unk_58 = arg1;
 }
 
 s32 Enemy_CanAct(Actor *arg0) {
-    if (((u64)((s64)arg0->unk_5B3.b << 0x3C) >> 0x3F) != 0) {
+    if ((arg0->enemy.unk_3_3) != 0) {
         return 0;
     }
-    if (((u64)((s64)arg0->unk_5B2.b << 0x3C) >> 0x3F) != 0) {
+    if ((arg0->enemy.unk_2_3) != 0) {
         return 0;
     }
-    if (((u64)((s64)arg0->unk_5B6.b << 0x3A) >> 0x3F) != 0) {
+    if ((arg0->enemy.unk_6_5) != 0) {
         return 0;
     }
-    if (game_settings.unk_43_3 && (arg0->unk_5B8[7] == 0.0f) && (arg0->def->move.unk_0 == 0.0f)) {
+    if (game_settings.unk_43_3 && (arg0->enemy.unk_08[7] == 0.0f) &&
+            (arg0->def->move.unk_0 == 0.0f)) {
         return 0;
     }
     return 1;
 }
 
 void Enemy_SyncPosition(Actor *o) {
-    if (o->unk_5B2.f.b6 < 2) {
-        if (o->unk_5B2.f.b5) {
-            o->unk_5DC = ((Actor *)o)->body->ctl.body->pos.y;
+    if (o->enemy.unk_2_6 < 2) {
+        if (o->enemy.unk_2_5) {
+            o->enemy.unk_2C = ((Actor *)o)->body->ctl.body->pos.y;
         }
     } else {
-        o->unk_5DC = ((Actor *)o)->body->ctl.body->pos.y;
+        o->enemy.unk_2C = ((Actor *)o)->body->ctl.body->pos.y;
     }
 }
 
 f32 Enemy_GetHeightAboveFloor(Actor *arg0) {
     f32 var_f0;
 
-    var_f0 = arg0->body->ctl.body->pos.y - arg0->unk_5DC;
+    var_f0 = arg0->body->ctl.body->pos.y - arg0->enemy.unk_2C;
     if (var_f0 < 0.0f) {
         var_f0 = 0.0f;
     }
@@ -298,392 +299,392 @@ f32 Enemy_GetHeightAboveFloor(Actor *arg0) {
 }
 
 void Enemy_SetPartValue(Actor *s, u8 i, s32 v) {
-    s->unk_6B4[i] = v;
+    s->enemy.unk_104[i] = v;
 }
 
 u16 Enemy_GetSelPartValue(Actor *s) {
-    return s->unk_6B4[s->unk_5B0.f.b0];
+    return s->enemy.unk_104[s->enemy.unk_0_0];
 }
 
 void Enemy_Set5D8(Actor *arg0, f32 fparg0) {
-    arg0->unk_5B8[8] = fparg0;
+    arg0->enemy.unk_08[8] = fparg0;
 }
 
 f32 Enemy_Get5CC(Actor *arg0) {
-    return arg0->unk_5B8[5];
+    return arg0->enemy.unk_08[5];
 }
 
 void Enemy_Set5C8(Actor *arg0, f32 fparg0) {
-    arg0->unk_5B8[4] = fparg0;
+    arg0->enemy.unk_08[4] = fparg0;
 }
 
 f32 Enemy_Get5C4(Actor *arg0) {
-    return arg0->unk_5B8[3];
+    return arg0->enemy.unk_08[3];
 }
 
 void Enemy_Set5C0(Actor *arg0, f32 fparg0) {
-    arg0->unk_5B8[2] = fparg0;
+    arg0->enemy.unk_08[2] = fparg0;
 }
 
 void Enemy_Set5B8(Actor *arg0, f32 fparg0) {
-    arg0->unk_5B8[0] = fparg0;
+    arg0->enemy.unk_08[0] = fparg0;
 }
 
 /* Bitfield setter on an object's flag byte at 0x5B4. */
 
 void Enemy_Set5B4b6(Actor *o, u8 v) {
-    o->unk_5B4.f.b6 = v;
+    o->enemy.unk_4_6 = v;
 }
 
 /* Bitfield setter on an object's flag byte at 0x5B4. */
 
 void Enemy_Set5B4b5(Actor *o, u8 v) {
-    o->unk_5B4.f.b5 = v;
+    o->enemy.unk_4_5 = v;
 }
 
 u64 Enemy_Get5B4b5(Actor *arg0) {
-    return (u64)((s64)arg0->unk_5B4.b << 0x3A) >> 0x3F;
+    return arg0->enemy.unk_4_5;
 }
 
 u64 Enemy_Get5B5b4w2(Actor *arg0) {
-    return (u64)((s64)arg0->unk_5B5.b << 0x3A) >> 0x3E;
+    return arg0->enemy.unk_5_4;
 }
 
 void Enemy_AddStatusFlags(Actor *s, u8 a) {
-    s->f0 |= a;
+    s->enemy.unk_5_0 |= a;
     if (a) {
-        s->unk_5B4.f.b7 = 1;
+        s->enemy.unk_4_7 = 1;
     }
     if ((u8)a & 1) {
-        s->unk_5B5.f.b4 = 0;
+        s->enemy.unk_5_4 = 0;
     }
     if ((u8)a & 2) {
-        s->unk_5B5.f.b4 = 1;
+        s->enemy.unk_5_4 = 1;
     }
     if ((u8)a & 4) {
-        s->unk_5B5.f.b4 = 2;
+        s->enemy.unk_5_4 = 2;
     }
     if ((u8)a & 8) {
-        s->unk_5B5.f.b4 = 3;
+        s->enemy.unk_5_4 = 3;
     }
 }
 
 u8 Enemy_Get5B5mF(Actor *arg0) {
-    return arg0->unk_5B5.b & 0xF;
+    return arg0->enemy.unk_5_0;
 }
 
 /* Bitfield setter on an object's flag byte at 0x5B4. */
 
 void Enemy_Set5B4b4(Actor *o, u8 v) {
-    o->unk_5B4.f.b4 = v;
+    o->enemy.unk_4_4 = v;
 }
 
 u64 Enemy_Get5B4b4(Actor *arg0) {
-    return (u64)((s64)arg0->unk_5B4.b << 0x3B) >> 0x3F;
+    return arg0->enemy.unk_4_4;
 }
 
 /* Bitfield getters and setter on an object's flag bytes at 0x5B1 and 0x5B4. */
 
 void Enemy_Set5B4b3(Actor *o, int v) {
-    o->unk_5B4.f.b3 = v;
+    o->enemy.unk_4_3 = v;
 }
 
 /* Bitfield setter on an object's flag byte at 0x5B4. */
 
 void Enemy_Set5B4b2(Actor *o, int v) {
-    o->unk_5B4.f.b2 = v;
+    o->enemy.unk_4_2 = v;
 }
 
 u64 Enemy_Get5B4b2(Actor *arg0) {
-    return (u64)((s64)arg0->unk_5B4.b << 0x3D) >> 0x3F;
+    return arg0->enemy.unk_4_2;
 }
 
 /* Bitfield setter on an object's flag byte at 0x5B4. */
 
 void Enemy_Set5B4b1(Actor *o, int v) {
-    o->unk_5B4.f.b1 = v;
+    o->enemy.unk_4_1 = v;
 }
 
 /* Bitfield getters and setter on an object's flag bytes at 0x5B1 and 0x5B4. */
 
 int Enemy_Get5B4b1(Actor *o) {
-    return o->unk_5B4.f.b1;
+    return o->enemy.unk_4_1;
 }
 
 /* Bitfield setter on an object's flag byte at 0x5B4. */
 
 void Enemy_Set5B4b0(Actor *o, int v) {
-    o->unk_5B4.f.b0 = v;
+    o->enemy.unk_4_0 = v;
 }
 
 s32 Enemy_Get5B4m1(Actor *arg0) {
-    return arg0->unk_5B4.b & 1;
+    return arg0->enemy.unk_4_0;
 }
 
 /* Bitfield setter on an object's flag byte at 0x5B3. */
 
 void Enemy_Set5B3b7(Actor *o, int v) {
-    o->unk_5B3.f.b7 = v;
+    o->enemy.unk_3_7 = v;
 }
 
 /* Bitfield setter on an object's flag byte at 0x5B6. */
 
 void Enemy_Set5B6b1(Actor *o, int v) {
-    o->unk_5B6.f.b1 = v;
+    o->enemy.unk_6_1 = v;
 }
 
 /* Bitfield setter on an object's flag byte at 0x5B3. */
 
 void Enemy_Set5B3b6(Actor *o, int v) {
-    o->unk_5B3.f.b6 = v;
+    o->enemy.unk_3_6 = v;
 }
 
 /* Bitfield setter on an object's flag byte at 0x5B2. */
 
 void Enemy_Set5B2b6w2(Actor *o, u8 v) {
-    o->unk_5B2.f.b6 = v;
+    o->enemy.unk_2_6 = v;
 }
 
 u64 Enemy_Get5B2b6w2(Actor *arg0) {
-    return (u64)((s64)arg0->unk_5B2.b << 0x38) >> 0x3E;
+    return arg0->enemy.unk_2_6;
 }
 
 /* Bitfield setter on an object's flag byte at 0x5B2. */
 
 void Enemy_Set5B2b5(Actor *o, int v) {
-    o->unk_5B2.f.b5 = v;
+    o->enemy.unk_2_5 = v;
 }
 
 u64 Enemy_Get5B2b5(Actor *arg0) {
-    return (u64)((s64)arg0->unk_5B2.b << 0x3A) >> 0x3F;
+    return arg0->enemy.unk_2_5;
 }
 
 /* Bitfield setter on an object's flag byte at 0x5B2. */
 
 void Enemy_Set5B2b4(Actor *o, int v) {
-    o->unk_5B2.f.b4 = v;
+    o->enemy.unk_2_4 = v;
 }
 
 u64 Enemy_Get5B2b4(Actor *arg0) {
-    return (u64)((s64)arg0->unk_5B2.b << 0x3B) >> 0x3F;
+    return arg0->enemy.unk_2_4;
 }
 
 /* Bitfield setter on an object's flag byte at 0x5B3. */
 
 void Enemy_Set5B3b3(Actor *o, int v) {
-    o->unk_5B3.f.b3 = v;
+    o->enemy.unk_3_3 = v;
 }
 
 void Enemy_SetStateResetTimer(Actor *o, u8 v) {
-    if (o->unk_5B3.f.b2 != v) {
-        o->unk_5B3.f.b2 = v;
-        o->unk_5B8[2] = 1.0f;
+    if (o->enemy.unk_3_2 != v) {
+        o->enemy.unk_3_2 = v;
+        o->enemy.unk_08[2] = 1.0f;
     }
 }
 
 u64 Enemy_Get5B3b2(Actor *arg0) {
-    return (u64)((s64)arg0->unk_5B3.b << 0x3D) >> 0x3F;
+    return arg0->enemy.unk_3_2;
 }
 
 u64 Enemy_Get5B2b3(Actor *arg0) {
-    return (u64)((s64)arg0->unk_5B2.b << 0x3C) >> 0x3F;
+    return arg0->enemy.unk_2_3;
 }
 
 /* Bitfield setter on an object's flag byte at 0x5B2. */
 
 void Enemy_Set5B2b2(Actor *o, u8 v) {
-    o->unk_5B2.f.b2 = v;
+    o->enemy.unk_2_2 = v;
 }
 
 /* Bitfield setter on an object's flag byte at 0x5B2. */
 
 void Enemy_Set5B2b1(Actor *o, u8 v) {
-    o->unk_5B2.f.b1 = v;
+    o->enemy.unk_2_1 = v;
 }
 
 u64 Enemy_Get5B2b1(Actor *arg0) {
-    return (u64)((s64)arg0->unk_5B2.b << 0x3E) >> 0x3F;
+    return arg0->enemy.unk_2_1;
 }
 
 /* Bitfield setter on an object's flag byte at 0x5B2. */
 
 void Enemy_Set5B2b0(Actor *o, u8 v) {
-    o->unk_5B2.f.b0 = v;
+    o->enemy.unk_2_0 = v;
 }
 
 s32 Enemy_Get5B2m1(Actor *arg0) {
-    return arg0->unk_5B2.b & 1;
+    return arg0->enemy.unk_2_0;
 }
 
 /* Bitfield setter on an object's flag byte at 0x5B1. */
 
 void Enemy_Set5B1b7(Actor *o, u8 v) {
-    o->unk_5B1.f.b7 = v;
+    o->enemy.unk_1_7 = v;
 }
 
 u64 Enemy_Get5B1b7(Actor *arg0) {
-    return (u64)((s64)arg0->unk_5B1.b << 0x38) >> 0x3F;
+    return arg0->enemy.unk_1_7;
 }
 
 /* Bitfield setter on an object's flag byte at 0x5B1. */
 
 void Enemy_Set5B1b6(Actor *o, u8 v) {
-    o->unk_5B1.f.b6 = v;
+    o->enemy.unk_1_6 = v;
 }
 
 u64 Enemy_Get5B1b6(Actor *arg0) {
-    return (u64)((s64)arg0->unk_5B1.b << 0x39) >> 0x3F;
+    return arg0->enemy.unk_1_6;
 }
 
 /* Bitfield setter on an object's flag byte at 0x5B1. */
 
 void Enemy_Set5B1b5(Actor *o, u8 v) {
-    o->unk_5B1.f.b5 = v;
+    o->enemy.unk_1_5 = v;
 }
 
 u64 Enemy_Get5B1b5(Actor *arg0) {
-    return (u64)((s64)arg0->unk_5B1.b << 0x3A) >> 0x3F;
+    return arg0->enemy.unk_1_5;
 }
 
 /* Bitfield setter on an object's flag byte at 0x5B5. */
 
 void Enemy_Set5B5b7(Actor *o, int v) {
-    o->unk_5B5.f.b7 = v;
+    o->enemy.unk_5_7 = v;
 }
 
 u64 Enemy_Get5B5b7(Actor *arg0) {
-    return (u64)((s64)arg0->unk_5B5.b << 0x38) >> 0x3F;
+    return arg0->enemy.unk_5_7;
 }
 
 void Enemy_Set5B1b4IfUnlocked(Actor *o, int v) {
-    if (!o->unk_5B1.f.b5) {
-        o->unk_5B1.f.b4 = v;
+    if (!o->enemy.unk_1_5) {
+        o->enemy.unk_1_4 = v;
     }
 }
 
 u64 Enemy_Get5B1b4(Actor *arg0) {
-    return (u64)((s64)arg0->unk_5B1.b << 0x3B) >> 0x3F;
+    return arg0->enemy.unk_1_4;
 }
 
 void Enemy_Set5B1b3IfUnlocked(Actor *o, int v) {
-    if (!o->unk_5B1.f.b5) {
-        o->unk_5B1.f.b3 = v;
+    if (!o->enemy.unk_1_5) {
+        o->enemy.unk_1_3 = v;
     }
 }
 
 u64 Enemy_Get5B1b3(Actor *arg0) {
-    return (u64)((s64)arg0->unk_5B1.b << 0x3C) >> 0x3F;
+    return arg0->enemy.unk_1_3;
 }
 
 /* Bitfield setter on an object's flag byte at 0x5B1. */
 
 void Enemy_Set5B1b2(Actor *o, int v) {
-    o->unk_5B1.f.b2 = v;
+    o->enemy.unk_1_2 = v;
 }
 
 /* Bitfield getters and setter on an object's flag bytes at 0x5B1 and 0x5B4. */
 
 int Enemy_Get5B1b2(Actor *o) {
-    return o->unk_5B1.f.b2;
+    return o->enemy.unk_1_2;
 }
 
 /* Bitfield setter on an object's flag byte at 0x5B1. */
 
 void Enemy_Set5B1b1(Actor *o, u8 v) {
-    o->unk_5B1.f.b1 = v;
+    o->enemy.unk_1_1 = v;
 }
 
 u64 Enemy_Get5B1b1(Actor *arg0) {
-    return (u64)((s64)arg0->unk_5B1.b << 0x3E) >> 0x3F;
+    return arg0->enemy.unk_1_1;
 }
 
 /* Bitfield setter on an object's flag byte at 0x5B6. */
 
 void Enemy_Set5B6b4(Actor *o, int v) {
-    o->unk_5B6.f.b4 = v;
+    o->enemy.unk_6_4 = v;
 }
 
 u32 Enemy_Get5B6b4(Actor *arg0) {
-    return arg0->unk_5B6.f.b4;
+    return arg0->enemy.unk_6_4;
 }
 
 /* Bitfield setter on an object's flag byte at 0x5B6. */
 
 void Enemy_Set5B6b3(Actor *o, int v) {
-    o->unk_5B6.f.b3 = v;
+    o->enemy.unk_6_3 = v;
 }
 
 u64 Enemy_Get5B6b3(Actor *arg0) {
-    return (u64)((s64)arg0->unk_5B6.b << 0x3C) >> 0x3F;
+    return arg0->enemy.unk_6_3;
 }
 
 /* Bitfield setter on an object's flag byte at 0x5B6. */
 
 void Enemy_Set5B6b2(Actor *o, int v) {
-    o->unk_5B6.f.b2 = v;
+    o->enemy.unk_6_2 = v;
 }
 
 u64 Enemy_Get5B6b2(Actor *arg0) {
-    return (u64)((s64)arg0->unk_5B6.b << 0x3D) >> 0x3F;
+    return arg0->enemy.unk_6_2;
 }
 
 /* Bitfield setter on an object's flag byte at 0x5B1. */
 
 void Enemy_Set5B1b0(Actor *o, u8 v) {
-    o->unk_5B1.f.b0 = v;
+    o->enemy.unk_1_0 = v;
 }
 
 s32 Enemy_Get5B1m1(Actor *arg0) {
-    return arg0->unk_5B1.b & 1;
+    return arg0->enemy.unk_1_0;
 }
 
 /* Bitfield setter on an object's flag byte at 0x5B0. */
 
 void Enemy_Set5B0b7(Actor *o, u8 v) {
-    o->unk_5B0.f.b7 = v;
+    o->enemy.unk_0_7 = v;
 }
 
 u64 Enemy_Get5B0b7(Actor *arg0) {
-    return (u64)((s64)arg0->unk_5B0.b << 0x38) >> 0x3F;
+    return arg0->enemy.unk_0_7;
 }
 
 /* Bitfield setter on an object's flag byte at 0x5B0. */
 
 void Enemy_Set5B0b6(Actor *o, int v) {
-    o->unk_5B0.f.b6 = v;
+    o->enemy.unk_0_6 = v;
 }
 
 u64 Enemy_Get5B0b6(Actor *arg0) {
-    return (u64)((s64)arg0->unk_5B0.b << 0x39) >> 0x3F;
+    return arg0->enemy.unk_0_6;
 }
 
 void Enemy_SetMode(Actor *o, u8 v) {
-    o->a3 = v;
+    o->enemy.unk_0_3 = v;
     if (v < 4) {
-        o->d4 = v;
+        o->enemy.unk_3_4 = v;
     }
 }
 
 /* Bitfield setter on an object's flag byte at 0x5B0. */
 
 void Enemy_Set5B0b2(Actor *o, u8 v) {
-    o->unk_5B0.f.b2 = v;
+    o->enemy.unk_0_2 = v;
 }
 
 /* Bitfield setter on an object's flag byte at 0x5B0. */
 
 void Enemy_Set5B0b1(Actor *o, u8 v) {
-    o->unk_5B0.f.b1 = v;
+    o->enemy.unk_0_1 = v;
 }
 
 /* Bitfield setter on an object's flag byte at 0x5B0. */
 
 void Enemy_Set5B0b0(Actor *o, u8 v) {
-    o->unk_5B0.f.b0 = v;
+    o->enemy.unk_0_0 = v;
 }
 
 s32 Enemy_Get5B0m1(Actor *arg0) {
-    return arg0->unk_5B0.b & 1;
+    return arg0->enemy.unk_0_0;
 }
 
 u32 Enemy_GetPartFlagU(Actor *o, u8 i) {

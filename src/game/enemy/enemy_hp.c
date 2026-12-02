@@ -45,7 +45,7 @@ u16 Enemy_AddHp(Actor *o, s32 v) {
         n = m;
     }
     *(u32 *)p = (u16)n;
-    o->unk_6BA = v;
+    o->enemy.unk_10A = v;
     return n;
 }
 
@@ -61,7 +61,7 @@ void Enemy_UpdateParamFlags(Actor *arg0, u8 a1) {
     MapObjArea **pp;
     MapSpawn *q;
 
-    flag = arg0->unk_5A1.f.b3;
+    flag = arg0->unk_5A1_3;
     if (flag) {
         lo = arg0->unk_710 % 100;
     } else {
@@ -92,13 +92,13 @@ void Enemy_UpdateParamFlags(Actor *arg0, u8 a1) {
 }
 
 u64 Enemy_Get5B6b5(Actor *arg0) {
-    return (u64)((s64)arg0->unk_5B6.b << 0x3A) >> 0x3F;
+    return arg0->enemy.unk_6_5;
 }
 
 /* Bitfield setter on an object's flag byte at 0x5B6. */
 
 void Enemy_Set5B6b5(Actor *o, int v) {
-    o->unk_5B6.f.b5 = v;
+    o->enemy.unk_6_5 = v;
 }
 
 s32 Enemy_CheckReachable(Actor *a) {
@@ -110,19 +110,19 @@ s32 Enemy_CheckReachable(Actor *a) {
     if ((u8)(a->id == 0)) {
         return 0;
     }
-    if ((a->unk_5B3.b & 3) < 3) {
+    if ((a->enemy.unk_3_0) < 3) {
         return 0;
     }
-    if (a->unk_5B2.f.b2) {
+    if (a->enemy.unk_2_2) {
         return 0;
     }
-    if (a->unk_5B2.f.b6 == 2) {
+    if (a->enemy.unk_2_6 == 2) {
         return 0;
     }
-    if (a->unk_5B2.f.b6 == 1) {
+    if (a->enemy.unk_2_6 == 1) {
         return 0;
     }
-    if (a->unk_5B2.f.b6 == 0 && !a->unk_5B2.f.b5) {
+    if (a->enemy.unk_2_6 == 0 && !a->enemy.unk_2_5) {
         return 0;
     }
     if (a->body->ctl.base->unk_120.b & 1) {
@@ -131,7 +131,7 @@ s32 Enemy_CheckReachable(Actor *a) {
     if (EnemyScr_Event2021(a)) {
         return 0;
     }
-    if ((a->unk_5B3.b & 3) == 3) {
+    if ((a->enemy.unk_3_0) == 3) {
         r = 1000.0f;
         if (a->area && *a->area) {
             r = 100.0f * u2f((*a->area)->sys->unk_C3);

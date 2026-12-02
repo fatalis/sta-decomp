@@ -113,13 +113,13 @@ void Player_DrawWeapon(Actor *o) {
     if (o == NULL) {
         return;
     }
-    if (!o->unk_5A0.f.b0 || !o->unk_5A0.f.b2) {
+    if (!o->unk_5A0_0 || !o->unk_5A0_2) {
         return;
     }
     h = o->body->inst;
     x = *(*h)->res;
     s1 = Mdl_GetFrameData(h);
-    o->unk_5A1.f.b6 = 1;
+    o->unk_5A1_6 = 1;
     if (!(*h)->b1) {
         return;
     }

@@ -73,8 +73,8 @@ void Combat_CalcDamage(Actor *o, u8 a1, u8 *pa, u8 *pb, u8 *pc, u8 *pd) {
     f24 = Enemy_GetDistSqToPlayer(o);
     f23 = Enemy_GetAngleToPlayer(o);
     f22 = Enemy_GetYawToPlayer(o);
-    f21 = u2f(o->unk_6B0);
-    f20 = u2f(o->unk_6B2);
+    f21 = u2f(o->enemy.unk_100);
+    f20 = u2f(o->enemy.unk_102);
     for (i = 0; i < 7; i++) {
         v[i] = (s32)Rand_Range(16) - 8;
     }
@@ -353,10 +353,10 @@ f32 Combat_CalcHitAngle(Actor *a, f32 *o1, f32 *o2, f32 *o3) {
     sx = 0.0f;
     sy = 0.0f;
     Enemy_GetScreenSize((Actor *)a, &sx, &sy);
-    sceVu0SubVector(&d1, &a->unk_620[6], Enemy_PtrVec660(a));
+    sceVu0SubVector(&d1, &a->enemy.unk_70[6], Enemy_PtrVec660(a));
     p = Enemy_GetPositionPtr(a);
     sceVu0SubVector(&d2, p, Enemy_PtrVec660(a));
-    sceVu0SubVector(&d3, &a->unk_620[6], Enemy_GetPositionPtr(a));
+    sceVu0SubVector(&d3, &a->enemy.unk_70[6], Enemy_GetPositionPtr(a));
     l1 = sqrtf(sceVu0InnerProduct(&d1, &d1));
     l2 = sqrtf(sceVu0InnerProduct(&d2, &d2));
     len = sqrtf(sceVu0InnerProduct(&d3, &d3));
@@ -376,8 +376,8 @@ f32 Combat_CalcHitAngle(Actor *a, f32 *o1, f32 *o2, f32 *o3) {
     } else if (hl < 0.8f) {
         r = 0.8f;
     } else {
-        m1 = u2f(a->unk_6B2);
-        m0 = u2f(a->unk_6B0);
+        m1 = u2f(a->enemy.unk_102);
+        m0 = u2f(a->enemy.unk_100);
         if (len < m0) {
             r = 0.8f;
         } else if (len < m1) {
@@ -417,16 +417,16 @@ void Combat_RollStatusEffects(Actor *arg0, Attack *arg1, ActorStats *arg2) {
     if ((s32)Rand_Range(0x63) < t) {
         Enemy_AddStatusFlags(arg0, 8);
     }
-    if (arg2->status_resist[0] < 0x64 && arg0->unk_5B7.f.b2) {
+    if (arg2->status_resist[0] < 0x64 && arg0->enemy.unk_7_2) {
         Enemy_AddStatusFlags(arg0, 1);
     }
-    if (arg2->status_resist[1] < 0x64 && arg0->unk_5B7.f.b3) {
+    if (arg2->status_resist[1] < 0x64 && arg0->enemy.unk_7_3) {
         Enemy_AddStatusFlags(arg0, 2);
     }
-    if (arg2->status_resist[2] < 0x64 && arg0->unk_5B7.f.b4) {
+    if (arg2->status_resist[2] < 0x64 && arg0->enemy.unk_7_4) {
         Enemy_AddStatusFlags(arg0, 4);
     }
-    if (arg2->status_resist[3] < 0x64 && arg0->unk_5B7.f.b5) {
+    if (arg2->status_resist[3] < 0x64 && arg0->enemy.unk_7_5) {
         Enemy_AddStatusFlags(arg0, 8);
     }
 }
@@ -448,7 +448,7 @@ s32 Enemy_TurnTowardTarget(Actor *o, f32 rate) {
 
     sp = Enemy_GetTurnRateRad(o);
     mult = 0.0f;
-    switch (o->unk_612) {
+    switch (o->enemy.unk_62) {
     case 0:
         mult = 0.0f;
         break;
@@ -462,15 +462,15 @@ s32 Enemy_TurnTowardTarget(Actor *o, f32 rate) {
         mult = 1.5f;
         break;
     }
-    if (o->unk_5B5.f.b6 && EnemyScr_Event2020(o)) {
-        sceVu0SubVector(&d, &o->unk_620[6], Enemy_GetPositionPtr(o));
+    if (o->enemy.unk_5_6 && EnemyScr_Event2020(o)) {
+        sceVu0SubVector(&d, &o->enemy.unk_70[6], Enemy_GetPositionPtr(o));
     } else {
-        sceVu0SubVector(&d, &o->unk_620[2], Enemy_GetPositionPtr(o));
+        sceVu0SubVector(&d, &o->enemy.unk_70[2], Enemy_GetPositionPtr(o));
     }
     if (Enemy_Get5B4b1(o)) {
-        if (!(sceVu0InnerProduct(&o->unk_6A0, &o->unk_6A0) <= 0.1f)) {
+        if (!(sceVu0InnerProduct(&o->enemy.unk_F0, &o->enemy.unk_F0) <= 0.1f)) {
             sceVu0Normalize(&a, &d);
-            sceVu0Normalize(&b, &o->unk_6A0);
+            sceVu0Normalize(&b, &o->enemy.unk_F0);
             sceVu0InterVector(&a, &a, &b, 0.7f);
             ang = Vec_YawAngle(&a);
         } else {
@@ -503,7 +503,7 @@ s32 Enemy_TurnTowardTarget(Actor *o, f32 rate) {
     }
     diff = WRAP(diff);
     Enemy_GetRotationPtr(o)->y += diff;
-    if (o->unk_6C0 == 0xFF) {
+    if (o->enemy.unk_110 == 0xFF) {
         d.y = 0.0f;
         dist = sqrtf(sceVu0InnerProduct(&d, &d));
         if (dist < 100.0f) {
@@ -516,7 +516,7 @@ s32 Enemy_TurnTowardTarget(Actor *o, f32 rate) {
         p = Enemy_GetRoute(o);
         q = Enemy_GetAreaOffset(o);
         if ((u8)(s32)Enemy_IsWaypointReachable(
-                    p, q, Enemy_GetPositionPtr(o), *(volatile u8 *)&o->unk_6C0)) {
+                    p, q, Enemy_GetPositionPtr(o), *(volatile u8 *)&o->enemy.unk_110)) {
             return 2;
         }
     }
@@ -608,9 +608,9 @@ u8 Enemy_UpdateMovement(Actor *a) {
     u8 k;
     f32 dist;
 
-    sceVu0CopyVector(&p, &a->unk_620[0]);
-    sceVu0CopyVector(&r, &a->unk_620[1]);
-    switch (a->unk_610) {
+    sceVu0CopyVector(&p, &a->enemy.unk_70[0]);
+    sceVu0CopyVector(&r, &a->enemy.unk_70[1]);
+    switch (a->enemy.unk_60) {
     case 0:
         Enemy_CopyRotation(a, &r);
         break;
@@ -670,16 +670,16 @@ u8 Enemy_UpdateMovement(Actor *a) {
                     sceVu0AddVector(&p, q, g);
                 }
             }
-            a->unk_6C0 = k;
+            a->enemy.unk_110 = k;
         } else {
-            a->unk_6C0 = 0xFF;
+            a->enemy.unk_110 = 0xFF;
         }
     } else {
-        a->unk_6C0 = 0xFF;
+        a->enemy.unk_110 = 0xFF;
     }
-    sceVu0CopyVector(&a->unk_620[2], &p);
-    sceVu0CopyVector(&a->unk_620[3], &r);
-    sceVu0SubVector(&d, &a->unk_620[0], Enemy_GetPositionPtr(a));
+    sceVu0CopyVector(&a->enemy.unk_70[2], &p);
+    sceVu0CopyVector(&a->enemy.unk_70[3], &r);
+    sceVu0SubVector(&d, &a->enemy.unk_70[0], Enemy_GetPositionPtr(a));
     *(s32 *)&d.y = 0;
     dist = sqrtf(sceVu0InnerProduct(&d, &d));
     if (dist < 100.0f) {
@@ -703,91 +703,91 @@ void Enemy_ExecMoveCmd(Actor *a0, s32 a1) {
     case 0: {
         Vec *p;
 
-        Enemy_CopyPosition(a0, &a0->unk_620[0]);
+        Enemy_CopyPosition(a0, &a0->enemy.unk_70[0]);
         p = Enemy_GetAreaOffset(a0);
-        a0->unk_620[0].x = x;
-        a0->unk_620[0].z = y;
+        a0->enemy.unk_70[0].x = x;
+        a0->enemy.unk_70[0].z = y;
         if (p) {
-            a0->unk_620[0].x += p->x;
-            a0->unk_620[0].z += p->z;
+            a0->enemy.unk_70[0].x += p->x;
+            a0->enemy.unk_70[0].z += p->z;
         }
         break;
     }
     case 1:
-        Player_CopyPosition(&a0->unk_620[0]);
+        Player_CopyPosition(&a0->enemy.unk_70[0]);
         break;
     case 2:
-        Enemy_CopyPosition(a0, &a0->unk_620[0]);
+        Enemy_CopyPosition(a0, &a0->enemy.unk_70[0]);
         break;
     case 3:
-        Player_CopyPosition(&a0->unk_620[0]);
-        a0->unk_620[0].x += x;
-        a0->unk_620[0].z += y;
+        Player_CopyPosition(&a0->enemy.unk_70[0]);
+        a0->enemy.unk_70[0].x += x;
+        a0->enemy.unk_70[0].z += y;
         break;
     case 4:
-        Enemy_CopyPosition(a0, &a0->unk_620[0]);
-        a0->unk_620[0].x += x;
-        a0->unk_620[0].z += y;
+        Enemy_CopyPosition(a0, &a0->enemy.unk_70[0]);
+        a0->enemy.unk_70[0].x += x;
+        a0->enemy.unk_70[0].z += y;
         break;
     case 5: {
         Vec v;
 
-        Player_CopyPosition(&a0->unk_620[0]);
+        Player_CopyPosition(&a0->enemy.unk_70[0]);
         Player_GetForwardVector(&v);
-        a0->unk_620[0].x += v.x * x;
-        a0->unk_620[0].z += v.z * x;
+        a0->enemy.unk_70[0].x += v.x * x;
+        a0->enemy.unk_70[0].z += v.z * x;
         Player_GetRightVector(&v);
-        a0->unk_620[0].x += v.x * y;
-        a0->unk_620[0].z += v.z * y;
+        a0->enemy.unk_70[0].x += v.x * y;
+        a0->enemy.unk_70[0].z += v.z * y;
         break;
     }
     case 6: {
         Vec v;
 
-        Enemy_CopyPosition(a0, &a0->unk_620[0]);
+        Enemy_CopyPosition(a0, &a0->enemy.unk_70[0]);
         Enemy_GetForwardVector(a0, &v);
-        a0->unk_620[0].x += v.x * x;
-        a0->unk_620[0].z += v.z * x;
+        a0->enemy.unk_70[0].x += v.x * x;
+        a0->enemy.unk_70[0].z += v.z * x;
         Enemy_GetRightVector(a0, &v);
-        a0->unk_620[0].x += v.x * y;
-        a0->unk_620[0].z += v.z * y;
+        a0->enemy.unk_70[0].x += v.x * y;
+        a0->enemy.unk_70[0].z += v.z * y;
         break;
     }
     case 7:
         break;
     case 8:
-        Enemy_CopyVec660(a0, &a0->unk_620[0]);
+        Enemy_CopyVec660(a0, &a0->enemy.unk_70[0]);
         break;
     case 9:
-        Enemy_CopyVec660(a0, &a0->unk_620[0]);
-        a0->unk_620[0].x += x;
-        a0->unk_620[0].z += y;
+        Enemy_CopyVec660(a0, &a0->enemy.unk_70[0]);
+        a0->enemy.unk_70[0].x += x;
+        a0->enemy.unk_70[0].z += y;
         break;
     case 10: {
         Vec v;
 
-        Enemy_CopyVec660(a0, &a0->unk_620[0]);
+        Enemy_CopyVec660(a0, &a0->enemy.unk_70[0]);
         Enemy_GetForwardVector(a0, &v);
-        a0->unk_620[0].x += v.x * x;
-        a0->unk_620[0].z += v.z * x;
+        a0->enemy.unk_70[0].x += v.x * x;
+        a0->enemy.unk_70[0].z += v.z * x;
         Enemy_GetRightVector(a0, &v);
-        a0->unk_620[0].x += v.x * y;
-        a0->unk_620[0].z += v.z * y;
+        a0->enemy.unk_70[0].x += v.x * y;
+        a0->enemy.unk_70[0].z += v.z * y;
         break;
     }
     case 11:
-        Enemy_CopyVec680(a0, &a0->unk_620[0]);
+        Enemy_CopyVec680(a0, &a0->enemy.unk_70[0]);
         break;
     case 12: {
         MapRoute *s3 = Enemy_GetRoute(a0);
         Vec *s2 = Enemy_GetAreaOffset(a0);
 
-        Enemy_CopyVec660(a0, &a0->unk_620[0]);
+        Enemy_CopyVec660(a0, &a0->enemy.unk_70[0]);
         if (s3) {
             u8 k = Enemy_PickWaypointToward(s3, s2, Enemy_GetPositionPtr(a0));
 
             if (k != 0xFF) {
-                sceVu0AddVector(&a0->unk_620[0], Waypoint_Get(s3, k), s2);
+                sceVu0AddVector(&a0->enemy.unk_70[0], Waypoint_Get(s3, k), s2);
             }
         }
         break;
@@ -795,14 +795,14 @@ void Enemy_ExecMoveCmd(Actor *a0, s32 a1) {
     }
     switch (hi) {
     case 0:
-        Enemy_CopyRotation(a0, &a0->unk_620[1]);
-        a0->unk_620[1].y = z;
+        Enemy_CopyRotation(a0, &a0->enemy.unk_70[1]);
+        a0->enemy.unk_70[1].y = z;
         break;
     case 1:
-        Player_CopyRotation(&a0->unk_620[1]);
+        Player_CopyRotation(&a0->enemy.unk_70[1]);
         break;
     case 2:
-        Enemy_CopyRotation(a0, &a0->unk_620[1]);
+        Enemy_CopyRotation(a0, &a0->enemy.unk_70[1]);
         break;
     case 3: {
         Vec v;
@@ -810,7 +810,7 @@ void Enemy_ExecMoveCmd(Actor *a0, s32 a1) {
 
         sceVu0SubVector(&v, p, Enemy_GetPositionPtr(a0));
         *(s32 *)&v.y = 0;
-        a0->unk_620[1].y = Vec_YawAngle(&v);
+        a0->enemy.unk_70[1].y = Vec_YawAngle(&v);
         break;
     }
     case 4: {
@@ -818,16 +818,16 @@ void Enemy_ExecMoveCmd(Actor *a0, s32 a1) {
 
         sceVu0SubVector(&v, Enemy_GetPositionPtr(a0), Player_GetPosition());
         *(s32 *)&v.y = 0;
-        a0->unk_620[1].y = Vec_YawAngle(&v);
+        a0->enemy.unk_70[1].y = Vec_YawAngle(&v);
         break;
     }
     case 5:
         break;
     case 6:
-        Enemy_CopyVec670(a0, &a0->unk_620[1]);
+        Enemy_CopyVec670(a0, &a0->enemy.unk_70[1]);
         break;
     case 7:
-        Enemy_CopyVec690(a0, &a0->unk_620[1]);
+        Enemy_CopyVec690(a0, &a0->enemy.unk_70[1]);
         break;
     }
 }
@@ -842,29 +842,29 @@ void Enemy_ExecMoveCmdInt(Actor *a0, s32 a1) {
     hi = r >> 8;
     switch (lo) {
     case 1:
-        Player_CopyPosition(&a0->unk_620[0]);
+        Player_CopyPosition(&a0->enemy.unk_70[0]);
         break;
     case 2:
-        Enemy_CopyPosition(a0, &a0->unk_620[0]);
+        Enemy_CopyPosition(a0, &a0->enemy.unk_70[0]);
         break;
     case 7:
         break;
     case 8:
-        Enemy_CopyVec660(a0, &a0->unk_620[0]);
+        Enemy_CopyVec660(a0, &a0->enemy.unk_70[0]);
         break;
     case 11:
-        Enemy_CopyVec680(a0, &a0->unk_620[0]);
+        Enemy_CopyVec680(a0, &a0->enemy.unk_70[0]);
         break;
     case 12: {
         MapRoute *s3 = Enemy_GetRoute(a0);
         Vec *s2 = Enemy_GetAreaOffset(a0);
 
-        Enemy_CopyVec660(a0, &a0->unk_620[0]);
+        Enemy_CopyVec660(a0, &a0->enemy.unk_70[0]);
         if (s3) {
             u8 k = Enemy_PickWaypointToward(s3, s2, Enemy_GetPositionPtr(a0));
 
             if (k != 0xFF) {
-                sceVu0AddVector(&a0->unk_620[0], Waypoint_Get(s3, k), s2);
+                sceVu0AddVector(&a0->enemy.unk_70[0], Waypoint_Get(s3, k), s2);
             }
         }
         break;
@@ -874,10 +874,10 @@ void Enemy_ExecMoveCmdInt(Actor *a0, s32 a1) {
     case 0:
         break;
     case 1:
-        Player_CopyRotation(&a0->unk_620[1]);
+        Player_CopyRotation(&a0->enemy.unk_70[1]);
         break;
     case 2:
-        Enemy_CopyRotation(a0, &a0->unk_620[1]);
+        Enemy_CopyRotation(a0, &a0->enemy.unk_70[1]);
         break;
     case 3: {
         Vec v;
@@ -885,7 +885,7 @@ void Enemy_ExecMoveCmdInt(Actor *a0, s32 a1) {
 
         sceVu0SubVector(&v, p, Enemy_GetPositionPtr(a0));
         *(s32 *)&v.y = 0;
-        a0->unk_620[1].y = Vec_YawAngle(&v);
+        a0->enemy.unk_70[1].y = Vec_YawAngle(&v);
         break;
     }
     case 4: {
@@ -893,16 +893,16 @@ void Enemy_ExecMoveCmdInt(Actor *a0, s32 a1) {
 
         sceVu0SubVector(&v, Enemy_GetPositionPtr(a0), Player_GetPosition());
         *(s32 *)&v.y = 0;
-        a0->unk_620[1].y = Vec_YawAngle(&v);
+        a0->enemy.unk_70[1].y = Vec_YawAngle(&v);
         break;
     }
     case 5:
         break;
     case 6:
-        Enemy_CopyVec670(a0, &a0->unk_620[1]);
+        Enemy_CopyVec670(a0, &a0->enemy.unk_70[1]);
         break;
     case 7:
-        Enemy_CopyVec690(a0, &a0->unk_620[1]);
+        Enemy_CopyVec690(a0, &a0->enemy.unk_70[1]);
         break;
     }
 }
@@ -974,8 +974,8 @@ u8 Enemy_SelectAttack(Actor *a, f32 *pl, f32 *pc, f32 *py) {
                 for (i = 0; i < 4; i++) {
                     if (id2 == ids.v[i]) {
                         best = e;
-                        Enemy_CopyPosition(e, &a->unk_620[6]);
-                        Enemy_CopyRotation(e, &a->unk_620[7]);
+                        Enemy_CopyPosition(e, &a->enemy.unk_70[6]);
+                        Enemy_CopyRotation(e, &a->enemy.unk_70[7]);
                         break;
                     }
                 }
@@ -996,8 +996,8 @@ u8 Enemy_SelectAttack(Actor *a, f32 *pl, f32 *pc, f32 *py) {
                     if (dist < min) {
                         min = dist;
                         best = e2;
-                        Enemy_CopyPosition(e2, &a->unk_620[6]);
-                        Enemy_CopyRotation(e2, &a->unk_620[7]);
+                        Enemy_CopyPosition(e2, &a->enemy.unk_70[6]);
+                        Enemy_CopyRotation(e2, &a->enemy.unk_70[7]);
                     }
                 }
             }
@@ -1114,8 +1114,8 @@ u8 Enemy_EvalAttackRange(Actor *a, f32 *pl, f32 *pc, f32 *py) {
     if (Enemy_Get5B4b4(a)) {
         r = 0;
     }
-    Player_CopyPosition(&a->unk_620[6]);
-    Player_CopyRotation(&a->unk_620[7]);
+    Player_CopyPosition(&a->enemy.unk_70[6]);
+    Player_CopyRotation(&a->enemy.unk_70[7]);
     return r;
 }
 

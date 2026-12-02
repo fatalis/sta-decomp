@@ -9,17 +9,17 @@ void Enemy_UpdateTimers(Actor *actor, f32 dt) {
     s32 remainingDamage;
     s32 maxHp;
 
-    if (actor->f0) {
-        time = actor->unk_5B8[3];
+    if (actor->enemy.unk_5_0) {
+        time = actor->enemy.unk_08[3];
         time += dt / 1.5f;
         if (time >= 2.0f) {
             do {
                 time -= 2.0f;
             } while (time >= 2.0f);
         }
-        actor->unk_5B8[3] = time;
-        if (actor->f0 & 1) {
-            time = actor->unk_5B8[6] + dt;
+        actor->enemy.unk_08[3] = time;
+        if (actor->enemy.unk_5_0 & 1) {
+            time = actor->enemy.unk_08[6] + dt;
             ticks = 0;
             if (time >= 3.0f) {
                 do {
@@ -27,7 +27,7 @@ void Enemy_UpdateTimers(Actor *actor, f32 dt) {
                     ticks = (u8)(ticks + 3);
                 } while (time >= 3.0f);
             }
-            actor->unk_5B8[6] = time;
+            actor->enemy.unk_08[6] = time;
             damage = (u8)ticks;
             if (damage > 0) {
                 hpSlot = &actor->body->hp;
@@ -49,7 +49,7 @@ void Enemy_UpdateTimers(Actor *actor, f32 dt) {
                             hp = maxHp;
                         }
                         *hpSlot = (u16)hp;
-                        actor->unk_6BA = -damage;
+                        actor->enemy.unk_10A = -damage;
                     } else {
                         remainingDamage = hp - 1;
                         hp -= remainingDamage;
@@ -61,7 +61,7 @@ void Enemy_UpdateTimers(Actor *actor, f32 dt) {
                             hp = maxHp;
                         }
                         *hpSlot = (u16)hp;
-                        actor->unk_6BA = -remainingDamage;
+                        actor->enemy.unk_10A = -remainingDamage;
                     }
                     Enemy_StartIdleMotion(actor);
                 }
