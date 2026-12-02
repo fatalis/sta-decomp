@@ -94,6 +94,6 @@ static void Attack_ApplyHit(
     if (target != 0) {
         Combat_ProcessHitWrap(Sfx_GetOwner(inst), attack, target, part);
     } else if (hit != 0) {
-        MapObj_Hit((u16 *)attack, hit);
+        MapObj_Hit(attack, hit);
     }
 }

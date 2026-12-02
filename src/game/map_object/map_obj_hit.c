@@ -17,7 +17,7 @@ static inline MapObjNode *MapObj_HitNodeInline(MapObjArea *area, s32 index) {
     return node;
 }
 
-s32 MapObj_Hit(u16 *attack, CollHit *hit) {
+s32 MapObj_Hit(Attack *attack, CollHit *hit) {
     s32 area_id;
     s32 index;
     MapObjNode *node;
@@ -48,7 +48,7 @@ s32 MapObj_Hit(u16 *attack, CollHit *hit) {
             resistance[5] = node->resistance[3];
             resistance[6] = node->resistance[4];
             resistance[7] = node->resistance[5];
-            if (Combat_SumDamage(attack, resistance) >= node->threshold) {
+            if (Combat_SumDamage(attack->hit.damage, resistance) >= node->threshold) {
                 MapObj_TriggerEx(area_id, index, 0);
                 cur_area = MapObj_Find(area_id);
                 if (cur_area != NULL) {

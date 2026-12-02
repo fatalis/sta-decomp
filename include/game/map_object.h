@@ -3,6 +3,7 @@
 
 #include "common.h"
 
+#include "game/combat.h"
 #include "game/map_object_records.h"
 #include "game/collision_mesh.h"
 
@@ -20,7 +21,7 @@ void MapObj_SetSfxVisible(s32 area_id, s32 id, s32 visible);
 void MapObj_SetSfxMatrix(s32 area_id, s32 id, Mtx *matrix);
 void MapObj_UpdateAll(MapObjArea *area, f32 dt);
 void MapObj_Create(struct MdlPool *pool, MapObjArea *area, s32 objects);
-s32 MapObj_Hit(u16 *attack, CollHit *hit);
+s32 MapObj_Hit(Attack *attack, CollHit *hit);
 s32 MapObj_IsActorNear(Vec *center, s32 with_y, f32 radius);
 u8 MapObj_GetMaterial(MapObjArea *area, MapObjEntry *entry);
 void MapObj_TriggerEx(s32 area_id, s32 index, s32 reverse);
