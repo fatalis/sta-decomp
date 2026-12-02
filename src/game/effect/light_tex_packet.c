@@ -1,40 +1,37 @@
 #include "types.h"
 #include "sdk/string.h"
-#define W(o) (*(u32 *)((u8 *)p + (o)))
-#define D(o) (*(u64 *)((u8 *)p + (o)))
+#include "game/effect.h"
 
-void LightTex_InitPacket(void *p_in) {
-    s8 *p = (s8 *)p_in;
-
-    memset(p, 0, 0x4E0);
-    W(0x0) = 0;
-    W(0x4) = 0;
-    W(0x20) = 0x6000004B;
-    W(0x2C) = 0x5100004B;
-    W(0x30) = 5;
-    W(0x34) = 0x10000000;
-    D(0x38) = 0xE;
-    W(0x48) = 0x3F;
-    W(0x58) = 0x50;
-    W(0x68) = 0x51;
-    W(0x78) = 0x52;
-    W(0x88) = 0x53;
-    W(0x90) = 0x40;
-    W(0x94) = 0x08000000;
-    D(0x98) = 0;
-    W(0x4A0) = 0x8003;
-    W(0x4A4) = 0x10000000;
-    D(0x4A8) = 0xE;
-    W(0x4B8) = 0x3F;
-    W(0x4C8) = 7;
-    W(0x4D8) = 0x15;
-    memset(p + 0xA0, 0xFF, 0x400);
-    D(0x40) = -1;
-    D(0x50) = 0;
-    D(0x60) = 0;
-    D(0x70) = 0x0000001000000010ULL;
-    D(0x80) = 0;
-    D(0x4C0) = 0;
-    D(0x4D0) = 0x60;
-    D(0x4B0) = -1;
+void LightTex_InitPacket(LightTex *tex) {
+    memset(tex, 0, sizeof(LightTex));
+    tex->unk_0 = 0;
+    tex->id = 0;
+    tex->dma_tag[0] = 0x6000004B;
+    tex->dma_tag[3] = 0x5100004B;
+    tex->upload_tag.lo = 5;
+    tex->upload_tag.hi = 0x10000000;
+    tex->upload_tag.regs = 0xE;
+    tex->texflush.reg = 0x3F;
+    tex->bitbltbuf.reg = 0x50;
+    tex->trxpos.reg = 0x51;
+    tex->trxreg.reg = 0x52;
+    tex->trxdir.reg = 0x53;
+    tex->image_tag.lo = 0x40;
+    tex->image_tag.hi = 0x08000000;
+    tex->image_tag.regs = 0;
+    tex->bind_tag.lo = 0x8003;
+    tex->bind_tag.hi = 0x10000000;
+    tex->bind_tag.regs = 0xE;
+    tex->bind_texflush.reg = 0x3F;
+    tex->tex0.reg = 7;
+    tex->tex1.reg = 0x15;
+    memset(tex->texels, 0xFF, sizeof(tex->texels));
+    tex->texflush.data = -1;
+    tex->bitbltbuf.data = 0;
+    tex->trxpos.data = 0;
+    tex->trxreg.data = 0x0000001000000010ULL;
+    tex->trxdir.data = 0;
+    tex->tex0.data = 0;
+    tex->tex1.data = 0x60;
+    tex->bind_texflush.data = -1;
 }

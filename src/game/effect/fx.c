@@ -153,7 +153,7 @@ s32 LightTex_Bind(u32 params, s32 lights_in, Vec *color_in) {
             pkt = GsPkt_Alloc(1);
             tag.q = 0;
             tag.w[0] = 0x50000000;
-            tag.w[1] = (u32)((u8 *)tex + 0x20);
+            tag.w[1] = (u32)tex->dma_tag;
             *pkt = tag;
             light_tex_calls++;
         }
@@ -168,8 +168,8 @@ s32 LightTex_Bind(u32 params, s32 lights_in, Vec *color_in) {
         row = &((LightTexRow(*)[64]) &
                 light_tex_cache)[gs_dbuff_index][light_tex_cache.count[gs_dbuff_index]];
         tex = (LightTex *)row->s;
-        ((LightTex *)row->s)->bitbltbuf = ((u64)light_tex_tbp << 32) | ((u64)1 << 48);
-        ((LightTex *)row->s)->tex0 = (s64)light_tex_tbp | (0x10004000 | ((u64)5 << 32));
+        ((LightTex *)row->s)->bitbltbuf.data = ((u64)light_tex_tbp << 32) | ((u64)1 << 48);
+        ((LightTex *)row->s)->tex0.data = (s64)light_tex_tbp | (0x10004000 | ((u64)5 << 32));
         tex->params[0] = param_bytes.b[0] / 9.0f;
         tex->params[1] = param_bytes.b[1] / 9.0f;
         tex->params[2] = param_bytes.b[2] / 9.0f;
@@ -181,7 +181,7 @@ s32 LightTex_Bind(u32 params, s32 lights_in, Vec *color_in) {
         pkt = GsPkt_Alloc(1);
         tag.q = 0;
         tag.w[0] = 0x50000000;
-        tag.w[1] = (u32)((u8 *)tex + 0x20);
+        tag.w[1] = (u32)tex->dma_tag;
         *pkt = tag;
         light_tex_calls++;
     }

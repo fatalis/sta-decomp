@@ -139,7 +139,7 @@ FxInstance *Sfx_Create(MemPoolBlock *file, s32 offset, MdlRes ***models, s32 dis
         inst->shape.v[k].x = header->vecs[k].v[0];
         inst->shape.v[k].y = header->vecs[k].v[1];
         inst->shape.v[k].z = header->vecs[k].v[2];
-        *(s32 *)&inst->shape.v[k].w = 0;
+        inst->shape.v[k].w = 0.0f;
     }
     inst->shape.radius0 = header->values[0].v;
     inst->shape.radius1 = header->values[1].v;
@@ -156,11 +156,11 @@ FxInstance *Sfx_Create(MemPoolBlock *file, s32 offset, MdlRes ***models, s32 dis
         node->sample.v[0].x = emitter->start_pos.v[0];
         node->sample.v[0].y = emitter->start_pos.v[1];
         node->sample.v[0].z = emitter->start_pos.v[2];
-        *(s32 *)&node->sample.v[0].w = 0;
+        node->sample.v[0].w = 0.0f;
         node->sample.v[1].x = emitter->start_vel.v[0];
         node->sample.v[1].y = emitter->start_vel.v[1];
         node->sample.v[1].z = emitter->start_vel.v[2];
-        *(s32 *)&node->sample.v[1].w = 0;
+        node->sample.v[1].w = 0.0f;
         node->sample.rate = emitter->rate.v;
         node->sample.values[0] = emitter->life.v;
         node->sample.v[1].w = emitter->spread.v;

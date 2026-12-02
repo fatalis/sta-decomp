@@ -132,7 +132,7 @@ static void LightTex_InitNormals(void) {
             out->x = -(s * z);
             out->y = -(s * nx);
             out->z = -(s * y - 1.0f);
-            *(s32 *)&out->w = 0;
+            out->w = 0.0f;
             out++;
         }
     }

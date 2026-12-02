@@ -8,17 +8,39 @@
 
 /* A 16x16 light texture and the DMA packet that uploads and binds it (LightTex_InitPacket lays
  * it out, LightTex_Build lights the texels), kept per key and frame; LightTex_Bind calls it. */
+/* A GIF tag as LightTex_InitPacket writes it: the low and high words of the tag, then the
+ * register list. */
+typedef struct LightTexGifTag {
+    u32 lo;
+    u32 hi;
+    u64 regs;
+} LightTexGifTag;
+
+/* An A+D register write: the value and the GS register number. */
+typedef struct LightTexReg {
+    u64 data;
+    u32 reg;
+    u32 pad;
+} LightTexReg;
+
 typedef struct LightTex {
     s32 unk_0;
     s32 id; /* 0x004 LightTex_HashKey of the light block and the colour */
     f32 params[4]; /* 0x008 the TXFN digits / 9 */
-    u8 pad_18[0x38];
-    u64 bitbltbuf;
-    u8 pad_58[0x48];
+    u8 pad_18[0x8];
+    u32 dma_tag[4]; /* 0x020 the bind's DMA call lands here (return tag, VIF DIRECT) */
+    LightTexGifTag upload_tag;
+    LightTexReg texflush; /* 0x040 */
+    LightTexReg bitbltbuf;
+    LightTexReg trxpos;
+    LightTexReg trxreg;
+    LightTexReg trxdir;
+    LightTexGifTag image_tag; /* 0x090 */
     u32 texels[0x100]; /* 0x0A0 */
-    u8 pad_4A0[0x20];
-    u64 tex0;
-    u8 pad_4C8[0x18];
+    LightTexGifTag bind_tag; /* 0x4A0 */
+    LightTexReg bind_texflush;
+    LightTexReg tex0;
+    LightTexReg tex1;
 } LightTex;
 
 /* The light textures of the two frames (gs_dbuff_index picks one) and their counts. */
@@ -108,7 +130,7 @@ s32 Fx_SpawnParticle(s32 part_id, s32 node_idx, FxParticle *parent, FxInstance *
 void Fx_EmitNodes(FxInstance *inst, s32 node_idx, f32 dt);
 void Fx_EmitChildNodes(FxParticle *part, s32 node_idx, s32 depth, f32 dt);
 s8 Sfx_BuildNodeTree(u8 *base, StamChunk *chunk, s8 node, FxNode *nodes);
-void LightTex_InitPacket(void *p_in);
+void LightTex_InitPacket(LightTex *tex);
 void LightTex_Build(LightTex *tex, u32 *out, Vec *dirs, Vec *colors, Vec *color);
 Attack *Sfx_GetAttack(FxInstance *inst);
 f32 Sfx_GetAlpha(FxInstance *inst);

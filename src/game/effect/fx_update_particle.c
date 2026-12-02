@@ -62,7 +62,7 @@ s32 Fx_UpdateParticle(FxParticle *part, FxPrim *prim, f32 dt) {
     FxInstance *inst;
     u16 curves;
     FxMod *mods;
-    s8 *keys;
+    f32 *keys;
     s32 loop;
     FxEmitter *emitter;
     FxParticle *parent;
@@ -131,53 +131,51 @@ s32 Fx_UpdateParticle(FxParticle *part, FxPrim *prim, f32 dt) {
         part->parent = 0xFFFF;
     }
     mods = emitter->mods;
-    keys = (s8 *)&mods[emitter->mod_count];
-    keys = emitter->b1 ? keys + 0x40 : keys;
-    keys = emitter->b2 ? keys + 0xA0 : keys;
+    keys = (f32 *)&mods[emitter->mod_count];
+    keys = emitter->b1 ? keys + 0x10 : keys;
+    keys = emitter->b2 ? keys + 0x28 : keys;
     age = part->time;
     loop = !(0.0f < emitter->life.v);
     period = u2f(emitter->period);
     curves = emitter->particle_curves;
     if (curves & 0x1) {
-        Fx_EvalCurveVec(age, &part->scale, &emitter->scale, mods, (f32 *)keys, loop, period);
+        Fx_EvalCurveVec(age, &part->scale, &emitter->scale, mods, keys, loop, period);
     }
     if (curves & 0x2) {
-        Fx_EvalCurveVec(
-                age, (Vec *)part->spin, &emitter->spin_axis, mods, (f32 *)keys, loop, period);
+        Fx_EvalCurveVec(age, (Vec *)part->spin, &emitter->spin_axis, mods, keys, loop, period);
     }
     if (curves & 0x8) {
-        Fx_EvalCurveVec(age, &part->color, &emitter->color, mods, (f32 *)keys, loop, period);
+        Fx_EvalCurveVec(age, &part->color, &emitter->color, mods, keys, loop, period);
     }
     if (curves & 0x80) {
-        Fx_EvalCurveVec(age, &part->accel, &emitter->accel, mods, (f32 *)keys, loop, period);
+        Fx_EvalCurveVec(age, &part->accel, &emitter->accel, mods, keys, loop, period);
     }
     if (curves & 0x100) {
-        Fx_EvalCurveVec(
-                age, &part->param_vec, &emitter->param_vec, mods, (f32 *)keys, loop, period);
+        Fx_EvalCurveVec(age, &part->param_vec, &emitter->param_vec, mods, keys, loop, period);
     }
     if (curves & 0x10) {
-        Fx_EvalCurve(age, &part->color.w, &emitter->alpha, mods, (f32 *)keys, loop, period);
+        Fx_EvalCurve(age, &part->color.w, &emitter->alpha, mods, keys, loop, period);
     }
     if (curves & 0x20) {
-        Fx_EvalCurve(age, &part->drag, &emitter->drag, mods, (f32 *)keys, loop, period);
+        Fx_EvalCurve(age, &part->drag, &emitter->drag, mods, keys, loop, period);
     }
     if (curves & 0x40) {
-        Fx_EvalCurve(age, &part->frame, &emitter->frame, mods, (f32 *)keys, loop, period);
+        Fx_EvalCurve(age, &part->frame, &emitter->frame, mods, keys, loop, period);
     }
     if (curves & 0x200) {
-        Fx_EvalCurve(age, &part->params[0], &emitter->param_0, mods, (f32 *)keys, loop, period);
+        Fx_EvalCurve(age, &part->params[0], &emitter->param_0, mods, keys, loop, period);
     }
     if (curves & 0x400) {
-        Fx_EvalCurve(age, &part->params[1], &emitter->param_1, mods, (f32 *)keys, loop, period);
+        Fx_EvalCurve(age, &part->params[1], &emitter->param_1, mods, keys, loop, period);
     }
     if (curves & 0x800) {
-        Fx_EvalCurve(age, &part->params[2], &emitter->param_2, mods, (f32 *)keys, loop, period);
+        Fx_EvalCurve(age, &part->params[2], &emitter->param_2, mods, keys, loop, period);
     }
     if (curves & 0x1000) {
-        Fx_EvalCurve(age, &part->params[3], &emitter->param_3, mods, (f32 *)keys, loop, period);
+        Fx_EvalCurve(age, &part->params[3], &emitter->param_3, mods, keys, loop, period);
     }
     if (curves & 0x4) {
-        Fx_EvalCurve(age, &part->spin[3], &emitter->spin_speed, mods, (f32 *)keys, loop, period);
+        Fx_EvalCurve(age, &part->spin[3], &emitter->spin_speed, mods, keys, loop, period);
         part->spin[3] = DegToRad(part->spin[3]);
     }
     FxTable_CallUpdate(emitter->proc, part, dt);
@@ -198,13 +196,13 @@ s32 Fx_UpdateParticle(FxParticle *part, FxPrim *prim, f32 dt) {
         sceVu0CopyVector(&prev, &part->pos);
         if (part->accel.x || part->accel.y || part->accel.z) {
             if (0.999f < part->m.m[2].y || part->m.m[2].y < -0.999f) {
-                sceVu0CopyVector(&accel_world, (Vec *)&part->accel.x);
+                sceVu0CopyVector(&accel_world, &part->accel);
             } else {
                 sceVu0ApplyMatrix(&yaw_mtx.m[2], &part->m, &axis_z);
                 sceVu0OuterProduct(&yaw_mtx.m[0], &axis_y, &yaw_mtx.m[2]);
                 sceVu0CopyVector(&yaw_mtx.m[1], &axis_y);
                 sceVu0CopyVector(&yaw_mtx.m[3], &vec_origin);
-                sceVu0ApplyMatrix(&accel_world, &yaw_mtx, (Vec *)&part->accel.x);
+                sceVu0ApplyMatrix(&accel_world, &yaw_mtx, &part->accel);
             }
             sceVu0ScaleVector(&accel_step, &accel_world, dt);
             sceVu0AddVector(&part->vel, &accel_step, &part->vel);

@@ -110,7 +110,7 @@ s32 Fx_EndParticle(u16 id, FxParticle *part, FxPrim *prim) {
         node = &part->inst->nodes[part->node];
         node->count--;
         if (id == node->head) {
-            node->head = (*(FxLink **)&fx_links)[node->head].sibling;
+            node->head = fx_links[node->head].sibling;
         }
         Fx_FreeParticle(node->head, id, emitter->draw.mode.depth_sort);
         return 0;
@@ -208,7 +208,7 @@ s32 Sfx_UpdateInstances(f32 dt) {
             local.m[3].x = inst->emitters[0]->start_vel.v[0];
             local.m[3].y = inst->emitters[0]->start_vel.v[1];
             local.m[3].z = inst->emitters[0]->start_vel.v[2];
-            *(s32 *)&local.m[3].w = 0;
+            local.m[3].w = 0.0f;
             local.m[3].w = 1.0f;
             Camera_Update(&view);
             sceVu0InversMatrix(&view, &view);

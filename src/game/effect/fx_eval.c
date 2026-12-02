@@ -3,38 +3,38 @@
 #include "sdk/math.h"
 
 void Fx_EvalEmitterCurves(FxSample *out, FxEmitter *emitter, f32 time) {
-    s8 *mods;
-    s8 *keys;
+    FxMod *mods;
+    f32 *keys;
     s32 loop;
     f32 len;
 
-    mods = (s8 *)emitter->mods;
-    keys = mods + emitter->mod_count * 0x14;
-    keys = emitter->b1 ? keys + 0x40 : keys;
-    keys = emitter->b2 ? keys + 0xA0 : keys;
+    mods = emitter->mods;
+    keys = (f32 *)&mods[emitter->mod_count];
+    keys = emitter->b1 ? keys + 0x10 : keys;
+    keys = emitter->b2 ? keys + 0x28 : keys;
     loop = (0.0f < emitter->life.v) ^ 1;
     len = 0.033333335f * (u32)emitter->period;
     if (emitter->curveMask & 1) {
-        Fx_EvalCurve(time, &out->rate, &emitter->rate, mods, (f32 *)keys, loop, len);
+        Fx_EvalCurve(time, &out->rate, &emitter->rate, mods, keys, loop, len);
     }
     if (emitter->curveMask & 2) {
-        Fx_EvalCurveVec(time, &out->v[0], &emitter->start_pos, mods, (f32 *)keys, loop, len);
+        Fx_EvalCurveVec(time, &out->v[0], &emitter->start_pos, mods, keys, loop, len);
         out->v[0].w = 1.0f;
     }
     if (emitter->curveMask & 4) {
-        Fx_EvalCurve(time, &out->values[0], &emitter->life, mods, (f32 *)keys, loop, len);
+        Fx_EvalCurve(time, &out->values[0], &emitter->life, mods, keys, loop, len);
     }
     if (emitter->curveMask & 8) {
-        Fx_EvalCurveVec(time, &out->v[1], &emitter->start_vel, mods, (f32 *)keys, loop, len);
+        Fx_EvalCurveVec(time, &out->v[1], &emitter->start_vel, mods, keys, loop, len);
     }
     if (emitter->curveMask & 0x10) {
-        Fx_EvalCurve(time, &out->v[0].w, &emitter->spread, mods, (f32 *)keys, loop, len);
+        Fx_EvalCurve(time, &out->v[0].w, &emitter->spread, mods, keys, loop, len);
     }
     if (emitter->curveMask & 0x20) {
-        Fx_EvalCurve(time, &out->values[1], &emitter->spread_exp, mods, (f32 *)keys, loop, len);
+        Fx_EvalCurve(time, &out->values[1], &emitter->spread_exp, mods, keys, loop, len);
     }
     if (emitter->curveMask & 0x40) {
-        Fx_EvalCurve(time, &out->values[2], &emitter->inherit_vel, mods, (f32 *)keys, loop, len);
+        Fx_EvalCurve(time, &out->values[2], &emitter->inherit_vel, mods, keys, loop, len);
     }
 }
 

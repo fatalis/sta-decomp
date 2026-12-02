@@ -56,12 +56,12 @@ void Sfx_ClearAll(void) {
     memset(fx_particles, 0, fx_particle_max * 0x120);
     fx_free_count = fx_particle_max;
     for (j = 0; j < fx_particle_max; j++) {
-        ((FxLink *)fx_links)[j].prev = j - 1;
-        ((FxLink *)fx_links)[j].next = j + 1;
-        ((FxLink *)fx_links)[j].sibling = 0xFFFF;
+        fx_links[j].prev = j - 1;
+        fx_links[j].next = j + 1;
+        fx_links[j].sibling = 0xFFFF;
     }
-    ((FxLink *)fx_links)[0].prev = 0xFFFF;
-    (*(FxLink **)&fx_links)[fx_particle_max - 1].next = 0xFFFF;
+    fx_links[0].prev = 0xFFFF;
+    fx_links[fx_particle_max - 1].next = 0xFFFF;
     fx_free_head = 0;
     memset(sfx_instances, 0, sizeof(FxInstance) * 0x100);
 }
@@ -153,18 +153,18 @@ u16 Fx_AllocParticle(u16 head, s32 sorted) {
         return 0xFFFF;
     }
     id = fx_free_head;
-    fx_free_head = (*(FxLink **)&fx_links)[id].next;
+    fx_free_head = fx_links[id].next;
     if (fx_free_head != 0xFFFF) {
-        ((FxLink *)fx_links)[fx_free_head].prev = 0xFFFF;
+        fx_links[fx_free_head].prev = 0xFFFF;
     }
-    ((FxLink *)fx_links)[id].prev = 0xFFFF;
-    (*(FxLink **)&fx_links)[id].next = *list_head;
+    fx_links[id].prev = 0xFFFF;
+    fx_links[id].next = *list_head;
     if (*list_head != 0xFFFF) {
-        ((FxLink *)fx_links)[*list_head].prev = id;
+        fx_links[*list_head].prev = id;
     }
     *list_head = id;
     fx_free_count--;
-    (*(FxLink **)&fx_links)[id].sibling = head;
+    fx_links[id].sibling = head;
     fx_particles[id].active = 1;
     return id;
 }
