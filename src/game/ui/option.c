@@ -951,14 +951,14 @@ static void OptionProc_DrawKeyAssign(UiSpriteDraw *o, s32 unused, u32 id, s8 *p)
     }
 }
 
-static void OptionProc_DrawSound(UiSpriteDraw *o, s32 unused, u32 kind, OptionRow *b) {
+static void OptionProc_DrawSound(UiSpriteDraw *o, s32 unused, u32 kind, UiAnimEntry *b) {
     UiColor col;
     Mtx2 s;
     char *h;
     s32 r;
     UiSprite *e;
 
-    h = b->label;
+    h = b->data;
     s = option_data_001F2C90;
     col.c.r = col.c.g = col.c.b = 0x80;
     col.c.a = 0x40;
@@ -973,7 +973,7 @@ static void OptionProc_DrawSound(UiSpriteDraw *o, s32 unused, u32 kind, OptionRo
         r = UiAnim_IsDone(0xB);
         switch (kind) {
         case 0xC8:
-            if (b->x4 == 0xFA4) {
+            if (b->id == 0xFA4) {
                 e = MenuLayout_GetGroups(0)[18].sprites;
                 s.x = o->left;
                 s.y = o->top;
@@ -988,16 +988,16 @@ static void OptionProc_DrawSound(UiSpriteDraw *o, s32 unused, u32 kind, OptionRo
         case 0xCA:
             col.w = 0x80808080;
             col.c.a = o->color.c.a * 2;
-            if (b->x0 == 0) {
+            if (b->key == 0) {
                 Text_Draw(o->left, o->top, option_sdata_00201D00[!option_bss_004A1070.vibration], 1,
                         col, 0.83333331f);
-            } else if (b->x0 == 1) {
+            } else if (b->key == 1) {
                 Text_Draw(o->left, o->top, option_data_001F2B90[option_bss_004A1070.control_type],
                         1, col, 0.83333331f);
             }
             break;
         case 0xCB:
-            if (r != 0 && b->x4 == 0xFA4) {
+            if (r != 0 && b->id == 0xFA4) {
                 e = &MenuLayout_GetGroups(0)[16].sprites[1];
                 s.x = o->left + option_bss_004A10C0.dx_neg;
                 s.y = o->top;
@@ -1005,7 +1005,7 @@ static void OptionProc_DrawSound(UiSpriteDraw *o, s32 unused, u32 kind, OptionRo
             }
             break;
         case 0xCC:
-            if (r != 0 && b->x4 == 0xFA4) {
+            if (r != 0 && b->id == 0xFA4) {
                 e = MenuLayout_GetGroups(0)[16].sprites;
                 s.x = o->left + option_bss_004A10C0.dx;
                 s.y = o->top;
@@ -1021,7 +1021,7 @@ static void OptionProc_DrawSound(UiSpriteDraw *o, s32 unused, u32 kind, OptionRo
     }
 }
 
-static void OptionProc_DrawScreen(UiSpriteDraw *o, s32 unused, u32 kind, OptionRow *b) {
+static void OptionProc_DrawScreen(UiSpriteDraw *o, s32 unused, u32 kind, UiAnimEntry *b) {
     UiColor col;
     Mtx2 s;
     char *h;
@@ -1029,7 +1029,7 @@ static void OptionProc_DrawScreen(UiSpriteDraw *o, s32 unused, u32 kind, OptionR
     s32 r;
     UiSprite *e;
 
-    h = b->label;
+    h = b->data;
     s = option_data_001F2C70;
     alpha = 0x40;
     col.c.r = col.c.g = col.c.b = 0x80;
@@ -1041,13 +1041,13 @@ static void OptionProc_DrawScreen(UiSpriteDraw *o, s32 unused, u32 kind, OptionR
             Ui_DrawSprite(o->tex, o->rect.f, o->uv.v, &o->color, &s, 0);
             return;
         }
-        if (b->x0 == 2) {
+        if (b->key == 2) {
             alpha = option_bss_004A1070.brightness;
         }
         r = UiAnim_IsDone(0xB);
         switch (kind) {
         case 0xC8:
-            if (b->x4 == 0xFA4) {
+            if (b->id == 0xFA4) {
                 e = MenuLayout_GetGroups(0)[18].sprites;
                 s.x = o->left;
                 s.y = o->top;
@@ -1062,16 +1062,16 @@ static void OptionProc_DrawScreen(UiSpriteDraw *o, s32 unused, u32 kind, OptionR
         case 0xCA:
             col.w = 0x80808080;
             col.c.a = o->color.c.a * 2;
-            if (b->x0 == 0) {
+            if (b->key == 0) {
                 Text_Draw(o->left, o->top, option_sdata_00201D00[!option_bss_004A1070.move_effect],
                         1, col, 0.83333331f);
-            } else if (b->x0 == 1) {
+            } else if (b->key == 1) {
                 Text_Draw(o->left, o->top, option_data_001F2B80[option_bss_004A1070.screen_ratio],
                         1, col, 0.83333331f);
             }
             break;
         case 0xCB:
-            if (r != 0 && b->x4 == 0xFA4) {
+            if (r != 0 && b->id == 0xFA4) {
                 e = &MenuLayout_GetGroups(0)[16].sprites[1];
                 s.x = o->left + option_bss_004A10C0.dx_neg;
                 s.y = o->top;
@@ -1079,7 +1079,7 @@ static void OptionProc_DrawScreen(UiSpriteDraw *o, s32 unused, u32 kind, OptionR
             }
             break;
         case 0xCC:
-            if (r != 0 && b->x4 == 0xFA4) {
+            if (r != 0 && b->id == 0xFA4) {
                 e = MenuLayout_GetGroups(0)[16].sprites;
                 s.x = o->left + option_bss_004A10C0.dx;
                 s.y = o->top;
@@ -1091,7 +1091,7 @@ static void OptionProc_DrawScreen(UiSpriteDraw *o, s32 unused, u32 kind, OptionR
     }
 }
 
-static void OptionProc_DrawController(UiSpriteDraw *o, s32 unused, u32 kind, OptionRow *b) {
+static void OptionProc_DrawController(UiSpriteDraw *o, s32 unused, u32 kind, UiAnimEntry *b) {
     UiColor col;
     Mtx2 s;
     char *h;
@@ -1099,7 +1099,7 @@ static void OptionProc_DrawController(UiSpriteDraw *o, s32 unused, u32 kind, Opt
     s32 r;
     UiSprite *e;
 
-    h = b->label;
+    h = b->data;
     s = option_data_001F2C50;
     alpha = 0x40;
     col.c.r = col.c.g = col.c.b = 0x80;
@@ -1111,16 +1111,16 @@ static void OptionProc_DrawController(UiSpriteDraw *o, s32 unused, u32 kind, Opt
             Ui_DrawSprite(o->tex, o->rect.f, o->uv.v, &o->color, &s, 0);
             return;
         }
-        if (b->x0 == 1) {
+        if (b->key == 1) {
             alpha = option_bss_004A1070.se_volume;
         }
-        if (b->x0 == 2) {
+        if (b->key == 2) {
             alpha = option_bss_004A1070.bgm_volume;
         }
         r = UiAnim_IsDone(0xB);
         switch (kind) {
         case 0xC8:
-            if (b->x4 == 0xFA4) {
+            if (b->id == 0xFA4) {
                 e = MenuLayout_GetGroups(0)[18].sprites;
                 s.x = o->left;
                 s.y = o->top;
@@ -1139,7 +1139,7 @@ static void OptionProc_DrawController(UiSpriteDraw *o, s32 unused, u32 kind, Opt
                     col, 0.83333331f);
             break;
         case 0xCB:
-            if (r != 0 && b->x4 == 0xFA4) {
+            if (r != 0 && b->id == 0xFA4) {
                 e = &MenuLayout_GetGroups(0)[16].sprites[1];
                 s.x = o->left + option_bss_004A10C0.dx_neg;
                 s.y = o->top;
@@ -1147,7 +1147,7 @@ static void OptionProc_DrawController(UiSpriteDraw *o, s32 unused, u32 kind, Opt
             }
             break;
         case 0xCC:
-            if (r != 0 && b->x4 == 0xFA4) {
+            if (r != 0 && b->id == 0xFA4) {
                 e = MenuLayout_GetGroups(0)[16].sprites;
                 s.x = o->left + option_bss_004A10C0.dx;
                 s.y = o->top;
@@ -1159,12 +1159,12 @@ static void OptionProc_DrawController(UiSpriteDraw *o, s32 unused, u32 kind, Opt
     }
 }
 
-static void OptionProc_DrawMain(UiSpriteDraw *o, s32 unused, u32 kind, OptionRow *b) {
+static void OptionProc_DrawMain(UiSpriteDraw *o, s32 unused, u32 kind, UiAnimEntry *b) {
     Mtx2 s;
     UiColor col;
     char *h;
 
-    h = b->label;
+    h = b->data;
     s = option_data_001F2C30;
     if (h == 0) {
         return;
@@ -1173,7 +1173,7 @@ static void OptionProc_DrawMain(UiSpriteDraw *o, s32 unused, u32 kind, OptionRow
         s.x = o->x;
         s.y = o->y;
         col = o->color;
-        if (option_bss_004A10D0.page != 0 && b->x4 == 0xFA2) {
+        if (option_bss_004A10D0.page != 0 && b->id == 0xFA2) {
             col.c.r = col.c.g = col.c.b = 0x40;
         }
         Ui_DrawSprite(o->tex, o->rect.f, o->uv.v, &col, &s, kind);
