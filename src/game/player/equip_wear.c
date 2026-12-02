@@ -20,7 +20,7 @@ void Equip_WearRing(u32 concentration) {
     InventoryEntry *entry;
 
     items = Item_GetTable();
-    ring = PlayerData_Get()->equip[6];
+    ring = PlayerData_Get()->equip[EQUIP_RING];
     if (ring > 0) {
         if (Equip_AddWear(
                     ring, (1.0f - 0.0007f * u2f(concentration)) * u2f(items[ring].cast_wear))) {
@@ -128,7 +128,7 @@ void Equip_WearArmor(s32 damage, u32 solvent, s32 material, s32 part) {
         wear = solvent * 0.01f + heavy * factor;
     }
 
-    if (Equip_AddWear(PlayerData_Get()->equip[2], wear)) {
+    if (Equip_AddWear(PlayerData_Get()->equip[EQUIP_HEAD], wear)) {
         broken = 1;
     }
 
@@ -138,7 +138,7 @@ void Equip_WearArmor(s32 damage, u32 solvent, s32 material, s32 part) {
         wear = solvent * 0.01f + heavy * factor;
     }
 
-    if (Equip_AddWear(PlayerData_Get()->equip[3], wear)) {
+    if (Equip_AddWear(PlayerData_Get()->equip[EQUIP_BODY], wear)) {
         broken = 1;
     }
 
@@ -148,7 +148,7 @@ void Equip_WearArmor(s32 damage, u32 solvent, s32 material, s32 part) {
         wear = solvent * 0.01f + heavy * factor;
     }
 
-    if (Equip_AddWear(PlayerData_Get()->equip[4], wear)) {
+    if (Equip_AddWear(PlayerData_Get()->equip[EQUIP_ARMS], wear)) {
         broken = 1;
     }
 
@@ -158,7 +158,7 @@ void Equip_WearArmor(s32 damage, u32 solvent, s32 material, s32 part) {
         wear = solvent * 0.01f + heavy * factor;
     }
 
-    if (Equip_AddWear(PlayerData_Get()->equip[5], wear)) {
+    if (Equip_AddWear(PlayerData_Get()->equip[EQUIP_LEGS], wear)) {
         broken = 1;
     }
 

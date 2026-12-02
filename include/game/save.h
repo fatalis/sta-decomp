@@ -36,6 +36,35 @@ typedef struct PlayerSummary {
     u8 location; /* the map: the slot shows DbMap_GetLocationName(location / 10) */
 } PlayerSummary;
 
+/* PlayerData.equip, by slot (help.txm's slot names, MSG_SLOT_NAMES + slot). */
+typedef enum EquipSlot {
+    EQUIP_WEAPON_R = 0,
+    EQUIP_WEAPON_L = 1,
+    EQUIP_HEAD = 2,
+    EQUIP_BODY = 3,
+    EQUIP_ARMS = 4,
+    EQUIP_LEGS = 5,
+    EQUIP_RING = 6,
+    EQUIP_BRACELET = 7,
+    EQUIP_AMULET = 8,
+    EQUIP_SHORTCUT = 9, /* the item the shortcut button uses */
+    EQUIP_SLOT_COUNT = 10
+} EquipSlot;
+
+/* PlayerData.status and immunity, by status effect (docs/GAME.md). Item data (resist and inflict
+   bytes, cure bits) lists the first six in another order: poison, paralyze, dark, curse, gravity,
+   seal. */
+typedef enum StatusId {
+    STATUS_POISON = 0,
+    STATUS_PARALYZE = 1,
+    STATUS_DARK = 2,
+    STATUS_GRAVITY = 3,
+    STATUS_CURSE = 4,
+    STATUS_SEAL = 5,
+    STATUS_HOBBLED = 6, /* 60 frames after fall damage: half move and turn speed [guess name] */
+    STATUS_OVERWEIGHT = 7 /* shown and sounded like a status (Player_PlayStatusSe) */
+} StatusId;
+
 /* The player's runtime data (PlayerData_Get, 0x10A0 bytes): what the save keeps of the
  * player. */
 typedef struct PlayerData {

@@ -1,5 +1,6 @@
 #include "game/player.h"
 #include "sdk/stdlib.h"
+#include "game/item_id.h"
 
 s32 Combat_CalcDamage(AttackDamage *hit, u16 *resist, s32 magic) {
     s32 i;
@@ -36,7 +37,7 @@ s32 Combat_CalcDamage(AttackDamage *hit, u16 *resist, s32 magic) {
         total *= hit->scale;
     }
 
-    if (Player_GetEquipEffect(0xE, &crit_chance, 1, 1)) {
+    if (Player_GetEquipEffect(EFFECT_CRITICAL, &crit_chance, 1, 1)) {
         if (rand() % 100 < crit_chance) {
             total *= 1.5f;
         }

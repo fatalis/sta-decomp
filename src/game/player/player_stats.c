@@ -4,6 +4,7 @@
 #include "game/core.h"
 #include "game/ui.h"
 #include "game/sound.h"
+#include "game/item_id.h"
 
 s32 Player_GetEquipEffect(s32 effect, u8 *out, s32 hand_only, s32 want_max) {
     PlayerData *pd = PlayerData_Get();
@@ -97,15 +98,18 @@ void Player_UpdateEquipEffects(void) {
     u8 value;
     PlayerData *pd;
 
-    if (Player_GetEquipEffect(8, &value, 0, 0) && value && frame_counter % value == 0) {
+    if (Player_GetEquipEffect(EFFECT_HP_REGEN, &value, 0, 0) && value &&
+            frame_counter % value == 0) {
         Player_AddHp(1);
     }
 
-    if (Player_GetEquipEffect(9, &value, 0, 0) && value && frame_counter % value == 0) {
+    if (Player_GetEquipEffect(EFFECT_HP_LOSS, &value, 0, 0) && value &&
+            frame_counter % value == 0) {
         Player_AddHp(-1);
     }
 
-    if (Player_GetEquipEffect(0xB, &value, 0, 0) && value && frame_counter % value == 0) {
+    if (Player_GetEquipEffect(EFFECT_MP_REGEN, &value, 0, 0) && value &&
+            frame_counter % value == 0) {
         pd = PlayerData_Get();
         pd->summary.mp++;
         if (pd->summary.mp < 0) {
@@ -117,7 +121,8 @@ void Player_UpdateEquipEffects(void) {
         }
     }
 
-    if (Player_GetEquipEffect(0xC, &value, 0, 0) && value && frame_counter % value == 0) {
+    if (Player_GetEquipEffect(EFFECT_MP_LOSS, &value, 0, 0) && value &&
+            frame_counter % value == 0) {
         pd = PlayerData_Get();
         pd->summary.mp--;
         if (pd->summary.mp < 0) {
@@ -129,28 +134,28 @@ void Player_UpdateEquipEffects(void) {
         }
     }
 
-    if (Player_GetEquipEffect(1, NULL, 0, 1)) {
-        Player_AddStatus(0, 1, 0);
+    if (Player_GetEquipEffect(EFFECT_SELF_POISON, NULL, 0, 1)) {
+        Player_AddStatus(STATUS_POISON, 1, 0);
     }
 
-    if (Player_GetEquipEffect(2, NULL, 0, 1)) {
-        Player_AddStatus(1, 1, 0);
+    if (Player_GetEquipEffect(EFFECT_SELF_PARALYZE, NULL, 0, 1)) {
+        Player_AddStatus(STATUS_PARALYZE, 1, 0);
     }
 
-    if (Player_GetEquipEffect(3, NULL, 0, 1)) {
-        Player_AddStatus(2, 1, 0);
+    if (Player_GetEquipEffect(EFFECT_SELF_DARK, NULL, 0, 1)) {
+        Player_AddStatus(STATUS_DARK, 1, 0);
     }
 
-    if (Player_GetEquipEffect(4, NULL, 0, 1)) {
-        Player_AddStatus(4, 1, 0);
+    if (Player_GetEquipEffect(EFFECT_SELF_CURSE, NULL, 0, 1)) {
+        Player_AddStatus(STATUS_CURSE, 1, 0);
     }
 
-    if (Player_GetEquipEffect(5, NULL, 0, 1)) {
-        Player_AddStatus(3, 1, 0);
+    if (Player_GetEquipEffect(EFFECT_SELF_GRAVITY, NULL, 0, 1)) {
+        Player_AddStatus(STATUS_GRAVITY, 1, 0);
     }
 
-    if (Player_GetEquipEffect(6, NULL, 0, 1)) {
-        Player_AddStatus(5, 1, 0);
+    if (Player_GetEquipEffect(EFFECT_SELF_SEAL, NULL, 0, 1)) {
+        Player_AddStatus(STATUS_SEAL, 1, 0);
     }
 }
 
@@ -191,35 +196,35 @@ s32 Player_GetWorstStatus(s8 *status, s8 *level) {
         return 0;
     }
 
-    *level = Player_StatusLevelInline(1);
+    *level = Player_StatusLevelInline(STATUS_PARALYZE);
     if (*level >= 2) {
         *status = 1;
 
         return 1;
     }
 
-    *level = Player_StatusLevelInline(0);
+    *level = Player_StatusLevelInline(STATUS_POISON);
     if (*level >= 2) {
         *status = 0;
 
         return 1;
     }
 
-    *level = Player_StatusLevelInline(4);
+    *level = Player_StatusLevelInline(STATUS_CURSE);
     if (*level >= 2) {
         *status = 4;
 
         return 1;
     }
 
-    *level = Player_StatusLevelInline(5);
+    *level = Player_StatusLevelInline(STATUS_SEAL);
     if (*level >= 2) {
         *status = 5;
 
         return 1;
     }
 
-    *level = Player_StatusLevelInline(3);
+    *level = Player_StatusLevelInline(STATUS_GRAVITY);
     if (*level >= 2) {
         *status = 3;
 
@@ -235,35 +240,35 @@ s32 Player_GetWorstStatus(s8 *status, s8 *level) {
         }
     }
 
-    *level = Player_StatusLevelInline(1);
+    *level = Player_StatusLevelInline(STATUS_PARALYZE);
     if (*level > 0) {
         *status = 1;
 
         return 1;
     }
 
-    *level = Player_StatusLevelInline(0);
+    *level = Player_StatusLevelInline(STATUS_POISON);
     if (*level > 0) {
         *status = 0;
 
         return 1;
     }
 
-    *level = Player_StatusLevelInline(4);
+    *level = Player_StatusLevelInline(STATUS_CURSE);
     if (*level > 0) {
         *status = 4;
 
         return 1;
     }
 
-    *level = Player_StatusLevelInline(5);
+    *level = Player_StatusLevelInline(STATUS_SEAL);
     if (*level > 0) {
         *status = 5;
 
         return 1;
     }
 
-    *level = Player_StatusLevelInline(3);
+    *level = Player_StatusLevelInline(STATUS_GRAVITY);
     if (*level > 0) {
         *status = 3;
 
@@ -306,8 +311,8 @@ s32 Player_GetOverweightStage(void) {
 static inline u32 Player_PoisonLevelInline(void) {
     PlayerData *pd = PlayerData_Get();
 
-    if (pd->immunity[0] == 0 && pd->status[0] != 0) {
-        return pd->status[0] >> 24;
+    if (pd->immunity[STATUS_POISON] == 0 && pd->status[STATUS_POISON] != 0) {
+        return pd->status[STATUS_POISON] >> 24;
     }
 
     return 0;
@@ -316,8 +321,8 @@ static inline u32 Player_PoisonLevelInline(void) {
 static inline u32 Player_CurseLevelInline(void) {
     PlayerData *pd = PlayerData_Get();
 
-    if (pd->immunity[4] == 0 && pd->status[4] != 0) {
-        return pd->status[4] >> 24;
+    if (pd->immunity[STATUS_CURSE] == 0 && pd->status[STATUS_CURSE] != 0) {
+        return pd->status[STATUS_CURSE] >> 24;
     }
 
     return 0;
@@ -447,7 +452,7 @@ void Player_FillMagicGauge(ActorCtl *ctl) {
     stats = ctl->stats;
     pd = PlayerData_Get();
     items = Item_GetTable();
-    ring_id = pd->equip[6];
+    ring_id = pd->equip[EQUIP_RING];
     if (ring_id != -1) {
         ring = &items[ring_id];
         if (ctl->magic_gauge < ctl->magic_gauge_max && ctl->cast_delay <= 0.0f) {
@@ -466,20 +471,20 @@ void Player_FillMagicGauge(ActorCtl *ctl) {
 /* Needs mwcps2-3.0b38 (config/game_cflags.txt): b52 emits addiu at the switch range check. */
 static inline s32 Player_RangedKindInline(s32 type) {
     switch (type) {
-    case 7:
-    case 8:
-    case 10:
-    case 11:
-    case 12:
-    case 13:
-    case 14:
-    case 15:
-    case 16:
-    case 17:
-    case 18:
+    case WEAPON_REVOLVER:
+    case WEAPON_DERRINGER:
+    case WEAPON_PISTOL:
+    case WEAPON_SHOTGUN:
+    case WEAPON_SNIPER_RIFLE:
+    case WEAPON_GRENADE_LAUNCHER:
+    case WEAPON_FLINTLOCK:
+    case WEAPON_SMG:
+    case WEAPON_MACHINE_GUN:
+    case WEAPON_RIFLE:
+    case WEAPON_PANZERFAUST:
         return 1;
-    case 9:
-    case 19:
+    case WEAPON_BOW:
+    case WEAPON_CROSSBOW:
         return 2;
     }
 
@@ -526,7 +531,7 @@ void Player_SetupMagicGauge(ActorCtl *ctl, s32 reset) {
     stats = ctl->stats;
     pd = PlayerData_Get();
     items = Item_GetTable();
-    ring_id = pd->equip[6];
+    ring_id = pd->equip[EQUIP_RING];
     if (ring_id == -1) {
         ctl->magic_gauge_timer = 0;
         ctl->magic_gauge_max = 0;
@@ -590,7 +595,7 @@ void Player_SetupAttackGauge(ActorCtl *ctl, s32 reset) {
         ctl->attack_gauge_timer = 0;
     }
 
-    item_id = (pd->flags.b & 1) ? pd->equip[1] : pd->equip[0];
+    item_id = (pd->flags.b & 1) ? pd->equip[EQUIP_WEAPON_L] : pd->equip[EQUIP_WEAPON_R];
     if (item_id == -1 || item_id == 0) {
         ctl->attack_gauge_max = 1;
         if (reset) {
@@ -747,8 +752,8 @@ static inline s32 Stats_PercentInline(u16 *value, f32 fraction) {
 }
 
 static inline u32 Player_CurseLevelInlineB(PlayerData *pd) {
-    if (pd->immunity[4] == 0 && pd->status[4] != 0) {
-        return pd->status[4] >> 24;
+    if (pd->immunity[STATUS_CURSE] == 0 && pd->status[STATUS_CURSE] != 0) {
+        return pd->status[STATUS_CURSE] >> 24;
     }
 
     return 0;
@@ -786,8 +791,12 @@ void Player_RecalcStats(s32 hands) {
 
     Stats_CalcBase(ctl->stats, ctl->resist, pd->equip, entries);
     equip = pd->equip;
-    if ((equip[2] == 0x84 || equip[2] == 0x85) && equip[3] == 0xEF &&
-            (equip[4] == 0x14B || equip[4] == 0x14C) && (equip[5] == 0x1B0 || equip[5] == 0x1B1)) {
+    if ((equip[EQUIP_HEAD] == ITEM_IRON_STAR_HELM || equip[EQUIP_HEAD] == ITEM_SILVER_STAR_HELM) &&
+            equip[EQUIP_BODY] == ITEM_BLACK_PLATE_CUIRASS &&
+            (equip[EQUIP_ARMS] == ITEM_SCARLET_CORD_GAUNTLETS ||
+                    equip[EQUIP_ARMS] == ITEM_BLUE_CORD_GAUNTLETS) &&
+            (equip[EQUIP_LEGS] == ITEM_SCARLET_CORD_GREAVES ||
+                    equip[EQUIP_LEGS] == ITEM_BLUE_CORD_GREAVES)) {
         for (i = 0; i < 8; i++) {
             /* Read through a pointer cast: a plain element read compiles to other code. */
             ctl->stats[i] = *(u16 *)&ctl->stats[i] + Stats_PercentInline(&ctl->stats[i], 0.1f);
@@ -836,7 +845,7 @@ void Player_RecalcStats(s32 hands) {
         weight += pd2->inventory[n].count * items[n].weight;
     }
 
-    if (Player_GetEquipEffect(0xF, &reduction, 0, 1)) {
+    if (Player_GetEquipEffect(EFFECT_WEIGHT_CUT, &reduction, 0, 1)) {
         weight -= weight * reduction / 100;
     }
 

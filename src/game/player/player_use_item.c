@@ -114,27 +114,27 @@ s16 Player_UseItem(s16 id) {
             result |= 2;
         }
 
-        if (items[id].use.use_flags.f.b1 && Player_StatusLevelInline(0)) {
+        if (items[id].use.use_flags.f.b1 && Player_StatusLevelInline(STATUS_POISON)) {
             result |= 4;
         }
 
-        if (items[id].use.use_flags.f.b2 && Player_StatusLevelInline(1)) {
+        if (items[id].use.use_flags.f.b2 && Player_StatusLevelInline(STATUS_PARALYZE)) {
             result |= 4;
         }
 
-        if (items[id].use.use_flags.f.b3 && Player_StatusLevelInline(2)) {
+        if (items[id].use.use_flags.f.b3 && Player_StatusLevelInline(STATUS_DARK)) {
             result |= 4;
         }
 
-        if (items[id].use.use_flags.f.b4 && Player_StatusLevelInline(4)) {
+        if (items[id].use.use_flags.f.b4 && Player_StatusLevelInline(STATUS_CURSE)) {
             result |= 4;
         }
 
-        if (items[id].use.use_flags.f.b5 && Player_StatusLevelInline(3)) {
+        if (items[id].use.use_flags.f.b5 && Player_StatusLevelInline(STATUS_GRAVITY)) {
             result |= 4;
         }
 
-        if (items[id].use.use_flags.f.b6 && Player_StatusLevelInline(5)) {
+        if (items[id].use.use_flags.f.b6 && Player_StatusLevelInline(STATUS_SEAL)) {
             result |= 4;
         }
 
@@ -163,27 +163,27 @@ s16 Player_UseItem(s16 id) {
         }
 
         if (items[id].use.use_flags.f.b1) {
-            Player_ClearStatusInline(0);
+            Player_ClearStatusInline(STATUS_POISON);
         }
 
         if (items[id].use.use_flags.f.b2) {
-            Player_ClearStatusInline(1);
+            Player_ClearStatusInline(STATUS_PARALYZE);
         }
 
         if (items[id].use.use_flags.f.b3) {
-            Player_ClearStatusInline(2);
+            Player_ClearStatusInline(STATUS_DARK);
         }
 
         if (items[id].use.use_flags.f.b4) {
-            Player_ClearStatusInline(4);
+            Player_ClearStatusInline(STATUS_CURSE);
         }
 
         if (items[id].use.use_flags.f.b5) {
-            Player_ClearStatusInline(3);
+            Player_ClearStatusInline(STATUS_GRAVITY);
         }
 
         if (items[id].use.use_flags.f.b6) {
-            Player_ClearStatusInline(5);
+            Player_ClearStatusInline(STATUS_SEAL);
         }
 
         Inventory_ChangeCount(id, -1, 0);

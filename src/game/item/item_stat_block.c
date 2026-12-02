@@ -1,5 +1,6 @@
 #include "game/item.h"
 #include "sdk/string.h"
+#include "game/item_id.h"
 
 static inline u16 Item_ScaleStat(u16 value, u8 durability, u8 max) {
     s32 base;
@@ -46,7 +47,7 @@ void Item_GetStatBlock(ItemDefinition *out, s16 item_id, u8 durability) {
                     Item_ScaleStat(out->armour.stat_bonus[6], durability, out->max_durability);
             out->armour.stat_bonus[7] =
                     Item_ScaleStat(out->armour.stat_bonus[7], durability, out->max_durability);
-            if (out->type == 4) {
+            if (out->type == WEAPON_WAR_HAMMER) {
                 out->armour_ex.defense[0] =
                         Item_ScaleStat(out->armour_ex.defense[0], durability, out->max_durability);
                 out->armour_ex.defense[1] =
@@ -79,18 +80,18 @@ void Item_GetStatBlock(ItemDefinition *out, s16 item_id, u8 durability) {
 
 s32 ItemType_IsTwoHanded(s32 type) {
     switch (type) {
-    case 2:
-    case 4:
-    case 6:
-    case 9:
-    case 11:
-    case 12:
-    case 13:
-    case 15:
-    case 16:
-    case 17:
-    case 18:
-    case 19:
+    case WEAPON_GREATSWORD:
+    case WEAPON_WAR_HAMMER:
+    case WEAPON_GREAT_AXE:
+    case WEAPON_BOW:
+    case WEAPON_SHOTGUN:
+    case WEAPON_SNIPER_RIFLE:
+    case WEAPON_GRENADE_LAUNCHER:
+    case WEAPON_SMG:
+    case WEAPON_MACHINE_GUN:
+    case WEAPON_RIFLE:
+    case WEAPON_PANZERFAUST:
+    case WEAPON_CROSSBOW:
         return 1;
     }
 
@@ -100,20 +101,20 @@ s32 ItemType_IsTwoHanded(s32 type) {
 /* Needs mwcps2-3.0b38 (config/game_cflags.txt): b52 emits addiu at the switch range check. */
 s32 ItemType_GetRangedKind(s32 type) {
     switch (type) {
-    case 7:
-    case 8:
-    case 10:
-    case 11:
-    case 12:
-    case 13:
-    case 14:
-    case 15:
-    case 16:
-    case 17:
-    case 18:
+    case WEAPON_REVOLVER:
+    case WEAPON_DERRINGER:
+    case WEAPON_PISTOL:
+    case WEAPON_SHOTGUN:
+    case WEAPON_SNIPER_RIFLE:
+    case WEAPON_GRENADE_LAUNCHER:
+    case WEAPON_FLINTLOCK:
+    case WEAPON_SMG:
+    case WEAPON_MACHINE_GUN:
+    case WEAPON_RIFLE:
+    case WEAPON_PANZERFAUST:
         return 1;
-    case 9:
-    case 19:
+    case WEAPON_BOW:
+    case WEAPON_CROSSBOW:
         return 2;
     }
 
@@ -121,7 +122,7 @@ s32 ItemType_GetRangedKind(s32 type) {
 }
 
 s32 ItemType_IsBow(s32 type) {
-    if (type == 9 || type == 19) {
+    if (type == WEAPON_BOW || type == WEAPON_CROSSBOW) {
         return 1;
     }
 
@@ -129,7 +130,7 @@ s32 ItemType_IsBow(s32 type) {
 }
 
 s32 ItemType_IsFullAuto(s32 type) {
-    if (type == 15 || type == 16) {
+    if (type == WEAPON_SMG || type == WEAPON_MACHINE_GUN) {
         return 1;
     }
 
@@ -137,5 +138,5 @@ s32 ItemType_IsFullAuto(s32 type) {
 }
 
 s32 ItemType_IsSniperRifle(s32 type) {
-    return type == 0xC;
+    return type == WEAPON_SNIPER_RIFLE;
 }
