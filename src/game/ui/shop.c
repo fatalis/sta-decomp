@@ -55,7 +55,7 @@ void Shop_ConfirmRepair(MenuEvent *ev) {
             shop_screen.flags.f.b2 = 1;
             Snd_PlaySe(SE_MENU_SELECT, ev->se_volume);
         } else {
-            MenuDialog_Init(&shop_dialog, 0xA4, 2, Shop_CloseDealOnOk, 0, 1.0f);
+            MenuDialog_Init(&shop_dialog, MSG_SHOP_NO_HP, 2, Shop_CloseDealOnOk, 0, 1.0f);
             MenuDialog_Open(&shop_dialog);
             ev->dialog = 1;
             ev->modal = 1;
@@ -153,7 +153,7 @@ void Shop_WithdrawQuantity(MenuEvent *ev) {
         count = shop_deal.count;
         held = Inventory_GetEntry(shop_deal.item)->count;
         if ((s16)count + held > 99) {
-            MenuDialog_Init(&shop_dialog, 0xA2, 2, Shop_ReopenDealOnOk, 0, 1.0f);
+            MenuDialog_Init(&shop_dialog, MSG_SHOP_CANT_WITHDRAW, 2, Shop_ReopenDealOnOk, 0, 1.0f);
             MenuDialog_Open(&shop_dialog);
             ev->dialog = 1;
             ev->modal = 1;
@@ -231,7 +231,7 @@ void Shop_DepositQuantity(MenuEvent *ev) {
         count = shop_deal.count;
         deposited = Inventory_GetSlot(shop_deal.item)->deposit;
         if ((s16)count + deposited > 99) {
-            MenuDialog_Init(&shop_dialog, 0xA1, 2, Shop_ReopenDealOnOk, 0, 1.0f);
+            MenuDialog_Init(&shop_dialog, MSG_SHOP_CANT_DEPOSIT, 2, Shop_ReopenDealOnOk, 0, 1.0f);
             MenuDialog_Open(&shop_dialog);
             ev->dialog = 1;
             ev->modal = 1;
@@ -292,7 +292,7 @@ void Shop_ConfirmSell(MenuEvent *ev) {
 
         cunes = PlayerData_GetCunes();
         if (cunes + shop_deal.count * price > 99) {
-            MenuDialog_Init(&shop_dialog, 0xA5, 2, Shop_ReopenDealOnOk, 0, 1.0f);
+            MenuDialog_Init(&shop_dialog, MSG_SHOP_TOO_MANY_CUNES, 2, Shop_ReopenDealOnOk, 0, 1.0f);
             MenuDialog_Open(&shop_dialog);
             ev->dialog = 1;
             ev->modal = 1;
@@ -362,7 +362,7 @@ void Shop_BuyQuantity(MenuEvent *ev) {
         }
     } else if (ev->buttons & PAD_CIRCLE) {
         if (shop_deal.count + Inventory_GetEntry(shop_deal.item)->count > 99) {
-            MenuDialog_Init(&shop_dialog, 0xA0, 2, Shop_ReopenDealOnOk, 0, 1.0f);
+            MenuDialog_Init(&shop_dialog, MSG_SHOP_CANT_BUY, 2, Shop_ReopenDealOnOk, 0, 1.0f);
             MenuDialog_Open(&shop_dialog);
             ev->dialog = 1;
             ev->modal = 1;
@@ -388,7 +388,7 @@ void Shop_BuyQuantity(MenuEvent *ev) {
             return;
         }
 
-        MenuDialog_Init(&shop_dialog, 0xA3, 2, Shop_ReopenDealOnOk, 0, 1.0f);
+        MenuDialog_Init(&shop_dialog, MSG_SHOP_NO_CUNES, 2, Shop_ReopenDealOnOk, 0, 1.0f);
         MenuDialog_Open(&shop_dialog);
         ev->dialog = 1;
         ev->modal = 1;

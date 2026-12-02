@@ -10,7 +10,7 @@ static void LoadMenu_HandlePortInput(MenuEvent *ev);
 
 void LoadMenu_ReturnToList(MenuEvent *ev) {
     if (SaveSys_GetCurCardKind() != 0) {
-        MenuDialog_Init(&load_slot_dialog, 0x79, 2, LoadMenu_LeaveOnOk, 0, 1.0f);
+        MenuDialog_Init(&load_slot_dialog, MSG_CARD_REMOVED, 2, LoadMenu_LeaveOnOk, 0, 1.0f);
         MenuDialog_Open(&load_slot_dialog);
         ev->dialog = 1;
         load_slot_menu.unk_4 = 0;
@@ -166,21 +166,23 @@ static void LoadMenu_HandlePortInput(MenuEvent *ev) {
         if (load_card_menu.card[load_card_menu.port].flags.f.b0) {
             SaveSys_SetPort(load_card_menu.port);
             if (load_card_menu.card[load_card_menu.port].flags.f.b1) {
-                MenuDialog_Init(&load_card_dialog, 0x7A, 0, LoadMenu_ScanCard, 0, 1.0f);
+                MenuDialog_Init(
+                        &load_card_dialog, MSG_CHECKING_CARD, 0, LoadMenu_ScanCard, 0, 1.0f);
                 MenuDialog_Open(&load_card_dialog);
                 load_card_menu.step = 0;
                 ev->dialog = 1;
                 ev->modal = 1;
             } else {
-                MenuDialog_Init(&load_card_dialog, 0x78, 2, LoadMenu_CloseNoticeCheckCard, 0, 1.0f);
+                MenuDialog_Init(&load_card_dialog, MSG_NO_SAVE_DATA, 2,
+                        LoadMenu_CloseNoticeCheckCard, 0, 1.0f);
                 MenuDialog_Open(&load_card_dialog);
                 load_card_menu.step = 0;
                 ev->dialog = 1;
                 ev->modal = 1;
             }
         } else {
-            MenuDialog_Init(&load_card_dialog, load_card_menu.port + 0x81, 2, LoadMenu_CloseNotice,
-                    0, 1.0f);
+            MenuDialog_Init(&load_card_dialog, load_card_menu.port + MSG_NO_CARD_IN_SLOT, 2,
+                    LoadMenu_CloseNotice, 0, 1.0f);
             MenuDialog_Open(&load_card_dialog);
             ev->dialog = 1;
             ev->modal = 1;

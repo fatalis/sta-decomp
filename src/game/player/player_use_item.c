@@ -139,7 +139,7 @@ s16 Player_UseItem(s16 id) {
         }
 
         if (result == 0) {
-            Msg_ShowById(200);
+            Msg_ShowById(MSG_NOTHING_HAPPENED);
 
             return 1;
         }
@@ -252,7 +252,7 @@ s16 Player_UseItem(s16 id) {
         }
 
         if (result == 0) {
-            Msg_ShowById(200);
+            Msg_ShowById(MSG_NOTHING_HAPPENED);
 
             return 1;
         }
@@ -285,7 +285,7 @@ s16 Player_UseItem(s16 id) {
         return 1;
     }
 
-    Msg_ShowById(200);
+    Msg_ShowById(MSG_NOTHING_HAPPENED);
 
     return result;
 }

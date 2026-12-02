@@ -50,19 +50,19 @@ Obj3D *MapObj_SearchFacingCorpse(void) {
             }
 
             if (MapState_GetField(area->id, i) & 2) {
-                Msg_ShowById(0xCA);
+                Msg_ShowById(MSG_IT_IS_DEAD);
 
                 return NULL;
             }
 
             if (!Inventory_CanObtain(entry->item_id, 0)) {
-                Msg_ShowById(0xCA);
+                Msg_ShowById(MSG_IT_IS_DEAD);
 
                 return NULL;
             }
 
             if (!Inventory_CanCarry(entry->item_id)) {
-                Msg_ShowById(0xCC);
+                Msg_ShowById(MSG_CANT_CARRY);
 
                 return NULL;
             }

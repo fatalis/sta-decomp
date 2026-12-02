@@ -6,7 +6,7 @@
 
 static inline s32 LoadMenu_CheckRemovedInline(MenuEvent *ev, s32 status) {
     if (status == 1) {
-        MenuDialog_Init(&load_card_dialog, 0x79, 2, LoadMenu_CloseNotice, 0, 1.0f);
+        MenuDialog_Init(&load_card_dialog, MSG_CARD_REMOVED, 2, LoadMenu_CloseNotice, 0, 1.0f);
         MenuDialog_Open(&load_card_dialog);
         ev->dialog = 1;
         ev->modal = 1;
@@ -70,7 +70,8 @@ void LoadMenu_ScanCard(MenuEvent *ev) {
                 ev->dialog = 2;
             }
         } else {
-            MenuDialog_Init(&load_card_dialog, 0x78, 2, LoadMenu_CloseNoticeCheckCard, 0, 1.0f);
+            MenuDialog_Init(
+                    &load_card_dialog, MSG_NO_SAVE_DATA, 2, LoadMenu_CloseNoticeCheckCard, 0, 1.0f);
             MenuDialog_Open(&load_card_dialog);
             load_card_menu.unk_4 = 0;
             load_card_menu.step = 0;

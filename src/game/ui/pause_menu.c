@@ -21,7 +21,8 @@ void Status_Draw(MenuEvent *ev) {
         status_angle = Approachf(status_angle, -0.02f, 3.5f);
         col.w = 0x80FFFFFF;
         if (pause_menu_state.cursor >= 0) {
-            Text_Draw(622.0f, 17.0f, Msg_GetText(pause_menu_state.cursor + 0xA), 2, col, 1.0f);
+            Text_Draw(622.0f, 17.0f, Msg_GetText(pause_menu_state.cursor + MSG_PAUSE_HELP), 2, col,
+                    1.0f);
         }
     } else {
         status_angle = Approachf(status_angle, -2.99f, 3.5f);

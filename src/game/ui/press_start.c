@@ -196,7 +196,7 @@ void PressStartProc_DrawBg(UiSpriteDraw *draw, s32 id, u32 mode) {
     switch (mode) {
     case 0x65:
         col.c.a = PressStart_ScaleAlphaInline(col.c.a, fade);
-        Text_DrawSpaced(draw->left, draw->top, -1, Msg_GetText(0x80), 0, col, 0.75f);
+        Text_DrawSpaced(draw->left, draw->top, -1, Msg_GetText(MSG_COPYRIGHT), 0, col, 0.75f);
 
         return;
     case 0x64:

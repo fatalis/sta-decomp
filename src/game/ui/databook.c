@@ -111,7 +111,8 @@ void Databook_Draw(MenuEvent *ev) {
     if (!(databook_angle <= -2.99f)) {
         color.w = 0x80FFFFFF;
         if (databook_tab >= 0) {
-            Text_Draw(622.0f, 17.0f, Msg_GetTextInline(databook_tab + 0x1E), 2, color, 1.0f);
+            Text_Draw(622.0f, 17.0f, Msg_GetTextInline(databook_tab + MSG_DATABOOK_HELP), 2, color,
+                    1.0f);
         }
 
         UiAnim_UpdateAll();

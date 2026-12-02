@@ -24,7 +24,7 @@ void DemoNotice_Draw(MenuEvent *ev) {
         Ui_DrawElemWrap(&list->elems[i], &groups[list->elems[i].group]);
     }
 
-    Text_Draw(320.0f, 120.0f, Msg_GetText(0x190), 1, col, 1.0f);
+    Text_Draw(320.0f, 120.0f, Msg_GetText(MSG_DEMO_NOTICE), 1, col, 1.0f);
     Text_DrawGlyphs(0);
     Ui_FlushSprites();
 }
@@ -92,7 +92,7 @@ void DemoEnd_Draw(MenuEvent *ev) {
 
     text_col.w = 0x80808080;
     text_col.b[3] = demo_end_alpha;
-    Text_Draw(320.0f, 200.0f, Msg_GetText(0x191), 1, text_col, 1.1f);
+    Text_Draw(320.0f, 200.0f, Msg_GetText(MSG_DEMO_END), 1, text_col, 1.1f);
 }
 
 void DemoEnd_Update(MenuEvent *ev) {

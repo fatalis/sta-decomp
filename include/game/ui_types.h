@@ -75,6 +75,74 @@ typedef enum MenuId {
     MENU_REQ_REPAIR = 0x81 /* request only: the shop on its repair page */
 } MenuId;
 
+/* A message: an id in help.txm, which Msg_GetText looks up (Msg_ShowById, MenuDialog.msg). The
+   names translate the retail text. The _HELP ids are the first of a list a menu indexes by its
+   cursor. */
+typedef enum MessageId {
+    MSG_PAUSE_HELP = 0xA, /* + cursor: use items, equipment, databook, load, settings */
+    MSG_EQUIP_HELP = 0x14, /* + slot */
+    MSG_DATABOOK_HELP = 0x1E, /* + tab: maps, creatures, equipment */
+    MSG_OPTION_HELP = 0x28, /* + cursor: sound, screen, controls, quit to the title */
+    MSG_OPTION_SETUP = 0x2C, /* "set up your play environment" */
+    MSG_CONFIRM_TITLE = 0x2D, /* "return to the title screen?" */
+    MSG_SAVE_CLEAR_DATA = 0x2E,
+    MSG_SOUND_HELP = 0x32, /* + row */
+    MSG_SCREEN_HELP = 0x3C, /* + row */
+    MSG_CONTROLLER_HELP = 0x46, /* + row */
+    MSG_GAME_OVER = 0x4B,
+    MSG_RETURN_TO_TITLE = 0x4C,
+    MSG_LOAD_GAME = 0x4D,
+    MSG_SLOT_NAMES = 0x50, /* + slot: WEAPON R, WEAPON L, HEAD, ... */
+    MSG_YES = 0x64,
+    MSG_NO = 0x65,
+    MSG_CANCEL = 0x66,
+    MSG_OK = 0x67,
+    MSG_RETRY = 0x68,
+    MSG_CORRUPT_FILE = 0x69,
+    MSG_LOADING = 0x6B,
+    MSG_LOAD_CORRUPT = 0x6C,
+    MSG_LOAD_DONE = 0x6D,
+    MSG_SAVING = 0x6E,
+    MSG_SAVE_FAILED = 0x6F,
+    MSG_SAVE_DONE = 0x70,
+    MSG_CONFIRM_LOAD = 0x71,
+    MSG_CONFIRM_OVERWRITE = 0x72,
+    MSG_CONFIRM_SAVE = 0x73,
+    MSG_FORMAT_DONE = 0x74,
+    MSG_FORMATTING = 0x75,
+    MSG_CONFIRM_FORMAT = 0x76, /* "this memory card is not formatted; format it?" */
+    MSG_NO_SAVE_DATA = 0x78,
+    MSG_CARD_REMOVED = 0x79,
+    MSG_CHECKING_CARD = 0x7A,
+    MSG_CARD_REMOVED_SAVING = 0x7B, /* removed while saving: the save is not guaranteed */
+    MSG_COPYRIGHT = 0x80,
+    MSG_NO_CARD_IN_SLOT = 0x81, /* + port: "no memory card in slot 1" (0x82 slot 2) */
+    MSG_MERCHANT_HELP = 0x8C, /* + cursor: buy, sell, deposit, withdraw */
+    MSG_SHOP_HEAL = 0x91, /* "HP/MP recovery" */
+    MSG_SHOP_REPAIR = 0x92,
+    MSG_SHOP_STOCK = 0x96,
+    MSG_SHOP_BUY_COUNT = 0x97,
+    MSG_SHOP_HELD_COUNT = 0x98,
+    MSG_SHOP_WITHDRAW_COUNT = 0x99,
+    MSG_SHOP_DEPOSIT_COUNT = 0x9A,
+    MSG_SHOP_CONFIRM = 0x9B,
+    MSG_SHOP_CONFIRM_SELL = 0x9C,
+    MSG_SHOP_CONFIRM_PAY = 0x9D, /* "<item> as payment?" */
+    MSG_SHOP_HP_COST = 0x9E,
+    MSG_SHOP_CANT_BUY = 0xA0,
+    MSG_SHOP_CANT_DEPOSIT = 0xA1,
+    MSG_SHOP_CANT_WITHDRAW = 0xA2,
+    MSG_SHOP_NO_CUNES = 0xA3,
+    MSG_SHOP_NO_HP = 0xA4,
+    MSG_SHOP_TOO_MANY_CUNES = 0xA5,
+    MSG_NOTHING_HAPPENED = 0xC8,
+    MSG_IT_IS_DEAD = 0xCA,
+    MSG_CANT_CARRY = 0xCC,
+    MSG_MENU_HELP = 0x12C, /* + menu id + MenuEvent.help: the button line (Menu_DrawHelpText) */
+    MSG_DEMO_NOTICE = 0x190,
+    MSG_DEMO_END = 0x191
+} MessageId;
+
 /* MenuEvent.event, a menu's state; Menu_HandleEvent moves it on once a frame. Opening a menu sets
    MENU_EV_SWITCH; Menu_ReadInput then waits for its images, makes MenuEvent.menu the current menu
    and sets MENU_EV_ENTER. A handler leaves by setting MenuEvent.menu and MENU_EV_LEAVE (with a

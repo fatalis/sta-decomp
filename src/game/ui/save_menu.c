@@ -201,7 +201,7 @@ void SaveMenu_DrawSlotText(UiSpriteDraw *spr, s32 unused, u32 kind, s32 slot) {
                 if (files.slots[slot] == 2 || files.sys[3] == 2 || interrupted != 0) {
                     color.w = 0x80404080;
                     color.b[3] = spr->color.b[3] * 2;
-                    Text_Draw(spr->left, spr->top, Msg_GetText(0x69), 0, color, 1.0f);
+                    Text_Draw(spr->left, spr->top, Msg_GetText(MSG_CORRUPT_FILE), 0, color, 1.0f);
                 } else {
                     Text_Draw(spr->left, spr->top, " EMPTY ", 0, color, 1.0f);
                 }
@@ -335,7 +335,8 @@ static void SaveMenu_HandleSlotInput(MenuEvent *ev) {
             }
 
         case 1:
-            MenuDialog_Init(&save_slot_dialog, 0x72, 3, SaveMenu_ConfirmSave, 0, 1.0f);
+            MenuDialog_Init(
+                    &save_slot_dialog, MSG_CONFIRM_OVERWRITE, 3, SaveMenu_ConfirmSave, 0, 1.0f);
             MenuDialog_Open(&save_slot_dialog);
             ev->dialog = 1;
             save_slot_menu.flags.f.b0 = 0;
@@ -356,12 +357,14 @@ static void SaveMenu_HandleSlotInput(MenuEvent *ev) {
                 ev->dialog = 1;
                 save_slot_menu.flags.f.b0 = 0;
             } else if (Save_GetSlotInfo(0)[save_slot_menu.slot]) {
-                MenuDialog_Init(&save_slot_dialog, 0x72, 3, SaveMenu_ConfirmSave, 0, 1.0f);
+                MenuDialog_Init(
+                        &save_slot_dialog, MSG_CONFIRM_OVERWRITE, 3, SaveMenu_ConfirmSave, 0, 1.0f);
                 MenuDialog_Open(&save_slot_dialog);
                 ev->dialog = 1;
                 save_slot_menu.flags.f.b0 = 0;
             } else {
-                MenuDialog_Init(&save_slot_dialog, 0x73, 3, SaveMenu_ConfirmSave, 0, 1.0f);
+                MenuDialog_Init(
+                        &save_slot_dialog, MSG_CONFIRM_SAVE, 3, SaveMenu_ConfirmSave, 0, 1.0f);
                 MenuDialog_Open(&save_slot_dialog);
                 ev->dialog = 1;
                 save_slot_menu.flags.f.b0 = 0;
@@ -400,7 +403,7 @@ static void SaveMenu_CheckCardRemoved(MenuEvent *ev, s32 while_saving) {
 static void SaveMenu_ConfirmSave(MenuEvent *ev) {
     SaveMenu_CheckCardRemoved(ev, 0);
     if (ev->buttons & PAD_CIRCLE) {
-        MenuDialog_Init(&save_slot_dialog, 0x6E, 0, SaveMenu_WriteSlot, 0, 1.0f);
+        MenuDialog_Init(&save_slot_dialog, MSG_SAVING, 0, SaveMenu_WriteSlot, 0, 1.0f);
         MenuDialog_Open(&save_slot_dialog);
         ev->dialog = 1;
         save_slot_menu.unk_4 = 0;
@@ -417,7 +420,7 @@ static void SaveMenu_ConfirmSave(MenuEvent *ev) {
 
 static inline void SaveMenu_CheckRemovedInline(MenuEvent *ev, s32 status) {
     if (status == 1) {
-        MenuDialog_Init(&save_slot_dialog, 0x7B, 2, SaveMenu_LeaveOnOk, 0, 1.0f);
+        MenuDialog_Init(&save_slot_dialog, MSG_CARD_REMOVED_SAVING, 2, SaveMenu_LeaveOnOk, 0, 1.0f);
         MenuDialog_Open(&save_slot_dialog);
         ev->dialog = 1;
         save_slot_menu.unk_4 = 0;
@@ -427,7 +430,7 @@ static inline void SaveMenu_CheckRemovedInline(MenuEvent *ev, s32 status) {
 }
 
 static inline void SaveMenu_ShowSaveFailedInline(MenuEvent *ev) {
-    MenuDialog_Init(&save_slot_dialog, 0x6F, 2, SaveMenu_ReturnToList, 0, 1.0f);
+    MenuDialog_Init(&save_slot_dialog, MSG_SAVE_FAILED, 2, SaveMenu_ReturnToList, 0, 1.0f);
     MenuDialog_Open(&save_slot_dialog);
     ev->dialog = 1;
 }
@@ -537,7 +540,7 @@ static void SaveMenu_WriteSlot(MenuEvent *ev) {
         } while (status == 2);
 
         if (status == 0) {
-            MenuDialog_Init(&save_slot_dialog, 0x70, 2, SaveMenu_ReturnToList, 0, 1.0f);
+            MenuDialog_Init(&save_slot_dialog, MSG_SAVE_DONE, 2, SaveMenu_ReturnToList, 0, 1.0f);
             MenuDialog_Open(&save_slot_dialog);
             ev->dialog = 1;
             Menu_SetCursor(SaveSys_GetPort(), save_slot_menu.slot);
@@ -606,7 +609,8 @@ void SaveMenu_UpdateCardSelect(MenuEvent *ev) {
         save_card_menu.unk_4 = 0;
         save_card_menu.port = SaveSys_GetPort();
         if (save_clear_data != 0 && save_card_menu.flags.f.b1) {
-            MenuDialog_Init(&save_card_dialog, 0x2E, 2, SaveMenu_CloseNotice, 0, 1.0f);
+            MenuDialog_Init(
+                    &save_card_dialog, MSG_SAVE_CLEAR_DATA, 2, SaveMenu_CloseNotice, 0, 1.0f);
             MenuDialog_Open(&save_card_dialog);
             ev->dialog = 1;
             ev->modal = 1;
@@ -711,21 +715,23 @@ static void SaveMenu_HandlePortInput(MenuEvent *ev) {
         if (save_card_menu.card[save_card_menu.port].flags.f.b0) {
             SaveSys_SetPort(save_card_menu.port);
             if (save_card_menu.card[save_card_menu.port].flags.f.b1) {
-                MenuDialog_Init(&save_card_dialog, 0x7A, 0, SaveMenu_ScanCard, 0, 1.0f);
+                MenuDialog_Init(
+                        &save_card_dialog, MSG_CHECKING_CARD, 0, SaveMenu_ScanCard, 0, 1.0f);
                 MenuDialog_Open(&save_card_dialog);
                 save_card_menu.step = 0;
                 ev->dialog = 1;
                 ev->modal = 1;
             } else {
-                MenuDialog_Init(&save_card_dialog, 0x76, 3, SaveMenu_ConfirmFormat, 0, 1.0f);
+                MenuDialog_Init(
+                        &save_card_dialog, MSG_CONFIRM_FORMAT, 3, SaveMenu_ConfirmFormat, 0, 1.0f);
                 MenuDialog_Open(&save_card_dialog);
                 save_card_menu.step = 0;
                 ev->dialog = 1;
                 ev->modal = 1;
             }
         } else {
-            MenuDialog_Init(&save_card_dialog, save_card_menu.port + 0x81, 2, SaveMenu_CloseNotice,
-                    0, 1.0f);
+            MenuDialog_Init(&save_card_dialog, save_card_menu.port + MSG_NO_CARD_IN_SLOT, 2,
+                    SaveMenu_CloseNotice, 0, 1.0f);
             MenuDialog_Open(&save_card_dialog);
             ev->dialog = 1;
             ev->modal = 1;
@@ -734,7 +740,7 @@ static void SaveMenu_HandlePortInput(MenuEvent *ev) {
         Snd_PlaySe(SE_MENU_SELECT, ev->se_volume);
     } else if (buttons & PAD_CROSS) {
         if (save_clear_data != 0) {
-            MenuDialog_Init(&save_card_dialog, 0x2D, 3, SaveMenu_ConfirmQuit, 0, 1.0f);
+            MenuDialog_Init(&save_card_dialog, MSG_CONFIRM_TITLE, 3, SaveMenu_ConfirmQuit, 0, 1.0f);
             MenuDialog_Open(&save_card_dialog);
             ev->dialog = 1;
             ev->modal = 1;
@@ -763,7 +769,7 @@ static void SaveMenu_FinishFormat(MenuEvent *ev) {
     SaveMenu_UpdatePortFlags(0, &save_card_menu.card[0].flags);
     SaveMenu_UpdatePortFlags(1, &save_card_menu.card[1].flags);
     if (kind == 1) {
-        MenuDialog_Init(&save_card_dialog, 0x79, 2, SaveMenu_CloseNotice, 0, 1.0f);
+        MenuDialog_Init(&save_card_dialog, MSG_CARD_REMOVED, 2, SaveMenu_CloseNotice, 0, 1.0f);
         MenuDialog_Open(&save_card_dialog);
         removed = 1;
         ev->dialog = 1;
@@ -807,14 +813,14 @@ static void SaveMenu_Format(MenuEvent *ev) {
     case 2:
         SaveSys_GetRequest(&status);
         if (status == 0) {
-            MenuDialog_Init(&save_card_dialog, 0x74, 2, SaveMenu_FinishFormat, 0, 1.0f);
+            MenuDialog_Init(&save_card_dialog, MSG_FORMAT_DONE, 2, SaveMenu_FinishFormat, 0, 1.0f);
             MenuDialog_Open(&save_card_dialog);
             save_card_menu.unk_4 = 0;
             save_card_menu.step = 0;
         }
 
         if (status == 1) {
-            MenuDialog_Init(&save_card_dialog, 0x79, 2, SaveMenu_CloseNotice, 0, 1.0f);
+            MenuDialog_Init(&save_card_dialog, MSG_CARD_REMOVED, 2, SaveMenu_CloseNotice, 0, 1.0f);
             MenuDialog_Open(&save_card_dialog);
             ev->dialog = 1;
             ev->modal = 1;
@@ -837,7 +843,7 @@ static void SaveMenu_ConfirmFormat(MenuEvent *ev) {
     SaveMenu_UpdatePortFlags(0, &save_card_menu.card[0].flags);
     SaveMenu_UpdatePortFlags(1, &save_card_menu.card[1].flags);
     if (kind == 1) {
-        MenuDialog_Init(&save_card_dialog, 0x79, 2, SaveMenu_CloseNotice, 0, 1.0f);
+        MenuDialog_Init(&save_card_dialog, MSG_CARD_REMOVED, 2, SaveMenu_CloseNotice, 0, 1.0f);
         MenuDialog_Open(&save_card_dialog);
         ev->dialog = 1;
         ev->modal = 1;
@@ -851,7 +857,7 @@ static void SaveMenu_ConfirmFormat(MenuEvent *ev) {
     if (removed == 0) {
         buttons = ev->buttons;
         if (buttons & PAD_CIRCLE) {
-            MenuDialog_Init(&save_card_dialog, 0x75, 0, SaveMenu_Format, 0, 1.0f);
+            MenuDialog_Init(&save_card_dialog, MSG_FORMATTING, 0, SaveMenu_Format, 0, 1.0f);
             MenuDialog_Open(&save_card_dialog);
             ev->dialog = 1;
             ev->modal = 1;

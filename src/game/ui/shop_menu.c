@@ -50,7 +50,7 @@ void Menu_DrawHelpText(s32 menu, s32 help) {
         help_text_time = ui_clock;
     }
 
-    str = Msg_GetText(menu + 0x12C);
+    str = Msg_GetText(menu + MSG_MENU_HELP);
     if (str == 0) {
         return;
     }
@@ -824,7 +824,7 @@ static void MenuProc_DrawLabel(UiSpriteDraw *spr, s32 elem_id, u32 mode, MsgId l
         }
 
         color.w = 0x80808080;
-        Text_Draw(spr->left, spr->top, Msg_GetText(slot + 0x50), 1, color, 0.8f);
+        Text_Draw(spr->left, spr->top, Msg_GetText(slot + MSG_SLOT_NAMES), 1, color, 0.8f);
         break;
     case 0x2BD:
         break;
