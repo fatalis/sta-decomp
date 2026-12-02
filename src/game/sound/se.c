@@ -129,21 +129,21 @@ s32 Se_SetVoiceParams(s32 voice, s32 port, u8 param_a, u8 param_b, u8 loop) {
     return voice;
 }
 
-s32 Se_ApplySfx(s32 sfx) {
-    if (sfx < 0 || sfx > 4) {
+s32 Se_ApplyEffect(s32 slot) {
+    if (slot < 0 || slot > 4) {
         return 0;
     }
-    se_state.sfx[4] = se_state.sfx[sfx];
-    return SndDrv_CallWithData(4, 1, 0x20, 4, 0x400800, &se_state.sfx[4]);
+    se_state.effects[4] = se_state.effects[slot];
+    return SndDrv_CallWithData(4, 1, 0x20, 4, 0x400800, &se_state.effects[4]);
 }
 
-s32 Se_FreeSfx(s32 sfx) {
-    SeSfx *entry;
+s32 Se_FreeEffect(s32 slot) {
+    SeEffectAttr *entry;
 
-    if (sfx < 0 || sfx > 4) {
+    if (slot < 0 || slot > 4) {
         return -1;
     }
-    entry = &se_state.sfx[sfx];
+    entry = &se_state.effects[slot];
     if (entry->id == -1) {
         return -1;
     }
@@ -152,8 +152,8 @@ s32 Se_FreeSfx(s32 sfx) {
     return 0;
 }
 
-s32 Se_RegisterSfx(s32 bank, s16 param2, s16 param4, s16 param6, s16 param7, s32 id) {
-    SeSfx *entry = se_state.sfx;
+s32 Se_RegisterEffect(s32 mode, s16 depth_l, s16 depth_r, s16 delay, s16 feedback, s32 id) {
+    SeEffectAttr *entry = se_state.effects;
     s32 i;
     s32 slot;
 
@@ -167,13 +167,13 @@ s32 Se_RegisterSfx(s32 bank, s16 param2, s16 param4, s16 param6, s16 param7, s32
         return -2;
     }
     entry->id = id;
-    entry->unk_04 = bank | 0x100;
-    entry->unk_08 = param2;
-    entry->unk_0A = param4;
-    entry->unk_0C = param6;
-    entry->unk_10 = param7;
-    entry->unk_14 = param2;
-    entry->unk_16 = param4;
+    entry->mode = mode | 0x100;
+    entry->depth_l = depth_l;
+    entry->depth_r = depth_r;
+    entry->delay = delay;
+    entry->feedback = feedback;
+    entry->unk_14 = depth_l;
+    entry->unk_16 = depth_r;
     FlushCache(0);
     return slot;
 }

@@ -12,9 +12,9 @@ How sure the name is accurate and representative:
 | certainty | meaning | functions |
 | ---: | --- | ---: |
 | 3 | clear evidence in the function itself (file-path strings, SDK calls, an unambiguous body) | 173 |
-| 2 | well supported by its callees and callers, or by the game data its body reads | 945 |
+| 2 | well supported by its callees and callers, or by the game data its body reads | 946 |
 | 1 | subsystem clear, exact role guessed; or a purely mechanical name (`Enemy_Get5B4b5`) | 495 |
-| 0 | best guess from shape and callees | 610 |
+| 0 | best guess from shape and callees | 609 |
 
 Evidence is what this repository's code and the retail disc show. A name
 shared with another game's decompilation (King's Field IV) is not evidence on
@@ -105,7 +105,7 @@ A certainty change without a rename is logged the same way.
 | 2026-12-01 | `00131180` | `SndCh_GetPosition` 1 -> `SndCh_SetRadius` 2 | copies its two floats into SndCh.inner_radius and SndCh.falloff and gets nothing |
 | 2026-12-01 | `001311E0` | `SndCh_SetPosition` 2 -> `SndCh_SetDir` 2 | copies the vector into SndCh.dir, not the position |
 | 2026-12-01 | `00131250` | `SndCh_SetRange` 0 -> `SndCh_SetDirPower` 2 | stores the float, clamped at 0, in SndCh.dir_power, the exponent of the direction term |
-| 2026-12-01 | `001DA7D0` | `Se_RegisterBank` 0 -> `Se_FreeSfx` 2 | marks SeState.sfx[i] free (id = -1) for i in 0..4, -1 if it was free already; Snd_LoadBank calls it on the previous slot before Se_RegisterSfx |
+| 2026-12-01 | `001DA7D0` | `Se_RegisterBank` 0 -> `Se_FreeSfx` 2 | marks SeState.effects[i] free (id = -1) for i in 0..4, -1 if it was free already; Snd_LoadBank calls it on the previous slot before Se_RegisterEffect |
 | 2026-12-01 | `0013DE50` | `Enemy_GetParamPtr290` -> `Enemy_GetMoveParams`, 1 -> 2 | returns &def->move (ActorDef + 0x290): the turn rate Enemy_GetTurnRateRad reads, the fade time Enemy_UpdateFade reads, the attachment height offset actor_attachments.c adds |
 | 2026-12-01 | `0013DE60` | `Enemy_GetParamPtr270` -> `Enemy_GetSenses`, 1 -> 2 | returns &def->senses (ActorDef + 0x270): the sight range, angle and height and the near and active ranges the player-detection check in combat.c compares against |
 | 2026-12-01 | `0013E060` | `Enemy_GetParamPtr210` -> `Enemy_GetStats`, 1 -> 2 | returns &def->stats (ActorDef + 0x210): the eight defender stats Enemy_ScaleStats scales into the resistance Combat_SumDamage takes, and the status resist bytes Combat_RollStatusEffects reads |
@@ -362,7 +362,7 @@ A certainty change without a rename is logged the same way.
 | 2026-12-01 | `001313C0` | `Snd_SetMasterVolume` -> `Snd_StartBgm`, 1 -> 2 | sets the BGM volume, calls Bgm_Resume and marks the BGM playing and not fading; Snd_UpdateBankLoad calls it when the BGM bank (group 2) is in |
 | 2026-12-01 | `001313A0` | `Snd_RequestStopAll` -> `Snd_FadeOutBgm`, 1 -> 2 | sets bgm_fading when the BGM is playing; Snd_Update then lowers bgm_fade_volume by 4 a frame and stops the BGM at 0; it stops nothing else |
 | 2026-12-01 | `001D9680` | `Bgm_Update` -> `Bgm_StopAfterFade`, 0 -> 2 | ends the BGM like Bgm_Stop (driver command 0x020E instead of 0x0206, waits for the DMA, state 0); Snd_Update calls it when the fade-out volume reaches 0; it updates nothing |
-| 2026-12-01 | `001DA720` | `Se_SetPortVolume` -> `Se_ApplySfx`, 0 -> 2 | copies SeSfx entry i (the effect settings Se_RegisterSfx stored from the area's SEEa chunk) into entry 4 and sends entry 4 to the driver; Snd_Update calls it with snd_state.sfx while sfx_pending; no volume is involved |
+| 2026-12-01 | `001DA720` | `Se_SetPortVolume` -> `Se_ApplySfx`, 0 -> 2 | copies SeState.effects[i] (the effect settings Se_RegisterEffect stored from the area's SEEa chunk) into entry 4 and sends entry 4 to the driver; Snd_Update calls it with snd_state.effect while effect_pending; no volume is involved |
 | 2026-12-01 | `001DA8F0` | `Se_SetPortParam` -> `Se_SetPortVolume`, 0 -> 2 | sends the port's channel and a value to the driver (0x20A00); every caller passes a volume (Snd_SetAllPortVolume and Snd_Update with snd_state.se_volume, Snd_UpdateBankLoad with the SE option level x2 capped at 0x7F after a bank load) |
 | 2026-12-01 | `001DA920` | `Se_FreeBank` -> `Se_FreePort`, 1 -> 2 | frees the IOP memory of SePort i (sceSifFreeSysMemory of iop_addr) and clears it; SndCh_StopGroup passes snd_state.port[group], and Se_UnloadBank is the one for banks |
 | 2026-12-01 | `001DAC30` | `Se_FindFreeBank` -> `Se_FindFreePort`, 0 -> 2 | returns the first of the eight SePorts with no IOP memory (iop_addr 0), -1 when none; its caller stores it in snd_state.port[group] |
@@ -1010,6 +1010,9 @@ A certainty change without a rename is logged the same way.
 | 2026-12-02 | `00135E30` | `Combat_ResolveHit` -> `Combat_ChooseActionByMode`, 1 -> 2 | zeroes the four outputs and runs mode 0 Combat_ChooseAction (the scored choice) or mode 1 Combat_ChooseHomeAction (by the distance from home); its one caller is the script command EnemyCmd_ChooseActionByMode |
 | 2026-12-02 | `00132BA0` | `Combat_ApplyHitEffect` -> `Combat_ChooseHomeAction`, 0 -> 1 | mode 1 of Combat_ChooseActionByMode: classes EnemyState.home_extent (<= 0.1, <= 0.5, more) and by the motion set's action flags picks motion 3 variant 0 or 1 or none, then starts it with Enemy_SelectMotion like Combat_ChooseAction; nothing about a hit |
 | 2026-12-02 | `00143C70` | `EnemyCmd_ResolveHit` -> `EnemyCmd_ChooseActionByMode`, 0 -> 2 | script command: Combat_ChooseActionByMode for the owner with mode arg 0 and the four result arguments 1-4 |
+| 2026-12-02 | `001DA720` | `Se_ApplySfx` -> `Se_ApplyEffect`, 2 -> 2 | copies SeState.effects[i] (the SPU effect settings Se_RegisterEffect stored from the area's SEEa chunk) into entry 4 and sends entry 4 to the sound driver (command 0x400800); Snd_Update calls it with snd_state.effect while effect_pending; no volume is involved |
+| 2026-12-02 | `001DA7D0` | `Se_FreeSfx` -> `Se_FreeEffect`, 2 -> 2 | marks SeState.effects[i] free (id = -1) and flushes the cache; Snd_LoadBank frees the area's previous settings with it before registering the new ones |
+| 2026-12-02 | `001DA840` | `Se_RegisterSfx` -> `Se_RegisterEffect`, 0 -> 2 | stores a map bank's SEEa values in the first free SeState.effects entry as an sceSdEffectAttr-shaped record (mode with 0x100, depth_l, depth_r, delay, feedback) and returns its index, -2 when all four are taken |
 
 ## Functions
 
@@ -2973,9 +2976,9 @@ A certainty change without a rename is logged the same way.
 | `001DA4F0` | Se_IsVoiceActive | 1 |  |
 | `001DA530` | Se_StopVoice | 0 |  |
 | `001DA620` | Se_SetVoiceParams | 0 |  |
-| `001DA720` | Se_ApplySfx | 2 | copies SeSfx entry i (the effect settings Se_RegisterSfx stored from the area's SEEa chunk) into entry 4 and sends entry 4 to the driver; Snd_Update calls it with snd_state.sfx while sfx_pending; no volume is involved |
-| `001DA7D0` | Se_FreeSfx | 2 |  |
-| `001DA840` | Se_RegisterSfx | 0 |  |
+| `001DA720` | Se_ApplyEffect | 2 | copies SeState.effects[i] (the SPU effect settings Se_RegisterEffect stored from the area's SEEa chunk) into entry 4 and sends entry 4 to the sound driver (command 0x400800); Snd_Update calls it with snd_state.effect while effect_pending; no volume is involved |
+| `001DA7D0` | Se_FreeEffect | 2 | marks SeState.effects[i] free (id = -1) and flushes the cache; Snd_LoadBank frees the area's previous settings with it before registering the new ones |
+| `001DA840` | Se_RegisterEffect | 2 | stores a map bank's SEEa values in the first free SeState.effects entry as an sceSdEffectAttr-shaped record (mode with 0x100, depth_l, depth_r, delay, feedback) and returns its index, -2 when all four are taken |
 | `001DA8F0` | Se_SetPortVolume | 2 | sends the port's channel and a value to the driver (0x20A00); every caller passes a volume (Snd_SetAllPortVolume and Snd_Update with snd_state.se_volume, Snd_UpdateBankLoad with the SE option level x2 capped at 0x7F after a bank load) |
 | `001DA920` | Se_FreePort | 2 | frees the IOP memory of SePort i (sceSifFreeSysMemory of iop_addr) and clears it; SndCh_StopGroup passes snd_state.port[group], and Se_UnloadBank is the one for banks |
 | `001DA9A0` | Se_BindBank | 0 |  |

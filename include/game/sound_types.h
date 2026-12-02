@@ -126,15 +126,15 @@ typedef struct {
 
 typedef struct {
     s32 id;
-    s32 unk_04;
-    s16 unk_08;
-    s16 unk_0A;
-    s32 unk_0C;
-    s32 unk_10;
+    s32 mode;
+    s16 depth_l;
+    s16 depth_r;
+    s32 delay;
+    s32 feedback;
     s16 unk_14;
     s16 unk_16;
     u8 pad_18[8];
-} SeSfx;
+} SeEffectAttr;
 
 /* What Snd_Update sends for each channel (Se_SendVoiceParams). */
 typedef struct {
@@ -144,15 +144,15 @@ typedef struct {
     s32 pitch;
 } SeVoiceParam;
 
-/* A bank's SEEa record (Snd_LoadBank), the arguments of its Se_RegisterSfx call. */
+/* A bank's SEEa record (Snd_LoadBank), the arguments of its Se_RegisterEffect call. */
 typedef struct {
     s32 active;
-    s32 bank;
-    s16 param2;
-    s16 param4;
-    s32 param6;
-    s32 param7;
-} SndSfxParams;
+    s32 mode;
+    s16 depth_l;
+    s16 depth_r;
+    s32 delay;
+    s32 feedback;
+} SndEffectParams;
 
 /* The sound system's state (snd_state). The arrays of eight are per sound group (four in
  * use: 0 the resident bank, 1 the map's, 2 the music, 3 the one Snd_RequestHandBank finds in a model). */
@@ -170,7 +170,7 @@ typedef struct {
     s32 bank_area_id;
     u8 output_mode; /* Snd_SetOutputMode; 0 centres every pan */
     u8 port_volume_pending; /* Snd_QueuePortVolume: Snd_Update sends se_volume to the ports */
-    u8 sfx_pending; /* set when Snd_LoadBank registers sfx, cleared once Snd_Update applied it */
+    u8 effect_pending; /* set when Snd_LoadBank registers settings, cleared once Snd_Update sent them */
     u8 bgm_bank_requested;
     s32 bank_area_group;
     s32 emitter_area_id;
@@ -178,8 +178,8 @@ typedef struct {
     s8 bgm_fade_volume; /* what the music plays at; bgm_fading lowers it by 4 a frame */
     s8 bgm_fading;
     u8 pad_63[5];
-    SndSfxParams sfx_params;
-    s32 sfx; /* the Se_RegisterSfx handle of sfx_params */
+    SndEffectParams effect_params;
+    s32 effect; /* the Se_RegisterEffect handle of effect_params */
 } SndState;
 
 /* The sound groups' load requests (snd_load), worked through by Snd_UpdateBankLoad. */
@@ -243,12 +243,12 @@ typedef struct {
     s32 pad_1C;
 } SeUpload;
 
-/* The sound-effect system (se_state). sfx[4] is the record sent to the driver. */
+/* The sound-effect system (se_state). effects[4] is the record sent to the driver. */
 typedef struct {
     SeBank banks[16];
     SePort ports[8];
     SeVoice voices[64];
-    SeSfx sfx[5];
+    SeEffectAttr effects[5];
     s8 voice_map[8][32]; /* voice index per port and status bit, or -1 */
 } SeState;
 

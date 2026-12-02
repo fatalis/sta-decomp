@@ -171,7 +171,7 @@ s32 Se_DmaBegin(u32 iop_addr, void *src, s32 size) {
 }
 
 s32 Se_Init(void) {
-    SeSfx *sfx;
+    SeEffectAttr *effect;
     s32 i;
     SeBank *bank;
     SePort *port;
@@ -210,14 +210,14 @@ s32 Se_Init(void) {
         voice->bit = voice->port = voice->state = -1;
         voice++;
     }
-    sfx = se_state.sfx;
+    effect = se_state.effects;
     i = 4;
     while (i--) {
-        sfx->id = -1;
-        sfx->unk_10 = 0;
-        sfx->unk_0C = 0;
-        sfx->unk_04 = sfx->unk_08 = sfx->unk_0A = 0;
-        sfx++;
+        effect->id = -1;
+        effect->feedback = 0;
+        effect->delay = 0;
+        effect->mode = effect->depth_l = effect->depth_r = 0;
+        effect++;
     }
     map_row = se_state.voice_map;
     i = 8;

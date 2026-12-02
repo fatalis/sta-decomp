@@ -516,9 +516,9 @@ void Snd_Update(void) {
         }
         snd_state.se_volume = 0x7F;
     }
-    if (snd_state.sfx_pending && !Se_GetFlag() && !snd_state.bgm_playing &&
-            Se_ApplySfx(snd_state.sfx)) {
-        snd_state.sfx_pending = 0;
+    if (snd_state.effect_pending && !Se_GetFlag() && !snd_state.bgm_playing &&
+            Se_ApplyEffect(snd_state.effect)) {
+        snd_state.effect_pending = 0;
     }
     if (!snd_state.port_volume_pending) {
         SndEmit_Update();
@@ -706,9 +706,9 @@ s32 Snd_Init(void) {
     snd_state.bgm_fading = 0;
     snd_state.bgm_bank_requested = 0;
     snd_state.emitter_area_id = 0;
-    snd_state.sfx = 0;
+    snd_state.effect = 0;
     snd_state.port_volume_pending = 0;
-    snd_state.sfx_pending = 0;
+    snd_state.effect_pending = 0;
     bzero(snd_channels, 0x2000);
     ch = snd_channels;
     for (i = 0; i < 64; i++) {
@@ -755,7 +755,7 @@ void Snd_LoadBank(MapObjArea *area) {
     u32 i;
     u32 j;
     StamChunk *section;
-    SndSfxParams params;
+    SndEffectParams params;
 
     if (area == NULL) {
         return;
@@ -779,20 +779,20 @@ void Snd_LoadBank(MapObjArea *area) {
 
                         payload = Stam_GetData(data);
                         params.active = 1;
-                        params.bank = *(u16 *)payload;
-                        params.param2 = *(s16 *)(payload + 2);
-                        params.param4 = *(s16 *)(payload + 4);
-                        params.param6 = (s8)payload[6];
-                        params.param7 = (s8)payload[7];
-                        Se_FreeSfx(snd_state.sfx);
-                        result = Se_RegisterSfx(params.bank, params.param2, params.param4,
-                                params.param6, params.param7, params.active);
+                        params.mode = *(u16 *)payload;
+                        params.depth_l = *(s16 *)(payload + 2);
+                        params.depth_r = *(s16 *)(payload + 4);
+                        params.delay = (s8)payload[6];
+                        params.feedback = (s8)payload[7];
+                        Se_FreeEffect(snd_state.effect);
+                        result = Se_RegisterEffect(params.mode, params.depth_l, params.depth_r,
+                                params.delay, params.feedback, params.active);
                         if (result < 0) {
                             return;
                         }
-                        snd_state.sfx = result;
-                        snd_state.sfx_pending = 1;
-                        snd_state.sfx_params = params;
+                        snd_state.effect = result;
+                        snd_state.effect_pending = 1;
+                        snd_state.effect_params = params;
                     }
                     return;
                 }
