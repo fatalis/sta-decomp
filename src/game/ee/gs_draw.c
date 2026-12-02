@@ -3,6 +3,7 @@
 #include "sdk/eekernel.h"
 #include "sdk/libgraph.h"
 #include "game/texture.h"
+#include "sdk/eeregs.h"
 
 u32 *GifTag_SetAd(u64 *p, u16 a, s32 b) {
     p[1] = 0;
@@ -76,11 +77,11 @@ void Gs_DrawSpriteDirect(Rect *r, u32 *uv, CreditsNode *node) {
         p = Vec4i_Set(p, uv[2], uv[3], 0x3F800000, 0);
         p = Vec4i_Set(p, (r->x1 + 0x6C0) << 4, (r->y1 / 2 + 0x790) << 4, 0x1000000, 0);
         sceGsSyncPath(0, 0);
-        *(volatile s32 *)0x1000A020 = 0;
-        *(volatile s32 *)0x1000A010 = 0;
-        *(volatile s32 *)0x1000A030 = 0xF0000000;
+        *D2_QWC = 0;
+        *D2_MADR = 0;
+        *D2_TADR = 0xF0000000;
         FlushCache(0);
-        *(volatile s32 *)0x1000A000 = 0x145;
+        *D2_CHCR = 0x145;
         sceGsSyncPath(0, 0);
     }
 }
@@ -103,9 +104,6 @@ enum {
     PSMT4HH = 0x2C,
     PSMT4HL = 0x24
 };
-
-#define D2_CHCR ((volatile u32 *)0x1000A000)
-#define GIF_STAT ((volatile u32 *)0x10003020)
 
 static inline void waitForGifDma(void) {
     do {

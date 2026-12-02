@@ -1,11 +1,6 @@
 #include "game/ee.h"
 #include "sdk/eekernel.h"
-
-#define D2_CHCR ((volatile int *)0x1000A000)
-#define D2_MADR ((volatile int *)0x1000A010)
-#define D2_QWC ((volatile int *)0x1000A020)
-#define D2_TADR ((volatile int *)0x1000A030)
-#define GIF_STAT ((volatile int *)0x10003020)
+#include "sdk/eeregs.h"
 
 void GsText_WaitDma(void) {
     FlushCache(0);
