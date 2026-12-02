@@ -656,10 +656,10 @@ extern s32 mem_free_size;
    order puts them after the named objects. */
 extern Vec fixed_camera_eye;
 extern f32 game_main_data_001F1BC0[4];
-extern Rec10C fixed_camera_fwd;
-extern Rec10C fixed_camera_up;
-extern Rec10C fixed_camera_fwd2;
-extern Rec10C fixed_camera_up2;
+extern Qword fixed_camera_fwd;
+extern Qword fixed_camera_up;
+extern Qword fixed_camera_fwd2;
+extern Qword fixed_camera_up2;
 extern s32 cd_initialized;
 extern struct FileHandle *arc_file;
 extern s32 arc_on_host;

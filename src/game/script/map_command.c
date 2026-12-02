@@ -770,7 +770,7 @@ void MapCmd_PlaySeOnObject(ScriptCmd *cmd) {
     MdlFrame *frame;
     s32 *out;
     s32 node;
-    Rec8b radius;
+    VecXZ radius;
     s32 channel;
 
     area_slot = 0;

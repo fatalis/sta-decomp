@@ -1144,7 +1144,7 @@ void EnemyCmd_SetTargetKind(ScriptCmd *cmd) {
 }
 
 void EnemyCmd_SetCameraTarget(ScriptCmd *cmd) {
-    Word1a offset;
+    Vec offset;
     Vec axis;
     Actor *actor;
     u8 kind;

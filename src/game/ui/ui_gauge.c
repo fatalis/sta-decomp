@@ -554,7 +554,7 @@ void Menu_DrawItemStatsRing(s32 item_id, f32 angle) {
     for (i = 0; i < list->count; i++) {
         elem = list->elems[i];
         {
-            Rec8b center = { 0 };
+            VecXZ center = { 0 };
             f32 dist, dx, dz, elem_ang, turned;
             f32 ox, oz;
             f32 fx, fz;
@@ -743,7 +743,7 @@ void Menu_DrawItemImageRing(s8 *arg_in, f32 angle) {
     for (i = 0; i < list->count; i++) {
         elem = list->elems[i];
         {
-            Rec8b center = { 0 };
+            VecXZ center = { 0 };
             f32 dist, dx, dz, elem_ang, turned;
             f32 ox, oz;
             f32 fx, fz;
@@ -839,7 +839,7 @@ void Menu_DrawSlotCursorRing(s32 slot, f32 angle) {
     for (i = 0; i < list->count; i++) {
         elem = list->elems[i];
         {
-            Rec8b center = { 0 };
+            VecXZ center = { 0 };
             f32 dist, dx, dz, elem_ang, turned;
             f32 ox, oz;
             f32 fx, fz;

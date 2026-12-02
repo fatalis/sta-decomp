@@ -53,12 +53,12 @@ static void Equip_DrawStatus(MenuEvent *ev, f32 fade) {
     s32 mp_max;
     s32 new_hp_max;
     s32 new_mp_max;
-    Half8 stats;
-    Half8 attack;
-    Half8 bonus;
-    Half8 damage;
-    Half8 stats_diff;
-    Half8 attack_diff;
+    StatSet stats;
+    StatSet attack;
+    StatSet bonus;
+    StatSet damage;
+    StatSet stats_diff;
+    StatSet attack_diff;
     PlayerData *pd;
     PlayerData *pd2;
     ActorCtl *ctl;

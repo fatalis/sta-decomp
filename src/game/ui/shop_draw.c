@@ -95,12 +95,12 @@ static void Shop_DrawStatus(MenuEvent *ev, f32 angle) {
     s32 mp_max;
     s32 new_hp_max;
     s32 new_mp_max;
-    Half8 stats;
-    Half8 damage;
-    Half8 stats_diff;
-    Half8 damage_diff;
-    Half8 item_bonus;
-    Half8 item_damage;
+    StatSet stats;
+    StatSet damage;
+    StatSet stats_diff;
+    StatSet damage_diff;
+    StatSet item_bonus;
+    StatSet item_damage;
     s32 page;
     PlayerData *player;
     PlayerData *player_b;

@@ -99,38 +99,16 @@ static inline f32 u2fScale(u32 x, f32 k) {
     return f * k;
 }
 
-/* Plain records the units spelled alike, named by their shape (rename when the use is clear). */
-typedef struct {
-    s32 x0;
-    s32 x4;
-} Word2;
+/* Small records several units share. */
 
 typedef struct {
     Vec p;
     Vec d;
 } Rec20;
 
-typedef union {
-    u128 q;
-    Vec v;
-} Rec10C;
-
-typedef struct {
-    s32 *p;
-} Rec4;
-
 typedef struct {
     s16 x, y;
-} Rec4B;
-
-typedef struct {
-    u8 b[4];
-} Byte4;
-
-typedef struct {
-    f32 x, y, z;
-    s32 w;
-} Word1a;
+} ShortVec2;
 
 typedef struct {
     u8 pad[0x30];
@@ -138,39 +116,15 @@ typedef struct {
 } Rec40a;
 
 typedef struct {
-    u8 pad[0x16];
-    u16 x16;
-} Rec18;
-
-typedef struct {
     f32 a;
     f32 b;
 } Float2;
 
 typedef struct {
-    u8 b0 : 1;
-    u8 b1 : 1;
-    u8 r : 6;
-} Rec1b;
-
-typedef struct {
-    u8 b0 : 1;
-    u8 b1 : 1;
-    u8 b2 : 1;
-} Rec1e;
-
-typedef struct {
     u16 v[8];
-} Half8;
-
-typedef union {
-    u32 w;
-    struct {
-        u8 r, g, b, a;
-    } c;
-} Word1b;
+} StatSet;
 
 typedef struct {
     f32 x, z;
-} Rec8b;
+} VecXZ;
 #endif

@@ -347,7 +347,7 @@ void Player_UpdateArea(Actor *actor) {
     MdlLights *lights;
     MapLightDef *light_def;
     f32 blend;
-    Word1b color;
+    UiColor color;
     MtxF mtx;
     Vec dir;
 

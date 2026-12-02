@@ -199,8 +199,8 @@ static void Mtx_BuildProjection(Mtx *view_screen, Mtx *view_clip, Mtx *clip_scre
 }
 
 static void Camera_UpdateView(void) {
-    Rec10C fwd;
-    Rec10C up;
+    Qword fwd;
+    Qword up;
     Mtx rot;
     f32 fov;
     f32 aspect;
@@ -438,8 +438,8 @@ static inline s32 Game_IsAreaActiveInline(MapObjArea **area_ref) {
 
 static void Frame_UpdateGame(f32 dt) {
     Mtx camera;
-    Rec10C fwd;
-    Rec10C up;
+    Qword fwd;
+    Qword up;
     Mtx rot;
     s32 start;
 
@@ -581,8 +581,8 @@ static void Frame_FlushN(s32 count) {
 static void Loading_Loop(s32 area_id) {
     MapStreamResult info;
     Mtx camera;
-    Rec10C fwd;
-    Rec10C up;
+    Qword fwd;
+    Qword up;
     Mtx rot;
     s32 step;
     s32 slot;
@@ -871,8 +871,8 @@ static void Frame_RenderLoading(void) {
 
 static s32 Game_MenuLoop(s32 menu) {
     Mtx camera;
-    Rec10C fwd;
-    Rec10C up;
+    Qword fwd;
+    Qword up;
     Mtx rot;
     s32 volume;
 
@@ -998,10 +998,10 @@ loop_1:
 
 Vec fixed_camera_eye = { 0.0f, -100.0f, -1350.0f, 1.0f };
 f32 game_main_data_001F1BC0[4] = { 15000.0f, 32000.0f, 0.4999995f, 0.0f };
-Rec10C fixed_camera_fwd = { .v = { 0.0f, 0.0f, 1.0f, 1.0f } };
-Rec10C fixed_camera_up = { .v = { 0.0f, 1.0f, 0.0f, 1.0f } };
-Rec10C fixed_camera_fwd2 = { .v = { 0.0f, 0.0f, 1.0f, 1.0f } };
-Rec10C fixed_camera_up2 = { .v = { 0.0f, 1.0f, 0.0f, 1.0f } };
+Qword fixed_camera_fwd = { .v = { 0.0f, 0.0f, 1.0f, 1.0f } };
+Qword fixed_camera_up = { .v = { 0.0f, 1.0f, 0.0f, 1.0f } };
+Qword fixed_camera_fwd2 = { .v = { 0.0f, 0.0f, 1.0f, 1.0f } };
+Qword fixed_camera_up2 = { .v = { 0.0f, 1.0f, 0.0f, 1.0f } };
 
 s32 Game_GetBusy(void) {
     return game_busy;

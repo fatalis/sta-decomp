@@ -9,8 +9,12 @@
 
 typedef union {
     u16 h;
-    Rec1e f;
-} FU;
+    struct {
+        u8 b0 : 1;
+        u8 b1 : 1;
+        u8 b2 : 1;
+    } f;
+} SpawnFlags;
 
 void Attack_PlaySe(
         MdlInst *inst, u8 bone, MdlMotionEvent *ev, MdlMotionParam *params, s32 starting) {
@@ -26,7 +30,7 @@ void Attack_PlaySe(
 
 s8 *Attack_SpawnSfx(MdlInst *inst, MdlRes **list, s32 motion, f32 t, u8 bone, MdlMotionEvent *ev,
         MdlMotionParam *params, s32 starting) {
-    FU spawn_flags;
+    SpawnFlags spawn_flags;
     f32 mtx[4][4];
     Attack attack;
     f32 pos[4];

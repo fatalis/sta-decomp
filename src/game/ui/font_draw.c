@@ -22,7 +22,7 @@ FontClut debug_font_clut = { .w = { 0x80000000, 0x80101010, 0x80202020, 0x803030
 
 static void Font_EmitGlyph(s32 x, s32 y, s8 ch, u8 *col, s32 **cursor);
 
-Rec4B debug_text_pos[0x1000];
+ShortVec2 debug_text_pos[0x1000];
 FontColorRun debug_text_colors[0x80];
 s8 debug_text_chars[0x1000];
 FontColorRun *debug_text_color;

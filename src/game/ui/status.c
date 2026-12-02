@@ -27,10 +27,10 @@ static void Status_DrawStats(f32 angle, MenuEvent *ev) {
     s32 hp_max;
     s32 mp_max;
     PlayerSummary summary;
-    Half8 stats;
-    Half8 attack;
-    Half8 stats_diff;
-    Half8 attack_diff;
+    StatSet stats;
+    StatSet attack;
+    StatSet stats_diff;
+    StatSet attack_diff;
     ActorCtl *ctl;
     s32 i;
 
@@ -38,7 +38,7 @@ static void Status_DrawStats(f32 angle, MenuEvent *ev) {
     ctl = Player_GetCtl();
     summary = PlayerData_Get()->summary;
     if (Player_Exists()) {
-        stats_diff = *(Half8 *)ctl->stats;
+        stats_diff = *(StatSet *)ctl->stats;
         *(Float4 *)&attack_diff = *(Float4 *)ctl->attack;
         Player_CalcStats(stats.v, attack.v, &weight, &hp_max, &mp_max, -1, 0, 0);
     } else {

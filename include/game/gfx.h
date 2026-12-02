@@ -155,8 +155,8 @@ typedef struct ScreenFxBlur {
 typedef struct {
     f32 color[3]; /* Weather_GetState */
     f32 scale;
-    Rec4B pos[2][8][11];
-    Rec4B vel[2][8][11];
+    ShortVec2 pos[2][8][11];
+    ShortVec2 vel[2][8][11];
     f32 t; /* the blend between the grids */
 } Weather;
 

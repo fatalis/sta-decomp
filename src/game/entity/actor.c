@@ -30,7 +30,7 @@ s16 actor_data_001F1C30[0x10] = { 0x1e0, 0x1e0, 0x1e0, 0x1e1, 0x1e6, 0x1e2, 0x1e
 s16 actor_data_001F1C50[0x8] = { 0x1f4, 0x1f5, 0x1f6, 0x1f4, 0x1f5, 0x1f6, 0, 0 };
 s16 actor_data_001F1C60[0x8] = { 0x1f9, 0x1fa, 0x1fb, 0x1f9, 0x1fa, 0x1fb, 0, 0 };
 Vec combat_update_projectile_ones = { 1.0f, 1.0f, 1.0f };
-Rec10C world_up = { .v = { 0.0f, 1.0f, 0.0f, 0.0f } };
+Qword world_up = { .v = { 0.0f, 1.0f, 0.0f, 0.0f } };
 
 static inline void Actor_RotateAboutAxis(
         Vec *out, Vec *axis, Vec *vec, f32 cos_a, f32 sin_a, f32 one_minus_cos) {
@@ -47,7 +47,7 @@ static inline void Actor_RotateAboutAxis(
 
 void Actor_BuildLookMatrix(Actor *actor, Vec *mtx) {
     Vec fwd;
-    Rec10C up;
+    Qword up;
     Vec look[4];
     Vec reflect;
     Vec axis;
