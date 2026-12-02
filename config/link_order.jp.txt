@@ -392,7 +392,6 @@ src/game/ui/databook_char_update_wrap.c
 src/game/ui/databook_item_draw.c
 src/game/ui/databook_item_reset.c
 src/game/player/equip_reset.c
-src/game/data/hud_draw_rodata.c
 src/game/player/equip_draw.c
 src/game/ui/hud_draw.c
 src/game/ui/item_menu_draw.c

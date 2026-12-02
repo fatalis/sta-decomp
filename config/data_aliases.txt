@@ -528,7 +528,6 @@ texture_hash_rodata_001FB911 = texture_hash_rodata_001FB910 + 0x1;
 texture_hash_rodata_001FB912 = texture_hash_rodata_001FB910 + 0x2;
 D_001FB913 = texture_hash_rodata_001FB910 + 0x3;
 pad_001FCD6D = save_menu_slot_rodata_001FCD60 + 0xD;
-pad_001FD42D = hud_draw_rodata_001FD420 + 0xD;
 save_parse_rodata_001FD999 = save_parse_rodata_001FD998 + 0x1;
 save_parse_rodata_001FD99A = save_parse_rodata_001FD998 + 0x2;
 item_object_rodata_001FD99B = save_parse_rodata_001FD998 + 0x3;

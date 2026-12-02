@@ -8,6 +8,8 @@
 #include "sdk/stdio.h"
 #include "game/gfx.h"
 
+const s16 hud_draw_rodata_001FD3F8[7] = { 2, 3, 6, 5, 4, 1, 0 };
+
 typedef struct {
     char p[8];
     s32 v;
@@ -223,15 +225,15 @@ static void Hud_DrawStatus(UiList *l, UiSpriteGroup *t) {
             l->elems[i].x = 33.0f;
             col = l->elems[i].color;
             col.b[3] = (s32)((f32 *)&hud_draw_data_001F3060)[0];
-            Text_Draw(O + l->elems[i].x, O + l->elems[i].y, hud_draw_rodata_001FD408, 0, col, 1.0f);
+            Text_Draw(O + l->elems[i].x, O + l->elems[i].y, "HP", 0, col, 1.0f);
         }
         if (id == 3010) {
-            sprintf(buf1, hud_draw_rodata_001FD410, hud_draw_sbss_002021D8);
+            sprintf(buf1, "%4d/", hud_draw_sbss_002021D8);
             col = l->elems[i].color;
             col.b[3] = (s32)((f32 *)&hud_draw_data_001F3060)[0];
             Text_DrawCentered(
                     O + (l->elems[i].x - 120.0f), O + l->elems[i].y, buf1, 0, 16, col, 1.0f);
-            sprintf(buf1, hud_draw_rodata_001FD418, fp->summary.hp_max);
+            sprintf(buf1, "%d", fp->summary.hp_max);
             Text_DrawCentered(
                     O + (l->elems[i].x - 36.0f), O + l->elems[i].y, buf1, 0, 16, col, 1.0f);
         }
@@ -239,14 +241,14 @@ static void Hud_DrawStatus(UiList *l, UiSpriteGroup *t) {
             l->elems[i].x = 28.0f;
             col = l->elems[i].color;
             col.b[3] = (s32)((f32 *)&hud_draw_data_001F3070)[0];
-            Text_Draw(l->elems[i].x, l->elems[i].y, hud_draw_rodata_001FD420, 0, col, 1.0f);
+            Text_Draw(l->elems[i].x, l->elems[i].y, "MP", 0, col, 1.0f);
         }
         if (id == 4010) {
-            sprintf(buf2, hud_draw_rodata_001FD410, hud_draw_sbss_002021DC);
+            sprintf(buf2, "%4d/", hud_draw_sbss_002021DC);
             col = l->elems[i].color;
             col.b[3] = (s32)((f32 *)&hud_draw_data_001F3070)[0];
             Text_DrawCentered(l->elems[i].x - 120.0f, l->elems[i].y, buf2, 0, 16, col, 1.0f);
-            sprintf(buf2, hud_draw_rodata_001FD418, fp->summary.mp_max);
+            sprintf(buf2, "%d", fp->summary.mp_max);
             Text_DrawCentered(l->elems[i].x - 36.0f, l->elems[i].y, buf2, 0, 16, col, 1.0f);
         }
         if (id == 1010) {
@@ -780,7 +782,7 @@ static void Hud_UpdateWeaponSlots(void) {
     s32 idx;
     s32 max;
     InventoryEntry *cur;
-    s16 *id;
+    const s16 *id;
     Out *o;
     ItemDefinition *r;
     u8 v;

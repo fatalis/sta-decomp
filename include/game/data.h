@@ -81,7 +81,6 @@ extern s32 gs_packet_sdata_00201C64, gs_packet_sdata_00201C68, gs_packet_sdata_0
 extern s32 gs_text_alloc_sdata_00201E58;
 extern const f32 gs_text_emit_glyph_sdata_00201B84;
 extern const f32 gs_text_reset_state_sdata_00201B80;
-extern s16 hud_draw_rodata_001FD3F8[];
 extern s32 hud_warning_sbss_002022E0;
 extern s32 item_menu_draw_bss_004A3290[0x4];
 extern u16 item_menu_draw_bss_004A32A0[];
