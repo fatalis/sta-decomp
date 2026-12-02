@@ -206,9 +206,9 @@ src/game/entity/combat_apply.c
 src/game/entity/combat.c
 src/game/enemy/enemy_ai.c
 src/game/entity/actor.c
-src/game/entity/actor_attachments.c
+src/game/entity/actor_update.c
 src/game/entity/actors.c
-src/game/enemy/enemy_effect.c
+src/game/enemy/enemy_motion.c
 src/game/core/random.c
 src/game/core/game_flag.c
 src/game/enemy/enemy_global.c
@@ -219,8 +219,8 @@ src/game/enemy/enemy_state.c
 src/game/model/enemy_part_max_value.c
 src/game/enemy/enemy_hp.c
 src/game/math/vector_yaw.c
-src/game/enemy/enemy_6bc.c
-src/game/enemy/enemy_is_on_screen.c
+src/game/enemy/enemy_home_extent.c
+src/game/enemy/enemy_home_area.c
 src/game/enemy/enemy_script.c
 src/game/player/player_flag.c
 src/game/gfx/gfx_reset.c
@@ -271,7 +271,7 @@ src/game/gfx/point_light.c
 src/game/core/frame_inc.c
 src/game/core/iop.c
 src/game/math/mdl_light_color.c
-src/game/gfx/fog.c
+src/game/gfx/light_default.c
 src/game/math/vec_constants.c
 src/game/ui/text_colour.c
 src/game/gfx/glow.c
@@ -392,13 +392,13 @@ src/game/ui/title_nop.c
 src/game/ui/title.c
 src/game/enemy/enemy_mgr_update.c
 src/game/enemy/enemy_manager.c
-src/game/enemy/enemy_mgr_release_data.c
+src/game/enemy/enemy_mgr_request_data.c
 src/game/enemy/enemy_list.c
 src/game/enemy/enemy_data.c
 src/game/enemy/enemy_data_alloc.c
 src/game/enemy/enemy_model.c
-src/game/enemy/enemy_init_part_state.c
-src/game/enemy/enemy_reset.c
+src/game/enemy/enemy_reattach_part.c
+src/game/enemy/enemy_part.c
 src/game/save/save_parse.c
 src/game/core/game_flag2.c
 src/game/ui/option_mode.c
@@ -408,7 +408,7 @@ src/game/player/player_stat.c
 src/game/save/save_byte.c
 src/game/save/save_options.c
 src/game/save/save_start.c
-src/game/entity/combat_randomize.c
+src/game/entity/combat_damage.c
 src/game/item/item_object.c
 src/game/item/item_obj_save_state.c
 src/game/item/item_object_spawn.c
@@ -421,7 +421,7 @@ src/game/map/map_load_area.c
 src/game/map/map_free.c
 src/game/map/map_find_chunk.c
 src/game/map_object/map_object.c
-src/game/map_object/map_obj_play_anim_impl.c
+src/game/map_object/map_obj_trigger.c
 src/game/map_object/map_obj_hit.c
 src/game/map_object/map_obj_set_anim_frame.c
 src/game/map_object/map_object_draw.c

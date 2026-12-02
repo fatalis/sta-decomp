@@ -2,7 +2,7 @@
 #include "game/gfx.h"
 #include "sdk/libvu0.h"
 
-Vec fog_data_001F2060 = { 1.0f, 0.0f, 0.0f, 0.0f };
+Vec light_default_data_001F2060 = { 1.0f, 0.0f, 0.0f, 0.0f };
 Vec default_light_ambient[1] = { { 2.0f, 0.0f, 1.0f, 0.0f } };
 
 Vec default_light_dirs[0x4] = { 0.0f, -90.0f, 0.0f, 0.7f, 0.0f, 0.0f, 0.0f, 0.7f, 0.0f, 0.0f, 0.0f,
@@ -69,10 +69,10 @@ void Light_UpdateDefaultLights(void) {
         default_lights.col[i][1] = default_light_colors[i].y;
         default_lights.col[i][2] = default_light_colors[i].z;
     }
-    matrix_from_data_001F2110.x = fog_data_001F2060.x;
-    matrix_from_data_001F2110.y = fog_data_001F2060.y;
-    matrix_from_data_001F2110.z = fog_data_001F2060.z;
-    matrix_from_data_001F2110.w = fog_data_001F2060.w;
+    matrix_from_data_001F2110.x = light_default_data_001F2060.x;
+    matrix_from_data_001F2110.y = light_default_data_001F2060.y;
+    matrix_from_data_001F2110.z = light_default_data_001F2060.z;
+    matrix_from_data_001F2110.w = light_default_data_001F2060.w;
     default_lights.amb[0] = default_light_ambient[0].x;
     default_lights.amb[1] = default_light_ambient[0].y;
     default_lights.amb[2] = default_light_ambient[0].z;
