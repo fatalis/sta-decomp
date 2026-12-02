@@ -222,7 +222,7 @@ src/game/math/vector_yaw.c
 src/game/enemy/enemy_home_extent.c
 src/game/enemy/enemy_home_area.c
 src/game/enemy/enemy_script.c
-src/game/player/player_flag.c
+src/game/player/player_pos.c
 src/game/gfx/gfx_reset.c
 src/game/map/map_raycast.c
 src/game/map/map_raycast_segment.c
@@ -333,8 +333,8 @@ src/game/core/dma.c
 src/game/core/lz_stream.c
 src/game/core/lz_decompress.c
 src/game/script/map_command.c
-src/game/script/map_command_item.c
-src/game/script/map_command_name.c
+src/game/script/map_command_message.c
+src/game/script/map_command_map_message.c
 src/game/ui/ui_anim.c
 src/game/input/pad.c
 src/game/ui/ui_scroll.c
@@ -404,8 +404,8 @@ src/game/core/game_flag2.c
 src/game/ui/option_mode.c
 src/game/item/item_clear.c
 src/game/save/map_state.c
-src/game/player/player_stat.c
-src/game/save/save_byte.c
+src/game/player/player_new_game_plus.c
+src/game/save/save_build.c
 src/game/save/save_options.c
 src/game/save/save_start.c
 src/game/entity/combat_damage.c
@@ -442,12 +442,12 @@ src/game/player/player_level_up.c
 src/game/player/player_status.c
 src/game/player/player_se.c
 src/game/player/player_use_item.c
-src/game/player/player_kill.c
+src/game/player/player_base_stats.c
 src/game/item/inventory_item.c
 src/game/player/equip_check.c
 src/game/item/item_weight.c
 src/game/item/inventory_entry.c
-src/game/player/equip_damage.c
+src/game/player/equip_wear.c
 src/game/item/item_type.c
 src/game/item/inventory_recount.c
 src/game/player/equip_slot.c

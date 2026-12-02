@@ -8,7 +8,7 @@
 # leaves the state, as tools/mwcc_state.py lists it; that unit has to be C in
 # both builds (see tools/compile_c.sh).
 src/game/enemy/enemy_flag.c -O4
-src/game/script/map_command_item.c -O4
+src/game/script/map_command_message.c -O4
 src/game/map_object/map_object_find.c -O4
 src/game/player/player_level_up.c -O4
 
