@@ -6,9 +6,9 @@
 
 static void Ending_PlayStaffRoll(void);
 
-s32 *staff_roll_file;
+CreditsFile **staff_roll_file;
 s32 *staff_roll_work;
-s32 staff_roll_data;
+CreditsFile *staff_roll_data;
 s32 staff_roll_buf;
 
 void Ending_PlayMovie(MenuEvent *ev) {

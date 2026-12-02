@@ -201,7 +201,7 @@ void GsText_SetRubyScale(Vec2 *scale);
 void GsText_SetClip(f32 left, f32 right, f32 top, f32 bottom);
 /* The credits file: this header, entry_count entries from 0x20, then the keys, texts, fonts
  * and font textures the entries and the resource table point to. */
-typedef struct {
+typedef struct CreditsFile {
     u8 pad_0[4];
     u32 length; /* the time the credits end at */
     u16 entry_count; /* Credits_GetWorkSize: one CreditsNode each */
@@ -373,8 +373,8 @@ void Vu0_LoadMatrixVf1(Mtx *);
 void Vu0_ProjectToScreen(void *, Vec *);
 CreditsNode *Credits_AllocNode(CreditsEntry *a);
 void Credits_EvalRect(u32 time, CreditsKey *key, CreditsVertex *verts, u8 align);
-s32 Credits_GetWorkSize(s32 arg0);
-s32 Credits_Load(s32 data_in, s32 size);
+s32 Credits_GetWorkSize(CreditsFile *file);
+s32 Credits_Load(CreditsFile *file, s32 work);
 f32 Ease_OutCubic(CreditsKey *key, u32 time);
 f32 Ease_OutQuad(CreditsKey *key, u32 time);
 f32 Ease_Linear(CreditsKey *key, u32 time);
@@ -393,7 +393,7 @@ s32 Mc_StartGetDir(
 s32 Mc_StartWriteChecked(s32 port_in, s32 slot_in, char *name, void *data, u32 size);
 s32 Mc_StartWrite(s32 port_in, s32 slot_in, char *name, void *data, u32 size);
 s32 Sjis_ToWide(u16 *dst, s32 dst_len, const u8 *src, s32 src_len);
-u32 *Vec4i_Set(void *p_in, u32 x, u32 y, u32 z, u32 w);
+u32 *Vec4i_Set(u32 *p, u32 x, u32 y, u32 z, u32 w);
 extern f32 credits_trail_spacing;
 extern volatile f32 credits_load_sdata_00201B88;
 extern volatile f32 credits_load_sdata_00201B8C;

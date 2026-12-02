@@ -1,16 +1,15 @@
 #include "game/ee.h"
 #include "sdk/string.h"
 
-s32 Credits_Load(s32 data_in, s32 size) {
-    CreditsFile *file = (CreditsFile *)data_in;
+s32 Credits_Load(CreditsFile *file, s32 work) {
     CreditsState *state;
     s32 i;
     u32 *res;
     u32 font_off, tim_off;
 
     memset(&credits_state, 0, sizeof(CreditsState));
-    if (file != NULL && size != 0) {
-        credits_state.heap = size;
+    if (file != NULL && work != 0) {
+        credits_state.heap = work;
         credits_state.file = file;
         switch (file->unk_B) {
         case 0:
@@ -33,6 +32,7 @@ s32 Credits_Load(s32 data_in, s32 size) {
             for (i = 0; i < 3; i++) {
                 if ((font_off = res[i + 4]) != 0 && (tim_off = res[i]) != 0) {
                     u8 *font = (u8 *)credits_state.file + font_off;
+                    /* Read through its address: retail loads the file pointer again here. */
                     u8 *tim = (u8 *)*(&credits_state.file) + tim_off;
 
                     state->fonts[i] = (GsFont *)font;
