@@ -171,7 +171,7 @@ s32 Mc_StepGetDir(void) {
         t->retry = 0;
         break;
     case 1:
-        if (sceMcGetDir(port, slot, t->name, t->size, t->xAC, t->xB0) != 0) {
+        if (sceMcGetDir(port, slot, t->name, t->size, t->count, t->dir_table) != 0) {
             if (t->retry == 2) {
                 t->cmd = 0;
                 t->err = 100;
@@ -271,8 +271,7 @@ s32 Mc_StepWriteChecked(void) {
         mc_state_004B63B8.step++;
         break;
     case 3:
-        if (sceMcGetDir(port, slot, (char *)mc_state_004B63B8.name, 0, 1, mc_dir_buf_004B68C0) !=
-                0) {
+        if (sceMcGetDir(port, slot, mc_state_004B63B8.name, 0, 1, mc_dir_buf_004B68C0) != 0) {
             if (mc_state_004B63B8.retry == 2) {
                 mc_state_004B63B8.cmd = 0;
                 mc_state_004B63B8.err = 100;
@@ -343,7 +342,7 @@ s32 Mc_StepWriteChecked(void) {
         mc_state_004B63B8.retry = 0;
         mc_state_004B63B8.step++;
     case 10:
-        if (sceMcOpen(port, slot, (char *)mc_state_004B63B8.name,
+        if (sceMcOpen(port, slot, mc_state_004B63B8.name,
                     mc_dir_buf_004B68C0[0].FileSizeByte == 0 ? 0x203 : 3) != 0) {
             if (mc_state_004B63B8.retry == 2) {
                 mc_state_004B63B8.cmd = 0;
@@ -489,7 +488,7 @@ s32 Mc_StepWriteChecked(void) {
             checksum = 0;
             if (bytes != 0) {
                 sourceOffset = mc_step_write_checked_bss_004B6384;
-                source = (u8 *)mc_state_004B63B8.xB8;
+                source = mc_state_004B63B8.data;
                 data = D_004B6478 + dataStart;
                 memcpy(data, source + sourceOffset, bytes);
                 if (bytes > 0) {
@@ -1113,7 +1112,7 @@ s32 Mc_StepWrite(void) {
         break;
     case 11:
         if (sceMcWrite(mc_step_read_checked_bss_004B6474,
-                    mc_state_004B63B8.xB8 + mc_step_write_bss_004B639C,
+                    mc_state_004B63B8.data + mc_step_write_bss_004B639C,
                     mc_step_write_bss_004B63A0) != 0) {
             if (mc_state_004B63B8.retry == 2) {
                 mc_state_004B63B8.status = -1;
@@ -1295,7 +1294,7 @@ s32 Mc_StepCopyFile(void) {
             mc_state_004B63B8.err = 0x1F;
             return -6;
         }
-        strcpy(buf, mc_state_004B63B8.xA4);
+        strcpy(buf, mc_state_004B63B8.path2);
         fd = sceOpen(buf, 1);
         mc_step_copy_file_bss_004B63A4 = fd;
         if (fd < 0) {
@@ -1303,8 +1302,8 @@ s32 Mc_StepCopyFile(void) {
             mc_state_004B63B8.err = 0x3D;
             return fd;
         }
-        if (mc_state_004B63B8.xAC != 0) {
-            mc_step_copy_file_bss_004B63AC = mc_state_004B63B8.xAC;
+        if (mc_state_004B63B8.count != 0) {
+            mc_step_copy_file_bss_004B63AC = mc_state_004B63B8.count;
         } else {
             mc_step_copy_file_bss_004B63AC = sceLseek(fd, 0, 2);
             sceLseek(mc_step_copy_file_bss_004B63A4, 0, 0);
@@ -1689,7 +1688,7 @@ s32 Mc_StepChdir(void) {
         mc_state_004B63B8.retry = 0;
         break;
     case 1:
-        if (sceMcChdir(port, slot, mc_state_004B63B8.name, mc_state_004B63B8.xA4) != 0) {
+        if (sceMcChdir(port, slot, mc_state_004B63B8.name, mc_state_004B63B8.path2) != 0) {
             if (mc_state_004B63B8.retry == 2) {
                 mc_state_004B63B8.err = 100;
                 return -10;
@@ -1853,22 +1852,20 @@ s32 Mc_StartRead(u32 a, u32 b, const void *c, s32 d, s32 e, const void *f) {
     if (b >= 5) {
         return -1;
     }
-    mc_state_004B63B8.xB0 = f;
+    mc_state_004B63B8.dir_table = (sceMcTblGetDir *)f;
     mc_state_004B63B8.port = a;
     mc_state_004B63B8.slot = b;
-    mc_state_004B63B8.name = c;
+    mc_state_004B63B8.name = (char *)c;
     mc_state_004B63B8.size = d;
     mc_state_004B63B8.cmd = 4;
-    mc_state_004B63B8.xAC = e;
+    mc_state_004B63B8.count = e;
     mc_state_004B63B8.step = 0;
     return 0;
 }
 
-s32 Mc_StartWriteChecked(s32 a_in, s32 b_in, char *c_in, s32 d, u32 e_in) {
+s32 Mc_StartWriteChecked(s32 a_in, s32 b_in, char *name, s32 d, u32 size) {
     u32 a = (u32)a_in;
     u32 b = (u32)b_in;
-    s32 c = (s32)c_in;
-    s32 e = (s32)e_in;
 
     if (mc_state_004B63B8.cmd != 0) {
         return 1;
@@ -1884,9 +1881,9 @@ s32 Mc_StartWriteChecked(s32 a_in, s32 b_in, char *c_in, s32 d, u32 e_in) {
     mc_state_004B63B8.status = 0;
     mc_state_004B63B8.port = a;
     mc_state_004B63B8.slot = b;
-    mc_state_004B63B8.name = c;
-    mc_state_004B63B8.xB8 = d;
-    mc_state_004B63B8.size = e;
+    mc_state_004B63B8.name = name;
+    mc_state_004B63B8.data = (u8 *)d;
+    mc_state_004B63B8.size = size;
     mc_state_004B63B8.err = 0x3C;
     return 0;
 }
@@ -1906,19 +1903,16 @@ s32 Mc_StartReadChecked(u32 a, u32 b, s32 c, s32 d, s32 e) {
     mc_state_004B63B8.step = 0;
     mc_state_004B63B8.port = a;
     mc_state_004B63B8.slot = b;
-    mc_state_004B63B8.name = c;
-    mc_state_004B63B8.buf = d;
+    mc_state_004B63B8.name = (char *)c;
+    mc_state_004B63B8.buf = (u8 *)d;
     mc_state_004B63B8.size = e;
     mc_state_004B63B8.err = 0x46;
     return 0;
 }
 
-s32 Mc_StartWrite(s32 a_in, s32 b_in, char *c_in, void *d_in, u32 e_in) {
+s32 Mc_StartWrite(s32 a_in, s32 b_in, char *name, void *data, u32 size) {
     u32 a = (u32)a_in;
     u32 b = (u32)b_in;
-    s32 c = (s32)c_in;
-    s32 d = (s32)d_in;
-    s32 e = (s32)e_in;
 
     if (mc_state_004B63B8.cmd != 0) {
         return 1;
@@ -1934,9 +1928,9 @@ s32 Mc_StartWrite(s32 a_in, s32 b_in, char *c_in, void *d_in, u32 e_in) {
     mc_state_004B63B8.step = 0;
     mc_state_004B63B8.port = a;
     mc_state_004B63B8.slot = b;
-    mc_state_004B63B8.name = c;
-    mc_state_004B63B8.xB8 = d;
-    mc_state_004B63B8.size = e;
+    mc_state_004B63B8.name = name;
+    mc_state_004B63B8.data = data;
+    mc_state_004B63B8.size = size;
     mc_state_004B63B8.err = 0x3C;
     return 0;
 }
@@ -1956,9 +1950,9 @@ s32 Mc_StartCopyFile(u32 a, u32 b, s32 c, s32 d, s32 e) {
     mc_state_004B63B8.step = 0;
     mc_state_004B63B8.port = a;
     mc_state_004B63B8.slot = b;
-    mc_state_004B63B8.name = c;
-    mc_state_004B63B8.xA4 = d;
-    mc_state_004B63B8.xAC = e;
+    mc_state_004B63B8.name = (char *)c;
+    mc_state_004B63B8.path2 = (char *)d;
+    mc_state_004B63B8.count = e;
     mc_state_004B63B8.err = 0x3C;
     return 0;
 }
@@ -1978,8 +1972,8 @@ s32 Mc_StartReadB(u32 a, u32 b, s32 c, s32 d, s32 e) {
     mc_state_004B63B8.step = 0;
     mc_state_004B63B8.port = a;
     mc_state_004B63B8.slot = b;
-    mc_state_004B63B8.name = c;
-    mc_state_004B63B8.buf = d;
+    mc_state_004B63B8.name = (char *)c;
+    mc_state_004B63B8.buf = (u8 *)d;
     mc_state_004B63B8.size = e;
     mc_state_004B63B8.err = 0x46;
     return 0;
@@ -2013,10 +2007,10 @@ s32 Mc_StartGetDir(u32 a, u32 b, s32 c, s32 d) {
     if (b >= 5) {
         return -1;
     }
-    mc_state_004B63B8.xA4 = d;
+    mc_state_004B63B8.path2 = (char *)d;
     mc_state_004B63B8.port = a;
     mc_state_004B63B8.slot = b;
-    mc_state_004B63B8.name = c;
+    mc_state_004B63B8.name = (char *)c;
     mc_state_004B63B8.cmd = 10;
     mc_state_004B63B8.step = 0;
     return 0;
@@ -2032,7 +2026,7 @@ s32 Mc_StartChdir(u32 a, u32 b, char *c) {
     if (b >= 5) {
         return -1;
     }
-    mc_state_004B63B8.name = c;
+    mc_state_004B63B8.name = (char *)c;
     mc_state_004B63B8.slot = b;
     mc_state_004B63B8.port = a;
     mc_state_004B63B8.step = 0;
@@ -2050,7 +2044,7 @@ s32 Mc_StartMkdir(u32 a, u32 b, s32 c) {
     if (b >= 5) {
         return -1;
     }
-    mc_state_004B63B8.name = c;
+    mc_state_004B63B8.name = (char *)c;
     mc_state_004B63B8.slot = b;
     mc_state_004B63B8.port = a;
     mc_state_004B63B8.step = 0;

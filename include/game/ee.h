@@ -3,6 +3,7 @@
 #define GAME_EE_H
 
 #include "common.h"
+#include "sdk/libmc.h"
 
 /* The memory-card driver state. Mc_Start* fill the request fields and set cmd,
  * Mc_Step* advance step. */
@@ -19,13 +20,13 @@ typedef struct {
     s32 result; /* 0x94 */
     s32 err; /* 0x98 */
     s32 retry; /* 0x9C */
-    s32 name; /* 0xA0 path or file name */
-    s32 xA4;
-    u32 size; /* 0xA8 */
-    s32 xAC;
-    s32 xB0;
-    u8 *buf; /* 0xB4 */
-    s32 xB8;
+    char *name; /* 0xA0 path or file name */
+    char *path2; /* 0xA4 sceMcChdir's current-directory buffer, the host file a copy reads */
+    u32 size; /* 0xA8 the byte count, or sceMcGetDir's mode */
+    s32 count; /* 0xAC sceMcGetDir's maxent, the copy's byte count (0: the whole file) */
+    sceMcTblGetDir *dir_table; /* 0xB0 */
+    u8 *buf; /* 0xB4 where a read goes */
+    u8 *data; /* 0xB8 what a write sends */
 } McState;
 
 /* Codes lo..hi map to glyphs base + (code - lo). */
