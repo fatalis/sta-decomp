@@ -1,6 +1,6 @@
 #include "game/ui.h"
 
-void Menu_DrawSwingList3(f32 angle) {
+void Menu_DrawSwingTopRight(f32 angle) {
     u32 i;
     UiList *list;
     UiSpriteGroup *groups;
@@ -13,7 +13,7 @@ void Menu_DrawSwingList3(f32 angle) {
     }
 }
 
-void Menu_DrawSwingList2(f32 angle) {
+void Menu_DrawSwingTopLeft(f32 angle) {
     u32 i;
     UiList *list;
     UiSpriteGroup *groups;
@@ -26,7 +26,7 @@ void Menu_DrawSwingList2(f32 angle) {
     }
 }
 
-void Menu_DrawSwingList1(f32 angle) {
+void Menu_DrawSwingLeft(f32 angle) {
     u32 i;
     UiList *list;
     UiSpriteGroup *groups;
@@ -39,7 +39,7 @@ void Menu_DrawSwingList1(f32 angle) {
     }
 }
 
-void Menu_DrawSwingList0(f32 angle) {
+void Menu_DrawSwingBottomRight(f32 angle) {
     u32 i;
     UiList *list;
     UiSpriteGroup *groups;

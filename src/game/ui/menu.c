@@ -752,19 +752,19 @@ static void Menu_UpdateSwingLists(void) {
     } while (bit < 0x10);
 
     if (!(fabsf(menu_swing_angles[0] - -2.89f) <= 0.005f)) {
-        Menu_DrawSwingList2(0.7f + menu_swing_angles[0]);
+        Menu_DrawSwingTopLeft(0.7f + menu_swing_angles[0]);
     }
 
     if (!(fabsf(menu_swing_angles[1] - -2.89f) <= 0.005f)) {
-        Menu_DrawSwingList3(-menu_swing_angles[1]);
+        Menu_DrawSwingTopRight(-menu_swing_angles[1]);
     }
 
     if (!(fabsf(menu_swing_angles[2] - -2.89f) <= 0.005f)) {
-        Menu_DrawSwingList0(menu_swing_angles[2]);
+        Menu_DrawSwingBottomRight(menu_swing_angles[2]);
     }
 
     if (!(fabsf(menu_swing_angles[3] - -2.89f) <= 0.005f)) {
-        Menu_DrawSwingList1(-menu_swing_angles[3]);
+        Menu_DrawSwingLeft(-menu_swing_angles[3]);
     }
 
     menu_swing_mask = 0;
