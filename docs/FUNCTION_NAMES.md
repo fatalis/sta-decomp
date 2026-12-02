@@ -404,7 +404,7 @@ A certainty change without a rename is logged the same way.
 | 2026-12-01 | `0017DEC0` | `MapCmd_GetObjectAnimFrame` -> `MapCmd_GetObjectAnimLength`, 2 -> 2 | stores MapObj_GetAnimLengthById(arg 0, arg 1, arg 2): the length of the object's motion, not its current frame |
 | 2026-12-01 | `0017E370` | `MapCmd_SetSfxFlag` -> `MapCmd_SetSfxVisible`, 2 -> 2 | calls MapObj_SetSfxVisible(arg 0, arg 1, arg 2), which shows or hides the area effect by hand |
 | 2026-12-01 | `0017DF20` | `MapCmd_SpawnItem` -> `MapCmd_MoveMapItem`, 0 -> 1 | mode 1 finds the map item arg 2 of area arg 1 (ItemObj_OffsetAll), adds the offset args 4, 9, 10 to its position and sets it with ItemMdl_SetTransform; mode 0 only stores Save_TestItemBit(arg 1); nothing is spawned |
-| 2026-12-01 | `0017CAC0` | `MapCmd_SetEffectPos` -> `MapCmd_SpawnItem`, 0 -> 2 | calls MapObj_SpawnItem(item arg 0, position args 1-3, rotation args 4-6, ..., area arg 11, ground arg 12); no effect is positioned (runs after the old MapCmd_SpawnItem became MapCmd_MoveMapItem) |
+| 2026-12-01 | `0017CAC0` | `MapCmd_SetEffectPos` -> `MapCmd_SpawnItem`, 0 -> 2 | calls MapObj_SpawnItem(item arg 0, position args 1-3, rotation args 4-6, ..., area arg 11, ground arg 12); no effect is positioned (the old MapCmd_SpawnItem is now MapCmd_TestOrMoveItem) |
 | 2026-12-01 | `00179E50` | `Event_FindEnemyByMotion` -> `Event_FindEnemyBySpawn`, 0 -> 2 | returns the first actor that is not the player whose Enemy_GetSpawnId and Enemy_GetAreaId match its two arguments (MapCmd_GetEnemyPosition / Rotation pass args 0 and 1); no motion is compared |
 | 2026-12-01 | `001E03C0` | `Task_Init` -> `Task_Update`, 1 -> 2 | the per-frame step of the resource queue: runs the registered pollers, recomputes res_queue.state from the requests' states and calls Task_Schedule; Res_Update wraps it and the frame code and the map's wait loop call that every frame; it initialises nothing |
 | 2026-12-01 | `001E0590` | `Task_Start` -> `Task_Init`, 1 -> 2 | sets up the resource queue once (res_queue_started): copies the ResIo, stores the task array, its stride and count, clears the mode bits and frees every task (Task_Cancel(NULL)); runs after the old Task_Init became Task_Update |
@@ -468,7 +468,7 @@ A certainty change without a rename is logged the same way.
 | 2026-12-01 | `00164A60` | `Fx_HashKey` -> `LightTex_HashKey`, 1 -> 2 | hashes the light block (0xA0 bytes) and the colour into the key LightTex_Bind caches light textures by |
 | 2026-12-01 | `00164BB0` | `Lightning_Init` -> `LightTex_InitPacket`, 0 -> 2 | writes a light texture's DMA and GIF tags: a BITBLTBUF/TRXDIR image upload of 0x40 quadwords and the TEX0 that binds it |
 | 2026-12-01 | `00148120` | `FxProc_OrientToVelocity` -> `FxProc_Tumble`, 0 -> 1 | adds gravity (+980 on y) and two forces off the particle's axes to its velocity, moves it and turns its matrix about x by a rate from its tilt; proc 26's update |
-| 2026-12-01 | `001484D0` | `FxProc_RandomSpin` -> `FxProc_InitTumble`, 0 -> 1 | proc 26's init: picks FxProc_Tumble's three coefficients in unk_B0 from the parameters with random spread, and optionally a random orientation |
+| 2026-12-01 | `001484D0` | `FxProc_RandomSpin` -> `FxProc_InitTumble`, 0 -> 1 | proc 26's init: picks FxProc_Tumble's three coefficients in FxParticle.work from the parameters with random spread, and optionally a random orientation |
 | 2026-12-01 | `001489B0` | `FxProc_FollowEnemy` -> `FxProc_AimAtEnemyById`, 0 -> 2 | proc 25's init: finds the actor whose id is parameter 0, stores its Enemy_GetAreaSpawnId and turns the particle's matrix toward it |
 | 2026-12-01 | `00148B30` | `FxProc_SpawnRandomChild` -> `FxProc_SpawnEffectDelayed`, 0 -> 2 | spawns system effect parameter 2 at the particle once, at its start or after a random part of the emitter's period (parameter 1) |
 | 2026-12-01 | `00149EB0` | `FxProc_RandomBounce` -> `FxProc_DeflectOntoGround`, 0 -> 2 | proc 20's init: turns the velocity by a random yaw and pitch within the parameters and puts the particle on the ground below it, ending it when there is none |
@@ -480,12 +480,12 @@ A certainty change without a rename is logged the same way.
 | 2026-12-01 | `0014BA10` | `FxProc_PullTowardEnemy` -> `FxProc_HomeOnEnemy`, 0 -> 2 | steers the velocity toward the enemy found by FxProc_InitHomeOnEnemy with a weakening pull and raises its event when close |
 | 2026-12-01 | `0014BC90` | `FxProc_TrackEnemyBone` -> `FxProc_InitHomeOnEnemy`, 0 -> 2 | proc 12's init: finds the actor whose id is parameter 1, stores its Enemy_GetAreaSpawnId and the pull strength from its distance |
 | 2026-12-01 | `0014BE70` | `FxProc_SpawnTimed` -> `FxProc_SpawnOnLanding`, 0 -> 2 | ends the particle once it is below the ground point FxProc_FindGround stored and spawns effect parameter 0 there |
-| 2026-12-01 | `0014BF60` | `FxProc_SnapToGround` -> `FxProc_FindGround`, 0 -> 2 | proc 11's init: line-tests down from the particle and stores the ground point and whether there is one in unk_B0; it does not move the particle |
+| 2026-12-01 | `0014BF60` | `FxProc_SnapToGround` -> `FxProc_FindGround`, 0 -> 2 | proc 11's init: line-tests down from the particle and stores the ground point and whether there is one in FxParticle.work; it does not move the particle |
 | 2026-12-01 | `0014C6F0` | `FxProc_ScaleByDistance` -> `FxProc_FadeByDistance`, 0 -> 2 | sets the particle's alpha from its distance to the player between two ranges; nothing is scaled |
 | 2026-12-01 | `0014C870` | `FxProc_SetDone` -> `FxProc_InitFadeByDistance`, 0 -> 2 | proc 8's init: sets the bit that makes Fx_UpdateParticle rebuild the colour every frame, for FxProc_FadeByDistance |
 | 2026-12-01 | `0014D310` | `FxProc_MoveToward` -> `FxProc_HomeOnPlayer`, 0 -> 2 | steers the velocity toward the player with a weakening pull |
 | 2026-12-01 | `0014D410` | `FxProc_InitTowardEnemy` -> `FxProc_InitHomeOnPlayer`, 0 -> 2 | proc 3's init: the pull strength from the distance to the player's Enemy_GetBodyPosPtr point |
-| 2026-12-01 | `0014DA30` | `FxProc_InitAtOrigin` -> `FxProc_ClearState`, 0 -> 2 | clears unk_B0 and the state word; nothing is placed |
+| 2026-12-01 | `0014DA30` | `FxProc_InitAtOrigin` -> `FxProc_ClearState`, 0 -> 2 | clears FxParticle.work (the union with hit_ids) and state.w; nothing is placed |
 | 2026-12-01 | `0014CAC0` | `FxProc_AimAtEnemyCone` -> `FxProc_PlaceAtEnemyOnGround`, 0 -> 2 | moves the particle to the ground under an enemy in the player's cone, or under an offset ahead of the player, facing the player's direction |
 | 2026-12-01 | `0014D020` | `FxProc_AimAtBestTarget` -> `FxProc_PlaceAtBestTarget`, 0 -> 2 | moves the particle to Proj_FindBestTarget's actor or an offset ahead of the player, ending it when the line from the player is blocked |
 | 2026-12-01 | `0014CEC0` | `FxProc_SlideOnSurface` -> `FxProc_InitOnGround`, 0 -> 2 | proc 5's init: puts the particle on the ground within parameter 0 and flattens its velocity, ending it when there is no ground |
@@ -1572,7 +1572,7 @@ A certainty change without a rename is logged the same way.
 | `00147710` | Proj_UpdateHoming | 0 |  |
 | `00147E90` | Proj_InitHoming | 2 | the init of particle procedure 27 (fx_proc_table): ends the particle unless its owner is valid, takes the start yaw from the owner's bone param_vec.y, sets work.x from params[1] and runs one Proj_UpdateHoming step; Proj_UpdateHoming is the slot's update |
 | `00148120` | FxProc_Tumble | 1 | adds gravity (+980 on y) and two forces off the particle's axes to its velocity, moves it and turns its matrix about x by a rate from its tilt; proc 26's update |
-| `001484D0` | FxProc_InitTumble | 1 | proc 26's init: picks FxProc_Tumble's three coefficients in unk_B0 from the parameters with random spread, and optionally a random orientation |
+| `001484D0` | FxProc_InitTumble | 1 | proc 26's init: picks FxProc_Tumble's three coefficients in FxParticle.work from the parameters with random spread, and optionally a random orientation |
 | `001489B0` | FxProc_AimAtEnemyById | 2 | proc 25's init: finds the actor whose id is parameter 0, stores its Enemy_GetAreaSpawnId and turns the particle's matrix toward it |
 | `00148B30` | FxProc_SpawnEffectDelayed | 2 | spawns system effect parameter 2 at the particle once, at its start or after a random part of the emitter's period (parameter 1) |
 | `00148D00` | FxProc_ChaseEnemy | 0 |  |
@@ -1598,7 +1598,7 @@ A certainty change without a rename is logged the same way.
 | `0014BA10` | FxProc_HomeOnEnemy | 2 | steers the velocity toward the enemy found by FxProc_InitHomeOnEnemy with a weakening pull and raises its event when close |
 | `0014BC90` | FxProc_InitHomeOnEnemy | 2 | proc 12's init: finds the actor whose id is parameter 1, stores its Enemy_GetAreaSpawnId and the pull strength from its distance |
 | `0014BE70` | FxProc_SpawnOnLanding | 2 | ends the particle once it is below the ground point FxProc_FindGround stored and spawns effect parameter 0 there |
-| `0014BF60` | FxProc_FindGround | 2 | proc 11's init: line-tests down from the particle and stores the ground point and whether there is one in unk_B0; it does not move the particle |
+| `0014BF60` | FxProc_FindGround | 2 | proc 11's init: line-tests down from the particle and stores the ground point and whether there is one in FxParticle.work; it does not move the particle |
 | `0014C060` | FxProc_AttachRotated | 0 |  |
 | `0014C0E0` | FxProc_InitAttachRotated | 2 | the init of particle procedure 10: the same body as its update FxProc_AttachRotated (the offset param_vec turned by the player's rotation matrix) |
 | `0014C160` | FxProc_RandomWander | 0 |  |
@@ -1620,7 +1620,7 @@ A certainty change without a rename is logged the same way.
 | `0014DA00` | FxProc_NopA | 2 |  |
 | `0014DA10` | FxProc_NopB | 2 |  |
 | `0014DA20` | FxProc_NopC | 2 |  |
-| `0014DA30` | FxProc_ClearState | 2 | clears unk_B0 and the state word; nothing is placed |
+| `0014DA30` | FxProc_ClearState | 2 | clears FxParticle.work (the union with hit_ids) and state.w; nothing is placed |
 | `0014DA70` | Res_GetPackedOffset | 2 | returns Lz_GetPackedOffset of the task's stream; the streamers store it as the byte count already in the buffer before they start copying chunks, so the packed file lands at that offset |
 | `0014DA80` | Res_LzStep | 2 | returns Lz_StreamStep(&handle->lz, steps): unpacks up to steps chunks of the handle's file |
 | `0014DA90` | Res_LzInit | 2 | returns Lz_StreamInit(&handle->lz, dst, src): starts unpacking the handle's file from src into dst |
@@ -2070,7 +2070,7 @@ A certainty change without a rename is logged the same way.
 | `0017CA10` | MapCmd_IsBusy | 0 |  |
 | `0017CA60` | MapCmd_Sqrt | 3 | writes sqrtf(arg 0) to result arg 1 |
 | `0017CAA0` | MapCmd_SetTexScroll | 1 |  |
-| `0017CAC0` | MapCmd_SpawnItem | 2 | calls MapObj_SpawnItem(item arg 0, position args 1-3, rotation args 4-6, ..., area arg 11, ground arg 12); no effect is positioned (runs after the old MapCmd_SpawnItem became MapCmd_MoveMapItem) |
+| `0017CAC0` | MapCmd_SpawnItem | 2 | calls MapObj_SpawnItem(item arg 0, position args 1-3, rotation args 4-6, ..., area arg 11, ground arg 12); no effect is positioned (the old MapCmd_SpawnItem is now MapCmd_TestOrMoveItem) |
 | `0017CB50` | MapCmd_Random | 2 |  |
 | `0017CBA0` | MapCmd_AccessWaterWarpColor | 2 | map script command: mode 0 writes the three arguments into the water warp's colour (WaterWarp_GetColor), any other mode reads it into the three output arguments |
 | `0017CC80` | MapCmd_DropItem | 2 | calls MapObj_DropItem(arg 0, arg 1) |
