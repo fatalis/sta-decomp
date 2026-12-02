@@ -28,6 +28,3 @@ func_00100000 = 0x00100000;
  * calls the function keeps its address name. */
 func_00120570 = 0x00120570;
 
-/* Font_FindGlyph is static in src/game/ui/font_find.c (its caller
- * Text_MeasureWidth relies on that); the asm callers still reach it here. */
-Font_FindGlyph = Text_MeasureWidth - 0xD0;

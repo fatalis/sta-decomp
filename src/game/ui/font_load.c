@@ -4,21 +4,13 @@
 #include "game/ee.h"
 #include "game/core.h"
 
+/* A glyph of the font file: GsGlyph's layout, its sizes read unsigned here. */
 typedef struct {
-    u8 pad[0x14];
-    s32 x14;
-    s32 x18;
-} Hdr;
+    f32 u0, v0, u1, v1;
+    u16 bearing, width, advance, tag;
+} FontGlyph;
 
-typedef struct {
-    f32 x0, x4, x8, xC;
-    u16 x10;
-    u16 x12;
-    u16 x14;
-    u16 x16;
-} R;
-
-R *Font_FindGlyph(s32, u16);
+static FontGlyph *Font_FindGlyph(GsFont *font, u16 c);
 
 u8 equip_draw_bss_00496B60[0x1000];
 u8 equip_draw_bss_00495B60[0x1000];
@@ -29,13 +21,13 @@ TextGlyph menu_draw_bss_0048DB60[0x400];
 u16 text_render_bss_0048D360[0x400];
 Texture *font_load_bss_0048D350[0x4];
 MemPoolBlock *font_load_sbss_002020D0;
-Hdr **font_load_sbss_002020CC;
-Hdr *font_load_sbss_002020C8;
+GsFont **font_load_sbss_002020CC;
+GsFont *font_load_sbss_002020C8;
 MemPool *font_load_sbss_002020C4;
 s32 menu_draw_sbss_002020C0;
 
 /* The glyph's texel size (du, dv) is finished before the entry is written:
- * du = tw * (r->x8 - u0) - 0.5f as one expression, ahead of the e->tex /
+ * du = tw * (r->u1 - u0) - 0.5f as one expression, ahead of the e->tex /
  * e->rect[] stores. Kept as separate subtract / multiply / bias steps at the
  * e->uv[] stores, the 22.0f and 0.5f constants and the du/dv/tw registers
  * come out in each other's places. */
@@ -49,7 +41,7 @@ s32 Text_Render(TextParam *t, UiColor col) {
     const u16 *s;
     u32 cc;
     u8 a;
-    R *r;
+    FontGlyph *r;
     f32 f;
     Texture *g;
     TextGlyph *e;
@@ -142,9 +134,9 @@ s32 Text_Render(TextParam *t, UiColor col) {
         }
         if (cc != 0) {
             n++;
-            r = Font_FindGlyph((s32)font_load_sbss_002020C8, c);
+            r = Font_FindGlyph(font_load_sbss_002020C8, c);
             if (r == 0) {
-                r = Font_FindGlyph((s32)font_load_sbss_002020C8, 0xFF1F);
+                r = Font_FindGlyph(font_load_sbss_002020C8, 0xFF1F);
             }
             if (r != 0) {
                 Vec v = { 0 };
@@ -154,16 +146,16 @@ s32 Text_Render(TextParam *t, UiColor col) {
                 v.y = t->y + y;
                 v.z = t->x + x +
                       (text_render_sdata_00201CEC / 22.0f) *
-                              (t->width_scale * u2fScale(r->x12, t->scale));
+                              (t->width_scale * u2fScale(r->width, t->scale));
                 v.w = t->y + y + text_render_sdata_00201CEC * t->scale;
-                g = font_load_bss_0048D350[r->x16];
-                u0 = r->x0;
-                v0 = r->x4;
+                g = font_load_bss_0048D350[r->tag];
+                u0 = r->u0;
+                v0 = r->v0;
                 th = 1 << g->tex0.TH;
                 e = &menu_draw_bss_0048DB60[menu_draw_sbss_002020C0];
                 tw = 1 << g->tex0.TW;
-                du = tw * (r->x8 - u0) - 0.5f;
-                dv = th * (r->xC - v0) - 0.5f;
+                du = tw * (r->u1 - u0) - 0.5f;
+                dv = th * (r->v1 - v0) - 0.5f;
                 e->tex = g;
                 e->rect[0] = v.x;
                 e->rect[1] = v.y;
@@ -180,7 +172,7 @@ s32 Text_Render(TextParam *t, UiColor col) {
                 } else {
                     x += (f32)(t->spacing + 2) +
                          (text_render_sdata_00201CEC / 22.0f) *
-                                 (t->width_scale * u2fScale(r->x14, t->scale));
+                                 (t->width_scale * u2fScale(r->advance, t->scale));
                 }
             }
             col.c.a = a;
@@ -215,10 +207,62 @@ void Font_Load(MemPool *pool) {
     font_load_bss_0048D350[1] = Tex_Find(Tex_HashName("sta_font_01"), font_load_sbss_002020D0);
     font_load_bss_0048D350[2] = Tex_Find(Tex_HashName("sta_font_02"), font_load_sbss_002020D0);
     font_load_sbss_002020C8 = *font_load_sbss_002020CC;
-    font_load_sbss_002020C8->x14 =
-            (s32)((u8 *)font_load_sbss_002020C8 + font_load_sbss_002020C8->x14);
-    font_load_sbss_002020C8->x18 =
-            (s32)((u8 *)font_load_sbss_002020C8 + font_load_sbss_002020C8->x18);
+    font_load_sbss_002020C8->ranges =
+            (s32)((u8 *)font_load_sbss_002020C8 + font_load_sbss_002020C8->ranges);
+    font_load_sbss_002020C8->glyphs =
+            (s32)((u8 *)font_load_sbss_002020C8 + font_load_sbss_002020C8->glyphs);
+}
+
+static FontGlyph *Font_FindGlyph(GsFont *font, u16 c) {
+    GsFontRange *e;
+    s32 lo;
+    s32 hi;
+    s32 mid;
+
+    if (font == NULL) {
+        return NULL;
+    }
+    lo = 0;
+    hi = font->range_count - 1;
+    for (;;) {
+        mid = (lo + hi) / 2;
+        e = &((GsFontRange *)font->ranges)[mid];
+        if (c < e->lo) {
+            if (!(lo < hi)) {
+                break;
+            }
+            hi = mid - 1;
+        } else if (e->hi < c) {
+            if (!(lo < hi)) {
+                break;
+            }
+            lo = mid + 1;
+        } else {
+            return &((FontGlyph *)font->glyphs)[e->base + c - e->lo];
+        }
+    }
+    return NULL;
+}
+
+f32 Text_MeasureWidth(const u16 *s, s32 a1, f32 scale, f32 k) {
+    f32 w;
+    FontGlyph *g;
+    s32 tmp;
+
+    w = 0.0f;
+    while (*s != 10 && *s != 0) {
+        s = Text_ParseEscape(s, (u8 *)&tmp);
+        g = Font_FindGlyph(font_load_sbss_002020C8, (u32)*s);
+        if (g == NULL) {
+            g = Font_FindGlyph(font_load_sbss_002020C8, 0xFF1F);
+        }
+        if (g != NULL) {
+            w += (f32)(a1 + 2) +
+                 (text_render_sdata_00201CEC / 22.0f) * (k * u2fScale(g->advance, scale));
+        }
+        s++;
+    }
+    return w;
 }
 
 f32 text_render_sdata_00201CEC = 22.0f;

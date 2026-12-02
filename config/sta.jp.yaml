@@ -406,7 +406,6 @@ segments:
       - [0x087A90, c, game/ui/text_param]
       - [0x087B20, c, game/ui/menu_draw]
       - [0x088010, c, game/ui/font_load]
-      - [0x088910, c, game/ui/font_find]
       - [0x088AF0, c, game/ui/text_parse]
       - [0x088F70, c, game/ui/menu_draw_wrap]
       - [0x088F80, c, game/ui/menu]
