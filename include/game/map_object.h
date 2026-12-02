@@ -44,7 +44,7 @@ s32 MapObj_CheckFacing(MapObjArea *area, s32 idx);
 void MapObj_CheckProximity(MapObjEntry *entry, MapObjState *state, s32 area_id, s32 idx);
 void MapObj_DrawAll(MapObjArea *area, s32 (*filter)(MdlInst **, MdlDrawMode), u32 mask,
         u32 drawn_groups, s16 group);
-struct Obj3D *MapObj_OpenFacingChest(void);
+struct Obj3D *MapObj_SearchFacingCorpse(void);
 void MapObj_GetTransform(s32 area_id, s32 id, Mtx *out);
 void MapObj_SetTransform(s32 area_id, s32 id, Mtx *mtx);
 void MapObj_TriggerById(s32 area_id, s32 id);

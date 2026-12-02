@@ -1041,6 +1041,7 @@ A certainty change without a rename is logged the same way.
 | 2026-12-02 | `001ED9A0` | `Ending_UpdateText` -> `DemoNotice_Update`, 2 -> 2 | menu 36's update handler, the pair of DemoNotice_Draw: fades text 0x190 (the demo disclaimer) in, holds it 450 frames, fades it out and goes to menu 4 |
 | 2026-12-02 | `001EDAD0` | `Ending_Draw` -> `DemoEnd_Draw`, 0 -> 2 | menu 37's draw handler: a black overlay at demo_end_fade_alpha, then layout list 15 and text 0x191 (help.txm 401, which says the game continues in the retail version) |
 | 2026-12-02 | `001EDCC0` | `Ending_HandleEvent` -> `DemoEnd_Update`, 0 -> 2 | menu 37's update handler, the pair of DemoEnd_Draw: stops the sound, plays STA_GO.ADX, fades to black, fades text 0x191 in, holds it 450 frames, fades it out, stops the stream and sets bit 1 of the event's unk_14 |
+| 2026-12-02 | `001B9360` | `MapObj_OpenFacingChest` -> `MapObj_SearchFacingCorpse`, 1 -> 1 | for the type-5 object the player faces: plays its motion 10 the first time, shows message 0xCA (help.txm 202, that it is dead) once it was emptied or its item cannot be obtained and 0xCC when it cannot be carried, else spawns its item at the object and returns it as Player_TryPickup's target; nothing opens |
 
 ## Functions
 
@@ -2692,7 +2693,7 @@ A certainty change without a rename is logged the same way.
 | `001B8F30` | MapObj_GetMaterial | 2 | returns the low three bits of the entry's node byte 0x13; Player_OnHitObject passes it to Equip_WearWeaponOnHit (wear x1 for 1, x2 for 0, x4 otherwise) and Player_PlayHitObjectSe (SE 0x952 + it; 2 for the area's own mesh), so it is the object's material |
 | `001B8F70` | MapObj_UseItem | 2 | Player_UseItem calls it with the item id before using the item: for each object the player faces it stores the id where a map script command reads it and sends event 3, and a nonzero result means the item went to the object; nothing in it is about doors |
 | `001B90F0` | MapObj_Interact | 2 | the action button calls it when Player_TryPickup took nothing: on each faced object it opens a type-1 object with open mode 1 (motion 11), opens a type-3 object (motion 10) and drops its item, and sends event 7 |
-| `001B9360` | MapObj_OpenFacingChest | 1 | for the type-5 object the player faces: plays motion 10 and records it opened the first time, shows message 0xCA when it was emptied or its item cannot be obtained (0xCC when it cannot be carried), else spawns the item at it and returns it as Player_TryPickup's pickup target |
+| `001B9360` | MapObj_SearchFacingCorpse | 1 | for the type-5 object the player faces: plays its motion 10 the first time, shows message 0xCA (help.txm 202, that it is dead) once it was emptied or its item cannot be obtained and 0xCC when it cannot be carried, else spawns its item at the object and returns it as Player_TryPickup's target; nothing opens |
 | `001B9610` | MapObj_CheckFacing | 0 |  |
 | `001B9E00` | MapObj_IsActorNear | 0 |  |
 | `001B9F10` | MapObj_TriggerBySwing | 2 | the player's attack step calls it with the player's position raised by 220 and the body's rotation: it starts (status 1, motion 1) each type-4 object within reach in front of that position, about 80 degrees either side, and marks it struck; it moves nothing to the ground |

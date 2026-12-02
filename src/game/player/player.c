@@ -1127,7 +1127,7 @@ s32 Player_TryPickup(Actor *actor) {
         }
         return 1;
     }
-    target = MapObj_OpenFacingChest();
+    target = MapObj_SearchFacingCorpse();
     if (target) {
         ctl->pickup_reach = 1;
         ctl->pickup_return = 0;

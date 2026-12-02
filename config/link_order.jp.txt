@@ -426,7 +426,7 @@ src/game/map_object/map_obj_hit.c
 src/game/map_object/map_obj_set_anim_frame.c
 src/game/map_object/map_object_draw.c
 src/game/map_object/map_obj_interact.c
-src/game/map_object/chest.c
+src/game/map_object/map_obj_corpse.c
 src/game/map_object/map_object_check.c
 src/game/map_object/map_obj_swing.c
 src/game/map_object/map_obj_near_trigger.c
