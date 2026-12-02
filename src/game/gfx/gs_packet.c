@@ -1,4 +1,5 @@
 #include "game/core.h"
+#include "game/map_object.h"
 #include "game/math.h"
 #include "game/data.h"
 #include "game/effect.h"

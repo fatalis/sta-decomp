@@ -1,4 +1,5 @@
 #include "m2c.h"
+#include "game/map_object.h"
 #include "game/core.h"
 #include "sdk/libvu0.h"
 #include "sdk/string.h"

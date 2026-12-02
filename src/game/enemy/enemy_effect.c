@@ -1,4 +1,5 @@
 #include "m2c.h"
+#include "game/math.h"
 #include "game/data.h"
 #include "game/enemy.h"
 #include "sdk/libvu0.h"

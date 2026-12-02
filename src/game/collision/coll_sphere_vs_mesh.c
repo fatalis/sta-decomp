@@ -1,4 +1,5 @@
 #include "game/collision.h"
+#include "game/math.h"
 #include "game/collision_mesh.h"
 #include "game/data.h"
 #include "sdk/libvu0.h"

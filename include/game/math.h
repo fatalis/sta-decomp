@@ -87,4 +87,6 @@ extern f32 angle_b_bss_00270560[0x278];
 
 void Noise_Init(void);
 void Mtx_Lerp(f32 (*m0)[4], f32 (*m1)[4], f32 (*m2)[4], f32 t);
+
+extern Vec zero_vec_003139A0;
 #endif

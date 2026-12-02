@@ -200,4 +200,19 @@ typedef void *(*SndDrvRpcHandler)(u32 fno, void *data, s32 size, s32 *reply_size
 
 void SndDrv_SetCallback(s32 index, SndDrvRpcHandler handler);
 s32 Se_TransferBank(s32 bank, void *buf, u32 size);
+
+extern s32 se_dma_sbss_00202330;
+extern u8 se_flush_bss_004BA0E0[];
+extern u8 *se_flush_sbss_00202328;
+extern s32 se_flush_sdata_00201E3C;
+extern s32 se_sbss_00202320;
+extern s32 se_sbss_00202324;
+extern s32 se_sbss_0020232C;
+extern f32 sound_bank_load_sbss_00201EC0;
+extern volatile s32 sound_driver_flush_sbss_00202308;
+extern SndCh *snd_request_00201ED0;
+extern s32 sound_emitter_sbss_00201ED8;
+extern s32 sound_emitter_sbss_00201EE8;
+extern s8 sound_emitter_sdata_00201C38;
+extern u8 **sound_start_sbss_00201EBC;
 #endif

@@ -163,4 +163,8 @@ s32 ItemType_GetRangedKind(s32 x);
 s32 ItemType_IsBow(s32 v);
 s32 ItemType_IsFullAuto(s32 v);
 s32 ItemType_IsSniperRifle(s32 arg0);
+
+extern struct MdlPool *item_object_sbss_002022A0;
+extern struct Obj3D *D_002022A4;
+extern s32 item_object_spawn_sbss_0020228C;
 #endif

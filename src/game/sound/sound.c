@@ -1,4 +1,5 @@
 #include "common.h"
+#include "game/math.h"
 #include "game/map.h"
 #include "game/player.h"
 #include "m2c.h"

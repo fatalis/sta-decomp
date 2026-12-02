@@ -235,4 +235,22 @@ s32 Inventory_GetSlotCount(s16 i);
 
 extern u8 save_system_step_bss_004BCBC0[0x380];
 extern u8 save_system_step_bss_004BCF40[0x3d0];
+extern const s8 save_parse_rodata_001FD9A0[];
+extern const s8 save_parse_rodata_001FD9A8[];
+extern const s8 save_parse_rodata_001FD9B0[];
+extern const s8 save_parse_rodata_001FD9B8[];
+extern const s8 save_parse_rodata_001FD9C0[];
+extern s32 save_system_start_sbss_002023B8;
+extern s32 save_system_start_sbss_002023CC;
+extern s32 save_system_start_sbss_002023D0;
+extern s32 save_system_step_sbss_002023B4;
+extern s32 save_system_step_sbss_002023BC;
+extern s32 save_system_step_sbss_002023C0;
+extern s32 save_system_step_sbss_002023C4;
+extern s8 *save_system_step_sbss_002023C8;
+extern s32 save_system_step_sbss_002023D4;
+extern s32 save_system_step_sbss_002023D8;
+extern s32 save_system_step_sbss_002023E0;
+extern s32 save_system_step_sbss_002023E4;
+extern s32 save_system_step_sbss_002023E8;
 #endif
