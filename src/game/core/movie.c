@@ -1662,11 +1662,11 @@ static inline s32 al(u32 size) {
     return (s32)p;
 }
 
-s32 Movie_Start(const char *path, s32 buf, s32 size, s32 (*cancel)(void), s32 volume, s16 omode,
+s32 Movie_Start(const char *path, u8 *buf, s32 size, s32 (*cancel)(void), s32 volume, s16 omode,
         s16 dx, s16 dy) {
-    movie_arena.base = (u8 *)buf;
-    movie_arena.cur = (u8 *)buf;
-    movie_arena.end = (u8 *)buf + size - 1;
+    movie_arena.base = buf;
+    movie_arena.cur = buf;
+    movie_arena.end = buf + size - 1;
     if ((movie_bufs.idle_stack = al(0x800)) == 0) {
         return -1;
     }

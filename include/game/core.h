@@ -581,7 +581,7 @@ extern void *
 
 s32 MovieFile_Read(MovieStrFile *f, void *buf, s32 size, u32 lsn);
 void Movie_SetParams(s8 arg0, s8 arg1, s8 arg2, s32 arg3);
-s32 Movie_Start(const char *path, s32 buf, s32 size, s32 (*cancel)(void), s32 volume, s16 omode,
+s32 Movie_Start(const char *path, u8 *buf, s32 size, s32 (*cancel)(void), s32 volume, s16 omode,
         s16 dx, s16 dy);
 void Arc_Mount(s8 *path, s32 mode, s32 arg2);
 void Iop_LoadModulesFromArc(s32 hash);

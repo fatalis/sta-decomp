@@ -208,7 +208,7 @@ s32 MapState_GetField(u32 map_id, u16 field);
 void MapState_SetField(s32 map_id, u16 field, u8 value);
 int SaveSys_GetRequest(s32 *out_status);
 s32 SaveSys_GetFileStates(CardFiles *files);
-s32 SaveSys_Init(s32 port, s32 slot, s32 *icon_sys, s8 *icon_file, s32 icon_size);
+s32 SaveSys_Init(s32 port, s32 slot, sceMcIconSys *icon_sys, s8 *icon_file, s32 icon_size);
 s32 SaveSys_StartFormat(s32 unused0);
 s32 SaveSys_StartWriteFile(s32 file_no, void *buf_in, s32 size);
 s32 SaveSys_StartScan(s32 out_dir_in, s32 out_count_in);

@@ -43,7 +43,7 @@ s32 SaveSys_Update(void) {
     return 0;
 }
 
-s32 SaveSys_Init(s32 port, s32 slot, s32 *icon_sys, s8 *icon_file, s32 icon_size) {
+s32 SaveSys_Init(s32 port, s32 slot, sceMcIconSys *icon_sys, s8 *icon_file, s32 icon_size) {
     s32 i;
     s32 *dst;
     s32 n;

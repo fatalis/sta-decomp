@@ -45,7 +45,7 @@ void Game_InitSaveIcon(void) {
     strcpy(icon.FnameView, v.view);
     strcpy(icon.FnameCopy, v.copy);
     strcpy(icon.FnameDel, v.del);
-    SaveSys_Init(0, 0, (s32 *)&icon, save_icon_data, b);
+    SaveSys_Init(0, 0, &icon, save_icon_data, b);
 }
 
 /* .rodata */

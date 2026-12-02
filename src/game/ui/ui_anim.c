@@ -340,7 +340,7 @@ static void UiAnim_Draw(UiAnimDraw *s) {
 }
 
 void Movie_Play(const char *path) {
-    s32 *blk;
+    u8 **blk;
     s32 vol;
 
     GsPkt_EndLayer();
