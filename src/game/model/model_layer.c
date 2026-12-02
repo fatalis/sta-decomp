@@ -94,9 +94,6 @@ typedef struct {
 } MdlRelocState;
 
 extern const s8 texture_find_rodata_001FB900[];
-extern const s8 texture_find_rodata_001FB901[];
-extern const s8 texture_find_rodata_001FB902[];
-extern const s8 texture_find_rodata_001FB903[];
 
 static void Mdl_Animate(void *out, MdlInst *obj, u8 start, u8 count, u16 id, f32 t);
 static void Mdl_DecodeVerts(V3 *out, u32 n, s32 mode, MotKeyH *h, u16 *idx, void *tbl);
@@ -1794,9 +1791,9 @@ void Tex_LoadAnimated(MdlPoolArg pool, MemPoolBlock *file, MdlRes ****a2, s32 **
         o0 = a2;
         o1 = a3;
         o2 = a4;
-        d1 = texture_find_rodata_001FB901;
-        d2 = texture_find_rodata_001FB902;
-        d3 = texture_find_rodata_001FB903;
+        d1 = &texture_find_rodata_001FB900[1];
+        d2 = &texture_find_rodata_001FB900[2];
+        d3 = &texture_find_rodata_001FB900[3];
         do {
             switch (chunk->tag) {
             case 0x494F5453: /* STOI */
@@ -1858,9 +1855,9 @@ void Tex_LoadAnimated(MdlPoolArg pool, MemPoolBlock *file, MdlRes ****a2, s32 **
 
 s32 Tex_FindAnim(MdlRes *arg0) {
     s32 v = (s32)Stam_FindChunk((StamChunk *)arg0->file->addr,
-            (s32)(texture_find_rodata_001FB900[0] | (texture_find_rodata_001FB901[0] << 8) |
-                    (texture_find_rodata_001FB902[0] << 0x10) |
-                    (texture_find_rodata_001FB903[0] << 0x18)));
+            (s32)(texture_find_rodata_001FB900[0] | (texture_find_rodata_001FB900[1] << 8) |
+                    (texture_find_rodata_001FB900[2] << 0x10) |
+                    (texture_find_rodata_001FB900[3] << 0x18)));
 
     if (v == 0) {
         return 0;

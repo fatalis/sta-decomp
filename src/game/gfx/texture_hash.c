@@ -5,18 +5,8 @@
 #include "game/model.h"
 #include "game/texture.h"
 
-extern const s8 texture_hash_rodata_001FB90B[];
-extern const s8 texture_hash_rodata_001FB911[];
-extern const s8 texture_hash_rodata_001FB912[];
-
 const s8 texture_find_rodata_001FB908[0x8] = "TTIX";
-
-extern const s8 texture_find_rodata_001FB909[];
-extern const s8 texture_find_rodata_001FB90A[];
-
 const s8 texture_hash_rodata_001FB910[0x10] = "TXMI";
-
-extern const s8 texture_hash_rodata_001FB913[];
 
 static Texture *Tex_Lookup(u64 key, MemPoolBlock *file, s32 off);
 
@@ -49,9 +39,9 @@ Texture *Tex_FindByHash(u64 hash) {
 static inline s32 getsz_Tex_Lookup(s32 *s) {
     StamChunk *v;
 
-    if (*s == (texture_find_rodata_001FB908[0] | (texture_find_rodata_001FB909[0] << 8) |
-                      (texture_find_rodata_001FB90A[0] << 16) |
-                      (texture_hash_rodata_001FB90B[0] << 24))) {
+    if (*s == (texture_find_rodata_001FB908[0] | (texture_find_rodata_001FB908[1] << 8) |
+                      (texture_find_rodata_001FB908[2] << 16) |
+                      (texture_find_rodata_001FB908[3] << 24))) {
         return 0;
     }
     v = Stam_FindChunk((StamChunk *)s, texture_hash_sdata_00201CB4);
@@ -131,9 +121,9 @@ static Texture *Tex_Lookup(u64 key, MemPoolBlock *file, s32 off) {
         }
     }
     k.d = key;
-    if (k.s.w == (texture_hash_rodata_001FB910[0] | (texture_hash_rodata_001FB911[0] << 8) |
-                         (texture_hash_rodata_001FB912[0] << 16) |
-                         (texture_hash_rodata_001FB913[0] << 24)) &&
+    if (k.s.w == (texture_hash_rodata_001FB910[0] | (texture_hash_rodata_001FB910[1] << 8) |
+                         (texture_hash_rodata_001FB910[2] << 16) |
+                         (texture_hash_rodata_001FB910[3] << 24)) &&
             k.s.c[0] == 'X') {
         n = (k.s.c[1] - '0') * 100 + (k.s.c[2] - '0') * 10;
         n += k.s.c[3] - '0';
@@ -198,9 +188,9 @@ static inline s32 getsz_Tex_RegisterTtix(s32 *s) {
     StamChunk *v;
     s8 *p;
 
-    if (*s == (texture_find_rodata_001FB908[0] | (texture_find_rodata_001FB909[0] << 8) |
-                      (texture_find_rodata_001FB90A[0] << 16) |
-                      (texture_hash_rodata_001FB90B[0] << 24))) {
+    if (*s == (texture_find_rodata_001FB908[0] | (texture_find_rodata_001FB908[1] << 8) |
+                      (texture_find_rodata_001FB908[2] << 16) |
+                      (texture_find_rodata_001FB908[3] << 24))) {
         return 0;
     }
     v = Stam_FindChunk((StamChunk *)s, texture_hash_sdata_00201CB4);

@@ -180,21 +180,11 @@ combat_rodata_001FABD7 = combat_rodata_001FABD0 + 0x7;
 enemy_list_rodata_001FD914 = enemy_list_rodata_001FD910 + 0x4;
 enemy_list_rodata_001FD918 = enemy_list_rodata_001FD910 + 0x8;
 enemy_list_rodata_001FD91C = enemy_list_rodata_001FD910 + 0xC;
-/* texture_find_rodata_001FB900 */
-texture_find_rodata_001FB901 = texture_find_rodata_001FB900 + 0x1;
-texture_find_rodata_001FB902 = texture_find_rodata_001FB900 + 0x2;
-texture_find_rodata_001FB903 = texture_find_rodata_001FB900 + 0x3;
 /* equip_draw_bss_004A28C0 */
 equip_draw_bss_004A28C4 = equip_draw_bss_004A28C0 + 0x4;
 equip_draw_bss_004A28C8 = equip_draw_bss_004A28C0 + 0x8;
 equip_draw_bss_004A28CC = equip_draw_bss_004A28C0 + 0xC;
 /* pieces joined to the object before them (cleanup/units/join_pieces.py) */
-texture_find_rodata_001FB909 = texture_find_rodata_001FB908 + 0x1;
-texture_find_rodata_001FB90A = texture_find_rodata_001FB908 + 0x2;
-texture_hash_rodata_001FB90B = texture_find_rodata_001FB908 + 0x3;
-texture_hash_rodata_001FB911 = texture_hash_rodata_001FB910 + 0x1;
-texture_hash_rodata_001FB912 = texture_hash_rodata_001FB910 + 0x2;
-texture_hash_rodata_001FB913 = texture_hash_rodata_001FB910 + 0x3;
 save_parse_rodata_001FD999 = save_parse_rodata_001FD998 + 0x1;
 save_parse_rodata_001FD99A = save_parse_rodata_001FD998 + 0x2;
 item_object_rodata_001FD99B = save_parse_rodata_001FD998 + 0x3;
