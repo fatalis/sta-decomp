@@ -5,7 +5,7 @@
 #include "sdk/math.h"
 #include "game/model.h"
 
-extern TexAnimState texture_anim_bss_00437DC0;
+TexAnimState texture_anim_bss_00437DC0;
 
 #define SET_PRIM(prim, iip, tme, fge, abe, aa1, fst, ctxt, fix)                                    \
     ((u64)(prim) | ((u64)(iip) << 3) | ((u64)(tme) << 4) | ((u64)(fge) << 5) | ((u64)(abe) << 6) | \
@@ -415,6 +415,3 @@ void TexAnim_Init(void) {
         texture_anim_bss_00437DC0.anims[i].id = -1;
     }
 }
-
-/* .bss */
-TexAnimState texture_anim_bss_00437DC0;
