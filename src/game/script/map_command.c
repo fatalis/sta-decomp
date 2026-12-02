@@ -68,7 +68,7 @@ Actor *Event_FindEnemyBySpawn(s32 area_id, s32 spawn_id) {
 s32 Event_CheckTalk(void) {
     MapObjMsg msg;
 
-    msg.type = 4;
+    msg.type = TRIGGER_EXAMINE;
     msg.r = 0.0f;
     msg.c = -1;
     msg.b = -1;
@@ -123,38 +123,38 @@ s32 Event_CheckTrigger(MapObjMsg *msg) {
     f32 dist;
 
     switch (msg->type) {
-    case 0:
+    case TRIGGER_NEAR:
         dist = msg->w;
         if (Event_IsBelow(dist, MapObj_FindNode(msg->b, msg->a)->reach)) {
             result = Event_SendObjEvent(msg->b, msg->a, 2, 0xC8);
         }
 
         break;
-    case 7:
+    case TRIGGER_OPEN:
         if (Event_SendObjEvent(msg->b, msg->a, 4, 0x190) != -1) {
             result = 1;
         }
 
         break;
-    case 8:
+    case TRIGGER_HIT:
         if (Event_SendObjEvent(msg->b, msg->a, 8, 0x320) != -1) {
             result = 1;
         }
 
         break;
-    case 1:
+    case TRIGGER_STEP:
         if (Event_SendObjEvent(msg->b, msg->a, 1, 0x64) != -1) {
             result = 1;
         }
 
         break;
-    case 2:
+    case TRIGGER_2:
         if (Event_SendObjEvent(msg->b, msg->a, 0x10, 0x640) != -1) {
             result = 1;
         }
 
         break;
-    case 3: {
+    case TRIGGER_ITEM: {
         s32 item_id = trigger_item[0];
 
         if ((item_id >= 31 && item_id <= 49) || (msg->a == 99 && item_id == 1)) {
@@ -165,7 +165,7 @@ s32 Event_CheckTrigger(MapObjMsg *msg) {
 
         break;
     }
-    case 4: {
+    case TRIGGER_EXAMINE: {
         f32 dist_to;
         f32 facing;
         s32 it = 0;
@@ -181,14 +181,14 @@ s32 Event_CheckTrigger(MapObjMsg *msg) {
 
         break;
     }
-    case 5: {
+    case TRIGGER_PICKUP: {
         if (Event_SendAreaEvent(msg, result) != -1) {
             result = 1;
         }
 
         break;
     }
-    case 6:
+    case TRIGGER_6:
         break;
     }
 

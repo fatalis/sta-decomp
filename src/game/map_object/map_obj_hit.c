@@ -58,7 +58,7 @@ s32 MapObj_Hit(Attack *attack, CollHit *hit) {
                     entry = &cur_area->entries[(u32)index];
                     if (entry->id % 100) {
                         memset(&event, 0, sizeof(event));
-                        event.type = 8;
+                        event.type = TRIGGER_HIT;
                         event.a = entry->id % 100;
                         event.b = area_id;
                         event.c = index;

@@ -45,6 +45,20 @@ typedef enum ScrRequest {
     SCR_REQ_DEMO_END = 0xF
 } ScrRequest;
 
+/* MapObjMsg.type: what happened to a map object, which Event_CheckTrigger turns into an event for
+   its script. Named after the code that sends each one. */
+typedef enum MapTrigger {
+    TRIGGER_NEAR = 0, /* the player is within the object's reach */
+    TRIGGER_STEP = 1, /* the player stands on it (MapObj_CheckActivate) */
+    TRIGGER_2 = 2, /* nothing in the code sends it */
+    TRIGGER_ITEM = 3, /* an item is used on it (keys, ids 31-49) */
+    TRIGGER_EXAMINE = 4, /* circle pressed: the actors facing it */
+    TRIGGER_PICKUP = 5, /* a map item is picked up: an area event */
+    TRIGGER_6 = 6, /* ignored */
+    TRIGGER_OPEN = 7, /* a container gives up its item */
+    TRIGGER_HIT = 8 /* an attack hits it */
+} MapTrigger;
+
 typedef struct {
     s32 type;
     s32 a;

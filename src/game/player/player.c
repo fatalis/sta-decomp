@@ -1369,7 +1369,7 @@ go:
             if (target->pool == 0 && (map_item_id = target->map_item_id) != 0 &&
                     player_map_area != NULL && *player_map_area != NULL) {
                 memset(&msg, 0, sizeof(msg));
-                msg.type = 5;
+                msg.type = TRIGGER_PICKUP;
                 msg.a = map_item_id;
                 msg.b = (*player_map_area)->id;
                 Event_CheckTrigger(&msg);
@@ -1771,7 +1771,7 @@ static void Player_HandleGunInput(Actor *actor, PlayerInput *input) {
                                 Equip_GetSlotItem(ctl2->status->flags.b & 1));
                     }
 
-                    if (ctl->weapon_type == 11) {
+                    if (ctl->weapon_type == WEAPON_SHOTGUN) {
                         attack.hit.damage[0] >>= 2;
                         attack.hit.damage[1] >>= 2;
                         attack.hit.damage[2] >>= 2;
@@ -1828,7 +1828,7 @@ static void Player_HandleBowInput(Actor *actor, PlayerInput *input) {
 
     ctl = &actor->body->ctl;
     mask = (Option_GetControlType() < 2) ? 4 : 0x800;
-    if (ctl->weapon_type == 9) {
+    if (ctl->weapon_type == WEAPON_BOW) {
         if (Inventory_CountRounds(ITEM_ARROWS) <= 0) {
             if (ctl->arm_state == 3) {
                 Player_StartBowMotion(5);
@@ -1861,7 +1861,7 @@ static void Player_HandleBowInput(Actor *actor, PlayerInput *input) {
         if (!(input->held & mask)) {
             Player_StartBowMotion(4);
             PlayerData_GetEquipEntry()->rounds = 0;
-            if (ctl->weapon_type == 9) {
+            if (ctl->weapon_type == WEAPON_BOW) {
                 Inventory_Consume(ITEM_ARROWS, 1);
             } else {
                 Inventory_Consume(ITEM_BOLTS, 1);
@@ -2974,7 +2974,7 @@ void Player_UpdateArmBones(Actor *actor) {
 
     obj = ctl->weapon_l_obj;
     if (obj != NULL) {
-        if (ctl->weapon_type == 0xA || ctl->weapon_type == 0xE) {
+        if (ctl->weapon_type == WEAPON_PISTOL || ctl->weapon_type == WEAPON_FLINTLOCK) {
             sceVu0CopyMatrix(mirror, &mtx_identity);
             mirror[0] = -1.0f;
             sceVu0MulMatrix(&obj->m, &ctl->frame->bones[30].m, mirror);
@@ -3018,7 +3018,7 @@ static void Player_UpdateGunState(Actor *actor) {
     case 1:
         if (ctl->hurt) {
             {
-                if (ctl->weapon_type == 0x12) {
+                if (ctl->weapon_type == WEAPON_PANZERFAUST) {
                     Player_StartGunMotion(8);
                 } else {
                     Player_StartGunMotion(7);
@@ -3041,7 +3041,7 @@ static void Player_UpdateGunState(Actor *actor) {
             Player_StartGunMotion(6);
         } else if (ctl->hurt) {
             {
-                if (ctl->weapon_type == 0x12) {
+                if (ctl->weapon_type == WEAPON_PANZERFAUST) {
                     Player_StartGunMotion(8);
                 } else {
                     Player_StartGunMotion(6);
@@ -3059,7 +3059,7 @@ static void Player_UpdateGunState(Actor *actor) {
         ctl->attacking = 1;
         if (ctl->motion_ended) {
             Equip_WearActiveWeapon();
-            if (ctl->weapon_type == 0x12) {
+            if (ctl->weapon_type == WEAPON_PANZERFAUST) {
                 Player_StartGunMotion(0);
                 ctl->aim_timer = 0;
             } else {
@@ -3252,7 +3252,7 @@ static void Player_StartGunMotion(u8 motion) {
             ctl->attack_kind = 3;
             ctl->arm_state = 5;
             if (ctl->status->flags.b & 1) {
-                if (ctl->weapon_type == 10) {
+                if (ctl->weapon_type == WEAPON_PISTOL) {
                     ItemObj_SetAnim(ctl->weapon_l_obj, 5);
                 } else {
                     ItemObj_SetAnim(ctl->weapon_l_obj, 4);

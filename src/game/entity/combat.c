@@ -4,6 +4,7 @@
 #include "sdk/math.h"
 #include "game/player.h"
 #include "game/entity.h"
+#include "game/enemy_id.h"
 
 typedef struct {
     u16 v[4];
@@ -1061,7 +1062,8 @@ u8 Enemy_SelectTarget(Actor *actor, f32 *out_dist, f32 *out_cos, f32 *out_dy) {
         for (other_b = ActorList_Next(&it2); other_b != NULL; other_b = ActorList_Next(&it2)) {
             if (!Actor_IsPlayer(other_b) && !Enemy_IsDead(other_b)) {
                 type = Ent_GetTypeByte(other_b);
-                if (type >= 0x33 && type < 0x36 && Enemy_GetFloorType(other_b) == 0xF) {
+                if (type >= ENEMY_MI_GRUNDAM && type < ENEMY_MI_GRUNDAMIS + 1 &&
+                        Enemy_GetFloorType(other_b) == 0xF) {
                     sceVu0SubVector(
                             &delta, Enemy_GetPositionPtr(other_b), Enemy_GetPositionPtr(actor));
                     dist_sq = sceVu0InnerProduct(&delta, &delta);

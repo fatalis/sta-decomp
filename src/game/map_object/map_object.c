@@ -659,7 +659,7 @@ void MapObj_CheckProximity(MapObjEntry *entry, MapObjState *state, s32 area_id, 
     }
 
     memset(&msg, 0, sizeof(MapObjMsg));
-    msg.type = 0;
+    msg.type = TRIGGER_NEAR;
     msg.a = entry->id % 100;
     msg.b = area_id;
     msg.c = idx;
