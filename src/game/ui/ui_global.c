@@ -2,10 +2,8 @@
 #include "game/ui_types.h"
 #include "game/ui.h"
 
-void Ui_SetGlobalFlag(s32 *arg0_in) {
-    s32 arg0 = (s32)arg0_in;
-
-    ui_global_sbss_00202070 = arg0;
+void Ui_SetGlobalFlag(MemPool *pool) {
+    ui_global_sbss_00202070 = pool;
 }
 
 void Ui_DrawElemWrap(UiElem *e, UiSpriteGroup *g) {
@@ -60,4 +58,4 @@ void Ui_DrawList(UiElem *o, UiSpriteGroup *l, UiDrawProc *fn, s32 arg) {
     }
 }
 
-s32 ui_global_sbss_00202070;
+MemPool *ui_global_sbss_00202070;

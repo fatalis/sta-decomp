@@ -313,7 +313,7 @@ static inline u8 *link_list(MenuLayout *t, u32 j, u8 *p) {
 }
 
 static void Menu_LoadLayout(MenuLayout *t, u64 key) {
-    s32 b;
+    u32 b;
     u8 **a;
     u32 i;
     u32 n;
@@ -323,7 +323,7 @@ static void Menu_LoadLayout(MenuLayout *t, u64 key) {
 
     b = 0;
     a = 0;
-    Arc_LoadFile(key, menu_sbss_002020DC, &a, (u32 *)&b);
+    Arc_LoadFile(key, menu_sbss_002020DC, &a, &b);
     p = *a;
     n = *(u32 *)p;
     p += 0x10;
@@ -406,7 +406,7 @@ void Menu_LoadGameRes(MemPool *pool) {
     Menu_LoadLayout(&menu_layouts[1], 0xF733968B);
     Menu_LoadLayout(&menu_layouts[6], 0x90BD8B46);
     Menu_LoadLayout(&menu_layouts[3], 0x45E9E286);
-    Ui_SetGlobalFlag(((s32 *)menu_sbss_002020DC));
+    Ui_SetGlobalFlag(menu_sbss_002020DC);
     Menu_SetPool(menu_sbss_002020DC);
     Msg_SetPool(menu_sbss_002020DC);
     Ui_Nop();

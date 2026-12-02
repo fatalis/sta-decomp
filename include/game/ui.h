@@ -278,7 +278,7 @@ void Ui_DrawSpriteRotated(
         Texture *tex, const f32 *rect, const f32 *uv, const UiColor *color, f32 angle, s32 unused);
 void Ui_DrawSprite(Texture *tex, const f32 *rect, const f32 *uv, const UiColor *color,
         const Mtx2 *m, s32 mode);
-void Ui_SetGlobalFlag(s32 *arg0_in);
+void Ui_SetGlobalFlag(MemPool *pool);
 void Ui_DrawElemWrap(UiElem *e, UiSpriteGroup *g);
 void Ui_DrawWindow(UiElem *e);
 void Menu_DrawRingB(s8 *a0_in, f32 ang);
@@ -608,7 +608,7 @@ extern s32 ui_anim_sdata_00201CCC;
 extern s32 ui_draw_sbss_0020206C;
 extern Texture *ui_draw_sdata_00201CD4;
 extern s32 ui_draw_sdata_00201CD8;
-extern s32 ui_global_sbss_00202070;
+extern MemPool *ui_global_sbss_00202070;
 extern f32 ui_scroll_sdata_00201CD0;
 extern u8 equip_draw_bss_00495B60[4096];
 extern u8 equip_draw_bss_00496B60[4096];
