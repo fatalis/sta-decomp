@@ -72,13 +72,14 @@ cannot read).
   the bytes.
 - **Struct copies:** `lq`/`sq` only when the 16-byte rows are `f32[4]`; with `Vec` members the
   copy is `lw`/`sw`. A handful of objects keep `__attribute__((aligned(16)))` where retail
-  copies them with quadword moves and no type gives that.
+  copies them with quadword moves and no type gives that, or keeps a local in a 16-byte stack
+  slot; the ee-gcc modules use `aligned(8)` for records copied with `ld`/`sd`.
 - **Index folding:** CodeWarrior does not fold `arr[i + 1]` into the offset; `(arr + 1)[i]` and
   `(base - K)[i]` are different spellings, kept where they are the matching one.
 - **Declaration order is register order.** Saved registers go to locals in declaration order;
   stack locals are laid out in reverse declaration order. A local that is never read but keeps
   a stack slot or a register (named `pad` or `unused`) stays.
-- **`volatile`** remains (about 30 uses in game code) on values an interrupt or the IOP
+- **`volatile`** remains (about 40 uses in game code and headers) on values an interrupt or the IOP
   changes, and where removing it changes the code: a value retail reloads after a store through
   another pointer, fields read in strict source order, a local retail keeps on the stack.
 - **Static inlines** reproduce code retail inlined (named `<Function>Inline`). Inlining nests

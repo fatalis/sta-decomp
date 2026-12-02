@@ -108,9 +108,15 @@ categories, with one example each (the reasons are in
 - Index spellings such as `(arr + 1)[i]`, which the compiler does not treat as `arr[i + 1]`.
 - Locals that are never read (`pad`, `unused`) but hold a stack slot or a register; the
   declaration order of locals, which is the register order.
-- `volatile` on a local or a cast where retail reloads a value; `aligned(16)` where retail
-  copies an object with quadword moves; a `section(".bss")` attribute on an object whose
-  owner has no other object there.
+- `volatile` on a local or a cast where retail reloads a value, and a read through a pointer
+  cast where the plain read compiles differently; `aligned(16)` where retail copies an object
+  with quadword moves or keeps it in a 16-byte stack slot (`aligned(8)` for doubleword copies
+  in the ee-gcc modules); a `section(".bss")` attribute on an object whose owner has no other
+  object there.
+- Members of a few objects addressed through symbols of their own (`config/data_aliases.txt`),
+  where retail addresses each from its own constant.
+- Each of these, and each file-local prototype or `extern`, carries a one-line comment saying
+  why.
 - Game code holds no inline asm except VU0 macros in headers (the policy is in
   `docs/MATCHING.md`, and the build checks it).
 

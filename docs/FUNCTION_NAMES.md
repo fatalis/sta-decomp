@@ -1706,7 +1706,7 @@ A certainty change without a rename is logged the same way.
 | `0015CC80` | Mdl_LerpLightColors | 2 | lerps the five colours of an MdlLights (col[0..3], unk_90) towards a colour, keeping each alpha |
 | `0015CD30` | Light_BuildModelLights | 2 | fills an MdlLights: four light directions from yaw/pitch angles in degrees with their intensities, the colours and the ambient; nothing about fog |
 | `0015D300` | Light_UpdateDefaultLights | 2 | fills default_lights, the MdlLights models fall back on, from the default angle, colour and ambient tables |
-| `0015D580` | Glow_Get | 2 | returns &glows_0030D9A0[i], an entry of the 256 glows Glow_Add fills; its one caller (model_layer.c) reads the radius and frame position and colour of a glow Glow_FindNear returned |
+| `0015D580` | Glow_Get | 2 | returns &glows[i], an entry of the 256 glows Glow_Add fills; its one caller (model.c) reads the radius and frame position and colour of a glow Glow_FindNear returned |
 | `0015D5A0` | Glow_OffsetAll | 0 |  |
 | `0015D650` | Glow_Reset | 0 |  |
 | `0015D760` | Glow_GetParams | 0 |  |
