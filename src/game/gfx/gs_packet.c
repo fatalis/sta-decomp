@@ -11,9 +11,6 @@
 #include "sdk/libdma.h"
 #include "sdk/eeregs.h"
 
-extern u64 gs_packet_bss_002F1140[], gs_packet_bss_002F1148[], gs_packet_bss_002F1150[],
-        gs_packet_bss_002F1158[];
-
 static void Gfx_BuildViewMatrices(void);
 
 GsPacket gs_packet_002F1940;
@@ -35,8 +32,7 @@ Mtx mdl_draw_with_overlay_bss_002F15C0;
 /* .bss */
 sceGsDBuff gs_dbuff;
 sceGsDBuff gs_dbuff_ctxt2;
-u64 gs_packet_bss_002F1150[0x10 / sizeof(u64)];
-u64 gs_packet_bss_002F1140[0x10 / sizeof(u64)];
+u64 gs_packet_bss_002F1140[4];
 s32 gs_packet_bss_002F1130[4];
 s32 gs_packet_bss_002F1120[4];
 f32 gfx_build_view_matrices_sbss_00201F74;
@@ -647,9 +643,9 @@ void Gfx_KickFrame(void) {
     t.w[3] = 0x6C01005E;
     p[3] = t.q;
     gs_packet_bss_002F1140[0] = 0x8001 | ((u64)0x10000000 << 32);
-    gs_packet_bss_002F1148[0] = 6 | ((u64)-1 << 32);
-    gs_packet_bss_002F1150[0] = 0x20016BC0 | ((u64)0xE << 32);
-    gs_packet_bss_002F1158[0] = 0;
+    gs_packet_bss_002F1140[1] = 6 | ((u64)-1 << 32);
+    gs_packet_bss_002F1140[2] = 0x20016BC0 | ((u64)0xE << 32);
+    gs_packet_bss_002F1140[3] = 0;
     t.q = 0;
     t.w[0] = 0x30000002;
     t.w[1] = (u32)gs_packet_bss_002F1140;
