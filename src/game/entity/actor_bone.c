@@ -3,12 +3,6 @@
 #include "game/math.h"
 #include "sdk/libvu0.h"
 
-typedef struct {
-    f32 a[8];
-    f32 v[4];
-    f32 b[4];
-} T;
-
 s32 Actor_GetBoneWorldMatrix(s32 a_in, u8 idx, void *out_in) {
     Actor *a = (Actor *)a_in;
     Mtx *out = (Mtx *)out_in;
@@ -31,19 +25,19 @@ s32 Actor_GetBoneWorldMatrix(s32 a_in, u8 idx, void *out_in) {
 }
 
 void Actor_GetDirNormalized(Actor *a, f32 *v) {
-    T t;
+    Mtx t;
 
-    Actor_BuildRotMatrix(a, (void *)&t);
-    sceVu0CopyVector(v, t.v);
+    Actor_BuildRotMatrix(a, &t);
+    sceVu0CopyVector(v, &t.m[2]);
     v[1] = 0.0f;
     sceVu0Normalize(v, v);
 }
 
 void Actor_GetDir(void *a, f32 *v) {
-    T t;
+    Mtx t;
 
-    Actor_BuildRotMatrix(a, (void *)&t);
-    sceVu0CopyVector(v, t.v);
+    Actor_BuildRotMatrix(a, &t);
+    sceVu0CopyVector(v, &t.m[2]);
 }
 
 void Actor_BuildRotMatrix(Actor *a, Mtx *m) {

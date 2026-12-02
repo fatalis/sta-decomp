@@ -6,14 +6,6 @@
 
 s32 Actor_IsFlag1Clear(FxInstance *, Actor *, ActorPart *, ActorPartDef *);
 
-typedef struct {
-    u8 pad[0xC];
-    f32 d;
-    u8 pad2[0x20];
-    s32 flag;
-    u8 pad3[0xC];
-} Hit;
-
 s32 Proj_FindTarget(void *a0_in, Vec *a1_in, void *a2_in, s32 *a3, Vec *t0_in, f32 unused5) {
     s32 a0 = (s32)a0_in;
     s32 a1 = (s32)a1_in;
@@ -23,9 +15,9 @@ s32 Proj_FindTarget(void *a0_in, Vec *a1_in, void *a2_in, s32 *a3, Vec *t0_in, f
     u8 *rec;
     u8 *e;
     CollSegment seg;
-    Hit best;
+    CollClosestPoints best;
     Vec buf1;
-    Hit cur;
+    CollClosestPoints cur;
     f32 d;
 
     Seg_Init(&seg, a0_in, a1_in, unused5);
@@ -51,8 +43,8 @@ s32 Proj_FindTarget(void *a0_in, Vec *a1_in, void *a2_in, s32 *a3, Vec *t0_in, f
             }
             if (Actor_IsFlag1Clear(0, a2, rec, e) != 0) {
                 Seg_ClosestPoints(&cur, &seg, rec);
-                if (cur.flag != 0 && cur.d < d) {
-                    d = cur.d;
+                if (cur.hit != 0 && cur.a.w < d) {
+                    d = cur.a.w;
                     bi = i;
                     best = cur;
                 }

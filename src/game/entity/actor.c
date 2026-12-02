@@ -14,13 +14,6 @@
 #include "game/map_object.h"
 #include "game/entity.h"
 
-typedef struct {
-    u8 pad[0xC];
-    u8 lo : 4;
-    u8 hi : 4;
-    u8 t : 3;
-} Ev;
-
 typedef union {
     s32 raw[0x14];
     Rec10C v;
@@ -1091,9 +1084,9 @@ void Actor_UpdateAttachedColliders(Actor *arg0) {
 }
 
 void Actor_ProcessHitEvents(Actor *a) {
-    s8 *b;
+    ActorCtl *b;
     ActorBody *u;
-    Ev *ev;
+    CollMeshVertex *ev;
     MapObjArea *obj;
     MapPart *r1;
     MapObjEntry *r2;
@@ -1106,8 +1099,8 @@ void Actor_ProcessHitEvents(Actor *a) {
     u = a->body;
     b = &u->ctl;
     hit = 0;
-    ev = (Ev *)u->ctl.ground_hit.vertex;
-    pos = (CollHit *)(b + 0xD0);
+    ev = u->ctl.ground_hit.vertex;
+    pos = &b->ground_hit;
     Enemy_Set608(a, -1);
     if (map_areas[0]) {
         obj = *map_areas[0];
@@ -1130,16 +1123,16 @@ void Actor_ProcessHitEvents(Actor *a) {
         }
     }
     if (obj) {
-        (*(ActorBody **)(b + 0x10))->area = obj;
-        (*(ActorBody **)(b + 0x10))->floor_part = r1;
-        (*(ActorBody **)(b + 0x10))->floor_entry = r2;
-        (*(ActorBody **)(b + 0x10))->floor_state = hit;
+        b->base->area = obj;
+        b->base->floor_part = r1;
+        b->base->floor_entry = r2;
+        b->base->floor_state = hit;
         if (r2) {
-            (*(ActorBody **)(b + 0x10))->unk_110 = (*(ActorBody **)(b + 0x10))->unk_114;
-            (*(ActorBody **)(b + 0x10))->unk_114 = hit->unk_48;
+            b->base->unk_110 = b->base->unk_114;
+            b->base->unk_114 = hit->unk_48;
         } else {
-            (*(ActorBody **)(b + 0x10))->unk_110 = (*(ActorBody **)(b + 0x10))->unk_114;
-            (*(ActorBody **)(b + 0x10))->unk_114 = 0;
+            b->base->unk_110 = b->base->unk_114;
+            b->base->unk_114 = 0;
         }
     }
     Actor_UpdateFog(a, obj, r1, r2);
@@ -1170,9 +1163,9 @@ void Actor_ProcessHitEvents(Actor *a) {
         }
     }
     if (ev) {
-        switch (ev->t) {
+        switch (ev->unk_0D_0) {
         case 2:
-            Enemy_Set608(a, ev->lo);
+            Enemy_Set608(a, ev->type);
             break;
         case 3:
             break;
