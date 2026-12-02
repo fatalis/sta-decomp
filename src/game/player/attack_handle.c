@@ -14,7 +14,7 @@ void Attack_HandleSfxEvent(
         FxParticle *o, s32 id, FxEvent *e, Mtx *m, Actor *target, CollHit *hit, s32 part) {
     Vec pos;
     Mtx aimed;
-    s8 msg[0x100];
+    char msg[0x100];
     Mtx world;
     s32 i;
     s32 sfx_id;
@@ -31,7 +31,7 @@ void Attack_HandleSfxEvent(
                     sceVu0CopyVector(&pos, &o->pos);
                 }
 
-                o->sound = Snd_PlaySeAttached(e->se[i].id, e->se[i].volume, &o->prev_pos.x);
+                o->sound = Snd_PlaySeAttached(e->se[i].id, e->se[i].volume, &o->prev_pos);
             }
         }
 

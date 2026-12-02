@@ -9,7 +9,7 @@ by building; the example names point at the code.
 
 | code | compiler | flags |
 | --- | --- | --- |
-| the game (`src/game/`) | Metrowerks CodeWarrior mwccps2 3.0b52 (b38 and b50 give the same code on almost everything) | `-O4,p -relax_pointers -str readonly` |
+| the game (`src/game/`) | Metrowerks CodeWarrior mwccps2 3.0b52 (b38 and b50 give the same code on almost everything) | `-O4,p -str readonly` |
 | `src/game/ee/` (three modules) | ee-gcc 2.96-ee-001003-1 | `-O2 -G 8 -fno-strict-aliasing` |
 | `src/sce/` (Sony SDK 2.5) | ee-gcc 2.9-ee-991111-01 | `-O2 -G 0` |
 | `src/sce/libc`, `libm`, `libgcc` | ee-gcc 2.96-ee-001003-1 | `-O2 -G 0 -fno-builtin` |
@@ -91,8 +91,13 @@ cannot read).
 - **ee-gcc modules** are `-G 8`, so a scalar `extern` of an object in `.bss` may not link there;
   they reload a global pointer after every store through it (`-fno-strict-aliasing`).
 - **SDK prototypes are the SDK's own** (`include/sdk/`). A wrong parameter type there changes
-  the order of argument loads, and `-relax_pointers` means a wrong pointer argument no longer
-  fails to compile, so check call sites against the header.
+  the order of argument loads, so check call sites against the header.
+- **Vectors and matrices are `Vec` and `Mtx`**, which `game/libvu0.h` passes to libvu0. `Vec`
+  is 16-byte aligned, as `sceVu0FVECTOR` is, so a struct holding one is too; `Float4` is the
+  same four floats without that alignment, for the few places retail has them 4-aligned. A
+  `float[4]` stays an array only where a loop indexes it, and is cast at the libvu0 call. A
+  `sceVu0FVECTOR` parameter is spilled to a 16-byte aligned stack slot, so
+  `MapObj_TriggerBySwing` keeps retail's array parameters.
 
 ## Inline asm policy
 

@@ -365,7 +365,7 @@ void Player_UpdateArea(Actor *actor) {
     MapLightDef *light_def;
     f32 blend;
     UiColor color;
-    MtxF mtx;
+    Mtx mtx;
     Vec dir;
 
     ctl = &actor->body->ctl;
@@ -479,18 +479,18 @@ void Player_UpdateArea(Actor *actor) {
                 lights = &default_lights;
             }
 
-            sceVu0InterVector(player_lights.amb, lights->amb, player_lights.amb, 0.2f);
-            sceVu0InterVector(player_lights.dir[0], lights->dir[0], player_lights.dir[0], 0.2f);
-            sceVu0InterVector(player_lights.dir[1], lights->dir[1], player_lights.dir[1], 0.2f);
-            sceVu0InterVector(player_lights.dir[2], lights->dir[2], player_lights.dir[2], 0.2f);
-            sceVu0InterVector(player_lights.dir[3], lights->dir[3], player_lights.dir[3], 0.2f);
-            sceVu0InterVector(player_lights.col[0], lights->col[0], player_lights.col[0], 0.2f);
-            sceVu0InterVector(player_lights.col[1], lights->col[1], player_lights.col[1], 0.2f);
-            sceVu0InterVector(player_lights.col[2], lights->col[2], player_lights.col[2], 0.2f);
-            sceVu0InterVector(player_lights.col[3], lights->col[3], player_lights.col[3], 0.2f);
+            sceVu0InterVector(&player_lights.amb, &lights->amb, &player_lights.amb, 0.2f);
+            sceVu0InterVector(&player_lights.dir[0], &lights->dir[0], &player_lights.dir[0], 0.2f);
+            sceVu0InterVector(&player_lights.dir[1], &lights->dir[1], &player_lights.dir[1], 0.2f);
+            sceVu0InterVector(&player_lights.dir[2], &lights->dir[2], &player_lights.dir[2], 0.2f);
+            sceVu0InterVector(&player_lights.dir[3], &lights->dir[3], &player_lights.dir[3], 0.2f);
+            sceVu0InterVector(&player_lights.col[0], &lights->col[0], &player_lights.col[0], 0.2f);
+            sceVu0InterVector(&player_lights.col[1], &lights->col[1], &player_lights.col[1], 0.2f);
+            sceVu0InterVector(&player_lights.col[2], &lights->col[2], &player_lights.col[2], 0.2f);
+            sceVu0InterVector(&player_lights.col[3], &lights->col[3], &player_lights.col[3], 0.2f);
             sceVu0InterVector(
-                    player_lights.extra_col, lights->extra_col, player_lights.extra_col, 0.2f);
-            player_lights.extra_col[3] = 127.9f;
+                    &player_lights.extra_col, &lights->extra_col, &player_lights.extra_col, 0.2f);
+            player_lights.extra_col.w = 127.9f;
         }
     }
 
@@ -499,14 +499,14 @@ void Player_UpdateArea(Actor *actor) {
     }
 }
 
-static inline void Player_SplashInline(ActorCtl *ctl, CollHit *hit, MtxF *mtx) {
+static inline void Player_SplashInline(ActorCtl *ctl, CollHit *hit, Mtx *mtx) {
     FxInstance *sfx;
 
     if (!ctl->in_water && ctl->air_time > 10) {
         sfx = Sfx_Spawn(0x1DD, 0, 0, 0);
         if (sfx != 0) {
             sceVu0RotMatrixY(mtx, &mtx_identity, WRAP(ctl->body->rot.y));
-            sceVu0CopyVector((Vec *)mtx->m[3], hit->contact[0]);
+            sceVu0CopyVector(&mtx->m[3], &hit->contact[0]);
             Sfx_SetTransform(sfx, (Mtx *)mtx);
             Player_PlayLandingSe(0x10);
         }
@@ -523,7 +523,7 @@ s32 Player_CheckInWater(Actor *actor) {
     s32 i2;
     Vec seg[2];
     CollHit coll_hit;
-    MtxF mtx;
+    Mtx mtx;
 
     ctl = &actor->body->ctl;
     sceVu0CopyVector(&seg[0], &ctl->pos);
@@ -731,16 +731,16 @@ void PlayerProc_UpdateMove(Actor *actor) {
     body->ctl.on_ground = 0;
     ctl = &body->ctl;
     if (ctl->probe_hit.group_counts != 0 && ctl->ground_hit.group_counts != 0) {
-        sceVu0ScaleVector(&ground, ctl->probe_hit.contact[1], 100.0f);
-        sceVu0AddVector(&ground, &ground, ctl->probe_hit.contact[0]);
-        ground.y = ctl->ground_hit.contact[0][1];
+        sceVu0ScaleVector(&ground, &ctl->probe_hit.contact[1], 100.0f);
+        sceVu0AddVector(&ground, &ground, &ctl->probe_hit.contact[0]);
+        ground.y = ctl->ground_hit.contact[0].y;
         Player_StandOnInline(actor, ctl, &ground);
     } else if (ctl->ground_hit.group_counts != 0) {
-        sceVu0CopyVector(&ground, ctl->ground_hit.contact[0]);
+        sceVu0CopyVector(&ground, &ctl->ground_hit.contact[0]);
         Player_StandOnInline(actor, ctl, &ground);
     } else if (ctl->probe_hit.group_counts != 0) {
-        sceVu0ScaleVector(&ctl->pos, ctl->probe_hit.contact[1], 100.0f);
-        sceVu0AddVector(&ctl->pos, &ctl->pos, ctl->probe_hit.contact[0]);
+        sceVu0ScaleVector(&ctl->pos, &ctl->probe_hit.contact[1], 100.0f);
+        sceVu0AddVector(&ctl->pos, &ctl->pos, &ctl->probe_hit.contact[0]);
         ctl->pos.y -= 120.0f;
     }
 
@@ -1248,73 +1248,73 @@ s32 Player_TryPickup(Actor *actor) {
     return 0;
 }
 
-void Player_GetHandMatrix(f32 *out, Obj3D *obj, s32 flag, u32 frame) {
-    f32 item_mtx[4][4];
-    f32 view_inv[4][4];
-    f32 offset[4];
-    f32 scale[4];
+void Player_GetHandMatrix(Mtx *out, Obj3D *obj, s32 flag, u32 frame) {
+    Mtx item_mtx;
+    Mtx view_inv;
+    Vec offset;
+    Vec scale;
     f32 angle;
 
     angle = -12.0f * (PI * frame) / 180.0f;
-    sceVu0InversMatrix(view_inv, &view_matrix);
-    sceVu0CopyVector(offset, &vec_zero);
-    offset[2] = 180.0f;
-    offset[1] = 30.0f;
-    sceVu0ApplyMatrix(offset, view_inv, offset);
-    sceVu0AddVector(view_inv[3], view_inv[3], offset);
-    sceVu0CopyMatrix(item_mtx, &mtx_identity);
-    ItemObj_GetScale(obj, (Vec *)scale);
-    item_mtx[0][0] = scale[0];
-    item_mtx[1][1] = scale[1];
-    item_mtx[2][2] = scale[2];
-    sceVu0RotMatrixY(item_mtx, item_mtx, WRAP(angle));
-    view_inv[3][3] = 1.0f;
+    sceVu0InversMatrix(&view_inv, &view_matrix);
+    sceVu0CopyVector(&offset, &vec_zero);
+    offset.z = 180.0f;
+    offset.y = 30.0f;
+    sceVu0ApplyMatrix(&offset, &view_inv, &offset);
+    sceVu0AddVector(&view_inv.m[3], &view_inv.m[3], &offset);
+    sceVu0CopyMatrix(&item_mtx, &mtx_identity);
+    ItemObj_GetScale(obj, &scale);
+    item_mtx.m[0].x = scale.x;
+    item_mtx.m[1].y = scale.y;
+    item_mtx.m[2].z = scale.z;
+    sceVu0RotMatrixY(&item_mtx, &item_mtx, WRAP(angle));
+    view_inv.m[3].w = 1.0f;
     if (flag != 0) {
-        item_mtx[3][2] -= 150.0f;
-        item_mtx[3][0] += 70.0f;
-        item_mtx[3][1] += 150.0f;
+        item_mtx.m[3].z -= 150.0f;
+        item_mtx.m[3].x += 70.0f;
+        item_mtx.m[3].y += 150.0f;
     }
 
-    sceVu0MulMatrix(out, view_inv, item_mtx);
+    sceVu0MulMatrix(out, &view_inv, &item_mtx);
 }
 
-void Player_BlendHandMatrix(f32 (*out)[4], Obj3D *obj, s32 frame, s32 flag, f32 t) {
-    f32 mtx[4][4];
-    f32 from_pos[4];
-    f32 to_pos[4];
-    f32 from_rot[4];
-    f32 to_rot[4];
-    f32 scale[4];
-    f32 rot[4];
-    f32 pos[4];
+void Player_BlendHandMatrix(Mtx *out, Obj3D *obj, s32 frame, s32 flag, f32 t) {
+    Mtx mtx;
+    Vec from_pos;
+    Vec to_pos;
+    Vec from_rot;
+    Vec to_rot;
+    Vec scale;
+    Vec rot;
+    Vec pos;
 
     if (flag == 0) {
-        ItemObj_GetMatrix(obj, (Mtx *)mtx);
-        sceVu0CopyVector(from_pos, mtx[3]);
-        Mtx_ToQuat(from_rot, mtx);
-        Player_GetHandMatrix((f32 *)mtx, obj, 0, frame);
-        sceVu0CopyVector(to_pos, mtx[3]);
-        Mtx_ToQuat(to_rot, mtx);
-        sceVu0InterVector(pos, to_pos, from_pos, t);
-        pos[3] = 1.0f;
-        ItemObj_GetScale(obj, (Vec *)scale);
-        sceVu0CopyMatrix(mtx, &mtx_identity);
-        mtx[0][0] = scale[0];
-        mtx[1][1] = scale[1];
-        mtx[2][2] = scale[2];
-        Quat_Slerp((Vec *)rot, (Vec *)from_rot, (Vec *)to_rot, t);
-        Quat_ToMatrix((Mtx *)out, (Vec *)rot);
-        sceVu0MulMatrix(out, mtx, out);
-        sceVu0CopyVector(out[3], pos);
+        ItemObj_GetMatrix(obj, &mtx);
+        sceVu0CopyVector(&from_pos, &mtx.m[3]);
+        Mtx_ToQuat(&from_rot, &mtx);
+        Player_GetHandMatrix(&mtx, obj, 0, frame);
+        sceVu0CopyVector(&to_pos, &mtx.m[3]);
+        Mtx_ToQuat(&to_rot, &mtx);
+        sceVu0InterVector(&pos, &to_pos, &from_pos, t);
+        pos.w = 1.0f;
+        ItemObj_GetScale(obj, &scale);
+        sceVu0CopyMatrix(&mtx, &mtx_identity);
+        mtx.m[0].x = scale.x;
+        mtx.m[1].y = scale.y;
+        mtx.m[2].z = scale.z;
+        Quat_Slerp(&rot, &from_rot, &to_rot, t);
+        Quat_ToMatrix(out, &rot);
+        sceVu0MulMatrix(out, &mtx, out);
+        sceVu0CopyVector(&out->m[3], &pos);
     } else {
-        Player_GetHandMatrix((f32 *)mtx, obj, 0, frame);
-        sceVu0CopyVector(from_pos, mtx[3]);
-        Player_GetHandMatrix((f32 *)mtx, obj, 1, frame);
-        sceVu0CopyVector(to_pos, mtx[3]);
-        sceVu0InterVector(pos, to_pos, from_pos, t);
-        pos[3] = 1.0f;
-        sceVu0CopyMatrix(out, mtx);
-        sceVu0CopyVector(out[3], pos);
+        Player_GetHandMatrix(&mtx, obj, 0, frame);
+        sceVu0CopyVector(&from_pos, &mtx.m[3]);
+        Player_GetHandMatrix(&mtx, obj, 1, frame);
+        sceVu0CopyVector(&to_pos, &mtx.m[3]);
+        sceVu0InterVector(&pos, &to_pos, &from_pos, t);
+        pos.w = 1.0f;
+        sceVu0CopyMatrix(out, &mtx);
+        sceVu0CopyVector(&out->m[3], &pos);
     }
 }
 
@@ -1347,11 +1347,11 @@ go:
     if (frames != 0) {
         if (ctl->pickup_put_back) {
             q = 1.0f - frames / 15.0f;
-            Player_BlendHandMatrix((f32(*)[4])target, target, 0, 0, q * q);
+            Player_BlendHandMatrix((Mtx *)target, target, 0, 0, q * q);
         } else {
             q = frames / 15.0f;
             Player_BlendHandMatrix(
-                    (f32(*)[4])target, target, player_pickup_frames, 1, q * (2.0f - q));
+                    (Mtx *)target, target, player_pickup_frames, 1, q * (2.0f - q));
         }
 
         ctl->pickup_return = ctl->pickup_return + 1;
@@ -1394,7 +1394,7 @@ go:
     }
 
     q = ctl->pickup_reach / 15.0f;
-    Player_BlendHandMatrix((f32(*)[4])target, target, player_pickup_frames, 0, q * (2.0f - q));
+    Player_BlendHandMatrix((Mtx *)target, target, player_pickup_frames, 0, q * (2.0f - q));
     if (input->pressed & PAD_CIRCLE) {
         Inventory_Give(target->item_id);
         ctl->pickup_put_back = 0;
@@ -1538,8 +1538,8 @@ static void Player_HandleAction(Actor *actor, PlayerInput *input) {
 static s32 Player_CheckFrontWall(void) {
     CollHit coll_hit;
     CollSegment ray;
-    f32 bottom[4];
-    f32 top[4];
+    Vec bottom;
+    Vec top;
     s32 i;
     ActorCtl *ctl;
     MapObjArea ***area_it;
@@ -1550,16 +1550,16 @@ static s32 Player_CheckFrontWall(void) {
         return 0;
     }
 
-    sceVu0CopyVector(bottom, &ctl->body->m.m[2]);
-    bottom[1] = 0.0f;
-    sceVu0Normalize(bottom, bottom);
-    sceVu0ScaleVector(bottom, bottom, -125.0f);
-    sceVu0CopyVector(top, bottom);
-    bottom[1] -= 10.0f;
-    top[1] += 300.0f;
-    sceVu0AddVector(bottom, bottom, &ctl->body->m.m[3]);
-    sceVu0AddVector(top, top, &ctl->body->m.m[3]);
-    Seg_Init(&ray, (Vec *)bottom, (Vec *)top, 50.0f);
+    sceVu0CopyVector(&bottom, &ctl->body->m.m[2]);
+    bottom.y = 0.0f;
+    sceVu0Normalize(&bottom, &bottom);
+    sceVu0ScaleVector(&bottom, &bottom, -125.0f);
+    sceVu0CopyVector(&top, &bottom);
+    bottom.y -= 10.0f;
+    top.y += 300.0f;
+    sceVu0AddVector(&bottom, &bottom, &ctl->body->m.m[3]);
+    sceVu0AddVector(&top, &top, &ctl->body->m.m[3]);
+    Seg_Init(&ray, &bottom, &top, 50.0f);
     for (i = 0, area_it = map_areas; i < 2; i++, area_it++) {
         if (*area_it != 0 && **area_it != 0) {
             memset(&coll_hit, 0, sizeof(coll_hit));
@@ -1571,7 +1571,7 @@ static s32 Player_CheckFrontWall(void) {
                     player_climb_normal.y = coll_hit.vertex->normal.y;
                     player_climb_normal.z = coll_hit.vertex->normal.z;
                     player_climb_normal.w = 1.0f;
-                    sceVu0CopyVector(&player_climb_point, coll_hit.contact[0]);
+                    sceVu0CopyVector(&player_climb_point, &coll_hit.contact[0]);
                     ctl->climb_time = 1;
                     ctl->wall_climb = 1;
                     ctl->climb_off_time = 0;
@@ -1592,13 +1592,13 @@ static s32 Player_CheckLedge(void) {
     CollMeshVertex *unused;
     CollHit hit;
     Vec seg[2];
-    MtxF mtx;
+    Mtx mtx;
     Vec delta;
 
     ctl = Player_GetCtlInline();
     sceVu0RotMatrixX(&mtx, &mtx_identity, WRAP(ctl->fall_pitch + WRAP(ctl->body->prev_rot.x)));
     sceVu0RotMatrixY(&mtx, &mtx, WRAP(WRAP(PI + ctl->body->prev_rot.y)));
-    sceVu0CopyVector(&seg[1], (Vec *)mtx.m[2]);
+    sceVu0CopyVector(&seg[1], &mtx.m[2]);
     sceVu0ScaleVector(&seg[1], &seg[1], 650.0f);
     sceVu0AddVector(&seg[1], &seg[1], &ctl->body->pos);
     sceVu0CopyVector(&seg[0], &ctl->body->pos);
@@ -1622,20 +1622,20 @@ static s32 Player_CheckLedge(void) {
         seg[0].y = 0.0f;
         sceVu0Normalize(&seg[0], &seg[0]);
         if (sceVu0InnerProduct(&seg[1], &seg[0]) > 0.8f) {
-            if (hit.contact[0][1] < ctl->body->pos.y + 234.99998f) {
-                sceVu0SubVector(&delta, hit.contact[0], &ctl->body->pos);
+            if (hit.contact[0].y < ctl->body->pos.y + 234.99998f) {
+                sceVu0SubVector(&delta, &hit.contact[0], &ctl->body->pos);
                 if (!(sqrtf(sceVu0InnerProduct(&delta, &delta)) <= 200.0f)) {
                     return 0;
                 }
 
-                hit.contact[0][1] = ctl->body->pos.y - 20.0f;
+                hit.contact[0].y = ctl->body->pos.y - 20.0f;
             }
 
             ctl->climb_time = 1;
             ctl->wall_climb = 0;
             ctl->climb_off_time = 0;
             sceVu0CopyVector(&player_climb_normal, &seg[1]);
-            sceVu0CopyVector(&player_climb_point, hit.contact[0]);
+            sceVu0CopyVector(&player_climb_point, &hit.contact[0]);
 
             return 1;
         }
@@ -2774,36 +2774,36 @@ void PlayerProc_Collide(Actor *actor) {
     }
 
     if (ctl->probe_hit.group_counts) {
-        sceVu0ScaleVector(ctl->ground_ray.start, ctl->probe_hit.contact[1], 100.0f);
-        sceVu0AddVector(ctl->ground_ray.start, ctl->ground_ray.start, ctl->probe_hit.contact[0]);
-        ctl->ground_ray.start[3] = 1.0f;
-        sceVu0CopyVector(ctl->ground_ray.end, ctl->ground_ray.start);
-        ctl->ground_ray.start[1] = ctl->base->prev_pos.y;
-        ctl->ground_ray.start[1] = ctl->ground_ray.start[1] + 220.0f;
-        ctl->ground_ray.start[1] = ctl->ground_ray.start[1] - 80.0f;
-        ctl->ground_ray.end[1] = ctl->ground_ray.end[1] + 103.0f;
+        sceVu0ScaleVector(&ctl->ground_ray.start, &ctl->probe_hit.contact[1], 100.0f);
+        sceVu0AddVector(&ctl->ground_ray.start, &ctl->ground_ray.start, &ctl->probe_hit.contact[0]);
+        ctl->ground_ray.start.w = 1.0f;
+        sceVu0CopyVector(&ctl->ground_ray.end, &ctl->ground_ray.start);
+        ctl->ground_ray.start.y = ctl->base->prev_pos.y;
+        ctl->ground_ray.start.y = ctl->ground_ray.start.y + 220.0f;
+        ctl->ground_ray.start.y = ctl->ground_ray.start.y - 80.0f;
+        ctl->ground_ray.end.y = ctl->ground_ray.end.y + 103.0f;
     } else {
-        sceVu0CopyVector(ctl->ground_ray.start, &ctl->pos);
-        ctl->ground_ray.start[3] = 1.0f;
-        sceVu0CopyVector(ctl->ground_ray.end, &ctl->pos);
-        ctl->ground_ray.end[3] = 1.0f;
-        ctl->ground_ray.start[1] = ctl->base->prev_pos.y;
-        ctl->ground_ray.start[1] = ctl->ground_ray.start[1] + 220.0f;
-        ctl->ground_ray.start[1] = ctl->ground_ray.start[1] - 80.0f;
-        ctl->ground_ray.end[1] = ctl->ground_ray.end[1] + 223.0f;
+        sceVu0CopyVector(&ctl->ground_ray.start, &ctl->pos);
+        ctl->ground_ray.start.w = 1.0f;
+        sceVu0CopyVector(&ctl->ground_ray.end, &ctl->pos);
+        ctl->ground_ray.end.w = 1.0f;
+        ctl->ground_ray.start.y = ctl->base->prev_pos.y;
+        ctl->ground_ray.start.y = ctl->ground_ray.start.y + 220.0f;
+        ctl->ground_ray.start.y = ctl->ground_ray.start.y - 80.0f;
+        ctl->ground_ray.end.y = ctl->ground_ray.end.y + 223.0f;
     }
 
     memset(&ctl->ground_hit, 0, sizeof(ctl->ground_hit));
     for (i3 = 0, q3 = map_areas; i3 < 2; i3++, q3++) {
         if (*q3 != 0 && **q3 != 0) {
-            MapColl_CapsuleCastAll(**q3, &ctl->ground_hit, (Vec *)ctl->ground_ray.start, 4, 0);
+            MapColl_CapsuleCastAll(**q3, &ctl->ground_hit, (Vec *)&ctl->ground_ray.start, 4, 0);
         }
     }
 
     for (i4 = 0, q4 = map_areas; i4 < 2; i4++, q4++) {
         if (*q4 != 0 && (n4 = **q4) != 0) {
             for (j4 = 0; j4 < n4->entry_count; j4++) {
-                MapColl_CapsuleCast(n4, &ctl->ground_hit, (Vec *)ctl->ground_ray.start, j4, 4, 0);
+                MapColl_CapsuleCast(n4, &ctl->ground_hit, (Vec *)&ctl->ground_ray.start, j4, 4, 0);
             }
         }
     }
@@ -2924,7 +2924,7 @@ void PlayerProc_Animate(Actor *actor, f32 dt) {
 
     sceVu0MulMatrix(&ctl->frame->bones[2].base, &pitch_mtx, &ctl->frame->bones[2].base);
     sceVu0MulMatrix(&ctl->frame->bones[2].base, &bob_mtx, &ctl->frame->bones[2].base);
-    sceVu0CopyMatrix(&ctl->frame->bones[1].base, &ctl->body->m.m[0]);
+    sceVu0CopyMatrix(&ctl->frame->bones[1].base, &ctl->body->m);
     Mdl_UpdateBoneMatricesCur(ctl->inst, &mtx_identity);
     if (ItemType_GetRangedKind(ctl->weapon_type)) {
         if (ItemType_IsBow(ctl->weapon_type)) {
@@ -2961,7 +2961,7 @@ void Player_UpdateArmBones(Actor *actor) {
     Obj3D *obj;
     MdlInst **mdl;
     s32 zero;
-    f32 mirror[16];
+    Mtx mirror;
 
     ctl = &actor->body->ctl;
     obj = actor->body->ctl.weapon_r_obj;
@@ -2977,9 +2977,9 @@ void Player_UpdateArmBones(Actor *actor) {
     obj = ctl->weapon_l_obj;
     if (obj != NULL) {
         if (ctl->weapon_type == WEAPON_PISTOL || ctl->weapon_type == WEAPON_FLINTLOCK) {
-            sceVu0CopyMatrix(mirror, &mtx_identity);
-            mirror[0] = -1.0f;
-            sceVu0MulMatrix(&obj->m, &ctl->frame->bones[30].m, mirror);
+            sceVu0CopyMatrix(&mirror, &mtx_identity);
+            mirror.m[0].x = -1.0f;
+            sceVu0MulMatrix(&obj->m, &ctl->frame->bones[30].m, &mirror);
         } else {
             sceVu0CopyMatrix(&obj->m, &ctl->frame->bones[30].m);
         }
@@ -3759,8 +3759,8 @@ void Player_InitAttack(Attack *attack) {
 
 s32 Player_GetWeaponSegment(CollSegment *out) {
     CollSegment seg;
-    f32 start[4];
-    f32 end[4];
+    Vec start;
+    Vec end;
     ActorCtl *ctl;
     Obj3D *obj;
     s8 *caps;
@@ -3787,10 +3787,10 @@ s32 Player_GetWeaponSegment(CollSegment *out) {
     if (obj != NULL && obj->mdl != NULL) {
         caps = obj->caps;
         if (caps != NULL) {
-            sceVu0CopyVector(start, (Vec *)caps);
-            sceVu0CopyVector(end, (Vec *)(caps + 0x10));
-            Seg_Init(&seg, (Vec *)end, (Vec *)start, start[3]);
-            radius_ptr = &seg.d[3];
+            sceVu0CopyVector(&start, (Vec *)caps);
+            sceVu0CopyVector(&end, (Vec *)(caps + 0x10));
+            Seg_Init(&seg, &end, &start, start.w);
+            radius_ptr = &seg.d.w;
             radius = *radius_ptr;
             ctl = Player_GetCtlInline();
             if (ctl != NULL) {
@@ -4035,7 +4035,7 @@ s32 Player_RollStatusEffect(u32 *inflict) {
     s32 inflicted;
     PlayerData *pd;
     u32 *status;
-    u32 *immunity;
+    s32 *immunity;
     s32 i;
     u32 level;
     f32 frames;
@@ -4210,7 +4210,7 @@ void Camera_StartShake(f32 amp_x, f32 amp_y, f32 decay, f32 frames) {
 
 void Camera_Update(Mtx *view) {
     ActorCtl *ctl;
-    MtxF rot;
+    Mtx rot;
     Vec eye;
     Vec shake;
 
@@ -4237,7 +4237,7 @@ void Camera_Update(Mtx *view) {
     shake.z = 0.0f;
     sceVu0ApplyMatrix(&shake, &rot, &shake);
     sceVu0AddVector(&eye, &eye, &shake);
-    sceVu0CameraMatrix(view, &eye, (Vec *)rot.m[2], (Vec *)rot.m[1]);
+    sceVu0CameraMatrix(view, &eye, &rot.m[2], &rot.m[1]);
     if (ItemType_IsSniperRifle(ctl->weapon_type)) {
         game_settings.fov = 75.0f * (1.0f - -0.6f * (ctl->scope_zoom / -0.17453294f));
     } else {
@@ -4333,7 +4333,7 @@ void Player_GetHeadPos(Vec *out) {
     }
 
     if (ctl != NULL) {
-        sceVu0CopyVector(out, (&ctl->pos.x));
+        sceVu0CopyVector(out, &ctl->pos);
     }
 }
 
@@ -4372,7 +4372,7 @@ void Player_SetStartPos(Vec *pos, Vec *rot) {
     }
 
     if (ctl != NULL) {
-        sceVu0CopyVector(&ctl->body->pos.x, pos);
+        sceVu0CopyVector(&ctl->body->pos, pos);
         sceVu0CopyVector(&ctl->body->prev_pos, pos);
         sceVu0CopyVector(&ctl->body->rot, rot);
         sceVu0CopyVector(&ctl->body->prev_rot, rot);

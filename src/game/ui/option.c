@@ -1332,8 +1332,8 @@ static void Option_DrawSliderValue(UiSpriteDraw *spr, u32 mode, s32 value) {
     UiColor color;
     Mtx2 xform;
     Float4 saved_uv;
-    Vec saved_rect;
-    s8 buf[0x400];
+    Float4 saved_rect;
+    char buf[0x400];
     f32 fill;
 
     xform = option_slider_identity;
@@ -1352,12 +1352,12 @@ static void Option_DrawSliderValue(UiSpriteDraw *spr, u32 mode, s32 value) {
         xform.x = spr->x;
         xform.y = spr->y;
         saved_uv = spr->uv;
-        saved_rect = spr->rect.v;
+        saved_rect = spr->rect.f4;
         spr->uv.v[2] = spr->uv.v[2] * fill;
-        spr->rect.f[2] = saved_rect.x + fill * (saved_rect.z - saved_rect.x);
+        spr->rect.f[2] = saved_rect.v[0] + fill * (saved_rect.v[2] - saved_rect.v[0]);
         Ui_DrawSprite(spr->tex, spr->rect.f, spr->uv.v, &color, &xform, 0);
         spr->uv = saved_uv;
-        spr->rect.v = saved_rect;
+        spr->rect.f4 = saved_rect;
         Text_DrawGlyphs(0);
         Ui_FlushSprites();
         GsPkt_BeginAD();

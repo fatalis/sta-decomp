@@ -74,7 +74,7 @@ void Actor_Animate(Actor *actor, f32 dt) {
     sceVu0CopyVector(&ctl->body->prev_root_pos, &ctl->frame->bones[1].base.m[3]);
     sceVu0CopyMatrix(&ctl->frame->bones[1].base, &ctl->body->m);
     Actor_UpdateBones(actor);
-    sceVu0ApplyMatrix(&ctl->root_motion, &ctl->orient.m[0], &root_delta);
+    sceVu0ApplyMatrix(&ctl->root_motion, &ctl->orient, &root_delta);
     sceVu0AddVector(&ctl->pos, &ctl->pos, &ctl->root_motion);
 }
 

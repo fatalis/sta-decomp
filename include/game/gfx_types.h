@@ -21,14 +21,14 @@ typedef struct {
 /* A glow's position and colour as the VU1 program reads them, one copy per frame buffer
  * (Glow_UploadList). */
 typedef struct {
-    sceVu0FVECTOR pos; /* w: -1 / radius^2 */
-    sceVu0FVECTOR color; /* w: the height, -1 while off */
+    Vec pos; /* w: -1 / radius^2 */
+    Vec color; /* w: the height, -1 while off */
 } GlowRegs;
 
 /* A glow: a sphere of light the models near it are lit by (Glow_Add, Glow_FindNear). */
 typedef struct {
     GlowRegs regs[2];
-    sceVu0FVECTOR pos; /* w: -1 / radius^2 */
+    Vec pos; /* w: -1 / radius^2 */
     union {
         s32 flags;
         struct {

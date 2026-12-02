@@ -8,7 +8,7 @@ const char map_se_path_fmt[0x10] = "se/m%3.03ds.mse\000";
 MapSeLoad map_se_load_state;
 
 static void MapSe_LoadTask(void) {
-    s8 path[256];
+    char path[256];
     s32 rest;
     s32 qwords;
     s32 size;

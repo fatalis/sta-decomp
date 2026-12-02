@@ -20,7 +20,7 @@ typedef struct {
 
 /* Declared top down: CodeWarrior emits .bss in reverse. */
 SndEmitter snd_emitters[0x40];
-f32 snd_inv_view_matrix[0x10];
+Mtx snd_inv_view_matrix;
 s32 snd_next_channel;
 StrmState strm_state;
 s32 sound_emitter_unused;
@@ -148,7 +148,7 @@ void SndEmit_Update(void) {
     }
 
     if ((*(u8 *)&snd_emit_enabled) != 0) {
-        sceVu0InversMatrix(snd_inv_view_matrix, &frame_view);
+        sceVu0InversMatrix(&snd_inv_view_matrix, &frame_view);
         count = 0x40;
         emitter = snd_emitters;
         while (count--) {
@@ -173,9 +173,9 @@ void SndEmit_OffsetPositions(Vec *offset) {
 
     while (count--) {
         if (emitter->active) {
-            sceVu0AddVector(emitter->pos, emitter->pos, offset);
+            sceVu0AddVector(&emitter->pos, &emitter->pos, offset);
             if (emitter->type == 1) {
-                sceVu0AddVector(emitter->dir, emitter->dir, offset);
+                sceVu0AddVector(&emitter->dir, &emitter->dir, offset);
             }
         }
 
@@ -248,22 +248,22 @@ void SndEmit_SpawnFromMap(MapObjArea *area) {
 
         emitter->sound_id = src->sound_id;
         emitter->ch = -1;
-        emitter->radius = src->pos[3];
+        emitter->radius = src->pos.w;
         if (src->type == 2 || src->type == 3) {
             emitter->sound_id2 = src->sound_id2;
             emitter->ch2 = -1;
         } else {
             emitter->dir_power = src->dir_power;
-            emitter->ch_falloff = src->dir[3];
+            emitter->ch_falloff = src->dir.w;
         }
 
         emitter->falloff = src->falloff;
         emitter->volume = src->volume;
-        sceVu0CopyVector(emitter->pos, src->pos);
-        sceVu0AddVector(emitter->pos, emitter->pos, &area->offset);
-        sceVu0CopyVector(emitter->dir, src->dir);
-        emitter->pos[3] = 1.0f;
-        emitter->dir[3] = 1.0f;
+        sceVu0CopyVector(&emitter->pos, &src->pos);
+        sceVu0AddVector(&emitter->pos, &emitter->pos, &area->offset);
+        sceVu0CopyVector(&emitter->dir, &src->dir);
+        emitter->pos.w = 1.0f;
+        emitter->dir.w = 1.0f;
         emitter->type = src->type;
         emitter->use_box = src->use_box;
         emitter->box[0] = 0.5f * src->size[0];
@@ -287,16 +287,16 @@ void SndEmit_Init(void) {
         emitter->volume = 0;
         emitter->active = 0;
         emitter->type = 0;
-        sceVu0CopyVector(emitter->pos, &vec_origin);
-        sceVu0CopyVector(emitter->dir, &vec_origin);
+        sceVu0CopyVector(&emitter->pos, &vec_origin);
+        sceVu0CopyVector(&emitter->dir, &vec_origin);
         emitter++;
     }
 }
 
 static void SndEmit_Update3D(SndEmitter *emitter) {
-    f32 rel[4];
-    f32 listener[4];
-    f32 outside[4];
+    Vec rel;
+    Vec listener;
+    Vec outside;
     s32 inside;
     s16 vol;
     f32 dist;
@@ -305,19 +305,19 @@ static void SndEmit_Update3D(SndEmitter *emitter) {
     f32 unused;
     f32 box_dist;
 
-    sceVu0ApplyMatrix(rel, &frame_view, emitter->pos);
+    sceVu0ApplyMatrix(&rel, &frame_view, &emitter->pos);
     if (emitter->use_box == 0) {
-        dist = sceVu0InnerProduct(rel, rel);
+        dist = sceVu0InnerProduct(&rel, &rel);
         factor = emitter->radius + emitter->falloff;
         inside = dist < factor * factor;
     } else {
-        sceVu0ApplyMatrix(listener, snd_inv_view_matrix, &vec_origin);
-        rel[0] = fabsf(emitter->pos[0] - listener[0]);
-        rel[1] = fabsf(emitter->pos[1] - listener[1]);
-        rel[2] = fabsf(emitter->pos[2] - listener[2]);
-        if (rel[0] <= emitter->box[0] + emitter->falloff &&
-                rel[1] <= emitter->box[1] + emitter->falloff &&
-                rel[2] <= emitter->box[2] + emitter->falloff) {
+        sceVu0ApplyMatrix(&listener, &snd_inv_view_matrix, &vec_origin);
+        rel.x = fabsf(emitter->pos.x - listener.x);
+        rel.y = fabsf(emitter->pos.y - listener.y);
+        rel.z = fabsf(emitter->pos.z - listener.z);
+        if (rel.x <= emitter->box[0] + emitter->falloff &&
+                rel.y <= emitter->box[1] + emitter->falloff &&
+                rel.z <= emitter->box[2] + emitter->falloff) {
             inside = 1;
         } else {
             inside = 0;
@@ -327,7 +327,7 @@ static void SndEmit_Update3D(SndEmitter *emitter) {
     if (emitter->type == 3) {
         if (emitter->use_box == 0) {
             if (inside) {
-                dist = sqrtf(sceVu0InnerProduct(rel, rel));
+                dist = sqrtf(sceVu0InnerProduct(&rel, &rel));
                 excess = emitter->radius;
                 if (!(dist <= excess)) {
                     excess = dist - excess;
@@ -343,11 +343,11 @@ static void SndEmit_Update3D(SndEmitter *emitter) {
             }
         } else {
             if (inside) {
-                outside[0] = rel[0] > emitter->box[0] ? rel[0] - emitter->box[0] : 0.0f;
-                outside[1] = rel[1] > emitter->box[1] ? rel[1] - emitter->box[1] : 0.0f;
-                outside[2] = rel[2] > emitter->box[2] ? rel[2] - emitter->box[2] : 0.0f;
-                outside[3] = 1.0f;
-                box_dist = sqrtf(sceVu0InnerProduct(outside, outside));
+                outside.x = rel.x > emitter->box[0] ? rel.x - emitter->box[0] : 0.0f;
+                outside.y = rel.y > emitter->box[1] ? rel.y - emitter->box[1] : 0.0f;
+                outside.z = rel.z > emitter->box[2] ? rel.z - emitter->box[2] : 0.0f;
+                outside.w = 1.0f;
+                box_dist = sqrtf(sceVu0InnerProduct(&outside, &outside));
                 if (!(emitter->falloff <= box_dist)) {
                     if (!(emitter->falloff <= 0.0f)) {
                         expf(-4.84418678f / emitter->falloff * box_dist);
@@ -407,12 +407,12 @@ static void SndEmit_Update3D(SndEmitter *emitter) {
 }
 
 static void SndEmit_UpdateAmbientRandom(SndEmitter *emitter) {
-    f32 rel[4];
+    Vec rel;
     f32 a;
 
     if (emitter->ch == -1) {
-        sceVu0ApplyMatrix(rel, &frame_view, emitter->pos);
-        a = sceVu0InnerProduct(rel, rel);
+        sceVu0ApplyMatrix(&rel, &frame_view, &emitter->pos);
+        a = sceVu0InnerProduct(&rel, &rel);
         if (a < emitter->radius * emitter->radius) {
             if (!(emitter->falloff <=
                         RAND16_UNIT * (f32)((u32)Rand_Next() & 0xFFFF) +
@@ -420,12 +420,12 @@ static void SndEmit_UpdateAmbientRandom(SndEmitter *emitter) {
                                         (RAND16_UNIT * (f32)((u32)Rand_Next() & 0xFFFF) -
                                                 0.5f))) {
                 a = 6.283184f * (RAND16_UNIT * (f32)((u32)Rand_Next() & 0xFFFF) - 0.5f);
-                emitter->dir[0] = emitter->dir_power * cosf(a);
-                emitter->dir[1] = emitter->pos[1];
-                emitter->dir[2] = emitter->dir_power * sinf(a);
-                emitter->dir[3] = 1.0f;
-                sceVu0ApplyMatrix(emitter->dir, snd_inv_view_matrix, emitter->dir);
-                emitter->ch = Snd_PlaySeAttached(emitter->sound_id, emitter->volume, emitter->dir);
+                emitter->dir.x = emitter->dir_power * cosf(a);
+                emitter->dir.y = emitter->pos.y;
+                emitter->dir.z = emitter->dir_power * sinf(a);
+                emitter->dir.w = 1.0f;
+                sceVu0ApplyMatrix(&emitter->dir, &snd_inv_view_matrix, &emitter->dir);
+                emitter->ch = Snd_PlaySeAttached(emitter->sound_id, emitter->volume, &emitter->dir);
             }
         }
     } else if (SndCh_IsPlaying(emitter->ch) == 0) {
@@ -434,30 +434,30 @@ static void SndEmit_UpdateAmbientRandom(SndEmitter *emitter) {
 }
 
 static void SndEmit_UpdateLooping(SndEmitter *emitter) {
-    f32 rel[4];
+    Vec rel;
     f32 radii[2];
     f32 dist_sq;
 
     if (emitter->ch != -1) {
-        sceVu0ApplyMatrix(rel, &frame_view, emitter->pos);
-        dist_sq = sceVu0InnerProduct(rel, rel);
+        sceVu0ApplyMatrix(&rel, &frame_view, &emitter->pos);
+        dist_sq = sceVu0InnerProduct(&rel, &rel);
         if (!(dist_sq <=
                     (emitter->radius + emitter->falloff) * (emitter->radius + emitter->falloff))) {
             SndCh_StopNow(emitter->ch);
             emitter->ch = -1;
         }
     } else {
-        sceVu0ApplyMatrix(rel, &frame_view, emitter->pos);
-        dist_sq = sceVu0InnerProduct(rel, rel);
+        sceVu0ApplyMatrix(&rel, &frame_view, &emitter->pos);
+        dist_sq = sceVu0InnerProduct(&rel, &rel);
         if (dist_sq < (emitter->radius + emitter->falloff) * (emitter->radius + emitter->falloff)) {
-            emitter->ch = Snd_PlaySeAttached(emitter->sound_id, emitter->volume, emitter->pos);
+            emitter->ch = Snd_PlaySeAttached(emitter->sound_id, emitter->volume, &emitter->pos);
             if (emitter->ch != -1) {
                 SndCh_SetFalloff(emitter->ch, emitter->ch_falloff);
                 SndCh_SetDirPower(emitter->ch, emitter->dir_power);
                 radii[0] = emitter->radius;
                 radii[1] = emitter->falloff;
                 SndCh_SetRadius(emitter->ch, radii);
-                SndCh_SetDir(emitter->ch, (Vec *)emitter->dir);
+                SndCh_SetDir(emitter->ch, &emitter->dir);
             }
         }
     }
@@ -529,7 +529,7 @@ void Strm_Update(void) {
 s32 Strm_PlayFile(const char *path, s32 mode, s32 loop) {
     s32 tries = 0;
     s32 file[12];
-    u8 name[0x100];
+    char name[0x100];
 
     if (strm_state.playing) {
         return -1;
@@ -869,7 +869,7 @@ s32 SndCh_SetFalloff(s32 ch_id, f32 value) {
     return 0;
 }
 
-s32 SndCh_SetPositionStatic(s32 ch_id, f32 *pos) {
+s32 SndCh_SetPositionStatic(s32 ch_id, Vec *pos) {
     SndCh *ch = SndCh_Get(ch_id);
 
     if (ch == NULL) {
@@ -944,7 +944,7 @@ s32 Snd_PlaySeAtHandle(u32 id, s32 volume, void *handle, s32 offset) {
     return Snd_StartRequest();
 }
 
-s32 Snd_PlaySeAttached(u32 id, s32 volume, f32 *pos) {
+s32 Snd_PlaySeAttached(u32 id, s32 volume, Vec *pos) {
     snd_request->sound_id = id;
     snd_request->attach_pos = pos;
     snd_request->pos_base = NULL;

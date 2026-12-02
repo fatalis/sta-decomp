@@ -423,40 +423,40 @@ void Draw_CapsuleWire(void *mtx, u32 col, f32 length) {
 }
 
 void Draw_DebugCapsule(DrawCapsule *cap) {
-    sceVu0FMATRIX scale_mtx;
-    sceVu0FMATRIX basis;
-    sceVu0FMATRIX clip;
-    sceVu0FMATRIX world;
+    Mtx scale_mtx;
+    Mtx basis;
+    Mtx clip;
+    Mtx world;
 
-    sceVu0UnitMatrix(scale_mtx);
-    scale_mtx[0][0] = cap->pos.w;
-    scale_mtx[1][1] = cap->pos.w;
-    scale_mtx[2][2] = cap->pos.w;
-    sceVu0UnitMatrix(basis);
-    basis[0][0] = 1.0f;
-    basis[1][1] = 1.0f;
-    basis[2][2] = 1.0f;
-    sceVu0CopyVector(basis[2], &cap->dir);
-    basis[2][3] = 0.0f;
-    sceVu0CopyVector(basis[1], &axis_y);
-    sceVu0OuterProduct(basis[0], basis[1], basis[2]);
-    if (sqrtf(sceVu0InnerProduct(basis[0], basis[0])) < 1e-5f) {
-        sceVu0CopyVector(basis[0], &axis_x);
+    sceVu0UnitMatrix(&scale_mtx);
+    scale_mtx.m[0].x = cap->pos.w;
+    scale_mtx.m[1].y = cap->pos.w;
+    scale_mtx.m[2].z = cap->pos.w;
+    sceVu0UnitMatrix(&basis);
+    basis.m[0].x = 1.0f;
+    basis.m[1].y = 1.0f;
+    basis.m[2].z = 1.0f;
+    sceVu0CopyVector(&basis.m[2], &cap->dir);
+    basis.m[2].w = 0.0f;
+    sceVu0CopyVector(&basis.m[1], &axis_y);
+    sceVu0OuterProduct(&basis.m[0], &basis.m[1], &basis.m[2]);
+    if (sqrtf(sceVu0InnerProduct(&basis.m[0], &basis.m[0])) < 1e-5f) {
+        sceVu0CopyVector(&basis.m[0], &axis_x);
     } else {
-        sceVu0Normalize(basis[0], basis[0]);
+        sceVu0Normalize(&basis.m[0], &basis.m[0]);
     }
 
-    sceVu0OuterProduct(basis[1], basis[2], basis[0]);
-    if (sqrtf(sceVu0InnerProduct(basis[1], basis[1])) < 1e-5f) {
-        sceVu0CopyVector(basis[0], &axis_y);
+    sceVu0OuterProduct(&basis.m[1], &basis.m[2], &basis.m[0]);
+    if (sqrtf(sceVu0InnerProduct(&basis.m[1], &basis.m[1])) < 1e-5f) {
+        sceVu0CopyVector(&basis.m[0], &axis_y);
     } else {
-        sceVu0Normalize(basis[1], basis[1]);
+        sceVu0Normalize(&basis.m[1], &basis.m[1]);
     }
 
-    sceVu0MulMatrix(scale_mtx, scale_mtx, basis);
-    sceVu0CopyVector(scale_mtx[3], &cap->pos);
-    scale_mtx[3][3] = 1.0f;
-    sceVu0MulMatrix(world, &cap->m, scale_mtx);
-    sceVu0MulMatrix(clip, (Mtx *)frame_world_screen, world);
-    Draw_CapsuleWire(clip, cap->col, cap->dir.w / cap->pos.w);
+    sceVu0MulMatrix(&scale_mtx, &scale_mtx, &basis);
+    sceVu0CopyVector(&scale_mtx.m[3], &cap->pos);
+    scale_mtx.m[3].w = 1.0f;
+    sceVu0MulMatrix(&world, &cap->m, &scale_mtx);
+    sceVu0MulMatrix(&clip, (Mtx *)frame_world_screen, &world);
+    Draw_CapsuleWire(&clip, cap->col, cap->dir.w / cap->pos.w);
 }

@@ -239,10 +239,10 @@ typedef struct {
 /* The light set Mdl_UploadLights sends with a model: an ambient colour, four directional lights
  * and their colours. Each frame carries a copy (the area's, or default_lights). */
 typedef struct MdlLights {
-    sceVu0FVECTOR amb;
-    f32 dir[4][4];
-    f32 col[4][4];
-    f32 extra_col[4]; /* a fifth colour with no direction; scaled and blended with col[] */
+    Vec amb;
+    Vec dir[4];
+    Vec col[4];
+    Vec extra_col; /* a fifth colour with no direction; scaled and blended with col[] */
 } MdlLights;
 
 extern MdlLights default_lights;

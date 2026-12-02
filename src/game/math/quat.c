@@ -40,7 +40,7 @@ static inline f32 hs(f32 *d, f32 x) {
     return 1.0f / (4.0f * *d);
 }
 
-void Mtx_ToQuat(f32 *out, f32 (*mtx)[4]) {
+void Mtx_ToQuat(Vec *out, Mtx *mtx) {
     f32 m[4][4];
     f32 q[4];
     f32 trace;
@@ -49,10 +49,10 @@ void Mtx_ToQuat(f32 *out, f32 (*mtx)[4]) {
     s32 j;
     s32 k;
 
-    sceVu0Normalize(m[0], mtx[0]);
-    sceVu0Normalize(m[1], mtx[1]);
-    sceVu0Normalize(m[2], mtx[2]);
-    sceVu0CopyVector(m[3], &vec_zero);
+    sceVu0Normalize((Vec *)m[0], &mtx->m[0]);
+    sceVu0Normalize((Vec *)m[1], &mtx->m[1]);
+    sceVu0Normalize((Vec *)m[2], &mtx->m[2]);
+    sceVu0CopyVector((Vec *)m[3], &vec_zero);
     m[3][3] = 1.0f;
     trace = m[0][0] + m[1][1] + m[2][2] + 1.0f;
     if (!(trace < 1.0f)) {
@@ -83,7 +83,7 @@ void Mtx_ToQuat(f32 *out, f32 (*mtx)[4]) {
         q[3] = f * (m[j][k] - m[k][j]);
     }
 
-    sceVu0CopyVector(out, q);
+    sceVu0CopyVector(out, (Vec *)q);
 }
 
 void Quat_FromAxisAngle(Vec *q, Vec *axis, f32 angle) {

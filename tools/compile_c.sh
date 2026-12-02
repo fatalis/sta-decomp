@@ -28,9 +28,7 @@
 # overrides the CodeWarrior build (a directory under tools/cc/) for every
 # unit, GAME_CFLAGS the flags.
 #
-# "-relax_pointers" (CodeWarrior's relaxed pointer type rules: the game hands
-# its own vector and string types to the SDK's prototypes) and
-# "-str readonly" (literals in .rodata, as retail has them) go to every
+# "-str readonly" (literals in .rodata, as retail has them) goes to every
 # CodeWarrior unit.
 #
 # mwccps2 carries state from one source file to the next of a run (the
@@ -130,12 +128,12 @@ case "${SRC}" in
                 NAMES="${NAMES}$(basename "${P%.c}") "; PSRCS="${PSRCS} ${P}"
             done
             MWCIncludes="${ROOT}/include" "${WIBO}" "${MWCC_DIR}/mwccps2.exe" -c -nostdinc \
-                ${GAME_CFLAGS:-${UNIT_CFLAGS:--O4,p}} -relax_pointers -relax_pointers -str readonly ${INCS} -o "${PDIR}/" ${PSRCS} "${SRC}"
+                ${GAME_CFLAGS:-${UNIT_CFLAGS:--O4,p}} -str readonly ${INCS} -o "${PDIR}/" ${PSRCS} "${SRC}"
             mv -f "${PDIR}/$(basename "${SRC%.c}").o" "${OUT}"
             rm -rf "${PDIR}"
         else
             MWCIncludes="${ROOT}/include" "${WIBO}" "${MWCC_DIR}/mwccps2.exe" -c -nostdinc \
-                ${GAME_CFLAGS:-${UNIT_CFLAGS:--O4,p}} -relax_pointers -relax_pointers -str readonly ${INCS} -o "${OUT}" "${SRC}"
+                ${GAME_CFLAGS:-${UNIT_CFLAGS:--O4,p}} -str readonly ${INCS} -o "${OUT}" "${SRC}"
         fi
         # tools/mwfix.py retypes the .mwcats section, which ld 2.10 cannot read
         python3 "${ROOT}/tools/mwfix.py" "${OUT}"

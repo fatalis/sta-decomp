@@ -406,7 +406,7 @@ static void Map_UpdateSfxVisibility(MapObjArea *area) {
     s32 slot_off;
     s32 group_idx;
     MapObjArea *player_area;
-    s32 *masks;
+    u32 *masks;
     s16 group;
 
     player_mask = 0;

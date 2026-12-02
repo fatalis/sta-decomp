@@ -89,7 +89,7 @@ void Proj_AttachToBone(FxParticle *fx, f32 dt) {
 
     owner = Proj_GetOwnerInline(fx);
     if (owner && Actor_GetBoneWorldMatrix(owner, bone, &fx->m)) {
-        sceVu0CopyVector(&v, &fx->inst->nodes[fx->node].sample.v[0].x);
+        sceVu0CopyVector(&v, (Vec *)&fx->inst->nodes[fx->node].sample.v[0].x);
         v.w = 1.0f;
         sceVu0ApplyMatrix((Vec *)fx, &fx->m, &v);
         sceVu0CopyVector(&fx->m.m[3], &vec_origin);
@@ -180,11 +180,11 @@ void Proj_UpdateHoming(FxParticle *fx, f32 dt) {
     FxProcState new_state;
     FxProcState cur_state;
     Vec offset;
-    MtxF rot;
+    Mtx rot;
     Vec hit_pos;
     Vec ray_end;
     Vec beam_end;
-    MtxF hit_mtx;
+    Mtx hit_mtx;
     s32 has_player;
     f32 wrap;
     f32 max_turn;
@@ -202,7 +202,7 @@ void Proj_UpdateHoming(FxParticle *fx, f32 dt) {
     Mtx_FromTransform(&fx->m, &Actor_GetBone(Proj_GetOwnerInline(fx), (u32)fx->param_vec.y)->m);
     sceVu0CopyVector((Vec *)fx, &fx->m.m[3]);
     sceVu0CopyVector(&fx->m.m[3], &vec_origin);
-    sceVu0ApplyMatrix(&offset, &fx->m, &fx->inst->nodes[fx->node].sample.v[0].x);
+    sceVu0ApplyMatrix(&offset, &fx->m, (Vec *)&fx->inst->nodes[fx->node].sample.v[0].x);
     sceVu0AddVector(&fx->pos, &fx->pos, &offset);
     fx->pos.w = 1.0f;
     has_player = 0;
@@ -256,7 +256,7 @@ void Proj_UpdateHoming(FxParticle *fx, f32 dt) {
             if (sfx != 0) {
                 part = &target->parts[part_idx];
                 sceVu0CopyMatrix(&hit_mtx, &mtx_identity);
-                sceVu0CopyVector(hit_mtx.m[3], &part->detach_pos);
+                sceVu0CopyVector(&hit_mtx.m[3], &part->detach_pos);
                 Sfx_SetTransform(sfx, target ? &target->body->m : &mtx_identity);
             }
         }

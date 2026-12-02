@@ -3,13 +3,13 @@
 #include "game/libvu0.h"
 
 void Mtx_FromTransform(Mtx *out, Mtx *in) {
-    f32 flip[4][4];
-    f32 pos[4];
+    Mtx flip;
+    Vec pos;
 
-    sceVu0CopyVector(pos, &in->m[3]);
-    Mtx_AxisAngle((f32 *)flip, &in->m[1], PI);
-    sceVu0MulMatrix(out, flip, in);
-    sceVu0CopyVector(&out->m[3], pos);
+    sceVu0CopyVector(&pos, &in->m[3]);
+    Mtx_AxisAngle(&flip, &in->m[1], PI);
+    sceVu0MulMatrix(out, &flip, in);
+    sceVu0CopyVector(&out->m[3], &pos);
 }
 
 void Mtx_LookDir(Mtx *m, f32 x, f32 y, f32 z) {

@@ -41,8 +41,8 @@ static inline void ItemMdl_ClearLoad(void) {
 }
 
 void ItemMdl_Update(void) {
-    s8 path_copy[0x100];
-    s8 path[0x100];
+    char path_copy[0x100];
+    char path[0x100];
     FileHandle *file;
     u32 chunk;
     s32 rest;
@@ -85,7 +85,7 @@ void ItemMdl_Update(void) {
 
         strcpy(path_copy, path);
         if (&item_mdl_load.size) {
-            file = Arc_FindByHash((s32)File_HashName((s8 *)(path)));
+            file = Arc_FindByHash((s32)File_HashName(path));
             item_mdl_load.size = File_GetBufSize(file);
             File_Close(file);
         }
@@ -256,7 +256,7 @@ static void ItemMdl_Spawn(Obj3D *o, MdlRes **tex) {
 }
 
 static inline void ItemObj_UpdateMatrix(Obj3D *o) {
-    f32 local[16];
+    Mtx local;
     ItemDefinition *defs = item_defs;
 
     if (o != NULL && o->item_id != -1) {
@@ -265,10 +265,10 @@ static inline void ItemObj_UpdateMatrix(Obj3D *o) {
         } else {
             ItemDefinition *def = &defs[o->item_id];
 
-            Mtx_Compose((Mtx *)local, (Vec *)&def->model_pos, (Vec *)&def->model_rot,
+            Mtx_Compose(&local, (Vec *)&def->model_pos, (Vec *)&def->model_rot,
                     (Vec *)&def->model_scale);
             Mtx_Compose((Mtx *)o, &o->pos, &o->rot, &o->scale);
-            sceVu0MulMatrix((Mtx *)o, (Mtx *)o, local);
+            sceVu0MulMatrix((Mtx *)o, (Mtx *)o, &local);
         }
 
         sceVu0AddVector(&o->m.m[3], &o->m.m[3], &o->offset);
@@ -328,26 +328,26 @@ s32 ItemObj_OffsetAll(s32 area_id, u16 map_item_id, Vec *out) {
 }
 
 static void ItemObj_TestPickRay(Obj3D *o, Obj3D **best, f32 *dist) {
-    f32 center[4];
-    f32 cap_a[4];
-    f32 cap_b[4];
+    Vec center;
+    Vec cap_a;
+    Vec cap_b;
     f32 x, y, z, score;
 
     if (o->item_id != -1 && o->state.f.loaded && !o->state.f.first_person && o->pick_delay == 0) {
         if (o->caps != 0) {
-            memcpy((void *)((s32)cap_a), o->caps, 0x10);
-            memcpy((void *)((s32)cap_b), o->caps + 0x40, 0x10);
-            sceVu0InterVector(center, cap_a, cap_b, 0.5f);
-            center[3] = 1.0f;
-            sceVu0ApplyMatrix(center, (Mtx *)o, center);
+            memcpy(&cap_a, o->caps, 0x10);
+            memcpy(&cap_b, o->caps + 0x40, 0x10);
+            sceVu0InterVector(&center, &cap_a, &cap_b, 0.5f);
+            center.w = 1.0f;
+            sceVu0ApplyMatrix(&center, (Mtx *)o, &center);
         } else {
-            sceVu0CopyVector(center, &o->m.m[3]);
+            sceVu0CopyVector(&center, &o->m.m[3]);
         }
 
-        sceVu0ApplyMatrix(center, &view_matrix, center);
-        z = center[2];
-        x = center[0];
-        y = center[1];
+        sceVu0ApplyMatrix(&center, &view_matrix, &center);
+        z = center.z;
+        x = center.x;
+        y = center.y;
         if (!(z < 0.0f) && z <= 330.0f) {
             if (!(fabsf(x) <= 150.0f) || !(fabsf(y) <= 100.0f)) {
                 return;
@@ -557,7 +557,7 @@ static void ItemObj_DrawAll(Obj3D *o, s32 (*filter)(MdlInst **, MdlDrawMode), s3
 static s32 ItemObj_TestVisible(MapObjArea **area_ref, s16 bit) {
     s32 mask;
     s16 grp_override;
-    s32 *grp;
+    u32 *grp;
     MapObjArea *player_area;
     s32 player_mask;
     s16 grp_index;
@@ -1009,11 +1009,11 @@ void ItemObj_DropToGround(MapObjArea **area, Obj3D *obj, MapObjArea *unused) {
         return;
     }
 
-    sceVu0CopyVector(ray.start, &obj->m.m[3]);
-    ray.start[3] = 1.0f;
-    sceVu0CopyVector(ray.end, &obj->m.m[3]);
-    ray.end[3] = 1.0f;
-    ray.end[1] += 60000.0f;
+    sceVu0CopyVector(&ray.start, &obj->m.m[3]);
+    ray.start.w = 1.0f;
+    sceVu0CopyVector(&ray.end, &obj->m.m[3]);
+    ray.end.w = 1.0f;
+    ray.end.y += 60000.0f;
     memset(&hit, 0, sizeof(CollHit));
     if (area == map_areas[0]) {
         side = 0;
@@ -1037,7 +1037,7 @@ void ItemObj_DropToGround(MapObjArea **area, Obj3D *obj, MapObjArea *unused) {
     }
 
     if (hit.group_counts != 0) {
-        obj->ground_y = hit.contact[0][1] - obj->offset.y;
+        obj->ground_y = hit.contact[0].y - obj->offset.y;
     } else {
         obj->ground_y = 50000.0f;
     }
@@ -1052,10 +1052,10 @@ s32 ItemObj_FindGround(MapObjArea **area, Vec *pos, f32 *out) {
     s32 side;
 
     side = 0;
-    sceVu0CopyVector(ray.start, pos);
-    ray.start[3] = 1.0f;
-    sceVu0CopyVector(ray.end, ray.start);
-    ray.end[1] += 60000.0f;
+    sceVu0CopyVector(&ray.start, pos);
+    ray.start.w = 1.0f;
+    sceVu0CopyVector(&ray.end, &ray.start);
+    ray.end.y += 60000.0f;
     memset(&hit, 0, sizeof(CollHit));
     if (area == map_areas[0]) {
         side = 0;
@@ -1071,7 +1071,7 @@ s32 ItemObj_FindGround(MapObjArea **area, Vec *pos, f32 *out) {
         if (p != 0) {
             MapColl_RayVsObjects(*p, &hit, &ray, 6, 3);
             if (hit.group_counts != 0) {
-                *out = hit.contact[0][1];
+                *out = hit.contact[0].y;
 
                 return 1;
             }

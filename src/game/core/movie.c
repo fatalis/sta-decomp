@@ -141,7 +141,7 @@ static s32 MovieFile_Open(MovieStrFile *f, const char *name) {
         while (!sceCdStStart(f->fp.lsn, &mode) != 0) {
         }
     } else {
-        f->fd = sceOpen(path, 1);
+        f->fd = sceOpen((u8 *)path, 1);
         if (f->fd < 0) {
             printf("Cannot open '%s'(sceOpen)\n", path);
 

@@ -29,11 +29,11 @@ void Attack_PlaySe(
 s8 *Attack_SpawnSfx(MdlInst *inst, MdlRes **list, s32 motion, f32 t, u8 bone, MdlMotionEvent *ev,
         MdlMotionParam *params, s32 starting) {
     SpawnFlags spawn_flags;
-    f32 mtx[4][4];
+    Mtx mtx;
     Attack attack;
-    f32 pos[4];
-    f32 rot[4];
-    f32 scl[4];
+    Vec pos;
+    Vec rot;
+    Vec scl;
     MdlMotionParam *param;
     f32 *xform;
     MdlFrame *frame;
@@ -59,18 +59,18 @@ s8 *Attack_SpawnSfx(MdlInst *inst, MdlRes **list, s32 motion, f32 t, u8 bone, Md
     }
 
     if (obj != 0) {
-        pos[0] = xform[0];
-        pos[1] = xform[1];
-        pos[2] = xform[2];
-        rot[0] = PI * xform[3] / 180.0f;
-        rot[1] = PI * xform[4] / 180.0f;
-        rot[2] = PI * xform[5] / 180.0f;
-        scl[0] = xform[6];
-        scl[1] = xform[7];
-        scl[2] = xform[8];
-        Mtx_Compose((Mtx *)mtx, (Vec *)pos, (Vec *)rot, (Vec *)scl);
-        sceVu0MulMatrix(mtx, &frame->bones[bone + 1].m, mtx);
-        Sfx_SetTransform((FxInstance *)obj, (Mtx *)mtx);
+        pos.x = xform[0];
+        pos.y = xform[1];
+        pos.z = xform[2];
+        rot.x = PI * xform[3] / 180.0f;
+        rot.y = PI * xform[4] / 180.0f;
+        rot.z = PI * xform[5] / 180.0f;
+        scl.x = xform[6];
+        scl.y = xform[7];
+        scl.z = xform[8];
+        Mtx_Compose(&mtx, &pos, &rot, &scl);
+        sceVu0MulMatrix(&mtx, &frame->bones[bone + 1].m, &mtx);
+        Sfx_SetTransform((FxInstance *)obj, &mtx);
         if ((type_id = ev->id) != 0) {
             type = EnemyType_Get((u16)type_id);
             if (type != 0) {

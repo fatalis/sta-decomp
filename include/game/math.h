@@ -19,10 +19,6 @@ typedef struct {
     f32 roughness;
 } Noise;
 
-typedef struct {
-    f32 m[4][4];
-} MtxF;
-
 /* A 2D transform: a 2x2 matrix and a translation (Mtx2_Rotate/Mtx2_Mul build one,
  * Ui_DrawSprite takes one). */
 typedef struct {
@@ -53,7 +49,7 @@ f32 Vec_YawAngle(Vec *v);
 f32 CosTable_Lookup(f32 angle);
 f32 Angle_Wrap2Pi(f32 angle);
 f32 DegToRad(f32 deg);
-void Mtx_AxisAngle(f32 *m, Vec *axis, f32 angle);
+void Mtx_AxisAngle(Mtx *m, Vec *axis, f32 angle);
 void Mtx_Compose(Mtx *m, Vec *trans, Vec *rot, Vec *scale);
 void Mtx_FromTransform(Mtx *out, Mtx *in);
 void Mtx_LerpNormalizeB(Mtx *out, Mtx *a, Mtx *b, f32 t);
@@ -75,13 +71,13 @@ extern f32 noise_fbm_h;
 extern f32 noise_fbm_norm;
 extern s32 noise_fbm_first;
 
-void Mtx_ToQuat(f32 *out, f32 (*mtx)[4]);
-void Mtx_LerpNormalize(f32 (*out)[4], f32 (*a)[4], f32 (*b)[4], f32 t);
+void Mtx_ToQuat(Vec *out, Mtx *mtx);
+void Mtx_LerpNormalize(Mtx *out, Mtx *a, Mtx *b, f32 t);
 
 extern f32 cosine_table[0x278];
 
 void Noise_Init(void);
-void Mtx_Lerp(f32 (*out)[4], f32 (*a)[4], f32 (*b)[4], f32 t);
+void Mtx_Lerp(Mtx *out, Mtx *a, Mtx *b, f32 t);
 
 extern Vec vec_zero;
 #endif

@@ -6,10 +6,10 @@
 #include "game/map_object.h"
 
 s32 MapObj_CheckFacing(MapObjArea *area, s32 idx) {
-    f32 player_pos[4];
-    f32 local[4];
-    f32 delta[4];
-    MtxF mtx;
+    Vec player_pos;
+    Vec local;
+    Vec delta;
+    Mtx mtx;
     CollHit hit;
     Vec ray[2];
     MapObjState *state;
@@ -36,30 +36,30 @@ s32 MapObj_CheckFacing(MapObjArea *area, s32 idx) {
         return 0;
     }
 
-    Player_GetFootPos((Vec *)player_pos);
-    sceVu0SubVector(delta, player_pos, &frame->bones[1].m.m[3]);
+    Player_GetFootPos(&player_pos);
+    sceVu0SubVector(&delta, &player_pos, &frame->bones[1].m.m[3]);
     if (!node->unk_13.f.b3) {
-        delta[1] = 0.0f;
+        delta.y = 0.0f;
     }
 
-    d = sqrtf(sceVu0InnerProduct(delta, delta));
+    d = sqrtf(sceVu0InnerProduct(&delta, &delta));
     if (!(d <= u2f(node->reach))) {
         return 0;
     }
 
     sceVu0CopyMatrix(&mtx, &frame->bones[1].m);
-    sceVu0CopyVector(mtx.m[3], &vec_zero);
-    mtx.m[3][3] = 1.0f;
+    sceVu0CopyVector(&mtx.m[3], &vec_zero);
+    mtx.m[3].w = 1.0f;
     sceVu0InversMatrix(&mtx, &mtx);
-    sceVu0ApplyMatrix(local, &mtx, delta);
-    d = fabsf(atan2f(-local[0], -local[2]));
+    sceVu0ApplyMatrix(&local, &mtx, &delta);
+    d = fabsf(atan2f(-local.x, -local.z));
     if (!(d <= PI * u2f(node->unk_0C) / 180.0f)) {
         return 0;
     }
 
     if (!node->flags.f.b6) {
-        sceVu0ScaleVector(delta, delta, -1.0f);
-        d = atan2f(-delta[0], -delta[2]) - WRAP(ctl->body->rot.y);
+        sceVu0ScaleVector(&delta, &delta, -1.0f);
+        d = atan2f(-delta.x, -delta.z) - WRAP(ctl->body->rot.y);
         if (fabsf(WRAP(d)) <= 0.5235988f) {
             return 1;
         }
@@ -67,13 +67,13 @@ s32 MapObj_CheckFacing(MapObjArea *area, s32 idx) {
         sceVu0RotMatrixX(&mtx, &mtx_identity, WRAP(WRAP(ctl->body->rot.x)));
         sceVu0RotMatrixZ(&mtx, &mtx, WRAP(WRAP(ctl->body->rot.z)));
         sceVu0RotMatrixY(&mtx, &mtx, WRAP(WRAP(PI + ctl->body->rot.y)));
-        local[0] = 0.0f;
-        local[1] = 0.0f;
-        local[2] = u2f(node->reach);
-        local[3] = 1.0f;
-        sceVu0ApplyMatrix(local, &mtx, local);
+        local.x = 0.0f;
+        local.y = 0.0f;
+        local.z = u2f(node->reach);
+        local.w = 1.0f;
+        sceVu0ApplyMatrix(&local, &mtx, &local);
         sceVu0CopyVector(&ray[0], (Vec *)ctl->body);
-        sceVu0AddVector(&ray[1], (Vec *)ctl->body, local);
+        sceVu0AddVector(&ray[1], (Vec *)ctl->body, &local);
         memset(&hit, 0, sizeof(hit));
         if (MapColl_CapsuleCast(area, &hit, ray, idx, 6, 1)) {
             return 1;

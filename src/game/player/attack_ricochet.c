@@ -50,7 +50,7 @@ static inline void Attack_RunRuleEvents(
     for (j = 0; j < 4; j++, ev++) {
         if (ev->rule == rule) {
             Fx_GetWorldMatrix(o, &mtx);
-            sceVu0CopyVector(&mtx.m[3], hit->contact[0]);
+            sceVu0CopyVector(&mtx.m[3], &hit->contact[0]);
             mtx.m[3].w = 1.0f;
             Attack_HandleSfxEvent(o, id, ev, &mtx, 0, hit, 0);
         }
@@ -120,7 +120,7 @@ s32 Attack_Ricochet(FxParticle *o, CollHit *hit) {
         for (j = 0; j < 4; j++, ev++) {
             if (ev->rule == i) {
                 Fx_GetWorldMatrix(o, &mtx);
-                sceVu0CopyVector(&mtx.m[3], hit->contact[0]);
+                sceVu0CopyVector(&mtx.m[3], &hit->contact[0]);
                 mtx.m[3].w = 1.0f;
                 Attack_HandleSfxEvent(o, 4, ev, &mtx, 0, hit, 0);
             }
@@ -140,7 +140,7 @@ s32 Attack_Ricochet(FxParticle *o, CollHit *hit) {
 
         if (0.0f < rule->bounce) {
             bounce = 0.01f * rule->bounce;
-            sceVu0ScaleVector(&push, hit->contact[1], hit->contact[1][3] * (1.0f + bounce));
+            sceVu0ScaleVector(&push, &hit->contact[1], hit->contact[1].w * (1.0f + bounce));
             push.w = 0.0f;
             sceVu0AddVector(&o->pos, &push, &o->pos);
             o->pos.w = 1.0f;

@@ -109,7 +109,9 @@ static void MenuProc_DrawWeight(UiSpriteDraw *s, s32 elem_id, u32 mode, ActorCtl
 Mtx2 stat_value_mtx_a = { { 1.0f, 0.0f, 0.0f, 1.0f }, 0.0f, 0.0f };
 Mtx2 stat_value_mtx_b = { { 1.0f, 0.0f, 0.0f, 1.0f }, 0.0f, 0.0f };
 Mtx2 stat_value_mtx_c = { { 1.0f, 0.0f, 0.0f, 1.0f }, 0.0f, 0.0f };
-s8 *status_names[0x8] = { "Poison", "Paralyze", "Darkness", "Gravity", "Curse", "Seal", 0, 0 };
+const char *status_names[0x8] = {
+    "Poison", "Paralyze", "Darkness", "Gravity", "Curse", "Seal", 0, 0
+};
 Mtx2 weight_mtx = { { 1.0f, 0.0f, 0.0f, 1.0f }, 0.0f, 0.0f };
 Mtx2 hp_mp_mtx = { { 1.0f, 0.0f, 0.0f, 1.0f }, 0.0f, 0.0f };
 Qword menu_frame_track[0x1] = { { .f = { 615.0f, 275.0f, 619.0f, 399.0f } } };
@@ -282,7 +284,7 @@ void Ui_LoadItemImageSmall(s32 id, s32 slot) {
     loader_p = Ui_ItemImageSmallSlot(slot);
     loader = *loader_p;
     if (loader != NULL && !loader->loading && !loader->used && loader->ready) {
-        u8 name[16];
+        char name[16];
 
         sprintf(name, ("imgs%04d"), *cur_id);
         if ((image = (*loader_p)->image) != 0) {
@@ -367,7 +369,7 @@ void Ui_LoadMapSheet(s32 sheet) {
     }
 
     {
-        u8 name[16];
+        char name[16];
 
         if (ui_image_slot != NULL) {
             if (!ui_image_slot->loading && !ui_image_slot->used && ui_image_slot->ready) {
@@ -427,7 +429,7 @@ void Ui_LoadAreaImage(s32 area) {
     }
 
     {
-        u8 name[16];
+        char name[16];
 
         if (ui_image_slot != NULL) {
             if (!ui_image_slot->loading && !ui_image_slot->used && ui_image_slot->ready) {
@@ -470,7 +472,7 @@ void Ui_LoadCharImage(s32 id) {
         ui_item_image_id = -1;
         ui_map_sheet_id = -1;
         {
-            s8 path[0x100] = { 0 };
+            char path[0x100] = { 0 };
 
             sprintf(path, ("chrimg/cimg%04d.tdc"), ui_char_image_id);
             ui_image_slot = ImageLoader_Request((char *)path, 10);
@@ -487,7 +489,7 @@ void Ui_LoadCharImage(s32 id) {
     }
 
     if (ui_image_slot && !ui_image_slot->loading && !ui_image_slot->used && ui_image_slot->ready) {
-        s8 name[16];
+        char name[16];
 
         sprintf(name, ("cimg%04d"), ui_char_image_id);
         image = ui_image_slot->image;
@@ -543,7 +545,7 @@ void Ui_LoadItemImage(s32 id) {
     }
 
     {
-        u8 name[16];
+        char name[16];
 
         if (ui_image_slot != NULL) {
             if (!ui_image_slot->loading && !ui_image_slot->used && ui_image_slot->ready) {
@@ -624,7 +626,8 @@ void Menu_DrawItemStatsRing(s32 item_id, f32 angle) {
     }
 }
 
-static inline void MenuProc_DrawStatText(s8 *str, f32 x, f32 y, UiColor *col, TextParam *param) {
+static inline void MenuProc_DrawStatText(
+        const char *str, f32 x, f32 y, UiColor *col, TextParam *param) {
     if (str == 0) {
         return;
     }
@@ -1215,7 +1218,7 @@ void Menu_DrawWeightRing(f32 angle, ActorCtl *ctl) {
 }
 
 static inline void MenuProc_DrawTextAt(
-        s8 *str, UiColor col, UiSpriteDraw *sprite, s32 align, f32 scale) {
+        const char *str, UiColor col, UiSpriteDraw *sprite, s32 align, f32 scale) {
     TextParam t;
     f32 x;
     f32 y;
@@ -1450,7 +1453,8 @@ u32 Menu_PackStatValue(s32 id, u16 *stats, u16 *damage, u16 *stats_diff, u16 *da
     }
 }
 
-static inline void MenuProc_DrawStatValueText(f32 x, f32 y, s8 *str, UiColor col, f32 scale) {
+static inline void MenuProc_DrawStatValueText(
+        f32 x, f32 y, const char *str, UiColor col, f32 scale) {
     TextParam t;
 
     if (str == 0) {

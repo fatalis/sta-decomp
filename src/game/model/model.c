@@ -394,8 +394,8 @@ void Mdl_UploadLights(MdlFrame *frame, MdlLights *lights, Vec *center, Mtx *mtx,
                 for (i = 0; i < (n = count); i++) {
                     glow = Glow_Get(glow_ids[i]);
                     radius = glow->radius;
-                    pos_w = -glow->regs[gs_dbuff_index].pos[3];
-                    sceVu0SubVector(&dir, glow->regs[gs_dbuff_index].pos, &pos);
+                    pos_w = -glow->regs[gs_dbuff_index].pos.w;
+                    sceVu0SubVector(&dir, &glow->regs[gs_dbuff_index].pos, &pos);
                     dir.w = 0.0f;
                     dist_sq = sceVu0InnerProduct(&dir, &dir);
                     sceVu0Normalize(&dir, &dir);
@@ -408,8 +408,9 @@ void Mdl_UploadLights(MdlFrame *frame, MdlLights *lights, Vec *center, Mtx *mtx,
 
                     intensity = intensity * intensity;
                     intensity = intensity * intensity;
-                    sceVu0ScaleVector(&dst->col[slot], glow->regs[gs_dbuff_index].color, intensity);
-                    dst->dir[slot][3] = glow->height;
+                    sceVu0ScaleVector(
+                            &dst->col[slot], &glow->regs[gs_dbuff_index].color, intensity);
+                    dst->dir[slot].w = glow->height;
                 }
             }
         }
@@ -2533,8 +2534,8 @@ void Mdl_BlendMotion(MdlInst *inst, u16 motion, s32 start, s32 count, f32 t, f32
     memcpy(buf, frame, MDL_FRAME_SIZE(inst->bone_count));
     Mdl_Animate(buf, inst, start, count, motion, t);
     for (i = start; i < start + count; i++) {
-        Mtx_Lerp((f32(*)[4]) & frame->bones[i].base, (f32(*)[4]) & frame->bones[i].base,
-                (f32(*)[4])(&((MdlFrame *)buf)->bones[i].base), weight);
+        Mtx_Lerp(&frame->bones[i].base, &frame->bones[i].base, &((MdlFrame *)buf)->bones[i].base,
+                weight);
     }
 }
 
@@ -2882,8 +2883,7 @@ static void Mdl_Animate(void *out, MdlInst *inst, u8 start, u8 count, u16 motion
                 }
 
                 if (i == 0) {
-                    Mtx_LerpNormalize((f32(*)[4]) & m, (f32(*)[4]) & m,
-                            (f32(*)[4]) & BONE(i)->blend_pose, blend);
+                    Mtx_LerpNormalize(&m, &m, &BONE(i)->blend_pose, blend);
                 } else if (inst->blend_normalize) {
                     Mtx_LerpNormalizeB(&m, &m, &BONE(i)->blend_pose, blend);
                 } else {
@@ -2907,8 +2907,8 @@ static void Mdl_Animate(void *out, MdlInst *inst, u8 start, u8 count, u16 motion
             have_morph = 0;
             for (j = 0; j < morph_key_count; j++) {
                 weights = BONE(i)->morph_weights;
-                sceVu0CopyVector(BONE(i)->morph_weights, &mdl_mtx_identity.m[0]);
-                sceVu0CopyVector(&BONE(i)->morph_weights[4], &mdl_mtx_identity.m[0]);
+                sceVu0CopyVector((Vec *)BONE(i)->morph_weights, &mdl_mtx_identity.m[0]);
+                sceVu0CopyVector((Vec *)&BONE(i)->morph_weights[4], &mdl_mtx_identity.m[0]);
                 weights[4] = 0.0f;
                 switch (track->format) {
                 case 0:

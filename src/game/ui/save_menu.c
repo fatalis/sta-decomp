@@ -145,7 +145,7 @@ void SaveMenu_DrawSlotText(UiSpriteDraw *spr, s32 unused, u32 kind, s32 slot) {
     summary = &card_options[SaveSys_GetPort()].slots[slot];
     interrupted = Save_GetSlotInfo(0)[slot];
     {
-        s8 buf[0x100] = { 0 };
+        char buf[0x100] = { 0 };
         CardFiles files = { 0 };
 
         SaveSys_GetFileStates(&files);
@@ -674,7 +674,7 @@ static void SaveMenu_DrawPort(UiSpriteDraw *spr, s32 port, u32 kind) {
         color.w = (port == save_card_menu.port) ? 0x40808000 : 0x30808080;
         Ui_DrawSprite(sprite->tex, sprite->rect, sprite->uv.v, &color, &xform, kind);
         {
-            s8 buf[16] = { 0 };
+            char buf[16] = { 0 };
 
             color.w = 0x80808080;
             alpha = save_card_menu.alpha;

@@ -65,30 +65,30 @@ s32 Coll_CylinderVsSegment(void *seg_in, void *point_in, f32 radius, f32 height)
 }
 
 s32 Coll_SphereVsSphere(CollSegment *seg, Vec *sphere) {
-    f32 delta[4];
-    f32 axis[4];
+    Vec delta;
+    Vec axis;
     f32 reach_sq;
     f32 axis_len_sq;
     f32 t;
 
-    t = seg->p[3] + sphere->w;
+    t = seg->p.w + sphere->w;
     reach_sq = t * t;
-    if (seg->d[3] <= 0.0f) {
-        return Vec_DistSq(sphere, (Vec *)seg->p) <= reach_sq;
+    if (seg->d.w <= 0.0f) {
+        return Vec_DistSq(sphere, (Vec *)&seg->p) <= reach_sq;
     }
 
-    sceVu0SubVector(delta, seg->p, sphere);
-    delta[3] = 0;
-    sceVu0CopyVector(axis, seg->d);
-    axis[3] = 0;
-    axis_len_sq = sceVu0InnerProduct(axis, axis);
+    sceVu0SubVector(&delta, &seg->p, sphere);
+    delta.w = 0;
+    sceVu0CopyVector(&axis, &seg->d);
+    axis.w = 0;
+    axis_len_sq = sceVu0InnerProduct(&axis, &axis);
     if (axis_len_sq <= 0.0f) {
         return 0;
     }
 
-    t = sceVu0InnerProduct(delta, axis) * sceVu0InnerProduct(delta, axis) / axis_len_sq;
+    t = sceVu0InnerProduct(&delta, &axis) * sceVu0InnerProduct(&delta, &axis) / axis_len_sq;
 
-    return sceVu0InnerProduct(delta, delta) - t <= reach_sq;
+    return sceVu0InnerProduct(&delta, &delta) - t <= reach_sq;
 }
 
 s32 Coll_SegmentVsSphere(Vec *a, Vec *b, Vec *sphere, f32 radius) {
@@ -298,11 +298,11 @@ s32 Coll_SweptVsTriangle(CollHit *out, Vec *start, Vec *end, Vec *tri, Vec *norm
     side3 = sceVu0InnerProduct(&c3, &hit_above) - sceVu0InnerProduct(&c3, &hit_point);
     if (!(side1 < 0.0f || side2 < 0.0f || side3 < 0.0f) ||
             (side1 < 0.0f && side2 < 0.0f && side3 < 0.0f)) {
-        sceVu0CopyVector(out->contact[0], &hit_point);
-        out->contact[0][3] = 1.0f;
-        sceVu0CopyVector(out->contact[1], normal);
+        sceVu0CopyVector(&out->contact[0], &hit_point);
+        out->contact[0].w = 1.0f;
+        sceVu0CopyVector(&out->contact[1], normal);
         if (dist) {
-            sceVu0SubVector(&hit_point, start, out->contact[0]);
+            sceVu0SubVector(&hit_point, start, &out->contact[0]);
             hit_point.w = 0.0f;
             *dist = sqrtf(sceVu0InnerProduct(&hit_point, &hit_point));
         }
@@ -314,34 +314,34 @@ s32 Coll_SweptVsTriangle(CollHit *out, Vec *start, Vec *end, Vec *tri, Vec *norm
 }
 
 s32 Coll_BoxOverlap(Vec *start, Vec *end, CollBounds *box, Mtx *mtx) {
-    f32 inv[4][4];
-    f32 local_start[4];
-    f32 local_end[4];
+    Mtx inv;
+    Vec local_start;
+    Vec local_end;
 
-    sceVu0InversMatrix(inv, mtx);
-    sceVu0ApplyMatrix(local_start, inv, start);
-    sceVu0ApplyMatrix(local_end, inv, end);
-    if (local_start[0] < box->min.x && local_end[0] < box->min.x) {
+    sceVu0InversMatrix(&inv, mtx);
+    sceVu0ApplyMatrix(&local_start, &inv, start);
+    sceVu0ApplyMatrix(&local_end, &inv, end);
+    if (local_start.x < box->min.x && local_end.x < box->min.x) {
         return 0;
     }
 
-    if (local_start[1] < box->min.y && local_end[1] < box->min.y) {
+    if (local_start.y < box->min.y && local_end.y < box->min.y) {
         return 0;
     }
 
-    if (local_start[2] < box->min.z && local_end[2] < box->min.z) {
+    if (local_start.z < box->min.z && local_end.z < box->min.z) {
         return 0;
     }
 
-    if (!(local_start[0] <= box->max.x) && !(local_end[0] <= box->max.x)) {
+    if (!(local_start.x <= box->max.x) && !(local_end.x <= box->max.x)) {
         return 0;
     }
 
-    if (!(local_start[1] <= box->max.y) && !(local_end[1] <= box->max.y)) {
+    if (!(local_start.y <= box->max.y) && !(local_end.y <= box->max.y)) {
         return 0;
     }
 
-    if (!(local_start[2] <= box->max.z) && !(local_end[2] <= box->max.z)) {
+    if (!(local_start.z <= box->max.z) && !(local_end.z <= box->max.z)) {
         return 0;
     }
 

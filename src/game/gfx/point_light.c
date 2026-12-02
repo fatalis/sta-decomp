@@ -4,7 +4,7 @@
 #include "game/gfx.h"
 
 PointLightState point_light_state;
-sceVu0FMATRIX point_light_view;
+Mtx point_light_view;
 
 f32 PointLight_CalcIntensity(PointLight *light) {
     Vec rel;
@@ -14,9 +14,9 @@ f32 PointLight_CalcIntensity(PointLight *light) {
     f32 facing_dot;
     f32 dist;
 
-    sceVu0CopyVector(&rel, light->pos);
+    sceVu0CopyVector(&rel, &light->pos);
     rel.w = 1.0f;
-    sceVu0ApplyMatrix(&rel, point_light_view, &rel);
+    sceVu0ApplyMatrix(&rel, &point_light_view, &rel);
     sceVu0Normalize(&dir, &rel);
     facing_dot = sceVu0InnerProduct(&dir, &axis_z);
     facing_dot += facing;
@@ -26,11 +26,11 @@ f32 PointLight_CalcIntensity(PointLight *light) {
 
     weight *= facing_dot / (1.0f + facing);
     dist = sqrtf(sceVu0InnerProduct(&rel, &rel));
-    if (light->pos[3] < dist) {
+    if (light->pos.w < dist) {
         return 0.0f;
     }
 
-    weight *= powf(1.0f - dist / light->pos[3], light->exponent);
+    weight *= powf(1.0f - dist / light->pos.w, light->exponent);
     point_light_state.sum[0] += light->alpha * weight;
     point_light_state.sum[1] += light->r * weight;
     point_light_state.sum[2] += light->g * weight;
@@ -56,7 +56,7 @@ void PointLight_Update(void *view) {
     point_light_state.sum[3] = 0.0f;
     point_light_state.sum[4] = 0.0f;
     point_light_state.sum[5] = 0.0f;
-    sceVu0CopyMatrix(point_light_view, view);
+    sceVu0CopyMatrix(&point_light_view, view);
     for (i = 0; i < 2; i++) {
         if (point_light_state.count[i]) {
             for (j = 0; j < 32; j++) {
@@ -99,8 +99,8 @@ void PointLight_OffsetAll(Vec *offset) {
         if (point_light_state.count[i] != 0) {
             for (j = 0; j < 32; j++) {
                 if (point_light_state.lights[i][j].used != 0) {
-                    sceVu0AddVector(point_light_state.lights[i][j].pos,
-                            point_light_state.lights[i][j].pos, offset);
+                    sceVu0AddVector(&point_light_state.lights[i][j].pos,
+                            &point_light_state.lights[i][j].pos, offset);
                 }
             }
         }
@@ -132,8 +132,8 @@ found:
     }
 
     light = &point_light_state.lights[(u32)id >> 5][id & 31];
-    sceVu0CopyVector(light->pos, pos);
-    light->pos[3] = reach;
+    sceVu0CopyVector(&light->pos, pos);
+    light->pos.w = reach;
     light->intensity = intensity;
     light->exponent = exponent;
     light->facing = facing;
@@ -151,8 +151,8 @@ found:
 
 void PointLight_Init(void) {
     memset(&point_light_state, 0, sizeof(point_light_state));
-    sceVu0CopyVector(point_light_state.base.pos, &vec_zero);
-    point_light_state.base.pos[3] = 40000.0f;
+    sceVu0CopyVector(&point_light_state.base.pos, &vec_zero);
+    point_light_state.base.pos.w = 40000.0f;
     point_light_state.base.facing = 100.0f;
     point_light_state.base.intensity = 1.0f;
     point_light_state.base.exponent = 0.1f;

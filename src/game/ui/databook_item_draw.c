@@ -179,7 +179,7 @@ void DbItem_DrawRing(s32 item, f32 angle) {
 static void DbItemProc_DrawInfo(UiSpriteDraw *spr, s32 pane, u32 mode, s32 arg) {
     s32 item = (s16)arg;
     Mtx2 xform = dbitem_info_identity;
-    s8 buf[0x100] = { 0 };
+    char buf[0x100] = { 0 };
     UiColor color;
     UiSprite *sprite;
     ItemDefinition *def;

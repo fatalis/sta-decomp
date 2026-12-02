@@ -721,7 +721,7 @@ static inline s32 UiProc_LookupKey(s32 *table, s32 key) {
 static void UiProc_DrawText(UiSpriteDraw *s, s32 id, u32 mode, UiAnimEntry *entry) {
     Mtx2 m;
     UiColor col;
-    s8 *str;
+    const char *str;
     UiSprite *sprite;
 
     str = entry->data;

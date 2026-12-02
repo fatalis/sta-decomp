@@ -34,9 +34,9 @@ typedef struct {
 /* A light of the area's two groups, or the ambient one: a copy of a kind-0 MapFog (Light_Add).
  * Light_UpdateFog blends the colours and fog ranges of the lights near the camera. */
 typedef struct {
-    sceVu0FVECTOR pos; /* w: its reach */
-    sceVu0FVECTOR color; /* 0..1; w: added to the facing term */
-    sceVu0FVECTOR range; /* the fog range, as MapFog.range */
+    Vec pos; /* w: its reach */
+    Vec color; /* 0..1; w: added to the facing term */
+    Vec range; /* the fog range, as MapFog.range */
     f32 intensity; /* percent */
     f32 exponent; /* of the falloff over the reach */
     u8 used : 1;
@@ -64,7 +64,7 @@ typedef struct {
 /* A point light of the area's two groups (PointLight_Add). Its colour and the two words after
  * it are blended over the lights near the camera into the radial blur (PointLight_Update). */
 typedef struct {
-    sceVu0FVECTOR pos; /* w: its reach */
+    Vec pos; /* w: its reach */
     f32 intensity; /* percent */
     f32 exponent; /* of the falloff over the reach */
     f32 facing; /* added to the facing term */
@@ -193,7 +193,7 @@ typedef struct {
         u64 enabled : 1;
         u64 pad : 56;
     } flags;
-    f32 prev_view[4][4]; /* the camera matrix of the frame before (ScreenFx_ProjectPoint) */
+    Mtx prev_view; /* the camera matrix of the frame before (ScreenFx_ProjectPoint) */
 } ScreenFx;
 
 extern ScreenFx screen_effects;
@@ -398,7 +398,7 @@ Light *LightGroup_Get(s32 id);
 void Glow_Init(void);
 void Gfx_EndScene(void);
 void Vram_Init(s32 base, s32 size);
-void Display_BuildProjection(f32 (*matrix)[4], f32 screen_scale, f32 near_plane, f32 far_plane);
+void Display_BuildProjection(Mtx *matrix, f32 screen_scale, f32 near_plane, f32 far_plane);
 void Vram_Clear(s32 y, s32 end);
 
 extern s32 vu1_prim_addr;

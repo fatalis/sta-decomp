@@ -755,7 +755,7 @@ static void SaveSys_ClassifyEntry(s32 port, s32 *out_files, s32 *out_empty) {
         }
 
         len = strlen("GAMEDATA");
-        if (strncmp(save_cards[port].dir[i].EntryName, "GAMEDATA", len) == 0) {
+        if (strncmp((char *)save_cards[port].dir[i].EntryName, "GAMEDATA", len) == 0) {
             file_no = save_cards[port].dir[i].EntryName[len] - '0';
             if (is_empty) {
                 empty |= 1 << (file_no + 4);

@@ -32,7 +32,7 @@ static inline s32 MapObj_SendActivate(MapObjMsg *msg, s32 type, s32 obj_id, s32 
 
 s32 MapObj_CheckActivate(MapObjArea *area, s32 entry_idx, s32 type) {
     Vec player_pos;
-    Vec mtx[4];
+    Mtx mtx;
     Vec rel;
     MapObjMsg msg;
     s32 obj_id;
@@ -53,15 +53,15 @@ s32 MapObj_CheckActivate(MapObjArea *area, s32 entry_idx, s32 type) {
         yaw = 180.0f *
               ((angle - TWO_PI * (s32)(INV_TWO_PI * angle)) + (angle < 0.0f ? TWO_PI : 0.0f) - PI) /
               PI;
-        sceVu0CopyMatrix(mtx, &Mdl_GetFrameData(state->model)->bones[1].m);
-        sceVu0SubVector(&rel, &mtx[3], &player_pos);
+        sceVu0CopyMatrix(&mtx, &Mdl_GetFrameData(state->model)->bones[1].m);
+        sceVu0SubVector(&rel, &mtx.m[3], &player_pos);
         {
             f32 d = sqrtf(sceVu0InnerProduct(&rel, &rel));
 
             rel.w = d;
         }
         bearing = 180.0f * atan2f(-rel.x, -rel.z) / PI;
-        facing = 180.0f * atan2f(mtx[2].x, mtx[2].z) / PI;
+        facing = 180.0f * atan2f(mtx.m[2].x, mtx.m[2].z) / PI;
         pressed = (input_ports[0].pressed & PAD_CIRCLE) != 0;
         result = MapObj_SendActivate(
                 &msg, type, obj_id, area->id, entry_idx, &rel, yaw, facing, bearing, pressed);
@@ -240,7 +240,7 @@ s32 MapColl_RayVsObjects(MapObjArea *area, CollHit *hit, CollLine *line, s32 mas
     opts = flags;
     if (opts & 1) {
         if (Coll_RayVsModel(hit, *area->part_states->model, &ray, mask, area, 0)) {
-            sceVu0CopyVector(ray.end, hit->contact[0]);
+            sceVu0CopyVector(&ray.end, &hit->contact[0]);
             hit->object = area;
             if (opts & 4) {
                 return 1;
@@ -273,7 +273,7 @@ s32 MapColl_RayVsObjects(MapObjArea *area, CollHit *hit, CollLine *line, s32 mas
         }
 
         if (Coll_RayVsModel(hit, *state->model, &ray, mask, 0, node->draw_mode.blend.skip_mesh_0)) {
-            sceVu0CopyVector(ray.end, hit->contact[0]);
+            sceVu0CopyVector(&ray.end, &hit->contact[0]);
             hit->object = area;
             hit->state = state;
             hit->entry = entry;
@@ -353,8 +353,8 @@ s32 MapColl_RayCast(
 
     memset(&cur, 0, sizeof(cur));
     best = 1.0f;
-    if (!(ray->d[3] <= 0.0f)) {
-        best += ray->p[3] / ray->d[3];
+    if (!(ray->d.w <= 0.0f)) {
+        best += ray->p.w / ray->d.w;
     }
 
     for (i = node->draw_mode.blend.skip_mesh_0 != 0; i < inst->bone_count; i++) {
@@ -364,10 +364,10 @@ s32 MapColl_RayCast(
             if (mesh[MESH_COUNTS] != 0 && mesh[MESH_BOUNDS] != 0 &&
                     Coll_RayVsMesh(&cur, mesh, data, ray, &frame->bones[i + 1].m, mask,
                             !(state->max_scale > 1.0f)) != 0 &&
-                    cur.contact[0][3] < best) {
-                best = cur.contact[0][3];
-                sceVu0CopyVector(out->contact[0], cur.contact[0]);
-                sceVu0CopyVector(out->contact[1], cur.contact[1]);
+                    cur.contact[0].w < best) {
+                best = cur.contact[0].w;
+                sceVu0CopyVector(&out->contact[0], &cur.contact[0]);
+                sceVu0CopyVector(&out->contact[1], &cur.contact[1]);
                 out->model = res;
                 out->group_counts = cur.group_counts;
                 out->strip = cur.strip;
@@ -602,8 +602,8 @@ s32 MapColl_RayCastAll(MapObjArea *area, CollHit *out, CollSegment *ray, u8 mask
 
     memset(&cur, 0, sizeof(cur));
     best = 1.0f;
-    if (!(ray->d[3] <= 0.0f)) {
-        best += ray->p[3] / ray->d[3];
+    if (!(ray->d.w <= 0.0f)) {
+        best += ray->p.w / ray->d.w;
     }
 
     for (i = 0; i < area->part_count; i++, part++, state++) {
@@ -614,10 +614,10 @@ s32 MapColl_RayCastAll(MapObjArea *area, CollHit *out, CollSegment *ray, u8 mask
                 if (mesh[MESH_COUNTS] != 0 && mesh[MESH_BOUNDS] != 0 &&
                         Coll_RayVsMesh(&cur, mesh, data, ray, &frame->bones[i + 1].m, mask, 1) !=
                                 0 &&
-                        cur.contact[0][3] < best) {
-                    best = cur.contact[0][3];
-                    sceVu0CopyVector(out->contact[0], cur.contact[0]);
-                    sceVu0CopyVector(out->contact[1], cur.contact[1]);
+                        cur.contact[0].w < best) {
+                    best = cur.contact[0].w;
+                    sceVu0CopyVector(&out->contact[0], &cur.contact[0]);
+                    sceVu0CopyVector(&out->contact[1], &cur.contact[1]);
                     out->model = res;
                     out->group_counts = cur.group_counts;
                     out->strip = cur.strip;

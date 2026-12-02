@@ -26,7 +26,7 @@ struct MemPool *map_area_pool;
 s32 recenter_state;
 
 static void Map_OnAreaLoaded(MapObjArea *area, MapObjArea **handle) {
-    f32 offset[4];
+    Vec offset;
     Vec glow_pos;
     f32 base_pos[4];
     f32 base_rot[4];
@@ -122,12 +122,12 @@ static void Map_OnAreaLoaded(MapObjArea *area, MapObjArea **handle) {
     MapObj_Create(map_mdl_pool, area, objects);
     Map_SpawnItems(area, handle);
     Map_SpawnSfx(area);
-    sceVu0CopyVector(offset, &area->offset);
+    sceVu0CopyVector(&offset, &area->offset);
     for (i = 0; i < area->ltp_count; i++) {
         glow = &area->ltp[i];
         glow_handle = &area->glows[i];
         sceVu0CopyVector(&glow_pos, &glow->pos);
-        sceVu0AddVector(&glow_pos, &glow_pos, offset);
+        sceVu0AddVector(&glow_pos, &glow_pos, &offset);
         glow_pos.w = glow->pos.w;
         *glow_handle = Glow_Add(glow->kind, &glow_pos, &glow->color, glow_pos.w, glow->color.w);
     }
@@ -177,7 +177,7 @@ void Map_LoadTextures(MapObjArea **handle) {
     Mdl_RegisterTexAnims(archive);
 }
 
-void Map_GetFile(s32 area_id, u8 *out_name, s32 *out_size) {
+void Map_GetFile(s32 area_id, char *out_name, s32 *out_size) {
     char path[0x100];
     FileHandle *file;
 
@@ -243,8 +243,8 @@ void Map_SetupPointLights(MapObjArea *area, s32 group) {
 void Map_SetupAmbient(void) {
     Light *light = LightGroup_Get(-1);
 
-    sceVu0CopyVector(&map_default_fog.range, light->range);
-    sceVu0ScaleVector(&map_default_fog.color, light->color, 255.0f);
+    sceVu0CopyVector(&map_default_fog.range, &light->range);
+    sceVu0ScaleVector(&map_default_fog.color, &light->color, 255.0f);
     map_default_fog.intensity = light->intensity;
 }
 

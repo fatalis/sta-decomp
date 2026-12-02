@@ -83,8 +83,8 @@ static void Hud_DrawStatus(UiList *list, UiSpriteGroup *groups) {
     u8 j;
     UiElem *unused;
     UiColor col;
-    s8 hp_text[0x100];
-    s8 mp_text[0x100];
+    char hp_text[0x100];
+    char mp_text[0x100];
 
     pd = PlayerData_Get();
     Hud_UpdateGauges();

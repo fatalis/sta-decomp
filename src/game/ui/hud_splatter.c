@@ -144,7 +144,7 @@ static void Hud_StartSplatter(u8 *col) {
 s32 hud_splatter_colors[0xc] = { -0x7fffdfc0, -0x7fffcdce, -0x7fffbfce, -0x7fffd800, -0x7fcdf000,
     -0x7fd5fff0, -0x80000000, -0x7fbfbfc0, -0x80000000 };
 
-void Hud_AddSplatter(f32 *pos, s32 kind) {
+void Hud_AddSplatter(Vec *pos, s32 kind) {
     ActorCtl *ctl;
     f32 y;
     f32 ang;

@@ -55,7 +55,7 @@ void Coll_QueryMapCells(CollHit *hit, MdlInst *inst, CollSegment *ray, u8 mask, 
         *count = 0;
     }
 
-    best = limit = 1.0f + ray->p[3] / ray->d[3];
+    best = limit = 1.0f + ray->p.w / ray->d.w;
     memset(hit, 0, sizeof(CollHit));
     file = model->file->addr;
     /* Retail adds the counts to the model's address plus 0x40, not to its meshes pointer. */
@@ -105,9 +105,9 @@ void Coll_QueryMapCells(CollHit *hit, MdlInst *inst, CollSegment *ray, u8 mask, 
             sceVu0CopyVector(&group_center, &((CollMeshGroups *)group_data)->spheres[layer]);
             group_center.w = 1.0f;
             sceVu0ApplyMatrix(&group_center, &mtx, &group_center);
-            sceVu0SubVector(&group_center, ray->p, &group_center);
+            sceVu0SubVector(&group_center, &ray->p, &group_center);
             if ((inside = Coll_InRadius(&group_center,
-                         group_data->spheres[layer].w + (ray->d[3] + ray->p[3]))) == 0) {
+                         group_data->spheres[layer].w + (ray->d.w + ray->p.w))) == 0) {
                 continue;
             }
 
@@ -116,9 +116,9 @@ void Coll_QueryMapCells(CollHit *hit, MdlInst *inst, CollSegment *ray, u8 mask, 
                 sceVu0CopyVector(&strip_center, &strip->sphere);
                 strip_center.w = 1.0f;
                 sceVu0ApplyMatrix(&strip_center, &mtx, &strip_center);
-                sceVu0SubVector(&strip_center, ray->p, &strip_center);
+                sceVu0SubVector(&strip_center, &ray->p, &strip_center);
                 if ((inside = Coll_InRadius(
-                             &strip_center, strip->sphere.w + (ray->d[3] + ray->p[3]))) == 0) {
+                             &strip_center, strip->sphere.w + (ray->d.w + ray->p.w))) == 0) {
                     continue;
                 }
 
@@ -132,15 +132,15 @@ void Coll_QueryMapCells(CollHit *hit, MdlInst *inst, CollSegment *ray, u8 mask, 
                 }
 
                 vertex = strip_data->vertices;
-                sceVu0CopyVector(&tri[0], &strip_data->corners[0].x);
+                sceVu0CopyVector(&tri[0], (Vec *)&strip_data->corners[0].x);
                 tri[0].w = 1.0f;
-                sceVu0CopyVector(&tri[1], &strip_data->corners[1].x);
+                sceVu0CopyVector(&tri[1], (Vec *)&strip_data->corners[1].x);
                 tri[1].w = 1.0f;
                 sceVu0ApplyMatrix(&tri[0], &mtx, &tri[0]);
                 sceVu0ApplyMatrix(&tri[1], &mtx, &tri[1]);
                 for (tri_index = 0; tri_index < strip->vertex_count - 2; tri_index++, vertex++) {
                     corner = &tri[(tri_index + 2) % 3];
-                    sceVu0CopyVector(corner, &vertex->x);
+                    sceVu0CopyVector(corner, (Vec *)&vertex->x);
                     corner->w = 1.0f;
                     sceVu0ApplyMatrix(corner, &mtx, corner);
                     if (game_settings.only_triangle != -1 &&
@@ -164,8 +164,8 @@ void Coll_QueryMapCells(CollHit *hit, MdlInst *inst, CollSegment *ray, u8 mask, 
 
 out:
     if (best < limit) {
-        sceVu0CopyVector(hit->contact[0], &contact);
-        sceVu0CopyVector(hit->contact[1], &normal);
+        sceVu0CopyVector(&hit->contact[0], &contact);
+        sceVu0CopyVector(&hit->contact[1], &normal);
     }
 }
 
@@ -208,7 +208,7 @@ static s32 Coll_TestCellTriangles(CollHit *hit, MdlInst *inst, CollSegment *ray,
     sceVu0CopyVector(&plane_normal, &vertex->normal);
     plane_normal.w = 0.0f;
     sceVu0ApplyMatrix(&plane_normal, m, &plane_normal);
-    if (two_sided && !(sceVu0InnerProduct(&plane_normal, ray->d) <= angle_sum)) {
+    if (two_sided && !(sceVu0InnerProduct(&plane_normal, &ray->d) <= angle_sum)) {
         sceVu0ScaleVector(&plane_normal, &plane_normal, -1.0f);
     }
 
@@ -247,8 +247,8 @@ static s32 Coll_TestCellTriangles(CollHit *hit, MdlInst *inst, CollSegment *ray,
         if (mode < -1 && *list && *count < max) {
             (*count)++;
             (*list)->model = *inst->res;
-            sceVu0CopyVector((*list)->contact[0], contact);
-            sceVu0CopyVector((*list)->contact[1], normal);
+            sceVu0CopyVector(&(*list)->contact[0], contact);
+            sceVu0CopyVector(&(*list)->contact[1], normal);
             (*list)->group_counts = groups->strip_counts;
             (*list)->strip = strip;
             (*list)->vertex = vertex;
@@ -289,7 +289,7 @@ static s32 Coll_TestCellTriangles(CollHit *hit, MdlInst *inst, CollSegment *ray,
             *best = angle_sum;
             sceVu0CopyVector(contact, &edge_point[edge]);
             sceVu0CopyVector(normal, &edge_sep[edge]);
-            pen = ray->p[3] - sqrtf(sceVu0InnerProduct(normal, normal));
+            pen = ray->p.w - sqrtf(sceVu0InnerProduct(normal, normal));
             if (pen < 0.0f) {
                 pen = 0.0f;
             }
@@ -305,8 +305,8 @@ static s32 Coll_TestCellTriangles(CollHit *hit, MdlInst *inst, CollSegment *ray,
             vertex->hit_frame = frame_counter - 1;
             if (mode < -1 && *list && *count < max) {
                 (*count)++;
-                sceVu0CopyVector((*list)->contact[0], contact);
-                sceVu0CopyVector((*list)->contact[1], normal);
+                sceVu0CopyVector(&(*list)->contact[0], contact);
+                sceVu0CopyVector(&(*list)->contact[1], normal);
                 (*list)->model = *inst->res;
                 (*list)->group_counts = groups->strip_counts;
                 (*list)->strip = strip;
@@ -349,7 +349,7 @@ s32 Coll_TestTriangle(CollHit *hit, CollSegment *ray, Vec *tri, CollMeshVertex *
     sceVu0CopyVector(&plane_normal, &vertex->normal);
     plane_normal.w = 0.0f;
     sceVu0ApplyMatrix(&plane_normal, m, &plane_normal);
-    if (two_sided && !(sceVu0InnerProduct(&plane_normal, ray->d) <= 0.0f)) {
+    if (two_sided && !(sceVu0InnerProduct(&plane_normal, &ray->d) <= 0.0f)) {
         sceVu0ScaleVector(&plane_normal, &plane_normal, -1.0f);
     }
 
@@ -371,10 +371,10 @@ s32 Coll_TestTriangle(CollHit *hit, CollSegment *ray, Vec *tri, CollMeshVertex *
     best += sceVu0InnerProduct(&edges[1], &edges[2]);
     best += sceVu0InnerProduct(&edges[2], &edges[0]);
     if (best < -1.0f) {
-        sceVu0CopyVector(hit->contact[0], &touch);
-        hit->contact[0][3] = t;
-        sceVu0CopyVector(hit->contact[1], &plane_normal);
-        hit->contact[1][3] = depth;
+        sceVu0CopyVector(&hit->contact[0], &touch);
+        hit->contact[0].w = t;
+        sceVu0CopyVector(&hit->contact[1], &plane_normal);
+        hit->contact[1].w = depth;
         vertex->hit_frame = frame_counter - 1;
 
         return 1;
@@ -411,16 +411,16 @@ s32 Coll_TestTriangle(CollHit *hit, CollSegment *ray, Vec *tri, CollMeshVertex *
         return 0;
     }
 
-    sceVu0CopyVector(hit->contact[0], &edge_point[edge]);
-    hit->contact[0][3] = best;
-    sceVu0CopyVector(hit->contact[1], &edge_sep[edge]);
-    best = ray->p[3] - sqrtf(sceVu0InnerProduct(hit->contact[1], hit->contact[1]));
+    sceVu0CopyVector(&hit->contact[0], &edge_point[edge]);
+    hit->contact[0].w = best;
+    sceVu0CopyVector(&hit->contact[1], &edge_sep[edge]);
+    best = ray->p.w - sqrtf(sceVu0InnerProduct(&hit->contact[1], &hit->contact[1]));
     if (best < 0.0f) {
         best = 0.0f;
     }
 
-    sceVu0Normalize(hit->contact[1], hit->contact[1]);
-    hit->contact[1][3] = best;
+    sceVu0Normalize(&hit->contact[1], &hit->contact[1]);
+    hit->contact[1].w = best;
     vertex->hit_frame = frame_counter - 1;
 
     return 1;

@@ -62,7 +62,7 @@ typedef struct {
 /* What a collision query hit: the contact, the mesh triangle, and the area, placed object and
    model part it belongs to (entry and state are NULL for the area's own mesh). */
 typedef struct {
-    sceVu0FVECTOR contact[2]; /* point and normal */
+    Vec contact[2]; /* point and normal */
     MdlRes *model;
     u16 *group_counts; /* non-NULL once something was hit */
     CollMeshStrip *strip;

@@ -230,7 +230,7 @@ void Enemy_BreakPart(Actor *actor, u8 hit_part, s32 flag) {
         cur_frame = MDL_FRAME(inst, gs_dbuff_index);
         other_frame = MDL_FRAME(inst, !gs_dbuff_index);
         Hud_AddSplatter(
-                &other_frame->bones[(cur_frame->bones + 1)[(*part_def_ref)->bone].parent].m.m[3].x,
+                &other_frame->bones[(cur_frame->bones + 1)[(*part_def_ref)->bone].parent].m.m[3],
                 actor->enemy.splatter_kind);
         if (part_def->scatters) {
             Enemy_ScatterPart(actor, hp_part);

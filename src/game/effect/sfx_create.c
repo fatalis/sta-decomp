@@ -33,10 +33,10 @@ static inline void Sfx_SetPrimUv(FxPrim *prim, const volatile FxDraw *draw) {
     u1 = draw->uv.u1;
     v1 = draw->uv.v1;
     v0 = draw->uv.v0;
-    prim->uv[0] = u0;
-    prim->uv[1] = v0;
-    prim->uv[2] = u1;
-    prim->uv[3] = v1;
+    prim->uv.x = u0;
+    prim->uv.y = v0;
+    prim->uv.z = u1;
+    prim->uv.w = v1;
 }
 
 static inline void Sfx_BindNodeTexture(FxInstance *inst, FxNode *node, FxDraw *draw, FxPrim *prim) {

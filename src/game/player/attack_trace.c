@@ -82,8 +82,8 @@ s32 Attack_TraceProjectile(FxParticle *o, f32 unused1) {
 
     ray_found = Map_RaycastNearest(&ray, ray_mask, 0, &ray_hit);
     if (ray_found && capsule_found) {
-        nearest = Vec_Distance((Vec *)ray_hit.contact[0], &o->prev_pos);
-        map_hit = *(nearest < Vec_Distance((Vec *)capsule_hit.contact[0], &o->prev_pos)
+        nearest = Vec_Distance((Vec *)&ray_hit.contact[0], &o->prev_pos);
+        map_hit = *(nearest < Vec_Distance((Vec *)&capsule_hit.contact[0], &o->prev_pos)
                             ? &ray_hit
                             : &capsule_hit);
     } else if (capsule_found) {
@@ -141,7 +141,7 @@ s32 Attack_TraceProjectile(FxParticle *o, f32 unused1) {
     }
 
     if (part != -1) {
-        if (map_hit.group_counts && map_hit.contact[0][3] < nearest) {
+        if (map_hit.group_counts && map_hit.contact[0].w < nearest) {
             if (Attack_Ricochet(o, &map_hit)) {
                 ret = 1;
             }

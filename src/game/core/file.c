@@ -441,8 +441,8 @@ FileHandle *Arc_FindByHash(s32 hash) {
     return file;
 }
 
-void Arc_Mount(s8 *arc_path, s32 mode, s32 entry_count) {
-    s8 path[0x100];
+void Arc_Mount(const char *arc_path, s32 mode, s32 entry_count) {
+    char path[0x100];
     s8 name[0x100];
     s32 cd_file[12];
     s32 cd_mode;
@@ -476,7 +476,7 @@ void Arc_Mount(s8 *arc_path, s32 mode, s32 entry_count) {
         arc_file->hash = 0;
         arc_file->entry = NULL;
         arc_file->flags = 1;
-        arc_file->fd = sceOpen(path, 0x8001, 0x124);
+        arc_file->fd = sceOpen((u8 *)path, 0x8001, 0x124);
         if (arc_mode != 0) {
             arc_file->size = 0x800;
         }

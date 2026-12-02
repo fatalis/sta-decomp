@@ -407,18 +407,18 @@ void MapCmd_GetLight(ScriptCmd *cmd) {
     Light *light = LightGroup_Get(Map_GetLightIndex(area_id, light_id));
 
     if (light) {
-        *out_x = light->pos[0];
-        *out_y = light->pos[1];
-        *out_z = light->pos[2];
-        *out_w = light->pos[3];
-        *out_r = 255.0f * light->color[0];
-        *out_g = 255.0f * light->color[1];
-        *out_b = 255.0f * light->color[2];
-        *out_a = light->color[3];
-        *out_range0 = light->range[0];
-        *out_range1 = light->range[1];
-        *out_range2 = light->range[2];
-        *out_range3 = light->range[3];
+        *out_x = light->pos.x;
+        *out_y = light->pos.y;
+        *out_z = light->pos.z;
+        *out_w = light->pos.w;
+        *out_r = 255.0f * light->color.x;
+        *out_g = 255.0f * light->color.y;
+        *out_b = 255.0f * light->color.z;
+        *out_a = light->color.w;
+        *out_range0 = light->range.x;
+        *out_range1 = light->range.y;
+        *out_range2 = light->range.z;
+        *out_range3 = light->range.w;
         *out_intensity = light->intensity;
         *out_exponent = light->exponent;
     }
@@ -445,18 +445,18 @@ void MapCmd_SetLight(ScriptCmd *cmd) {
     Light *light = LightGroup_Get(Map_GetLightIndex(area_id, light_id));
 
     if (light) {
-        light->pos[0] = x;
-        light->pos[1] = y;
-        light->pos[2] = z;
-        light->pos[3] = w;
-        light->color[0] = red;
-        light->color[1] = green;
-        light->color[2] = blue;
-        light->color[3] = alpha;
-        light->range[0] = range0;
-        light->range[1] = range1;
-        light->range[2] = range2;
-        light->range[3] = range3;
+        light->pos.x = x;
+        light->pos.y = y;
+        light->pos.z = z;
+        light->pos.w = w;
+        light->color.x = red;
+        light->color.y = green;
+        light->color.z = blue;
+        light->color.w = alpha;
+        light->range.x = range0;
+        light->range.y = range1;
+        light->range.z = range2;
+        light->range.w = range3;
         light->intensity = intensity;
         light->exponent = exponent;
     }
@@ -1213,15 +1213,15 @@ void MapCmd_LerpLight(ScriptCmd *cmd) {
     from = LightGroup_Get(Map_GetLightIndex(area_id, from_idx));
     to = LightGroup_Get(Map_GetLightIndex(area_id, to_idx));
     if (light && from && to) {
-        light->pos[3] = from->pos[3] * inv_t + to->pos[3] * t;
-        light->color[0] = from->color[0] * inv_t + to->color[0] * t;
-        light->color[1] = from->color[1] * inv_t + to->color[1] * t;
-        light->color[2] = from->color[2] * inv_t + to->color[2] * t;
-        light->color[3] = from->color[3] * inv_t + to->color[3] * t;
-        light->range[0] = from->range[0] * inv_t + to->range[0] * t;
-        light->range[1] = from->range[1] * inv_t + to->range[1] * t;
-        light->range[2] = from->range[2] * inv_t + to->range[2] * t;
-        light->range[3] = from->range[3] * inv_t + to->range[3] * t;
+        light->pos.w = from->pos.w * inv_t + to->pos.w * t;
+        light->color.x = from->color.x * inv_t + to->color.x * t;
+        light->color.y = from->color.y * inv_t + to->color.y * t;
+        light->color.z = from->color.z * inv_t + to->color.z * t;
+        light->color.w = from->color.w * inv_t + to->color.w * t;
+        light->range.x = from->range.x * inv_t + to->range.x * t;
+        light->range.y = from->range.y * inv_t + to->range.y * t;
+        light->range.z = from->range.z * inv_t + to->range.z * t;
+        light->range.w = from->range.w * inv_t + to->range.w * t;
         light->intensity = from->intensity * inv_t + to->intensity * t;
         light->exponent = from->exponent * inv_t + to->exponent * t;
     }
@@ -1680,7 +1680,7 @@ void MapCmd_RotateObject(ScriptCmd *cmd) {
         dst += 4;
     } while (i < 4);
 
-    Mtx_AxisAngle((f32 *)rot, (Vec *)axis, angle);
+    Mtx_AxisAngle((Mtx *)rot, (Vec *)axis, angle);
     rot[3][0] = mtx[3][0];
     rot[3][1] = mtx[3][1];
     rot[3][2] = mtx[3][2];
@@ -1742,8 +1742,8 @@ void MapCmd_RotateObjectRel(ScriptCmd *cmd) {
         dst += 4;
     } while (i < 4);
 
-    Mtx_AxisAngle((f32 *)rot, (Vec *)axis, angle);
-    sceVu0MulMatrix(mtx, mtx, rot);
+    Mtx_AxisAngle((Mtx *)rot, (Vec *)axis, angle);
+    sceVu0MulMatrix((Mtx *)mtx, (Mtx *)mtx, (Mtx *)rot);
     j = 0;
     dst = out_mtx[0];
     do {

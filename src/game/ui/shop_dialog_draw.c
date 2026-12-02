@@ -37,7 +37,7 @@ void ShopDialog_DrawBackground(MenuEvent *ev) {
 
 void ShopDialog_DrawRepair(MenuEvent *ev) {
     UiColor col;
-    s8 buf[0x100] = { 0 };
+    char buf[0x100] = { 0 };
     s32 id;
     s16 repair_cost;
     ItemDefinition *items;
@@ -80,7 +80,7 @@ void ShopDialog_DrawRepair(MenuEvent *ev) {
 }
 
 void ShopDialog_DrawHeal(MenuEvent *ev) {
-    s8 buf[0x100] = { 0 };
+    char buf[0x100] = { 0 };
     UiColor col;
 
     col.w = 0x80808080;
@@ -137,7 +137,7 @@ void ShopDialog_DrawDeposit(MenuEvent *ev) {
 
 void ShopDialog_DrawSell(MenuEvent *ev) {
     UiColor col;
-    s8 buf[0x100];
+    char buf[0x100];
     s32 id;
     ItemDefinition *items;
     s16 price;
@@ -163,7 +163,7 @@ void ShopDialog_DrawSell(MenuEvent *ev) {
 
 void ShopDialog_DrawBuy(MenuEvent *ev) {
     UiColor col;
-    s8 buf[0x100];
+    char buf[0x100];
     s32 id;
     ItemDefinition *items;
     s16 price;

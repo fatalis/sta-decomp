@@ -34,10 +34,10 @@ static inline void Fx_SetCellUv(FxPrim *prim, FxParticle *part, FxEmitter *emitt
 
     col = cell % cols;
     row = (cell / cols) % rows;
-    prim->uv[0] = 0.5f + col * cell_w;
-    prim->uv[1] = 0.5f + row * cell_h;
-    prim->uv[2] = (col + 1) * cell_w - 0.5f;
-    prim->uv[3] = (row + 1) * cell_h - 0.5f;
+    prim->uv.x = 0.5f + col * cell_w;
+    prim->uv.y = 0.5f + row * cell_h;
+    prim->uv.z = (col + 1) * cell_w - 0.5f;
+    prim->uv.w = (row + 1) * cell_h - 0.5f;
 }
 
 s32 Fx_UpdateParticle(FxParticle *part, FxPrim *prim, f32 dt) {

@@ -171,7 +171,7 @@ void Map_FreeArea(MapObjArea **handle) {
             }
         }
 
-        ItemObj_FreeOwned((s32 *)handle);
+        ItemObj_FreeOwned(handle);
         for (i = 0; i < area->sfx_count; i++) {
             if (area->sfx_slots[i].effect) {
                 Sfx_Release(area->sfx_slots[i].effect);
@@ -270,7 +270,7 @@ void Map_BuildNodeMatrix(Mtx *m, MapTransform *t) {
 }
 
 void Map_SpawnSfx(MapObjArea *area) {
-    f32 offset[4];
+    Vec offset;
     f32 mat[4][4];
     f32 pos[4];
     f32 rot[4];
@@ -280,7 +280,7 @@ void Map_SpawnSfx(MapObjArea *area) {
     MapSfxEntry *entry;
     MapSfxSlot *slot;
 
-    sceVu0CopyVector(offset, &area->offset);
+    sceVu0CopyVector(&offset, &area->offset);
     for (i = 0; i < area->sfx_count; i++) {
         entry = &area->sfx_entries[i];
         slot = &area->sfx_slots[i];
@@ -308,7 +308,7 @@ void Map_SpawnSfx(MapObjArea *area) {
             rot[3] = 0.0f;
             scl[3] = 1.0f;
             Mtx_Compose((Mtx *)mat, (Vec *)pos, (Vec *)rot, (Vec *)scl);
-            sceVu0AddVector(mat[3], mat[3], offset);
+            sceVu0AddVector((Vec *)mat[3], (Vec *)mat[3], &offset);
             Sfx_SetMatrixOrAim(slot->effect, mat);
         }
     }
