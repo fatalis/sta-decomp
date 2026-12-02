@@ -225,21 +225,28 @@ typedef union DmaTag {
     u32 w[4];
 } DmaTag;
 
-/* The GS packet buffer: two chains of 32-byte entries in the VU1 program's memory
- * (Gfx_UploadVu1Program), the layer cursor with its stack, and the open DMA chain. */
+/* A layer's entry in the packet buffer's layer table: the tag that links it to the next entry,
+ * and the layer's own chain (chain.s.last: its last tag, chain.s.first: where it starts). */
+typedef struct {
+    DmaTag link;
+    DmaTag chain;
+} GsLayer;
+
+/* The GS packet buffer: two layer tables in the VU1 program's memory, one filled while the other
+ * is sent (Gfx_UploadVu1Program), the layer cursor with its stack, and the open DMA chain. */
 typedef struct {
     s32 buf;
     s32 size;
     s32 depth; /* of the layer stack, -1 empty */
-    s32 cur; /* the current layer's entry */
-    s32 stack[16];
-    s32 next; /* where the next chain starts */
-    s32 wp; /* the open chain's write pointer, 0 none */
-    s32 tag; /* the open chain's header */
-    s32 bufs[2];
+    GsLayer *cur;
+    GsLayer *stack[16];
+    Qword *next; /* where the next chain starts */
+    Qword *wp; /* the open chain's write pointer, 0 none */
+    Qword *tag; /* the open chain's header: a DMA tag and a GIF tag */
+    GsLayer *bufs[2]; /* uncached addresses */
     s32 unk_64;
-    s32 base; /* the chain the layers index */
-    s32 start; /* the frame's first free quadword */
+    GsLayer *base; /* the layer table being filled */
+    Qword *start; /* the frame's first free quadword, after the layer table */
 } GsPacket;
 
 extern GsPacket gs_pkt;
@@ -368,7 +375,7 @@ extern Vec default_light_colors[4];
 
 void ScreenFx_DrawModelOverlay(MdlOverlay *ov);
 void GsPkt_DrawFadeRect(s32 color);
-s32 Gfx_SphereInFrustum(Vec *sphere_in);
+s32 Gfx_SphereInFrustum(Vec *sphere);
 void GsPkt_PushTag(DmaTag *pkt);
 void GsPkt_AddRegData(u32 reg, u64 data);
 void *GsPkt_AllocDirect(s32 qwc);

@@ -53,31 +53,31 @@ s32 gs_alt_view;
 
 static inline void GsPkt_PutRegInline(u64 data, u64 reg) {
     Qword qw;
-    s32 dst;
+    Qword *dst;
 
     qw.d[0] = data;
     qw.d[1] = reg;
-    dst = (gs_pkt.wp += 0x10) - 0x10;
-    *(Qword *)dst = qw;
+    dst = (gs_pkt.wp += 1) - 1;
+    *dst = qw;
 }
 
 static inline void GsPkt_EndADInline(void) {
     Qword dmatag;
     Qword giftag;
     s32 nloop;
-    s32 hdr;
+    Qword *hdr;
 
     hdr = gs_pkt.tag;
-    nloop = (gs_pkt.wp - hdr) / 16 - 2;
+    nloop = gs_pkt.wp - hdr - 2;
     dmatag.q = 0;
     dmatag.w[1] = 0;
     dmatag.w[0] = (nloop + 1) | 0x10000000;
     dmatag.w[3] = (nloop + 1) | 0x51000000;
-    *(Qword *)hdr = dmatag;
+    *hdr = dmatag;
     giftag.q = 0;
     giftag.d[0] = (u64)(u32)nloop | (0x8000 | ((u64)0x10000000 << 32));
     giftag.d[1] = 0xE;
-    *(Qword *)(gs_pkt.tag + 0x10) = giftag;
+    gs_pkt.tag[1] = giftag;
 }
 
 void GsPkt_ResetFrame(void) {
@@ -85,7 +85,7 @@ void GsPkt_ResetFrame(void) {
         gs_pkt.wp = gs_pkt.next;
     }
     gs_pkt.tag = gs_pkt.wp;
-    gs_pkt.wp += 0x20;
+    gs_pkt.wp += 2;
     if (gs_dbuff_index) {
         GsPkt_PutRegInline(*(u64 *)&gs_dbuff.draw1.frame1, 0x4C);
         GsPkt_PutRegInline(gs_dbuff.draw1.scissor1, 0x40);
@@ -108,18 +108,18 @@ void GsPkt_ResetFrame(void) {
 }
 
 static inline void GsPkt_UpdateAltView(void) {
-    if ((u32)((gs_pkt.cur - gs_pkt.base) / 32) < 0x660) {
+    if ((u32)(gs_pkt.cur - gs_pkt.base) < 0x660) {
         gs_alt_view = 1;
     } else {
         gs_alt_view = 0;
     }
 }
 
-static inline void GsPkt_PushLayerInline(s32 off) {
+static inline void GsPkt_PushLayerInline(s32 slot) {
     if (gs_pkt.wp) {
         GsPkt_CloseChain();
     }
-    gs_pkt.cur = gs_pkt.base + off;
+    gs_pkt.cur = gs_pkt.base + slot;
     gs_pkt.stack[gs_pkt.depth] = gs_pkt.cur;
     gs_pkt.depth++;
     GsPkt_UpdateAltView();
@@ -137,24 +137,24 @@ static inline void GsPkt_PopLayerInline(void) {
 void GsPkt_DrawFadeRect(s32 color) {
     Qword test;
     Qword zbuf;
-    s32 dst;
+    Qword *dst;
 
-    GsPkt_PushLayerInline(0x1C0);
+    GsPkt_PushLayerInline(0xE);
     if (gs_pkt.wp == 0) {
         gs_pkt.wp = gs_pkt.next;
     }
     gs_pkt.tag = gs_pkt.wp;
-    gs_pkt.wp += 0x20;
+    gs_pkt.wp += 2;
     test.d[0] = 0x30000;
     test.d[1] = 0x47;
     dst = gs_pkt.wp;
-    gs_pkt.wp = dst + 0x10;
-    *(Qword *)dst = test;
+    gs_pkt.wp = dst + 1;
+    *dst = test;
     zbuf.d[0] = 0x3A000118;
     zbuf.d[1] = 0x4E;
     dst = gs_pkt.wp;
-    gs_pkt.wp = dst + 0x10;
-    *(Qword *)dst = zbuf;
+    gs_pkt.wp = dst + 1;
+    *dst = zbuf;
     GsPkt_Flush();
     Draw_Rect(0, 0, 0x280, 0x1C0, color);
     GsPkt_PopLayerInline();
@@ -166,7 +166,7 @@ static inline void GsPkt_BeginADInline(void) {
         gs_pkt.wp = gs_pkt.next;
     }
     gs_pkt.tag = gs_pkt.wp;
-    gs_pkt.wp += 0x20;
+    gs_pkt.wp += 2;
 }
 
 static inline void GsPkt_SetRegInline(s32 reg, u64 data) {
@@ -175,13 +175,13 @@ static inline void GsPkt_SetRegInline(s32 reg, u64 data) {
 
     qw.d[0] = data;
     qw.d[1] = reg;
-    dst = (Qword *)gs_pkt.wp;
-    gs_pkt.wp = (s32)(dst + 1);
+    dst = gs_pkt.wp;
+    gs_pkt.wp = dst + 1;
     *dst = qw;
 }
 
 void GsPkt_DrawClearRect(void) {
-    GsPkt_PushLayerInline(0x1C0);
+    GsPkt_PushLayerInline(0xE);
     GsPkt_BeginADInline();
     GsPkt_SetRegInline(0x47, 0x30000);
     GsPkt_SetRegInline(0x4E, 0x3A000118);
@@ -191,14 +191,13 @@ void GsPkt_DrawClearRect(void) {
     LightTex_ResetBound();
 }
 
-s32 Gfx_SphereInFrustum(Vec *sphere_in) {
-    f32 *sphere = (f32 *)sphere_in;
+s32 Gfx_SphereInFrustum(Vec *sphere) {
     f32 pos[4];
     f32 *pw;
     f32 radius;
     f32 x_pos, x_neg, y_pos, y_neg, gx_pos, gx_neg, gy_pos, gy_neg;
 
-    radius = sphere[3];
+    radius = sphere->w;
     sceVu0CopyVector(pos, sphere);
     pw = &pos[3];
     *pw = 1.0f;
@@ -249,13 +248,13 @@ void Gfx_SetCullFar(f32 far) {
 }
 
 void GsPkt_AddRegData(u32 reg, u64 data) {
-    DmaTag qw;
-    DmaTag *dst;
+    Qword qw;
+    Qword *dst;
 
     qw.d[0] = data;
     qw.d[1] = reg;
-    dst = (*(DmaTag **)&gs_pkt.wp);
-    (*(DmaTag **)&gs_pkt.wp) = dst + 1;
+    dst = gs_pkt.wp;
+    gs_pkt.wp = dst + 1;
     *dst = qw;
 }
 
@@ -263,19 +262,19 @@ void GsPkt_EndADDirect(void) {
     Qword dmatag;
     Qword giftag;
     s32 nloop;
-    s32 hdr;
+    Qword *hdr;
 
     hdr = gs_pkt.tag;
-    nloop = (gs_pkt.wp - hdr) / 16 - 2;
+    nloop = gs_pkt.wp - hdr - 2;
     dmatag.q = 0;
     dmatag.w[1] = 0;
     dmatag.w[0] = (nloop + 1) | 0x10000000;
     dmatag.w[3] = (nloop + 1) | 0x51000000;
-    *(Qword *)hdr = dmatag;
+    *hdr = dmatag;
     giftag.q = 0;
     giftag.d[0] = (u64)(u32)nloop | (0x8000 | ((u64)0x10000000 << 32));
     giftag.d[1] = 0xE;
-    *(Qword *)(gs_pkt.tag + 0x10) = giftag;
+    gs_pkt.tag[1] = giftag;
 }
 
 void GsPkt_BeginADDirect(void) {
@@ -283,7 +282,7 @@ void GsPkt_BeginADDirect(void) {
         gs_pkt.wp = gs_pkt.next;
     }
     gs_pkt.tag = gs_pkt.wp;
-    gs_pkt.wp += 0x20;
+    gs_pkt.wp += 2;
 }
 
 void GsPkt_PushTag(DmaTag *pkt) {
@@ -291,38 +290,38 @@ void GsPkt_PushTag(DmaTag *pkt) {
 
     tag.q = 0;
     tag.s.id = 0x20000000;
-    tag.s.addr = gs_pkt.next & 0x0FFFFFFF;
+    tag.s.addr = (u32)gs_pkt.next & 0x0FFFFFFF;
     *pkt = tag;
     tag.q = 0;
     tag.s.id = 0x20000000;
     tag.s.addr = (u32)(pkt + 1) & 0x0FFFFFFF;
-    *(*(DmaTag **)&gs_pkt.wp) = tag;
-    gs_pkt.next = gs_pkt.wp + 0x10;
-    (*(DmaTag **)&gs_pkt.wp) = 0;
+    *(DmaTag *)gs_pkt.wp = tag;
+    gs_pkt.next = gs_pkt.wp + 1;
+    gs_pkt.wp = 0;
 }
 
 void GsPkt_Nop(void) {}
 
 void *GsPkt_AllocDirect(s32 qwc) {
-    s32 ptr = gs_pkt.wp;
+    Qword *ptr = gs_pkt.wp;
 
     if (ptr == 0) {
         ptr = gs_pkt.next;
         gs_pkt.wp = ptr;
     }
-    gs_pkt.wp += qwc * 0x10;
-    return (void *)ptr;
+    gs_pkt.wp += qwc;
+    return ptr;
 }
 
 void GsPkt_SetReg(s32 reg_in, u64 data) {
     u32 reg = (u32)reg_in;
-    DmaTag qw;
-    DmaTag *dst;
+    Qword qw;
+    Qword *dst;
 
     qw.d[0] = data;
     qw.d[1] = reg;
-    dst = (DmaTag *)gs_pkt.wp;
-    gs_pkt.wp = (s32)(dst + 1);
+    dst = gs_pkt.wp;
+    gs_pkt.wp = dst + 1;
     *dst = qw;
 }
 
@@ -330,30 +329,30 @@ void GsPkt_EndAD(void) {
     Qword dmatag;
     Qword giftag;
     s32 nloop;
-    s32 hdr;
+    Qword *hdr;
 
     hdr = gs_pkt.tag;
-    nloop = (gs_pkt.wp - hdr) / 16 - 2;
+    nloop = gs_pkt.wp - hdr - 2;
     dmatag.q = 0;
     dmatag.w[1] = 0;
     dmatag.w[0] = (nloop + 1) | 0x10000000;
     dmatag.w[3] = (nloop + 1) | 0x51000000;
-    *(Qword *)hdr = dmatag;
+    *hdr = dmatag;
     giftag.q = 0;
     giftag.d[0] = (u64)(u32)nloop | (0x8000 | ((u64)0x10000000 << 32));
     giftag.d[1] = 0xE;
-    *(Qword *)(gs_pkt.tag + 0x10) = giftag;
+    gs_pkt.tag[1] = giftag;
 }
 
 void GsPkt_Flush(void) {
     s32 nloop;
     DmaTag tag;
     DmaTag entry;
-    s8 *layer;
+    GsLayer *layer;
 
-    nloop = (gs_pkt.wp - gs_pkt.tag) / 16 - 2;
-    layer = (s8 *)gs_pkt.cur;
-    entry.q = *(u128 *)(layer + 0x10);
+    nloop = gs_pkt.wp - gs_pkt.tag - 2;
+    layer = gs_pkt.cur;
+    entry.q = layer->chain.q;
     tag.q = 0;
     tag.s.id = (nloop + 1) | 0x20000000;
     tag.s.addr = entry.s.first;
@@ -362,12 +361,12 @@ void GsPkt_Flush(void) {
     tag.q = 0;
     tag.d[0] = (u64)(u32)nloop | (0x8000 | ((u64)0x10000000 << 32));
     tag.d[1] = 0xE;
-    *(DmaTag *)(gs_pkt.tag + 0x10) = tag;
+    *(DmaTag *)&gs_pkt.tag[1] = tag;
     tag = *entry.s.last;
-    tag.s.addr = gs_pkt.next & 0x0FFFFFFF;
+    tag.s.addr = (u32)gs_pkt.next & 0x0FFFFFFF;
     *entry.s.last = tag;
     entry.s.last = (DmaTag *)gs_pkt.next;
-    *(u128 *)(layer + 0x10) = entry.q;
+    layer->chain.q = entry.q;
     gs_pkt.tag = 0;
     gs_pkt.next = gs_pkt.wp;
 }
@@ -377,25 +376,25 @@ void GsPkt_BeginAD(void) {
         gs_pkt.wp = gs_pkt.next;
     }
     gs_pkt.tag = gs_pkt.wp;
-    gs_pkt.wp += 0x20;
+    gs_pkt.wp += 2;
 }
 
 void GsPkt_SetLayerB(s32 layer, s32 slot) {
-    GsPkt_PushLayerInline(((slot + 0x10) + layer * 0x220) * 32);
+    GsPkt_PushLayerInline((slot + 0x10) + layer * 0x220);
 }
 
 void GsPkt_SetLayer(s32 layer, s32 slot) {
-    GsPkt_PushLayerInline((slot + 0x210 + layer * 0x220) * 32);
+    GsPkt_PushLayerInline(slot + 0x210 + layer * 0x220);
 }
 
 void GsPkt_SetLayerRange(s32 layer, s32 slot) {
     if (gs_pkt.wp != 0) {
         GsPkt_CloseChain();
     }
-    gs_pkt.cur = gs_pkt.base + (0xE - slot + layer * 0x220) * 32;
+    gs_pkt.cur = gs_pkt.base + (0xE - slot + layer * 0x220);
     gs_pkt.stack[gs_pkt.depth] = gs_pkt.cur;
     gs_pkt.depth++;
-    if ((u32)((gs_pkt.cur - gs_pkt.base) / 32) < 0x660) {
+    if ((u32)(gs_pkt.cur - gs_pkt.base) < 0x660) {
         gs_alt_view = 1;
     } else {
         gs_alt_view = 0;
@@ -406,10 +405,10 @@ void GsPkt_SetLayerTop(s32 layer) {
     if (gs_pkt.wp != 0) {
         GsPkt_CloseChain();
     }
-    gs_pkt.cur = gs_pkt.base + (layer * 0x220 + 0xF) * 32;
+    gs_pkt.cur = gs_pkt.base + (layer * 0x220 + 0xF);
     gs_pkt.stack[gs_pkt.depth] = gs_pkt.cur;
     gs_pkt.depth++;
-    if ((u32)((gs_pkt.cur - gs_pkt.base) / 32) < 0x660) {
+    if ((u32)(gs_pkt.cur - gs_pkt.base) < 0x660) {
         gs_alt_view = 1;
     } else {
         gs_alt_view = 0;
@@ -417,27 +416,27 @@ void GsPkt_SetLayerTop(s32 layer) {
 }
 
 void GsPkt_CloseChain(void) {
-    s8 *layer;
+    GsLayer *layer;
     DmaTag tag;
     DmaTag entry;
-    DmaTag *end;
+    Qword *end;
     GsPacket *pkt = &gs_pkt;
 
     if (gs_pkt.wp != 0) {
-        layer = (s8 *)pkt->cur;
-        entry.q = *(u128 *)(layer + 0x10);
+        layer = pkt->cur;
+        entry.q = layer->chain.q;
         tag.q = 0;
         tag.s.id = 0x20000000;
         tag.s.addr = entry.s.first;
         *(DmaTag *)pkt->wp = tag;
         tag = *entry.s.last;
-        tag.s.addr = pkt->next & 0x0FFFFFFF;
+        tag.s.addr = (u32)pkt->next & 0x0FFFFFFF;
         *entry.s.last = tag;
         entry.s.last = (DmaTag *)pkt->wp;
-        *(u128 *)(layer + 0x10) = entry.q;
-        end = (DmaTag *)pkt->wp + 1;
-        pkt->wp = (s32)end;
-        pkt->next = (s32)end;
+        layer->chain.q = entry.q;
+        end = pkt->wp + 1;
+        pkt->wp = end;
+        pkt->next = end;
         pkt->wp = 0;
     }
 }
@@ -445,18 +444,18 @@ void GsPkt_CloseChain(void) {
 void GsPkt_Commit(void) {}
 
 void *GsPkt_Alloc(s32 qwc) {
-    s32 ptr = gs_pkt.wp;
+    Qword *ptr = gs_pkt.wp;
 
     if (ptr == 0) {
         ptr = gs_pkt.next;
         gs_pkt.wp = ptr;
     }
-    gs_pkt.wp += qwc * 0x10;
-    return (void *)ptr;
+    gs_pkt.wp += qwc;
+    return ptr;
 }
 
 s32 GsPkt_GetUsedQw(void) {
-    return (gs_pkt.next - gs_pkt.start) / 16;
+    return gs_pkt.next - gs_pkt.start;
 }
 
 void GsPkt_ResetLayer(void) {
@@ -466,14 +465,14 @@ void GsPkt_ResetLayer(void) {
 void GsPkt_UploadMatrices(void *src_in) {
     s32 src = (s32)src_in;
     DmaTag tag;
-    DmaTag *dst = (DmaTag *)gs_pkt.wp;
+    Qword *dst = gs_pkt.wp;
 
     if (dst == 0) {
-        dst = (DmaTag *)gs_pkt.next;
-        gs_pkt.wp = (s32)dst;
+        dst = gs_pkt.next;
+        gs_pkt.wp = dst;
     }
     tag.q = 0;
-    gs_pkt.wp += 0x10;
+    gs_pkt.wp += 1;
     tag.s.id = 0x30000010;
     tag.s.addr = src;
     tag.w[3] = 0x6C100000;
@@ -482,34 +481,34 @@ void GsPkt_UploadMatrices(void *src_in) {
 }
 
 void Gfx_BeginFramePacket(void) {
-    u128 *dst;
+    Qword *dst;
     Qword tag;
 
-    gs_pkt.start = (s32)((u128 *)gs_pkt.base + 0x1982);
+    gs_pkt.start = (Qword *)(gs_pkt.base + 0xCC1);
     FlushCache(0);
-    Dma_SprCopy((void *)(gs_pkt.base & 0x0FFFFFFF), (void *)((gs_pkt.base - 0x19820) & 0x0FFFFFFF),
-            0x1982);
+    Dma_SprCopy((void *)((u32)gs_pkt.base & 0x0FFFFFFF),
+            (void *)(((u32)gs_pkt.base - 0x19820) & 0x0FFFFFFF), 0x1982);
     gs_pkt.wp = 0;
     gs_pkt.tag = 0;
     gs_pkt.depth = 0;
     gs_pkt.next = gs_pkt.start;
-    GsPkt_PushLayerInline(0x1E0);
-    GsPkt_PushLayerInline(0x40);
-    if (!(dst = (u128 *)gs_pkt.wp)) {
-        dst = (u128 *)gs_pkt.next;
-        gs_pkt.wp = (s32)dst;
+    GsPkt_PushLayerInline(0xF);
+    GsPkt_PushLayerInline(2);
+    if (!(dst = gs_pkt.wp)) {
+        dst = gs_pkt.next;
+        gs_pkt.wp = dst;
     }
-    gs_pkt.wp += 0x50;
+    gs_pkt.wp += 5;
     tag.q = 0;
     tag.w[0] = 0x30000010;
     tag.w[1] = (u32)frame_world_screen;
     tag.w[3] = 0x6C100000;
-    dst[0] = tag.q;
+    dst[0].q = tag.q;
     tag.q = 0;
     tag.w[0] = 0x30000004;
     tag.w[1] = (u32)&frame_view;
     tag.w[3] = 0x6C040010;
-    dst[1] = tag.q;
+    dst[1].q = tag.q;
     if (!Game_IsPaused()) {
         gs_packet_sbss_00201F30 += 0.02f;
     }
@@ -524,7 +523,7 @@ void Gfx_BeginFramePacket(void) {
     tag.w[0] = 0x30000001;
     tag.w[1] = (u32)gs_packet_bss_002F1120;
     tag.w[3] = 0x6C01005B;
-    dst[2] = tag.q;
+    dst[2].q = tag.q;
     if (!Game_IsPaused()) {
         gs_packet_sbss_00201F34 += 0.02f;
     }
@@ -539,7 +538,7 @@ void Gfx_BeginFramePacket(void) {
     tag.w[0] = 0x30000001;
     tag.w[1] = (u32)gs_packet_bss_002F1130;
     tag.w[3] = 0x6C01005E;
-    dst[3] = tag.q;
+    dst[3].q = tag.q;
     gs_packet_bss_002F1140[0] = 0x8001 | ((u64)0x10000000 << 32);
     gs_packet_bss_002F1140[1] = 6 | ((u64)-1 << 32);
     gs_packet_bss_002F1140[2] = 0x20016BC0 | ((u64)0xE << 32);
@@ -548,7 +547,7 @@ void Gfx_BeginFramePacket(void) {
     tag.w[0] = 0x30000002;
     tag.w[1] = (u32)gs_packet_bss_002F1140;
     tag.w[3] = 0x6C02005C;
-    dst[4] = tag.q;
+    dst[4].q = tag.q;
     GsPkt_CloseChain();
     Gfx_BuildViewMatrices();
     GsPkt_PopLayerInline();
@@ -611,7 +610,7 @@ void Gfx_SendPacket(void) {
         FlushCache(0);
         *D1_QWC = 0;
         *D1_MADR = 0;
-        *D1_TADR = gs_pkt.base & 0x0FFFFFFF;
+        *D1_TADR = (u32)gs_pkt.base & 0x0FFFFFFF;
         *D1_CHCR = 0x145;
         if (gs_pkt.base == gs_pkt.bufs[0]) {
             gs_pkt.base = gs_pkt.bufs[1];
@@ -633,7 +632,7 @@ void Gfx_FlipBuffers(void) {
         Timer_GetTicks();
         while (sceGsSyncV(0) != 1) {
         }
-        gs_dbuff.clear1.rgbaq = gs_dbuff.clear0.rgbaq = (*(u32 *)&gs_clear_color);
+        gs_dbuff.clear1.rgbaq = gs_dbuff.clear0.rgbaq = (u32)gs_clear_color;
         FlushCache(0);
         sceGsSwapDBuff(&gs_dbuff, gs_dbuff_index);
         FlushCache(0);
@@ -669,8 +668,8 @@ void Gfx_UploadVu1Program(s32 buf_in, s32 size_in) {
     gs_pkt.unk_64 = ((size >> 5) - 0x1982) >> 1;
     gs_pkt.wp = 0;
     gs_pkt.tag = 0;
-    gs_pkt.bufs[0] = (buf + 0x19820) | 0x20000000;
-    gs_pkt.bufs[1] = (buf + 0x33040 + gs_pkt.unk_64 * 32) | 0x20000000;
+    gs_pkt.bufs[0] = (GsLayer *)((buf + 0x19820) | 0x20000000);
+    gs_pkt.bufs[1] = (GsLayer *)((buf + 0x33040 + gs_pkt.unk_64 * 32) | 0x20000000);
     gs_pkt.depth = -1;
     gs_pkt.base = gs_pkt.bufs[1];
     ch = sceDmaGetChan(1);
@@ -689,16 +688,15 @@ void Gfx_UploadVu1Program(s32 buf_in, s32 size_in) {
     Gfx_InitLayerChain((u32 *)gs_pkt.bufs[0]);
     Gfx_InitLayerChain((u32 *)gs_pkt.bufs[1]);
     FlushCache(0);
-    Dma_SprCopy((void *)((gs_pkt.bufs[0] - 0x19820) & 0x0FFFFFFF),
-            (void *)(gs_pkt.bufs[0] & 0x0FFFFFFF), 0x1982);
-    Dma_SprCopy((void *)((gs_pkt.bufs[1] - 0x19820) & 0x0FFFFFFF),
-            (void *)(gs_pkt.bufs[1] & 0x0FFFFFFF), 0x1982);
+    Dma_SprCopy((void *)(((u32)gs_pkt.bufs[0] - 0x19820) & 0x0FFFFFFF),
+            (void *)((u32)gs_pkt.bufs[0] & 0x0FFFFFFF), 0x1982);
+    Dma_SprCopy((void *)(((u32)gs_pkt.bufs[1] - 0x19820) & 0x0FFFFFFF),
+            (void *)((u32)gs_pkt.bufs[1] & 0x0FFFFFFF), 0x1982);
 }
 
 void Gfx_Nop(void) {}
 
 void GsPkt_EndLayer(void) {
-    s32 off;
     s32 entry_idx;
 
     if (gs_pkt.wp != 0) {
@@ -706,8 +704,7 @@ void GsPkt_EndLayer(void) {
     }
     gs_pkt.depth--;
     gs_pkt.cur = gs_pkt.stack[gs_pkt.depth];
-    off = gs_pkt.cur - gs_pkt.base;
-    entry_idx = off / 32;
+    entry_idx = gs_pkt.cur - gs_pkt.base;
     if ((u32)entry_idx < 0x660) {
         gs_alt_view = 1;
     } else {
@@ -717,18 +714,15 @@ void GsPkt_EndLayer(void) {
 }
 
 void GsPkt_PushLayer(s32 slot) {
-    s32 off;
     s32 entry_idx;
 
     if (gs_pkt.wp != 0) {
         GsPkt_CloseChain();
     }
-    off = slot * 32;
-    gs_pkt.cur = gs_pkt.base + off;
+    gs_pkt.cur = gs_pkt.base + slot;
     gs_pkt.stack[gs_pkt.depth] = gs_pkt.cur;
     gs_pkt.depth++;
-    off = gs_pkt.cur - gs_pkt.base;
-    entry_idx = off / 32;
+    entry_idx = gs_pkt.cur - gs_pkt.base;
     if ((u32)entry_idx < 0x660) {
         gs_alt_view = 1;
     } else {
@@ -737,7 +731,7 @@ void GsPkt_PushLayer(s32 slot) {
 }
 
 s32 GsPkt_GetLayerCount(void) {
-    return (gs_pkt.cur - gs_pkt.base) / 32;
+    return gs_pkt.cur - gs_pkt.base;
 }
 
 s32 gs_packet_sent = -1;
