@@ -2,8 +2,6 @@
 #include "game/map_object.h"
 #include "game/player.h"
 
-extern u8 *map_object_all_sbss_002022D4;
-
 static inline MapObjNode *getT(MapObjArea *p, MapObjEntry *e30, MapObjState *e) {
     MapObjNode *base = p->nodes;
     MapObjNode *t = &base[e30->node_index];
@@ -98,7 +96,7 @@ void Trap_Attack(
             Attack_PlaySe(a0, a2, a3, t0, t1);
             break;
         case 1:
-            Attack_SpawnSfx(a0, map_object_all_sbss_002022D4 + 0xB4, a1, t, a2, a3, t0, t1);
+            Attack_SpawnSfx(a0, map_object_all_sbss_002022D4->sfx_list, a1, t, a2, a3, t0, t1);
             break;
         }
     }

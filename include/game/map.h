@@ -31,6 +31,25 @@ typedef struct {
     MapObjArea **area;
 } MapStreamResult;
 
+/* The area stream (map_bss_004B4B90): Map_RequestArea sets request, the origin (the negated
+   position it is given) and unk_28; Map_StreamUpdate moves request to id, reads the area's file
+   through task (size bytes, copied so far) into area, decompresses it (lz_started) and sets
+   ready. */
+typedef struct {
+    f32 origin[4];
+    f32 unk_10[4];
+    s32 request;
+    s32 id;
+    s32 unk_28;
+    s16 ready;
+    s16 lz_started;
+    s32 task;
+    s32 area;
+    s32 size;
+    s32 copied;
+} MapStream;
+
+extern MapStream map_bss_004B4B90;
 extern MapObjArea **map_areas[2]; /* the two loaded areas (Map_LoadArea, Map_FindLoaded) */
 extern s32 map_slot; /* the slot of map_areas the last area was loaded into */
 extern Vec gfx_build_view_matrices_bss_004B4BD0; /* the offset the world is drawn shifted by */

@@ -253,4 +253,5 @@ extern s32 save_system_step_sbss_002023D8;
 extern s32 save_system_step_sbss_002023E0;
 extern s32 save_system_step_sbss_002023E4;
 extern s32 save_system_step_sbss_002023E8;
+extern s32 save_system_start_sbss_002023DC;
 #endif

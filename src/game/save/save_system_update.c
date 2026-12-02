@@ -3,8 +3,6 @@
 #include "game/save.h"
 #include "sdk/string.h"
 
-extern s32 save_system_start_sbss_002023DC;
-
 s32 save_system_step_sbss_002023E8;
 s32 save_system_step_sbss_002023E4;
 s32 save_system_step_sbss_002023E0;

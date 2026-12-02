@@ -22,8 +22,6 @@
 const char D_001FDA80[0x20] = { 0x6d, 0x61, 0x70, 0x2f, 0x6d, 0x25, 0x34, 0x2e, 0x30, 0x34, 0x64,
     0x6d, 0x2e, 0x73, 0x74, 0x6d, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
 
-extern s32 map_area_load_sbss_002022B4;
-
 MapFog map_default_fog = {
     { 0.0f, 0.0f, 0.0f, 30000.0f },
     { 0.0f, 0.0f, 0.0f, 100.0f },

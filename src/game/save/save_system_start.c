@@ -1,8 +1,6 @@
 #include "game/data.h"
 #include "game/save.h"
 
-extern s32 save_system_start_sbss_002023DC;
-
 s32 SaveSys_GetSlotCount(s32 *o) {
     SaveCard *s;
     s32 i;

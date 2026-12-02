@@ -36,7 +36,6 @@ D_004AC5A8 = item_object_spawn_bss_004AC5A0 + 0x8;
 D_004A13B8 = db_char_proc_draw_info_bss_004A13A0 + 0x18;
 D_004A1408 = db_item_proc_draw_info_bss_004A13F0 + 0x18;
 /* map */
-D_004B4B9C = map_bss_004B4B90 + 0xC;
 /* map_command */
 D_0031723A = menu_bss_00317230 + 0xA;
 /* map_se_stream */
@@ -79,8 +78,6 @@ D_004AC93E = item_object_spawn_bss_004AC630 + 0x30E;
 D_004AC947 = item_object_spawn_bss_004AC630 + 0x317;
 D_004AC94E = item_object_spawn_bss_004AC630 + 0x31E;
 D_004AC954 = item_object_spawn_bss_004AC630 + 0x324;
-/* pad_get_connected_bss_004B4BB0 */
-D_004B4BBE = map_bss_004B4BB0 + 0xE;
 /* pad_get_connected_bss_004B5DD0 */
 D_004B5DFA = stats_bss_004B5DD0 + 0x2A;
 D_004B5DFB = stats_bss_004B5DD0 + 0x2B;
@@ -326,14 +323,6 @@ equip_draw_bss_004A28CC = equip_draw_bss_004A28C0 + 0xC;
 item_object_bss_004B4B74 = item_object_bss_004B4B70 + 0x4;
 item_object_bss_004B4B78 = item_object_bss_004B4B70 + 0x8;
 item_object_bss_004B4B7C = item_object_bss_004B4B70 + 0xC;
-/* map_bss_004B4BC0 */
-map_bss_004B4BC4 = map_bss_004B4BC0 + 0x4;
-map_bss_004B4BC8 = map_bss_004B4BC0 + 0x8;
-map_bss_004B4BCC = map_bss_004B4BC0 + 0xC;
-/* map_bss_004B4BB0 */
-map_bss_004B4BB4 = map_bss_004B4BB0 + 0x4;
-map_bss_004B4BB8 = map_bss_004B4BB0 + 0x8;
-map_bss_004B4BBC = map_bss_004B4BB0 + 0xC;
 /* movie_bss_004BE0D0 */
 movie_bss_004BE0D4 = movie_bss_004BE0D0 + 0x4;
 movie_bss_004BE0D8 = movie_bss_004BE0D0 + 0x8;
@@ -356,9 +345,6 @@ movie_bss_004BE004 = movie_bss_004BE000 + 0x4;
 movie_bss_004BE008 = movie_bss_004BE000 + 0x8;
 /* movie_bss_004BDF40 */
 movie_bss_004BDFC8 = movie_bss_004BDF40 + 0x88;
-/* map_bss_004B4B90 */
-map_bss_004B4B94 = map_bss_004B4B90 + 0x4;
-D_004B4B98 = map_bss_004B4B90 + 0x8;
 /* D_004BDEE0 */
 D_004BDF28 = D_004BDEE0 + 0x48;
 movie_bss_004BDF34 = D_004BDEE0 + 0x54;

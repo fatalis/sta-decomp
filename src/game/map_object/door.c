@@ -12,8 +12,6 @@ typedef struct {
     u8 pad[0x20];
 } Msg;
 
-extern s8 door_sbss_00202030;
-
 void MapObj_SpawnContainedItem(void *, s32, s32, void *, s32);
 
 s32 Door_CheckOpen(s16 arg0) {
@@ -43,7 +41,7 @@ s32 Door_CheckOpen(s16 arg0) {
                         if (m == 0) {
                             r = 0;
                         } else {
-                            door_sbss_00202030 = arg0;
+                            door_sbss_00202030[0] = arg0;
                             memset(&msg, 0, 0x30);
                             msg.type = 3;
                             msg.a = m;

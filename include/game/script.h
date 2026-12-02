@@ -254,4 +254,5 @@ void MapCmd_SetFog(O_MapCmd_PlaySeAtXYZ *o);
 s32 Event_CheckTrigger(Q_Event_FindEnemyByMotion *q);
 
 extern ScriptSlot *enemy_script_sbss_00201FA8;
+extern u8 door_sbss_00202030[4];
 #endif
