@@ -60,7 +60,7 @@ extern s32 gs_packet_sbss_00201F28;
 extern f32 gs_packet_sbss_00201F30, gs_packet_sbss_00201F34;
 extern s32 gs_packet_sdata_00201C58;
 extern f32 gs_packet_sdata_00201C60;
-extern s32 gs_packet_sdata_00201C64, gs_packet_sdata_00201C68, gs_packet_sdata_00201C6C,
+extern f32 gs_packet_sdata_00201C64, gs_packet_sdata_00201C68, gs_packet_sdata_00201C6C,
         gs_packet_sdata_00201C70, gs_packet_sdata_00201C74, gs_packet_sdata_00201C78;
 extern s32 gs_text_alloc_sdata_00201E58;
 extern const f32 gs_text_emit_glyph_sdata_00201B84;

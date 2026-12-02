@@ -848,7 +848,6 @@ segments:
       - [0x101C40, .sdata, game/entity/combat]
       - [0x101C50, .sdata, game/enemy/enemy_script]
       - [0x101C58, .sdata, game/gfx/gs_packet]
-      - [0x101C64, .sdata, game/data/gs_packet_sdata]
       - [0x101C7C, .sdata, game/core/file]
       - [0x101C80, .sdata, game/core/frame_inc]
       - [0x101C84, .sdata, game/core/random_next]

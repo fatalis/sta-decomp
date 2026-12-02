@@ -11,10 +11,6 @@
 #include "sdk/libgraph.h"
 #include "sdk/libdma.h"
 
-extern s32 gs_packet_bss_002F1120[], gs_packet_bss_002F1124[], gs_packet_bss_002F1128[],
-        gs_packet_bss_002F112C[];
-extern s32 gs_packet_bss_002F1130[], gs_packet_bss_002F1134[], gs_packet_bss_002F1138[],
-        gs_packet_bss_002F113C[];
 extern u64 gs_packet_bss_002F1140[], gs_packet_bss_002F1148[], gs_packet_bss_002F1150[],
         gs_packet_bss_002F1158[];
 
@@ -41,8 +37,8 @@ sceGsDBuff gs_dbuff;
 sceGsDBuff gs_dbuff_ctxt2;
 u64 gs_packet_bss_002F1150[0x10 / sizeof(u64)];
 u64 gs_packet_bss_002F1140[0x10 / sizeof(u64)];
-s32 gs_packet_bss_002F1130[0x4];
-s32 gs_packet_bss_002F1120[0x4];
+s32 gs_packet_bss_002F1130[4];
+s32 gs_packet_bss_002F1120[4];
 f32 gfx_build_view_matrices_sbss_00201F74;
 f32 gfx_build_view_matrices_sbss_00201F70;
 f32 gfx_build_view_matrices_sbss_00201F6C;
@@ -627,9 +623,9 @@ void Gfx_KickFrame(void) {
         gs_packet_sbss_00201F30 -= 1.0f;
     }
     gs_packet_bss_002F1120[0] = *(s32 *)&gs_packet_sbss_00201F30;
-    gs_packet_bss_002F1124[0] = gs_packet_sdata_00201C64;
-    gs_packet_bss_002F1128[0] = gs_packet_sdata_00201C68;
-    gs_packet_bss_002F112C[0] = gs_packet_sdata_00201C6C;
+    gs_packet_bss_002F1120[1] = *(s32 *)&gs_packet_sdata_00201C64;
+    gs_packet_bss_002F1120[2] = *(s32 *)&gs_packet_sdata_00201C68;
+    gs_packet_bss_002F1120[3] = *(s32 *)&gs_packet_sdata_00201C6C;
     t.q = 0;
     t.w[0] = 0x30000001;
     t.w[1] = (u32)gs_packet_bss_002F1120;
@@ -642,9 +638,9 @@ void Gfx_KickFrame(void) {
         gs_packet_sbss_00201F34 -= 1.0f;
     }
     gs_packet_bss_002F1130[0] = *(s32 *)&gs_packet_sbss_00201F34;
-    gs_packet_bss_002F1134[0] = gs_packet_sdata_00201C70;
-    gs_packet_bss_002F1138[0] = gs_packet_sdata_00201C74;
-    gs_packet_bss_002F113C[0] = gs_packet_sdata_00201C78;
+    gs_packet_bss_002F1130[1] = *(s32 *)&gs_packet_sdata_00201C70;
+    gs_packet_bss_002F1130[2] = *(s32 *)&gs_packet_sdata_00201C74;
+    gs_packet_bss_002F1130[3] = *(s32 *)&gs_packet_sdata_00201C78;
     t.q = 0;
     t.w[0] = 0x30000001;
     t.w[1] = (u32)gs_packet_bss_002F1130;
@@ -867,3 +863,9 @@ s32 GsPkt_GetLayerCount(void) {
 s32 gs_packet_sdata_00201C58 = -1;
 s32 gs_packet_sdata_00201C5C = -0x80000000;
 f32 gs_packet_sdata_00201C60 = 3000.0f;
+f32 gs_packet_sdata_00201C64 = 3.141592f;
+f32 gs_packet_sdata_00201C68 = 3.0f;
+f32 gs_packet_sdata_00201C6C = 0.03125f;
+f32 gs_packet_sdata_00201C70 = 3.141592f;
+f32 gs_packet_sdata_00201C74 = 3.0f;
+f32 gs_packet_sdata_00201C78 = 0.03125f;

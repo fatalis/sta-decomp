@@ -266,7 +266,6 @@ src/game/collision/collision_test.c
 src/game/core/pool_chunk.c
 src/game/gfx/gs_packet_begin.c
 src/game/gfx/gs_packet.c
-src/game/data/gs_packet_sdata.c
 src/game/gfx/draw.c
 src/game/gfx/screen_fx_flash.c
 src/game/gfx/screen_fx.c

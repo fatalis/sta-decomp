@@ -174,17 +174,9 @@ D_0048D078 = ui_gauge_bss_0048D060 + 0x18;
 /* vibration_bss */
 /* save_cards */
 /* menu_bss_00317230 */
-/* gs_packet_bss_002F1120 */
-gs_packet_bss_002F1124 = gs_packet_bss_002F1120 + 0x4;
-gs_packet_bss_002F1128 = gs_packet_bss_002F1120 + 0x8;
-gs_packet_bss_002F112C = gs_packet_bss_002F1120 + 0xC;
 /* file_bss_002F20C0 */
 /* combat_rodata_001FABD0 */
 combat_rodata_001FABD7 = combat_rodata_001FABD0 + 0x7;
-/* gs_packet_bss_002F1130 */
-gs_packet_bss_002F1134 = gs_packet_bss_002F1130 + 0x4;
-gs_packet_bss_002F1138 = gs_packet_bss_002F1130 + 0x8;
-gs_packet_bss_002F113C = gs_packet_bss_002F1130 + 0xC;
 /* gs_packet_bss_002F1140 */
 gs_packet_bss_002F1148 = gs_packet_bss_002F1140 + 0x8;
 /* gs_packet_bss_002F1150 */
