@@ -1,7 +1,5 @@
 #include "game/ee.h"
 
-typedef int TI __attribute__((mode(TI)));
-
 #define BIT (0x8000ULL << 33)
 
 s32 GsText_EmitQuad(GsTextPacket *packet) {
@@ -11,12 +9,12 @@ s32 GsText_EmitQuad(GsTextPacket *packet) {
     if (!(gs_text_00201E5C->u.flags & BIT)) {
         n = 0xD;
     }
-    *(TI *)gs_text_00201E5C->cursor.w = 0;
+    *(s128 *)gs_text_00201E5C->cursor.w = 0;
     gs_text_00201E5C->cursor.w[0] = n | 0x20000000;
     gs_text_00201E5C->cursor.w[1] = (s32)(gs_text_00201E5C->cursor.w + n * 4 + 4);
     gs_text_00201E5C->cursor.w += 4;
     if (!(gs_text_00201E5C->u.flags & BIT)) {
-        *(TI *)gs_text_00201E5C->cursor.w = 0;
+        *(s128 *)gs_text_00201E5C->cursor.w = 0;
         gs_text_00201E5C->cursor.w[3] = 0x5100000C;
         gs_text_00201E5C->cursor.w += 4;
     }

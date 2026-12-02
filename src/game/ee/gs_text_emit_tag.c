@@ -1,9 +1,7 @@
 #include "game/ee.h"
 
-typedef int TI __attribute__((mode(TI)));
-
 typedef union {
-    TI q;
+    s128 q;
     s32 w[4];
 } Q;
 
@@ -38,7 +36,7 @@ void GsText_EmitTag(GsTextVertex *v) {
         q.w[3] = 0;
         pp = &g->cursor.w;
         p = *pp;
-        *(TI *)p = q.q;
+        *(s128 *)p = q.q;
         p += 4;
         *pp = p;
     }
