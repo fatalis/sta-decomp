@@ -654,8 +654,8 @@ static void ShopProc_Place(s32 row, UiAnimDraw *draw, UiAnimList *list) {
     }
 }
 
-s32 *shop_items = (s32 *)equip_draw_bss_00495B60;
-f32 *shop_item_pos = (f32 *)equip_draw_bss_00496B60;
+s32 *shop_items = (s32 *)menu_list_items_buf;
+f32 *shop_item_pos = (f32 *)menu_list_pos_buf;
 f32 shop_info_angle = -2.99f;
 f32 shop_stats_angle = -2.99f;
 f32 shop_status_angle = -2.99f;

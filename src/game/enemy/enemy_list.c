@@ -23,7 +23,7 @@ static void Enemy_SetVisible(Actor *actor, s32 visible, s32 show_hidden);
 
 ActorList actor_list;
 struct MdlPool *enemy_mdl_pool;
-s32 enemy_list_sbss_0020227C;
+s32 enemy_list_unused;
 struct MemPool *enemy_pool;
 s32 actor_list_cursor;
 
@@ -1155,7 +1155,7 @@ MdlRes **EnemyData_LoadTextures(MemPoolBlock *data) {
 
 #pragma explicit_zero_data on
 
-s32 enemy_list_sdata_00201DB0[2] = { 0, 0 };
-s32 enemy_list_sdata_00201DB8[2] = { 0, 0 };
+s32 enemy_list_unused_a[2] = { 0, 0 };
+s32 enemy_list_unused_b[2] = { 0, 0 };
 
 #pragma explicit_zero_data reset

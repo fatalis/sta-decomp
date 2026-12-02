@@ -36,7 +36,7 @@ void Vram_FreeBlock(); /* old-style: Vram_ReleaseBlock passes an int as is */
 /* Not in gfx.h: vram_init.c passes an s16 untouched, this unit an s32. */
 s16 Vram_ReleaseBlock(s32);
 
-s32 texture_sbss_00202018;
+s32 tex_upload_flag;
 TexManager tex_mgr;
 Texture tex_slots[0x100];
 VramBlock vram_blocks[0x100];
@@ -724,7 +724,7 @@ Texture *Tex_Resident(u16 size, const GsTexture0 *tex0, const GsTexture1 *tex1) 
         tex_mgr.used_head = idx;
     }
 
-    texture_sbss_00202018 = 0;
+    tex_upload_flag = 0;
     slot = &tex_slots[idx];
     slot->kind = 3;
     tex_slots[idx].image_size = size << 4;
@@ -744,7 +744,7 @@ Texture *Tex_Resident(u16 size, const GsTexture0 *tex0, const GsTexture1 *tex1) 
 
     tex_slots[idx].tex0.TBP0 = tex_slots[idx].vram_base;
     tex_slots[idx].tex0.CBP = tex_slots[idx].vram_base;
-    texture_sbss_00202018 = 0;
+    tex_upload_flag = 0;
 
     return &tex_slots[idx];
 }

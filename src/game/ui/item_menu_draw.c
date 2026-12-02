@@ -30,13 +30,13 @@ ItemMenuState item_menu;
 UiElem item_menu_window;
 s8 item_menu_text_buf[0x100];
 s32 item_menu_dim_alpha;
-s32 item_menu_draw_sbss_002021FC;
+s32 soul_pot_scroll;
 s32 item_menu_count;
 s32 item_menu_place_mode;
 s32 soul_pot_total;
 s32 soul_pot_left;
 s32 item_menu_mode;
-s32 item_menu_draw_sbss_002021E4;
+s32 item_menu_draw_flag;
 s32 soul_pot_cursor;
 
 static inline char *DbItem_GetTextInline(s32 item) {
@@ -81,7 +81,7 @@ void ItemMenu_Draw(MenuEvent *ev) {
 
     if (!(item_menu_angle <= -2.89f)) {
         UiAnim_UpdateAll();
-        item_menu_draw_sbss_002021E4 = 0;
+        item_menu_draw_flag = 0;
         angle = -item_menu_angle / 1.5f;
         item_shown = item_menu_items[item_menu.cursor];
         if (item_menu_count <= 0) {
@@ -373,7 +373,7 @@ static void ItemMenu_UpdateSoulPot(MenuEvent *ev) {
     PlayerData_Get();
     if (ev->buttons & PAD_UP) {
         soul_pot_cursor--;
-        item_menu_draw_sbss_002021FC = 0;
+        soul_pot_scroll = 0;
         if (soul_pot_cursor < 0) {
             soul_pot_cursor = 0;
         } else {
@@ -381,7 +381,7 @@ static void ItemMenu_UpdateSoulPot(MenuEvent *ev) {
         }
     } else if (ev->buttons & PAD_DOWN) {
         soul_pot_cursor++;
-        item_menu_draw_sbss_002021FC = 0;
+        soul_pot_scroll = 0;
         if (soul_pot_cursor > 7) {
             soul_pot_cursor = 7;
         } else {
@@ -659,7 +659,7 @@ Mtx2 item_menu_info_identity = { { 1.0f, 0.0f, 0.0f, 1.0f }, 0.0f, 0.0f };
 Mtx2 soul_pot_identity = { { 1.0f, 0.0f, 0.0f, 1.0f }, 0.0f, 0.0f };
 Qword item_menu_dim_rect[0x1] = { { .w = { 0, 0, 0x44200000, 0x43f00000 } } };
 Qword item_menu_dim_uv[0x1] = { { .w = { 0, 0, 0x44200000, 0x43f00000 } } };
-s32 *item_menu_items = (s32 *)equip_draw_bss_00495B60;
-f32 *item_menu_item_pos = (f32 *)equip_draw_bss_00496B60;
+s32 *item_menu_items = (s32 *)menu_list_items_buf;
+f32 *item_menu_item_pos = (f32 *)menu_list_pos_buf;
 f32 item_menu_angle = -2.99f;
 f32 soul_pot_x = -300.0f;

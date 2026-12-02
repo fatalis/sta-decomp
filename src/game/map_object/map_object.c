@@ -20,8 +20,8 @@ MapFog map_default_fog = {
 };
 
 struct MdlPool *map_mdl_pool;
-s32 map_object_sbss_002022CC;
-s32 map_object_sbss_002022C8;
+s32 map_object_unused_b;
+s32 map_object_unused_a;
 struct MemPool *map_area_pool;
 s32 recenter_state;
 

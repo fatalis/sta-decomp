@@ -232,4 +232,4 @@ u16 sjis_table_e0[11][0xBD] = {
             0xFFFF, 0xFFFF },
 };
 
-u8 ease_data_001F4B20[0x60] = { 0 };
+u8 ease_unused[0x60] = { 0 };

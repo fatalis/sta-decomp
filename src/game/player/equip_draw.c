@@ -19,9 +19,9 @@ static void Equip_BuildList(s32 slot);
 static void EquipProc_Place(s32 i, UiAnimDraw *draw, UiAnimList *list);
 
 EquipMenuState equip_menu;
-u8 equip_draw_bss_004A1A50[0xe70];
+u8 equip_draw_unused[0xe70];
 
-unsigned char item_menu_draw_bss_004A1A4C[0x4] __attribute__((section(".bss")));
+unsigned char item_menu_draw_unused[0x4] __attribute__((section(".bss")));
 
 /* Declared top down: CodeWarrior emits .bss in reverse. */
 s32 equip_worn_items[0x63];
@@ -506,8 +506,8 @@ static void EquipProc_Place(s32 i, UiAnimDraw *draw, UiAnimList *list) {
 }
 
 s32 equip_menu_slot = 6;
-s32 *equip_menu_items = (s32 *)equip_draw_bss_00495B60;
-f32 *equip_menu_item_pos = (f32 *)equip_draw_bss_00496B60;
+s32 *equip_menu_items = (s32 *)menu_list_items_buf;
+f32 *equip_menu_item_pos = (f32 *)menu_list_pos_buf;
 f32 equip_menu_list_fade = -2.99f;
 f32 equip_menu_slots_fade = -2.99f;
 f32 equip_menu_fade = -2.99f;

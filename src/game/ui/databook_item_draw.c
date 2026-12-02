@@ -407,5 +407,5 @@ static void DbItem_UpdateList(MenuEvent *ev) {
 }
 
 s32 dbitem_category = 6;
-s32 *dbitem_ids = (s32 *)equip_draw_bss_00495B60;
+s32 *dbitem_ids = (s32 *)menu_list_items_buf;
 f32 dbitem_angle = -2.99f;

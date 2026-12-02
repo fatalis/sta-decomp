@@ -42,10 +42,10 @@ static void Menu_ReadInput(MenuEvent *ev);
 MenuEvent menu_event;
 UiColorF menu_overlay_color;
 MenuClock menu_clock;
-s32 menu_bss_004A0AE0[0x4];
+s32 menu_draw_state[0x4];
 /* the option image of each memory card port */
 SaveOptions card_options[2];
-u8 menu_bss_004A08D0[0x30]; /* unreferenced */
+u8 menu_unused[0x30]; /* unreferenced */
 MenuLayout menu_layouts[LAYOUT_COUNT];
 s32 menu_state_buf[0x1f08];
 s32 menu_state_buf_small[0x40];
@@ -494,8 +494,8 @@ void Menu_Draw(void) {
             64.0f, 4.0f);
     Menu_DrawDim(menu_event.unk_14.f.b4, &menu_flag_dim_alpha, 0.0f, 128.0f, 2.0f);
     if (menu_bg_handlers[menu_current] != NULL) {
-        menu_bss_004A0AE0[2] = 0;
-        menu_bss_004A0AE0[3] = 0;
+        menu_draw_state[2] = 0;
+        menu_draw_state[3] = 0;
         menu_bg_handlers[menu_current](&menu_event);
         Ui_FlushSprites();
     }
@@ -504,8 +504,8 @@ void Menu_Draw(void) {
     Menu_DrawHelpText(menu_current, menu_event.help);
     Ui_FlushSprites();
     if (menu_draw_handlers[menu_current] != NULL) {
-        menu_bss_004A0AE0[2] = 0;
-        menu_bss_004A0AE0[3] = 0;
+        menu_draw_state[2] = 0;
+        menu_draw_state[3] = 0;
         menu_draw_handlers[menu_current](&menu_event);
         Ui_FlushSprites();
     }
@@ -613,7 +613,7 @@ static void Menu_HandleEvent(MenuEvent *ev) {
         break;
     case MENU_EV_ENTER:
         if (menu_last_event != ev->event) {
-            menu_bss_004A0AE0[0] = 0;
+            menu_draw_state[0] = 0;
             menu_clock.unk_0 = 3;
             menu_enter_time = ui_clock;
         }

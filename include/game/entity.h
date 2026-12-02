@@ -7,7 +7,7 @@
 #include "game/fx.h"
 #include "game/collision_mesh.h"
 
-extern u8 actor_bss_002704D0[];
+extern u8 script_enemy_vars[];
 
 void Actor_BuildRotMatrix(Actor *actor, Mtx *out);
 void Actor_OffsetColliders(Actor *actor, Vec *offset);
@@ -67,5 +67,5 @@ f32 Vec_Distance(Vec *a, Vec *b);
 void Actor_UpdateCollision(Actor *actor, f32 dt, s32 skip);
 
 extern u8 actor_tick_slot;
-extern u8 combat_sdata_00201C48;
+extern u8 combat_side_mode;
 #endif

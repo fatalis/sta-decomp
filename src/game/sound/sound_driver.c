@@ -10,7 +10,7 @@ typedef char *va_list;
 
 u16 strm_drv_active;
 /* volatile: retail reads it from memory each time it is named, in source order. */
-volatile s32 sound_driver_sbss_00202308;
+volatile s32 snd_effect_volume;
 sceSifRpcClientData snd_rpc_client;
 /* Declared top down: CodeWarrior emits .bss in reverse. */
 u8 snd_drv_thread_stack[0x2000];
@@ -574,9 +574,9 @@ void Strm_DrvInit(void) {
 
 s32 SndDrv_FlushEffects(void) {
     FlushCache(0);
-    sound_driver_sbss_00202308 = 0x3FFF;
+    snd_effect_volume = 0x3FFF;
     {
-        s32 volume = sound_driver_sbss_00202308;
+        s32 volume = snd_effect_volume;
 
         SndDrv_CallArgs(SND_TARGET_STRM, 1, STRM_CMD_EFFECT_VOLUME, volume, volume);
     }

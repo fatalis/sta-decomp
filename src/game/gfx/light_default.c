@@ -1,7 +1,7 @@
 #include "game/math.h"
 #include "game/gfx.h"
 
-Vec light_default_data_001F2060 = { 1.0f, 0.0f, 0.0f, 0.0f };
+Vec default_light_bone_init = { 1.0f, 0.0f, 0.0f, 0.0f };
 Vec default_light_ambient[1] = { { 2.0f, 0.0f, 1.0f, 0.0f } };
 
 Vec default_light_dirs[0x4] = { 0.0f, -90.0f, 0.0f, 0.7f, 0.0f, 0.0f, 0.0f, 0.7f, 0.0f, 0.0f, 0.0f,
@@ -67,17 +67,17 @@ void Light_UpdateDefaultLights(void) {
         default_lights.col[i][2] = default_light_colors[i].z;
     }
 
-    matrix_from_data_001F2110.x = light_default_data_001F2060.x;
-    matrix_from_data_001F2110.y = light_default_data_001F2060.y;
-    matrix_from_data_001F2110.z = light_default_data_001F2060.z;
-    matrix_from_data_001F2110.w = light_default_data_001F2060.w;
+    default_light_bone.x = default_light_bone_init.x;
+    default_light_bone.y = default_light_bone_init.y;
+    default_light_bone.z = default_light_bone_init.z;
+    default_light_bone.w = default_light_bone_init.w;
     default_lights.amb[0] = default_light_ambient[0].x;
     default_lights.amb[1] = default_light_ambient[0].y;
     default_lights.amb[2] = default_light_ambient[0].z;
     default_lights.amb[3] = default_light_ambient[0].w;
-    sceVu0CopyVector(&default_lights.unk_90, &matrix_from_data_001F2100);
+    sceVu0CopyVector(&default_lights.unk_90, &default_light_param);
 }
 
-Vec matrix_from_data_001F2100 = { 1.0f, 0.0f, 0.0f, 128.0f };
-Vec matrix_from_data_001F2110 = { 1.0f, 0.0f, 1.0f, 0.0f };
+Vec default_light_param = { 1.0f, 0.0f, 0.0f, 128.0f };
+Vec default_light_bone = { 1.0f, 0.0f, 1.0f, 0.0f };
 MdlLights default_lights;

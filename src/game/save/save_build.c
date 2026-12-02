@@ -214,17 +214,17 @@ const s8 save_tag_enemy[0x8] = "ENEa";
 const s8 save_tag_item[0x8] = "ITMa";
 const s8 save_tag_stock[0x10] = "SCHa";
 /* Declared top down: CodeWarrior emits .bss in reverse. */
-u8 save_build_bss_004A4970[0x10];
+u8 save_build_unused[0x10];
 SaveOptions option_image;
 
 #pragma explicit_zero_data on
 
 SaveOptions *option_data = &option_image;
-s32 save_build_sdata_00201E04 = 0;
-s32 save_build_sdata_00201E08[2] = { 0, 0 };
+s32 save_build_unused_a = 0;
+s32 save_build_unused_b[2] = { 0, 0 };
 GameOptions *game_options = &option_image.options;
-s32 save_build_sdata_00201E14 = 0;
-s32 save_build_sdata_00201E18[2] = { 0, 0 };
+s32 save_build_unused_c = 0;
+s32 save_build_unused_d[2] = { 0, 0 };
 
 #pragma explicit_zero_data reset
 

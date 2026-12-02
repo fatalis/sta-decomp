@@ -354,7 +354,7 @@ static void DatabookProc_PlaceTab(s32 row, UiAnimDraw *draw, UiAnimList *list) {
 }
 
 u8 databook_tab_menus[0x4] = { 0x19, 0x1a, 0x1b, 0 };
-f32 *databook_tab_pos = (f32 *)equip_draw_bss_00496B60;
+f32 *databook_tab_pos = (f32 *)menu_list_pos_buf;
 char *databook_area_name = (char *)db_empty_text;
 char *databook_area_text = (char *)db_empty_text;
 f32 databook_angle = -2.99f;

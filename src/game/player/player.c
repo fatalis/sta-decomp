@@ -201,7 +201,7 @@ void Hud_DrawOverlay(void) {
     if (i != 0) {
         flash = i;
         if (flash > 12) {
-            alpha = (f32)(func_00120570(flash - 15) * 96) / 3.0f;
+            alpha = (f32)(abs_call(flash - 15) * 96) / 3.0f;
         } else {
             alpha = (f32)(flash * 96) / 12.0f;
         }
@@ -457,9 +457,8 @@ void Player_UpdateArea(Actor *actor) {
         default_light_colors[1].y = Lerpf(default_light_colors[1].y, light_def->v[1].y, blend);
         default_light_colors[1].z = Lerpf(default_light_colors[1].z, light_def->v[1].z, blend);
         sceVu0InterVector(default_light_ambient, &light_def->v[5], default_light_ambient, blend);
-        sceVu0InterVector(
-                &matrix_from_data_001F2100, &light_def->v[4], &matrix_from_data_001F2100, blend);
-        matrix_from_data_001F2100.w = 127.9f;
+        sceVu0InterVector(&default_light_param, &light_def->v[4], &default_light_param, blend);
+        default_light_param.w = 127.9f;
         dir.x = 0.0f;
         dir.y = 0.0f;
         dir.z = 1.0f;
@@ -1488,7 +1487,7 @@ static void Player_HandleAction(Actor *actor, PlayerInput *input) {
     }
 
     if (!Player_AttackingInline() && !Player_ReloadingInlineB()) {
-        if ((pressed & PAD_CROSS) && player_sbss_00201EB0 != 1) {
+        if ((pressed & PAD_CROSS) && status_menu_blocked != 1) {
             Game_TryRequestEvent(MENU_STATUS);
 
             return;
@@ -2160,7 +2159,7 @@ static void Player_UpdateWalk(Actor *actor, PlayerInput *input) {
             step += 1;
         }
 
-        switch (func_00120570(step)) {
+        switch (abs_call(step)) {
         case 0:
             input->axis[3] = 0.0f;
             input->axis[2] = 0.0f;
@@ -2192,7 +2191,7 @@ static void Player_UpdateWalk(Actor *actor, PlayerInput *input) {
         }
 
         scale = step >= 0 ? 1.0f : -1.0f;
-        switch (func_00120570(step)) {
+        switch (abs_call(step)) {
         case 0:
             input->axis[4] = 0.0f;
             input->axis[5] = 0.0f;

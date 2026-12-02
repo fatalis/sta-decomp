@@ -18,7 +18,7 @@ static s32 ItemObj_TestVisible(MapObjArea **area_ref, s16 bit);
 ItemLoad item_mdl_load;
 Obj3D item_objs_map[2][64];
 Obj3D item_objs_dropped[2][16];
-Obj3D item_object_spawn_bss_004AC630[4];
+Obj3D item_mdl_objs[4];
 /* volatile: retail reads it from memory each time it is named, in source order. */
 volatile ItemSpawnLists item_spawn_lists;
 
@@ -155,7 +155,7 @@ static void *ItemMdl_NextRequest(void) {
     Obj3D *o;
     s32 i;
 
-    for (i = 0, o = item_object_spawn_bss_004AC630; i < 4; i++, o++) {
+    for (i = 0, o = item_mdl_objs; i < 4; i++, o++) {
         if (o->item_id != -1 && !o->unk_A8.f.b0 && !o->unk_A8.f.b1) {
             return o;
         }
@@ -615,7 +615,7 @@ static void ItemObj_DrawPass(s32 (*filter)(MdlInst **, MdlDrawMode)) {
 
     game_settings.unk_40_4 = 1;
     for (i = 0; i < 4; i++) {
-        ItemObj_DrawAll(&item_object_spawn_bss_004AC630[i], filter, 0);
+        ItemObj_DrawAll(&item_mdl_objs[i], filter, 0);
     }
 
     game_settings.unk_40_4 = 0;
@@ -742,9 +742,8 @@ void ItemObj_ResetAll(void) {
     }
 
     for (i = 0; i < 4; i++) {
-        if (item_object_spawn_bss_004AC630[i].item_id != -1 &&
-                (item_object_spawn_bss_004AC630[i].unk_A8.b & 1)) {
-            Mdl_CopyOtherFrame(item_object_spawn_bss_004AC630[i].mdl);
+        if (item_mdl_objs[i].item_id != -1 && (item_mdl_objs[i].unk_A8.b & 1)) {
+            Mdl_CopyOtherFrame(item_mdl_objs[i].mdl);
         }
     }
 }
@@ -906,7 +905,7 @@ void ItemObj_UpdateAll(f32 dt) {
     }
 
     for (i = 0; i < 4; i++) {
-        ItemObj_Animate(&item_object_spawn_bss_004AC630[i], dt);
+        ItemObj_Animate(&item_mdl_objs[i], dt);
     }
 
     for (i = 0; i < 0x10; i++) {
@@ -987,7 +986,7 @@ void ItemObj_BindCaps(void) {
     }
 
     for (i = 0; i < 4; i++) {
-        ItemObj_FindCaps(&item_object_spawn_bss_004AC630[i]);
+        ItemObj_FindCaps(&item_mdl_objs[i]);
     }
 }
 

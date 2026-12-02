@@ -10,7 +10,7 @@ struct _reent;
 
 int abs(int i);
 /* abs by address: CodeWarrior inlines a call spelled abs, the game calls the function */
-int func_00120570(int i);
+int abs_call(int i);
 int atoi(const char *str);
 div_t div(int numer, int denom);
 void exit(int code);

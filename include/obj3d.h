@@ -1,6 +1,6 @@
 /* 0xD0-byte item objects (models of items in the world), kept in three pools:
  * item_objs_map (2x64, pool 0), item_objs_dropped (2x16, pool 1) and
- * item_object_spawn_bss_004AC630 (4, pool 2). */
+ * item_mdl_objs (4, pool 2). */
 #ifndef OBJ3D_H
 #define OBJ3D_H
 
@@ -45,7 +45,7 @@ typedef struct Obj3D {
     FxInstance *sfx_armour[2][2];
 } Obj3D;
 
-extern Obj3D item_object_spawn_bss_004AC630[4];
+extern Obj3D item_mdl_objs[4];
 extern Obj3D item_objs_dropped[2][16];
 extern Obj3D item_objs_map[2][64];
 #endif

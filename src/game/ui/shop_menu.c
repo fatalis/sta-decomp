@@ -29,7 +29,7 @@ UiElem shop_stats_window;
 char shop_text_buf[0x100];
 s32 shop_menu_category;
 s32 shop_menu_page;
-s32 shop_menu_sbss_00202374;
+s32 shop_menu_unused;
 f32 shop_orbit_b_x;
 f32 shop_orbit_b_y;
 f32 shop_orbit_x;

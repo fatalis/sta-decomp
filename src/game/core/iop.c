@@ -67,7 +67,7 @@ static inline s32 Iop_SubInline(s32 a, s32 b) {
 }
 
 static inline s32 Iop_ImageBaseInline(void) {
-    return (s32)func_00100000 + 0x1000;
+    return (s32)text_start + 0x1000;
 }
 
 void Iop_Reboot(void) {

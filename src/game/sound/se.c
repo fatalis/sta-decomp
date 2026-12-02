@@ -103,8 +103,8 @@ static void Se_CalcVoiceParam(s32 *out_a, s32 *out_b, s32 volume, s32 pan, s32 l
 SeState se_state;
 SeVoiceBatch se_voice_batch;
 SeBankDma se_bank_dma;
-s32 se_sbss_00202324;
-s32 se_sbss_00202320;
+s32 se_calc_vol_r;
+s32 se_calc_vol_l;
 u8 se_cmd_queue[0x200];
 SeDriverStatus se_driver_status;
 u32 se_voice_status[0x10];
@@ -129,11 +129,11 @@ void Se_SendVoiceParams(s32 count_in, SeVoiceParam *params) {
             while (count < 63 && left > 0) {
                 voice = voice_base + 0xA0;
                 if (voice->state == 1) {
-                    Se_CalcVoiceParam(&se_sbss_00202320, &se_sbss_00202324, param->volume,
-                            -param->pan, 0x7FF);
+                    Se_CalcVoiceParam(
+                            &se_calc_vol_l, &se_calc_vol_r, param->volume, -param->pan, 0x7FF);
                     count++;
-                    out[0] = se_sbss_00202320;
-                    out[63] = se_sbss_00202324;
+                    out[0] = se_calc_vol_l;
+                    out[63] = se_calc_vol_r;
                     out[126] = ((u16)voice->bit << 8) | (u16)se_state.ports[voice->port].channel;
                     out[189] = param->pitch;
                     se_voice_batch.count = count;

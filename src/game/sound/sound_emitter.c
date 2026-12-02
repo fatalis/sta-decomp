@@ -23,7 +23,7 @@ SndEmitter snd_emitters[0x40];
 f32 snd_inv_view_matrix[0x10];
 s32 snd_next_channel;
 StrmState strm_state;
-s32 sound_emitter_sbss_00201EDC;
+s32 sound_emitter_unused;
 s32 snd_emit_skip;
 
 static void SndEmit_Update3D(SndEmitter *emitter);

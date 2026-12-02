@@ -493,11 +493,11 @@ FxLink *fx_links;
 
 FxPrim (*fx_prims)[2];
 
-s32 sfx_all_sbss_00201FCC;
-s32 sfx_all_sbss_00201FC8;
-s32 sfx_all_sbss_00201FC4;
+s32 sfx_all_unused_f;
+s32 sfx_all_unused_e;
+s32 sfx_all_unused_d;
 FxParticle *fx_particles;
-s32 sfx_all_sbss_00201FBC;
-s32 sfx_all_sbss_00201FB8;
-s32 sfx_all_sbss_00201FB4;
+s32 sfx_all_unused_c;
+s32 sfx_all_unused_b;
+s32 sfx_all_unused_a;
 s32 sfx_live_count;

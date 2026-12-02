@@ -70,7 +70,7 @@ f32 status_angle = -2.99f;
 
 PauseMenuState pause_menu_state;
 s32 pause_menu_list_mode;
-s32 pause_menu_sbss_00202204;
+s32 pause_menu_leave_flag;
 
 void PauseMenu_Update(MenuEvent *ev) {
     UiAnimDraw draw;
@@ -146,7 +146,7 @@ void PauseMenu_HandleInput(MenuEvent *ev) {
         ev->buttons = 0;
         ev->event = MENU_EV_LEAVE;
         UiAnim_SetVisible(UI_ANIM_LIST, 0, 0);
-        pause_menu_sbss_00202204 = 0;
+        pause_menu_leave_flag = 0;
 
         return;
     }
@@ -156,7 +156,7 @@ void PauseMenu_HandleInput(MenuEvent *ev) {
         ev->buttons = 0;
         ev->event = MENU_EV_LEAVE;
         UiAnim_SetVisible(UI_ANIM_LIST, 0, 0);
-        pause_menu_sbss_00202204 = 0;
+        pause_menu_leave_flag = 0;
         pause_menu_list_mode = 3;
         Snd_PlaySe(SE_MENU_CLOSE, ev->se_volume);
         SndEmit_SetEnabled(1);
