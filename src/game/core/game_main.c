@@ -3,7 +3,6 @@
 #include "actor.h"
 #include "game/core.h"
 #include "sdk/stdlib.h"
-#include "game/data.h"
 #include "game/effect.h"
 #include "game/enemy.h"
 #include "game/entity.h"

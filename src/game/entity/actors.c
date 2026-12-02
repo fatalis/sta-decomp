@@ -1,6 +1,5 @@
 #include "game/enemy.h"
 #include "game/core.h"
-#include "game/data.h"
 #include "sdk/libvu0.h"
 #include "game/entity.h"
 #include "game/model.h"

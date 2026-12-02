@@ -6,7 +6,6 @@
 #include "game/map.h"
 #include "game/save.h"
 #include "game/sound.h"
-#include "game/data.h"
 #include "sdk/libvu0.h"
 #include "game/model.h"
 #include "game/math.h"

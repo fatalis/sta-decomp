@@ -1,4 +1,3 @@
-#include "game/data.h"
 #include "game/save.h"
 
 s32 SaveSys_GetSlotCount(CardFiles *files) {

@@ -1,7 +1,6 @@
 #include "game/player.h"
 #include "game/ui.h"
 #include "game/math.h"
-#include "game/data.h"
 
 static void Status_DrawStats(f32 f, MenuEvent *ev);
 

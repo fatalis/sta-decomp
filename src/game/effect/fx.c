@@ -3,7 +3,6 @@
 #include "game/math.h"
 #include "game/effect.h"
 #include "game/fx.h"
-#include "game/data.h"
 #include "sdk/libvu0.h"
 #include "game/gfx.h"
 

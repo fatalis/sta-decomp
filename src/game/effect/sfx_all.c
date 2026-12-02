@@ -2,7 +2,6 @@
 #include "game/map.h"
 #include "actor.h"
 #include "common.h"
-#include "game/data.h"
 #include "game/effect.h"
 #include "game/gfx.h"
 #include "game/sound.h"

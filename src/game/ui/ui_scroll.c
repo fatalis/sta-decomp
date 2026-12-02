@@ -1,4 +1,3 @@
-#include "game/data.h"
 #include "game/ui.h"
 
 void Ui_Nop(void) {}

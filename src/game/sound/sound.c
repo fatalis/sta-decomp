@@ -3,7 +3,6 @@
 #include "game/map.h"
 #include "game/player.h"
 #include "actor.h"
-#include "game/data.h"
 #include "game/sound.h"
 #include "game/ui.h"
 #include "game/sound_types.h"

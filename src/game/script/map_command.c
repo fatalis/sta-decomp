@@ -12,7 +12,6 @@
 #include "game/gfx.h"
 #include "game/sound.h"
 #include "game/ui.h"
-#include "game/data.h"
 #include "game/effect.h"
 #include "game/item.h"
 #include "sdk/math.h"

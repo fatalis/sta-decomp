@@ -1,5 +1,4 @@
 #include "game/interrupt.h"
-#include "game/data.h"
 #include "game/core.h"
 #include "sdk/eekernel.h"
 #include "sdk/eeregs.h"

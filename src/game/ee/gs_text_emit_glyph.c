@@ -1,5 +1,4 @@
 #include "game/ee.h"
-#include "game/data.h"
 #include "sdk/string.h"
 
 /* a view of Vec2, not merged */

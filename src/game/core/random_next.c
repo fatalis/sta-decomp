@@ -1,4 +1,4 @@
-#include "game/data.h"
+#include "game/mdl.h"
 
 s32 Rand_Next(void) {
     random_next_sdata_00201C84 = random_next_sdata_00201C88 + (random_next_sdata_00201C84 * 0x85);

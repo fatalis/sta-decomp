@@ -5,7 +5,6 @@
 #include "game/texture.h"
 #include "game/map_object.h"
 #include "game/entity.h"
-#include "game/data.h"
 
 void Sfx_DrawBillboard(FxInstance *e, FxNode *sub, FxEmitter *m, FxDraw *s) {
     Vec t;

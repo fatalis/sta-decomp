@@ -1,7 +1,7 @@
 #include "game/core.h"
 #include "game/effect.h"
 #include "game/collision.h"
-#include "game/data.h"
+#include "game/gfx.h"
 #include "sdk/libvu0.h"
 #include "game/map.h"
 #include "game/math.h"

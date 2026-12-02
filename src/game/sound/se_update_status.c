@@ -1,4 +1,3 @@
-#include "game/data.h"
 #include "game/sound.h"
 
 /* .bss, from the top down (CodeWarrior writes it in reverse) */

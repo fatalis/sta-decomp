@@ -1,4 +1,6 @@
-#include "game/data.h"
+#include "game/core.h"
+#include "game/mdl.h"
+#include "game/ui_types.h"
 #include "game/ui.h"
 #include "game/gfx.h"
 #include "game/math.h"

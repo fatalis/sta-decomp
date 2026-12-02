@@ -1,5 +1,5 @@
 #include "actor.h"
-#include "game/data.h"
+#include "game/gfx.h"
 #include "game/effect.h"
 #include "game/math.h"
 #include "sdk/math.h"

@@ -1,5 +1,5 @@
 #include "game/enemy.h"
-#include "game/data.h"
+#include "game/gfx.h"
 #include "game/ui.h"
 #include "game/player.h"
 

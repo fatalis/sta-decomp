@@ -1,5 +1,4 @@
 #include "game/core.h"
-#include "game/data.h"
 #include "game/effect.h"
 #include "game/gfx.h"
 #include "game/math.h"

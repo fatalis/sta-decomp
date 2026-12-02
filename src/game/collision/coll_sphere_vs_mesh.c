@@ -1,7 +1,6 @@
 #include "game/collision.h"
 #include "game/math.h"
 #include "game/collision_mesh.h"
-#include "game/data.h"
 #include "sdk/libvu0.h"
 
 static inline s32 sphereOverlapsBounds(Vec *p, CollBounds *b, f32 radius) {

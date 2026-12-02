@@ -2,7 +2,6 @@
 #include "sdk/string.h"
 #include "sdk/eekernel.h"
 #include "game/core.h"
-#include "game/data.h"
 
 enum {
     LOAD_BUFFER_SIZE = 0x80000

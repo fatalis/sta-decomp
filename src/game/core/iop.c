@@ -1,5 +1,4 @@
 #include "game/core.h"
-#include "game/data.h"
 #include "sdk/stdlib.h"
 #include "sdk/sifdev.h"
 #include "sdk/sifrpc.h"

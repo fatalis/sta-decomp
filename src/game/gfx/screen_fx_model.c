@@ -1,4 +1,3 @@
-#include "game/data.h"
 #include "game/gfx.h"
 
 extern s8 D_33C0[];

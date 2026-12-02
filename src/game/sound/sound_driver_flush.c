@@ -1,4 +1,3 @@
-#include "game/data.h"
 #include "game/sound.h"
 #include "sdk/eekernel.h"
 #include "sdk/stdlib.h"

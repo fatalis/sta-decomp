@@ -1,7 +1,6 @@
 #include "common.h"
 #include "actor.h"
 #include "game/core.h"
-#include "game/data.h"
 #include "game/effect.h"
 #include "game/enemy.h"
 #include "game/gfx.h"

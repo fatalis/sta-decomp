@@ -6,7 +6,6 @@
 #include "game/map.h"
 #include "game/script.h"
 #include "game/item.h"
-#include "game/data.h"
 #include "game/math.h"
 #include "game/effect.h"
 

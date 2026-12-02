@@ -1,6 +1,5 @@
 #include "game/sound.h"
 #include "game/ui.h"
-#include "game/data.h"
 
 s32 ending_draw_sbss_00202420;
 f32 ending_draw_sbss_0020241C;

@@ -1,5 +1,4 @@
 #include "game/core.h"
-#include "game/data.h"
 #include "sdk/string.h"
 #include "sdk/stdio.h"
 #include "sdk/libgraph.h"

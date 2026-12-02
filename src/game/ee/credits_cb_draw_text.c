@@ -1,5 +1,4 @@
 #include "game/ee.h"
-#include "game/data.h"
 
 void CreditsCb_DrawText(CreditsNode *node) {
     CreditsPen pos;

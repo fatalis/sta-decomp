@@ -179,4 +179,20 @@ void Player_OnHitEnemy(Actor *a, u32 damage, s32 part, u8 a3);
 void Attack_PlaySe(MdlInst *m, u8 bone, MdlMotionEvent *ev, MdlMotionParam *params, s32 starting);
 s8 *Attack_SpawnSfx(MdlInst *inst, MdlRes **list, s32 motion, f32 t, u8 bone, MdlMotionEvent *ev,
         MdlMotionParam *params, s32 starting);
+
+extern s32 equip_draw_bss_004A28C0[];
+extern s32 equip_draw_sbss_002021AC;
+extern s32 equip_draw_sbss_002021B0;
+extern s32 equip_draw_sbss_002021B4;
+extern f32 equip_draw_sbss_002021B8;
+extern f32 equip_draw_sbss_002021BC;
+extern s32 equip_draw_sdata_00201D48;
+extern s32 *equip_draw_sdata_00201D4C;
+extern f32 *equip_draw_sdata_00201D50;
+extern f32 equip_draw_sdata_00201D54;
+extern f32 equip_draw_sdata_00201D58;
+extern f32 equip_draw_sdata_00201D5C;
+extern struct Obj3D *player_se_sbss_002022F0;
+extern s32 player_se_sbss_002022F4;
+extern s32 player_se_sbss_002022F8;
 #endif

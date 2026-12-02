@@ -1,4 +1,3 @@
-#include "game/data.h"
 #include "game/core.h"
 #include "sdk/libvu0.h"
 #include "game/entity.h"

@@ -1,7 +1,7 @@
 #include "game/texture.h"
 #include "game/core.h"
 #include "game/gfx_types.h"
-#include "game/data.h"
+#include "game/gfx.h"
 
 Texture *Tex_Resident(u16 size, const GsTexture0 *tex0, const GsTexture1 *tex1) {
     s16 index;

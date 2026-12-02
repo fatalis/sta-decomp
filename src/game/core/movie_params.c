@@ -1,4 +1,4 @@
-#include "game/data.h"
+#include "game/mdl.h"
 #include "sdk/string.h"
 
 void Movie_SetParams(s8 arg0, s8 arg1, s8 arg2, s32 arg3) {

@@ -6,7 +6,9 @@
 #include "sdk/string.h"
 #include "sdk/stdio.h"
 #include "sdk/math.h"
-#include "game/data.h"
+#include "game/core.h"
+#include "game/mdl.h"
+#include "game/ui_types.h"
 
 void Inventory_ChangeCount(s16 id, s32 n, s32 durability);
 static void ItemMenu_DrawStats(MenuEvent *ev, f32 f);

@@ -1,6 +1,5 @@
 #include "game/gfx.h"
 #include "game/ui.h"
-#include "game/data.h"
 #include "sdk/eekernel.h"
 #include "sdk/libgraph.h"
 

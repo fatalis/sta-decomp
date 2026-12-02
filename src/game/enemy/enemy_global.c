@@ -1,5 +1,4 @@
 #include "actor.h"
-#include "game/data.h"
 #include "game/enemy.h"
 
 s8 enemy_global_sbss_00201F1C;

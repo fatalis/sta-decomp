@@ -1,6 +1,5 @@
 #include "game/ui.h"
 #include "game/math.h"
-#include "game/data.h"
 #include "game/save.h"
 #include "sdk/string.h"
 #include "sdk/math.h"

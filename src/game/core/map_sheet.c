@@ -1,5 +1,4 @@
 #include "game/ui.h"
-#include "game/data.h"
 #include "game/core.h"
 
 UiElem map_sheet_bss_004BE0E0;

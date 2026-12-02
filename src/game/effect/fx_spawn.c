@@ -1,4 +1,4 @@
-#include "game/data.h"
+#include "game/gfx.h"
 #include "game/effect.h"
 #include "sdk/libvu0.h"
 #include "sdk/math.h"

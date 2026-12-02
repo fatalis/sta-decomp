@@ -1,6 +1,7 @@
 #include "game/gfx.h"
 #include "game/texture.h"
-#include "game/data.h"
+#include "game/mdl.h"
+#include "game/ui_types.h"
 #include "sdk/math.h"
 #include "game/ui.h"
 

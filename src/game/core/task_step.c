@@ -1,5 +1,4 @@
 #include "game/core.h"
-#include "game/data.h"
 
 static s32 Task_Step(ResTask *p);
 

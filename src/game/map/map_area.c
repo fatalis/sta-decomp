@@ -5,7 +5,6 @@
 #include "game/map.h"
 #include "game/model.h"
 #include "game/sound.h"
-#include "game/data.h"
 #include "game/enemy.h"
 #include "sdk/math.h"
 #include "game/map_object.h"

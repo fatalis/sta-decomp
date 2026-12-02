@@ -1,4 +1,3 @@
-#include "game/data.h"
 #include "game/sound.h"
 #include "game/ui.h"
 #include "game/math.h"

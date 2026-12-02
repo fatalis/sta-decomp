@@ -1,4 +1,3 @@
-#include "game/data.h"
 #include "game/core.h"
 #include "sdk/time.h"
 #include "sdk/libcdvd.h"

@@ -1,5 +1,4 @@
 #include "game/interrupt.h"
-#include "game/data.h"
 #include "game/core.h"
 #include "game/sound.h"
 

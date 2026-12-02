@@ -1,6 +1,6 @@
 #include "game/enemy.h"
 #include "game/effect.h"
-#include "game/data.h"
+#include "game/gfx.h"
 #include "sdk/libvu0.h"
 #include "sdk/string.h"
 #include "game/math.h"

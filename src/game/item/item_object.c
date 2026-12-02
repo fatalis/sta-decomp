@@ -1,6 +1,5 @@
 #include "actor.h"
 #include "game/core.h"
-#include "game/data.h"
 #include "game/effect.h"
 #include "game/gfx.h"
 #include "game/item.h"

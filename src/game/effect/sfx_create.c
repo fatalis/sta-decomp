@@ -6,7 +6,6 @@
 #include "game/gfx.h"
 #include "game/texture.h"
 #include "game/effect.h"
-#include "game/data.h"
 
 s8 Sfx_BuildNodeTree(void *, void *, s8, void *);
 

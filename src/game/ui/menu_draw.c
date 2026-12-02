@@ -1,6 +1,5 @@
 #include "game/ui.h"
 #include "game/gfx.h"
-#include "game/data.h"
 
 void Menu_DrawBackground(s32 mode) {
     Vec a;

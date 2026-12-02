@@ -1,5 +1,4 @@
 #include "game/ee.h"
-#include "game/data.h"
 #include "sdk/string.h"
 
 s32 Credits_Load(s32 data_in, s32 size) {

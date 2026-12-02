@@ -1,4 +1,4 @@
-#include "game/data.h"
+#include "game/mdl.h"
 
 static u32 Bits_Read(u32 **pp, s32 n);
 

@@ -1,6 +1,5 @@
 #include "game/effect.h"
 #include "game/map_object.h"
-#include "game/data.h"
 #include "game/gfx.h"
 #include "sdk/string.h"
 #include "sdk/math.h"

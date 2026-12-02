@@ -3,7 +3,6 @@
 #include "game/save.h"
 #include "game/ui.h"
 #include "game/ui_types.h"
-#include "game/data.h"
 #include "game/sound.h"
 #include "game/gfx.h"
 

@@ -367,4 +367,15 @@ void Enemy_UpdateModelMatrix(Actor *a);
 u16 Enemy_GetMaxHp(Actor *a);
 u8 EnemyScr_Event2015(Actor *a0, u32 a1, u32 a2, u32 a3);
 void Actor_ClosestOnSegment(Vec *a, Vec *b, Vec *o1, Vec *o2, f32 f);
+
+extern u8 enemy_ai_sbss_00201F10;
+extern s8 enemy_global_sbss_00201F18;
+extern s8 enemy_global_sbss_00201F1C;
+extern s32 enemy_list_sbss_00202274;
+extern struct MemPool *enemy_list_sbss_00202278;
+extern struct MdlPool *enemy_list_sbss_00202280;
+extern s32 enemy_mgr_update_sdata_00201DA8;
+extern u8 *enemy_model_sbss_00202284;
+
+void EnemyMgr_Update(void);
 #endif

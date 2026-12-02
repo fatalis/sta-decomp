@@ -1,6 +1,5 @@
 #include "game/core.h"
 #include "game/map_object.h"
-#include "game/data.h"
 #include "game/sound.h"
 #include "sdk/string.h"
 #include "sdk/stdio.h"

@@ -1,4 +1,4 @@
-#include "game/data.h"
+#include "game/ui_types.h"
 #include "game/item.h"
 #include "game/save.h"
 #include "game/ui.h"

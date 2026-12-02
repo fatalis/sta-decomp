@@ -394,4 +394,10 @@ s32 Mc_StartWriteChecked(s32 a_in, s32 b_in, char *c_in, s32 d, u32 e_in);
 s32 Mc_StartWrite(s32 a_in, s32 b_in, char *c_in, void *d_in, u32 e_in);
 s32 Sjis_ToWide(u16 *d, s32 n, const u8 *s, s32 len);
 u32 *Vec4i_Set(void *p_in, u32 a, u32 b, u32 c, u32 d);
+extern f32 credits_cb_draw_text_sdata_00201B90;
+extern volatile f32 credits_load_sdata_00201B88;
+extern volatile f32 credits_load_sdata_00201B8C;
+extern const f32 gs_text_emit_glyph_sdata_00201B84;
+extern const f32 gs_text_reset_state_sdata_00201B80;
+s32 Mc_StepWriteChecked(void);
 #endif

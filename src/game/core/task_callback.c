@@ -1,6 +1,5 @@
 #include "game/gfx_types.h"
 #include "game/core.h"
-#include "game/data.h"
 
 static void Task_Schedule(void);
 static s32 Task_Dispatch(ResTask *p);

@@ -2,7 +2,6 @@
 #include "game/math.h"
 #include "game/gfx.h"
 #include "game/effect.h"
-#include "game/data.h"
 #include "sdk/libvu0.h"
 #include "game/map_object.h"
 #include "game/model.h"

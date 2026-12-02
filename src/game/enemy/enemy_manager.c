@@ -1,5 +1,4 @@
 #include "game/core.h"
-#include "game/data.h"
 #include "actor.h"
 #include "game/enemy.h"
 

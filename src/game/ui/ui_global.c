@@ -1,6 +1,5 @@
 #include "common.h"
 #include "game/ui_types.h"
-#include "game/data.h"
 #include "game/ui.h"
 
 void Ui_SetGlobalFlag(s32 *arg0_in) {

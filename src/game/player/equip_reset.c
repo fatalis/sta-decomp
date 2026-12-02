@@ -1,4 +1,4 @@
-#include "game/data.h"
+#include "game/player.h"
 
 void Equip_Reset(MenuEvent *ev) {
     (*equip_draw_bss_004A28C0) = 0;

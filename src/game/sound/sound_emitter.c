@@ -1,6 +1,5 @@
 #include "game/gfx.h"
 #include "game/core.h"
-#include "game/data.h"
 #include "game/sound.h"
 #include "game/map_object_records.h"
 #include "sdk/libvu0.h"

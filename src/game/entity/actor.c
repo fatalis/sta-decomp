@@ -4,7 +4,6 @@
 #include "game/input.h"
 #include "game/math.h"
 #include "game/player.h"
-#include "game/data.h"
 #include "game/enemy.h"
 #include "sdk/libvu0.h"
 #include "sdk/string.h"

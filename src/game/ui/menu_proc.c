@@ -1,4 +1,3 @@
-#include "game/data.h"
 #include "game/ui.h"
 #include "sdk/string.h"
 #include "sdk/stdio.h"

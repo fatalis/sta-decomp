@@ -1,7 +1,6 @@
 #include "game/gfx_types.h"
 #include "game/core.h"
 #include "sdk/ctype.h"
-#include "game/data.h"
 #include "game/gfx.h"
 #include "game/model.h"
 #include "game/texture.h"

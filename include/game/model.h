@@ -85,4 +85,11 @@ extern Qword model_emit_bss_0042DDC0[0x500][2];
 extern Qword model_emit_bss_0042D8C0[0x28][2];
 
 void Mdl_RegisterTexAnims(MdlRes **res);
+
+extern s32 model_layer_sbss_00201FF0;
+extern s32 model_layer_sbss_00201FF4;
+extern s32 model_layer_sbss_00201FF8;
+extern s32 model_layer_sbss_00201FFC;
+extern s32 model_layer_sbss_00202000;
+extern s32 model_layer_sbss_00202004;
 #endif

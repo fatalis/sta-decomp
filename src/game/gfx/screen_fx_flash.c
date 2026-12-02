@@ -1,5 +1,4 @@
 #include "game/gfx.h"
-#include "game/data.h"
 #include "game/core.h"
 
 static inline s32 wd_ScreenFx_DrawFlash(void) {

@@ -249,4 +249,6 @@ extern ScriptSlot *enemy_script_sbss_00201FA8;
 extern u8 door_sbss_00202030[4];
 extern s8 *enemy_script_data_001F1C90[0x10];
 extern s8 *map_command_data_001F2380[0x20];
+extern u8 map_command_sbss_00202034;
+extern s32 map_command_sbss_00202038;
 #endif

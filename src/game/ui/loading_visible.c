@@ -1,4 +1,3 @@
-#include "game/data.h"
 #include "game/ui.h"
 
 void Loading_SetVisible(s32 arg0) {

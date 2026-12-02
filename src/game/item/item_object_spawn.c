@@ -1,5 +1,4 @@
 #include "game/core.h"
-#include "game/data.h"
 #include "game/item.h"
 #include "game/save.h"
 #include "sdk/libvu0.h"

@@ -1,5 +1,4 @@
 #include "game/ee.h"
-#include "game/data.h"
 
 void GsText_ResetState(void) {
     gs_text_style_00201E60->align = 0;

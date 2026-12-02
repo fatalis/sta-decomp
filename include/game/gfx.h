@@ -403,4 +403,24 @@ extern u32 model_emit_sbss_00201F4C;
 extern u32 screen_fx_draw_sbss_00201F00;
 extern s32 sfx_draw_billboard_sbss_00201F40;
 extern s32 texture_hash_sdata_00201CB4;
+extern f32 gfx_build_view_matrices_sbss_00201F58, gfx_build_view_matrices_sbss_00201F5C,
+        gfx_build_view_matrices_sbss_00201F60, gfx_build_view_matrices_sbss_00201F64,
+        gfx_build_view_matrices_sbss_00201F68, gfx_build_view_matrices_sbss_00201F6C,
+        gfx_build_view_matrices_sbss_00201F70, gfx_build_view_matrices_sbss_00201F74;
+extern u32 gfx_upload_sbss_00201F38;
+extern u32 gfx_upload_sbss_00201F44;
+extern u8 glow_fx_sbss_002023AC;
+extern s32 gs_packet_sbss_00201F28;
+extern f32 gs_packet_sbss_00201F30, gs_packet_sbss_00201F34;
+extern s32 gs_packet_sdata_00201C58;
+extern f32 gs_packet_sdata_00201C60;
+extern f32 gs_packet_sdata_00201C64, gs_packet_sdata_00201C68, gs_packet_sdata_00201C6C,
+        gs_packet_sdata_00201C70, gs_packet_sdata_00201C74, gs_packet_sdata_00201C78;
+extern u32 mdl_emit_strip_d_sbss_00201F54;
+extern u32 model_emit_sbss_00201F50;
+extern u16 screen_fx_begin_sbss_00201F04;
+extern u16 screen_fx_begin_sbss_00201F08;
+extern s32 sfx_all_sbss_00201F2C;
+extern s32 tex_resident_sbss_00202018;
+extern const s8 texture_hash_rodata_001FB910[];
 #endif

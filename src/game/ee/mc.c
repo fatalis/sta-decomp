@@ -1,6 +1,5 @@
 #include "game/ee.h"
 #include "sdk/libmc.h"
-#include "game/data.h"
 #include "sdk/string.h"
 #include "sdk/sifdev.h"
 

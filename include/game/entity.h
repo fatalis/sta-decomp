@@ -64,4 +64,7 @@ void Proj_AttachToBoneB(FxParticle *o);
 void Proj_ReleaseEffect(FxParticle *o);
 f32 Vec_Distance(Vec *a, Vec *b);
 void Actor_UpdateCollision(Actor *a, f32 dt, s32 skip);
+
+extern u8 actors_sbss_00201F14;
+extern u8 combat_sdata_00201C48;
 #endif

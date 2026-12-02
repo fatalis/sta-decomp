@@ -1,5 +1,4 @@
 #include "common.h"
-#include "game/data.h"
 #include "game/gfx.h"
 #include "game/map.h"
 #include "game/script.h"

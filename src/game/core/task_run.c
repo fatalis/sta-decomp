@@ -1,6 +1,5 @@
 #include "common.h"
 #include "game/core.h"
-#include "game/data.h"
 
 void Task_InitWrap(void) {
     Task_Init();

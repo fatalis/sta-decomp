@@ -1,5 +1,4 @@
 #include "common.h"
-#include "game/data.h"
 #include "game/gfx.h"
 #include "sdk/math.h"
 #include "sdk/libvu0.h"
