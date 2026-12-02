@@ -11,7 +11,7 @@ relies on.
    R5900 patch, built from source.
 2. `tools/gen_ninja.py` writes `build.ninja` from `config/link_order.jp.txt` and the linker
    script template `config/sta.jp.ld.in`. Ninja then compiles every unit
-   (`tools/compile_c.sh`), writes `build/rel_syms.ld` (`tools/rel_syms.py`), links with ld 2.10,
+   (`tools/compile_c.sh`), links with ld 2.10,
    writes the ROM view of the ELF and checks its SHA-1 against `config/sha1sums.txt`
    (`tools/check.py`). That SHA-1 is the one definition of a match; no retail image is read.
 
@@ -62,12 +62,11 @@ and image upload helpers). They are `src/game/ee/`.
 - `config/sta.jp.ld.in` fixes only `.text`'s load address (0x100000); `.data`, `.sdata`,
   `.sbss` and `.bss` each start 0x80-aligned after the previous one, `_gp` is
   `ADDR(.sdata) + 0x7FF0` and `_fbss` is `ADDR(.sbss)`.
-- `tools/rel_syms.py` gives ld `config/linker_syms.txt`, `config/data_aliases.txt` and
-  `config/undefined_syms.txt` relative to the object they lie in (`OWNER + offset`), keeping only
-  out-of-image addresses and the load address absolute. `linker_syms.txt` holds the few
-  addresses code uses that no object defines; `data_aliases.txt` names words inside a data
-  object; `undefined_syms.txt` is the list splat wrote when the project was split (interior
-  addresses and the VU1 microcode's entry points).
+- ld also reads `config/linker_syms.txt` as an implicit linker script. It holds the few addresses
+  the code uses that no object defines: crt0's link constants, the load address, libc's `abs`
+  under its address name, the VU1 microprogram's entry points, and names for words inside
+  `tex_slots` and `ui_anims` (relative to them), which retail addresses through symbols of their
+  own.
 
 ## Notes
 

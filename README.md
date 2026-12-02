@@ -101,7 +101,7 @@ categories, with one example each (the reasons are in
   with quadword moves or keeps it in a 16-byte stack slot (`aligned(8)` for doubleword copies
   in the ee-gcc modules); a `section(".bss")` attribute on an object whose owner has no other
   object there.
-- Members of a few objects addressed through symbols of their own (`config/data_aliases.txt`),
+- Members of a few objects addressed through symbols of their own (`config/linker_syms.txt`),
   where retail addresses each from its own constant.
 - Each of these, and each file-local prototype or `extern`, carries a one-line comment saying
   why.

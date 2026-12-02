@@ -76,16 +76,11 @@ def main() -> None:
         # change to a source compiled ahead of the unit in its run
         dep = " | tools/compile_c.sh tools/mwfix.py config/game_cflags.txt " + hdrs + primers(s)
         n.append(f"build {o}: cc {s}" + dep)
-    # the addresses referenced but not defined by any unit (config/), given to
-    # ld as an implicit linker script (tools/rel_syms.py)
-    syms = "config/linker_syms.txt config/data_aliases.txt config/undefined_syms.txt"
-    n.append("rule rel_syms\n"
-             "  command = .venv/bin/python tools/rel_syms.py $out $objs\n"
-             "  description = SYMS $out")
-    n.append(f"build build/rel_syms.ld: rel_syms | {' '.join(objs)} {syms} tools/rel_syms.py\n"
-             f"  objs = {' '.join(objs)}")
-    n.append(f"build build/sta.elf: ld {' '.join(objs)} | build/sta.ld build/rel_syms.ld\n"
-             f"  syms = build/rel_syms.ld")
+    # the addresses the code uses that no unit defines, given to ld as an
+    # implicit linker script
+    syms = "config/linker_syms.txt"
+    n.append(f"build build/sta.elf: ld {' '.join(objs)} | build/sta.ld {syms}\n"
+             f"  syms = {syms}")
     n.append("build build/sta.rom: rom build/sta.elf")
     n.append("build build/sta.ok: check build/sta.rom")
     n.append("rule regen\n"

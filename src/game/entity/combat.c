@@ -21,8 +21,6 @@ u8 Enemy_IsAiDisabled(void);
 void EnemyScr_Event2025(Actor *, s8 *, u8, u8, u8);
 u8 Enemy_GetDamagePart();
 
-/* combat_rodata_001FABD0 + 7 as a symbol of its own (config/data_aliases.txt). */
-extern const u8 combat_rodata_001FABD7[];
 
 const u8 combat_rodata_001FABD0[0xb0] = { 2, 6, 8, 0xfe, 0xfe, 0xf8, 4, 4, 4, 0xf8, 0xfc, 0xfc, 2,
     4, 4, 4, 0xf8, 4, 4, 8, 4, 4, 4, 8, 0xf8, 6, 6, 1, 4, 4, 8, 6, 0xf8, 6, 1, 0xf8, 2, 8, 4, 4,
@@ -91,7 +89,7 @@ void Combat_ChooseAction(
         }
         range_class = 2;
     } else if (!(dist_sq <= (near_range + far_range) / 2.0f)) {
-        row = ((s8(*)[6][7])combat_rodata_001FABD7)[angle_class][0];
+        row = ((s8(*)[6][7])(combat_rodata_001FABD0 + 7))[angle_class][0];
         scores[0] += row[0];
         for (i = 1; i < 7; i++) {
             scores[i] += row[i];
