@@ -21,7 +21,7 @@ static inline s32 start_SaveMenu_Load(MenuEvent *o, s32 r) {
 
 void SaveMenu_Load(MenuEvent *ev) {
     s32 s = 0;
-    Rec30e buf = { 0 };
+    CardFiles buf = { 0 };
     s32 n;
     s32 r;
 
@@ -49,9 +49,9 @@ void SaveMenu_Load(MenuEvent *ev) {
         break;
     case 2:
         SaveSys_GetSlotCount(&buf);
-        if ((buf.arr[0] == 1) | (buf.arr[1] == 1) | (buf.arr[2] == 1) | (buf.arr[3] == 1) |
-                (buf.arr[4] == 1) | (buf.arr[5] == 1) | (buf.arr[6] == 1)) {
-            if (buf.xC == 1) {
+        if ((buf.slots[0] == 1) | (buf.slots[1] == 1) | (buf.slots[2] == 1) | (buf.slots[3] == 1) |
+                (buf.slots[4] == 1) | (buf.slots[5] == 1) | (buf.slots[6] == 1)) {
+            if (buf.sys[3] == 1) {
                 if (SaveSys_StartWrite(-1, &card_options_004A0900[n], sizeof(SaveOptions)) != -1) {
                     option_bss_004A1050.step++;
                 }
@@ -84,7 +84,7 @@ void SaveMenu_Load(MenuEvent *ev) {
         break;
     case 4:
         SaveSys_GetSlotCount(&buf);
-        if (buf.arr[7] == 1) {
+        if (buf.slots[7] == 1) {
             if (SaveSys_StartWrite(7, Save_GetSlotInfo(0), 0xF0) != -1) {
                 option_bss_004A1050.step++;
             } else {

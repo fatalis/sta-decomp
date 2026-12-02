@@ -10,13 +10,6 @@
 #include "game/core.h"
 #include "game/input_port.h"
 
-typedef struct {
-    s32 pad[3];
-    s32 f0C;
-    s32 f10[7];
-    s32 pad2[1];
-} St;
-
 extern f32 ui_gauge_bss_004869D0[];
 extern Float2 *ui_gauge_bss_0048699C[];
 extern s32 ui_gauge_bss_004869B4[];
@@ -417,7 +410,7 @@ s32 Movie_Stop(void) {
 
 s32 Movie_Update(s32 arg0) {
     s32 s;
-    St st = { 0 };
+    CardFiles st = { 0 };
     s32 r;
 
     r = -1;
@@ -447,13 +440,13 @@ s32 Movie_Update(s32 arg0) {
             r = 0;
         } else if (s == 0) {
             SaveSys_GetSlotCount(&st);
-            if (st.f10[0] != 0 || st.f10[1] != 0 || st.f10[2] != 0 || st.f10[3] != 0 ||
-                    st.f10[4] != 0 || st.f10[5] != 0 || st.f10[6] != 0) {
+            if (st.slots[0] != 0 || st.slots[1] != 0 || st.slots[2] != 0 || st.slots[3] != 0 ||
+                    st.slots[4] != 0 || st.slots[5] != 0 || st.slots[6] != 0) {
                 r = 2;
             } else {
                 r = 1;
             }
-            if (st.f0C == 1) {
+            if (st.sys[3] == 1) {
                 r |= 4;
             }
             ui_anim_sbss_0020203C = 0;

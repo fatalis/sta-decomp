@@ -149,7 +149,7 @@ void LoadMenu_DrawSlotInfo(UiSpriteDraw *o, s32 unused, u32 kind, s32 idx) {
     c = Save_GetSlotInfo(0)[idx];
     {
         s8 buf[0x100] = { 0 };
-        Rec30e b = { 0 };
+        CardFiles b = { 0 };
 
         SaveSys_GetSlotCount(&b);
         col.w = 0x80808080;
@@ -197,7 +197,7 @@ void LoadMenu_DrawSlotInfo(UiSpriteDraw *o, s32 unused, u32 kind, s32 idx) {
             case 2001:
                 break;
             case 2002:
-                if (b.arr[idx] == 2 || b.xC == 2 || c != 0) {
+                if (b.slots[idx] == 2 || b.sys[3] == 2 || c != 0) {
                     col.w = 0x80404080;
                     col.b[3] = o->color.b[3] * 2;
                     Text_Draw(o->left, o->top, Msg_GetText(0x69), 0, col, 1.0f);
@@ -282,7 +282,7 @@ void LoadMenu_HandleEvent(MenuEvent *ev) {
 }
 
 static void LoadMenu_SelectSlot(MenuEvent *o) {
-    Word12B buf = { 0 };
+    CardFiles buf = { 0 };
     s32 fl;
     s32 c;
     s32 k;
@@ -309,9 +309,9 @@ static void LoadMenu_SelectSlot(MenuEvent *o) {
     } else if (fl & 0x2000) {
         Snd_PlaySe(0x67, o->se_volume);
         SaveSys_GetSlotCount(&buf);
-        switch (buf.arr[load_menu_bss_004A1120.slot]) {
+        switch (buf.slots[load_menu_bss_004A1120.slot]) {
         case 2:
-            if ((buf.a[0] == 1) & (buf.a[1] == 1) & (buf.a[2] == 1) & (buf.a[3] == 1)) {
+            if ((buf.sys[0] == 1) & (buf.sys[1] == 1) & (buf.sys[2] == 1) & (buf.sys[3] == 1)) {
                 c = (u32)SaveSys_GetCurFreeClusters() < 0x24;
                 k = 0x89;
             } else {
@@ -332,7 +332,7 @@ static void LoadMenu_SelectSlot(MenuEvent *o) {
             load_menu_bss_004A1120.flags.f.b0 = 0;
             break;
         case 0:
-            if ((buf.a[0] == 1) & (buf.a[1] == 1) & (buf.a[2] == 1) & (buf.a[3] == 1)) {
+            if ((buf.sys[0] == 1) & (buf.sys[1] == 1) & (buf.sys[2] == 1) & (buf.sys[3] == 1)) {
                 c = (u32)SaveSys_GetCurFreeClusters() < 0x24;
                 k = 0x89;
             } else {

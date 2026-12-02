@@ -8,12 +8,6 @@
 #include "game/sound.h"
 #include "game/gfx.h"
 
-typedef struct {
-    s32 pad[4];
-    s32 f10[7];
-    s32 pad2[1];
-} St;
-
 static void TitleProc_Back(MenuEvent *o);
 static void Title_HandleEvent(MenuEvent *s);
 static void Title_Reset(void);
@@ -460,7 +454,7 @@ static void TitleMenu_Open(MenuEvent *ev) {
 
 static s32 Title_CheckSaveData(void) {
     s32 r = 0;
-    St st = { 0 };
+    CardFiles st = { 0 };
     s32 s;
     s32 any, i, t;
 
@@ -491,8 +485,8 @@ static s32 Title_CheckSaveData(void) {
             r = 0;
         } else if (s == 0) {
             SaveSys_GetSlotCount(&st);
-            if ((st.f10[0] == 1) | (st.f10[1] == 1) | (st.f10[2] == 1) | (st.f10[3] == 1) |
-                    (st.f10[4] == 1) | (st.f10[5] == 1) | (st.f10[6] == 1)) {
+            if ((st.slots[0] == 1) | (st.slots[1] == 1) | (st.slots[2] == 1) | (st.slots[3] == 1) |
+                    (st.slots[4] == 1) | (st.slots[5] == 1) | (st.slots[6] == 1)) {
                 title_sbss_0020226C = 0;
                 r = 2;
             } else {
@@ -529,7 +523,7 @@ static s32 Title_CheckSaveData(void) {
             any = 0;
             for (i = 0; i < 7; i++) {
                 t = 0;
-                if (st.f10[i] == 1 && !(Save_GetSlotInfo(0)[i] != 0) != 0) {
+                if (st.slots[i] == 1 && !(Save_GetSlotInfo(0)[i] != 0) != 0) {
                     t = 1;
                 }
                 any |= t;

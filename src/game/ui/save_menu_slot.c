@@ -15,17 +15,6 @@ typedef struct {
     s32 v[8];
 } Tbl;
 
-typedef struct {
-    u8 pad0[0x10];
-    s32 arr[8];
-} Buf18C590;
-
-typedef struct {
-    s32 pad[3];
-    s32 xC;
-    s32 arr[8];
-} Buf_SaveMenu_HandleEvent;
-
 extern Tbl save_menu_slot_data_001F2A30;
 
 static void SaveMenu_DrawSlotInfo(UiSpriteDraw *o, s32 unused, u32 id, s32 n);
@@ -146,7 +135,7 @@ static void SaveMenu_DrawSlotInfo(UiSpriteDraw *o, s32 unused, u32 id, s32 n) {
     PlayerSummary *e = &card_options_004A0900[SaveSys_GetPort()].slots[n];
     s32 s0 = Save_GetSlotInfo(0)[n];
     char buf[0x100] = { 0 };
-    Word12B b = { 0 };
+    CardFiles b = { 0 };
     UiColor col;
     u8 f;
 
@@ -195,7 +184,7 @@ static void SaveMenu_DrawSlotInfo(UiSpriteDraw *o, s32 unused, u32 id, s32 n) {
         case 2001:
             break;
         case 2002:
-            if (b.arr[n] == 2 || b.a[3] == 2 || s0 != 0) {
+            if (b.slots[n] == 2 || b.sys[3] == 2 || s0 != 0) {
                 col.w = 0x80404080;
                 col.c.a = o->color.b[3] * 2;
                 Text_Draw(o->left, o->top, Msg_GetText(0x69), 0, col, 1.0f);
@@ -269,7 +258,7 @@ void SaveMenu_HandleEvent(MenuEvent *ev) {
 }
 
 static void SaveMenu_SelectSlot(MenuEvent *o) {
-    Buf18C590 buf = { 0 };
+    CardFiles buf = { 0 };
     s32 i;
     s32 fl;
 
@@ -302,7 +291,7 @@ static void SaveMenu_SelectSlot(MenuEvent *o) {
     } else if (fl & 0x2000) {
         SaveSys_GetSlotCount(&buf);
         i = save_menu_slot_bss_004A0FF0.slot;
-        if (buf.arr[i] != 1 || card_options_004A0900[SaveSys_GetPort()].slots[i].location == 0 ||
+        if (buf.slots[i] != 1 || card_options_004A0900[SaveSys_GetPort()].slots[i].location == 0 ||
                 Save_GetSlotInfo(0)[save_menu_slot_bss_004A0FF0.slot] != 0) {
             Snd_PlaySe(0x6B, o->se_volume);
         } else {
@@ -355,7 +344,7 @@ static inline s32 diff(PlayerSummary *a, PlayerSummary *b) {
 }
 
 static void SaveMenu_Save(MenuEvent *o) {
-    Buf_SaveMenu_HandleEvent buf = { 0 };
+    CardFiles buf = { 0 };
     SaveData *s1;
     SaveOptions *s0;
     s32 st;
@@ -394,7 +383,7 @@ static void SaveMenu_Save(MenuEvent *o) {
         break;
     case 2:
         SaveSys_GetSlotCount(&buf);
-        switch (buf.arr[save_menu_slot_bss_004A0FF0.slot]) {
+        switch (buf.slots[save_menu_slot_bss_004A0FF0.slot]) {
         case 2:
             MenuProc_Set(&save_menu_slot_bss_004A0FC0, 0x6C, 2, SaveMenu_ConfirmLoad, 0, 1.0f);
             MenuProc_Run(&save_menu_slot_bss_004A0FC0);
@@ -406,7 +395,7 @@ static void SaveMenu_Save(MenuEvent *o) {
         case 1:
             break;
         }
-        if (buf.xC == 1) {
+        if (buf.sys[3] == 1) {
             if (!SaveSys_StartWrite(-1, s0, 0xF0)) {
                 save_menu_slot_bss_004A0FF0.step++;
             }
