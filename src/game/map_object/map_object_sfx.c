@@ -236,19 +236,19 @@ s32 MapObj_SetNodeFlag(s32 arg0, s32 arg1, s32 arg2) {
     if (e == NULL) {
         return -1;
     }
-    e->unk_21 = arg2;
+    e->light_index = arg2;
     return 1;
 }
 
 static inline s32 idx(s32 *out) {
     MapObjArea *o;
 
-    if (player_sbss_002022BC != NULL) {
-        o = (MapObjArea *)*(s32 *)player_sbss_002022BC;
+    if (player_map_area != NULL) {
+        o = (MapObjArea *)*(s32 *)player_map_area;
     } else {
         return -1;
     }
-    if (player_sbss_002022BC == NULL) {
+    if (player_map_area == NULL) {
         if (out) {
             *out = -1;
         }
@@ -257,8 +257,8 @@ static inline s32 idx(s32 *out) {
     if (out) {
         *out = o->id;
     }
-    if (o->unk_AC) {
-        return o->unk_AC - o->parts;
+    if (o->floor_part) {
+        return o->floor_part - o->parts;
     }
     return -1;
 }
@@ -267,8 +267,8 @@ s32 MapObj_GetCount(int *out) {
     MapObjArea *o;
     s32 i;
 
-    if (player_sbss_002022BC != NULL) {
-        o = *player_sbss_002022BC;
+    if (player_map_area != NULL) {
+        o = *player_map_area;
     } else {
         return -1;
     }
@@ -290,8 +290,8 @@ static inline s32 cur(MapObjArea **pp, MapObjArea *x, s32 *out) {
     if (out) {
         *out = x->id;
     }
-    if (x->unk_B0) {
-        return x->unk_B0 - x->entries;
+    if (x->floor_entry) {
+        return x->floor_entry - x->entries;
     }
     return -1;
 }
@@ -300,12 +300,12 @@ s32 MapObj_GetCountB(s32 *out) {
     MapObjArea *x;
     s32 i;
 
-    if (player_sbss_002022BC) {
-        x = *player_sbss_002022BC;
+    if (player_map_area) {
+        x = *player_map_area;
     } else {
         return -1;
     }
-    i = cur(player_sbss_002022BC, x, out);
+    i = cur(player_map_area, x, out);
     if (i == -1) {
         return -1;
     }

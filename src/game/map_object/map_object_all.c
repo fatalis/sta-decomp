@@ -83,7 +83,7 @@ void MapObj_UpdateAll(MapObjArea *o, f32 dt) {
         hh = *h;
         x = hh->res;
         sceVu0CopyVector(&hh->unk_30, &o->offset);
-        if (o->unk_20 != 0) {
+        if (o->moved_frames != 0) {
             b->unk_9 = 2;
         }
         MapObj_CheckProximity(a, b, o->id, i);

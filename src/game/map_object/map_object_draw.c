@@ -52,10 +52,10 @@ void MapObj_DrawAll(MapObjArea *o, s32 (*cb)(MdlInst **, MdlDrawMode), u32 m1, u
             continue;
         }
         if (sel == -1) {
-            if (!(m0 & (1 << a->unk_20))) {
+            if (!(m0 & (1 << a->group))) {
                 continue;
             }
-        } else if (!(m1 & (1 << a->unk_20))) {
+        } else if (!(m1 & (1 << a->group))) {
             continue;
         }
         if (b->alpha < 1.0f) {
@@ -90,7 +90,7 @@ void MapObj_DrawAll(MapObjArea *o, s32 (*cb)(MdlInst **, MdlDrawMode), u32 m1, u
         }
         sceVu0CopyVector(&v2, &s7->center);
         v2.w *= b->unk_60;
-        k = a->unk_21;
+        k = a->light_index;
         if (b->light_index != 0xFF) {
             k = (s8)b->light_index;
         }
@@ -118,7 +118,7 @@ void MapObj_DrawAll(MapObjArea *o, s32 (*cb)(MdlInst **, MdlDrawMode), u32 m1, u
         } else {
             Mdl_DrawMeshesB(s7, hh, s3, key);
         }
-        o->unk_8A++;
+        o->objects_drawn++;
         GsPkt_CloseChain();
     }
 }

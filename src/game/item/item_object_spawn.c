@@ -210,10 +210,10 @@ Obj3D *ItemObj_SpawnThrown(MapObjArea **area, s16 id, Vec *pos, Vec *rot, Vec *o
     defs = item_defs;
     scale = item_object_spawn_data_001F3820;
     side = -1;
-    if (map_areas[0] == player_sbss_002022BC) {
+    if (map_areas[0] == player_map_area) {
         side = 0;
     }
-    if (map_areas[1] == player_sbss_002022BC) {
+    if (map_areas[1] == player_map_area) {
         side = 1;
     }
     bank = !side;
@@ -306,10 +306,10 @@ Obj3D *ItemObj_SpawnFromSource(MapObjArea **area, MapItem *item, u16 slot, Vec *
 
     defs = item_defs;
     side = -1;
-    if (map_areas[0] == player_sbss_002022BC) {
+    if (map_areas[0] == player_map_area) {
         side = 0;
     }
-    if (map_areas[1] == player_sbss_002022BC) {
+    if (map_areas[1] == player_map_area) {
         side = 1;
     }
     bank = !side;

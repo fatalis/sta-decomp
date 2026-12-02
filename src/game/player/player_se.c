@@ -258,7 +258,7 @@ s32 Player_HoldItem(s32 arg0, s32 arg1, Vec *arg2, Vec *arg3) {
         sceVu0CopyVector(player_held_item_pos, arg2);
         sceVu0CopyVector(player_held_item_rot, arg3);
         {
-            MapObjArea **t = player_sbss_002022BC;
+            MapObjArea **t = player_map_area;
 
             player_se_sbss_002022F0->area = t;
             player_se_sbss_002022F4 = 1;
@@ -323,7 +323,7 @@ s32 Player_PlaceItem(s32 arg0, Vec *arg1, Vec *arg2, s32 unused) {
     }
     player_se_sbss_002022F0 = ItemObj_SpawnAt(arg0, arg1, arg2);
     if (player_se_sbss_002022F0 != NULL) {
-        player_se_sbss_002022F0->area = player_sbss_002022BC;
+        player_se_sbss_002022F0->area = player_map_area;
         player_se_sbss_002022F4 = 1;
         player_se_sbss_002022F8 = 0;
         return 0;

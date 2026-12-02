@@ -28,11 +28,11 @@ MapFog map_default_fog = {
     0.1f,
 };
 
-struct MdlPool *map_area_load_sbss_002022D0;
+struct MdlPool *map_mdl_pool;
 s32 map_object_sbss_002022CC;
 s32 map_object_sbss_002022C8;
 struct MemPool *map_area_pool;
-s32 gfx_build_view_matrices_sbss_002022C0;
+s32 recenter_state;
 
 static void Map_OnAreaLoaded(MapObjArea *a, MapObjArea **h) {
     f32 v[4];
@@ -64,8 +64,7 @@ static void Map_OnAreaLoaded(MapObjArea *a, MapObjArea **h) {
     memset((void *)*((s32 *)((s8 *)a->work)), 0, sz);
     Map_ResetArea(a);
     saved = sfx_all_sbss_00201F2C;
-    a->part_states[0].model =
-            Mdl_CreateInstance(map_area_load_sbss_002022D0, a->res, (s32)(-1), a->part_count);
+    a->part_states[0].model = Mdl_CreateInstance(map_mdl_pool, a->res, (s32)(-1), a->part_count);
     sceVu0CopyVector((u8 *)*a->part_states[0].model + 0x30, &a->offset);
     (*a->part_states[0].model)->b2 = 0;
     j = 0;
@@ -120,7 +119,7 @@ static void Map_OnAreaLoaded(MapObjArea *a, MapObjArea **h) {
         p->flags.f.b1 = 0;
     }
     Map_InitObjects(a);
-    MapObj_Create(map_area_load_sbss_002022D0, a, r);
+    MapObj_Create(map_mdl_pool, a, r);
     Map_SpawnItems(a, h);
     Map_SpawnSfx(a);
     sceVu0CopyVector(v, &a->offset);
@@ -146,8 +145,8 @@ static void Map_OnAreaLoaded(MapObjArea *a, MapObjArea **h) {
     }
     sfx_all_sbss_00201F2C = saved;
     a->flags.f.b0 = 1;
-    a->unk_8C = 0;
-    a->unk_8E = -2;
+    a->group = 0;
+    a->group_override = -2;
 }
 
 void Map_OnAreaLoadedWrap(MapObjArea **h) {
@@ -161,7 +160,7 @@ void Map_LoadTextures(MapObjArea **arg0) {
     MemPoolBlock *ttix;
 
     a = *arg0;
-    h = Tex_LoadArchive(map_area_load_sbss_002022D0, a->file);
+    h = Tex_LoadArchive(map_mdl_pool, a->file);
     a->res = h;
     sceVu0CopyVector(&a->offset, &vec_zero);
     res = *h;
@@ -207,7 +206,7 @@ MapObjArea **Map_AllocAreaBuf(s32 n) {
     MapObjArea *p;
 
     ld(n, &size);
-    map_area_load_sbss_002022B4 = n;
+    map_alloc_area_id = n;
     r = Pool_Alloc(map_area_pool, 0x1E0);
     p = *r;
     memset(p, 0, 0x1E0);
@@ -297,7 +296,7 @@ void Map_SetupLights(MapObjArea *o, s32 idx) {
 
 void Map_SetPools(MemPool *pool, struct MdlPool *models) {
     map_area_pool = pool;
-    map_area_load_sbss_002022D0 = models;
+    map_mdl_pool = models;
 }
 
 static f32 MapObj_GetAnimFrame(s32 a0, s32 a1, u32 a2) {

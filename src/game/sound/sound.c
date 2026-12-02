@@ -136,7 +136,7 @@ s32 Snd_UpdateStreams(void) {
     s32 ret;
 
     ret = 0;
-    if (sound_sbss_002022B8 == 0) {
+    if (player_area_id == 0) {
         if (snd_state_0022EBC0.unk_58 > 0) {
             s32 a = (s32)mem_regions.base[1];
             s32 c = snd_bank_load_0022F040[1].offset;
@@ -152,7 +152,7 @@ skip:
         snd_state_0022EBC0.unk_58 = 0;
         return 0;
     }
-    if (sound_sbss_002022B8 / 10 != snd_state_0022EBC0.unk_58) {
+    if (player_area_id / 10 != snd_state_0022EBC0.unk_58) {
         Snd_RequestStopAll();
         if (snd_state_0022EBC0.unk_58 > 0) {
             SndBank_UploadIndexed(
@@ -160,29 +160,29 @@ skip:
             sound_sbss_00201ED4[1] = 0;
         }
         snd_state_0022EBC0.unk_57 = 0;
-        snd_state_0022EBC0.unk_58 = sound_sbss_002022B8 / 10;
+        snd_state_0022EBC0.unk_58 = player_area_id / 10;
         if (snd_load_0022EC40.flags[1].b & 1) {
             Snd_StopStream(1);
         }
         if (snd_load_0022EC40.flags[2].b & 1) {
             Snd_StopStream(2);
         }
-        MapSe_Request(sound_sbss_002022B8, 0);
-        if (player_sbss_002022BC != NULL) {
-            Snd_LoadBank(*player_sbss_002022BC);
+        MapSe_Request(player_area_id, 0);
+        if (player_map_area != NULL) {
+            Snd_LoadBank(*player_map_area);
         }
         ret = 1;
     }
-    if (sound_sbss_002022B8 != snd_state_0022EBC0.unk_5C) {
+    if (player_area_id != snd_state_0022EBC0.unk_5C) {
         if (snd_state_0022EBC0.unk_5C > 0) {
             if (ret != 0) {
                 SndEmit_KillAll();
             } else {
                 SndEmit_StopAllB();
             }
-            SndEmit_SpawnFromMap(*player_sbss_002022BC);
+            SndEmit_SpawnFromMap(*player_map_area);
         }
-        snd_state_0022EBC0.unk_5C = sound_sbss_002022B8;
+        snd_state_0022EBC0.unk_5C = player_area_id;
         ret = (ret > 0) ? ret : 2;
     }
     return ret;
@@ -614,7 +614,7 @@ void Snd_StartStream1(s32 a0) {
 }
 
 void Snd_StartStream2(void) {
-    if (snd_state_0022EBC0.unk_57 == 0 && sound_sbss_002022B8 == snd_state_0022EBC0.unk_50) {
+    if (snd_state_0022EBC0.unk_57 == 0 && player_area_id == snd_state_0022EBC0.unk_50) {
         sound_sbss_00201ED4[2] = 0;
         Se_StopGroup(2);
         if (snd_load_0022EC40.flags[2].f.b1) {

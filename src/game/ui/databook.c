@@ -133,7 +133,7 @@ static void Databook_Update(MenuEvent *arg0) {
     u32 id;
 
     if (arg0->event == 0x19) {
-        id = sound_sbss_002022B8 / 10;
+        id = player_area_id / 10;
         t = dbmap_table();
         if (t != NULL) {
             databook_sdata_00201D28 = entry_name(t, id);

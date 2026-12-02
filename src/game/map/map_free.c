@@ -12,80 +12,80 @@
 #include "game/texture.h"
 #include "game/enemy.h"
 
-MapObjArea **player_sbss_002022BC;
-u32 sound_sbss_002022B8;
-s32 map_area_load_sbss_002022B4;
+MapObjArea **player_map_area;
+u32 player_area_id;
+s32 map_alloc_area_id;
 
-void Map_FreeArea(MapObjArea **a0) {
-    MapObjArea *s;
-    MdlRes **o;
+void Map_FreeArea(MapObjArea **handle) {
+    MapObjArea *area;
+    MdlRes **res;
     s32 i;
-    MapObjState *e;
+    MapObjState *state;
 
-    if (a0 == NULL || (s = *a0) == NULL) {
+    if (handle == NULL || (area = *handle) == NULL) {
         return;
     }
-    o = s->res;
-    if (player_sbss_002022BC == a0) {
-        player_sbss_002022BC = NULL;
+    res = area->res;
+    if (player_map_area == handle) {
+        player_map_area = NULL;
     }
-    if (s->flags.b & 1) {
-        Map_ResetArea(*a0);
-        for (i = 0; i < s->entry_count; i++) {
-            e = &s->states[i];
-            if (e->sfx) {
-                Sfx_Release(e->sfx);
+    if (area->flags.b & 1) {
+        Map_ResetArea(*handle);
+        for (i = 0; i < area->entry_count; i++) {
+            state = &area->states[i];
+            if (state->sfx) {
+                Sfx_Release(state->sfx);
             }
-            Mdl_DestroyInstance(map_area_load_sbss_002022D0, e->model);
-            if (e->alternate_model) {
-                Mdl_DestroyInstance(map_area_load_sbss_002022D0, e->alternate_model);
-            }
-        }
-        for (i = 0; i < s->enemy_count; i++) {
-            Enemy_Destroy(s->enemies[i]);
-        }
-        for (i = 0; i < s->spawn_count; i++) {
-            if (s->spawn_states[i].enemy) {
-                Enemy_Destroy((s32)s->spawn_states[i].enemy);
+            Mdl_DestroyInstance(map_mdl_pool, state->model);
+            if (state->alternate_model) {
+                Mdl_DestroyInstance(map_mdl_pool, state->alternate_model);
             }
         }
-        ItemObj_FreeOwned(a0);
-        for (i = 0; i < s->sfx_count; i++) {
-            if (s->sfx_slots[i].effect) {
-                Sfx_Release(s->sfx_slots[i].effect);
+        for (i = 0; i < area->enemy_count; i++) {
+            Enemy_Destroy(area->enemies[i]);
+        }
+        for (i = 0; i < area->spawn_count; i++) {
+            if (area->spawn_states[i].enemy) {
+                Enemy_Destroy((s32)area->spawn_states[i].enemy);
             }
         }
-        Sfx_FreeStam(s->sfx_list, 0x20);
-        for (i = 0; i < s->ltp_count; i++) {
-            Glow_Enable(s->glows[i]);
+        ItemObj_FreeOwned(handle);
+        for (i = 0; i < area->sfx_count; i++) {
+            if (area->sfx_slots[i].effect) {
+                Sfx_Release(area->sfx_slots[i].effect);
+            }
         }
-        Mdl_ReleaseTexAnims(o);
-        if ((*o)->b4) {
-            Tex_ReleaseList((*o)->file);
+        Sfx_FreeStam(area->sfx_list, 0x20);
+        for (i = 0; i < area->ltp_count; i++) {
+            Glow_Enable(area->glows[i]);
         }
-        Mdl_DestroyInstance(map_area_load_sbss_002022D0, s->part_states->model);
-        if (s->script) {
-            Pool_Free(map_area_pool, s->script);
+        Mdl_ReleaseTexAnims(res);
+        if ((*res)->b4) {
+            Tex_ReleaseList((*res)->file);
         }
-        Pool_Free(map_area_pool, s->work);
-    } else if (o) {
-        Mdl_ReleaseTexAnims(o);
-        if ((*o)->b4) {
-            Tex_ReleaseList((*o)->file);
+        Mdl_DestroyInstance(map_mdl_pool, area->part_states->model);
+        if (area->script) {
+            Pool_Free(map_area_pool, area->script);
         }
-        Mdl_Free(map_area_load_sbss_002022D0, o);
-    } else if (s->file) {
-        Pool_Free(map_area_pool, s->file);
+        Pool_Free(map_area_pool, area->work);
+    } else if (res) {
+        Mdl_ReleaseTexAnims(res);
+        if ((*res)->b4) {
+            Tex_ReleaseList((*res)->file);
+        }
+        Mdl_Free(map_mdl_pool, res);
+    } else if (area->file) {
+        Pool_Free(map_area_pool, area->file);
     }
-    Pool_Free(map_area_pool, a0);
+    Pool_Free(map_area_pool, handle);
 }
 
 void Map_FreeAll(void) {
-    MapStreamResult t;
+    MapStreamResult stream;
 
-    Map_StreamGetResult(&t);
-    if (t.area) {
-        Map_FreeArea(t.area);
+    Map_StreamGetResult(&stream);
+    if (stream.area) {
+        Map_FreeArea(stream.area);
     }
     Map_StreamFlush();
     if (map_areas[0]) {
@@ -101,7 +101,7 @@ void Map_FreeAll(void) {
         map_areas[1] = 0;
     }
     SndEmit_KillAll();
-    sound_sbss_002022B8 = 0;
+    player_area_id = 0;
     MapSe_Flush();
 }
 
@@ -137,89 +137,89 @@ void Map_BuildNodeMatrix(Mtx *m, MapTransform *t) {
     Mtx_Compose(m, pos, rot, scl);
 }
 
-void Map_SpawnSfx(MapObjArea *s) {
-    f32 v[4];
+void Map_SpawnSfx(MapObjArea *area) {
+    f32 offset[4];
     f32 mat[4][4];
     f32 pos[4];
     f32 rot[4];
     f32 scl[4];
     u32 i;
     s32 k;
-    MapSfxEntry *e;
-    MapSfxSlot *p;
+    MapSfxEntry *entry;
+    MapSfxSlot *slot;
 
-    sceVu0CopyVector(v, &s->offset);
-    for (i = 0; i < s->sfx_count; i++) {
-        e = &s->sfx_entries[i];
-        p = &s->sfx_slots[i];
-        if (Sfx_IsLoaded(e->effect_id)) {
-            p->effect = Sfx_Spawn(e->effect_id, e->b0, e->b1, e->b2);
-            p->loaded = 1;
+    sceVu0CopyVector(offset, &area->offset);
+    for (i = 0; i < area->sfx_count; i++) {
+        entry = &area->sfx_entries[i];
+        slot = &area->sfx_slots[i];
+        if (Sfx_IsLoaded(entry->effect_id)) {
+            slot->effect = Sfx_Spawn(entry->effect_id, entry->b0, entry->b1, entry->b2);
+            slot->loaded = 1;
         } else {
-            p->effect = Sfx_SpawnFromStam(
-                    e->effect_id, (*s->res)->file, s->sfx_list, e->b0, e->b1, e->b2);
-            p->loaded = 0;
+            slot->effect = Sfx_SpawnFromStam(entry->effect_id, (*area->res)->file, area->sfx_list,
+                    entry->b0, entry->b1, entry->b2);
+            slot->loaded = 0;
         }
-        if (e->b0) {
-            p->b1 = 1;
+        if (entry->b0) {
+            slot->b1 = 1;
         }
-        if (p->effect) {
+        if (slot->effect) {
             for (k = 0; k < 3; k++) {
-                pos[k] = (&e->pos[0])[k];
-                rot[k] = 0.00024414062f * (&e->rot[0])[k];
-                scl[k] = 0.00024414062f * u2f((&e->scale[0])[k]);
+                pos[k] = (&entry->pos[0])[k];
+                rot[k] = 0.00024414062f * (&entry->rot[0])[k];
+                scl[k] = 0.00024414062f * u2f((&entry->scale[0])[k]);
             }
             pos[3] = 1.0f;
             rot[3] = 0.0f;
             scl[3] = 1.0f;
             Mtx_Compose(mat, pos, rot, scl);
-            sceVu0AddVector(mat[3], mat[3], v);
-            Sfx_SetMatrixOrAim(p->effect, mat);
+            sceVu0AddVector(mat[3], mat[3], offset);
+            Sfx_SetMatrixOrAim(slot->effect, mat);
         }
     }
 }
 
-void Map_SpawnItems(MapObjArea *a, MapObjArea **h) {
-    f32 b0[4];
-    f32 a0[4];
-    f32 v90[4];
+void Map_SpawnItems(MapObjArea *area, MapObjArea **handle) {
+    f32 offset[4];
+    f32 pos[4];
+    f32 rot[4];
     u32 i;
-    MapItemState *f;
-    MapItem *e;
-    s32 id;
-    s16 r;
+    MapItemState *state;
+    MapItem *item;
+    s32 item_id;
+    s16 thrown_id;
 
-    sceVu0CopyVector(b0, &a->offset);
-    for (i = 0; i < a->ite_count; i++) {
-        e = &a->items[i];
-        f = &a->item_states[i];
-        id = (s16)e->item_id;
-        if ((!e->b0 || Save_GetByte2E() != 0) && MapState_TestBit(a->id, i) == 0 &&
-                Inventory_CountItem((s16)id, 0) != 0) {
-            f->frame = Frame_IncCounter();
-            f->object = ItemObj_SpawnFromSource(h, e, i, (Vec *)b0);
+    sceVu0CopyVector(offset, &area->offset);
+    for (i = 0; i < area->ite_count; i++) {
+        item = &area->items[i];
+        state = &area->item_states[i];
+        item_id = (s16)item->item_id;
+        if ((!item->b0 || Save_GetByte2E() != 0) && MapState_TestBit(area->id, i) == 0 &&
+                Inventory_CountItem((s16)item_id, 0) != 0) {
+            state->frame = Frame_IncCounter();
+            state->object = ItemObj_SpawnFromSource(handle, item, i, (Vec *)offset);
         }
     }
     for (i = 0; i < 0x10; i++) {
-        r = MapState_GetObjectPos(a->id, i, a0, v90);
-        if (r > 0 && Inventory_CountItem((s16)r, 0) != 0) {
-            ItemObj_SpawnThrown(h, r, (Vec *)a0, (Vec *)v90, (Vec *)b0);
+        thrown_id = MapState_GetObjectPos(area->id, i, pos, rot);
+        if (thrown_id > 0 && Inventory_CountItem((s16)thrown_id, 0) != 0) {
+            ItemObj_SpawnThrown(handle, thrown_id, (Vec *)pos, (Vec *)rot, (Vec *)offset);
         }
     }
 }
 
-void Map_InitObjects(MapObjArea *o_in) {
-    MapObjArea *o = (MapObjArea *)o_in;
+void Map_InitObjects(MapObjArea *area_in) {
+    MapObjArea *area = (MapObjArea *)area_in;
     u32 i;
 
-    o->unk_90[0] = 0;
-    o->unk_90[1] = 0;
-    o->unk_98[0] = 0;
-    o->unk_98[1] = 0;
-    o->unk_A0[0] = 0;
-    o->unk_A0[1] = 0;
-    o->unk_A8 = 0;
-    for (i = 0; i < o->spawn_count; i++) {
-        o->spawn_states[i].enemy = 0;
+    area->spawned[0] = 0;
+    area->spawned[1] = 0;
+    area->respawn_held[0] = 0;
+    area->respawn_held[1] = 0;
+    area->respawn_enabled[0] = 0;
+    area->respawn_enabled[1] = 0;
+    area->enemies_active = 0;
+    for (i = 0; i < area->spawn_count; i++) {
+        area->spawn_states[i].enemy = 0;
     }
 }

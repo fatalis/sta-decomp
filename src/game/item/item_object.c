@@ -517,17 +517,17 @@ static s32 ItemObj_TestVisible(MapObjArea **area_ref, s16 bit) {
         return 1;
     }
     grp = area->grp;
-    grp_override = area->unk_8E;
-    grp_index = area->unk_8C;
+    grp_override = area->group_override;
+    grp_index = area->group;
     if (grp_override != -2) {
         grp_index = grp_override;
     }
     if (grp_index != -1) {
         mask = grp[grp_index];
     }
-    if (player_sbss_002022BC && (player_area = *player_sbss_002022BC) && player_area != area &&
-            player_area->unk_8C != -1) {
-        player_mask = player_area->grp[player_area->unk_8C + 0x20];
+    if (player_map_area && (player_area = *player_map_area) && player_area != area &&
+            player_area->group != -1) {
+        player_mask = player_area->grp[player_area->group + 0x20];
     }
     if (grp_index == -1) {
         if (!(player_mask & (1 << bit))) {

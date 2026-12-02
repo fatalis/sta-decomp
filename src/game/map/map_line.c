@@ -3,33 +3,33 @@
 #include "sdk/math.h"
 #include "game/map.h"
 
-s32 Map_LineTest(Vec *a0, Vec *a1, u8 flags, u8 a3, s32 t0, Vec *out) {
-    CollHit h1;
-    CollHit h2;
-    Vec d1;
-    Vec d2;
-    s32 r1;
-    s32 r2;
-    f32 l;
+s32 Map_LineTest(Vec *start, Vec *end, u8 flags, u8 mask, s32 first_hit, Vec *out) {
+    CollHit capsule_hit;
+    CollHit segment_hit;
+    Vec to_capsule;
+    Vec to_segment;
+    s32 capsule_found;
+    s32 segment_found;
+    f32 segment_dist;
 
-    r1 = (flags & 1) ? Map_RaycastCapsule(a0, a1, a3, t0, &h1) : 0;
-    r2 = (flags & 2) ? Map_RaycastSegment(a0, a1, a3, t0, &h2) : 0;
-    if (r1 && r2) {
-        sceVu0SubVector(&d1, h1.contact[0], a0);
-        d1.w = 0.0f;
-        sceVu0SubVector(&d2, h2.contact[0], a0);
-        d2.w = 0.0f;
-        l = sqrtf(sceVu0InnerProduct(&d2, &d2));
-        if (l < sqrtf(sceVu0InnerProduct(&d1, &d1))) {
-            sceVu0CopyVector(out, h2.contact[0]);
+    capsule_found = (flags & 1) ? Map_RaycastCapsule(start, end, mask, first_hit, &capsule_hit) : 0;
+    segment_found = (flags & 2) ? Map_RaycastSegment(start, end, mask, first_hit, &segment_hit) : 0;
+    if (capsule_found && segment_found) {
+        sceVu0SubVector(&to_capsule, capsule_hit.contact[0], start);
+        to_capsule.w = 0.0f;
+        sceVu0SubVector(&to_segment, segment_hit.contact[0], start);
+        to_segment.w = 0.0f;
+        segment_dist = sqrtf(sceVu0InnerProduct(&to_segment, &to_segment));
+        if (segment_dist < sqrtf(sceVu0InnerProduct(&to_capsule, &to_capsule))) {
+            sceVu0CopyVector(out, segment_hit.contact[0]);
         } else {
-            sceVu0CopyVector(out, h1.contact[0]);
+            sceVu0CopyVector(out, capsule_hit.contact[0]);
         }
         out->w = 1.0f;
-    } else if (r1) {
-        sceVu0CopyVector(out, h1.contact[0]);
-    } else if (r2) {
-        sceVu0CopyVector(out, h2.contact[0]);
+    } else if (capsule_found) {
+        sceVu0CopyVector(out, capsule_hit.contact[0]);
+    } else if (segment_found) {
+        sceVu0CopyVector(out, segment_hit.contact[0]);
     }
-    return r1 || r2;
+    return capsule_found || segment_found;
 }

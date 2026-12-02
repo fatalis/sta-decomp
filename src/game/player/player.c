@@ -384,24 +384,24 @@ void Player_UpdateArea(Actor *a) {
         return;
     }
     s1 = p->ground_hit.vertex;
-    player_sbss_002022BC = 0;
+    player_map_area = 0;
     if (map_areas[0] != 0) {
         n = MapObj_FindCollider(*map_areas[0], &p->ground_hit);
         if (n != 0) {
-            player_sbss_002022BC = map_areas[0];
+            player_map_area = map_areas[0];
         }
     }
     if (map_areas[1] != 0 && n == 0) {
         n = MapObj_FindCollider(*map_areas[1], &p->ground_hit);
         if (n != 0) {
-            player_sbss_002022BC = map_areas[1];
+            player_map_area = map_areas[1];
         }
     }
     if (n != 0) {
         MapObjArea **h;
 
         link = 0;
-        h = player_sbss_002022BC;
+        h = player_map_area;
         if (n->area_link != -1) {
             link = &(*h)->sys->links[n->area_link];
         }
@@ -411,7 +411,7 @@ void Player_UpdateArea(Actor *a) {
     } else if (p->base->floor_entry != 0) {
         mm = (MapObjArea *)p->base->area;
         link = 0;
-        player_sbss_002022BC = Map_FindLoaded(mm);
+        player_map_area = Map_FindLoaded(mm);
         if (p->base->floor_entry->area_link != -1) {
             link = &mm->sys->links[p->base->floor_entry->area_link];
         }
@@ -419,19 +419,19 @@ void Player_UpdateArea(Actor *a) {
             Map_LoadArea(mm, link, 0);
         }
     }
-    if (player_sbss_002022BC != 0 && (m = *player_sbss_002022BC) != 0) {
-        if (sound_sbss_002022B8 != m->id) {
-            if (map_areas[0] != 0 && *map_areas[0] != 0 && map_areas[0] != player_sbss_002022BC) {
+    if (player_map_area != 0 && (m = *player_map_area) != 0) {
+        if (player_area_id != m->id) {
+            if (map_areas[0] != 0 && *map_areas[0] != 0 && map_areas[0] != player_map_area) {
                 MapObj_SendEvent(*map_areas[0], 0);
             }
-            if (map_areas[1] != 0 && *map_areas[1] != 0 && map_areas[1] != player_sbss_002022BC) {
+            if (map_areas[1] != 0 && *map_areas[1] != 0 && map_areas[1] != player_map_area) {
                 MapObj_SendEvent(*map_areas[1], 0);
             }
             MapObj_SendEvent(m, 1);
             MapState_SetVisited(m->id);
             player_sbss_002022DC = 0.0f;
         }
-        sound_sbss_002022B8 = m->id;
+        player_area_id = m->id;
         if (player_sbss_002022DC >= 60.0f) {
             f = 1.0f;
         } else {
@@ -473,8 +473,8 @@ void Player_UpdateArea(Actor *a) {
         if (n != 0) {
             if (n->unk_22 != -1) {
                 e = &m->lights[n->unk_22];
-            } else if (n->unk_21 != -1) {
-                e = &m->lights[n->unk_21];
+            } else if (n->light_index != -1) {
+                e = &m->lights[n->light_index];
             } else {
                 e = &glow_init_bss_0030D0E0;
             }
@@ -1304,12 +1304,12 @@ go:
             }
             ItemObj_Free((void *)(o));
         } else if (!s->pickup_put_back) {
-            if (o->pool == 0 && (k = o->map_item_id) != 0 && player_sbss_002022BC != NULL &&
-                    *player_sbss_002022BC != NULL) {
+            if (o->pool == 0 && (k = o->map_item_id) != 0 && player_map_area != NULL &&
+                    *player_map_area != NULL) {
                 memset(&msg, 0, 0x30);
                 msg.type = 5;
                 msg.a = k;
-                msg.b = (*player_sbss_002022BC)->id;
+                msg.b = (*player_map_area)->id;
                 Event_CheckTrigger(&msg);
             }
             ItemObj_PickUp(o);
@@ -1475,7 +1475,7 @@ static s32 Player_CheckFrontWall(void) {
     for (i = 0, q = map_areas; i < 2; i++, q++) {
         if (*q != 0 && **q != 0) {
             memset(&res, 0, 0x40);
-            MapColl_ClampIndex(**q, &res, &ray, 2, -2);
+            MapColl_QueryHit(**q, &res, &ray, 2, -2);
             if (res.group_counts != 0) {
                 t = res.vertex->type;
                 if (t == 0xC || t == 0xD) {
@@ -2512,10 +2512,10 @@ void PlayerProc_Collide(Actor *a) {
     Vec dir;
 
     p = &a->body->ctl;
-    if (player_sbss_002022BC == map_areas[0]) {
+    if (player_map_area == map_areas[0]) {
         player_sbss_002022D8 = 0;
     }
-    if (player_sbss_002022BC == map_areas[1]) {
+    if (player_map_area == map_areas[1]) {
         player_sbss_002022D8 = 1;
     }
     memset(&p->probe_hit, 0, 0x40);
@@ -4150,13 +4150,13 @@ void Player_UpdateFrame(void) {
         v = &player_sbss_002022E4->body->ctl;
     }
     if (v != NULL) {
-        player_sdata_00201E20->summary.location = sound_sbss_002022B8;
-        if (player_sbss_002022BC != NULL && *player_sbss_002022BC != NULL) {
-            player_sdata_00201E20->pos[0] = (s32)(v->pos.x - (*player_sbss_002022BC)->offset.x);
+        player_sdata_00201E20->summary.location = player_area_id;
+        if (player_map_area != NULL && *player_map_area != NULL) {
+            player_sdata_00201E20->pos[0] = (s32)(v->pos.x - (*player_map_area)->offset.x);
             player_sdata_00201E20->pos[1] =
-                    (s32)(((f32 *)&v->pos)[1] - (*player_sbss_002022BC)->offset.y);
+                    (s32)(((f32 *)&v->pos)[1] - (*player_map_area)->offset.y);
             player_sdata_00201E20->pos[2] =
-                    (s32)(((f32 *)&v->pos)[2] - (*player_sbss_002022BC)->offset.z);
+                    (s32)(((f32 *)&v->pos)[2] - (*player_map_area)->offset.z);
         } else {
             player_sdata_00201E20->pos[0] = (s32)v->pos.x;
             player_sdata_00201E20->pos[1] = (s32)v->pos.y;

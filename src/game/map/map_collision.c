@@ -13,63 +13,65 @@
 
 s32 Coll_RayVsModel(CollHit *, MdlInst *, CollLine *, s32, MapObjArea *, s32);
 
-static inline s32 send(
-        MapObjMsg *msg, s32 a2, s32 k, s32 id, s32 idx, Vec *q, f32 yaw, f32 b, f32 a, s32 fl) {
+static inline s32 MapObj_SendActivate(MapObjMsg *msg, s32 type, s32 obj_id, s32 area_id,
+        s32 entry_idx, Vec *rel, f32 yaw, f32 facing, f32 bearing, s32 pressed) {
     if (game_settings.unk_42_4) {
         return 0;
     }
-    msg->type = a2;
-    msg->a = k;
-    msg->b = id;
-    msg->c = idx;
-    msg->x = q->x;
-    msg->y = q->y;
-    msg->z = q->z;
-    msg->w = q->w;
-    msg->f = fl;
-    msg->p = b;
+    msg->type = type;
+    msg->a = obj_id;
+    msg->b = area_id;
+    msg->c = entry_idx;
+    msg->x = rel->x;
+    msg->y = rel->y;
+    msg->z = rel->z;
+    msg->w = rel->w;
+    msg->f = pressed;
+    msg->p = facing;
     msg->h = yaw;
-    msg->r = a;
+    msg->r = bearing;
     return Event_CheckTrigger(msg);
 }
 
-s32 MapObj_CheckActivate(MapObjArea *o, s32 idx, s32 a2) {
-    Vec p;
-    Vec m[4];
-    Vec q;
+s32 MapObj_CheckActivate(MapObjArea *area, s32 entry_idx, s32 type) {
+    Vec player_pos;
+    Vec mtx[4];
+    Vec rel;
     MapObjMsg msg;
-    s32 k;
-    MapObjState *e;
-    ActorCtl *s;
-    f32 t, yaw, a, b;
-    s32 fl;
-    s32 r;
-    s32 id;
-    MapObjEntry *c = &o->entries[idx];
+    s32 obj_id;
+    MapObjState *state;
+    ActorCtl *ctl;
+    f32 angle, yaw, bearing, facing;
+    s32 pressed;
+    s32 result;
+    s32 unused;
+    MapObjEntry *entry = &area->entries[entry_idx];
 
-    e = &o->states[idx];
-    k = c->id % 100;
-    if (k != 0) {
-        s = &player_sbss_002022E4->body->ctl;
-        sceVu0CopyVector(&p, &s->pos);
-        t = PI + s->body->rot.y;
-        yaw = 180.0f * ((t - TWO_PI * (s32)(INV_TWO_PI * t)) + (t < 0.0f ? TWO_PI : 0.0f) - PI) /
+    state = &area->states[entry_idx];
+    obj_id = entry->id % 100;
+    if (obj_id != 0) {
+        ctl = &player_sbss_002022E4->body->ctl;
+        sceVu0CopyVector(&player_pos, &ctl->pos);
+        angle = PI + ctl->body->rot.y;
+        yaw = 180.0f *
+              ((angle - TWO_PI * (s32)(INV_TWO_PI * angle)) + (angle < 0.0f ? TWO_PI : 0.0f) - PI) /
               PI;
-        sceVu0CopyMatrix(m, &Mdl_GetFrameData(e->model)->bones[1].m);
-        sceVu0SubVector(&q, &m[3], &p);
+        sceVu0CopyMatrix(mtx, &Mdl_GetFrameData(state->model)->bones[1].m);
+        sceVu0SubVector(&rel, &mtx[3], &player_pos);
         {
-            f32 d = sqrtf(sceVu0InnerProduct(&q, &q));
+            f32 d = sqrtf(sceVu0InnerProduct(&rel, &rel));
 
-            q.w = d;
+            rel.w = d;
         }
-        a = 180.0f * atan2f(-q.x, -q.z) / PI;
-        b = 180.0f * atan2f(m[2].x, m[2].z) / PI;
-        fl = (input_ports[0].pressed & 0x2000) != 0;
-        r = send(&msg, a2, k, o->id, idx, &q, yaw, b, a, fl);
+        bearing = 180.0f * atan2f(-rel.x, -rel.z) / PI;
+        facing = 180.0f * atan2f(mtx[2].x, mtx[2].z) / PI;
+        pressed = (input_ports[0].pressed & 0x2000) != 0;
+        result = MapObj_SendActivate(
+                &msg, type, obj_id, area->id, entry_idx, &rel, yaw, facing, bearing, pressed);
     } else {
-        r = 0;
+        result = 0;
     }
-    return r;
+    return result;
 }
 
 MapObjEntry *MapObj_GetSection(MapObjArea *area, CollHit *hit, MapObjState **state) {
@@ -88,121 +90,123 @@ MapObjEntry *MapObj_GetSection(MapObjArea *area, CollHit *hit, MapObjState **sta
     return entry;
 }
 
-MapPart *MapObj_FindCollider(MapObjArea *arg0, CollHit *arg1) {
-    MdlSections l;
-    MapPart *r = NULL;
-    MdlRes *o;
-    u16 *t;
+MapPart *MapObj_FindCollider(MapObjArea *area, CollHit *hit) {
+    MdlSections sections;
+    MapPart *result = NULL;
+    MdlRes *res;
+    u16 *counts;
     u8 *base;
     s32 idx;
-    MapPart *e;
+    MapPart *part;
 
-    if (arg1->group_counts == 0) {
+    if (hit->group_counts == 0) {
         return NULL;
     }
-    o = *arg0->res;
-    if (arg1->model != o) {
+    res = *area->res;
+    if (hit->model != res) {
         return NULL;
     }
-    base = o->file->addr;
-    Mdl_GetSectionPtrs(o, &l);
-    idx = arg1->part;
+    base = res->file->addr;
+    Mdl_GetSectionPtrs(res, &sections);
+    idx = hit->part;
     if (idx != -1) {
-        e = (MapPart *)((u8 *)(idx * sizeof(MapPart)) + (s32)arg0->parts);
-        t = (u16 *)(base + l.hitgs[e->coll_mesh].hitg_offset);
-        if (t == arg1->group_counts) {
-            r = e;
+        part = (MapPart *)((u8 *)(idx * sizeof(MapPart)) + (s32)area->parts);
+        counts = (u16 *)(base + sections.hitgs[part->coll_mesh].hitg_offset);
+        if (counts == hit->group_counts) {
+            result = part;
         }
     }
-    return r;
+    return result;
 }
 
-static void MapObj_QueryColliders(MapObjArea *o, CollHit *t, CollSegment *ray, u8 a3, s32 t0,
-        s32 *out, s32 n, CollHit *ents) {
+static void MapObj_QueryColliders(MapObjArea *area, CollHit *hit, CollSegment *ray, u8 mask,
+        s32 mode, s32 *out_count, s32 max, CollHit *list) {
     s32 j;
-    s32 cnt;
-    s32 got;
-    CollHit buf;
+    s32 count;
+    s32 found;
+    CollHit obj_hit;
     s32 i;
-    MapObjState *e;
-    MapObjEntry *c;
-    MapObjNode *d;
-    MdlInst **pp;
+    MapObjState *state;
+    MapObjEntry *entry;
+    MapObjNode *node;
+    MdlInst **inst;
     MdlRes *res;
 
-    cnt = 0;
-    if (o->flags.f.b0) {
-        Coll_QueryMapCells(t, *o->part_states->model, ray, a3, t0, &cnt, n, ents, o, 0);
-        for (j = 0; j < n; j++) {
-            ents[j].object = o;
+    count = 0;
+    if (area->flags.f.b0) {
+        Coll_QueryMapCells(
+                hit, *area->part_states->model, ray, mask, mode, &count, max, list, area, 0);
+        for (j = 0; j < max; j++) {
+            list[j].object = area;
         }
-        t->object = o;
-        if (t0 >= 0 && cnt != 0) {
-            if (out) {
-                *out = cnt;
+        hit->object = area;
+        if (mode >= 0 && count != 0) {
+            if (out_count) {
+                *out_count = count;
             }
             return;
         }
         if (!game_settings.unk_42_4) {
-            for (i = 0; i < o->entry_count; i++) {
-                e = &o->states[i];
-                c = &o->entries[i];
-                d = &o->nodes[c->node_index];
-                if (!(e->status) && !e->b20 && e->b19) {
-                    pp = e->model;
-                    res = *(*pp)->res;
-                    got = 0;
+            for (i = 0; i < area->entry_count; i++) {
+                state = &area->states[i];
+                entry = &area->entries[i];
+                node = &area->nodes[entry->node_index];
+                if (!(state->status) && !state->b20 && state->b19) {
+                    inst = state->model;
+                    res = *(*inst)->res;
+                    found = 0;
                     if (res->hitg_count) {
-                        if (t->group_counts) {
-                            Coll_QueryMapCells(&buf, *pp, ray, a3, t0, &got, n - cnt, &ents[cnt], 0,
-                                    d->draw_mode.blend.skip_mesh_0);
+                        if (hit->group_counts) {
+                            Coll_QueryMapCells(&obj_hit, *inst, ray, mask, mode, &found,
+                                    max - count, &list[count], 0,
+                                    node->draw_mode.blend.skip_mesh_0);
                         } else {
-                            Coll_QueryMapCells(t, *pp, ray, a3, t0, &got, n - cnt, &ents[cnt], 0,
-                                    d->draw_mode.blend.skip_mesh_0);
-                            if (t->group_counts) {
-                                t->object = o;
-                                t->state = e;
-                                t->entry = c;
+                            Coll_QueryMapCells(hit, *inst, ray, mask, mode, &found, max - count,
+                                    &list[count], 0, node->draw_mode.blend.skip_mesh_0);
+                            if (hit->group_counts) {
+                                hit->object = area;
+                                hit->state = state;
+                                hit->entry = entry;
                             }
                         }
-                        for (j = 0; j < got; j++) {
-                            (&ents[cnt])[j].object = o;
-                            (&ents[cnt])[j].entry = c;
-                            (&ents[cnt])[j].state = e;
+                        for (j = 0; j < found; j++) {
+                            (&list[count])[j].object = area;
+                            (&list[count])[j].entry = entry;
+                            (&list[count])[j].state = state;
                         }
-                        cnt += got;
+                        count += found;
                     }
                 }
             }
         }
-        if (out) {
-            *out = cnt;
+        if (out_count) {
+            *out_count = count;
         }
     }
 }
 
-void MapColl_ClampIndex(MapObjArea *a, CollHit *b, CollSegment *c, u8 d, s32 e) {
-    if (e < -1) {
-        e = -1;
+void MapColl_QueryHit(MapObjArea *area, CollHit *hit, CollSegment *ray, u8 mask, s32 mode) {
+    if (mode < -1) {
+        mode = -1;
     }
-    MapObj_QueryColliders(a, b, c, d, e, NULL, 0, NULL);
+    MapObj_QueryColliders(area, hit, ray, mask, mode, NULL, 0, NULL);
 }
 
-s32 MapColl_RayVsObjects(MapObjArea *o, CollHit *h, CollLine *src, s32 mask, s32 flags) {
-    CollLine buf;
+s32 MapColl_RayVsObjects(MapObjArea *area, CollHit *hit, CollLine *line, s32 mask, s32 flags) {
+    CollLine ray;
     s32 i;
-    MapObjState *e;
-    MapObjEntry *s;
-    MapObjNode *t;
-    u8 f;
+    MapObjState *state;
+    MapObjEntry *entry;
+    MapObjNode *node;
+    u8 opts;
 
-    if (o == NULL) {
+    if (area == NULL) {
         return 0;
     }
-    if (h == NULL) {
+    if (hit == NULL) {
         return 0;
     }
-    if (src == NULL) {
+    if (line == NULL) {
         return 0;
     }
     if (mask == 0) {
@@ -211,132 +215,133 @@ s32 MapColl_RayVsObjects(MapObjArea *o, CollHit *h, CollLine *src, s32 mask, s32
     if (flags == 0) {
         return 0;
     }
-    if (!(o->flags.b & 1)) {
+    if (!(area->flags.b & 1)) {
         return 0;
     }
-    buf = *src;
-    f = flags;
-    if (f & 1) {
-        if (Coll_RayVsModel(h, *o->part_states->model, &buf, mask, o, 0)) {
-            sceVu0CopyVector(buf.end, h->contact[0]);
-            h->object = o;
-            if (f & 4) {
+    ray = *line;
+    opts = flags;
+    if (opts & 1) {
+        if (Coll_RayVsModel(hit, *area->part_states->model, &ray, mask, area, 0)) {
+            sceVu0CopyVector(ray.end, hit->contact[0]);
+            hit->object = area;
+            if (opts & 4) {
                 return 1;
             }
         }
     }
-    if (!(f & 2)) {
-        return (s32)h->group_counts;
+    if (!(opts & 2)) {
+        return (s32)hit->group_counts;
     }
     if (game_settings.unk_42_4) {
-        return (s32)h->group_counts;
+        return (s32)hit->group_counts;
     }
-    for (i = 0; i < o->entry_count; i++) {
-        e = &o->states[i];
-        s = &o->entries[i];
-        t = &o->nodes[s->node_index];
-        if (e->status) {
+    for (i = 0; i < area->entry_count; i++) {
+        state = &area->states[i];
+        entry = &area->entries[i];
+        node = &area->nodes[entry->node_index];
+        if (state->status) {
             continue;
         }
-        if (e->b20) {
+        if (state->b20) {
             continue;
         }
-        if (!e->b19) {
+        if (!state->b19) {
             continue;
         }
-        if (Coll_RayVsModel(h, *e->model, &buf, mask, 0, t->draw_mode.blend.skip_mesh_0)) {
-            sceVu0CopyVector(buf.end, h->contact[0]);
-            h->object = o;
-            h->state = e;
-            h->entry = s;
-            if (f & 4) {
+        if (Coll_RayVsModel(hit, *state->model, &ray, mask, 0, node->draw_mode.blend.skip_mesh_0)) {
+            sceVu0CopyVector(ray.end, hit->contact[0]);
+            hit->object = area;
+            hit->state = state;
+            hit->entry = entry;
+            if (opts & 4) {
                 return 1;
             }
         }
     }
-    return (s32)h->group_counts;
+    return (s32)hit->group_counts;
 }
 
-s32 MapColl_RayCast(MapObjArea *o, CollHit *out, CollSegment *ray, u16 idx, u8 f1, u8 f2) {
-    CollHit buf;
-    MapObjNode *g;
-    MapObjState *s3;
-    MdlRes *c;
+s32 MapColl_RayCast(
+        MapObjArea *area, CollHit *out, CollSegment *ray, u16 entry_idx, u8 mask, u8 first_hit) {
+    CollHit cur;
+    MapObjNode *node;
+    MapObjState *state;
+    MdlRes *res;
     s32 i;
     s32 found;
-    MdlFrame *v;
-    MapObjEntry *e;
-    MdlInst *h;
-    CollMeshOffsets *tbl;
-    s32 a2;
-    s32 *ent;
-    u32 k;
+    MdlFrame *frame;
+    MapObjEntry *entry;
+    MdlInst *inst;
+    CollMeshOffsets *meshes;
+    s32 data;
+    s32 *mesh;
+    u32 mesh_idx;
     f32 best;
 
     found = 0;
     if (game_settings.unk_42_4) {
         return 0;
     }
-    if (!f1 || o == NULL) {
+    if (!mask || area == NULL) {
         return 0;
     }
-    if (o->flags.f.b1 || !o->flags.f.b0) {
+    if (area->flags.f.b1 || !area->flags.f.b0) {
         return 0;
     }
-    if (idx >= o->entry_count) {
+    if (entry_idx >= area->entry_count) {
         return 0;
     }
-    e = &o->entries[idx];
-    s3 = &o->states[idx];
-    g = &o->nodes[e->node_index];
-    if (!g->flags.f.b6) {
+    entry = &area->entries[entry_idx];
+    state = &area->states[entry_idx];
+    node = &area->nodes[entry->node_index];
+    if (!node->flags.f.b6) {
         return 0;
     }
-    if ((s3->status) || s3->b20 || !s3->b19) {
+    if ((state->status) || state->b20 || !state->b19) {
         return 0;
     }
-    if (!Coll_SphereVsSphere(ray, &s3->unk_70)) {
+    if (!Coll_SphereVsSphere(ray, &state->unk_70)) {
         return 0;
     }
-    if (s3->model == NULL || (h = *s3->model) == NULL) {
+    if (state->model == NULL || (inst = *state->model) == NULL) {
         return 0;
     }
-    if (h->res == NULL || (c = *h->res) == NULL) {
+    if (inst->res == NULL || (res = *inst->res) == NULL) {
         return 0;
     }
-    tbl = (CollMeshOffsets *)((u32)c + 0x40 + c->mesh_count * 16 + c->motion_count * 8 +
-                              c->track_count * 4);
-    a2 = (s32)c->file->addr;
-    v = Mdl_GetFrameData(s3->model);
-    if (v == NULL || c->hitg_count == 0) {
+    meshes = (CollMeshOffsets *)((u32)res + 0x40 + res->mesh_count * 16 + res->motion_count * 8 +
+                                 res->track_count * 4);
+    data = (s32)res->file->addr;
+    frame = Mdl_GetFrameData(state->model);
+    if (frame == NULL || res->hitg_count == 0) {
         return 0;
     }
-    memset(&buf, 0, 0x40);
+    memset(&cur, 0, 0x40);
     best = 1.0f;
     if (!(ray->d[3] <= 0.0f)) {
         best += ray->p[3] / ray->d[3];
     }
-    for (i = g->draw_mode.blend.skip_mesh_0 != 0; i < h->bone_count; i++) {
-        k = (v->bones + 1)[i].coll_mesh;
-        if (k != 0xFF && k < c->hitg_count) {
-            ent = tbl[k];
-            if (ent[MESH_COUNTS] != 0 && ent[MESH_BOUNDS] != 0 &&
-                    Coll_RayVsMesh(&buf, ent, a2, ray, &v->bones[i + 1].m, f1,
-                            !(s3->unk_60 > 1.0f)) != 0 &&
-                    buf.contact[0][3] < best) {
-                best = buf.contact[0][3];
-                sceVu0CopyVector(out->contact[0], buf.contact[0]);
-                sceVu0CopyVector(out->contact[1], buf.contact[1]);
-                out->model = c;
-                out->group_counts = buf.group_counts;
-                out->strip = buf.strip;
-                out->vertex = buf.vertex;
+    for (i = node->draw_mode.blend.skip_mesh_0 != 0; i < inst->bone_count; i++) {
+        mesh_idx = (frame->bones + 1)[i].coll_mesh;
+        if (mesh_idx != 0xFF && mesh_idx < res->hitg_count) {
+            mesh = meshes[mesh_idx];
+            if (mesh[MESH_COUNTS] != 0 && mesh[MESH_BOUNDS] != 0 &&
+                    Coll_RayVsMesh(&cur, mesh, data, ray, &frame->bones[i + 1].m, mask,
+                            !(state->unk_60 > 1.0f)) != 0 &&
+                    cur.contact[0][3] < best) {
+                best = cur.contact[0][3];
+                sceVu0CopyVector(out->contact[0], cur.contact[0]);
+                sceVu0CopyVector(out->contact[1], cur.contact[1]);
+                out->model = res;
+                out->group_counts = cur.group_counts;
+                out->strip = cur.strip;
+                out->vertex = cur.vertex;
                 out->part = i;
-                out->object = o;
-                out->state = s3;
-                out->entry = e;
+                out->object = area;
+                out->state = state;
+                out->entry = entry;
                 found = 1;
-                if (f2) {
+                if (first_hit) {
                     return found;
                 }
             }
@@ -345,74 +350,75 @@ s32 MapColl_RayCast(MapObjArea *o, CollHit *out, CollSegment *ray, u16 idx, u8 f
     return found;
 }
 
-s32 MapColl_CapsuleCast(MapObjArea *o, CollHit *out, Vec *ray, u16 idx, u8 f1, u8 f2) {
-    MapObjNode *g;
-    MapObjState *s2;
-    MdlRes *c;
+s32 MapColl_CapsuleCast(
+        MapObjArea *area, CollHit *out, Vec *endpoints, u16 entry_idx, u8 mask, u8 first_hit) {
+    MapObjNode *node;
+    MapObjState *state;
+    MdlRes *res;
     s32 found;
     s32 i;
-    MdlFrame *v;
-    s32 off;
-    MapObjEntry *e;
-    MdlInst **p;
-    MdlInst *h;
-    CollMeshOffsets *tbl;
+    MdlFrame *frame;
+    s32 unused;
+    MapObjEntry *entry;
+    MdlInst **model;
+    MdlInst *inst;
+    CollMeshOffsets *meshes;
     u8 *data;
-    s32 *ent;
-    u32 k;
+    s32 *mesh;
+    u32 mesh_idx;
 
     found = 0;
     if (game_settings.unk_42_4) {
         return 0;
     }
-    if (!f1 || o == NULL) {
+    if (!mask || area == NULL) {
         return 0;
     }
-    if (o->flags.f.b1 || !o->flags.f.b0) {
+    if (area->flags.f.b1 || !area->flags.f.b0) {
         return 0;
     }
-    if (!(idx < o->entry_count)) {
+    if (!(entry_idx < area->entry_count)) {
         return 0;
     }
-    e = &o->entries[idx];
-    s2 = &o->states[idx];
-    g = &o->nodes[e->node_index];
-    if (!g->flags.f.b6) {
+    entry = &area->entries[entry_idx];
+    state = &area->states[entry_idx];
+    node = &area->nodes[entry->node_index];
+    if (!node->flags.f.b6) {
         return 0;
     }
-    if ((s2->status) || s2->b20 || !s2->b19) {
+    if ((state->status) || state->b20 || !state->b19) {
         return 0;
     }
-    if (!Coll_SegmentVsSphere(ray, ray + 1, &s2->unk_70, 0.0f)) {
+    if (!Coll_SegmentVsSphere(endpoints, endpoints + 1, &state->unk_70, 0.0f)) {
         return 0;
     }
-    if ((p = s2->model) == NULL || (h = *p) == NULL) {
+    if ((model = state->model) == NULL || (inst = *model) == NULL) {
         return 0;
     }
-    if (h->res == NULL || (c = *h->res) == NULL) {
+    if (inst->res == NULL || (res = *inst->res) == NULL) {
         return 0;
     }
-    tbl = (CollMeshOffsets *)((u32)c + 0x40 + c->mesh_count * 16 + c->motion_count * 8 +
-                              c->track_count * 4);
-    data = c->file->addr;
-    v = Mdl_GetFrameData(p);
-    if (v == NULL || c->hitg_count == 0) {
+    meshes = (CollMeshOffsets *)((u32)res + 0x40 + res->mesh_count * 16 + res->motion_count * 8 +
+                                 res->track_count * 4);
+    data = res->file->addr;
+    frame = Mdl_GetFrameData(model);
+    if (frame == NULL || res->hitg_count == 0) {
         return 0;
     }
-    for (i = g->draw_mode.blend.skip_mesh_0 != 0; i < h->bone_count; i++) {
-        k = (v->bones + 1)[i].coll_mesh;
-        if (k != 0xFF && k < c->hitg_count) {
-            ent = tbl[k];
-            if (ent[MESH_COUNTS] != 0 && ent[MESH_BOUNDS] != 0 &&
-                    Coll_CapsuleVsMesh(out, ent, data, ray, ray + 1, &v->bones[i + 1].m, f1,
-                            !(s2->unk_60 > 1.0f)) != 0) {
-                out->model = c;
+    for (i = node->draw_mode.blend.skip_mesh_0 != 0; i < inst->bone_count; i++) {
+        mesh_idx = (frame->bones + 1)[i].coll_mesh;
+        if (mesh_idx != 0xFF && mesh_idx < res->hitg_count) {
+            mesh = meshes[mesh_idx];
+            if (mesh[MESH_COUNTS] != 0 && mesh[MESH_BOUNDS] != 0 &&
+                    Coll_CapsuleVsMesh(out, mesh, data, endpoints, endpoints + 1,
+                            &frame->bones[i + 1].m, mask, !(state->unk_60 > 1.0f)) != 0) {
+                out->model = res;
                 out->part = i;
-                out->object = o;
-                out->state = s2;
-                out->entry = e;
+                out->object = area;
+                out->state = state;
+                out->entry = entry;
                 found = 1;
-                if (f2) {
+                if (first_hit) {
                     return found;
                 }
             }
@@ -421,74 +427,75 @@ s32 MapColl_CapsuleCast(MapObjArea *o, CollHit *out, Vec *ray, u16 idx, u8 f1, u
     return found;
 }
 
-s32 MapColl_SphereCast(MapObjArea *o, CollHit *out, Vec *p, u16 idx, u8 f1, u8 f2) {
-    MdlFrame *v;
-    MapObjState *e;
-    MdlRes *c;
-    MapObjNode *t;
+s32 MapColl_SphereCast(
+        MapObjArea *area, CollHit *out, Vec *sphere, u16 entry_idx, u8 mask, u8 first_hit) {
+    MdlFrame *frame;
+    MapObjState *state;
+    MdlRes *res;
+    MapObjNode *node;
     s32 i;
     s32 found;
-    MapObjEntry *s;
-    MdlInst *h;
-    CollMeshOffsets *tbl;
-    s32 *ent;
+    MapObjEntry *entry;
+    MdlInst *inst;
+    CollMeshOffsets *meshes;
+    s32 *mesh;
     u8 *data;
-    u32 k;
-    f32 r;
+    u32 mesh_idx;
+    f32 radii;
 
     found = 0;
     if (game_settings.unk_42_4) {
         return 0;
     }
-    if (!f1 || o == NULL) {
+    if (!mask || area == NULL) {
         return 0;
     }
-    if (o->flags.f.b1 || !o->flags.f.b0) {
+    if (area->flags.f.b1 || !area->flags.f.b0) {
         return 0;
     }
-    if (!(idx < o->entry_count)) {
+    if (!(entry_idx < area->entry_count)) {
         return 0;
     }
-    s = &o->entries[idx];
-    e = &o->states[idx];
-    t = &o->nodes[s->node_index];
-    if (!t->flags.f.b6) {
+    entry = &area->entries[entry_idx];
+    state = &area->states[entry_idx];
+    node = &area->nodes[entry->node_index];
+    if (!node->flags.f.b6) {
         return 0;
     }
-    if ((e->status) || e->b20 || !e->b19) {
+    if ((state->status) || state->b20 || !state->b19) {
         return 0;
     }
-    r = e->unk_70.w + p->w;
-    if (!(Vec_DistSq(p, &e->unk_70) <= r * r)) {
+    radii = state->unk_70.w + sphere->w;
+    if (!(Vec_DistSq(sphere, &state->unk_70) <= radii * radii)) {
         return 0;
     }
-    if (e->model == NULL || (h = *e->model) == NULL) {
+    if (state->model == NULL || (inst = *state->model) == NULL) {
         return 0;
     }
-    if (h->res == NULL || (c = (MdlRes *)*h->res) == NULL) {
+    if (inst->res == NULL || (res = (MdlRes *)*inst->res) == NULL) {
         return 0;
     }
-    tbl = (CollMeshOffsets *)((u32)c + 0x40 + c->mesh_count * 16 + c->motion_count * 8 +
-                              c->track_count * 4);
-    data = c->file->addr;
-    v = Mdl_GetFrameData(e->model);
-    if (v == NULL || c->hitg_count == 0) {
+    meshes = (CollMeshOffsets *)((u32)res + 0x40 + res->mesh_count * 16 + res->motion_count * 8 +
+                                 res->track_count * 4);
+    data = res->file->addr;
+    frame = Mdl_GetFrameData(state->model);
+    if (frame == NULL || res->hitg_count == 0) {
         return 0;
     }
-    for (i = t->draw_mode.blend.skip_mesh_0 != 0; i < h->bone_count; i++) {
-        k = (v->bones + 1)[i].coll_mesh;
-        if (k != 0xFF && k < c->hitg_count) {
-            ent = tbl[k];
-            if (ent[MESH_COUNTS] != 0 && ent[MESH_BOUNDS] != 0 &&
-                    Coll_SphereVsMesh(
-                            out, ent, data, p, &v->bones[i + 1].m, f1, !(e->unk_60 > 1.0f)) != 0) {
-                out->model = c;
+    for (i = node->draw_mode.blend.skip_mesh_0 != 0; i < inst->bone_count; i++) {
+        mesh_idx = (frame->bones + 1)[i].coll_mesh;
+        if (mesh_idx != 0xFF && mesh_idx < res->hitg_count) {
+            mesh = meshes[mesh_idx];
+            if (mesh[MESH_COUNTS] != 0 && mesh[MESH_BOUNDS] != 0 &&
+                    Coll_SphereVsMesh(out, mesh, data, sphere, &frame->bones[i + 1].m, mask,
+                            !(state->unk_60 > 1.0f)) != 0) {
+                out->model = res;
                 out->part = i;
-                out->object = o;
-                out->state = e;
-                out->entry = s;
+                out->object = area;
+                out->state = state;
+                out->entry = entry;
                 found = 1;
-                if (f2) {
+                if (first_hit) {
                     return found;
                 }
             }
@@ -497,65 +504,66 @@ s32 MapColl_SphereCast(MapObjArea *o, CollHit *out, Vec *p, u16 idx, u8 f1, u8 f
     return found;
 }
 
-s32 MapColl_RayCastAll(MapObjArea *o, CollHit *out, CollSegment *ray, u8 f1, u8 f2) {
-    CollHit buf;
-    MapPartState *s3;
-    MdlRes *c;
+s32 MapColl_RayCastAll(MapObjArea *area, CollHit *out, CollSegment *ray, u8 mask, u8 first_hit) {
+    CollHit cur;
+    MapPartState *state;
+    MdlRes *res;
     s32 i;
     s32 found;
-    MdlFrame *v;
-    MapPart *e;
-    CollMeshOffsets *tbl;
-    s32 a2;
-    s32 *ent;
-    u32 k;
+    MdlFrame *frame;
+    MapPart *part;
+    CollMeshOffsets *meshes;
+    s32 data;
+    s32 *mesh;
+    u32 mesh_idx;
     f32 best;
 
     found = 0;
-    if (!f1 || o == NULL) {
+    if (!mask || area == NULL) {
         return 0;
     }
-    if (o->flags.f.b1 || !o->flags.f.b0) {
+    if (area->flags.f.b1 || !area->flags.f.b0) {
         return 0;
     }
-    if (o->res == NULL || (c = *o->res) == NULL) {
+    if (area->res == NULL || (res = *area->res) == NULL) {
         return 0;
     }
-    e = o->parts;
-    s3 = o->part_states;
-    tbl = (CollMeshOffsets *)((u32)c + 0x40 + c->mesh_count * 16 + c->motion_count * 8 +
-                              c->track_count * 4);
-    a2 = (s32)c->file->addr;
-    v = Mdl_GetFrameData(s3->model);
-    if (v == NULL || c->hitg_count == 0) {
+    part = area->parts;
+    state = area->part_states;
+    meshes = (CollMeshOffsets *)((u32)res + 0x40 + res->mesh_count * 16 + res->motion_count * 8 +
+                                 res->track_count * 4);
+    data = (s32)res->file->addr;
+    frame = Mdl_GetFrameData(state->model);
+    if (frame == NULL || res->hitg_count == 0) {
         return 0;
     }
-    memset(&buf, 0, 0x40);
+    memset(&cur, 0, 0x40);
     best = 1.0f;
     if (!(ray->d[3] <= 0.0f)) {
         best += ray->p[3] / ray->d[3];
     }
-    for (i = 0; i < o->part_count; i++, e++, s3++) {
-        if (e->coll_mesh != -1 && s3->flags.f.b0 && !s3->flags.f.b1) {
-            k = (v->bones + 1)[i].coll_mesh;
-            if (k != 0xFF && k < c->hitg_count) {
-                ent = tbl[k];
-                if (ent[MESH_COUNTS] != 0 && ent[MESH_BOUNDS] != 0 &&
-                        Coll_RayVsMesh(&buf, ent, a2, ray, &v->bones[i + 1].m, f1, 1) != 0 &&
-                        buf.contact[0][3] < best) {
-                    best = buf.contact[0][3];
-                    sceVu0CopyVector(out->contact[0], buf.contact[0]);
-                    sceVu0CopyVector(out->contact[1], buf.contact[1]);
-                    out->model = c;
-                    out->group_counts = buf.group_counts;
-                    out->strip = buf.strip;
-                    out->vertex = buf.vertex;
+    for (i = 0; i < area->part_count; i++, part++, state++) {
+        if (part->coll_mesh != -1 && state->flags.f.b0 && !state->flags.f.b1) {
+            mesh_idx = (frame->bones + 1)[i].coll_mesh;
+            if (mesh_idx != 0xFF && mesh_idx < res->hitg_count) {
+                mesh = meshes[mesh_idx];
+                if (mesh[MESH_COUNTS] != 0 && mesh[MESH_BOUNDS] != 0 &&
+                        Coll_RayVsMesh(&cur, mesh, data, ray, &frame->bones[i + 1].m, mask, 1) !=
+                                0 &&
+                        cur.contact[0][3] < best) {
+                    best = cur.contact[0][3];
+                    sceVu0CopyVector(out->contact[0], cur.contact[0]);
+                    sceVu0CopyVector(out->contact[1], cur.contact[1]);
+                    out->model = res;
+                    out->group_counts = cur.group_counts;
+                    out->strip = cur.strip;
+                    out->vertex = cur.vertex;
                     out->part = i;
-                    out->object = o;
+                    out->object = area;
                     out->state = NULL;
                     out->entry = NULL;
                     found = 1;
-                    if (f2) {
+                    if (first_hit) {
                         return found;
                     }
                 }

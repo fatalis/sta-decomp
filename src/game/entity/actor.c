@@ -1140,26 +1140,26 @@ void Actor_ProcessHitEvents(Actor *a) {
         if (map_areas[0]) {
             MapObjArea *o = *map_areas[0];
 
-            o->unk_8C = -1;
-            o->unk_AC = 0;
-            o->unk_B0 = 0;
+            o->group = -1;
+            o->floor_part = 0;
+            o->floor_entry = 0;
         }
         if (map_areas[1]) {
             MapObjArea *o = *map_areas[1];
 
-            o->unk_8C = -1;
-            o->unk_AC = 0;
-            o->unk_B0 = 0;
+            o->group = -1;
+            o->floor_part = 0;
+            o->floor_entry = 0;
         }
         if (obj) {
             if (r1) {
-                obj->unk_8C = r1->group;
+                obj->group = r1->group;
             }
             if (r2) {
-                obj->unk_8C = r2->unk_20;
+                obj->group = r2->group;
             }
-            obj->unk_AC = r1;
-            obj->unk_B0 = r2;
+            obj->floor_part = r1;
+            obj->floor_entry = r2;
         }
     }
     if (ev) {

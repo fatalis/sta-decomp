@@ -233,7 +233,7 @@ static inline void orbit(Vec *v, f32 t, Actor *p, FxParticle *o) {
 }
 
 static inline s32 playerAreaLoaded(void) {
-    return player_sbss_002022BC && *player_sbss_002022BC;
+    return player_map_area && *player_map_area;
 }
 
 void FxProc_ChaseEnemy(FxParticle *o, f32 dt) {
@@ -315,8 +315,7 @@ void FxProc_ChaseEnemy(FxParticle *o, f32 dt) {
         if (s == 4) {
             done = Vec_Distance((Vec *)(Enemy_Ptr6F0(p)), &o->pos) < 100.0f;
             if (done) {
-                EnemyScr_Event2015(
-                        p, (u8)(playerAreaLoaded() ? (*player_sbss_002022BC)->id : 0), 3, 0);
+                EnemyScr_Event2015(p, (u8)(playerAreaLoaded() ? (*player_map_area)->id : 0), 3, 0);
                 o->life = (f32)(u32)(o->b1 = 0);
             }
         }
@@ -1090,7 +1089,7 @@ static inline Actor *find_FxProc_InitChase(u16 id) {
 }
 
 static inline s32 ok(void) {
-    return player_sbss_002022BC != NULL && *player_sbss_002022BC != NULL;
+    return player_map_area != NULL && *player_map_area != NULL;
 }
 
 void FxProc_PullTowardEnemy(FxParticle *a0, f32 dt) {
@@ -1114,7 +1113,7 @@ void FxProc_PullTowardEnemy(FxParticle *a0, f32 dt) {
         sceVu0AddVector(c, POS(p), &a0->unk_50);
         c[3] = 1.0f;
         if (Vec_Distance(&a0->pos, c) < x68) {
-            EnemyScr_Event2015(p, (u8)(ok() ? (*player_sbss_002022BC)->id : 0), 3, 0);
+            EnemyScr_Event2015(p, (u8)(ok() ? (*player_map_area)->id : 0), 3, 0);
             a0->life = (f32)(u32)(a0->b1 = 0);
         }
         bc = a0->unk_B0.w;

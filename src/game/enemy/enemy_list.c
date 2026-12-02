@@ -393,46 +393,46 @@ void Enemy_Draw(Actor *o) {
             g = e->area;
         }
         tb = g->grp;
-        sel = g->unk_8C;
-        if (g->unk_8E != -2) {
-            sel = g->unk_8E;
+        sel = g->group;
+        if (g->group_override != -2) {
+            sel = g->group_override;
         }
         if (sel != -1) {
             m1 = tb[sel];
         }
-        if ((pp = player_sbss_002022BC) != NULL && (t = *pp) != NULL && t != g && t->unk_8C != -1) {
-            m0 = t->grp[t->unk_8C + 0x20];
+        if ((pp = player_map_area) != NULL && (t = *pp) != NULL && t != g && t->group != -1) {
+            m0 = t->grp[t->group + 0x20];
         }
         if (sel == -1) {
             if (a3 != NULL) {
                 if (!a3->draw_mode.unk_1_5) {
                     return;
                 }
-                if (a3->unk_24 != 0 && sound_sbss_002022B8 != a3->unk_24) {
+                if (a3->only_in_area != 0 && player_area_id != a3->only_in_area) {
                     return;
                 }
                 if (!(m0 & (1 << a3->group))) {
                     return;
                 }
             }
-            if (a2 != NULL && !(m0 & (1 << a2->unk_20))) {
+            if (a2 != NULL && !(m0 & (1 << a2->group))) {
                 return;
             }
         } else {
             if (a3 != NULL && !(m1 & (1 << a3->group))) {
                 return;
             }
-            if (a2 != NULL && !(m1 & (1 << a2->unk_20))) {
+            if (a2 != NULL && !(m1 & (1 << a2->group))) {
                 return;
             }
         }
         idx = o->unk_4AE;
         if (idx == -1) {
             if (a3 != NULL) {
-                idx = a3->unk_21;
+                idx = a3->light_index;
             }
             if (a2 != NULL) {
-                idx = a2->unk_21;
+                idx = a2->light_index;
             }
         }
         if (g != NULL) {

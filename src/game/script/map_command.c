@@ -282,7 +282,7 @@ void MapCmd_SetMapVar(ScriptCmd *arg0) {
 
     temp_3 = arg0->args[0].v.i;
     if (temp_3 < 0xC9) {
-        Map_SetVar(temp_3, arg0->args[1].v.s);
+        Map_SetGroupOverride(temp_3, arg0->args[1].v.s);
     }
 }
 
@@ -666,12 +666,12 @@ void MapCmd_GetValue(ScriptCmd *a) {
     temp_2 = Script_GetArgPtr((void *)a, 0);
     if (temp_2 != NULL) {
         var_5 = 0;
-        if ((player_sbss_002022BC != NULL) && (*player_sbss_002022BC != NULL)) {
+        if ((player_map_area != NULL) && (*player_map_area != NULL)) {
             var_5 = 1;
         }
         var_3 = 0;
         if (var_5 != 0) {
-            var_3 = (*player_sbss_002022BC)->id;
+            var_3 = (*player_map_area)->id;
         }
         *temp_2 = var_3;
     }
@@ -1201,11 +1201,11 @@ void MapCmd_ResetObjects(ScriptCmd *s) {
                     u32 bit = 1 << ((s32)v % 32);
 
                     if (s->args[2].v.uc) {
-                        x->unk_A0[w] |= bit;
-                        x->unk_98[w] &= ~bit;
+                        x->respawn_enabled[w] |= bit;
+                        x->respawn_held[w] &= ~bit;
                         return;
                     } else {
-                        x->unk_A0[w] &= ~bit;
+                        x->respawn_enabled[w] &= ~bit;
                         return;
                     }
                 }
@@ -2002,7 +2002,7 @@ static s32 MapCmd_SetObjectTexture(s32 arg0, s32 id, s32 v) {
             return 0;
         }
         if (p->id == id) {
-            p->unk_21 = v;
+            p->light_index = v;
         }
     }
     return 1;

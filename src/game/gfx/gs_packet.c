@@ -691,13 +691,13 @@ static void Gfx_BuildViewMatrices(void) {
             &gfx_build_view_matrices_sbss_00201F58);
     sceVu0CopyMatrix(&view, &sound_emitter_bss_002F16C0);
     sceVu0CopyMatrix(&alternateView, &game_main_bss_002F1680);
-    if (gfx_build_view_matrices_sbss_002022C0 == -1) {
+    if (recenter_state == -1) {
         sceVu0CopyMatrix(&translation, &mtx_identity);
-        sceVu0ScaleVector(&translation.m[3], &gfx_build_view_matrices_bss_004B4BD0, 1.0f);
+        sceVu0ScaleVector(&translation.m[3], &recenter_offset, 1.0f);
         translation.m[3].w = 1.0f;
         sceVu0MulMatrix(&view, &view, &translation);
         sceVu0MulMatrix(&alternateView, &alternateView, &translation);
-        gfx_build_view_matrices_sbss_002022C0 = 0;
+        recenter_state = 0;
     }
     sceVu0CopyMatrix(&mdl_draw_with_overlay_bss_002F15C0, &view);
     sceVu0CopyMatrix(&clipProjection, &game_main_bss_002F1900);

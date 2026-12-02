@@ -12,9 +12,9 @@ How sure the name is accurate and representative:
 | certainty | meaning | functions |
 | ---: | --- | ---: |
 | 3 | clear evidence in the function itself (file-path strings, SDK calls, an unambiguous body) | 140 |
-| 2 | well supported by its callees and callers, or by the game data its body reads | 278 |
+| 2 | well supported by its callees and callers, or by the game data its body reads | 280 |
 | 1 | subsystem clear, exact role guessed; or a purely mechanical name (`Enemy_Get5B4b5`) | 702 |
-| 0 | best guess from shape and callees | 1103 |
+| 0 | best guess from shape and callees | 1101 |
 
 Evidence is what this repository's code and the retail disc show. A name
 shared with another game's decompilation (King's Field IV) is not evidence on
@@ -235,6 +235,8 @@ A certainty change without a rename is logged the same way.
 | 2026-12-01 | `001CBC20` | `Inventory_HasItem` -> `Inventory_CountRounds`, 0 -> 2 | returns rounds + count * rounds_per_unit for an item of use type 5 (ammunition), else 0; Inventory_Consume subtracts from the same sum |
 | 2026-12-01 | `001CC060` | `Inventory_GetFlag` -> `Inventory_GetCount`, 0 -> 2 | returns the item's inventory entry count |
 | 2026-12-01 | `00187130` | `Item_GetStatValue` -> `Item_IsDurabilityLow`, 0 -> 2 | returns 1 when the item's durability, in the inventory (flag 0) or in storage (Inventory_GetSlot), is at most 20% of max_durability or below 5; the shop and the equipment screens test it per item |
+| 2026-12-01 | `001B0B30` | `Map_SetVar` -> `Map_SetGroupOverride`, 0 -> 2 | stores its second argument in the group override (MapObjArea + 0x8E) of the active loaded area with the given id; Map_DrawArea, Map_UpdateSfxVisibility and the item and enemy visibility tests use it instead of the stood-on group unless it is -2 |
+| 2026-12-01 | `001B2160` | `MapColl_ClampIndex` -> `MapColl_QueryHit`, 0 -> 2 | clamps the mode to -1 and up and runs MapObj_QueryColliders with no result list: only the CollHit is filled |
 
 ## Functions
 
@@ -1803,7 +1805,7 @@ A certainty change without a rename is logged the same way.
 | `001B0990` | MapObj_SpawnItem | 0 |  |
 | `001B0A80` | MapObj_SendEvent | 1 |  |
 | `001B0AE0` | Map_FindLoaded | 0 |  |
-| `001B0B30` | Map_SetVar | 0 |  |
+| `001B0B30` | Map_SetGroupOverride | 2 | stores its second argument in the group override (MapObjArea + 0x8E) of the active loaded area with the given id; Map_DrawArea, Map_UpdateSfxVisibility and the item and enemy visibility tests use it instead of the stood-on group unless it is -2 |
 | `001B0BC0` | Map_GetLightIndex | 0 |  |
 | `001B0C70` | Map_GetGlowIndex | 0 |  |
 | `001B0D60` | MapObj_SpawnSfx | 0 |  |
@@ -1820,7 +1822,7 @@ A certainty change without a rename is logged the same way.
 | `001B1CB0` | MapObj_GetSection | 0 |  |
 | `001B1D00` | MapObj_FindCollider | 0 |  |
 | `001B1DF0` | MapObj_QueryColliders | 0 |  |
-| `001B2160` | MapColl_ClampIndex | 0 |  |
+| `001B2160` | MapColl_QueryHit | 2 | clamps the mode to -1 and up and runs MapObj_QueryColliders with no result list: only the CollHit is filled |
 | `001B2180` | MapColl_RayVsObjects | 0 |  |
 | `001B23E0` | MapColl_RayCast | 0 |  |
 | `001B2800` | MapColl_CapsuleCast | 1 |  |

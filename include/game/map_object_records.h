@@ -17,11 +17,11 @@ typedef struct {
     s16 coll_mesh;
     u16 id;
     s16 area_link; /* entry of MapObjArea.sys's area table to load when stood on, or -1 */
-    u8 group; /* becomes MapObjArea.unk_8C when hit */
-    s8 unk_21;
+    u8 group; /* becomes MapObjArea.group when stood on */
+    s8 light_index;
     s8 unk_22;
     u8 pad_23;
-    u8 unk_24;
+    u8 only_in_area;
     s8 fog_id; /* its MapFog (Map_FindFog) when flags b5 is set */
     u8 pad_26[2];
     Flags8 flags;
@@ -94,8 +94,8 @@ typedef struct {
     u16 node_index;
     u16 id;
     u8 pad_1C[4];
-    u8 unk_20;
-    s8 unk_21;
+    u8 group;
+    s8 light_index;
     s8 fog_id; /* its MapFog (Map_FindFog) when flags.b5 is set */
     u8 pad_23;
     struct {
@@ -150,7 +150,7 @@ typedef struct {
     u32 b7 : 1;
     u32 b8 : 1;
     u32 unk_9 : 2;
-    u32 light_index : 8; /* 0xFF: MapObjEntry.unk_21 */
+    u32 light_index : 8; /* 0xFF: MapObjEntry.light_index */
     u32 b19 : 1;
     u32 b20 : 1;
     u32 b21 : 1;
@@ -312,7 +312,7 @@ typedef struct MapObjArea {
     s8 **work;
     struct ScriptMgr **script;
     Vec offset;
-    s32 unk_20;
+    s32 moved_frames;
     MemPoolBlock *
             file; /* the area's STAM file (Map_AllocAreaBuf); res and the script are made from it */
     s32 par_offset;
@@ -346,16 +346,16 @@ typedef struct MapObjArea {
     u16 enemy_count;
     u16 unk_84;
     u16 unk_86;
-    u16 unk_88;
-    u16 unk_8A;
-    s16 unk_8C;
-    s16 unk_8E;
-    u32 unk_90[2];
-    u32 unk_98[2];
-    u32 unk_A0[2];
-    u32 unk_A8;
-    MapPart *unk_AC;
-    MapObjEntry *unk_B0;
+    u16 parts_drawn;
+    u16 objects_drawn;
+    s16 group;
+    s16 group_override;
+    u32 spawned[2];
+    u32 respawn_held[2];
+    u32 respawn_enabled[2];
+    u32 enemies_active;
+    MapPart *floor_part;
+    MapObjEntry *floor_entry;
     struct MdlRes **sfx_list[32]; /* its effects' models (Sfx_LoadStam) */
     MapPart *parts;
     MapObjEntry *entries;

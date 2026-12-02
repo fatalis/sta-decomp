@@ -194,8 +194,8 @@ s32 Sfx_UpdateTransforms(f32 f) {
                         (player_sbss_002022E4 != NULL && player_sbss_002022E4->body != NULL)
                                 ? &player_sbss_002022E4->body->ctl.pos
                                 : &vec_origin);
-                if (player_sbss_002022BC != NULL && (*player_sbss_002022BC)->sys != NULL) {
-                    r = u2f((*player_sbss_002022BC)->sys->fog_scale);
+                if (player_map_area != NULL && (*player_map_area)->sys != NULL) {
+                    r = u2f((*player_map_area)->sys->fog_scale);
                 } else {
                     r = 0.0f;
                 }

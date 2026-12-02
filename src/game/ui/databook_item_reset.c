@@ -371,7 +371,7 @@ static void DbMap_ResetLayout(void) {
     s32 cnt;
     s32 found;
 
-    Ui_SetOffset(sound_sbss_002022B8 / 10, -2);
+    Ui_SetOffset(player_area_id / 10, -2);
     p = DbMap_GetTable();
     if (p != NULL) {
         cnt = 0;
