@@ -269,6 +269,10 @@ void Draw_Rect(s32 a0, s32 a1, s32 a2, s32 a3, s32 col);
 void Draw_DebugCapsule(DrawCapsule *s);
 void Fog_ApplyDefault(void);
 void Fog_UpdatePlanes(void);
+
+extern Vec matrix_from_data_001F2100;
+extern Vec matrix_from_data_001F2110;
+
 void Gfx_FlipBuffers(void);
 void Gfx_KickFrame(void);
 void Gfx_Nop(void);

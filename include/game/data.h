@@ -73,7 +73,6 @@ extern u8 map_command_sbss_00202034;
 extern s32 map_command_sbss_00202038;
 extern f32 map_sheet_sbss_00202404;
 extern s32 map_sheet_sdata_00201E78;
-extern Vec matrix_from_data_001F2100[];
 extern Vec matrix_from_data_001F2120;
 extern u8 mdl_create_instance_bss_00486900[];
 extern u8 mdl_create_instance_bss_00486940[];

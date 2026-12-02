@@ -94,7 +94,6 @@ typedef struct {
     s32 pad_3C;
 } MdlRelocState;
 
-extern Vec matrix_from_data_001F2110[];
 extern const s8 texture_find_rodata_001FB900[];
 extern const s8 texture_find_rodata_001FB901[];
 extern const s8 texture_find_rodata_001FB902[];
@@ -1244,7 +1243,7 @@ void Mdl_EmitStripD(MdlMeshHeader *o, MdlInst *a1, MdlFrame *bb, s32 idx, MdlDra
     p[0].q = q.q;
     p[1].q = q2.q;
     e = (s8 *)&bb->bones[idx].unk_100;
-    sceVu0CopyVector((f32 *)e, matrix_from_data_001F2110);
+    sceVu0CopyVector((f32 *)e, &matrix_from_data_001F2110);
     q.q = 0;
     q.w[0] = 0x30000001;
     *w1 = (s32)e + bb->unk_B0;
@@ -1319,7 +1318,7 @@ void Mdl_EmitStrip(MdlMeshHeader *a0, MdlInst *a1, MdlFrame *a2, MdlDrawMode a3)
     r.w[3] = n | (game_settings.unk_41_3 ? 0 : 4) | (game_settings.unk_40_1 ? 8 : 0);
     ((u128 *)p)[0] = q.q;
     ((u128 *)p)[1] = r.q;
-    sceVu0CopyVector(&(a2->bones + 1)[a0->bone].unk_100, matrix_from_data_001F2110);
+    sceVu0CopyVector(&(a2->bones + 1)[a0->bone].unk_100, &matrix_from_data_001F2110);
     q.q = 0;
     q.w[0] = 0x30000001;
     q.w[1] = (u32) & (a2->bones + 1)[a0->bone].unk_100 + a2->unk_B0;

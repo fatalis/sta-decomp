@@ -39,7 +39,6 @@ extern f32 player_data_001F20C8[];
 extern f32 player_data_001F20D0[];
 extern f32 player_data_001F20D4[];
 extern f32 player_data_001F20D8[];
-extern f32 matrix_from_data_001F210C[];
 extern u8 player_bss_004B4CE0[0x10];
 extern f32 player_bss_004B4CEC[];
 extern Vec player_bss_004B4CF0;
@@ -300,8 +299,8 @@ void Player_UpdateArea(Actor *a) {
         player_data_001F20D4[0] = Lerpf(player_data_001F20D4[0], k->v[1].y, f);
         player_data_001F20D8[0] = Lerpf(player_data_001F20D8[0], k->v[1].z, f);
         sceVu0InterVector(player_data_001F2070, &k->v[5], player_data_001F2070, f);
-        sceVu0InterVector(matrix_from_data_001F2100, &k->v[4], matrix_from_data_001F2100, f);
-        matrix_from_data_001F210C[0] = 127.9f;
+        sceVu0InterVector(&matrix_from_data_001F2100, &k->v[4], &matrix_from_data_001F2100, f);
+        matrix_from_data_001F2100.w = 127.9f;
         v.x = 0.0f;
         v.y = 0.0f;
         v.z = 1.0f;

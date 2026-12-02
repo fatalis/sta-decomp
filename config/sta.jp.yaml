@@ -680,7 +680,7 @@ segments:
       - [0x0F2020, .data, game/collision/collision_test]
       - [0x0F2040, .data, game/gfx/screen_fx]
       - [0x0F2060, .data, game/gfx/fog]
-      - [0x0F2100, .data, game/data/vec_constants]
+      - [0x0F2120, .data, game/data/vec_constants]
       - [0x0F2140, .data, game/effect/fx_update_emitter]
       - [0x0F2160, .data, game/effect/fx_spawn]
       - [0x0F21B0, .data, game/script/script_command]

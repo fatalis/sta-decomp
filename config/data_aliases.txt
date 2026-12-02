@@ -219,8 +219,6 @@ player_data_001F20C8 = player_data_001F20C0 + 0x8;
 player_data_001F20D0 = player_data_001F20C0 + 0x10;
 player_data_001F20D4 = player_data_001F20C0 + 0x14;
 player_data_001F20D8 = player_data_001F20C0 + 0x18;
-/* matrix_from_data_001F2100 */
-matrix_from_data_001F210C = matrix_from_data_001F2100 + 0xC;
 /* pieces joined to the object before them (cleanup/units/join_pieces.py) */
 texture_find_rodata_001FB909 = texture_find_rodata_001FB908 + 0x1;
 texture_find_rodata_001FB90A = texture_find_rodata_001FB908 + 0x2;
