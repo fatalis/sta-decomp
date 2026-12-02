@@ -232,8 +232,8 @@ s32 Movie_DisplayHandler(void) {
     }
     if (movie_sbss_002023EC) {
         movie_sbss_002023F0++;
-        (*(volatile s32 *)&movie_sbss_002023FC) = sceGsSyncPath(1, 0);
-        if ((*(volatile s32 *)&movie_sbss_002023FC) == 0) {
+        movie_sbss_002023FC = sceGsSyncPath(1, 0);
+        if (movie_sbss_002023FC == 0) {
             t = VoBuf_GetTag(&vo_buf);
             if (t == 0) {
                 movie_sbss_00202400++;
@@ -1698,21 +1698,21 @@ s32 Movie_PlayFile(const char *path, s32 (*b)(void)) {
 }
 
 static inline s32 al(u32 size) {
-    u8 *p = (u8 *)((movie_arena.cur + 0x3F) & ~0x3F);
+    u8 *p = (u8 *)(((u32)movie_arena.cur + 0x3F) & ~0x3F);
 
-    if (movie_arena.end < (u32)(p + size)) {
+    if (movie_arena.end < p + size) {
         p = 0;
     } else {
-        movie_arena.cur = (u32)(p + size);
+        movie_arena.cur = p + size;
     }
     return (s32)p;
 }
 
-s32 Movie_Start(const char *path, s32 arg1, s32 arg2, s32 (*arg3)(void), s32 arg4, s16 arg5,
-        s16 arg6, s16 arg7) {
-    movie_arena.base = arg1;
-    movie_arena.cur = arg1;
-    movie_arena.end = arg1 + arg2 - 1;
+s32 Movie_Start(const char *path, s32 buf, s32 size, s32 (*cancel)(void), s32 volume, s16 omode,
+        s16 dx, s16 dy) {
+    movie_arena.base = (u8 *)buf;
+    movie_arena.cur = (u8 *)buf;
+    movie_arena.end = (u8 *)buf + size - 1;
     if ((movie_bufs.idle_stack = al(0x800)) == 0) {
         return -1;
     }
@@ -1746,16 +1746,16 @@ s32 Movie_Start(const char *path, s32 arg1, s32 arg2, s32 (*arg3)(void), s32 arg
     if ((movie_bufs.read_buf = (MovieReadBuf *)al(0x5000C)) == 0) {
         return -1;
     }
-    movie_params.dy = arg7;
-    movie_params.omode = arg5;
-    movie_params.dx = arg6;
+    movie_params.dy = dy;
+    movie_params.omode = omode;
+    movie_params.dx = dx;
     Movie_InitDisplay(&movie_display, 0, 0, 0x280, 0x1C0, 0x280, 0x1C0);
     Movie_ClearScreen(&movie_display, 0);
-    if ((u32)arg4 > 0x3FFF) {
-        arg4 = 0x3FFF;
+    if ((u32)volume > 0x3FFF) {
+        volume = 0x3FFF;
     }
-    movie_params.volume = arg4;
-    Movie_PlayFile(path, arg3);
+    movie_params.volume = volume;
+    Movie_PlayFile(path, cancel);
     Movie_ClearScreen(&movie_display, 0);
     movie_fade.r = 0;
     movie_fade.g = 0;

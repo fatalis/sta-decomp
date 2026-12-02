@@ -4,9 +4,9 @@
 #include "sdk/eekernel.h"
 #include "sdk/eeregs.h"
 
-volatile s32 timer_init_sbss_00202024;
+s32 timer_init_sbss_00202024;
 volatile s32 timer_ticks_sbss_00202020;
-volatile s32 timer_init_sbss_0020201C;
+s32 timer_init_sbss_0020201C;
 
 void Timer_IntrHandler(void) {
     timer_ticks_sbss_00202020++;

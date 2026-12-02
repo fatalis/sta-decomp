@@ -96,7 +96,7 @@ s32 Lz_Decompress(u8 *dst0, u8 *in, s32 a2, u32 size) {
             }
             t = len;
             while (len--) {
-                *dst = dst[-*(volatile u16 *)&D_00486100[idx]];
+                *dst = dst[-D_00486100[idx]];
                 dst++;
                 n++;
             }

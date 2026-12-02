@@ -211,9 +211,9 @@ typedef struct {
 /* The buffer Movie_Start is given: the buffers below are cut from it, 64-aligned, from cur up to
    end. */
 typedef struct {
-    u32 base;
-    volatile u32 cur;
-    volatile u32 end;
+    u8 *base;
+    u8 *cur;
+    u8 *end;
     u32 unk_C;
 } MovieArena;
 
@@ -561,8 +561,8 @@ s32 PlayTime_Tick(void);
 s32 Timer_GetTicks(void);
 
 extern volatile s32 timer_ticks_sbss_00202020; /* timer 0 interrupts since the last Timer_Update */
-extern volatile s32 timer_init_sbss_0020201C;
-extern volatile s32 timer_init_sbss_00202024;
+extern s32 timer_init_sbss_0020201C;
+extern s32 timer_init_sbss_00202024;
 
 void Timer_Update(void);
 void func_00100000(void);
@@ -593,8 +593,8 @@ extern void *
 
 s32 MovieFile_Read(MovieStrFile *f, void *buf, s32 size, u32 lsn);
 void Movie_SetParams(s8 arg0, s8 arg1, s8 arg2, s32 arg3);
-s32 Movie_Start(const char *path, s32 buf, s32 size, s32 (*cancel)(void), s32 volume, s16 arg5,
-        s16 arg6, s16 arg7);
+s32 Movie_Start(const char *path, s32 buf, s32 size, s32 (*cancel)(void), s32 volume, s16 omode,
+        s16 dx, s16 dy);
 void Arc_Mount(s8 *path, s32 mode, s32 arg2);
 void Iop_LoadModulesFromArc(s32 hash);
 void Iop_Reboot(void);
