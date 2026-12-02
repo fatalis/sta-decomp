@@ -2,12 +2,6 @@
 #include "game/map_object.h"
 #include "game/effect.h"
 
-typedef struct {
-    s32 id;
-    u8 pad[0x154];
-    u8 *p;
-} Obj_MapObj_GetSfxMatrix;
-
 static inline s32 isActiveSfxSlot(MapObjArea **slot) {
     s32 active;
 

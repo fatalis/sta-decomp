@@ -4,18 +4,10 @@
 #include "game/save.h"
 #include "game/script.h"
 
-typedef struct {
-    s32 type;
-    s32 a;
-    s32 b;
-    s32 c;
-    u8 pad[0x20];
-} Msg;
-
 void MapObj_SpawnContainedItem(void *, s32, s32, void *, s32);
 
 s32 Door_CheckOpen(s16 arg0) {
-    Msg msg;
+    MapObjMsg msg;
     MapObjEntry *e;
     MapObjArea *o;
     s32 i;
@@ -47,7 +39,7 @@ s32 Door_CheckOpen(s16 arg0) {
                             msg.a = m;
                             msg.b = id;
                             msg.c = i;
-                            r = Event_CheckTrigger((void *)(&msg));
+                            r = Event_CheckTrigger(&msg);
                         }
                         ret |= r;
                     }
@@ -61,7 +53,7 @@ s32 Door_CheckOpen(s16 arg0) {
 }
 
 s32 Door_UpdateLocked(void) {
-    Msg msg;
+    MapObjMsg msg;
     MapObjNode *t;
     MapObjArea ***pp;
     MapObjArea *o;
@@ -102,7 +94,7 @@ s32 Door_UpdateLocked(void) {
                             msg.a = m;
                             msg.b = id;
                             msg.c = i;
-                            Event_CheckTrigger((void *)(&msg));
+                            Event_CheckTrigger(&msg);
                         }
                     }
                 }

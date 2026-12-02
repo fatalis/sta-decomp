@@ -4,10 +4,6 @@
 #include "game/map_object.h"
 #include "game/item.h"
 
-typedef Bits8 B8;
-
-/* a view of MapObjNode, not merged */
-
 Obj3D *Chest_CheckOpen(void) {
     MapObjArea *o;
     s32 i;

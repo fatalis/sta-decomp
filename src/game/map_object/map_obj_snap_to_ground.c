@@ -5,13 +5,6 @@
 #include "game/model.h"
 #include "game/map_object.h"
 
-typedef union {
-    u8 raw;
-    struct {
-        u8 state : 2;
-    } bits;
-} ObjectStatus;
-
 void MapObj_SnapToGround(sceVu0FVECTOR pos, sceVu0FVECTOR rot, f32 scale, f32 maxHeight) {
     MapObjNode *definition;
     MapObjArea ***areaHandle;

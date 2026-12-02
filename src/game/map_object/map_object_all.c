@@ -11,24 +11,6 @@
 #include "game/map_object.h"
 
 typedef struct {
-    u8 st : 2;
-    u8 b2 : 1;
-    u8 b3 : 1;
-    u8 b4 : 1;
-    u8 b5 : 1;
-    u8 b6 : 1;
-    u8 b7 : 1;
-} F50;
-
-typedef struct {
-    u8 b0 : 1;
-    u8 c : 2;
-    u8 r : 5;
-} F51;
-
-typedef Bits8 BF8;
-
-typedef struct {
     u8 v : 2;
 } BF50;
 
@@ -233,7 +215,7 @@ void MapObj_InitAnim(s8 *p, u32 i) {
     e30 = *(s8 **)(p + 0x138) + i * 0x30;
     e = *(s8 **)(p + 0x180) + (i << 7);
     t = *(s8 **)(p + 0x170) + (*(u16 *)(e30 + 0x18) << 6);
-    if ((*(u8 *)(e + 0x50) & 3) && ((BF8 *)(t + 0x12))->b3) {
+    if ((*(u8 *)(e + 0x50) & 3) && ((Bits8 *)(t + 0x12))->b3) {
         t = *(s8 **)(p + 0x170) + (*(u16 *)(t + 6) << 6);
         m = *(s8 ***)(e + 0x44);
     } else {
@@ -247,7 +229,7 @@ void MapObj_InitAnim(s8 *p, u32 i) {
             MapObj_SetAnimFrame(p, i, 0, 0x80, 0.0f, 1.0f);
         } else if (mode == 2) {
             MapObj_SetAnimFrame(p, i, 0, 0, 0.0f, 1.0f);
-            ((BF8 *)(e + 0x52))->b7 = 1;
+            ((Bits8 *)(e + 0x52))->b7 = 1;
         }
     }
     r = MapState_GetField(*(s32 *)p, i);
@@ -257,7 +239,7 @@ void MapObj_InitAnim(s8 *p, u32 i) {
     case 1:
         if (r & 1) {
             MapObj_SetAnimFrame(p, i, 0xB, 1, 0.0f, 1.0f);
-            ((BF8 *)(e + 0x52))->b6 = 1;
+            ((Bits8 *)(e + 0x52))->b6 = 1;
         }
         break;
     case 2:
@@ -266,10 +248,10 @@ void MapObj_InitAnim(s8 *p, u32 i) {
             s8 *t2;
 
             ((BF50 *)(e + 0x50))->v = 3;
-            ((BF8 *)(e + 0x52))->b4 = 1;
+            ((Bits8 *)(e + 0x52))->b4 = 1;
             e2 = *(s8 **)(p + 0x180) + (i << 7);
             t2 = *(s8 **)(p + 0x170) + (*(u16 *)(*(s8 **)(p + 0x138) + i * 0x30 + 0x18) << 6);
-            if ((*(u8 *)(e2 + 0x50) & 3) && ((BF8 *)(t2 + 0x12))->b3) {
+            if ((*(u8 *)(e2 + 0x50) & 3) && ((Bits8 *)(t2 + 0x12))->b3) {
                 t2 = *(s8 **)(p + 0x170) + (*(u16 *)(t2 + 6) << 6);
                 m = *(s8 ***)(e2 + 0x44);
             } else {
@@ -277,8 +259,8 @@ void MapObj_InitAnim(s8 *p, u32 i) {
             }
             s = *m;
             MapObj_SetAnimFrame(p, i, 1, 1, 0.0f, 1.0f);
-            if (((BF8 *)(t2 + 0x12))->b7) {
-                ((BF8 *)(e + 0x52))->b3 = 0;
+            if (((Bits8 *)(t2 + 0x12))->b7) {
+                ((Bits8 *)(e + 0x52))->b3 = 0;
             }
             if (!(r & 2)) {
                 MapObj_SpawnContainedItem(p, i, *(s16 *)(e30 + 0x28), e30, 0);
@@ -288,23 +270,23 @@ void MapObj_InitAnim(s8 *p, u32 i) {
     case 3:
         if (r & 1) {
             MapObj_SetAnimFrame(p, i, 0xA, 1, 0.0f, 1.0f);
-            ((BF8 *)(e + 0x52))->b5 = 1;
+            ((Bits8 *)(e + 0x52))->b5 = 1;
             if (!(r & 2)) {
                 MapObj_SpawnContainedItem(p, i, *(s16 *)(e30 + 0x28), e30, 1);
             }
         }
         break;
     case 4:
-        ((BF8 *)(e + 0x52))->b6 = 0;
+        ((Bits8 *)(e + 0x52))->b6 = 0;
         break;
     case 5:
         if (r & 1) {
             MapObj_SetAnimFrame(p, i, 0xA, 1, 0.0f, 1.0f);
-            ((BF8 *)(e + 0x53))->b3 = 1;
+            ((Bits8 *)(e + 0x53))->b3 = 1;
         }
         break;
     }
-    if (((BF8 *)(e + 0x50))->b2) {
+    if (((Bits8 *)(e + 0x50))->b2) {
         Mdl_AnimateSel(
                 (MdlInst *)s, *(u16 *)(s + 8), !(sfx_all_sbss_00201F2C != 0), *(f32 *)(s + 0xC));
         Mdl_ResetBones(m);

@@ -27,7 +27,7 @@ s32 MapObj_Hit(u16 *attack, CollHit *hit);
 s32 MapObj_IsActorNear(Vec *center, s32 arg1, f32 r);
 u8 MapObj_GetMaterial(MapObjArea *area, MapObjEntry *entry);
 void MapObj_PlayAnimImpl(s32 areaId, s32 index, s32 reverse);
-void MapObj_ResetBones(s8 *p);
+void MapObj_ResetBones(MapObjArea *area);
 MapFog *Map_GetDefaultFog(void);
 void Map_SetPools(struct MemPool *pool, struct MdlPool *models);
 void Trap_SetState(MapObjArea *p, f32 dt, u32 i, f32 unused);

@@ -15,25 +15,6 @@
 #include "game/player.h"
 #include "sdk/libvu0.h"
 
-typedef struct {
-    s32 off;
-    s32 pad[3];
-} Ent;
-
-typedef struct {
-    u8 pad[0x10];
-    u8 **p;
-    u8 pad14[0x2C];
-    Ent t[1];
-} H_Map_GetNodeTransform;
-
-typedef struct {
-    u8 b0 : 1;
-    u8 b1 : 1;
-    u8 b2 : 1;
-    u8 b3 : 1;
-} F;
-
 static inline void recordCastHit(CollHit *hit, MapObjArea *object, MdlRes *model, s32 part) {
     hit->model = model;
     hit->part = part;
@@ -144,22 +125,22 @@ s32 MapColl_SphereCastAll(MapObjArea *object, CollHit *hit, Vec *sphere, u8 mask
     return found;
 }
 
-void Map_GetNodeTransform(H_Map_GetNodeTransform *h, MdlFrame *base, s32 i, Vec *v, Mtx *m) {
-    Ent *t;
+void Map_GetNodeTransform(MdlRes *h, MdlFrame *base, s32 i, Vec *v, Mtx *m) {
+    MdlMesh *t;
     MdlBone *el;
     u8 *p;
     s32 e;
     u8 b;
 
-    t = h->t;
+    t = h->meshes;
     el = &base->bones[i];
-    p = *h->p;
+    p = h->file->addr;
     b = el->index;
     if (b == 0xFF) {
         sceVu0CopyVector(v, &zero_vec_003139A0);
         sceVu0CopyMatrix(m, &matrix_from_data_001F2170);
     } else {
-        e = (s32)p + t[b].off;
+        e = (s32)p + t[b].geom;
         if (*(u8 *)(e + 0xF) & 1) {
             sceVu0CopyVector(v, (void *)(e + 0x10));
             sceVu0CopyMatrix(m, el);
@@ -169,26 +150,6 @@ void Map_GetNodeTransform(H_Map_GetNodeTransform *h, MdlFrame *base, s32 i, Vec 
         }
     }
 }
-
-struct O_Map_DrawArea {
-    u8 pad0[0x6C];
-    u16 n;
-    u8 pad6E[0x88 - 0x6E];
-    u16 x88;
-    u8 pad8A[2];
-    s16 x8C;
-    s16 x8E;
-    u8 pad90[0x134 - 0x90];
-    MapPart *x134;
-    u8 pad138[0x154 - 0x138];
-    u32 *x154;
-    u8 pad158[0x178 - 0x158];
-    MapPartState *x178;
-    u8 pad17C[0x188 - 0x17C];
-    MdlLights *x188;
-    u8 pad18C[0x1D8 - 0x18C];
-    Flags8 f1D8;
-};
 
 static inline void mk(MapPart *e, Mtx *m) {
     f32 pos[4];
@@ -230,7 +191,7 @@ void Map_DrawArea(MapObjArea *o, s32 (*cb)(MdlInst **, MdlDrawMode)) {
     u32 m2;
     u32 m3;
     s16 id;
-    s32 c0;
+    MdlRes *c0;
     s32 k;
     MdlInst **fp;
     s32 i;
@@ -277,7 +238,7 @@ void Map_DrawArea(MapObjArea *o, s32 (*cb)(MdlInst **, MdlDrawMode)) {
     s1 = Mdl_GetFrameData(fp);
     e = o->parts;
     p = o->part_states;
-    c0 = **(s32 **)*fp;
+    c0 = *(*fp)->res;
     for (i = 0; i < o->part_count; i++, e++, p++) {
         key.w = e->draw_mode.w;
         if (e->unk_18 == -1) {
@@ -329,7 +290,7 @@ void Map_DrawArea(MapObjArea *o, s32 (*cb)(MdlInst **, MdlDrawMode)) {
             Fog_ApplyDefault();
         }
         s4 = e->unk_21;
-        Map_GetNodeTransform((void *)c0, s1, i + 1, &A, &B);
+        Map_GetNodeTransform(c0, s1, i + 1, &A, &B);
         sceVu0CopyVector(&C, &B.m[3]);
         sceVu0CopyVector(&B.m[3], &zero_vec_003139A0);
         {

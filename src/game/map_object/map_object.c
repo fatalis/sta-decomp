@@ -254,16 +254,6 @@ void Map_SetupAmbient(void) {
     map_default_fog.intensity = t->intensity;
 }
 
-typedef struct {
-    s32 x0;
-    s32 x4;
-    s32 x8;
-    s32 xC;
-    s32 pad[3];
-    f32 x1C;
-    s32 pad2[4];
-} S_MapObj_GetAnimFrame;
-
 static void MapObj_StopAnimImpl(s32 a0, u32 a1);
 
 MapFog *Map_GetDefaultFog(void) {
@@ -658,7 +648,7 @@ void MapObj_CheckProximity(MapObjEntry *a0, MapObjState *a1, s32 a2, s32 a3) {
     MapObjArea *v;
     MapObjNode *e;
     MdlFrame *r;
-    S_MapObj_GetAnimFrame s;
+    MapObjMsg s;
     Vec d;
 
     v = MapObj_Find(a2);
@@ -675,13 +665,13 @@ void MapObj_CheckProximity(MapObjEntry *a0, MapObjState *a1, s32 a2, s32 a3) {
     if (!e->unk_13.f.b3) {
         d.y = 0.0f;
     }
-    memset(&s, 0, 0x30);
-    s.x0 = 0;
-    s.x4 = a0->id % 100;
-    s.x8 = a2;
-    s.xC = a3;
-    s.x1C = sqrtf(sceVu0InnerProduct(&d, &d));
-    Event_CheckTrigger((void *)(&s));
+    memset(&s, 0, sizeof(MapObjMsg));
+    s.type = 0;
+    s.a = a0->id % 100;
+    s.b = a2;
+    s.c = a3;
+    s.w = sqrtf(sceVu0InnerProduct(&d, &d));
+    Event_CheckTrigger(&s);
 }
 
 static void MapObj_StopAnimImpl(s32 a0, u32 a1) {

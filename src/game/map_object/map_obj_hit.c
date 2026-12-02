@@ -1,14 +1,7 @@
 #include "sdk/string.h"
 #include "game/entity.h"
 #include "game/map_object.h"
-
-typedef struct {
-    s32 type;
-    s32 triggerId;
-    s32 objectId;
-    s32 entryIndex;
-    u8 pad10[0x20];
-} MapObjEvent;
+#include "game/script.h"
 
 static inline MapObjNode *getHitNode(MapObjArea *object, s32 index) {
     MapObjState *states = object->states;
@@ -34,7 +27,7 @@ s32 MapObj_Hit(u16 *attack, CollHit *hit) {
     MapObjArea *updated;
     MapObjEntry *entry;
     u16 resistance[8];
-    MapObjEvent event;
+    MapObjMsg event;
 
     current = hit->entry;
     if (current != NULL) {
@@ -64,10 +57,10 @@ s32 MapObj_Hit(u16 *attack, CollHit *hit) {
                     if (entry->id % 100) {
                         memset(&event, 0, sizeof(event));
                         event.type = 8;
-                        event.triggerId = entry->id % 100;
-                        event.objectId = objectId;
-                        event.entryIndex = index;
-                        Event_CheckTrigger((void *)(&event));
+                        event.a = entry->id % 100;
+                        event.b = objectId;
+                        event.c = index;
+                        Event_CheckTrigger(&event);
                     }
                 }
                 return 1;
