@@ -7,7 +7,7 @@ static void LoadMenu_CheckCardB(MenuEvent *o);
 
 void LoadMenu_LoadB(MenuEvent *ev) {
     s32 r = 0;
-    Word12 buf = { 0 };
+    CardFiles buf = { 0 };
     s32 idx;
     s32 st;
     s32 done;
@@ -54,16 +54,17 @@ void LoadMenu_LoadB(MenuEvent *ev) {
         break;
     case 2:
         SaveSys_GetSlotCount(&buf);
-        if (!((buf.v[0] != 0) | (buf.v[1] != 0) | (buf.v[2] != 0) | (buf.v[3] != 0) |
-                    (buf.v[4] != 0) | (buf.v[5] != 0) | (buf.v[6] != 0) | (buf.v[7] != 0) |
-                    (buf.v[8] != 0) | (buf.v[9] != 0) | (buf.v[10] != 0)) &&
+        if (!((buf.sys[0] != 0) | (buf.sys[1] != 0) | (buf.sys[2] != 0) | (buf.sys[3] != 0) |
+                    (buf.slots[0] != 0) | (buf.slots[1] != 0) | (buf.slots[2] != 0) |
+                    (buf.slots[3] != 0) | (buf.slots[4] != 0) | (buf.slots[5] != 0) |
+                    (buf.slots[6] != 0)) &&
                 SaveSys_GetCurFreeClusters() < 0x6F) {
             MenuProc_Set(&load_menu_bss_004A1150, idx + 0x85, 2, LoadMenu_CheckCardB, 0, 0.9f);
             load_menu_bss_004A1150.y = -20.0f;
             MenuProc_Run(&load_menu_bss_004A1150);
             load_menu_bss_004A1180.unk_4 = 0;
             load_menu_bss_004A1180.step = 0;
-        } else if (buf.v[3] == 1) {
+        } else if (buf.sys[3] == 1) {
             if (SaveSys_StartWrite(-1, &card_options_004A0900[idx], sizeof(SaveOptions)) != -1) {
                 load_menu_bss_004A1180.step++;
             } else {
@@ -99,7 +100,7 @@ void LoadMenu_LoadB(MenuEvent *ev) {
         break;
     case 4:
         SaveSys_GetSlotCount(&buf);
-        if (buf.v[11] == 1) {
+        if (buf.slots[7] == 1) {
             if (SaveSys_StartWrite(7, Save_GetSlotInfo(0), 8) != -1) {
                 load_menu_bss_004A1180.step++;
             } else {

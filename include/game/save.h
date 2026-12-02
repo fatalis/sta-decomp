@@ -6,6 +6,13 @@
 #include "sdk/libmc.h"
 #include "game/ui_types.h"
 
+/* What SaveSys_GetSlotCount reports for each file on the card (0 none, 1 present,
+   2 damaged): four files ahead of the eight save slots (sys[3] is checked with them). */
+typedef struct {
+    s32 sys[4];
+    s32 slots[8];
+} CardFiles;
+
 /* One inventory entry (PlayerData.inventory[item id]; GAME.md, Equipment and items). */
 typedef struct InventoryEntry {
     u8 durability;
@@ -206,7 +213,7 @@ u32 MapState_GetCounter(s32 arg0, s16 arg1);
 s32 MapState_GetField(u32 id, u16 k);
 void MapState_SetField(s32 id, u16 k, u8 v);
 int SaveSys_GetRequest(s32 *third);
-s32 SaveSys_GetSlotCount(s32 *o);
+s32 SaveSys_GetSlotCount(CardFiles *files);
 s32 SaveSys_Init(s32 arg0, s32 arg1, s32 *arg2, s8 *arg3, s32 arg4);
 s32 SaveSys_StartFormat(s32 unused0);
 s32 SaveSys_StartLoad(s32 a0, void *a1_in, s32 a2);

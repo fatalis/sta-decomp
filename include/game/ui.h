@@ -42,13 +42,6 @@ typedef struct {
     s32 o2;
 } Word3B;
 
-/* What SaveSys_GetSlotCount reports for each file on the card (0 none, 1 present,
-   2 damaged): four files ahead of the eight save slots (sys[3] is checked with them). */
-typedef struct {
-    s32 sys[4];
-    s32 slots[8];
-} CardFiles;
-
 typedef union {
     u32 w;
     s8 b[4];
