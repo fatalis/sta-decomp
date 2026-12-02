@@ -30,7 +30,7 @@ MdlInst **Mdl_CreateInstance(MdlPool *mp, MdlRes **res_handle, s32 first_mesh, s
         bone_count = count;
     }
     FlushCache(0);
-    size = (bone_count * 0x140 + 0x200) * 2 + 0x40;
+    size = (bone_count * (s32)sizeof(MdlBone) + (s32)sizeof(MdlFrame)) * 2 + sizeof(MdlInst);
     handle = Pool_Alloc(mp->pool, size);
     entry = handle;
     if (handle == NULL) {
@@ -59,7 +59,7 @@ MdlInst **Mdl_CreateInstance(MdlPool *mp, MdlRes **res_handle, s32 first_mesh, s
     res->ref_count++;
     if (count == -1) {
         for (i = 0; i < 2; i++) {
-            frame = (MdlFrame *)((s32)inst->data + (u32)i * (bone_count * 0x140 + 0x200));
+            frame = (MdlFrame *)((s32)inst->data + (u32)i * (bone_count * (s32)sizeof(MdlBone) + (s32)sizeof(MdlFrame)));
             base = res->file->addr;
             meshes = res->meshes;
             sceVu0CopyMatrix(&frame->bones[0].base, &mdl_mtx_identity);

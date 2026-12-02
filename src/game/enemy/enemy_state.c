@@ -100,9 +100,9 @@ void Enemy_Kill(Actor *actor, s32 cause) {
 f32 *Enemy_GetBoneMatrix(Actor *actor, u8 idx) {
     MdlInst *inst = *actor->body->inst;
     MdlFrame *cur =
-            (MdlFrame *)((s32)inst->data + gs_dbuff_index * (inst->bone_count * 0x140 + 0x200));
+            MDL_FRAME(inst, gs_dbuff_index);
     MdlFrame *other =
-            (MdlFrame *)((s32)inst->data + !gs_dbuff_index * (inst->bone_count * 0x140 + 0x200));
+            MDL_FRAME(inst, !gs_dbuff_index);
 
     return &other->bones[(cur->bones + 1)[actor->part_defs[idx]->bone].parent].m.m[3].x;
 }
@@ -219,9 +219,8 @@ void Enemy_BreakPart(Actor *actor, u8 hit_part, s32 flag) {
     } else {
         inst = *actor->body->inst;
         cur_frame =
-                (MdlFrame *)((s32)inst->data + gs_dbuff_index * (inst->bone_count * 0x140 + 0x200));
-        other_frame = (MdlFrame *)((s32)inst->data +
-                                   !gs_dbuff_index * (inst->bone_count * 0x140 + 0x200));
+                MDL_FRAME(inst, gs_dbuff_index);
+        other_frame = MDL_FRAME(inst, !gs_dbuff_index);
         Hud_AddSplatter(
                 &other_frame->bones[(cur_frame->bones + 1)[(*part_def_ref)->bone].parent].m.m[3].x,
                 actor->enemy.splatter_kind);

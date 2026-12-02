@@ -902,7 +902,7 @@ void Enemy_Spawn(Actor **handle) {
         }
     }
     inst = body->inst[0];
-    frame = (MdlFrame *)(gs_dbuff_index * (inst->bone_count * 0x140 + 0x200) + (s32)inst->data);
+    frame = MDL_FRAME(inst, gs_dbuff_index);
     Mdl_UpdateBoneMatricesCur(inst, &mtx_identity);
     sceVu0CopyVector(&body_bone_pos, &frame->bones[body->body_bone + 1].m.m[3]);
     sceVu0CopyVector(&base_bone_pos, &frame->bones[body->base_bone + 1].m.m[3]);

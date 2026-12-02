@@ -49,8 +49,7 @@ s32 Coll_RayVsModel(
     groups = (MdlHitGroup *)(header + model->motion_count * 8);
     groups = (MdlHitGroup *)((u8 *)groups + model->track_count * 4);
     file = model->file->addr;
-    frame = (MdlFrame *)((s32)inst->data +
-                         gs_dbuff_index * (inst->bone_count * sizeof(MdlBone) + sizeof(MdlFrame)));
+    frame = MDL_FRAME(inst, gs_dbuff_index);
     if (model->hitg_count == 0) {
         return 0;
     }

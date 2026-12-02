@@ -21,7 +21,7 @@ void Attack_PlaySe(
     MdlFrame *frame;
 
     volume = &params[ev->param].f + ev->offset;
-    frame = (MdlFrame *)(gs_dbuff_index * (inst->bone_count * 0x140 + 0x200) + (s32)inst->data);
+    frame = MDL_FRAME(inst, gs_dbuff_index);
     sceVu0CopyVector(&pos, &frame->bones[bone + 1].m.m[3]);
     Snd_PlaySeAt(ev->id, (s32)*volume, &pos);
 }
@@ -42,7 +42,7 @@ s8 *Attack_SpawnSfx(MdlInst *inst, MdlRes **list, s32 motion, f32 t, u8 bone, Md
     EnemyType *type;
     s32 type_id;
 
-    frame = (MdlFrame *)((s32)inst->data + gs_dbuff_index * (inst->bone_count * 0x140 + 0x200));
+    frame = MDL_FRAME(inst, gs_dbuff_index);
     param = &params[ev->param];
     xform = &param[ev->offset].f;
     id = param[0].i;

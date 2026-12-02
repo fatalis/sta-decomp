@@ -2,7 +2,7 @@
 #include "game/gfx.h"
 
 static inline s32 Enemy_FrameStrideInline(MdlInst *inst) {
-    return inst->bone_count * 0x140 + 0x200;
+    return MDL_FRAME_SIZE(inst->bone_count);
 }
 
 static inline MdlBoneFlags *Enemy_BoneFlagsInline(u8 *frame, s32 idx) {
