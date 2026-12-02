@@ -8,11 +8,11 @@
 #include "game/map.h"
 
 s32 Actor_IsFlag1Clear(FxInstance *, Actor *, ActorPart *, ActorPartDef *);
-s32 Attack_TestActor(FxParticle *o, Actor *a, CollSegment *ray, AttackHit *out);
-u64 Attack_GetFlagB2(Actor *arg0);
-s32 Attack_IsActive(Actor *o);
-s32 Attack_IsNull(u16 *arg0);
-u8 Attack_GetHitMask(FxParticle *o);
+static s32 Attack_TestActor(FxParticle *o, Actor *a, CollSegment *ray, AttackHit *out);
+static u64 Attack_GetFlagB2(Actor *arg0);
+static s32 Attack_IsActive(Actor *o);
+static s32 Attack_IsNull(u16 *arg0);
+static u8 Attack_GetHitMask(FxParticle *o);
 
 static inline FxEmitter *ent(FxInstance **t, u16 *i) {
     return (*t)->emitters[*i];
@@ -160,7 +160,7 @@ s32 Attack_TraceProjectile(FxParticle *o, f32 unused1) {
     return ret;
 }
 
-s32 Attack_TestActor(FxParticle *o, Actor *a, CollSegment *ray, AttackHit *out) {
+static s32 Attack_TestActor(FxParticle *o, Actor *a, CollSegment *ray, AttackHit *out) {
     s32 ret;
     s32 i;
     f32 best;
@@ -199,15 +199,15 @@ s32 Attack_TestActor(FxParticle *o, Actor *a, CollSegment *ray, AttackHit *out) 
     return ret;
 }
 
-u64 Attack_GetFlagB2(Actor *arg0) {
+static u64 Attack_GetFlagB2(Actor *arg0) {
     return arg0->def->move.unk_1D.b2;
 }
 
-s32 Attack_IsActive(Actor *o) {
+static s32 Attack_IsActive(Actor *o) {
     return o->id != 0 && !o->def->move.unk_1D.b2;
 }
 
-s32 Attack_IsNull(u16 *arg0) {
+static s32 Attack_IsNull(u16 *arg0) {
     return *arg0 == 0;
 }
 
@@ -232,7 +232,7 @@ static inline u8 bits(FxHitRule *e) {
     return m;
 }
 
-u8 Attack_GetHitMask(FxParticle *o) {
+static u8 Attack_GetHitMask(FxParticle *o) {
     u8 r;
     s32 i;
     FxEmitter *t;

@@ -14,7 +14,7 @@
 extern u64 gs_packet_bss_002F1140[], gs_packet_bss_002F1148[], gs_packet_bss_002F1150[],
         gs_packet_bss_002F1158[];
 
-void Gfx_BuildViewMatrices(void);
+static void Gfx_BuildViewMatrices(void);
 
 GsPacket gs_packet_002F1940;
 Mtx game_main_bss_002F1900;
@@ -677,7 +677,7 @@ static inline void removeProjectionScaleAndOffset(Mtx *projection) {
     projection->m[2].y = 0.0f;
 }
 
-void Gfx_BuildViewMatrices(void) {
+static void Gfx_BuildViewMatrices(void) {
     Mtx projection;
     Mtx clipProjection;
     Mtx view;

@@ -48,30 +48,30 @@ extern f32 player_bss_004B4D08[];
 extern f32 player_bss_004B4D0C[];
 
 void Inventory_ChangeCount(s32 id, s32 n, s32 durability);
-void Player_UpdateEquipSounds(Actor *a0);
-s32 Player_UpdateHeldItem(Actor *a0);
-void Player_UpdatePickup(Actor *a, PlayerInput *p);
-void Player_HandleAction(Actor *a, PlayerInput *e);
-s32 Player_CheckFrontWall(void);
-s32 Player_CheckLedge(void);
-void Player_UpdateInput(Actor *arg0, PlayerInput *arg1);
-void Player_HandleAttackInput(Actor *a0, PlayerInput *a1);
-void Player_HandleMagicInput(Actor *a, PlayerInput *pad);
-void Player_HandleWeaponSwitch(Actor *arg0, PlayerInput *arg1);
-void Player_ReadStick(Actor *arg0, PlayerInput *in);
-void Player_UpdateWalk(Actor *a, PlayerInput *in);
-void Player_UpdateTurn(Actor *arg0, PlayerInput *a);
-void Player_UpdateFall(Actor *a, PlayerInput *in, f32 dt);
-void Player_UpdateSlide(Actor *a, PlayerInput *in, f32 dt);
-void Player_MapControls(Actor *a, PlayerInput *o);
-void Player_UpdateAttackState(Actor *a);
-void Player_UpdateMagicState(Actor *a);
-void Player_UpdateSwitchState(Actor *a);
-void Player_StartAttackMotion(u8 a0);
-void Player_StartMagicMotion(u8 a0);
-void Player_StartSwitchMotion(u8 a0);
-void Player_SetArmMotion(f32 t, f32 b, u16 idx, s32 flags, f32 c);
-void Camera_LookAt(Vec *dir, f32 t);
+static void Player_UpdateEquipSounds(Actor *a0);
+static s32 Player_UpdateHeldItem(Actor *a0);
+static void Player_UpdatePickup(Actor *a, PlayerInput *p);
+static void Player_HandleAction(Actor *a, PlayerInput *e);
+static s32 Player_CheckFrontWall(void);
+static s32 Player_CheckLedge(void);
+static void Player_UpdateInput(Actor *arg0, PlayerInput *arg1);
+static void Player_HandleAttackInput(Actor *a0, PlayerInput *a1);
+static void Player_HandleMagicInput(Actor *a, PlayerInput *pad);
+static void Player_HandleWeaponSwitch(Actor *arg0, PlayerInput *arg1);
+static void Player_ReadStick(Actor *arg0, PlayerInput *in);
+static void Player_UpdateWalk(Actor *a, PlayerInput *in);
+static void Player_UpdateTurn(Actor *arg0, PlayerInput *a);
+static void Player_UpdateFall(Actor *a, PlayerInput *in, f32 dt);
+static void Player_UpdateSlide(Actor *a, PlayerInput *in, f32 dt);
+static void Player_MapControls(Actor *a, PlayerInput *o);
+static void Player_UpdateAttackState(Actor *a);
+static void Player_UpdateMagicState(Actor *a);
+static void Player_UpdateSwitchState(Actor *a);
+static void Player_StartAttackMotion(u8 a0);
+static void Player_StartMagicMotion(u8 a0);
+static void Player_StartSwitchMotion(u8 a0);
+static void Player_SetArmMotion(f32 t, f32 b, u16 idx, s32 flags, f32 c);
+static void Camera_LookAt(Vec *dir, f32 t);
 u8 Enemy_GetAttachMatrix(Actor *, ActorCtl *, Mtx *);
 s32 Item_GetType(s32);
 Obj3D *ItemObj_Spawn(s32);
@@ -978,7 +978,7 @@ void PlayerProc_Update(Actor *a0, f32 dt) {
     }
 }
 
-void Player_UpdateEquipSounds(Actor *a0) {
+static void Player_UpdateEquipSounds(Actor *a0) {
     ActorCtl *s = &a0->body->ctl;
     Obj3D *o;
     Obj3D *p;
@@ -1059,7 +1059,7 @@ static inline void reset_Player_UpdateEquipSounds(void) {
     }
 }
 
-s32 Player_UpdateHeldItem(Actor *a0) {
+static s32 Player_UpdateHeldItem(Actor *a0) {
     ActorCtl *s = &a0->body->ctl;
     s32 n;
     s16 m;
@@ -1282,7 +1282,7 @@ void Player_BlendHandMatrix(f32 (*out)[4], s32 a1, s32 a2, s32 flag, f32 t) {
     }
 }
 
-void Player_UpdatePickup(Actor *a, PlayerInput *p) {
+static void Player_UpdatePickup(Actor *a, PlayerInput *p) {
     ActorCtl *s = &a->body->ctl;
     Obj3D *o = s->unk_414;
     u8 n;
@@ -1412,7 +1412,7 @@ static inline s32 fb(void) {
     return v;
 }
 
-void Player_HandleAction(Actor *a, PlayerInput *e) {
+static void Player_HandleAction(Actor *a, PlayerInput *e) {
     s32 fl = e->pressed;
     ActorCtl *s = &a->body->ctl;
     ActorCtl *p;
@@ -1467,7 +1467,7 @@ void Player_HandleAction(Actor *a, PlayerInput *e) {
     }
 }
 
-s32 Player_CheckFrontWall(void) {
+static s32 Player_CheckFrontWall(void) {
     CollHit res;
     CollSegment ray;
     f32 a[4];
@@ -1514,7 +1514,7 @@ s32 Player_CheckFrontWall(void) {
     return 0;
 }
 
-s32 Player_CheckLedge(void) {
+static s32 Player_CheckLedge(void) {
     MapObjArea ***q;
     ActorCtl *p;
     s32 i;
@@ -1568,7 +1568,7 @@ s32 Player_CheckLedge(void) {
     return 0;
 }
 
-void Player_UpdateInput(Actor *arg0, PlayerInput *arg1) {
+static void Player_UpdateInput(Actor *arg0, PlayerInput *arg1) {
     ActorBody *t;
     ActorCtl *s;
     Obj3D *v;
@@ -1605,7 +1605,7 @@ go: {
     }
 }
 
-void Player_HandleAttackInput(Actor *a0, PlayerInput *a1) {
+static void Player_HandleAttackInput(Actor *a0, PlayerInput *a1) {
     ActorCtl *s3;
     u32 m1;
     ItemDefinition *t;
@@ -1729,7 +1729,7 @@ void Player_HandleAttackInput(Actor *a0, PlayerInput *a1) {
     }
 }
 
-void Player_HandleMagicInput(Actor *a, PlayerInput *pad) {
+static void Player_HandleMagicInput(Actor *a, PlayerInput *pad) {
     ActorCtl *s;
     u32 mask;
     ActorCtl *t;
@@ -1802,7 +1802,7 @@ static inline ActorCtl *getsub_Player_DrawWeapon(void) {
     return &o->body->ctl;
 }
 
-void Player_HandleWeaponSwitch(Actor *arg0, PlayerInput *arg1) {
+static void Player_HandleWeaponSwitch(Actor *arg0, PlayerInput *arg1) {
     ActorBody *h = arg0->body;
     ActorCtl *s = &h->ctl;
     u8 k = 0;
@@ -1924,7 +1924,7 @@ static inline f32 spd(ActorCtl *a) {
     return 0.06981317f * k;
 }
 
-void Player_ReadStick(Actor *arg0, PlayerInput *in) {
+static void Player_ReadStick(Actor *arg0, PlayerInput *in) {
     f32 mag;
     f32 acc;
     ActorCtl *a;
@@ -2010,7 +2010,7 @@ void Player_UpdateHeadBob(Actor *a) {
     }
 }
 
-void Player_UpdateWalk(Actor *a, PlayerInput *in) {
+static void Player_UpdateWalk(Actor *a, PlayerInput *in) {
     Vec v90;
     Vec v80;
     Vec v70;
@@ -2128,7 +2128,7 @@ static inline f32 mu(f32 a, f32 b) {
     return a * b;
 }
 
-void Player_UpdateTurn(Actor *arg0, PlayerInput *a) {
+static void Player_UpdateTurn(Actor *arg0, PlayerInput *a) {
     Vec t0;
     Vec t1;
     Vec t2;
@@ -2197,7 +2197,7 @@ void Player_UpdateTurn(Actor *arg0, PlayerInput *a) {
     s->d4 = 0;
 }
 
-void Player_UpdateFall(Actor *a, PlayerInput *in, f32 dt) {
+static void Player_UpdateFall(Actor *a, PlayerInput *in, f32 dt) {
     ActorCtl *p;
     Vec t0;
     Vec t1;
@@ -2266,7 +2266,7 @@ void Player_UpdateFall(Actor *a, PlayerInput *in, f32 dt) {
     p->g7 = 0;
 }
 
-void Player_UpdateSlide(Actor *a, PlayerInput *in, f32 dt) {
+static void Player_UpdateSlide(Actor *a, PlayerInput *in, f32 dt) {
     Vec c;
     Vec n;
     Vec t0;
@@ -2384,7 +2384,7 @@ void Player_UpdateSlide(Actor *a, PlayerInput *in, f32 dt) {
     p->g7 = 0;
 }
 
-void Player_MapControls(Actor *a, PlayerInput *o) {
+static void Player_MapControls(Actor *a, PlayerInput *o) {
     ActorCtl *s;
     u8 r;
     u16 bt;
@@ -2820,7 +2820,7 @@ void Player_UpdateArmBones(Actor *a0) {
     }
 }
 
-void Player_UpdateAttackState(Actor *a) {
+static void Player_UpdateAttackState(Actor *a) {
     ActorCtl *p = Player_GetCtl();
 
     if (p == NULL) {
@@ -2896,7 +2896,7 @@ void Player_UpdateAttackState(Actor *a) {
     }
 }
 
-void Player_UpdateMagicState(Actor *a) {
+static void Player_UpdateMagicState(Actor *a) {
     ActorCtl *s = Player_GetCtl();
 
     if (s != NULL) {
@@ -2949,7 +2949,7 @@ void Player_UpdateMagicState(Actor *a) {
     }
 }
 
-void Player_UpdateSwitchState(Actor *a) {
+static void Player_UpdateSwitchState(Actor *a) {
     ActorBody *t;
     ActorCtl *s;
 
@@ -2988,7 +2988,7 @@ void Player_UpdateSwitchState(Actor *a) {
 
 #define SEL(p) (((p)->status->flags.b & 1) ? (p)->unk_3C4 : (p)->unk_3C0)
 
-void Player_StartAttackMotion(u8 a0) {
+static void Player_StartAttackMotion(u8 a0) {
     ActorCtl *p;
     u16 base;
     s32 k;
@@ -3099,7 +3099,7 @@ void Player_StartAttackMotion(u8 a0) {
 
 #define SEL(p) (((p)->status->flags.b & 1) ? (p)->unk_3C4 : (p)->unk_3C0)
 
-void Player_StartMagicMotion(u8 a0) {
+static void Player_StartMagicMotion(u8 a0) {
     ActorCtl *p;
     f32 g;
     f32 f;
@@ -3185,7 +3185,7 @@ void Player_StartMagicMotion(u8 a0) {
     }
 }
 
-void Player_StartSwitchMotion(u8 a0) {
+static void Player_StartSwitchMotion(u8 a0) {
     ActorCtl *p;
     s32 k;
     f32 f;
@@ -3264,7 +3264,7 @@ void Player_StartSwitchMotion(u8 a0) {
     }
 }
 
-void Player_SetArmMotion(f32 t, f32 b, u16 idx, s32 flags, f32 c) {
+static void Player_SetArmMotion(f32 t, f32 b, u16 idx, s32 flags, f32 c) {
     MdlRes **h;
     ActorCtl *s;
     ActorMotionBits *q;
@@ -3883,7 +3883,7 @@ void Player_AddStatus(s32 a, u32 b, s32 c) {
              ((PI + *(volatile f32 *)&(x)) < 0.0f ? TWO_PI : 0.0f)) - \
             PI)
 
-void Camera_LookAt(Vec *dir, f32 t) {
+static void Camera_LookAt(Vec *dir, f32 t) {
     Vec v;
     ActorCtl *p;
     ActorCtl *q;

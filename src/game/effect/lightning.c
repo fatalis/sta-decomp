@@ -8,7 +8,7 @@
 /* .bss, from the top down (CodeWarrior writes it in reverse) */
 Vec D_0033E500[0x100];
 
-void Lightning_ResetPoints(void);
+static void Lightning_ResetPoints(void);
 
 void Lightning_InitAll(void) {
     s32 j, i;
@@ -100,7 +100,7 @@ void Lightning_BuildStrip(FxStrip *P, u32 *out, Vec *L, Vec *dir, Vec *c) {
     body(P, &out, L, dir, c);
 }
 
-void Lightning_ResetPoints(void) {
+static void Lightning_ResetPoints(void) {
     s16 i;
     Vec *p;
     s16 j;

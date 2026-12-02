@@ -8,7 +8,7 @@
 #include "game/model.h"
 #include "game/texture.h"
 
-void Sfx_LoadSystemStam(void);
+static void Sfx_LoadSystemStam(void);
 
 s8 Sfx_BuildNodeTree(s8 *base, StamChunk *n, s8 idx, FxNode *tbl) {
     StamChunk *c = (StamChunk *)((s8 *)n + n->child_offset);
@@ -87,7 +87,7 @@ s32 Sfx_InitSystem(void *mem, s32 size, s32 file) {
     return 1;
 }
 
-void Sfx_LoadSystemStam(void) {
+static void Sfx_LoadSystemStam(void) {
     StamChunk *b;
     StamChunk *p;
     u32 i;

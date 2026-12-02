@@ -34,8 +34,8 @@ const f32 D_001FD950[0x4] = { 0.3f, 0.4f, 0.3f, 0.3f };
 
 extern s32 enemy_list_data_001F33A0[0x100];
 
-void Enemy_InitBody(Actor *a0);
-void Enemy_SetVisible(Actor *arg0, s32 arg1, s32 arg2);
+static void Enemy_InitBody(Actor *a0);
+static void Enemy_SetVisible(Actor *arg0, s32 arg1, s32 arg2);
 
 /* .bss */
 ActorList enemy_list_bss_004A4570;
@@ -720,7 +720,7 @@ void Enemy_Respawn(Actor *arg0) {
     }
 }
 
-void Enemy_InitBody(Actor *a0) {
+static void Enemy_InitBody(Actor *a0) {
     ActorBody *b;
     u32 i;
     ActorPartDef *e;
@@ -769,7 +769,7 @@ void Enemy_SetPartModel(Actor *o, MapObjArea **b, u16 i) {
     o->unk_4AE = e->part_model;
 }
 
-void Enemy_SetVisible(Actor *arg0, s32 arg1, s32 arg2) {
+static void Enemy_SetVisible(Actor *arg0, s32 arg1, s32 arg2) {
     ActorBody *u;
     ActorDef *t;
     ActorPart *s;

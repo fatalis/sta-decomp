@@ -99,18 +99,19 @@ extern const s8 texture_find_rodata_001FB901[];
 extern const s8 texture_find_rodata_001FB902[];
 extern const s8 texture_find_rodata_001FB903[];
 
-void Mdl_Animate(void *out, MdlInst *obj, u8 start, u8 count, u16 id, f32 t);
+static void Mdl_Animate(void *out, MdlInst *obj, u8 start, u8 count, u16 id, f32 t);
 static void Mdl_DecodeVerts(V3 *out, u32 n, s32 mode, MotKeyH *h, u16 *idx, void *tbl);
-void Mdl_EmitStripD(MdlMeshHeader *o, MdlInst *a1, MdlFrame *bb, s32 idx, MdlDrawMode c0);
-void Mdl_EmitStrip(MdlMeshHeader *a0, MdlInst *a1, MdlFrame *a2, MdlDrawMode a3);
-void Mdl_EmitMeshVu1(MdlMeshHeader *h, MdlBoundedBatch *arr, u8 *verts, u32 n, MdlBone *mtx,
+static void Mdl_EmitStripD(MdlMeshHeader *o, MdlInst *a1, MdlFrame *bb, s32 idx, MdlDrawMode c0);
+static void Mdl_EmitStrip(MdlMeshHeader *a0, MdlInst *a1, MdlFrame *a2, MdlDrawMode a3);
+static void Mdl_EmitMeshVu1(MdlMeshHeader *h, MdlBoundedBatch *arr, u8 *verts, u32 n, MdlBone *mtx,
         s32 mode, s32 off, u8 *tex, s32 a8, s32 a9, MdlDrawFlags f);
-void Mdl_EmitMeshVu1B(
+static void Mdl_EmitMeshVu1B(
         MdlMeshHeader *pp, s8 *a1, Vec *fp, u32 n, MdlBone *mt, s32 mode, s32 off, MdlDrawFlags f);
-void Mdl_EmitPolys(MdlMeshHeader *a0, MdlBatch *a1, u8 *a2, u32 cnt, s32 off, MdlDrawFlags f);
-void Mdl_SetBlendMode(MdlDrawMode a);
-void Mdl_BindTexture(MdlRes *a0, MdlInst *a1, MdlMaterial *a2, s32 a3, MdlDrawFlags *f);
-s32 Mdl_Relocate(StamChunk *c, MdlRes *o);
+static void Mdl_EmitPolys(
+        MdlMeshHeader *a0, MdlBatch *a1, u8 *a2, u32 cnt, s32 off, MdlDrawFlags f);
+static void Mdl_SetBlendMode(MdlDrawMode a);
+static void Mdl_BindTexture(MdlRes *a0, MdlInst *a1, MdlMaterial *a2, s32 a3, MdlDrawFlags *f);
+static s32 Mdl_Relocate(StamChunk *c, MdlRes *o);
 f32 __rsqrt(f32, f32);
 
 /* .bss */
@@ -1197,7 +1198,7 @@ void Mdl_DrawMeshesD(MdlRes *o, MdlInst *p, MdlFrame *a2, s32 idx, MdlDrawMode u
 
 /* q.w[1] and q.w[3] are written through pointer locals taken at their first
  * use; that is what gives retail its saved-register order (p, w1, w3). */
-void Mdl_EmitStripD(MdlMeshHeader *o, MdlInst *a1, MdlFrame *bb, s32 idx, MdlDrawMode c0) {
+static void Mdl_EmitStripD(MdlMeshHeader *o, MdlInst *a1, MdlFrame *bb, s32 idx, MdlDrawMode c0) {
     Qword *p;
     u32 *w1;
     u32 *w3;
@@ -1258,7 +1259,7 @@ void Mdl_EmitStripD(MdlMeshHeader *o, MdlInst *a1, MdlFrame *bb, s32 idx, MdlDra
 
 /* model_emit */
 
-void Mdl_EmitStrip(MdlMeshHeader *a0, MdlInst *a1, MdlFrame *a2, MdlDrawMode a3) {
+static void Mdl_EmitStrip(MdlMeshHeader *a0, MdlInst *a1, MdlFrame *a2, MdlDrawMode a3) {
     Qword q;
     Qword r;
     MdlDrawMode s;
@@ -1331,7 +1332,7 @@ void Mdl_EmitStrip(MdlMeshHeader *a0, MdlInst *a1, MdlFrame *a2, MdlDrawMode a3)
     GsPkt_Commit();
 }
 
-void Mdl_EmitMeshVu1(MdlMeshHeader *h, MdlBoundedBatch *arr, u8 *verts, u32 n, MdlBone *mtx,
+static void Mdl_EmitMeshVu1(MdlMeshHeader *h, MdlBoundedBatch *arr, u8 *verts, u32 n, MdlBone *mtx,
         s32 mode, s32 off, u8 *tex, s32 a8, s32 a9, MdlDrawFlags f) {
     MdlBatch *e;
     s32 m;
@@ -1422,7 +1423,7 @@ void Mdl_EmitMeshVu1(MdlMeshHeader *h, MdlBoundedBatch *arr, u8 *verts, u32 n, M
     }
 }
 
-void Mdl_EmitMeshVu1B(
+static void Mdl_EmitMeshVu1B(
         MdlMeshHeader *pp, s8 *a1, Vec *fp, u32 n, MdlBone *mt, s32 mode, s32 off, MdlDrawFlags f) {
     Qword tag;
     Vec v;
@@ -1514,7 +1515,8 @@ void Mdl_EmitMeshVu1B(
     }
 }
 
-void Mdl_EmitPolys(MdlMeshHeader *a0, MdlBatch *a1, u8 *a2, u32 cnt, s32 off, MdlDrawFlags f) {
+static void Mdl_EmitPolys(
+        MdlMeshHeader *a0, MdlBatch *a1, u8 *a2, u32 cnt, s32 off, MdlDrawFlags f) {
     MdlBatch *e;
     u32 i;
     u8 *ad;
@@ -1579,7 +1581,7 @@ void Mdl_EmitPolys(MdlMeshHeader *a0, MdlBatch *a1, u8 *a2, u32 cnt, s32 off, Md
     }
 }
 
-void Mdl_SetBlendMode(MdlDrawMode a) {
+static void Mdl_SetBlendMode(MdlDrawMode a) {
     switch ((a.no_depth_test ? 2 : 0) | (a.no_depth_write ? 1 : 0)) {
     case 0:
         GsPkt_BeginAD();
@@ -1613,7 +1615,7 @@ void Mdl_SetTextures(MdlRes *res, MemPoolBlock *textures, s32 owned) {
     res->b3 = owned;
 }
 
-void Mdl_BindTexture(MdlRes *a0, MdlInst *a1, MdlMaterial *a2, s32 a3, MdlDrawFlags *f) {
+static void Mdl_BindTexture(MdlRes *a0, MdlInst *a1, MdlMaterial *a2, s32 a3, MdlDrawFlags *f) {
     Qword tag1;
     Vec p;
     Qword tag2;
@@ -1943,7 +1945,7 @@ void Mdl_Free(MdlPool *mp, MdlRes **a1) {
     }
 }
 
-s32 Mdl_Relocate(StamChunk *c, MdlRes *o) {
+static s32 Mdl_Relocate(StamChunk *c, MdlRes *o) {
     u16 *q;
     u32 j;
     StamChunk *sub;
@@ -2464,7 +2466,7 @@ static inline void Key_Hermite(Vec *d, Vec *p0, Vec *p1, Vec *t0, Vec *t1, f32 u
  * nothing hoisted or strength-reduced) though the loops inside it are optimised: once
  * CodeWarrior has deleted an empty loop, the loop around it is out of the later loop passes.
  * The empty loop is the one over the track's events at the end. */
-void Mdl_Animate(void *out, MdlInst *obj, u8 start, u8 count, u16 id, f32 t) {
+static void Mdl_Animate(void *out, MdlInst *obj, u8 start, u8 count, u16 id, f32 t) {
     MotKey key[2];
     Vec pos;
     Vec rot;

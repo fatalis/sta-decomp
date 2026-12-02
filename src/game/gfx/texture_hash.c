@@ -19,7 +19,7 @@ const s8 texture_hash_rodata_001FB910[0x10] = "TXMI";
 
 extern const s8 D_001FB913[];
 
-Texture *Tex_Lookup(u64 key, MemPoolBlock *file, s32 off);
+static Texture *Tex_Lookup(u64 key, MemPoolBlock *file, s32 off);
 
 Texture *Tex_Find(u64 hash, MemPoolBlock *file) {
     Texture *p = Tex_Lookup(hash, file, -1);
@@ -103,7 +103,7 @@ static inline Texture *unlink(s16 idx) {
     return n;
 }
 
-Texture *Tex_Lookup(u64 key, MemPoolBlock *file, s32 off) {
+static Texture *Tex_Lookup(u64 key, MemPoolBlock *file, s32 off) {
     TtixEntry *e;
     TtixTable *t;
     u32 i;

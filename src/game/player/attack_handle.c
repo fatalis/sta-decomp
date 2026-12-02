@@ -8,7 +8,7 @@
 #include "game/sound.h"
 #include "game/player.h"
 
-void Attack_ApplyHit(FxParticle *a0, FxEvent *a1, Actor *a2, CollHit *a3, s32 t0, u8 t1);
+static void Attack_ApplyHit(FxParticle *a0, FxEvent *a1, Actor *a2, CollHit *a3, s32 t0, u8 t1);
 void Combat_ProcessHitWrap(s32, void *, Actor *, s32);
 
 void Attack_HandleSfxEvent(
@@ -73,7 +73,7 @@ void Attack_HandleSfxEvent(
     }
 }
 
-void Attack_ApplyHit(FxParticle *a0, FxEvent *a1, Actor *a2, CollHit *a3, s32 t0, u8 t1) {
+static void Attack_ApplyHit(FxParticle *a0, FxEvent *a1, Actor *a2, CollHit *a3, s32 t0, u8 t1) {
     EnemyType *s;
     Attack *p;
     FxInstance *o;

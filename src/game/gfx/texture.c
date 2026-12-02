@@ -34,7 +34,7 @@ typedef struct {
     u8 pad_18[8];
 } TexSize;
 
-void Tex_CalcVramSize(GsTexture0 t0, GsTexture1 t1);
+static void Tex_CalcVramSize(GsTexture0 t0, GsTexture1 t1);
 void Vram_FreeBlock(); /* old-style: Vram_AllocBlock passes an int as is */
 s16 Vram_AllocBlock(s32);
 
@@ -279,7 +279,7 @@ void Tex_SetTex0(Texture *tex, TtixTable *tbl, TtixEntry *e) {
     }
 }
 
-void Tex_CalcVramSize(GsTexture0 t0, GsTexture1 t1) {
+static void Tex_CalcVramSize(GsTexture0 t0, GsTexture1 t1) {
     u32 s;
     u32 n;
 

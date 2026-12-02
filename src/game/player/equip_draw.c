@@ -20,10 +20,10 @@ extern s32 equip_draw_bss_004A28C4[];
 extern s32 equip_draw_bss_004A28C8[];
 extern f32 equip_draw_bss_004A28CC[];
 
-void Equip_DrawStatus(MenuEvent *o, f32 f);
-void Equip_Update(MenuEvent *a0);
-void Equip_BuildList(s32 arg0);
-void EquipProc_Pos(s32 i, UiAnimDraw *a, UiAnimList *b);
+static void Equip_DrawStatus(MenuEvent *o, f32 f);
+static void Equip_Update(MenuEvent *a0);
+static void Equip_BuildList(s32 arg0);
+static void EquipProc_Pos(s32 i, UiAnimDraw *a, UiAnimList *b);
 
 FW equip_draw_bss_004A28D0[0x10 / sizeof(FW)];
 s32 equip_draw_bss_004A28C0[0x4];
@@ -54,7 +54,7 @@ void Equip_Draw(MenuEvent *ev) {
     }
 }
 
-void Equip_DrawStatus(MenuEvent *o, f32 f) {
+static void Equip_DrawStatus(MenuEvent *o, f32 f) {
     s32 eC;
     s32 e8;
     s32 e4;
@@ -246,7 +246,7 @@ static inline void toggle(MenuEvent *a0, s32 v) {
     Snd_PlaySe(0x67, a0->se_volume);
 }
 
-void Equip_Update(MenuEvent *a0) {
+static void Equip_Update(MenuEvent *a0) {
     s32 cur;
     s32 id;
     s32 flags;
@@ -357,7 +357,7 @@ void Equip_SelectBest(s32 arg0) {
     Ui_SetOffsetA((s32)D_004A18C0, 0);
 }
 
-void Equip_BuildList(s32 arg0) {
+static void Equip_BuildList(s32 arg0) {
     s32 i;
     ItemDefinition *base;
     InventoryEntry *p;
@@ -469,7 +469,7 @@ void Player_CalcStats(u16 *a0, u16 *a1, s32 *a2, s32 *a3, s32 *t0, s32 t1, s32 t
     *t0 = Stats_CalcMaxMp(a0);
 }
 
-void EquipProc_Pos(s32 i, UiAnimDraw *a, UiAnimList *b) {
+static void EquipProc_Pos(s32 i, UiAnimDraw *a, UiAnimList *b) {
     UiAnim *t;
 
     UiAnim_Get(equip_draw_sdata_00201D48, &t);

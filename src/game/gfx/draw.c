@@ -29,7 +29,7 @@ typedef struct {
     s32 pad;
 } DrawLine;
 
-void Draw_Prim(DrawTri *t);
+static void Draw_Prim(DrawTri *t);
 
 void Draw_Rect(s32 a0, s32 a1, s32 a2, s32 a3, s32 col) {
     DrawTri p;
@@ -117,7 +117,7 @@ void Draw_Sprite(SpriteRect *s) {
     Draw_Prim(&p);
 }
 
-void Draw_Prim(DrawTri *t) {
+static void Draw_Prim(DrawTri *t) {
     Qword q;
     Qword *p;
     u32 fl;

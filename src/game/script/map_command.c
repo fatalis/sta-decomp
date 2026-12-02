@@ -21,8 +21,8 @@
 
 typedef void (*Fn)(ScriptCmd *);
 
-s32 Event_IsPlayerFacing(Actor *a0, f32 *a1, f32 *a2);
-s32 MapCmd_SetObjectTexture(s32 arg0, s32 id, s32 v);
+static s32 Event_IsPlayerFacing(Actor *a0, f32 *a1, f32 *a2);
+static s32 MapCmd_SetObjectTexture(s32 arg0, s32 id, s32 v);
 void Inventory_ChangeCount(s32 id, s32 n, s32 durability);
 
 s32 map_command_sbss_00202038;
@@ -189,7 +189,7 @@ s32 Event_CheckTrigger(MapObjMsg *q) {
     return r != -1;
 }
 
-s32 Event_IsPlayerFacing(Actor *a0, f32 *a1, f32 *a2) {
+static s32 Event_IsPlayerFacing(Actor *a0, f32 *a1, f32 *a2) {
     f32 bc;
     f32 b8;
     Vec va0;
@@ -1981,7 +1981,7 @@ void MapCmd_PlayBgm(ScriptCmd *arg0) {
 
 /* MapCmd_SetObjectTexture__ */
 
-s32 MapCmd_SetObjectTexture(s32 arg0, s32 id, s32 v) {
+static s32 MapCmd_SetObjectTexture(s32 arg0, s32 id, s32 v) {
     MapObjArea *o = MapObj_Find(arg0);
     MapPart *p;
     MapPartState *q;

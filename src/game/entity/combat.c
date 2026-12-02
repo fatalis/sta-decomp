@@ -18,7 +18,7 @@ typedef struct {
 Ids combat_sdata_00201C40 = { 0x6400, 0x6400, 0x6400, 0x6400 };
 u8 combat_sdata_00201C48 = 1;
 
-u8 Enemy_EvalAttackRange(Actor *a, f32 *pl, f32 *pc, f32 *py);
+static u8 Enemy_EvalAttackRange(Actor *a, f32 *pl, f32 *pc, f32 *py);
 void Enemy_Kill(Actor *, u8);
 u8 Ent_GetTypeByte(u16 *);
 void Enemy_Set5B3b7(Actor *, u8);
@@ -1037,7 +1037,7 @@ u8 Enemy_SelectAttack(Actor *a, f32 *pl, f32 *pc, f32 *py) {
     return Enemy_EvalAttackRange(a, pl, pc, py);
 }
 
-u8 Enemy_EvalAttackRange(Actor *a, f32 *pl, f32 *pc, f32 *py) {
+static u8 Enemy_EvalAttackRange(Actor *a, f32 *pl, f32 *pc, f32 *py) {
     f32 v12C;
     f32 v128;
     f32 v124;

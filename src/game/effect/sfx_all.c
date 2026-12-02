@@ -19,8 +19,8 @@ typedef struct {
     f32 v[12];
 } FxPrimWords;
 
-s32 Sfx_UpdateNode(FxInstance *o, f32 dt);
-void Sfx_ResetTree(FxInstance *t, FxNode *n);
+static s32 Sfx_UpdateNode(FxInstance *o, f32 dt);
+static void Sfx_ResetTree(FxInstance *t, FxNode *n);
 void Fx_UpdateChildren(FxInstance *, f32, s8);
 
 void Sfx_DrawAll(void) {
@@ -308,7 +308,7 @@ void Sfx_PlanCompactPool(void) {
     Pool_PlanCompact(&sfx_system_bss_0042D850, -1U);
 }
 
-s32 Sfx_UpdateNode(FxInstance *o, f32 dt) {
+static s32 Sfx_UpdateNode(FxInstance *o, f32 dt) {
     FxHeader *p;
     f32 lim;
 
@@ -357,7 +357,7 @@ static inline void g1(FxInstance *t, FxNode *n) {
     }
 }
 
-void Sfx_ResetTree(FxInstance *t, FxNode *n) {
+static void Sfx_ResetTree(FxInstance *t, FxNode *n) {
     n->emitted = 0.0f;
     if (n->child) {
         g1(t, &t->nodes[n->child]);

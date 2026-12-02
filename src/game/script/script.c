@@ -7,7 +7,7 @@ s8 *D_0033F500[0x10];
 ScriptSlot *enemy_script_sbss_00201FA8;
 s32 script_event_sbss_00201FA4;
 
-s8 *Script_ResolveOperand(s32 arg0, ScriptSlot *arg1, ScrVar *arg2);
+static s8 *Script_ResolveOperand(s32 arg0, ScriptSlot *arg1, ScrVar *arg2);
 
 void Script_ResetSlot(ScriptSlot *a) {
     u8 i;
@@ -108,7 +108,7 @@ static inline s8 *get(u8 i, s32 v) {
     return r;
 }
 
-s8 *Script_ResolveOperand(s32 arg0, ScriptSlot *arg1, ScrVar *arg2) {
+static s8 *Script_ResolveOperand(s32 arg0, ScriptSlot *arg1, ScrVar *arg2) {
     s32 t = (u8)arg2->type;
     s8 *ret = NULL;
 

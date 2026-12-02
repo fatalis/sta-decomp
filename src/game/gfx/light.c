@@ -8,7 +8,7 @@
 extern LightState light_bss_0030A2D0;
 extern sceVu0FMATRIX light_bss_0030A290;
 
-f32 Light_CalcIntensity(Vec *origin, Light *l);
+static f32 Light_CalcIntensity(Vec *origin, Light *l);
 
 void Light_OffsetAll(f32 *arg0) {
     s32 j;
@@ -143,7 +143,7 @@ void Light_CopyColor(Vec *dst, Vec *range) {
     dst->w = 0.5f * (1.0f - range->w);
 }
 
-f32 Light_CalcIntensity(Vec *origin, Light *l) {
+static f32 Light_CalcIntensity(Vec *origin, Light *l) {
     Vec v60;
     Vec v50;
     Vec v40;
