@@ -4,8 +4,6 @@
 #include "sdk/string.h"
 #include "game/sound.h"
 
-extern f32 D_004A1168[];
-
 static void LoadMenu_CheckCardB(MenuEvent *o);
 
 void LoadMenu_LoadB(MenuEvent *ev) {
@@ -62,7 +60,7 @@ void LoadMenu_LoadB(MenuEvent *ev) {
                     (buf.v[8] != 0) | (buf.v[9] != 0) | (buf.v[10] != 0)) &&
                 SaveSys_GetCurFreeClusters() < 0x6F) {
             MenuProc_Set(&load_menu_bss_004A1150, idx + 0x85, 2, LoadMenu_CheckCardB, 0, 0.9f);
-            D_004A1168[0] = -20.0f;
+            load_menu_bss_004A1150.y = -20.0f;
             MenuProc_Run(&load_menu_bss_004A1150);
             load_menu_bss_004A1180.unk_4 = 0;
             load_menu_bss_004A1180.step = 0;

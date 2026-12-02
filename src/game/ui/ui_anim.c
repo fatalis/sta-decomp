@@ -18,9 +18,6 @@ typedef struct {
 } St;
 
 extern f32 ui_gauge_bss_004869D0[];
-extern s32 ui_anim_bss_00486980[0x4];
-extern f32 ui_anim_bss_00486984[];
-extern f32 ui_anim_bss_00486988[];
 extern Qword ui_anim_data_001F25E0[0x1];
 extern Qword ui_anim_data_001F25D0[0x1];
 extern Float2 *ui_gauge_bss_0048699C[];
@@ -37,7 +34,7 @@ static void UiProc_DrawText(UiSpriteDraw *o, s32 a1, u32 mode, UiAnimEntry *p);
 
 UiAnim ui_anims[24];
 /* .bss */
-s32 ui_anim_bss_00486980[0x4];
+ArrowSwing ui_anim_bss_00486980;
 f32 ui_anim_sbss_0020205C;
 f32 ui_anim_sbss_00202058;
 f32 ui_anim_sbss_00202054;
@@ -62,16 +59,16 @@ void Ui_DrawItemIconEx(s32 a0, s32 a1, s32 a2, s32 a3, s32 a4) {
     if (a0) {
         t = 1.0f;
     } else {
-        ui_anim_bss_00486980[0] = 0;
+        ui_anim_bss_00486980.angle = 0;
         t = 0.0f;
-        ui_anim_bss_00486988[0] = 0.0f;
-        ui_anim_bss_00486984[0] = 0.0f;
+        ui_anim_bss_00486980.dx_neg = 0.0f;
+        ui_anim_bss_00486980.dx = 0.0f;
     }
     d = 0.25f * (t - ui_anim_sbss_0020205C);
-    ui_anim_bss_00486980[0] += 5;
-    ui_anim_bss_00486980[0] %= 180;
-    ui_anim_bss_00486984[0] = 10.0f * sinf(PI * ui_anim_bss_00486980[0] / 180.0f);
-    ui_anim_bss_00486988[0] = -10.0f * sinf(PI * ui_anim_bss_00486980[0] / 180.0f);
+    ui_anim_bss_00486980.angle += 5;
+    ui_anim_bss_00486980.angle %= 180;
+    ui_anim_bss_00486980.dx = 10.0f * sinf(PI * ui_anim_bss_00486980.angle / 180.0f);
+    ui_anim_bss_00486980.dx_neg = -10.0f * sinf(PI * ui_anim_bss_00486980.angle / 180.0f);
     Menu_DrawBackground(0);
     for (i = 0; i < l->count; i++) {
         it = l->elems[i];
@@ -106,16 +103,16 @@ void Ui_DrawItemIcon(s32 a0, s32 a1, s32 a2, s32 a3) {
     if (a0) {
         t = 1.0f;
     } else {
-        ui_anim_bss_00486980[0] = 0;
+        ui_anim_bss_00486980.angle = 0;
         t = 0.0f;
-        ui_anim_bss_00486988[0] = 0.0f;
-        ui_anim_bss_00486984[0] = 0.0f;
+        ui_anim_bss_00486980.dx_neg = 0.0f;
+        ui_anim_bss_00486980.dx = 0.0f;
     }
     d = 0.25f * (t - ui_anim_sbss_00202058);
-    ui_anim_bss_00486980[0] += 5;
-    ui_anim_bss_00486980[0] %= 180;
-    ui_anim_bss_00486984[0] = 10.0f * sinf(PI * ui_anim_bss_00486980[0] / 180.0f);
-    ui_anim_bss_00486988[0] = -10.0f * sinf(PI * ui_anim_bss_00486980[0] / 180.0f);
+    ui_anim_bss_00486980.angle += 5;
+    ui_anim_bss_00486980.angle %= 180;
+    ui_anim_bss_00486980.dx = 10.0f * sinf(PI * ui_anim_bss_00486980.angle / 180.0f);
+    ui_anim_bss_00486980.dx_neg = -10.0f * sinf(PI * ui_anim_bss_00486980.angle / 180.0f);
     Menu_DrawBackground(0);
     for (i = 0; i < l->count; i++) {
         it = l->elems[i];
@@ -523,13 +520,13 @@ static void UiProc_DrawIcon(UiSpriteDraw *o, s32 unused, u32 id, s32 up) {
     case 200:
         p = &MenuLayout_GetGroups(0)[17].sprites[1];
         t.x = o->left;
-        t.y = o->top + ui_anim_bss_00486988[0];
+        t.y = o->top + ui_anim_bss_00486980.dx_neg;
         Ui_DrawSprite(p->tex, p->rect, p->uv.v, &col, &t, 1);
         break;
     case 201:
         p = MenuLayout_GetGroups(0)[17].sprites;
         t.x = o->left;
-        t.y = o->top + ui_anim_bss_00486984[0];
+        t.y = o->top + ui_anim_bss_00486980.dx;
         Ui_DrawSprite(p->tex, p->rect, p->uv.v, &col, &t, 1);
         break;
     }

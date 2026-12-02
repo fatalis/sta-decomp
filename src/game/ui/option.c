@@ -58,7 +58,7 @@ f32 option_data_001F2B20[0x8] = { 1.0f, 5.745e-42f, 1.33f, 5.747e-42f, 1.67f, 5.
 
 OptionRows option_bss_004A10E0;
 OptionMenu option_bss_004A10D0;
-OptionSwing option_bss_004A10C0;
+ArrowSwing option_bss_004A10C0;
 f32 option_lerp_bss_004A10B0[0x4];
 /* .bss, from the top down (CodeWarrior writes it in reverse) */
 /* .bss */

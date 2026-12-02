@@ -11,9 +11,6 @@
 #include "sdk/math.h"
 #include "game/input_port.h"
 
-extern s32 D_004A0AE8[];
-extern s32 D_004A0AEC[];
-extern volatile u32 menu_bss_004A0B0C[];
 extern s32 menu_bss_00497B60[0x8];
 
 f32 menu_data_001F27B0[0x4] = { 0.0f, 0.0f, 640.0f, 448.0f };
@@ -35,10 +32,6 @@ MenuHandler menu_draw_handlers_001F2880[44] = { MenuProc_DrawList, Title_Nop, 0,
     Ending_DrawText, Ending_Draw, 0, Loading_DrawFrame, GameOver_DrawFrame, Ending_PlayMovie, 0,
     0 };
 
-extern f32 menu_data_001F29E4[];
-extern f32 menu_data_001F29E8[];
-extern f32 menu_data_001F29EC[];
-
 static s32 MenuLayout_BindTextures(UiList *l, UiSpriteGroup *groups, MemPoolBlock *file);
 static void Menu_Update(void);
 static void Menu_SetPool(MemPool *pool);
@@ -53,8 +46,8 @@ static void Menu_WaitLoad(MenuEvent *ev);
 /* .bss */
 MenuEvent menu_bss_004A0B20;
 UiColorF menu_bss_004A0B10;
-s16 D_004A0AF0[0x10];
-s32 D_004A0AE0[0x4]; /* also D_004A0AE8, D_004A0AEC */
+MenuClock D_004A0AF0;
+s32 D_004A0AE0[0x4];
 /* the option image of each memory card port */
 SaveOptions card_options_004A0900[2];
 u8 menu_bss_004A08D0[0x30]; /* unreferenced */
@@ -78,8 +71,8 @@ f32 menu_sbss_002020D8;
 f32 hud_draw_sbss_002020D4;
 
 void Menu_ResetTimers(void) {
-    menu_bss_004A0B0C[0] = 60;
-    hud_draw_sbss_002020D4 += 60.0f / menu_bss_004A0B0C[0];
+    D_004A0AF0.fps = 60;
+    hud_draw_sbss_002020D4 += 60.0f / D_004A0AF0.fps;
     Menu_Update();
 }
 
@@ -481,8 +474,8 @@ void Menu_Draw(void) {
             0.0f, 64.0f, 4.0f);
     Menu_DrawSlider(menu_bss_004A0B20.unk_14.f.b4, &menu_sbss_00202114, 0.0f, 128.0f, 2.0f);
     if (menu_bg_handlers_001F2930[menu_sdata_00201CF0] != NULL) {
-        D_004A0AE8[0] = 0;
-        D_004A0AEC[0] = 0;
+        D_004A0AE0[2] = 0;
+        D_004A0AE0[3] = 0;
         menu_bg_handlers_001F2930[menu_sdata_00201CF0](&menu_bss_004A0B20);
         Ui_BeginSprites();
     }
@@ -490,8 +483,8 @@ void Menu_Draw(void) {
     Menu_DrawHelpText(menu_sdata_00201CF0, menu_bss_004A0B20.unk_C);
     Ui_BeginSprites();
     if (menu_draw_handlers_001F2880[menu_sdata_00201CF0] != NULL) {
-        D_004A0AE8[0] = 0;
-        D_004A0AEC[0] = 0;
+        D_004A0AE0[2] = 0;
+        D_004A0AE0[3] = 0;
         menu_draw_handlers_001F2880[menu_sdata_00201CF0](&menu_bss_004A0B20);
         Ui_BeginSprites();
     }
@@ -596,7 +589,7 @@ static void Menu_HandleEvent(MenuEvent *ev) {
     case 0x19:
         if (menu_sdata_00201CF4 != ev->event) {
             D_004A0AE0[0] = 0;
-            D_004A0AF0[0] = 3;
+            D_004A0AF0.unk_0 = 3;
             menu_sbss_002020D8 = hud_draw_sbss_002020D4;
         }
         ev->event = 0x1B;
@@ -667,9 +660,9 @@ static void Pause_Update(MenuEvent *arg0) {
             Save_ParseOptionsB((s32)Menu_GetStateBuf(0));
             Game_RequestMode12A();
             Strm_Stop();
-            menu_data_001F29EC[0] = -2.89f;
-            menu_data_001F29E8[0] = -2.89f;
-            menu_data_001F29E4[0] = -2.89f;
+            menu_data_001F29E0[3] = -2.89f;
+            menu_data_001F29E0[2] = -2.89f;
+            menu_data_001F29E0[1] = -2.89f;
             menu_data_001F29E0[0] = -2.89f;
             menu_bss_004A0B20.unk_14.f.b2 = 0;
         }
@@ -680,9 +673,9 @@ static void Pause_Update(MenuEvent *arg0) {
             Game_RequestExit(0);
             Save_InitOptions();
             Strm_Stop();
-            menu_data_001F29EC[0] = -2.89f;
-            menu_data_001F29E8[0] = -2.89f;
-            menu_data_001F29E4[0] = -2.89f;
+            menu_data_001F29E0[3] = -2.89f;
+            menu_data_001F29E0[2] = -2.89f;
+            menu_data_001F29E0[1] = -2.89f;
             menu_data_001F29E0[0] = -2.89f;
             menu_bss_004A0B20.unk_14.f.b0 = 0;
         }
@@ -691,9 +684,9 @@ static void Pause_Update(MenuEvent *arg0) {
         if (menu_sbss_00202104 > 128.0f) {
             MenuStack_Clear();
             Game_RequestExit(1);
-            menu_data_001F29EC[0] = -2.89f;
-            menu_data_001F29E8[0] = -2.89f;
-            menu_data_001F29E4[0] = -2.89f;
+            menu_data_001F29E0[3] = -2.89f;
+            menu_data_001F29E0[2] = -2.89f;
+            menu_data_001F29E0[1] = -2.89f;
             menu_data_001F29E0[0] = -2.89f;
             menu_bss_004A0B20.unk_14.f.b0 = 0;
         }
@@ -728,14 +721,14 @@ static void Menu_UpdateFades(void) {
     if (!(fabsf(menu_data_001F29E0[0] - -2.89f) <= 0.005f)) {
         Menu_FadeListB(0.7f + menu_data_001F29E0[0]);
     }
-    if (!(fabsf(menu_data_001F29E4[0] - -2.89f) <= 0.005f)) {
-        Menu_FadeListA(-menu_data_001F29E4[0]);
+    if (!(fabsf(menu_data_001F29E0[1] - -2.89f) <= 0.005f)) {
+        Menu_FadeListA(-menu_data_001F29E0[1]);
     }
-    if (!(fabsf(menu_data_001F29E8[0] - -2.89f) <= 0.005f)) {
-        Menu_FadeListD(menu_data_001F29E8[0]);
+    if (!(fabsf(menu_data_001F29E0[2] - -2.89f) <= 0.005f)) {
+        Menu_FadeListD(menu_data_001F29E0[2]);
     }
-    if (!(fabsf(menu_data_001F29EC[0] - -2.89f) <= 0.005f)) {
-        Menu_FadeListC(-menu_data_001F29EC[0]);
+    if (!(fabsf(menu_data_001F29E0[3] - -2.89f) <= 0.005f)) {
+        Menu_FadeListC(-menu_data_001F29E0[3]);
     }
     menu_sbss_002020F0 = 0;
 }

@@ -13,8 +13,6 @@ InventoryEntry *Inventory_GetEntry(s32);
 StockEntry *Inventory_GetSlot(s32);
 s32 PlayerData_GetCunes(void);
 
-extern s32 shop_menu_bss_004BABB0[0xc];
-extern s32 D_004BABC8[];
 extern char shop_menu_bss_004BAA70[0x100];
 
 static void ShopProc_DrawItemInfo(UiSpriteDraw *o, s32 kind, u32 id, s32 a3);
@@ -24,7 +22,7 @@ static void MenuProc_DrawLabel(UiSpriteDraw *o, s32 a1, u32 mode, Rec4c a3);
 
 /* .bss */
 UiElem shop_menu_bss_004BABE0;
-s32 shop_menu_bss_004BABB0[0xc];
+ShopInfoFade shop_menu_bss_004BABB0;
 UiElem shop_menu_bss_004BAB70;
 char shop_menu_bss_004BAA70[0x100];
 s32 shop_menu_sbss_0020237C;
@@ -166,12 +164,12 @@ static void ShopProc_DrawItemInfo(UiSpriteDraw *o, s32 kind, u32 id, s32 a3) {
             if (n > 0) {
                 v = 0;
                 flag = 0;
-                if (n != shop_menu_bss_004BABB0[kind]) {
-                    D_004BABC8[kind] = 0;
-                    shop_menu_bss_004BABB0[kind] = n;
+                if (n != shop_menu_bss_004BABB0.item[kind]) {
+                    shop_menu_bss_004BABB0.alpha[kind] = 0;
+                    shop_menu_bss_004BABB0.item[kind] = n;
                 }
-                if (D_004BABC8[kind] < 0x80) {
-                    D_004BABC8[kind] += 0x10;
+                if (shop_menu_bss_004BABB0.alpha[kind] < 0x80) {
+                    shop_menu_bss_004BABB0.alpha[kind] += 0x10;
                 }
                 col.w = 0x80808080;
                 switch (shop_menu_sbss_00202378) {
@@ -248,12 +246,12 @@ static void ShopProc_DrawItemInfo(UiSpriteDraw *o, s32 kind, u32 id, s32 a3) {
             if ((s16)n > 0) {
                 ItemDefinition *e2 = &Item_GetTable()[a3];
 
-                if (n != shop_menu_bss_004BABB0[kind]) {
-                    D_004BABC8[kind] = 0;
-                    shop_menu_bss_004BABB0[kind] = n;
+                if (n != shop_menu_bss_004BABB0.item[kind]) {
+                    shop_menu_bss_004BABB0.alpha[kind] = 0;
+                    shop_menu_bss_004BABB0.item[kind] = n;
                 }
-                if (D_004BABC8[kind] < 0x80) {
-                    D_004BABC8[kind] += 0x10;
+                if (shop_menu_bss_004BABB0.alpha[kind] < 0x80) {
+                    shop_menu_bss_004BABB0.alpha[kind] += 0x10;
                 }
                 col.w = 0x80808080;
                 sprintf(buf, "%3.1f", (double)(u2f(e2->weight) / 10.0f));

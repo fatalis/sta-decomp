@@ -274,13 +274,14 @@ typedef struct {
     s32 screen;
 } OptionRows;
 
-/* The swing of the option pages' arrows: angle steps 5 degrees a frame (mod 180), dx is
-   10 * sin(angle) and dx_neg its negative, added to the two arrow sprites' x. */
+/* The swing of a pair of arrows (the option pages', the item icons'): angle steps 5 degrees a
+   frame (mod 180), dx is 10 * sin(angle) and dx_neg its negative, added to the two arrow
+   sprites' position. */
 typedef struct {
     s32 angle;
     f32 dx;
     f32 dx_neg;
-} OptionSwing;
+} ArrowSwing;
 
 /* The slot list of the load and save menus: the selected slot (0..6, the card file
    SaveSys_StartLoad / SaveSys_StartWrite use), the step of the load or save in progress, the
@@ -318,4 +319,28 @@ typedef struct {
     u8 pad_15[3];
     SaveMenuCard card[2];
 } CardMenuState;
+
+/* The pause menu: each entry's position along the list (PauseMenu_Update copies them from
+   the list animation), the selected entry (0..4) and a countdown PauseMenu_Open runs. */
+typedef struct {
+    f32 pos[6];
+    s32 cursor;
+    f32 delay;
+    u8 pad_20[0x10];
+} PauseMenuState;
+
+/* The item info panes of the shop (ShopProc_DrawItemInfo), per pane: the item shown and its
+   fade-in alpha (0 when the item changes, +0x10 a frame up to 0x80). */
+typedef struct {
+    s32 item[6];
+    s32 alpha[6];
+} ShopInfoFade;
+
+/* menu.c's frame clock: Menu_ResetTimers sets fps to 60 and advances the HUD clock by
+   60 / fps. */
+typedef struct {
+    s16 unk_0;
+    u8 pad_2[0x1A];
+    u32 fps;
+} MenuClock;
 #endif
