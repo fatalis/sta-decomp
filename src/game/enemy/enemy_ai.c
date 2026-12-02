@@ -19,14 +19,15 @@ void Enemy_UpdateAI(Actor *actor, f32 dt) {
     f32 hit_angle;
     s32 in_home;
     u8 move;
+    u8 target;
 
     if (Enemy_GetAiStopsOnDeath(actor) && Enemy_IsDead(actor)) {
         return;
     }
 
     in_home = (u8)Enemy_IsInHomeArea(actor, NULL);
-    EnemyScr_Event200F(
-            actor, Enemy_SelectTarget(actor, &dist, &cos_angle, &dy), dist, cos_angle, dy, dt);
+    target = Enemy_SelectTarget(actor, &dist, &cos_angle, &dy);
+    EnemyScr_Event200F(actor, target, dist, cos_angle, dy, dt);
     hit_angle = Combat_CalcHitAngle(actor, &hit_threshold, &hit_extent, &hit_dist);
     actor->enemy.unk_111 = EnemyScr_Event2026(actor, actor->enemy.unk_111,
             Enemy_IsTargetingPlayer(actor), hit_angle, hit_threshold, hit_extent, hit_dist);

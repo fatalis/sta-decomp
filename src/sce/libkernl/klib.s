@@ -7,7 +7,7 @@
 #
 # The object's .text is 64-byte aligned: the ELF's .text carries alignment
 # 64 and klib.o is the input that gives it, RFU000_FullReset sitting at
-# 0x100100 after crt0's 0xC8 bytes and zero fill.
+# address 0x100100 after crt0's 0xC8 bytes and zero fill.
 #
 # Names and call numbers are klib.s's own; the macro's name is ours.
 

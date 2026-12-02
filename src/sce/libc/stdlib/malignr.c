@@ -49,7 +49,7 @@ void *_memalign_r(struct _reent *reent_ptr, unsigned int alignment, unsigned int
 
     __malloc_lock(reent_ptr);
     p = mem2chunk(m);
-    if ((((unsigned long)(m)) % alignment) != 0) { /* misaligned */
+    if ((((unsigned long)(int)(m)) % alignment) != 0) { /* misaligned */
         brk = (char *)mem2chunk(((unsigned int)(m + alignment - 1)) & -alignment);
         if ((long)(brk - (char *)(p)) < (long)MINSIZE) {
             brk = brk + alignment;

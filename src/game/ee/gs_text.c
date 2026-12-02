@@ -744,6 +744,7 @@ void GsText_SetVertex(GsTextPacket *packet, s32 index, f32 x, f32 y, f32 u, f32 
     packet->vertices[index].color.w = gs_text_style->attr.color;
 }
 
+#undef BIT
 #define BIT (0x8000ULL << 33)
 
 s32 GsText_EmitQuad(GsTextPacket *packet) {
