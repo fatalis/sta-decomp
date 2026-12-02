@@ -1,4 +1,5 @@
 #include "m2c.h"
+#include "game/gfx.h"
 #include "game/core.h"
 #include "game/data.h"
 #include "game/sound.h"
@@ -23,9 +24,6 @@ typedef struct {
 /* .bss, from the top down (CodeWarrior writes it in reverse) */
 SndEmitter snd_emit_0026F0D0[0x40];
 f32 D_0026F090[0x10];
-
-extern f32 sound_emitter_bss_002F16C0[];
-
 s32 sound_emitter_sbss_00201EE8;
 St_Strm_Update sound_emitter_sbss_00201EE0;
 s32 sound_emitter_sbss_00201EDC;
@@ -141,7 +139,7 @@ void SndEmit_Update(void) {
         return;
     }
     if ((*(u8 *)&sound_emitter_sdata_00201C38) != 0) {
-        sceVu0InversMatrix(D_0026F090, sound_emitter_bss_002F16C0);
+        sceVu0InversMatrix(D_0026F090, &sound_emitter_bss_002F16C0);
         n = 0x40;
         p = snd_emit_0026F0D0;
         while (n--) {
@@ -288,7 +286,7 @@ static void SndEmit_Update3D(SndEmitter *o) {
     f32 v;
     f32 dd;
 
-    sceVu0ApplyMatrix(d, sound_emitter_bss_002F16C0, o->pos);
+    sceVu0ApplyMatrix(d, &sound_emitter_bss_002F16C0, o->pos);
     if (o->use_box == 0) {
         dist = sceVu0InnerProduct(d, d);
         g = o->radius + o->falloff;
@@ -387,7 +385,7 @@ static void SndEmit_UpdateAmbientRandom(SndEmitter *o) {
     f32 a;
 
     if (o->ch == -1) {
-        sceVu0ApplyMatrix(d, sound_emitter_bss_002F16C0, o->pos);
+        sceVu0ApplyMatrix(d, &sound_emitter_bss_002F16C0, o->pos);
         a = sceVu0InnerProduct(d, d);
         if (a < o->radius * o->radius) {
             if (!(o->falloff <=
@@ -414,14 +412,14 @@ static void SndEmit_UpdateLooping(SndEmitter *o) {
     f32 a;
 
     if (o->ch != -1) {
-        sceVu0ApplyMatrix(d, sound_emitter_bss_002F16C0, o->pos);
+        sceVu0ApplyMatrix(d, &sound_emitter_bss_002F16C0, o->pos);
         a = sceVu0InnerProduct(d, d);
         if (!(a <= (o->radius + o->falloff) * (o->radius + o->falloff))) {
             SndCh_StopNow(o->ch);
             o->ch = -1;
         }
     } else {
-        sceVu0ApplyMatrix(d, sound_emitter_bss_002F16C0, o->pos);
+        sceVu0ApplyMatrix(d, &sound_emitter_bss_002F16C0, o->pos);
         a = sceVu0InnerProduct(d, d);
         if (a < (o->radius + o->falloff) * (o->radius + o->falloff)) {
             o->ch = Snd_PlaySeAttached(o->sound_id, o->volume, o->pos);

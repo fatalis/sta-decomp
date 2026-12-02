@@ -39,7 +39,6 @@ typedef struct {
     F v[15];
 } Arg_MapCmd_SetLight;
 
-
 s32 Event_IsPlayerFacing(Actor *a0, f32 *a1, f32 *a2);
 s32 MapCmd_SetObjectTexture(s32 arg0, s32 id, s32 v);
 void Inventory_ChangeCount(s32 id, s32 n, s32 durability);

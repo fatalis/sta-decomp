@@ -1,4 +1,5 @@
 #include "game/data.h"
+#include "game/gfx.h"
 #include "sdk/libvu0.h"
 #include "sdk/math.h"
 #include "game/effect.h"
@@ -21,7 +22,6 @@ typedef struct {
 } LP;
 
 extern B vibration_bss_003174F0[2];
-extern Mtx sound_emitter_bss_002F16C0;
 
 /* .bss, from the top down (CodeWarrior writes it in reverse) */
 Vec D_0033E500[0x100];

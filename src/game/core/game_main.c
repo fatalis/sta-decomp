@@ -157,7 +157,6 @@ extern s8 game_main_data_001F1BB0[0x10];
 extern f32 game_main_bss_002F1690[];
 extern f32 game_main_bss_002F1694[];
 extern f32 D_002F1698[];
-extern Mtx sound_emitter_bss_002F16C0;
 extern Mtx game_main_bss_002F1700;
 extern Mtx game_main_bss_002F1780;
 extern Mtx game_main_bss_002F17C0;

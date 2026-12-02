@@ -11,7 +11,6 @@ Qword screen_fx_data_001F2040[0x1] = { { .f = { 0.0f, 0.0f, 0.0f, 1.0f } } };
 Qword screen_fx_data_001F2050 = { .w = { 0, 0, 0, 0x3f800000 } };
 
 extern u64 screen_fx_update_sbss_00201F78;
-extern f32 sound_emitter_bss_002F16C0[];
 
 static inline s32 wd(void) {
     return sfx_all_sbss_00201F2C ? 0 : 0x1180;
@@ -564,7 +563,7 @@ void ScreenFx_ProjectPoint(s32 *arg0, s32 *arg1) {
     if (screen_fx_002F19B0.prev_view[3][3] == 0.0f) {
         *arg0 = 0;
         *arg1 = 0;
-        sceVu0CopyMatrix(screen_fx_002F19B0.prev_view, sound_emitter_bss_002F16C0);
+        sceVu0CopyMatrix(screen_fx_002F19B0.prev_view, &sound_emitter_bss_002F16C0);
         return;
     }
     c = screen_fx_data_001F2040[0];
@@ -589,7 +588,7 @@ void ScreenFx_ProjectPoint(s32 *arg0, s32 *arg1) {
     if (*arg1 > 0x80) {
         *arg1 = 0x80;
     }
-    sceVu0CopyMatrix(screen_fx_002F19B0.prev_view, sound_emitter_bss_002F16C0);
+    sceVu0CopyMatrix(screen_fx_002F19B0.prev_view, &sound_emitter_bss_002F16C0);
 }
 
 void ScreenFx_SetEnabled(int v) {

@@ -8,8 +8,6 @@
 #include "game/map.h"
 
 s32 Actor_IsFlag1Clear(FxInstance *, Actor *, ActorPart *, ActorPartDef *);
-
-
 s32 Attack_TestActor(FxParticle *o, Actor *a, CollSegment *ray, AttackHit *out);
 u64 Attack_GetFlagB2(Actor *arg0);
 s32 Attack_IsActive(Actor *o);
