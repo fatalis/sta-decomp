@@ -15,8 +15,6 @@ typedef union {
     } f;
 } ST;
 
-extern Mtx matrix_from_data_001F2170;
-
 static inline Actor *find(u16 id) {
     s32 it = 0;
     Actor *p;

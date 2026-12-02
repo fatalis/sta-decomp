@@ -1,8 +1,8 @@
 #include "game/data.h"
+#include "game/math.h"
 #include "game/gfx.h"
 #include "sdk/libvu0.h"
 
-extern Mtx matrix_from_data_001F2170;
 extern f32 fog_data_001F2060[4];
 extern Vec player_data_001F2080[0x4];
 extern Vec player_data_001F20C0[0x4];

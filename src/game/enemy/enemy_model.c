@@ -15,7 +15,6 @@ typedef struct {
     u8 pad2[2];
 } T;
 
-extern Mtx matrix_from_data_001F2170;
 extern T enemy_list_bss_004A4570;
 
 #define WRAPV(x, y)                                            \

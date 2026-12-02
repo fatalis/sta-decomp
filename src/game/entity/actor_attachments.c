@@ -23,7 +23,6 @@ typedef struct {
 typedef struct {
     Vec *p;
 } __attribute__((aligned(16))) PV;
-extern Mtx matrix_from_data_001F2170;
 void Enemy_Kill(Actor *, s32);
 s32 Ent_GetTypeByte(Actor *);
 u8 Enemy_IsAiDisabled(void);

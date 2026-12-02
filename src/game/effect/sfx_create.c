@@ -1,4 +1,5 @@
 #include "game/fx.h"
+#include "game/math.h"
 #include "game/core.h"
 #include "sdk/libvu0.h"
 #include "sdk/string.h"
@@ -19,8 +20,6 @@ typedef struct {
 } Hd;
 
 s8 Sfx_BuildNodeTree(void *, void *, s8, void *);
-
-extern s8 matrix_from_data_001F2170[];
 
 static inline void reloc(FxInstance *e) {
     if (e != NULL) {
@@ -140,7 +139,7 @@ FxInstance *Sfx_Create(
     if (b != 0) {
         e->unk_E78 = b - (s32)e->file;
     }
-    sceVu0CopyMatrix(e, matrix_from_data_001F2170);
+    sceVu0CopyMatrix(e, &matrix_from_data_001F2170);
     memset(&e->attack, 0, sizeof(e->attack));
     e->alpha = 1.0f;
     e->scale = 1.0f;

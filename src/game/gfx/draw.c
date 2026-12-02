@@ -1,4 +1,5 @@
 #include "m2c.h"
+#include "game/math.h"
 #include "game/gfx.h"
 #include "game/ee.h"
 #include "sdk/libvu0.h"
@@ -38,9 +39,6 @@ typedef struct {
     Mtx_Draw_ShadowDisc x20;
     s32 x60;
 } S;
-
-extern f32 matrix_from_data_001F2140[0x4];
-extern f32 matrix_from_data_001F2130[0x4];
 
 void Draw_Prim(DrawTri *t);
 
@@ -437,16 +435,16 @@ void Draw_ShadowDisc(S *s) {
     b[2][2] = 1.0f;
     sceVu0CopyVector(b[2], s->x10);
     b[2][3] = 0.0f;
-    sceVu0CopyVector(b[1], matrix_from_data_001F2140);
+    sceVu0CopyVector(b[1], &matrix_from_data_001F2140);
     sceVu0OuterProduct(b[0], b[1], b[2]);
     if (sqrtf(sceVu0InnerProduct(b[0], b[0])) < 1e-5f) {
-        sceVu0CopyVector(b[0], matrix_from_data_001F2130);
+        sceVu0CopyVector(b[0], &matrix_from_data_001F2130);
     } else {
         sceVu0Normalize(b[0], b[0]);
     }
     sceVu0OuterProduct(b[1], b[2], b[0]);
     if (sqrtf(sceVu0InnerProduct(b[1], b[1])) < 1e-5f) {
-        sceVu0CopyVector(b[0], matrix_from_data_001F2140);
+        sceVu0CopyVector(b[0], &matrix_from_data_001F2140);
     } else {
         sceVu0Normalize(b[1], b[1]);
     }

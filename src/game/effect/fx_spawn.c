@@ -6,9 +6,6 @@
 #include "game/math.h"
 #include "game/player.h"
 
-extern Vec matrix_from_data_001F2160;
-extern Mtx matrix_from_data_001F2170;
-
 void Fx_EvalTrack(s8 *dst, FxHeader *a, f32 t);
 void Fx_EvalCurveVec(s8 *, f32, void *, FxMod *, FxMod *, f32, s32);
 void Fx_EvalCurve(s8 *, f32, void *, FxMod *, FxMod *, f32, s32);

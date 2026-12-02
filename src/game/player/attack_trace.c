@@ -1,4 +1,5 @@
 #include "game/effect.h"
+#include "game/math.h"
 #include "sdk/libvu0.h"
 #include "game/enemy.h"
 #include "game/entity.h"
@@ -8,7 +9,6 @@
 
 s32 Actor_IsFlag1Clear(FxInstance *, Actor *, ActorPart *, ActorPartDef *);
 
-extern Vec matrix_from_data_001F2140;
 
 s32 Attack_TestActor(FxParticle *o, Actor *a, CollSegment *ray, AttackHit *out);
 u64 Attack_GetFlagB2(Actor *arg0);

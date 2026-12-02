@@ -8,14 +8,6 @@ typedef struct {
     f32 t[4];
 } X;
 
-extern s8 matrix_from_data_001F2130[];
-extern s8 matrix_from_data_001F2140[];
-extern s8 matrix_from_data_001F2160[];
-extern s8 matrix_from_data_001F2170[];
-extern f32 matrix_from_data_001F2150[];
-extern f32 matrix_from_data_001F2154[];
-extern f32 matrix_from_data_001F2158[];
-
 void Mtx_FromTransform(void *out_in, void *in_in) {
     X *out = (X *)out_in;
     X *in = (X *)in_in;
@@ -34,7 +26,7 @@ void Mtx_LookDir(Mtx *m, f32 x, f32 y, f32 z) {
     Vec d;
 
     if (x == 0.0f && y == 0.0f && z == 0.0f) {
-        sceVu0CopyMatrix(m, matrix_from_data_001F2170);
+        sceVu0CopyMatrix(m, &matrix_from_data_001F2170);
         return;
     }
     d.x = x;
@@ -43,16 +35,16 @@ void Mtx_LookDir(Mtx *m, f32 x, f32 y, f32 z) {
     *(s32 *)&d.w = 0;
     sceVu0Normalize(&d, &d);
     if (0.9999f < fabsf(d.y)) {
-        sceVu0CopyVector(&u, matrix_from_data_001F2130);
+        sceVu0CopyVector(&u, &matrix_from_data_001F2130);
     } else {
-        sceVu0OuterProduct(&u, matrix_from_data_001F2140, &d);
+        sceVu0OuterProduct(&u, &matrix_from_data_001F2140, &d);
     }
     sceVu0Normalize(&u, &u);
     sceVu0OuterProduct(&s, &d, &u);
     sceVu0CopyVector(&m->m[0], &u);
     sceVu0CopyVector(&m->m[1], &s);
     sceVu0CopyVector(&m->m[2], &d);
-    sceVu0CopyVector(&m->m[3], matrix_from_data_001F2160);
+    sceVu0CopyVector(&m->m[3], &matrix_from_data_001F2160);
 }
 
 void Mtx_RotateToward(Mtx *m, f32 x, f32 z) {
@@ -68,10 +60,10 @@ void Mtx_RotateToward(Mtx *m, f32 x, f32 z) {
     v.w = 1.0f;
     v.z = z;
     v.y = 0.0f;
-    sceVu0SubVector(&r, &v, matrix_from_data_001F2160);
+    sceVu0SubVector(&r, &v, &matrix_from_data_001F2160);
     sceVu0Normalize(&r, &r);
-    a = atan2f(matrix_from_data_001F2150[0], matrix_from_data_001F2158[0]);
-    asinf(matrix_from_data_001F2154[0]);
+    a = atan2f(matrix_from_data_001F2150.x, matrix_from_data_001F2150.z);
+    asinf(matrix_from_data_001F2150.y);
     b = atan2f(r.x, r.z);
     asinf(r.y);
     d = b - a;
@@ -83,6 +75,6 @@ void Mtx_RotateToward(Mtx *m, f32 x, f32 z) {
     }
     d2 = d;
     e = PI + d;
-    sceVu0RotMatrixY(m, matrix_from_data_001F2170,
+    sceVu0RotMatrixY(m, &matrix_from_data_001F2170,
             (e - TWO_PI * (s32)(INV_TWO_PI * e)) + (e < 0.0f ? TWO_PI : 0.0f) - PI);
 }

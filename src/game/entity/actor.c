@@ -33,7 +33,6 @@ typedef union {
 } U_gActorData_001F1C80;
 
 extern U_gActorData_001F1C80 actor_data_001F1C80;
-extern Mtx matrix_from_data_001F2170;
 extern s16 script_data_001F1C50[];
 
 s32 Enemy_GetCollider(Actor *, u8, Vec **, Vec **);

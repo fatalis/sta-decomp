@@ -1,4 +1,5 @@
 #include "game/core.h"
+#include "game/math.h"
 #include "game/data.h"
 #include "game/effect.h"
 #include "game/gfx.h"
@@ -23,7 +24,6 @@ typedef struct {
     u32 w0, w1, w2, w3;
 } T4;
 
-extern Mtx matrix_from_data_001F2170;
 extern s32 gs_packet_bss_002F1120[], gs_packet_bss_002F1124[], gs_packet_bss_002F1128[],
         gs_packet_bss_002F112C[];
 extern s32 gs_packet_bss_002F1130[], gs_packet_bss_002F1134[], gs_packet_bss_002F1138[],

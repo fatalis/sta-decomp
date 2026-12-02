@@ -3,8 +3,6 @@
 #include "sdk/math.h"
 #include "game/math.h"
 
-extern f32 matrix_from_data_001F2170[0x10];
-
 void Mtx_LerpNormalize(f32 (*m0)[4], f32 (*m1)[4], f32 (*m2)[4], f32 t) {
     sceVu0InterVector(m0[0], m1[0], m2[0], t);
     sceVu0InterVector(m0[1], m1[1], m2[1], t);
@@ -87,7 +85,7 @@ void Mtx_AxisAngle(f32 *m, Vec *axis, f32 ang) {
     s = sinf(ang);
     t = 1.0f - c;
     if (sqrtf(sceVu0InnerProduct(axis, axis)) < 1e-5f) {
-        sceVu0CopyMatrix(m, matrix_from_data_001F2170);
+        sceVu0CopyMatrix(m, &matrix_from_data_001F2170);
         return;
     }
     sceVu0Normalize(&v, axis);

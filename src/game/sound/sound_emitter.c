@@ -9,6 +9,7 @@
 #include "sdk/math.h"
 #include "sdk/eekernel.h"
 #include "sdk/libcdvd.h"
+#include "game/math.h"
 
 typedef struct {
     u8 b0 : 1;
@@ -24,14 +25,11 @@ SndEmitter snd_emit_0026F0D0[0x40];
 f32 D_0026F090[0x10];
 
 extern f32 sound_emitter_bss_002F16C0[];
-extern f32 matrix_from_data_001F2160[4];
 
 s32 sound_emitter_sbss_00201EE8;
 St_Strm_Update sound_emitter_sbss_00201EE0;
 s32 sound_emitter_sbss_00201EDC;
 s32 sound_emitter_sbss_00201ED8;
-
-extern Vec matrix_from_data_001F2150;
 
 static void SndEmit_Update3D(SndEmitter *o);
 static void SndEmit_UpdateAmbientRandom(SndEmitter *o);
@@ -272,8 +270,8 @@ void SndEmit_Init(void) {
         e->volume = 0;
         e->active = 0;
         e->type = 0;
-        sceVu0CopyVector(e->pos, matrix_from_data_001F2160);
-        sceVu0CopyVector(e->unk_30, matrix_from_data_001F2160);
+        sceVu0CopyVector(e->pos, &matrix_from_data_001F2160);
+        sceVu0CopyVector(e->unk_30, &matrix_from_data_001F2160);
         e++;
     }
 }
@@ -296,7 +294,7 @@ static void SndEmit_Update3D(SndEmitter *o) {
         g = o->radius + o->falloff;
         in = dist < g * g;
     } else {
-        sceVu0ApplyMatrix(e, D_0026F090, matrix_from_data_001F2160);
+        sceVu0ApplyMatrix(e, D_0026F090, &matrix_from_data_001F2160);
         d[0] = fabsf(o->pos[0] - e[0]);
         d[1] = fabsf(o->pos[1] - e[1]);
         d[2] = fabsf(o->pos[2] - e[2]);

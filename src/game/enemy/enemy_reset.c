@@ -17,11 +17,6 @@ typedef struct {
 
 typedef Bits8 F;
 
-extern Vec matrix_from_data_001F2130;
-extern Vec matrix_from_data_001F2140;
-extern Vec matrix_from_data_001F2150;
-extern Vec matrix_from_data_001F2160;
-
 void Enemy_ResetPartAnim(Actor *a, u8 i) {
     MdlInst *h;
     s32 off;

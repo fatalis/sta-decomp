@@ -9,8 +9,6 @@
 #include "game/map.h"
 #include "game/map_object.h"
 
-extern Mtx matrix_from_data_001F2170;
-
 s32 MapObj_CheckFacing(MapObjArea *a, s32 idx) {
     f32 v140[4];
     f32 v130[4];

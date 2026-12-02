@@ -1,4 +1,5 @@
 #include "m2c.h"
+#include "game/math.h"
 #include "game/gfx.h"
 #include "game/data.h"
 #include "sdk/string.h"
@@ -7,7 +8,6 @@
 
 extern LightState light_bss_0030A2D0;
 extern sceVu0FMATRIX light_bss_0030A290;
-extern Vec matrix_from_data_001F2150;
 
 f32 Light_CalcIntensity(Vec *origin, Light *l);
 

@@ -5,10 +5,6 @@
 #include "game/player.h"
 #include "game/effect.h"
 
-extern Vec matrix_from_data_001F2140;
-extern Vec matrix_from_data_001F2150;
-extern Vec matrix_from_data_001F2160;
-
 void Fx_EvalCurveVec(f32, void *, void *, FxMod *, s8 *, f32, s32);
 void Fx_EvalCurve(f32, void *, void *, FxMod *, s8 *, f32, s32);
 

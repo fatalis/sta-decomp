@@ -35,8 +35,6 @@ typedef struct {
     u8 b3 : 1;
 } F;
 
-extern Mtx matrix_from_data_001F2170;
-
 static inline void recordCastHit(CollHit *hit, MapObjArea *object, MdlRes *model, s32 part) {
     hit->model = model;
     hit->part = part;

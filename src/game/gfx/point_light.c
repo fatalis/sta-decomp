@@ -1,11 +1,11 @@
 #include "game/data.h"
+#include "game/math.h"
 #include "sdk/libvu0.h"
 #include "sdk/string.h"
 #include "sdk/math.h"
 #include "game/gfx.h"
 
 extern sceVu0FMATRIX point_light_bss_0030C3E0;
-extern Vec matrix_from_data_001F2150;
 extern PointLightState point_light_bss_0030C420;
 
 f32 PointLight_CalcIntensity(PointLight *e) {

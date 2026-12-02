@@ -1,9 +1,8 @@
 #include "game/gfx.h"
+#include "game/math.h"
 #include "game/data.h"
 #include "game/gfx_types.h"
 #include "sdk/libvu0.h"
-
-extern Vec matrix_from_data_001F2160;
 
 GlowFxSlot glow_fx_slots_004BAC50[16];
 u8 glow_fx_sbss_002023AC;

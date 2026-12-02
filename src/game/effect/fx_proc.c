@@ -33,9 +33,6 @@ typedef struct {
     u8 m[0x40];
 } MtxB;
 
-extern f32 matrix_from_data_001F2160[0x4];
-extern Mtx matrix_from_data_001F2170;
-extern s8 matrix_from_data_001F2150[];
 extern const f32 fx_proc_rodata_001FB738[0x2];
 
 void Fx_EvalCurveVec(Vec *, f32, u8 *, void *, u8 *, f32, s32);
@@ -208,7 +205,7 @@ void FxProc_AreaDamage(FxParticle *o, f32 dt) {
                         goto next;
                     }
                 }
-                if (Vec_Distance(a ? &a->body->m.m[3].x : matrix_from_data_001F2160, &pos) <
+                if (Vec_Distance(a ? &a->body->m.m[3].x : &matrix_from_data_001F2160.x, &pos) <
                         o->unk_60[0]) {
                     if (o->inst->b17) {
                         e = (MapObjArea *)&o->inst->attack;
@@ -375,7 +372,7 @@ void FxProc_ScatterAround(FxParticle *o) {
     b = o->inst;
     sceVu0SubVector(&t,
             has_FxProc_InitChase__() ? &player_sbss_002022E4->body->ctl.pos
-                                     : matrix_from_data_001F2160,
+                                     : &matrix_from_data_001F2160,
             &b->m.m[3]);
     sceVu0AddVector(&o->pos, &o->pos, &t);
     o->pos.w = 1.0f;
@@ -391,7 +388,7 @@ void FxProc_ScatterAround(FxParticle *o) {
     }
 }
 
-#define POS(p) ((p) ? &(p)->body->m.m[3].x : matrix_from_data_001F2160)
+#define POS(p) ((p) ? &(p)->body->m.m[3].x : &matrix_from_data_001F2160.x)
 
 void FxProc_SplashDamage(FxParticle *o, f32 dt) {
     f32 *q;
@@ -509,7 +506,7 @@ void FxProc_FollowPlayer(FxParticle *o, f32 dt) {
         if (player_sbss_002022E4) {
             src = Player_GetPosition();
         } else {
-            src = matrix_from_data_001F2160;
+            src = &matrix_from_data_001F2160;
         }
         sceVu0CopyVector(&o->pos, src);
     }
@@ -551,10 +548,10 @@ void FxProc_SeekNearestEnemy(FxParticle *o) {
         return;
     }
     if (a->id != 0) {
-        sceVu0CopyVector(&o->pos, a != NULL ? &a->body->m.m[3] : matrix_from_data_001F2160);
+        sceVu0CopyVector(&o->pos, a != NULL ? &a->body->m.m[3] : &matrix_from_data_001F2160);
     } else {
         sceVu0CopyVector(&o->pos,
-                player_sbss_002022E4 != NULL ? Player_GetPosition() : matrix_from_data_001F2160);
+                player_sbss_002022E4 != NULL ? Player_GetPosition() : &matrix_from_data_001F2160);
     }
     if (f != 0) {
         t = (f32)(u32) * (u16 *)((s8 *)a->def + 4) * o->unk_60[0];
@@ -600,10 +597,10 @@ void FxProc_AimAlongGround(FxParticle *o) {
     sceVu0ApplyMatrix(v, &m, v);
     sceVu0AddVector(v, v,
             has_FxProc_SeekNearestEnemy_() ? &player_sbss_002022E4->body->ctl.pos
-                                           : matrix_from_data_001F2160);
+                                           : &matrix_from_data_001F2160);
     v[3] = 1.0f;
     sceVu0CopyMatrix(a, has_FxProc_SeekNearestEnemy_() ? &player_sbss_002022E4->body->ctl.pos
-                                                       : matrix_from_data_001F2160);
+                                                       : &matrix_from_data_001F2160);
     sceVu0CopyVector(b, v);
     a[1] = a[1];
     if (Map_LineTest(a, b, 1, 0x22, 1, res) != 0) {
@@ -641,7 +638,7 @@ static inline s8 *base(void) {
     if (player_sbss_002022E4 && player_sbss_002022E4->body) {
         ok = 1;
     }
-    return ok ? &player_sbss_002022E4->body->ctl.pos : matrix_from_data_001F2160;
+    return ok ? &player_sbss_002022E4->body->ctl.pos : &matrix_from_data_001F2160;
 }
 
 void FxProc_HomingProjectile(FxParticle *o, f32 kk) {
@@ -679,7 +676,7 @@ void FxProc_HomingProjectile(FxParticle *o, f32 kk) {
     if (r) {
         Actor_GetDir(player_sbss_002022E4, &v70);
         Vec_GetYawPitchBetween(
-                base(), &v70, r ? &r->body->m.m[3] : matrix_from_data_001F2160, &ang190, NULL);
+                base(), &v70, r ? &r->body->m.m[3] : &matrix_from_data_001F2160, &ang190, NULL);
     } else {
         ang190 = 0.0f;
     }
@@ -756,7 +753,7 @@ found:
         id = (u32)o->unk_60[3];
         Proj_SpawnAttack((void *)o->inst, n, cc, 0x2B);
         if (id) {
-            spawn(id, (Vec *)(n ? &n->body->m.m[3] : matrix_from_data_001F2160));
+            spawn(id, (Vec *)(n ? &n->body->m.m[3] : &matrix_from_data_001F2160));
         }
         o->life = u2f(o->b1 = 0);
         return;
@@ -939,7 +936,7 @@ void FxProc_AttachRotated(FxParticle *o, f32 dt) {
     Actor_BuildRotMatrix(player_sbss_002022E4, m);
     sceVu0ApplyMatrix((f32 *)o, m, v);
     sceVu0CopyMatrix(&o->m, m);
-    sceVu0CopyVector(&o->m.m[3], matrix_from_data_001F2160);
+    sceVu0CopyVector(&o->m.m[3], &matrix_from_data_001F2160);
 }
 
 void FxProc_AttachRotatedB(FxParticle *o) {
@@ -953,7 +950,7 @@ void FxProc_AttachRotatedB(FxParticle *o) {
     Actor_BuildRotMatrix(player_sbss_002022E4, m);
     sceVu0ApplyMatrix((f32 *)o, m, v);
     sceVu0CopyMatrix(&o->m, m);
-    sceVu0CopyVector(&o->m.m[3], matrix_from_data_001F2160);
+    sceVu0CopyVector(&o->m.m[3], &matrix_from_data_001F2160);
 }
 
 void FxProc_RandomWander(FxParticle *o) {
@@ -1022,7 +1019,7 @@ void FxProc_ScaleByDistance(FxParticle *o, f32 dt) {
         sceVu0CopyVector(pos, &o->pos);
     }
     t = Vec_Distance(pos, has_FxProc_InitChase() ? &player_sbss_002022E4->body->ctl.pos
-                                                 : matrix_from_data_001F2160);
+                                                 : &matrix_from_data_001F2160);
     if (c < t) {
         a = a;
     } else if (t < d) {
@@ -1106,10 +1103,10 @@ void FxProc_AimAtEnemyCone(FxParticle *a) {
     if (player_sbss_002022E4 && player_sbss_002022E4->body) {
         ok = 1;
     }
-    base = ok ? &player_sbss_002022E4->body->ctl.pos : matrix_from_data_001F2160;
+    base = ok ? &player_sbss_002022E4->body->ctl.pos : &matrix_from_data_001F2160;
     r = Proj_FindEnemyInCone(base, &f, 0, x, PI, deg);
     if (r) {
-        sceVu0CopyVector(&p, r ? &r->body->m.m[3] : matrix_from_data_001F2160);
+        sceVu0CopyVector(&p, r ? &r->body->m.m[3] : &matrix_from_data_001F2160);
     } else {
         sceVu0CopyVector(&e, &a->unk_50);
         e.w = 1.0f;
@@ -1213,10 +1210,10 @@ void FxProc_AimAtBestTarget(FxParticle *a) {
     x = a->unk_60[0];
     deg = (a->unk_60[1] != deg) ? 0.01745f * a->unk_60[1] : deg;
     dy = a->unk_60[2];
-    base = player_sbss_002022E4 ? &player_sbss_002022E4->body->rot : matrix_from_data_001F2150;
+    base = player_sbss_002022E4 ? &player_sbss_002022E4->body->rot : &matrix_from_data_001F2150;
     r = Proj_FindBestTarget(&a->pos, base, x, deg, 0.0f, 0);
     if (r) {
-        sceVu0CopyVector(&p, r ? &r->body->m.m[3] : matrix_from_data_001F2160);
+        sceVu0CopyVector(&p, r ? &r->body->m.m[3] : &matrix_from_data_001F2160);
     } else {
         sceVu0CopyVector(&e, &a->unk_50);
         e.w = 1.0f;
@@ -1230,14 +1227,14 @@ void FxProc_AimAtBestTarget(FxParticle *a) {
             ok = 1;
         }
         sceVu0AddVector(
-                &e, &e, ok ? &player_sbss_002022E4->body->ctl.pos : matrix_from_data_001F2160);
+                &e, &e, ok ? &player_sbss_002022E4->body->ctl.pos : &matrix_from_data_001F2160);
         sceVu0CopyVector(&p, &e);
     }
     ok2 = 0;
     if (player_sbss_002022E4 && player_sbss_002022E4->body) {
         ok2 = 1;
     }
-    sceVu0CopyMatrix(&lo, ok2 ? &player_sbss_002022E4->body->ctl.pos : matrix_from_data_001F2160);
+    sceVu0CopyMatrix(&lo, ok2 ? &player_sbss_002022E4->body->ctl.pos : &matrix_from_data_001F2160);
     sceVu0CopyVector(&hi, &p);
     hi.y += dy;
     if (Map_LineTest(&lo, &hi, 1, 0x22, 0, &hit)) {
@@ -1265,7 +1262,7 @@ void FxProc_MoveToward(FxParticle *o, f32 dt) {
     r = o->unk_B0.w;
     sceVu0SubVector(&t,
             has_FxProc_MoveToward() ? &player_sbss_002022E4->body->ctl.pos
-                                    : matrix_from_data_001F2160,
+                                    : &matrix_from_data_001F2160,
             &o->pos);
     len = sqrtf(sceVu0InnerProduct(&o->vel, &o->vel));
     sceVu0Normalize(&u, &t);

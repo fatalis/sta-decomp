@@ -1,4 +1,5 @@
 #include "m2c.h"
+#include "game/math.h"
 #include "game/map.h"
 #include "actor.h"
 #include "common.h"
@@ -20,8 +21,6 @@ typedef struct {
 } FxPrimWords;
 
 extern FxLink *sfx_system_sbss_00201FD4;
-extern s8 matrix_from_data_001F2160[];
-extern s8 matrix_from_data_001F2170[];
 
 s32 Sfx_UpdateNode(FxInstance *o, f32 dt);
 void Sfx_ResetTree(FxInstance *t, FxNode *n);
@@ -199,7 +198,7 @@ s32 Sfx_UpdateTransforms(f32 f) {
                 d = Vec_Distance(&e->m.m[3],
                         (player_sbss_002022E4 != NULL && player_sbss_002022E4->body != NULL)
                                 ? &player_sbss_002022E4->body->ctl.pos
-                                : matrix_from_data_001F2160);
+                                : &matrix_from_data_001F2160);
                 if (player_sbss_002022BC != NULL && (*player_sbss_002022BC)->sys != NULL) {
                     r = u2f((*player_sbss_002022BC)->sys->fog_scale);
                 } else {
@@ -210,7 +209,7 @@ s32 Sfx_UpdateTransforms(f32 f) {
             e->b16 = v;
         }
         if (e->h5) {
-            sceVu0CopyMatrix(&m1, matrix_from_data_001F2170);
+            sceVu0CopyMatrix(&m1, &matrix_from_data_001F2170);
             m1.m[3].x = e->emitters[0]->x4C.v[0];
             m1.m[3].y = e->emitters[0]->x4C.v[1];
             m1.m[3].z = e->emitters[0]->x4C.v[2];

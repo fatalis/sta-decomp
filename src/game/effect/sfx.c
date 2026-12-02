@@ -8,9 +8,6 @@
 #include "game/texture.h"
 #include "game/enemy.h"
 
-extern s8 matrix_from_data_001F2160[];
-extern f32 matrix_from_data_001F2170[0x10];
-
 /* .bss, from the top down (CodeWarrior writes it in reverse) */
 FxInstance sfx_system_bss_003407E0[0x100];
 MdlRes **sfx_system_bss_003406E0[0x40];
@@ -124,15 +121,15 @@ void Sfx_AimMatrix(s8 *m0, f32 mx, f32 my) {
     if (m0 != NULL) {
         m = m0;
         Vec_GetYawPitchBetween(m + 12, m + 8,
-                has() ? &player_sbss_002022E4->body->ctl.pos : matrix_from_data_001F2160, &a, &b);
+                has() ? &player_sbss_002022E4->body->ctl.pos : &matrix_from_data_001F2160, &a, &b);
         x = a;
         x = fabsf(x) < mx ? x : mx * (f32)(x < 0.0f ? -1 : 1);
         y = b;
         y = fabsf(y) < my ? y : my * (f32)(y < 0.0f ? -1 : 1);
-        sceVu0RotMatrixX(r, matrix_from_data_001F2170, WRAP(y));
+        sceVu0RotMatrixX(r, &matrix_from_data_001F2170, WRAP(y));
         sceVu0RotMatrixY(r, r, WRAP(x));
         sceVu0CopyMatrix(t, m);
-        sceVu0CopyVector(t[3], (f32 *)matrix_from_data_001F2160);
+        sceVu0CopyVector(t[3], &matrix_from_data_001F2160);
         sceVu0MulMatrix(t, t, r);
         sceVu0CopyVector(m, t[0]);
         sceVu0CopyVector(m + 4, t[1]);

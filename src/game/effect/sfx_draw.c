@@ -1,4 +1,5 @@
 #include "actor.h"
+#include "game/math.h"
 #include "game/gfx.h"
 #include "game/effect.h"
 #include "game/data.h"
@@ -9,10 +10,6 @@
 
 extern FxLink *sfx_system_sbss_00201FD4;
 extern Actor *player_sbss_002022E4;
-extern s8 matrix_from_data_001F2160[];
-extern Vec matrix_from_data_001F2130;
-extern Vec matrix_from_data_001F2140;
-extern Vec matrix_from_data_001F2150;
 
 static inline MdlFrame *getO(FxPrim *n) {
     if (n) {
@@ -79,7 +76,7 @@ body: {
             c = r->range.w;
             d = Vec_Distance((player_sbss_002022E4 != 0 && player_sbss_002022E4->body != 0)
                                      ? &player_sbss_002022E4->body->ctl.pos
-                                     : (Vec *)matrix_from_data_001F2160,
+                                     : &matrix_from_data_001F2160,
                     &q);
             t = (d - lo) / (hi - lo);
             if (1.0f < t) {

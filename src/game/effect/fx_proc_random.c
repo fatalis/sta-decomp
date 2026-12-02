@@ -6,10 +6,6 @@
 #include "game/enemy.h"
 #include "game/math.h"
 
-extern Mtx matrix_from_data_001F2170;
-extern Vec matrix_from_data_001F2140;
-extern f32 matrix_from_data_001F2160[0x4];
-
 Vec D_001F2000 = { 0.0f, 980.0f };
 
 void FxProc_OrientToVelocity(FxParticle *o, f32 dt) {
@@ -107,7 +103,7 @@ void FxProc_FollowEnemy(FxParticle *o) {
     } else {
         o->unk_B0.z = 0.0f;
     }
-    sceVu0AddVector(&a, p != NULL ? &p->body->m.m[3] : matrix_from_data_001F2160, &o->unk_50);
+    sceVu0AddVector(&a, p != NULL ? &p->body->m.m[3] : &matrix_from_data_001F2160, &o->unk_50);
     if (o->local) {
         Fx_GetWorldMatrix(o, &m);
         sceVu0CopyVector(&b, &m.m[3]);

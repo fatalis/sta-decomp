@@ -39,7 +39,6 @@ typedef struct {
     s32 c;
 } Hdr;
 extern Obj3D *item_object_sbss_00202288;
-extern f32 matrix_from_data_001F2170[0x10];
 extern Vec item_object_spawn_data_001F3820;
 extern Vec item_object_spawn_data_001F3830;
 /* .bss, from the top down (CodeWarrior writes it in reverse) */
@@ -128,7 +127,7 @@ Obj3D *ItemObj_Spawn(s16 id) {
     s->unk_A8.f.b2 = 1;
     s->draw_mode.w = t[id].draw_mode.w;
     s->alpha = 1.0f;
-    sceVu0CopyMatrix(s, matrix_from_data_001F2170);
+    sceVu0CopyMatrix(s, &matrix_from_data_001F2170);
     if (item_object_sbss_00202288 == 0) {
         item_object_sbss_00202288 = s;
     }

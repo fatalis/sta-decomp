@@ -1,4 +1,5 @@
 #include "actor.h"
+#include "game/math.h"
 #include "game/fx.h"
 #include "game/gfx.h"
 #include "game/texture.h"
@@ -7,7 +8,6 @@
 #include "game/data.h"
 
 extern FxLink *sfx_system_sbss_00201FD4;
-extern f32 matrix_from_data_001F2160[0x4];
 
 void Sfx_DrawBillboard(FxInstance *e, FxNode *sub, FxEmitter *m, FxDraw *s) {
     Vec t;
@@ -87,7 +87,7 @@ void Sfx_DrawBillboard(FxInstance *e, FxNode *sub, FxEmitter *m, FxDraw *s) {
             if (ok) {
                 ap = &player_sbss_002022E4->body->ctl.pos;
             } else {
-                ap = matrix_from_data_001F2160;
+                ap = &matrix_from_data_001F2160;
             }
             f = (Vec_Distance(ap, &t) - lo) / (hi - lo);
             if (1.0f < f) {

@@ -13,4 +13,4 @@ void ScrCmd_SetVar(void);
 Vec matrix_from_data_001F2100 = { 1.0f, 0.0f, 0.0f, 128.0f };
 Vec matrix_from_data_001F2110 = { 1.0f, 0.0f, 1.0f, 0.0f };
 Vec matrix_from_data_001F2120 = { 1.0f, 1.0f, 1.0f, 1.0f };
-f32 matrix_from_data_001F2130[0x4] = { 1.0f, 0.0f, 0.0f, 0.0f };
+Vec matrix_from_data_001F2130 = { 1.0f, 0.0f, 0.0f, 0.0f };

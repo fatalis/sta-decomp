@@ -143,7 +143,6 @@ extern s32 sound_bank_load_bss_00222B80[0x10];
 extern s32 D_00222B88[];
 extern DBuff gs_packet_bss_002F1390;
 extern DBuff gs_packet_bss_002F1160;
-extern f32 matrix_from_data_001F2170[0x10];
 extern u64 D_00222A68[];
 extern u64 D_00222A70[];
 extern u64 D_00222A78[];
@@ -276,7 +275,7 @@ void Gfx_InitDisplay(void) {
     gs_packet_bss_002F1390.draw1.frame1.FBW = 10;
     gs_packet_bss_002F1390.draw0.zbuf1.ZBP = 0x118;
     gs_packet_bss_002F1390.draw1.zbuf1.ZBP = 0x118;
-    sceVu0CopyMatrix(D_00222850, matrix_from_data_001F2170);
+    sceVu0CopyMatrix(D_00222850, &matrix_from_data_001F2170);
     Display_BuildProjection(D_00222750, 640.0f, 1.0f, 65536.0f);
     gs_packet_bss_002F1390.clear1.rgbaq = gs_packet_bss_002F1390.clear0.rgbaq =
             (u64)1 | ((u64)0xFF << 8) | ((u64)0xFF << 16) | ((u64)0 << 24) | ((u64)1 << 32);

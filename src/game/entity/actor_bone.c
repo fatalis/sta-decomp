@@ -9,8 +9,6 @@ typedef struct {
     f32 b[4];
 } T;
 
-extern Mtx matrix_from_data_001F2170;
-
 s32 Actor_GetBoneWorldMatrix(s32 a_in, u8 idx, void *out_in) {
     Actor *a = (Actor *)a_in;
     Mtx *out = (Mtx *)out_in;
