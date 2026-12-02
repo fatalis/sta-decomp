@@ -7,9 +7,6 @@
 #include "game/item.h"
 #include "game/player.h"
 
-extern Qword pause_menu_open_data_001F3200[0x1];
-extern Qword pause_menu_open_data_001F3210[0x1];
-
 static inline void Notify_DrawText(f32 x, f32 y, f32 z, const char *s, s32 k, UiColor *c) {
     Text_Draw(x, y, s, k, *c, z);
 }

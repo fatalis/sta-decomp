@@ -639,4 +639,32 @@ extern s32 ui_global_sbss_00202070;
 extern f32 ui_scroll_sdata_00201CD0;
 extern u8 equip_draw_bss_00495B60[4096];
 extern u8 equip_draw_bss_00496B60[4096];
+
+/* Objects a UI unit defines after the functions that use them. */
+extern const s32 credits_rodata_001FE730[0x6] __attribute__((aligned(4)));
+
+extern const s32 ending_draw_rodata_00201A70[0x44];
+extern const u8 font_draw_rodata_001FB980[0x1000];
+extern Qword item_menu_draw_data_001F3120[0x1];
+extern Qword item_menu_draw_data_001F3130[0x1];
+extern const Vec menu_draw_rodata_001FCBA0[0x9];
+extern const Vec menu_draw_rodata_001FCC30[0x9];
+extern Qword pause_menu_open_data_001F3200[0x1];
+extern Qword pause_menu_open_data_001F3210[0x1];
+extern Qword option_data_001F2D80[0x1];
+extern Qword option_data_001F2D90[0x1];
+extern s32 option_data_001F2D00[0x4];
+extern s32 option_data_001F2CD0[0x4];
+extern s32 option_data_001F2D30[0x4];
+extern const char *option_data_001F2B70[0x4];
+extern const char *option_data_001F2B60[0x4];
+extern const char *option_data_001F2BB0[0x18];
+extern const char *option_data_001F2B90[0x8];
+extern const char *option_data_001F2B80[0x4];
+extern const char *option_data_001F2B50[0x4];
+extern char str_new_game_001F3380[0x10];
+extern char str_load_game_001F3390[0x10];
+extern Qword ui_anim_data_001F25E0[0x1];
+extern Qword ui_anim_data_001F25D0[0x1];
+extern f32 option_lerp_bss_004A10B0[0x4];
 #endif

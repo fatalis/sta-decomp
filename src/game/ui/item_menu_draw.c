@@ -9,9 +9,6 @@
 #include "sdk/math.h"
 #include "game/data.h"
 
-extern Qword item_menu_draw_data_001F3120[0x1];
-extern Qword item_menu_draw_data_001F3130[0x1];
-
 void Inventory_ChangeCount(s16 id, s32 n, s32 durability);
 static void ItemMenu_DrawStats(MenuEvent *ev, f32 f);
 static void ItemMenuProc_DrawGauge(UiSpriteDraw *a0, s32 a1, u32 a2);

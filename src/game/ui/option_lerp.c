@@ -96,4 +96,3 @@ void OptionProc_Back(MenuEvent *o) {
 }
 
 /* .bss */
-extern f32 option_lerp_bss_004A10B0[0x4];

@@ -24,8 +24,6 @@ D40 font_draw_data_001F25F0 = { .w = { 0x80000000, 0x80101010, 0x80202020, 0x803
                                         0x80ffffff, 0x80ffffff, 0x80ffffff, 0x80ffffff, 0x80ffffff,
                                         0x80ffffff } };
 
-extern const u8 font_draw_rodata_001FB980[0x1000];
-
 static void Font_EmitGlyph(s32 x, s32 y, s8 ch, u8 *col, s32 **pp);
 
 Rec4B ui_gauge_bss_004884B0[0x4000 / sizeof(Rec4B)];

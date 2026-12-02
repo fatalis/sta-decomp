@@ -12,18 +12,6 @@ typedef struct {
     u8 r : 7;
 } G;
 
-extern Qword option_data_001F2D80[0x1];
-extern Qword option_data_001F2D90[0x1];
-extern s32 option_data_001F2D00[0x4];
-extern s32 option_data_001F2CD0[0x4];
-extern s32 option_data_001F2D30[0x4];
-extern const char *option_data_001F2B70[0x4];
-extern const char *option_data_001F2B60[0x4];
-extern const char *option_data_001F2BB0[0x18];
-extern const char *option_data_001F2B90[0x8];
-extern const char *option_data_001F2B80[0x4];
-extern const char *option_data_001F2B50[0x4];
-
 static void Option_QuitGame(MenuEvent *o);
 static void Option_ScreenSetting(MenuEvent *o);
 static void Option_ControllerSetting(MenuEvent *o);

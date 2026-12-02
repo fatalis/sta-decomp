@@ -2,8 +2,6 @@
 #include "game/ui.h"
 #include "game/data.h"
 
-extern const s32 ending_draw_rodata_00201A70[0x44];
-
 s32 ending_draw_sbss_00202420;
 f32 ending_draw_sbss_0020241C;
 f32 ending_draw_sbss_00202418;

@@ -18,8 +18,6 @@ typedef struct {
 } St;
 
 extern f32 ui_gauge_bss_004869D0[];
-extern Qword ui_anim_data_001F25E0[0x1];
-extern Qword ui_anim_data_001F25D0[0x1];
 extern Float2 *ui_gauge_bss_0048699C[];
 extern s32 ui_gauge_bss_004869B4[];
 extern f32 D_004869B8[];

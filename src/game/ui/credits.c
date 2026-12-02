@@ -4,8 +4,6 @@
 #include "game/ui.h"
 #include "game/gfx.h"
 
-extern const s32 credits_rodata_001FE730[0x6] __attribute__((aligned(4)));
-
 Mtx2 credits_data_001F39F0 = { { 1.0f, 0.0f, 0.0f, 1.0f }, 0.0f, 0.0f };
 
 static void TitleProc_DrawPushStart(UiSpriteDraw *a0, s32 a1, s32 a2);

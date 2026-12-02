@@ -14,9 +14,6 @@ typedef struct {
     s32 pad2[1];
 } St;
 
-extern char str_new_game_001F3380[0x10];
-extern char str_load_game_001F3390[0x10];
-
 static void TitleProc_Back(MenuEvent *o);
 static void Title_HandleEvent(MenuEvent *s);
 static void Title_Reset(void);

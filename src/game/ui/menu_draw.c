@@ -2,9 +2,6 @@
 #include "game/gfx.h"
 #include "game/data.h"
 
-extern const Vec menu_draw_rodata_001FCBA0[0x9];
-extern const Vec menu_draw_rodata_001FCC30[0x9];
-
 void Menu_DrawBackground(s32 mode) {
     Vec a;
     Vec b;
