@@ -14,7 +14,7 @@ s32 Proj_FindTarget(
     f32 *out_pos = (f32 *)out_pos_in;
     s32 best_idx, i;
     u8 *part;
-    u8 *part_def;
+    ActorPartDef *part_def;
     CollSegment seg;
     CollClosestPoints best;
     Vec target_pos;
@@ -35,12 +35,12 @@ s32 Proj_FindTarget(
     }
     for (i = 0; i < target->part_count; i++) {
         part = &target->parts[i];
-        part_def = ((u8 **)target)[i + 0x4B4 / 4];
-        if (((ActorPartDef *)part_def)->hittable) {
-            if (target->id != 0 && (part_def[0x2C] & 7) == 1) {
+        part_def = target->part_defs[i];
+        if (part_def->hittable) {
+            if (target->id != 0 && part_def->kind == 1) {
                 continue;
             }
-            if ((part_def[0x2C] & 7) == 2 && target->id != 0) {
+            if (part_def->kind == 2 && target->id != 0) {
                 continue;
             }
             if (Actor_IsFlag1Clear(0, target, part, part_def) != 0) {

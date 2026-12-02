@@ -30,17 +30,17 @@ void Actor_Animate(Actor *actor, f32 dt) {
     ActorPart *part;
     ActorBody *body;
     Vec root_delta;
-    void (*override)(Actor *, f32);
+    ActorProc override;
 
     body = actor->body;
     ctl = &body->ctl;
-    if (*(u16 *)(*((s8 **)body->ctl.model) + 0x16) == 0) {
+    if ((*body->ctl.model)->motion_count == 0) {
         return;
     }
     if (actor->enemy.unk_7_6) {
         dt = 0.0f;
     }
-    override = *(void (**)(Actor *, f32))((s8 *)actor + 0x538);
+    override = actor->animate;
     if (override != 0) {
         override(actor, dt);
         return;
@@ -73,7 +73,7 @@ void Actor_Animate(Actor *actor, f32 dt) {
     }
     sceVu0SubVector(&root_delta, &ctl->frame->bones[1].base.m[3], &ctl->body->prev_root_pos);
     sceVu0CopyVector(&ctl->body->prev_root_pos, &ctl->frame->bones[1].base.m[3]);
-    sceVu0CopyMatrix(&ctl->frame->bones[1].base, ((s8 *)ctl->body) + 0x60);
+    sceVu0CopyMatrix(&ctl->frame->bones[1].base, &ctl->body->m);
     Actor_UpdateBones(actor);
     sceVu0ApplyMatrix(&ctl->root_motion, &ctl->orient.m[0], &root_delta);
     sceVu0AddVector(&ctl->pos, &ctl->pos, &ctl->root_motion);
@@ -294,7 +294,7 @@ void Actor_UpdateTransform(Actor *actor, f32 dt, s32 skip) {
         return;
     }
     Actor_UpdatePhysics(actor, dt);
-    if ((*((Rec18 **)ctl->model))->x16 == 0) {
+    if ((*ctl->model)->motion_count == 0) {
         return;
     }
     Actor_Animate(actor, dt);

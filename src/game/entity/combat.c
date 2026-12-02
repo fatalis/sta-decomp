@@ -351,7 +351,7 @@ f32 Combat_CalcHitAngle(Actor *actor, f32 *out_threshold, f32 *out_extent, f32 *
     threshold = Enemy_GetHomeExtent(actor);
     size_x = 0.0f;
     size_y = 0.0f;
-    Enemy_GetHomeAreaSize((Actor *)actor, &size_x, &size_y);
+    Enemy_GetHomeAreaSize(actor, &size_x, &size_y);
     sceVu0SubVector(&delta_a, &actor->enemy.target_pos, Enemy_GetHomePosPtr(actor));
     pos = Enemy_GetPositionPtr(actor);
     sceVu0SubVector(&delta_b, pos, Enemy_GetHomePosPtr(actor));
@@ -637,7 +637,7 @@ u8 Enemy_UpdateMovement(Actor *actor) {
         f32 len;
 
         sceVu0SubVector(&away, &goal, Enemy_GetPositionPtr(actor));
-        *(s32 *)&away.y = 0;
+        away.y = 0.0f;
         len = sqrtf(sceVu0InnerProduct(&away, &away));
         away.x /= len;
         away.y /= len;
@@ -680,7 +680,7 @@ u8 Enemy_UpdateMovement(Actor *actor) {
     sceVu0CopyVector(&actor->enemy.route_pos, &goal);
     sceVu0CopyVector(&actor->enemy.route_rot, &goal_rot);
     sceVu0SubVector(&to_goal, &actor->enemy.goal_pos, Enemy_GetPositionPtr(actor));
-    *(s32 *)&to_goal.y = 0;
+    to_goal.y = 0.0f;
     dist = sqrtf(sceVu0InnerProduct(&to_goal, &to_goal));
     if (dist < 100.0f) {
         return 2;
@@ -809,7 +809,7 @@ void Enemy_ExecMoveCmd(Actor *actor, s32 cmd) {
         s8 *p = Player_GetPosition();
 
         sceVu0SubVector(&v, p, Enemy_GetPositionPtr(actor));
-        *(s32 *)&v.y = 0;
+        v.y = 0.0f;
         actor->enemy.goal_rot.y = Vec_YawAngle(&v);
         break;
     }
@@ -817,7 +817,7 @@ void Enemy_ExecMoveCmd(Actor *actor, s32 cmd) {
         Vec v;
 
         sceVu0SubVector(&v, Enemy_GetPositionPtr(actor), Player_GetPosition());
-        *(s32 *)&v.y = 0;
+        v.y = 0.0f;
         actor->enemy.goal_rot.y = Vec_YawAngle(&v);
         break;
     }
@@ -884,7 +884,7 @@ void Enemy_ExecMoveCmdInt(Actor *actor, s32 cmd) {
         s8 *p = Player_GetPosition();
 
         sceVu0SubVector(&v, p, Enemy_GetPositionPtr(actor));
-        *(s32 *)&v.y = 0;
+        v.y = 0.0f;
         actor->enemy.goal_rot.y = Vec_YawAngle(&v);
         break;
     }
@@ -892,7 +892,7 @@ void Enemy_ExecMoveCmdInt(Actor *actor, s32 cmd) {
         Vec v;
 
         sceVu0SubVector(&v, Enemy_GetPositionPtr(actor), Player_GetPosition());
-        *(s32 *)&v.y = 0;
+        v.y = 0.0f;
         actor->enemy.goal_rot.y = Vec_YawAngle(&v);
         break;
     }
@@ -1009,7 +1009,7 @@ u8 Enemy_SelectTarget(Actor *actor, f32 *out_dist, f32 *out_cos, f32 *out_dy) {
         sqrtf(sceVu0InnerProduct(&to_target, &to_target));
         dy = to_target.y;
         dy = dy < 0.0f ? -dy : dy;
-        *(s32 *)&to_target.y = 0;
+        to_target.y = 0.0f;
         len = sqrtf(sceVu0InnerProduct(&to_target, &to_target));
         if (len > 0.0f) {
             to_target.x /= len;
@@ -1028,7 +1028,7 @@ u8 Enemy_SelectTarget(Actor *actor, f32 *out_dist, f32 *out_cos, f32 *out_dy) {
             *out_dy = dy;
         }
         if (target_kind == 1) {
-            dy = Enemy_GetPositionPtr(actor)->y - ((Vec *)Player_GetPosition())->y;
+            dy = Enemy_GetPositionPtr(actor)->y - Player_GetPosition()->y;
             if (dy < -500.0f || !(dy <= 500.0f)) {
                 return 0;
             }
@@ -1064,7 +1064,7 @@ static u8 Enemy_CanSensePlayer(Actor *actor, f32 *out_dist, f32 *out_cos, f32 *o
     dist = sqrtf(sceVu0InnerProduct(&to_player, &to_player));
     dy = to_player.y;
     dy = dy < 0.0f ? -dy : dy;
-    *(s32 *)&to_player.y = 0;
+    to_player.y = 0.0f;
     len = sqrtf(sceVu0InnerProduct(&to_player, &to_player));
     if (len > 0.0f) {
         to_player.x /= len;

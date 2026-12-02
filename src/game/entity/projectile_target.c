@@ -179,7 +179,7 @@ void Proj_UpdateHoming(FxParticle *fx, f32 dt) {
     f32 wrap;
     f32 max_turn;
     Actor *target;
-    s8 *sfx;
+    FxInstance *sfx;
     s32 sfx_id;
     ActorPart *part;
 
@@ -235,7 +235,7 @@ void Proj_UpdateHoming(FxParticle *fx, f32 dt) {
         fx->life = fx->b1 = 0;
         sfx_id = (s32)fx->params[3];
         if (sfx_id != 0) {
-            sfx = (s8 *)Sfx_Spawn(sfx_id, 0, 1, 0);
+            sfx = Sfx_Spawn(sfx_id, 0, 1, 0);
             if (sfx != 0) {
                 part = &target->parts[part_idx];
                 sceVu0CopyMatrix(&hit_mtx, &mtx_identity);

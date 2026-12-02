@@ -129,11 +129,11 @@ void Actors_UpdateAll(f32 dt) {
                 if (Actor_IsPlayer(actor) || actor == focus) {
                     Actor_UpdateCollision(actor, dt, 0);
                 } else {
-                    s8 *ctl = &actor->body->ctl;
+                    ActorCtl *ctl = &actor->body->ctl;
 
                     if (!Actor_IsPlayer(actor)) {
-                        sceVu0CopyVector((void *)(*(s32 *)(ctl + 0x18)), ctl + 0x40);
-                        sceVu0CopyVector((void *)(*(s32 *)(ctl + 0x18) + 0x40), ctl + 0x50);
+                        sceVu0CopyVector(&ctl->body->pos, &ctl->pos);
+                        sceVu0CopyVector(&ctl->body->velocity, &ctl->velocity);
                     }
                 }
                 actor = ActorList_Next(&it6);

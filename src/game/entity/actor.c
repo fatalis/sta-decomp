@@ -13,8 +13,6 @@
 #include "game/map_object.h"
 #include "game/entity.h"
 
-extern Rec10C world_up;
-
 s32 Enemy_GetCollider(Actor *, u8, Vec **, Vec **);
 s32 Enemy_GetAttachMatrix(Actor *, ActorCtl *, Mtx *);
 u8 Ent_GetTypeByte(u16 *);
@@ -31,6 +29,8 @@ s16 actor_data_001F1C30[0x10] = { 0x1e0, 0x1e0, 0x1e0, 0x1e1, 0x1e6, 0x1e2, 0x1e
 
 s16 actor_data_001F1C50[0x8] = { 0x1f4, 0x1f5, 0x1f6, 0x1f4, 0x1f5, 0x1f6, 0, 0 };
 s16 actor_data_001F1C60[0x8] = { 0x1f9, 0x1fa, 0x1fb, 0x1f9, 0x1fa, 0x1fb, 0, 0 };
+Vec combat_update_projectile_ones = { 1.0f, 1.0f, 1.0f };
+Rec10C world_up = { .v = { 0.0f, 1.0f, 0.0f, 0.0f } };
 
 static inline void Actor_RotateAboutAxis(
         Vec *out, Vec *axis, Vec *vec, f32 cos_a, f32 sin_a, f32 one_minus_cos) {
@@ -569,15 +569,15 @@ s32 Actor_PushApart(Actor *a, Actor *b, Vec *out) {
                     sceVu0SubVector(&separation, b_end[0], &sample_pos);
                     gap = sqrtf(sceVu0InnerProduct(&separation, &separation)) - radius;
                     if (!(gap <= 0.0f) == 0) {
-                        pos_a = (Vec *)Enemy_GetPositionPtr((void *)(a));
-                        pos_b = (Vec *)Enemy_GetPositionPtr((void *)(b));
+                        pos_a = Enemy_GetPositionPtr(a);
+                        pos_b = Enemy_GetPositionPtr(b);
                         sceVu0ScaleVector(&offset, &segment, fraction - 1.0f);
                         sceVu0AddVector(out, pos_a, &offset);
                         sceVu0SubVector(out, pos_b, out);
                         sceVu0Normalize(out, out);
                         sceVu0ScaleVector(out, out, gap * a_end[0]->w / radius);
                         sceVu0AddVector(out, out, &offset);
-                        *(s32 *)&out->w = 0;
+                        out->w = 0.0f;
                         return 1;
                     }
                 }
@@ -589,14 +589,14 @@ s32 Actor_PushApart(Actor *a, Actor *b, Vec *out) {
                 sceVu0SubVector(&short_sep, b_end[0], a_end[0]);
                 step = sqrtf(sceVu0InnerProduct(&short_sep, &short_sep)) - radius;
                 if (!(step <= 0.0f) == 0) {
-                    pos_a = (Vec *)Enemy_GetPositionPtr((void *)(a));
-                    pos_b = (Vec *)Enemy_GetPositionPtr((void *)(b));
+                    pos_a = Enemy_GetPositionPtr(a);
+                    pos_b = Enemy_GetPositionPtr(b);
                     sceVu0SubVector(out, pos_b, pos_a);
                     sceVu0Normalize(out, out);
                     out->x *= step * a_end[0]->w / radius;
                     out->y *= step * a_end[0]->w / radius;
                     out->z *= step * a_end[0]->w / radius;
-                    *(s32 *)&out->w = 0;
+                    out->w = 0.0f;
                     return 1;
                 }
             }
@@ -898,14 +898,12 @@ void Combat_UpdateAttack(MdlInst *inst, s32 motion, u8 bone, MdlMotionEvent *ev,
     }
 }
 
-Vec combat_update_projectile_ones = { 1.0f, 1.0f, 1.0f };
-
 void Combat_UpdateProjectile(f32 t, MdlInst *inst, s32 motion, u8 bone, MdlMotionEvent *ev,
         MdlMotionParam *params, s32 starting) {
     Actor *actor;
     MdlMotionParam *param;
     s32 sfx_id;
-    s8 *sfx;
+    FxInstance *sfx;
     s16 variant;
     s8 table_idx;
     f32 dist;
@@ -938,7 +936,7 @@ void Combat_UpdateProjectile(f32 t, MdlInst *inst, s32 motion, u8 bone, MdlMotio
             offset.z = ((f32 *)param)[4];
             Mtx_Compose((Vec *)mtx, &offset, &rot, &scale);
             param = (s32 *)&pos;
-            sceVu0AddVector(param, param, ((Vec *)Enemy_GetPositionPtr((void *)(actor))));
+            sceVu0AddVector(param, param, Enemy_GetPositionPtr(actor));
             switch (starting) {
             case 1:
                 Camera_StartShake(10.0f, 30.0f, 0.9f, 10.0f);
@@ -1072,7 +1070,7 @@ void Actor_UpdateAttachedColliders(Actor *actor) {
     ctl = &body->ctl;
     if (body->ctl.ground_hit.group_counts != 0 &&
             Enemy_GetAttachMatrix(actor, ctl, attach_mtx) != 0 && Enemy_IsOnGround(actor) != 0) {
-        sceVu0SubVector(&local, &ctl->pos, (void *)(((s32)ctl->base) + 0x100));
+        sceVu0SubVector(&local, &ctl->pos, &ctl->base->floor_matrix.m[3]);
         local.w = 1.0f;
         sceVu0ApplyMatrix(&world, attach_mtx, &local);
         sceVu0AddVector(&ctl->pos, &ctl->base->floor_matrix.m[3], &world);
@@ -1253,7 +1251,7 @@ void Actor_ResolveActorCollision(Actor *actor, f32 unused1) {
 
 void Actor_ResolveWallCollision(Actor *actor, f32 unused1) {
     u8 found;
-    s8 *ctl = &actor->body->ctl;
+    ActorCtl *ctl = &actor->body->ctl;
     s32 flags = 1;
     s32 mask = 2;
     s8 i;
@@ -1284,14 +1282,14 @@ void Actor_ResolveWallCollision(Actor *actor, f32 unused1) {
                     *w_ptr = 0.0f;
                     if (ok) {
                         *w_ptr = 0.0f;
-                        sceVu0AddVector(((Vec *)(ctl + 0x40)), ((Vec *)(ctl + 0x40)), &push);
+                        sceVu0AddVector(&ctl->pos, &ctl->pos, &push);
                         Actor_OffsetColliders(actor, &push);
                         Enemy_SetHitWall(actor, 1);
                         sceVu0CopyVector(&actor->enemy.wall_push, &push);
                     }
                 }
             } else {
-                sceVu0CopyVector(seg.p, ctl + 0x40);
+                sceVu0CopyVector(seg.p, &ctl->pos);
                 seg.p[1] -= 100.0f;
                 w_ptr = &seg.p[3];
                 *w_ptr = 100.0f;
@@ -1312,7 +1310,7 @@ void Actor_ResolveWallCollision(Actor *actor, f32 unused1) {
             if (found) {
                 floor_push.y = 0.0f;
                 floor_push.w = 0.0f;
-                sceVu0AddVector(((Vec *)(ctl + 0x40)), ((Vec *)(ctl + 0x40)), &floor_push);
+                sceVu0AddVector(&ctl->pos, &ctl->pos, &floor_push);
                 Actor_OffsetColliders(actor, &floor_push);
                 Enemy_SetHitWall(actor, 1);
             }
@@ -1414,4 +1412,3 @@ void Actor_ResolveGround(Actor *actor, f32 unused1) {
 }
 
 u8 actor_bss_002704D0[0x80];
-Rec10C world_up = { .v = { 0.0f, 1.0f, 0.0f, 0.0f } };
