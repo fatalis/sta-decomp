@@ -79,7 +79,7 @@ extern Qword mdl_sprite_giftags[0x28][2];
 
 void Mdl_RegisterTexAnims(MdlRes **handle);
 
-extern s32 mdl_cur_lights;
+extern MdlLights *mdl_cur_lights;
 extern s32 mdl_last_key_kinds;
 extern s32 mdl_layer_open;
 extern s32 mdl_layer;

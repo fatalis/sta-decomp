@@ -118,7 +118,7 @@ s32 mdl_layer_sorted;
 s32 mdl_layer;
 s32 mdl_layer_open;
 s32 mdl_last_key_kinds;
-s32 mdl_cur_lights;
+MdlLights *mdl_cur_lights;
 s32 tex_anim_tables_ready;
 
 void Mdl_FlushLayer(void) {
@@ -423,7 +423,7 @@ void Mdl_UploadLights(MdlFrame *frame, MdlLights *lights, Vec *center, Mtx *mtx,
             tag.w[3] = 0x6C0A002B;
             pkt[2].q = tag.q;
         }
-        mdl_cur_lights = (s32)lights;
+        mdl_cur_lights = lights;
     } else {
         pkt = GsPkt_Alloc(1);
         ref_tag.w[0] = 0x3000000B;
@@ -431,7 +431,7 @@ void Mdl_UploadLights(MdlFrame *frame, MdlLights *lights, Vec *center, Mtx *mtx,
         ref_tag.w[2] = 0x10000000;
         ref_tag.w[3] = 0x6C0B002A;
         pkt[0].q = ref_tag.q;
-        mdl_cur_lights = ref_tag.w[1] + 0x10;
+        mdl_cur_lights = (MdlLights *)(ref_tag.w[1] + 0x10);
     }
 }
 

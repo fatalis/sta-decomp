@@ -133,8 +133,7 @@ typedef struct {
     u8 s[0x4D0];
 } LightTexRow;
 
-s32 LightTex_Bind(u32 params, s32 lights_in, Vec *color_in) {
-    u8 *lights = (u8 *)lights_in;
+s32 LightTex_Bind(u32 params, MdlLights *lights, Vec *color_in) {
     s32 color = (s32)color_in;
     s32 key;
     LightTex *tex;
@@ -171,8 +170,7 @@ s32 LightTex_Bind(u32 params, s32 lights_in, Vec *color_in) {
         tex->params[1] = param_bytes.b[1] / 9.0f;
         tex->params[2] = param_bytes.b[2] / 9.0f;
         tex->params[3] = param_bytes.b[3] / 9.0f;
-        LightTex_Build(
-                tex, tex->texels, (Vec *)(lights + 0x10), (Vec *)(lights + 0x50), (Vec *)color);
+        LightTex_Build(tex, tex->texels, (Vec *)lights->dir, (Vec *)lights->col, (Vec *)color);
         light_tex_cache.count[gs_dbuff_index]++;
         tex->id = key;
         pkt = GsPkt_Alloc(1);

@@ -1,10 +1,11 @@
 #include "common.h"
+#include "game/effect.h"
 
 /* The number of words of the first block that go into the key. It is an
  * unsigned count (a sizeof): that is what makes CodeWarrior unroll this loop
  * by eight with a remainder loop, where the signed `i < 4` below is unrolled
  * completely. */
-#define KEY_WORDS (0xA0 / sizeof(u32))
+#define KEY_WORDS (sizeof(MdlLights) / sizeof(u32))
 
 /* Rotate the hash left by a byte and fold a word in. */
 static inline u32 mix(u32 hash, u32 word) {
@@ -13,8 +14,8 @@ static inline u32 mix(u32 hash, u32 word) {
     return hash;
 }
 
-u32 LightTex_HashKey(u32 hash, u8 *block_in, s32 tail_in) {
-    u32 *block = (u32 *)block_in;
+u32 LightTex_HashKey(u32 hash, MdlLights *lights, s32 tail_in) {
+    u32 *block = (u32 *)lights;
     u32 *tail = (u32 *)tail_in;
     s32 i;
 
