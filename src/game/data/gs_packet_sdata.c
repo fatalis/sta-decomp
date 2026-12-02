@@ -31,9 +31,6 @@
    timer_init, title, ui_anim, ui_draw, ui_gauge, ui_scroll */
 #pragma explicit_zero_data on
 
-extern u8 equip_draw_bss_00495B60[0x1000];
-extern u8 equip_draw_bss_00496B60[0x1000];
-
 f32 gs_packet_sdata_00201C64[0x1] = { 3.141592f };
 f32 gs_packet_sdata_00201C68[0x1] = { 3.0f };
 f32 gs_packet_sdata_00201C6C[0x1] = { 0.03125f };

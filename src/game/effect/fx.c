@@ -32,9 +32,6 @@ typedef union {
     Raw r[2][64];
 } Tbl;
 
-extern Tbl vibration_bss_003174F0;
-extern Entry *fx_sbss_00201F94;
-
 void Lightning_BuildStrip(void *, void *, void *, void *, void *);
 
 Tbl vibration_bss_003174F0;

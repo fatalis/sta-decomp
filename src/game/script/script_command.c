@@ -24,7 +24,6 @@ typedef struct {
     } v;
 } A;
 
-extern ScriptSlot *enemy_script_sbss_00201FA8;
 extern ScriptMgr *script_event_sbss_00201FA4;
 
 void *Script_GetArgPtr(void *, u8);

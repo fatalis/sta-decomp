@@ -10,8 +10,6 @@
 #include "game/save.h"
 #include "game/sound.h"
 
-extern u8 equip_draw_bss_00495B60[0x1000];
-
 /* .bss */
 f32 databook_item_draw_bss_004A1440[0x4];
 s32 databook_item_draw_bss_004A1430[0x4];

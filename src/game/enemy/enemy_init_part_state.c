@@ -1,6 +1,5 @@
 #include "actor.h"
-
-extern s32 sfx_all_sbss_00201F2C;
+#include "game/data.h"
 
 static inline s32 bankSize(MdlInst *model) {
     return model->bone_count * 0x140 + 0x200;

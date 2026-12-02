@@ -12,7 +12,6 @@ Qword screen_fx_data_001F2050 = { .w = { 0, 0, 0, 0x3f800000 } };
 
 extern u64 screen_fx_update_sbss_00201F78;
 extern f32 sound_emitter_bss_002F16C0[];
-extern u8 game_main_bss_002F1840[];
 
 static inline s32 wd(void) {
     return sfx_all_sbss_00201F2C ? 0 : 0x1180;

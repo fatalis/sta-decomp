@@ -31,9 +31,6 @@
    timer_init, title, ui_anim, ui_draw, ui_gauge, ui_scroll */
 #pragma explicit_zero_data on
 
-extern u8 equip_draw_bss_00495B60[0x1000];
-extern u8 equip_draw_bss_00496B60[0x1000];
-
 s32 map_state_sdata_00201DCC = 0;
 s32 map_state_sdata_00201DD0[0xc] = { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
 SaveOptions *save_options_00201E00 = &option_image_004A4880;

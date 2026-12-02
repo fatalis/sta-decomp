@@ -31,7 +31,4 @@
    timer_init, title, ui_anim, ui_draw, ui_gauge, ui_scroll */
 #pragma explicit_zero_data on
 
-extern u8 equip_draw_bss_00495B60[0x1000];
-extern u8 equip_draw_bss_00496B60[0x1000];
-
 f32 enemy_list_sdata_00201DAC[0x5] __attribute__((aligned(4))) = { 1.0f, 0.0f, 0.0f, 0.0f, 0.0f };

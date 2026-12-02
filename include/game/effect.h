@@ -118,4 +118,6 @@ extern struct MemPool sfx_system_bss_0042D850;
 
 void Fx_GetWorldMatrix(FxParticle *o, Mtx *out);
 void Fx_GetWorldPos(FxParticle *o, Vec *out);
+
+extern u8 sfx_bss_003406D0[16];
 #endif

@@ -3,7 +3,6 @@
 /* a view of ScriptSlot, not merged */
 
 extern ScriptMgr *script_event_sbss_00201FA4;
-extern ScriptSlot *enemy_script_sbss_00201FA8;
 
 s32 Script_RunEvent(ScriptMgr *o, s32 i) {
     ScriptMgr *save;

@@ -652,4 +652,6 @@ extern Texture *ui_draw_sdata_00201CD4;
 extern s32 ui_draw_sdata_00201CD8;
 extern s32 ui_global_sbss_00202070;
 extern f32 ui_scroll_sdata_00201CD0;
+extern u8 equip_draw_bss_00495B60[4096];
+extern u8 equip_draw_bss_00496B60[4096];
 #endif

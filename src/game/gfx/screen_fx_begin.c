@@ -1,15 +1,5 @@
 #include "game/gfx.h"
 
-extern s32 screen_fx_begin_sbss_00201EF0;
-extern s32 screen_fx_draw_sbss_00201EF4;
-extern s32 screen_fx_begin_sbss_00201EEC;
-extern u32 screen_fx_begin_sbss_00201EF8;
-extern u32 screen_fx_begin_sbss_00201EFC;
-extern u32 screen_fx_draw_sbss_00201F00;
-extern u16 screen_fx_begin_sbss_00201F04;
-extern u16 screen_fx_begin_sbss_00201F08;
-extern u8 screen_fx_begin_sbss_00201F0C[4];
-
 u8 screen_fx_begin_sbss_00201F0C[4];
 u16 screen_fx_begin_sbss_00201F08;
 u16 screen_fx_begin_sbss_00201F04;

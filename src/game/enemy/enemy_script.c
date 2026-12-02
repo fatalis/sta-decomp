@@ -60,7 +60,6 @@ typedef struct {
     f32 v;
 } T_EnemyCmd_ShakeCamera;
 
-extern ScriptSlot *enemy_script_sbss_00201FA8;
 extern Float2 enemy_script_sdata_00201C50;
 
 u8 Enemy_PickRandomWaypoint(T *arg0, Vec *pos);

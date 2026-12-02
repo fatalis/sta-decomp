@@ -11,7 +11,6 @@
 
 extern FxLink *sfx_system_sbss_00201FD4;
 extern u16 sfx_system_sbss_00201FD8;
-extern u8 sfx_bss_003406D0[0x10];
 extern s32 sound_bank_load_bss_00222B64[];
 
 void Sfx_LoadSystemStam(void);

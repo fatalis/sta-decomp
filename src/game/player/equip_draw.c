@@ -7,9 +7,6 @@
 #include "sdk/string.h"
 #include "game/sound.h"
 
-extern u8 equip_draw_bss_00496B60[0x1000];
-extern u8 equip_draw_bss_00495B60[0x1000];
-
 typedef union {
     s32 w;
     Flags8 f;
@@ -20,7 +17,6 @@ typedef struct {
 } Ids;
 
 extern UiAnimDraw equip_draw_data_001F3040;
-extern FW equip_draw_bss_004A28D0[];
 extern s32 equip_draw_bss_004A28C4[];
 extern s32 equip_draw_bss_004A28C8[];
 extern f32 equip_draw_bss_004A28CC[];

@@ -106,8 +106,6 @@ typedef struct {
     f32 x24;
 } R;
 
-extern u32 sound_sbss_002022B8;
-extern s32 gs_packet_sdata_00201C5C;
 extern f32 player_data_001F2080[];
 extern f32 player_data_001F2084[];
 extern f32 player_data_001F208C[];

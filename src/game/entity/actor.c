@@ -36,8 +36,6 @@ extern U_gActorData_001F1C80 actor_data_001F1C80;
 extern Mtx matrix_from_data_001F2170;
 extern s16 script_data_001F1C50[];
 
-extern s16 actor_data_001F1C30[0x10] __attribute__((aligned(4)));
-extern s16 actor_data_001F1C10[0x10] __attribute__((aligned(4)));
 s32 Enemy_GetCollider(Actor *, u8, Vec **, Vec **);
 void Draw_ShadowDisc(void *);
 s32 Enemy_GetAttachMatrix(s8 *, ActorCtl *, void *);

@@ -252,4 +252,6 @@ u32 Script_SendEvent(ScriptMgr *mgr, s32 event, void *owner);
 void MapCmd_GetGlow(s32 *a0);
 void MapCmd_SetFog(O_MapCmd_PlaySeAtXYZ *o);
 s32 Event_CheckTrigger(Q_Event_FindEnemyByMotion *q);
+
+extern ScriptSlot *enemy_script_sbss_00201FA8;
 #endif

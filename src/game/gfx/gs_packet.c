@@ -23,9 +23,6 @@ typedef struct {
     u32 w0, w1, w2, w3;
 } T4;
 
-extern volatile u64 gs_packet_bss_002F1500[0x2];
-extern volatile u64 gs_packet_bss_002F1410[0x2];
-extern s32 gs_packet_sdata_00201C5C;
 extern Mtx matrix_from_data_001F2170;
 extern s32 gs_packet_bss_002F1120[], gs_packet_bss_002F1124[], gs_packet_bss_002F1128[],
         gs_packet_bss_002F112C[];
@@ -33,13 +30,6 @@ extern s32 gs_packet_bss_002F1130[], gs_packet_bss_002F1134[], gs_packet_bss_002
         gs_packet_bss_002F113C[];
 extern u64 gs_packet_bss_002F1140[], gs_packet_bss_002F1148[], gs_packet_bss_002F1150[],
         gs_packet_bss_002F1158[];
-extern u8 game_main_bss_002F1840[];
-extern volatile u64 gs_packet_bss_002F14E0[0x2];
-extern volatile u64 gs_packet_bss_002F13F0[0x2];
-extern u64 gs_packet_bss_002F1490[0xa];
-extern u64 gs_packet_bss_002F1580[0x8];
-extern s8 gs_packet_bss_002F1390[0x10];
-extern s8 gs_packet_bss_002F1160[0x10];
 
 void Gfx_BuildViewMatrices(void);
 
@@ -814,10 +804,6 @@ void Gfx_FlipBuffers(void) {
     }
 }
 
-extern u32 model_emit_sbss_00201F4C;
-extern s32 model_draw_sbss_00201F48;
-extern s32 sfx_draw_billboard_sbss_00201F40;
-extern s32 draw_sbss_00201F3C;
 extern s8 D_4A0[];
 extern s8 D_4B0[];
 extern s8 D_1B90[];

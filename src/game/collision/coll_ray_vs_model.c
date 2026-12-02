@@ -1,6 +1,7 @@
 #include "common.h"
 #include "sdk/libvu0.h"
 #include "game/mdl.h"
+#include "game/data.h"
 
 typedef struct {
     s32 off[4];
@@ -54,9 +55,6 @@ typedef struct {
     Flags8 f;
     u8 p5[3];
 } FE;
-
-extern s32 sfx_all_sbss_00201F2C;
-extern Vec zero_vec_003139A0;
 
 s32 Coll_BoxOverlap(Vec *, Vec *, Box *, Mtx *);
 s32 Coll_SweptVsTriangle(Vec *, Vec *, Vec *, Vec *, Vec *, s32, s32, f32 *);

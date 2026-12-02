@@ -39,10 +39,8 @@ typedef struct {
     s32 x60;
 } S;
 
-extern s32 draw_sbss_00201F3C;
 extern f32 matrix_from_data_001F2140[0x4];
 extern f32 matrix_from_data_001F2130[0x4];
-extern u8 game_main_bss_002F1840[];
 
 void Draw_Prim(DrawTri *t);
 

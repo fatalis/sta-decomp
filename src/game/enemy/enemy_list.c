@@ -113,10 +113,7 @@ typedef struct {
 extern EnemyDataEntry enemy_data_tbl_004A43B0[];
 extern EnemyDataEntry enemy_manager_bss_004A43B8[];
 extern Actor *enemy_list_bss_004A4878[];
-extern Actor **enemy_list_bss_004A4570[0xc4];
 extern Mtx_Enemy_GetAttachMatrix matrix_from_data_001F2170;
-extern u32 sound_sbss_002022B8;
-extern const f32 enemy_list_rodata_001FD910[0x10];
 extern const f32 enemy_list_rodata_001FD914[];
 extern const f32 enemy_list_rodata_001FD918[];
 extern Vec enemy_list_data_001F37A0;

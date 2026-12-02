@@ -36,7 +36,6 @@ typedef struct {
 } F;
 
 extern Mtx matrix_from_data_001F2170;
-extern u32 sound_sbss_002022B8;
 
 void MapObj_DrawAll(MapObjArea *, s32 (*)(MdlInst **, MdlDrawMode), u32, u32, s16);
 

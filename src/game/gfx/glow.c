@@ -10,7 +10,6 @@ typedef struct {
     u16 idx[64];
 } G;
 
-extern Glow glows_0030D9A0[];
 extern s8 glow_init_bss_0030D180[];
 
 void Glow_OffsetAll(f32 *d) {

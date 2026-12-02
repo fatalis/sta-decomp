@@ -5,6 +5,7 @@
 #include "game/enemy.h"
 #include "sdk/libvu0.h"
 #include "game/entity.h"
+#include "game/data.h"
 
 typedef union {
     u32 w;
@@ -14,7 +15,6 @@ typedef union {
     } f;
 } ST;
 
-extern Vec zero_vec_003139A0;
 extern Mtx matrix_from_data_001F2170;
 
 static inline Actor *find(u16 id) {

@@ -32,9 +32,6 @@
    timer_init, title, ui_anim, ui_draw, ui_gauge, ui_scroll */
 #pragma explicit_zero_data on
 
-extern u8 equip_draw_bss_00495B60[0x1000];
-extern u8 equip_draw_bss_00496B60[0x1000];
-
 s32 gs_text_alloc_sdata_00201E58 = 0;
 GsTextState *gs_text_00201E5C = NULL;
 GsTextStyle *gs_text_style_00201E60 = NULL;

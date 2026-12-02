@@ -2,7 +2,6 @@
 #include "game/gfx.h"
 #include "sdk/string.h"
 
-extern u32 screen_fx_draw_sbss_00201F00;
 extern u32 screen_fx_draw_sbss_00201EF4;
 extern u32 screen_fx_begin_sbss_00201EF0;
 extern u8 screen_fx_begin_sbss_00201F0C;

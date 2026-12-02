@@ -44,13 +44,6 @@ typedef struct {
     u8 pad_18[8];
 } TexSize;
 
-extern TexSize texture_bss_00438A10;
-extern u8 texture_bss_00438A30[0x40];
-extern TexUploadList texture_bss_00438A70[];
-extern TexUpload texture_bss_0043F080[];
-extern s32 texture_sbss_0020200C;
-extern u64 texture_sbss_00202010;
-
 void Tex_CalcVramSize(GsTexture0 t0, GsTexture1 t1);
 void Vram_FreeBlock(); /* old-style: Vram_AllocBlock passes an int as is */
 s16 Vram_AllocBlock(s32);

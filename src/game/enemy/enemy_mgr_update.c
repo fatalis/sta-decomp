@@ -2,13 +2,13 @@
 #include "sdk/string.h"
 #include "sdk/eekernel.h"
 #include "game/core.h"
+#include "game/data.h"
 
 enum {
     LOAD_BUFFER_SIZE = 0x80000
 };
 
 extern MemPool *enemy_list_sbss_00202278;
-extern s32 enemy_mgr_update_sdata_00201DA8;
 extern volatile EnemyDataTable enemy_data_tbl_004A43B0;
 /* Alias of the task field in entry zero. */
 extern u8 enemy_manager_bss_004A43B8[];

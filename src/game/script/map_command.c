@@ -52,7 +52,6 @@ typedef struct {
     unsigned char f : 1;
 } BF_53_1_1;
 
-extern u8 door_sbss_00202030[4];
 extern Mtx matrix_from_data_001F2170;
 
 s32 Event_IsPlayerFacing(Actor *a0, f32 *a1, f32 *a2);

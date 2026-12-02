@@ -135,13 +135,7 @@ typedef struct {
     u16 d;
 } E_Mdl_RunMotionEvents;
 
-extern u8 game_main_bss_002F1840[];
-extern s32 model_emit_sbss_00202008;
-extern u32 model_emit_sbss_00201F4C;
-extern s32 model_draw_sbss_00201F48;
 extern Vec matrix_from_data_001F2110[];
-extern Qword model_emit_bss_0042DDC0[][2];
-extern Qword model_emit_bss_0042D8C0[][2];
 extern const s8 texture_find_rodata_001FB900[];
 extern const s8 texture_find_rodata_001FB901[];
 extern const s8 texture_find_rodata_001FB902[];

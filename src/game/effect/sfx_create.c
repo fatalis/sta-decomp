@@ -5,6 +5,7 @@
 #include "game/gfx.h"
 #include "game/texture.h"
 #include "game/effect.h"
+#include "game/data.h"
 
 typedef struct {
     u8 type : 3;
@@ -20,7 +21,6 @@ typedef struct {
 s8 Sfx_BuildNodeTree(void *, void *, s8, void *);
 
 extern s8 matrix_from_data_001F2170[];
-extern s32 sfx_create_sdata_00201CAC, sfx_all_sdata_00201CB8, texture_hash_sdata_00201CB4;
 
 static inline void reloc(FxInstance *e) {
     if (e != NULL) {

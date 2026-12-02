@@ -18,7 +18,6 @@ extern const s8 texture_find_rodata_001FB90A[];
 const s8 texture_hash_rodata_001FB910[0x10] = "TXMI";
 
 extern const s8 D_001FB913[];
-extern s32 sfx_create_sdata_00201CAC, sfx_all_sdata_00201CB8, texture_hash_sdata_00201CB4;
 
 Texture *Tex_Lookup(u64 key, MemPoolBlock *file, s32 off);
 

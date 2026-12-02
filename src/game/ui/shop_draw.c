@@ -7,9 +7,6 @@
 #include "sdk/string.h"
 #include "game/sound.h"
 
-extern u8 equip_draw_bss_00496B60[0x1000];
-extern u8 equip_draw_bss_00495B60[0x1000];
-
 typedef struct {
     u64 a : 6;
     u64 b : 2;

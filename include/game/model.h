@@ -70,4 +70,6 @@ extern const s8 texture_find_rodata_001FB909[0x1] __attribute__((aligned(1)));
 extern const s8 texture_find_rodata_001FB90A[0x1] __attribute__((aligned(2)));
 void Mdl_UpdateBoneMatricesCur(MdlInst *h, Mtx *m);
 void Mdl_RunMotionEvents(MdlInst *o, s32 motion, f32 t0, f32 t1, MdlMotionEventFn cb);
+
+extern s32 model_emit_sbss_00202008;
 #endif

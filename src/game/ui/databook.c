@@ -6,8 +6,6 @@
 #include "game/sound.h"
 #include "game/map.h"
 
-extern u8 equip_draw_bss_00496B60[0x1000];
-
 typedef struct {
     s32 id;
     s32 off;

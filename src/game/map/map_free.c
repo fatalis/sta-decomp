@@ -13,8 +13,6 @@
 #include "game/texture.h"
 #include "game/enemy.h"
 
-extern u32 sound_sbss_002022B8;
-
 void ItemObj_FreeOwned(s32 *);
 void *ItemObj_SpawnThrown(MapObjArea **, s16, void *, void *, void *);
 

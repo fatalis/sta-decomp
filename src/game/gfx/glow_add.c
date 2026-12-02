@@ -2,6 +2,7 @@
 #include "game/gfx.h"
 #include "sdk/libvu0.h"
 #include "sdk/string.h"
+#include "game/data.h"
 /* one list of glow indices per kind */
 typedef struct {
     u16 n;
@@ -9,7 +10,6 @@ typedef struct {
 } GlowList;
 
 extern GlowList glow_init_bss_0030D588[];
-extern Glow glows_0030D9A0[];
 
 s32 Glow_Add(s32 kind, f32 *a, f32 *b, f32 r, f32 h) {
     f32 v80[4];

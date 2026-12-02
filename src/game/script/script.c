@@ -9,8 +9,6 @@ typedef struct {
 
 typedef ScrVal Val;
 
-extern s32 script_event_sbss_00201FA4;
-extern ScriptSlot *enemy_script_sbss_00201FA8;
 extern s8 *script_data_001F1C50[];
 
 s8 *D_001F2300[0x10] = { (s8 *)ScrCmd_NopE, (s8 *)ScrCmd_NopE, (s8 *)ScrCmd_NopE, (s8 *)ScrCmd_NopE,

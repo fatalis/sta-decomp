@@ -338,4 +338,12 @@ void GsPkt_ResetFrame(void);
 void ScreenFx_DrawFlash(void);
 void ScreenFx_DrawFade(void);
 void ScreenFx_DrawDistort(void);
+
+extern u8 game_main_bss_002F1840[64];
+extern s32 gs_packet_sdata_00201C5C;
+extern s32 model_draw_sbss_00201F48;
+extern u32 model_emit_sbss_00201F4C;
+extern u32 screen_fx_draw_sbss_00201F00;
+extern s32 sfx_draw_billboard_sbss_00201F40;
+extern s32 texture_hash_sdata_00201CB4;
 #endif

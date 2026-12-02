@@ -3,7 +3,6 @@
 #include "game/gfx_types.h"
 #include "sdk/libvu0.h"
 
-extern GlowFxSlot glow_fx_slots_004BAC50[16];
 extern Vec matrix_from_data_001F2160;
 
 GlowFxSlot glow_fx_slots_004BAC50[16];
