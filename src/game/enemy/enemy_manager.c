@@ -24,7 +24,7 @@ void EnemyMgr_FreeSlot(Actor **arg0) {
         }
         enemy_data_tbl_004A43B0.entries[idx].loaded = 0;
         enemy_data_tbl_004A43B0.entries[idx].key = -1;
-        enemy_data_tbl_004A43B0.entries[idx].textures = 0;
+        enemy_data_tbl_004A43B0.entries[idx].textures = NULL;
         enemy_data_tbl_004A43B0.entries[idx].transferPending = 0;
     }
 }

@@ -11,8 +11,6 @@ extern MemPool *enemy_list_sbss_00202278;
 
 #define CURRENT_ENTRY (enemy_data_tbl_004A43B0.entries[enemy_mgr_update_sdata_00201DA8])
 
-void EnemyData_ParseWrap(Actor **, s32);
-
 static inline void bindActors(u32 index) {
     Actor **actorHandle;
     Actor *actor;
@@ -87,7 +85,7 @@ void EnemyMgr_Update(void) {
         }
         EnemyData_GetFile(CURRENT_ENTRY.key, path, (s32 *)&CURRENT_ENTRY.fileSize);
         CURRENT_ENTRY.dataHandle = Pool_Alloc(enemy_list_sbss_00202278, CURRENT_ENTRY.fileSize);
-        CURRENT_ENTRY.textures = 0;
+        CURRENT_ENTRY.textures = NULL;
         CURRENT_ENTRY.fileOffset = 0;
         CURRENT_ENTRY.task = Res_StartRead(path, 0x101, load_buf);
         CURRENT_ENTRY.fileOffset = Res_LzDone(CURRENT_ENTRY.task);
@@ -137,7 +135,7 @@ void EnemyMgr_Update(void) {
             u32 currentIndex = enemy_mgr_update_sdata_00201DA8;
 
             enemy_data_tbl_004A43B0.entries[currentIndex].transferPending = 0;
-            enemy_data_tbl_004A43B0.entries[currentIndex].textures = (s32)EnemyData_LoadTextures(
+            enemy_data_tbl_004A43B0.entries[currentIndex].textures = EnemyData_LoadTextures(
                     enemy_data_tbl_004A43B0.entries[currentIndex].dataHandle);
             bindActors(currentIndex);
         }

@@ -1045,19 +1045,17 @@ void EnemyData_Parse(Actor **a0, MdlRes **a1) {
     o->part_count = n;
 }
 
-void EnemyData_ParseWrap(Actor **arg0, MdlRes **arg1, u32 arg2, s8 arg3, void *arg4, void *arg5,
-        s32 arg6, s32 arg7) {
-    EnemyData_Parse(arg0, arg1);
+void EnemyData_ParseWrap(Actor **a, MdlRes **res) {
+    EnemyData_Parse(a, res);
 }
 
-u8 **EnemyData_LoadTextures(u8 **arg0_in) {
-    s32 arg0 = (s32)arg0_in;
+MdlRes **EnemyData_LoadTextures(MemPoolBlock *data) {
     MdlRes *res;
     MdlRes **h;
     MemPoolBlock *ttix;
 
     ttix = NULL;
-    h = Tex_LoadArchive(enemy_list_sbss_00202280, (MemPoolBlock *)arg0_in);
+    h = Tex_LoadArchive(enemy_list_sbss_00202280, data);
     if (h == NULL) {
         return NULL;
     }
@@ -1068,7 +1066,7 @@ u8 **EnemyData_LoadTextures(u8 **arg0_in) {
     if (ttix != NULL) {
         Tex_RegisterTtix(ttix);
     }
-    return (u8 **)h;
+    return h;
 }
 
 /* .data */

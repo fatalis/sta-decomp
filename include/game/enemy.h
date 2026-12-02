@@ -14,7 +14,7 @@ typedef struct {
     s32 fileSize;
     s32 fileOffset;
     MemPoolBlock *dataHandle;
-    s32 textures;
+    MdlRes **textures;
     s32 transferPending;
     s32 pad24;
 } EnemyDataEntry;
@@ -361,7 +361,8 @@ Actor **ActorList_FindFree(void);
 Actor *ActorList_NextB(void);
 void Enemy_DropItems(Actor *o);
 void Enemy_Spawn(Actor **pp);
-u8 **EnemyData_LoadTextures(u8 **arg0_in);
+MdlRes **EnemyData_LoadTextures(MemPoolBlock *data);
+void EnemyData_ParseWrap(Actor **a, MdlRes **res);
 void Enemy_UpdateSfxTransform(Actor *arg0);
 void Enemy_UpdateModelMatrix(Actor *a);
 u16 Enemy_GetMaxHp(Actor *a);
