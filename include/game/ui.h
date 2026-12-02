@@ -443,7 +443,7 @@ extern f32 press_start_bg_alpha;
 extern f32 press_start_sprite_alpha;
 extern char *str_push_start;
 extern f32 dbitem_angle;
-extern u32 dbchar_seen_percent;
+extern u32 dbchar_killed_percent;
 extern s32 dbchar_count;
 extern s32 dbitem_tab;
 extern s32 dbitem_count;

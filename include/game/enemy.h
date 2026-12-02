@@ -83,7 +83,7 @@ void EnemyCmd_Nop(ScriptCmd *cmd);
 void EnemyCmd_PlaySe(ScriptCmd *cmd);
 void EnemyCmd_Random(ScriptCmd *cmd);
 void EnemyCmd_RegisterKill(ScriptCmd *cmd);
-void EnemyCmd_RegisterSeen(ScriptCmd *cmd);
+void EnemyCmd_RegisterFight(ScriptCmd *cmd);
 void EnemyCmd_StartDying(ScriptCmd *cmd);
 void EnemyCmd_ResetVectors(ScriptCmd *cmd);
 void EnemyCmd_ResolveHit(ScriptCmd *cmd);

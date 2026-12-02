@@ -1731,16 +1731,16 @@ void EnemyCmd_RecordDefeat(ScriptCmd *cmd) {
 void EnemyCmd_RegisterKill(ScriptCmd *cmd) {
     s16 type = (u8)Ent_GetTypeByte(script_cur_slot->owner);
 
-    Bestiary_MarkSeen(type);
+    Bestiary_MarkFought(type);
     Bestiary_WasKilled(type);
     Bestiary_MarkKilled(type);
 }
 
-void EnemyCmd_RegisterSeen(ScriptCmd *cmd) {
+void EnemyCmd_RegisterFight(ScriptCmd *cmd) {
     s16 type = (u8)Ent_GetTypeByte(script_cur_slot->owner);
 
-    Bestiary_WasSeen(type);
-    Bestiary_MarkSeen(type);
+    Bestiary_WasFought(type);
+    Bestiary_MarkFought(type);
 }
 
 void EnemyCmd_SetInvulnerable(ScriptCmd *cmd) {
@@ -1945,7 +1945,7 @@ ScriptOpFn enemy_cmd_table[0x64] = { EnemyCmd_ResetVectors, EnemyCmd_Nop, EnemyC
     EnemyCmd_SetMode, EnemyCmd_GetHpPercent, EnemyCmd_SetMovement, EnemyCmd_GetMotionSet,
     EnemyCmd_AddHp, EnemyCmd_SetUnk0Bit1, EnemyCmd_GetType, EnemyCmd_Random, EnemyCmd_KillNow,
     EnemyCmd_SetUnk0Bit7, EnemyCmd_SetLookBlendRising, EnemyCmd_TestGameFlag, EnemyCmd_SetGameFlag,
-    EnemyCmd_SetInvulnerable, EnemyCmd_RegisterSeen, EnemyCmd_RegisterKill, EnemyCmd_RecordDefeat,
+    EnemyCmd_SetInvulnerable, EnemyCmd_RegisterFight, EnemyCmd_RegisterKill, EnemyCmd_RecordDefeat,
     EnemyCmd_SetTalkable, EnemyCmd_GetAreaSpawnId, EnemyCmd_SetCameraFocus, EnemyCmd_SetUnk1Bit3,
     EnemyCmd_SetInMotion, EnemyCmd_HealPercent, EnemyCmd_SetMotionSet, EnemyCmd_BreakPart,
     EnemyCmd_SetImmovable, EnemyCmd_SetNoObjectCollision, EnemyCmd_BroadcastMessage,

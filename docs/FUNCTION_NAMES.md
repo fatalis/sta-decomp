@@ -12,9 +12,9 @@ How sure the name is accurate and representative:
 | certainty | meaning | functions |
 | ---: | --- | ---: |
 | 3 | clear evidence in the function itself (file-path strings, SDK calls, an unambiguous body) | 173 |
-| 2 | well supported by its callees and callers, or by the game data its body reads | 937 |
-| 1 | subsystem clear, exact role guessed; or a purely mechanical name (`Enemy_Get5B4b5`) | 499 |
-| 0 | best guess from shape and callees | 614 |
+| 2 | well supported by its callees and callers, or by the game data its body reads | 943 |
+| 1 | subsystem clear, exact role guessed; or a purely mechanical name (`Enemy_Get5B4b5`) | 495 |
+| 0 | best guess from shape and callees | 612 |
 
 Evidence is what this repository's code and the retail disc show. A name
 shared with another game's decompilation (King's Field IV) is not evidence on
@@ -850,8 +850,8 @@ A certainty change without a rename is logged the same way.
 | 2026-12-01 | `001A9470` | `Option_GetBgmVolume` -> `Option_GetSeLevel`, 1 -> 2 | returns the options' SE level (0-0x40): the row "SE VOLUME" edits it and feeds it to Snd_SetSeVolume; the session start gives it to Snd_SetAllPortVolume |
 | 2026-12-01 | `001A9EC0` | `Bestiary_IsSeen` -> `Bestiary_WasKilled`, 2 -> 1 | tests the creature's flag that only EnemyCmd_RegisterKill sets (bit 1); the databook lists, names and shows the stats of the creatures it reports and counts them for the share; it is the killed flag, not the seen one |
 | 2026-12-01 | `001A9F10` | `Bestiary_SetSeen` -> `Bestiary_MarkKilled`, 1 -> 1 | sets the creature's flag that only EnemyCmd_RegisterKill sets (bit 1, the one Bestiary_WasKilled tests): the killed flag |
-| 2026-12-01 | `001A9F60` | `Bestiary_IsKilled` -> `Bestiary_WasSeen`, 1 -> 1 | tests the creature's flag that both EnemyCmd_RegisterSeen and EnemyCmd_RegisterKill set (bit 0): the seen flag |
-| 2026-12-01 | `001A9FA0` | `Bestiary_SetKilled` -> `Bestiary_MarkSeen`, 1 -> 1 | sets the creature's flag that both EnemyCmd_RegisterSeen and EnemyCmd_RegisterKill set (bit 0, the one Bestiary_WasSeen tests): the seen flag |
+| 2026-12-01 | `001A9F60` | `Bestiary_IsKilled` -> `Bestiary_WasSeen`, 1 -> 1 | tests the creature's flag that both EnemyCmd_RegisterFight and EnemyCmd_RegisterKill set (bit 0); the scripts on the disc set it on an exchanged hit, so it is the fought flag (see the 2026-12-02 row) |
+| 2026-12-01 | `001A9FA0` | `Bestiary_SetKilled` -> `Bestiary_MarkSeen`, 1 -> 1 | sets the creature's flag that both EnemyCmd_RegisterFight and EnemyCmd_RegisterKill set (bit 0, the one Bestiary_WasFought tests); the scripts on the disc set it on an exchanged hit, so it is the fought flag (see the 2026-12-02 row) |
 | 2026-12-01 | `0019E400` | `PauseMenu_Update` -> `PauseMenu_HandleInput`, 0 -> 2 | the pause menu's input: up and down pick an entry, OK opens the item menu (0x15), equipment (0x16), databook (0x18), load menu (9) or options (13), cancel returns to the game |
 | 2026-12-01 | `0019E2F0` | `PauseMenu_Open` -> `PauseMenu_Update`, 0 -> 2 | the update handler of menu 0x14, the pause menu: sets up its list on opening (event 0x19), then runs PauseMenu_HandleInput once the delay has run out; it opens nothing |
 | 2026-12-01 | `001CC390` | `Item_GetMotionId` -> `Item_GetWeight`, 0 -> 3 | returns ItemDefinition.weight of the item (0 outside 0-0x3FF); the player's arm-motion setup subtracts 0.01 per unit from the swing speed (25 more above 3), it is no motion index |
@@ -1001,6 +1001,12 @@ A certainty change without a rename is logged the same way.
 | 2026-12-02 | `00157FE0` | `Weather_ResetGrid` -> `WaterWarp_ResetGrid`, 2 -> 2 | zeroes the velocities of one 8x11 grid of the water warp and scatters its inner points randomly, the border at 0 |
 | 2026-12-02 | `00159500` | `ScreenFx_EnableWeather` -> `ScreenFx_EnableWaterWarp`, 0 -> 2 | sets flags.water_warp (resetting both grids when it turns on) and returns the warp's colour; its only caller, PlayerProc_UpdateMove, passes 1 while Player_CheckInWater holds and 0 otherwise |
 | 2026-12-02 | `0017CBA0` | `MapCmd_GetWeather` -> `MapCmd_AccessWaterWarpColor`, 0 -> 2 | map script command: mode 0 writes the three arguments into the water warp's colour (WaterWarp_GetColor), any other mode reads it into the three output arguments |
+| 2026-12-02 | `001A9EC0` | `Bestiary_WasKilled` -> `Bestiary_WasKilled`, 1 -> 2 | tests bit 1 of the creature's BestiaryEntry, which only EnemyCmd_RegisterKill sets, and the creature scripts on the disc run that command only in the death event 0x2017 (Enemy_Kill); the databook lists, names, shows the stats of and counts only these creatures |
+| 2026-12-02 | `001A9F10` | `Bestiary_MarkKilled` -> `Bestiary_MarkKilled`, 1 -> 2 | sets bit 1 of the creature's BestiaryEntry; its one caller, EnemyCmd_RegisterKill, runs only in the creature scripts' death event 0x2017 (EnemyScr_Event2017OnDeath, from Enemy_Kill) |
+| 2026-12-02 | `001A9F60` | `Bestiary_WasSeen` -> `Bestiary_WasFought`, 1 -> 2 | tests bit 0 of the creature's BestiaryEntry, which EnemyCmd_RegisterFight sets in the scripts' hit events and EnemyCmd_RegisterKill on death; only EnemyCmd_RegisterFight calls it, and it discards the result |
+| 2026-12-02 | `001A9FA0` | `Bestiary_MarkSeen` -> `Bestiary_MarkFought`, 1 -> 2 | sets bit 0 of the creature's BestiaryEntry; EnemyCmd_RegisterFight runs it in the creature scripts' events 0x200B (the creature lands a hit, EnemyScr_Event200B) and 0x200C (it is hit, EnemyScr_Event200COnHit), EnemyCmd_RegisterKill on death |
+| 2026-12-02 | `00144FC0` | `EnemyCmd_RegisterKill` -> `EnemyCmd_RegisterKill`, 0 -> 2 | enemy command 26: Bestiary_MarkFought and Bestiary_MarkKilled for the owner's type; 70 of the 74 creature scripts on the disc run it, all in the handler of the death event 0x2017 (EnemyScr_Event2017OnDeath) |
+| 2026-12-02 | `00145010` | `EnemyCmd_RegisterSeen` -> `EnemyCmd_RegisterFight`, 0 -> 2 | enemy command 25: Bestiary_MarkFought for the owner's type; 73 of the 74 creature scripts on the disc run it, all in the handlers of events 0x200B (it lands a hit) and 0x200C (it is hit) |
 
 ## Functions
 
@@ -1455,8 +1461,8 @@ A certainty change without a rename is logged the same way.
 | `00144F60` | EnemyCmd_GetAreaSpawnId | 2 | script command: Enemy_GetAreaSpawnId |
 | `00144FA0` | EnemyCmd_SetTalkable | 2 | script command: Enemy_SetTalkable |
 | `00144FB0` | EnemyCmd_RecordDefeat | 1 | script command: Enemy_RecordDefeat |
-| `00144FC0` | EnemyCmd_RegisterKill | 0 |  |
-| `00145010` | EnemyCmd_RegisterSeen | 0 |  |
+| `00144FC0` | EnemyCmd_RegisterKill | 2 | enemy command 26: Bestiary_MarkFought and Bestiary_MarkKilled for the owner's type; 70 of the 74 creature scripts on the disc run it, all in the handler of the death event 0x2017 (EnemyScr_Event2017OnDeath) |
+| `00145010` | EnemyCmd_RegisterFight | 2 | enemy command 25: Bestiary_MarkFought for the owner's type; 73 of the 74 creature scripts on the disc run it, all in the handlers of events 0x200B (it lands a hit) and 0x200C (it is hit) |
 | `00145060` | EnemyCmd_SetInvulnerable | 2 | script command: Enemy_SetInvulnerable |
 | `00145070` | EnemyCmd_SetGameFlag | 2 |  |
 | `00145080` | EnemyCmd_TestGameFlag | 2 |  |
@@ -2488,10 +2494,10 @@ A certainty change without a rename is logged the same way.
 | `001A9CA0` | MapState_SetBit | 0 |  |
 | `001A9D50` | MapState_GetField | 0 |  |
 | `001A9E10` | MapState_SetField | 0 |  |
-| `001A9EC0` | Bestiary_WasKilled | 1 | tests the creature's flag that only EnemyCmd_RegisterKill sets (bit 1); the databook lists, names and shows the stats of the creatures it reports and counts them for the share; it is the killed flag, not the seen one |
-| `001A9F10` | Bestiary_MarkKilled | 1 | sets the creature's flag that only EnemyCmd_RegisterKill sets (bit 1, the one Bestiary_WasKilled tests): the killed flag |
-| `001A9F60` | Bestiary_WasSeen | 1 | tests the creature's flag that both EnemyCmd_RegisterSeen and EnemyCmd_RegisterKill set (bit 0): the seen flag |
-| `001A9FA0` | Bestiary_MarkSeen | 1 | sets the creature's flag that both EnemyCmd_RegisterSeen and EnemyCmd_RegisterKill set (bit 0, the one Bestiary_WasSeen tests): the seen flag |
+| `001A9EC0` | Bestiary_WasKilled | 2 | tests bit 1 of the creature's BestiaryEntry, which only EnemyCmd_RegisterKill sets, and the creature scripts on the disc run that command only in the death event 0x2017 (Enemy_Kill); the databook lists, names, shows the stats of and counts only these creatures |
+| `001A9F10` | Bestiary_MarkKilled | 2 | sets bit 1 of the creature's BestiaryEntry; its one caller, EnemyCmd_RegisterKill, runs only in the creature scripts' death event 0x2017 (EnemyScr_Event2017OnDeath, from Enemy_Kill) |
+| `001A9F60` | Bestiary_WasFought | 2 | tests bit 0 of the creature's BestiaryEntry, which EnemyCmd_RegisterFight sets in the scripts' hit events and EnemyCmd_RegisterKill on death; only EnemyCmd_RegisterFight calls it, and it discards the result |
+| `001A9FA0` | Bestiary_MarkFought | 2 | sets bit 0 of the creature's BestiaryEntry; EnemyCmd_RegisterFight runs it in the creature scripts' events 0x200B (the creature lands a hit, EnemyScr_Event200B) and 0x200C (it is hit, EnemyScr_Event200COnHit), EnemyCmd_RegisterKill on death |
 | `001A9FF0` | MapState_GetBestKills | 2 | returns the area's area_best_kills entry (0 for an area with no slot) |
 | `001AA090` | MapState_GetKills | 2 | returns the area's area_kills entry, the current count MapState_AddKill increments (0 for an area with no slot) |
 | `001AA130` | MapState_AddKill | 2 | increments the area's area_kills and raises area_best_kills to it (Enemy_UpdateParamFlags calls it for the actor's area when its second argument is set) |

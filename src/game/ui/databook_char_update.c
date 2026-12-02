@@ -16,7 +16,7 @@ UiElem dbchar_window;
 s32 dbchar_ids[0x80];
 s32 dbchar_count;
 s32 dbchar_hp;
-u32 dbchar_seen_percent;
+u32 dbchar_killed_percent;
 
 void DbCharProc_DrawInfo(UiSpriteDraw *spr, s32 pane, u32 mode, s32 arg) {
     Mtx2 xform = dbchar_info_identity;
@@ -43,7 +43,7 @@ void DbCharProc_DrawInfo(UiSpriteDraw *spr, s32 pane, u32 mode, s32 arg) {
     }
     if (mode == 501) {
         color.w = 0x80808080;
-        sprintf(buf, "%d \201\223", dbchar_seen_percent); /* %d ％ */
+        sprintf(buf, "%d \201\223", dbchar_killed_percent); /* %d ％ */
         Text_Draw(spr->left, spr->top, buf, 2, color, 0.9f);
     }
     if (mode == 1000) {
@@ -138,10 +138,10 @@ void DbChar_UpdateWrap(MenuEvent *ev) {
 static void DbChar_Update(MenuEvent *ev) {
     UiAnimDraw draw;
     UiAnimList list;
-    TextTable *seen_table;
-    TextEntry *seen_entry;
-    u32 seen_i;
-    s32 seen;
+    TextTable *count_table;
+    TextEntry *count_entry;
+    u32 count_i;
+    s32 killed;
     u32 total;
     u32 i;
     TextTable *table;
@@ -163,20 +163,20 @@ static void DbChar_Update(MenuEvent *ev) {
             }
             dbchar_count++;
         }
-        seen_table = DbChar_GetTable();
-        if (seen_table == 0) {
+        count_table = DbChar_GetTable();
+        if (count_table == 0) {
             break;
         }
-        seen = 0;
+        killed = 0;
         total = 0;
-        seen_entry = seen_table->entries;
-        for (seen_i = 0; seen_i < seen_table->hdr.count; seen_i++, seen_entry++) {
-            if (Bestiary_WasKilled(seen_entry->id)) {
-                seen++;
+        count_entry = count_table->entries;
+        for (count_i = 0; count_i < count_table->hdr.count; count_i++, count_entry++) {
+            if (Bestiary_WasKilled(count_entry->id)) {
+                killed++;
             }
             total++;
         }
-        dbchar_seen_percent = (u32)(seen * 100) / total;
+        dbchar_killed_percent = (u32)(killed * 100) / total;
         draw = dbchar_list_draw;
         list.keys = dbchar_ids;
         list.lookup = DbChar_GetListName;

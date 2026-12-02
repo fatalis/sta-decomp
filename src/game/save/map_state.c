@@ -212,18 +212,18 @@ void Bestiary_MarkKilled(s16 creature_id) {
     save_bestiary[creature_id].killed = 1;
 }
 
-s32 Bestiary_WasSeen(s16 creature_id) {
+s32 Bestiary_WasFought(s16 creature_id) {
     if (0 > creature_id || creature_id > 0x80) {
         return 0;
     }
-    return save_bestiary[creature_id].seen;
+    return save_bestiary[creature_id].fought;
 }
 
-void Bestiary_MarkSeen(s16 creature_id) {
+void Bestiary_MarkFought(s16 creature_id) {
     if (0 > creature_id || creature_id > 0x80) {
         return;
     }
-    save_bestiary[creature_id].seen = 1;
+    save_bestiary[creature_id].fought = 1;
 }
 
 u16 MapState_GetBestKills(s32 map_id) {
