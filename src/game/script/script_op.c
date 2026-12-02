@@ -295,36 +295,36 @@ s8 Script_Exec(ScriptMgr *mgr, ScriptSlot *slot) {
         op = (word & 0xFFFF0000) >> 16;
         arg = word & 0xFFFF;
         switch (op) {
-        case 0x190:
+        case SCR_OP_LABEL:
             slot->pc += 4;
             break;
-        case 0x191:
+        case SCR_OP_RETURN:
             if (Script_PopFrame(mgr, slot) == -1) {
                 result = 0;
                 run = 0;
             }
 
             break;
-        case 0x194:
+        case SCR_OP_194:
             slot->pc += 4;
             break;
-        case 0x195:
+        case SCR_OP_YIELD:
             slot->pc += 4;
             result = 1;
             slot->wait = 0;
             run = 0;
             Script_PushFrame(mgr, slot);
             break;
-        case 0x192:
+        case SCR_OP_IF:
             Script_OpCompare(mgr, slot);
             break;
-        case 0x197:
+        case SCR_OP_JUMP:
             Script_Jump(slot, arg);
             break;
-        case 0x196:
+        case SCR_OP_ARITH:
             Script_OpArith(mgr, slot);
             break;
-        case 0x19D:
+        case SCR_OP_DATA:
             pc += 8;
             for (i = 0; i < (s32)arg; i++) {
                 pc += 4;
@@ -332,7 +332,7 @@ s8 Script_Exec(ScriptMgr *mgr, ScriptSlot *slot) {
 
             slot->pc = pc;
             break;
-        case 1: {
+        case SCR_OP_WAIT: {
             ScriptCmd cmd;
 
             Script_FetchArgs(mgr, slot, &cmd, op, arg);
@@ -342,7 +342,7 @@ s8 Script_Exec(ScriptMgr *mgr, ScriptSlot *slot) {
             Script_PushFrame(mgr, slot);
             break;
         }
-        case 2: {
+        case SCR_OP_CALL: {
             ScriptCmd cmd;
 
             Script_FetchArgs(mgr, slot, &cmd, op, arg);
@@ -357,7 +357,7 @@ s8 Script_Exec(ScriptMgr *mgr, ScriptSlot *slot) {
             slot->stack_top = 0;
             break;
         }
-        case 7:
+        case SCR_OP_END:
             result = 0;
             run = 0;
             break;
@@ -366,12 +366,12 @@ s8 Script_Exec(ScriptMgr *mgr, ScriptSlot *slot) {
 
             Script_FetchArgs(mgr, slot, &cmd, op, arg);
             if (cmd.op != 0 && !(cmd.op & 0x8000)) {
-                if (cmd.op >= 300) {
-                    map_cmd_table[cmd.op - 300](&cmd);
-                } else if (cmd.op >= 200) {
-                    enemy_cmd_table[cmd.op - 200](&cmd);
-                } else if (cmd.op >= 100) {
-                    script_cmd_table_100[cmd.op - 100](&cmd);
+                if (cmd.op >= SCR_CMD_BASE_MAP) {
+                    map_cmd_table[cmd.op - SCR_CMD_BASE_MAP](&cmd);
+                } else if (cmd.op >= SCR_CMD_BASE_ENEMY) {
+                    enemy_cmd_table[cmd.op - SCR_CMD_BASE_ENEMY](&cmd);
+                } else if (cmd.op >= SCR_CMD_BASE_100) {
+                    script_cmd_table_100[cmd.op - SCR_CMD_BASE_100](&cmd);
                 } else {
                     scr_cmd_table[cmd.op](&cmd);
                 }
