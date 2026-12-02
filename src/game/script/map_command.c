@@ -79,7 +79,7 @@ s32 Event_CheckTalk(void) {
     msg.z = 0.0f;
     msg.y = 0.0f;
     msg.x = 0.0f;
-    msg.f = (input_ports[0].pressed & 0x2000) != 0;
+    msg.f = (input_ports[0].pressed & PAD_CIRCLE) != 0;
     Event_CheckTrigger(&msg);
 
     return 0;
@@ -341,40 +341,40 @@ void MapCmd_GetButtonPressed(ScriptCmd *cmd) {
     if (button < 12) {
         switch (button) {
         case 0:
-            *out = input_ports[0].pressed & 0x10;
+            *out = input_ports[0].pressed & PAD_UP;
             break;
         case 1:
-            *out = input_ports[0].pressed & 0x40;
+            *out = input_ports[0].pressed & PAD_DOWN;
             break;
         case 2:
-            *out = input_ports[0].pressed & 0x80;
+            *out = input_ports[0].pressed & PAD_LEFT;
             break;
         case 3:
-            *out = input_ports[0].pressed & 0x20;
+            *out = input_ports[0].pressed & PAD_RIGHT;
             break;
         case 4:
-            *out = input_ports[0].pressed & 0x1000;
+            *out = input_ports[0].pressed & PAD_TRIANGLE;
             break;
         case 5:
-            *out = input_ports[0].pressed & 0x4000;
+            *out = input_ports[0].pressed & PAD_CROSS;
             break;
         case 6:
-            *out = input_ports[0].pressed & 0x8000;
+            *out = input_ports[0].pressed & PAD_SQUARE;
             break;
         case 7:
-            *out = input_ports[0].pressed & 0x2000;
+            *out = input_ports[0].pressed & PAD_CIRCLE;
             break;
         case 8:
-            *out = input_ports[0].pressed & 0x400;
+            *out = input_ports[0].pressed & PAD_L1;
             break;
         case 9:
-            *out = input_ports[0].pressed & 0x800;
+            *out = input_ports[0].pressed & PAD_R1;
             break;
         case 10:
-            *out = input_ports[0].pressed & 0x100;
+            *out = input_ports[0].pressed & PAD_L2;
             break;
         case 11:
-            *out = input_ports[0].pressed & 0x200;
+            *out = input_ports[0].pressed & PAD_R2;
             break;
         }
     }

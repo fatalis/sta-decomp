@@ -84,13 +84,13 @@ static s32 Msg_Show(const char *text, s32 time) {
 
         break;
     case 5:
-        if ((input_ports[0].pressed & 0x2000) && (msg_box.flags.f.b0)) {
+        if ((input_ports[0].pressed & PAD_CIRCLE) && (msg_box.flags.f.b0)) {
             return 3;
         }
 
         break;
     case 2:
-        if ((input_ports[0].pressed & 0x2000) && (msg_box.flags.f.b0)) {
+        if ((input_ports[0].pressed & PAD_CIRCLE) && (msg_box.flags.f.b0)) {
             msg_box.state = 3;
             msg_box.time = 8.0f;
         }

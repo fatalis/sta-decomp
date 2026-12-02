@@ -3,6 +3,7 @@
 #include "sdk/stdio.h"
 #include "sdk/math.h"
 #include "game/sound.h"
+#include "game/input_port.h"
 
 static void LoadMenu_DrawPort(UiSpriteDraw *spr, s32 port, u32 kind);
 static void LoadMenu_HandlePortInput(MenuEvent *ev);
@@ -17,7 +18,7 @@ void LoadMenu_ReturnToList(MenuEvent *ev) {
         load_slot_menu.flags.f.b0 = 0;
     }
 
-    if (ev->buttons & 0x2000) {
+    if (ev->buttons & PAD_CIRCLE) {
         ev->dialog = 2;
         load_slot_menu.flags.f.b0 = 1;
         Snd_PlaySe(SE_MENU_SELECT, ev->se_volume);
@@ -25,7 +26,7 @@ void LoadMenu_ReturnToList(MenuEvent *ev) {
 }
 
 void LoadMenu_FinishLoad(MenuEvent *ev) {
-    if (ev->buttons & 0x2000) {
+    if (ev->buttons & PAD_CIRCLE) {
         ev->dialog = 2;
         ev->unk_14.f.b2 = 1;
         load_slot_menu.flags.f.b0 = 0;
@@ -145,7 +146,7 @@ static void LoadMenu_HandlePortInput(MenuEvent *ev) {
     s32 buttons;
 
     buttons = ev->buttons;
-    if (buttons & 0x80) {
+    if (buttons & PAD_LEFT) {
         load_card_menu.port--;
         if (load_card_menu.port < 0) {
             load_card_menu.port = 1;
@@ -153,7 +154,7 @@ static void LoadMenu_HandlePortInput(MenuEvent *ev) {
 
         load_card_menu.phase = 0;
         Snd_PlaySe(SE_MENU_CURSOR, ev->se_volume);
-    } else if (buttons & 0x20) {
+    } else if (buttons & PAD_RIGHT) {
         load_card_menu.port++;
         if (load_card_menu.port > 1) {
             load_card_menu.port = 0;
@@ -161,7 +162,7 @@ static void LoadMenu_HandlePortInput(MenuEvent *ev) {
 
         load_card_menu.phase = 0;
         Snd_PlaySe(SE_MENU_CURSOR, ev->se_volume);
-    } else if (buttons & 0x2000) {
+    } else if (buttons & PAD_CIRCLE) {
         if (load_card_menu.card[load_card_menu.port].flags.f.b0) {
             SaveSys_SetPort(load_card_menu.port);
             if (load_card_menu.card[load_card_menu.port].flags.f.b1) {
@@ -186,7 +187,7 @@ static void LoadMenu_HandlePortInput(MenuEvent *ev) {
         }
 
         Snd_PlaySe(SE_MENU_SELECT, ev->se_volume);
-    } else if (buttons & 0x4000) {
+    } else if (buttons & PAD_CROSS) {
         load_card_menu.alpha = 128.0f;
         ev->menu = MenuStack_Pop();
         ev->buttons = 0;

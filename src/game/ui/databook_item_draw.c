@@ -10,6 +10,7 @@
 #include "game/player.h"
 #include "game/save.h"
 #include "game/sound.h"
+#include "game/input_port.h"
 
 DbItemPage dbitem_page;
 UiElem dbitem_window;
@@ -352,7 +353,7 @@ static void DbItem_UpdateList(MenuEvent *ev) {
         break;
     case MENU_EV_IDLE:
         cursor = dbitem_page.cursor;
-        if (ev->buttons & 0x4000) {
+        if (ev->buttons & PAD_CROSS) {
             Snd_PlaySe(SE_MENU_SWITCH, ev->se_volume);
             ev->menu = MENU_DATABOOK;
             ev->buttons = 0;
@@ -362,11 +363,11 @@ static void DbItem_UpdateList(MenuEvent *ev) {
             return;
         }
 
-        if (ev->buttons & 0x10) {
+        if (ev->buttons & PAD_UP) {
             cursor--;
-        } else if (ev->buttons & 0x40) {
+        } else if (ev->buttons & PAD_DOWN) {
             cursor++;
-        } else if (ev->buttons & 0x480) {
+        } else if (ev->buttons & (PAD_LEFT | PAD_L1)) {
             dbitem_page.cursor = 0;
             dbitem_page.state = 1;
             dbitem_tab--;
@@ -375,7 +376,7 @@ static void DbItem_UpdateList(MenuEvent *ev) {
             UiAnim_SetVisible(dbitem_category, 0, 1);
             Snd_PlaySe(SE_MENU_CURSOR, ev->se_volume);
             ev->buttons = 0;
-        } else if (ev->buttons & 0x820) {
+        } else if (ev->buttons & (PAD_RIGHT | PAD_R1)) {
             dbitem_page.cursor = 0;
             dbitem_page.state = 1;
             dbitem_tab++;

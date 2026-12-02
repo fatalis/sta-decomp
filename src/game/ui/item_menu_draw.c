@@ -9,6 +9,7 @@
 #include "game/core.h"
 #include "game/mdl.h"
 #include "game/ui_types.h"
+#include "game/input_port.h"
 
 /* Not in item.h: its callers disagree on the id's type (s16 in two units, s32 elsewhere). */
 void Inventory_ChangeCount(s16 id, s32 n, s32 durability);
@@ -369,7 +370,7 @@ static void ItemMenu_UpdateSoulPot(MenuEvent *ev) {
     s32 left;
 
     PlayerData_Get();
-    if (ev->buttons & 0x10) {
+    if (ev->buttons & PAD_UP) {
         soul_pot_cursor--;
         item_menu_draw_sbss_002021FC = 0;
         if (soul_pot_cursor < 0) {
@@ -377,7 +378,7 @@ static void ItemMenu_UpdateSoulPot(MenuEvent *ev) {
         } else {
             Snd_PlaySe(SE_MENU_CURSOR, ev->se_volume);
         }
-    } else if (ev->buttons & 0x40) {
+    } else if (ev->buttons & PAD_DOWN) {
         soul_pot_cursor++;
         item_menu_draw_sbss_002021FC = 0;
         if (soul_pot_cursor > 7) {
@@ -385,7 +386,7 @@ static void ItemMenu_UpdateSoulPot(MenuEvent *ev) {
         } else {
             Snd_PlaySe(SE_MENU_CURSOR, ev->se_volume);
         }
-    } else if (ev->buttons & 0x20) {
+    } else if (ev->buttons & PAD_RIGHT) {
         if (soul_pot_left > 0) {
             switch (soul_pot_cursor) {
             case 0:
@@ -417,7 +418,7 @@ static void ItemMenu_UpdateSoulPot(MenuEvent *ev) {
             soul_pot_left--;
             Snd_PlaySe(SE_MENU_CHANGE, ev->se_volume);
         }
-    } else if (ev->buttons & 0x80) {
+    } else if (ev->buttons & PAD_LEFT) {
         left = soul_pot_left;
         if (left < soul_pot_total) {
             switch (soul_pot_cursor) {
@@ -487,7 +488,7 @@ static void ItemMenu_UpdateSoulPot(MenuEvent *ev) {
                 break;
             }
         }
-    } else if (ev->buttons & 0x2000) {
+    } else if (ev->buttons & PAD_CIRCLE) {
         if (soul_pot_left == 0) {
             Player_AddBaseStats(soul_pot_points);
             memset(soul_pot_points, 0, sizeof(soul_pot_points));
@@ -502,7 +503,7 @@ static void ItemMenu_UpdateSoulPot(MenuEvent *ev) {
         } else {
             Snd_PlaySe(SE_MENU_DECIDE, ev->se_volume);
         }
-    } else if (ev->buttons & 0x4000) {
+    } else if (ev->buttons & PAD_CROSS) {
         item_menu_mode = 0;
         Snd_PlaySe(SE_MENU_DECIDE, ev->se_volume);
     }
@@ -518,11 +519,11 @@ static void ItemMenu_UpdateList(MenuEvent *ev) {
         return;
     }
 
-    if (ev->buttons & 0x10) {
+    if (ev->buttons & PAD_UP) {
         cursor--;
-    } else if (ev->buttons & 0x40) {
+    } else if (ev->buttons & PAD_DOWN) {
         cursor++;
-    } else if (ev->buttons & 0x2000) {
+    } else if (ev->buttons & PAD_CIRCLE) {
         if (item_menu_count > 0) {
             item = item_menu_items[cursor];
             if (item == 2 || item == 0x50) {
@@ -553,7 +554,7 @@ static void ItemMenu_UpdateList(MenuEvent *ev) {
 
             Snd_PlaySe(SE_MENU_SELECT, ev->se_volume);
         }
-    } else if (ev->buttons & 0x4000) {
+    } else if (ev->buttons & PAD_CROSS) {
         Snd_PlaySe(SE_MENU_SWITCH, ev->se_volume);
         ev->menu = MENU_STATUS;
         ev->buttons = 0;

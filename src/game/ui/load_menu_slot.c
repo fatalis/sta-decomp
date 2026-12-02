@@ -6,6 +6,7 @@
 #include "game/math.h"
 #include "sdk/stdio.h"
 #include "game/sound.h"
+#include "game/input_port.h"
 
 /* The save slot each row of the slot list shows (-1: none). */
 typedef struct {
@@ -285,7 +286,7 @@ static void LoadMenu_HandleSlotInput(MenuEvent *ev) {
 
     load_slot_menu.flags.f.b1 = 1;
     buttons = ev->buttons;
-    if (buttons & 0x10) {
+    if (buttons & PAD_UP) {
         load_slot_menu.slot--;
         Snd_PlaySe(SE_MENU_CURSOR, ev->se_volume);
         if (load_slot_menu.slot < 0) {
@@ -293,7 +294,7 @@ static void LoadMenu_HandleSlotInput(MenuEvent *ev) {
             load_slot_menu.scroll = 1;
             load_slot_menu.flags.f.b0 = 0;
         }
-    } else if (buttons & 0x40) {
+    } else if (buttons & PAD_DOWN) {
         load_slot_menu.slot++;
         Snd_PlaySe(SE_MENU_CURSOR, ev->se_volume);
         if (load_slot_menu.slot > 6) {
@@ -301,7 +302,7 @@ static void LoadMenu_HandleSlotInput(MenuEvent *ev) {
             load_slot_menu.scroll = 3;
             load_slot_menu.flags.f.b0 = 0;
         }
-    } else if (buttons & 0x2000) {
+    } else if (buttons & PAD_CIRCLE) {
         SaveSys_GetFileStates(&files);
         slot = load_slot_menu.slot;
         if (files.slots[slot] != 1 || card_options[SaveSys_GetPort()].slots[slot].location == 0 ||
@@ -314,7 +315,7 @@ static void LoadMenu_HandleSlotInput(MenuEvent *ev) {
             ev->dialog = 1;
             load_slot_menu.flags.f.b0 = 0;
         }
-    } else if (buttons & 0x4000) {
+    } else if (buttons & PAD_CROSS) {
         ev->menu = MenuStack_Pop();
         ev->buttons = 0;
         ev->event = MENU_EV_LEAVE;
@@ -332,7 +333,7 @@ static void LoadMenu_ConfirmLoad(MenuEvent *ev) {
         load_slot_menu.flags.f.b0 = 0;
     }
 
-    if (ev->buttons & 0x2000) {
+    if (ev->buttons & PAD_CIRCLE) {
         MenuDialog_Init(&load_slot_dialog, 0x6B, 0, LoadMenu_ReadSlot, 0, 1.0f);
         MenuDialog_Open(&load_slot_dialog);
         ev->dialog = 1;
@@ -343,7 +344,7 @@ static void LoadMenu_ConfirmLoad(MenuEvent *ev) {
         Snd_PlaySe(SE_MENU_SELECT, ev->se_volume);
     }
 
-    if (ev->buttons & 0x4000) {
+    if (ev->buttons & PAD_CROSS) {
         load_slot_menu.flags.f.b0 = 1;
         ev->dialog = 2;
         Snd_PlaySe(SE_MENU_DECIDE, ev->se_volume);
@@ -487,7 +488,7 @@ static void LoadMenu_ReadSlot(MenuEvent *ev) {
 }
 
 void LoadMenu_LeaveOnOk(MenuEvent *ev) {
-    if (ev->buttons & 0x2000) {
+    if (ev->buttons & PAD_CIRCLE) {
         ev->dialog = 2;
         ev->menu = MenuStack_Pop();
         ev->buttons = 0;

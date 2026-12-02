@@ -1,6 +1,7 @@
 #include "game/ui.h"
 #include "game/sound.h"
 #include "game/player.h"
+#include "game/input_port.h"
 
 void PauseMenu_Reset(MenuEvent *ev) {
     pause_menu_state.cursor = 0;
@@ -107,7 +108,7 @@ void PauseMenu_HandleInput(MenuEvent *ev) {
     s32 n;
     s32 next = pause_menu_state.cursor;
 
-    if (ev->buttons & 0x2000) {
+    if (ev->buttons & PAD_CIRCLE) {
         Snd_PlaySe(SE_MENU_SWITCH, ev->se_volume);
         switch (pause_menu_state.cursor) {
         case 0:
@@ -149,7 +150,7 @@ void PauseMenu_HandleInput(MenuEvent *ev) {
         return;
     }
 
-    if (ev->buttons & 0x4000) {
+    if (ev->buttons & PAD_CROSS) {
         ev->menu = MENU_HUD;
         ev->buttons = 0;
         ev->event = MENU_EV_LEAVE;
@@ -163,9 +164,9 @@ void PauseMenu_HandleInput(MenuEvent *ev) {
         return;
     }
 
-    if (ev->buttons & 0x10) {
+    if (ev->buttons & PAD_UP) {
         next = pause_menu_state.cursor - 1;
-    } else if (ev->buttons & 0x40) {
+    } else if (ev->buttons & PAD_DOWN) {
         next = pause_menu_state.cursor + 1;
     }
 
@@ -202,7 +203,7 @@ void Pause_HandleEvent(MenuEvent *ev) {
         PlayTime_Pause();
     }
 
-    if (ev->event == MENU_EV_IDLE && ((ev->buttons & 1) || (ev->buttons & 0x4000))) {
+    if (ev->event == MENU_EV_IDLE && ((ev->buttons & PAD_SELECT) || (ev->buttons & PAD_CROSS))) {
         Snd_PlaySe(SE_MENU_CLOSE, ev->se_volume);
         ev->menu = MENU_HUD;
         ev->buttons = 0;

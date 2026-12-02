@@ -62,7 +62,7 @@ s32 MapObj_CheckActivate(MapObjArea *area, s32 entry_idx, s32 type) {
         }
         bearing = 180.0f * atan2f(-rel.x, -rel.z) / PI;
         facing = 180.0f * atan2f(mtx[2].x, mtx[2].z) / PI;
-        pressed = (input_ports[0].pressed & 0x2000) != 0;
+        pressed = (input_ports[0].pressed & PAD_CIRCLE) != 0;
         result = MapObj_SendActivate(
                 &msg, type, obj_id, area->id, entry_idx, &rel, yaw, facing, bearing, pressed);
     } else {

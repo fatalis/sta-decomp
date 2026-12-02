@@ -179,6 +179,6 @@ void Input_Init(void) {
         Input_GetPort(port)->repeat_delay = 0xF;
         Input_GetPort(port)->repeat_interval = 4;
         Pad_ClearRepeat(port, 0, 0xFFFF);
-        Pad_SetRepeat(port, 0, 0xF0, 0xF, 4);
+        Pad_SetRepeat(port, 0, PAD_UP | PAD_RIGHT | PAD_DOWN | PAD_LEFT, 0xF, 4);
     }
 }

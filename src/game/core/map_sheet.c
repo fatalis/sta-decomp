@@ -1,4 +1,5 @@
 #include "game/ui.h"
+#include "game/input_port.h"
 
 UiElem map_sheet_window;
 f32 map_sheet_alpha;
@@ -49,7 +50,7 @@ void MapSheet_Update(MenuEvent *ev) {
             map_sheet_alpha = 128.0f;
         }
 
-        if ((ev->buttons & 0x4000) || (ev->buttons & 0x2000)) {
+        if ((ev->buttons & PAD_CROSS) || (ev->buttons & PAD_CIRCLE)) {
             ev->menu = MENU_HUD;
             ev->buttons = 0;
             ev->event = MENU_EV_LEAVE;

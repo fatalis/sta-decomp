@@ -356,7 +356,7 @@ s32 Player_StepReceiveItem(void) {
         Player_GetHandMatrix((f32 *)hand_mtx, player_held_item, 0, frame_counter);
         Mtx_Lerp(player_held_item, player_held_item, hand_mtx,
                 1.0f - (f32)player_held_item_frames / 15.0f);
-        if (input_ports[0].pressed & 0x2000) {
+        if (input_ports[0].pressed & PAD_CIRCLE) {
             Inventory_Give(player_held_item->item_id);
             player_held_item_frames = 0;
             player_held_item_step++;
