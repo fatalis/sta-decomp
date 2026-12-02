@@ -905,7 +905,7 @@ static inline void FxProc_SpawnAt(s32 fx_id, Vec *pos) {
     }
 }
 
-static inline s8 *FxProc_PlayerPos(void) {
+static inline Vec *FxProc_PlayerPos(void) {
     s32 has_body = 0;
 
     if (player_actor && player_actor->body) {
@@ -1358,7 +1358,7 @@ void FxProc_PlaceAtEnemyOnGround(FxParticle *part) {
     f32 range;
     f32 cone;
     s32 has_body;
-    s8 *from_pos;
+    Vec *from_pos;
     f32 reach;
     Actor *target;
 
@@ -1473,7 +1473,7 @@ void FxProc_PlaceAtBestTarget(FxParticle *part) {
     s32 has_body;
     s32 has_body2;
     f32 range;
-    s8 *dir;
+    Vec *dir;
 
     cone = 0.0f;
     range = part->params[0];
