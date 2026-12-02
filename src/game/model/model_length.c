@@ -1,10 +1,5 @@
 #include "game/mdl.h"
 
-typedef struct {
-    s32 off;
-    s32 x4;
-} Ent;
-
 f32 Mdl_GetMotionLength(MdlRes *t, u16 i) {
     f32 r;
 
@@ -12,7 +7,8 @@ f32 Mdl_GetMotionLength(MdlRes *t, u16 i) {
         r = 0.0f;
     } else {
         r = 0.00041666668f * (f32) *
-            (s32 *)(t->file->addr + ((Ent(*)[2])((s32)t + 0x40))[t->mesh_count][i].off + 4);
+            (s32 *)(t->file->addr +
+                    ((MdlMotion *)((MdlMesh *)((s32)t + 0x40) + t->mesh_count))[i].data + 4);
     }
     return r;
 }

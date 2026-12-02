@@ -46,34 +46,32 @@ typedef struct {
     u16 nkeys;
     u16 nmorph;
     u16 nevents;
-    u16 size;
-    u8 pad8[4];
+    u16 size; /* of the keys */
+    u16 morph_size;
+    u8 pad_A[2];
     u8 nvec : 3;
     u8 type : 4;
     u8 bC7 : 1;
     u8 padD[3];
 } MotTrack;
 
+/* A model chunk's header: how many of each record follow (MdlRes takes them over) and the kind. */
 typedef struct {
-    s16 x, y, z;
-} SV;
-
-typedef struct {
-    u16 x0, x2, x4, x6, x8;
-    u8 xA, xB;
-    u8 xC_0 : 3;
-    u8 xC_3 : 3;
-    u8 xC_6 : 2;
-    u8 xD_0 : 2;
-    u8 xD_2 : 1;
-    u8 xD_3 : 5;
-    u8 xE;
-} Info;
-
-typedef struct {
-    u8 pad[0x10];
-    s32 *p;
-} S;
+    u16 mesh_count; /* 0x0 */
+    u16 motion_count; /* 0x2 */
+    u16 unk_4;
+    u16 track_count; /* 0x6 */
+    u16 material_count; /* 0x8 */
+    u8 hitg_count; /* 0xA */
+    u8 tex_anim_count; /* 0xB */
+    u8 unk_C_0 : 3;
+    u8 kind : 3; /* 0xC MdlRes.kind */
+    u8 unk_C_6 : 2;
+    u8 unk_D_0 : 2;
+    u8 unk_D_2 : 1;
+    u8 unk_D_3 : 5;
+    u8 kagg_count; /* 0xE */
+} MdlFileHeader;
 
 /* Mdl_Relocate's place in the chunk tree: how many of each record it has relocated, where each
  * record table starts, the file's base address and whether it is inside a MODL chunk. */
@@ -95,18 +93,6 @@ typedef struct {
     s32 in_model; /* 0x38 */
     s32 pad_3C;
 } MdlRelocState;
-
-typedef struct {
-    u8 b[16];
-} B16;
-
-typedef struct {
-    u16 a;
-    u16 b;
-    u16 n;
-    u16 c;
-    u16 d;
-} E_Mdl_RunMotionEvents;
 
 extern Vec matrix_from_data_001F2110[];
 extern const s8 texture_find_rodata_001FB900[];
@@ -330,13 +316,13 @@ void Mdl_DecodeVertsScaled(Vec *out, s32 mode, u16 *hdr, u16 *idx, void *data, f
                 o->y = v->y;
                 o->z = v->z;
             } else if (i < 3) {
-                SV *v = (SV *)data + k;
+                S3 *v = (S3 *)data + k;
 
                 o->x = scale * v->x;
                 o->y = scale * v->y;
                 o->z = scale * v->z;
             } else {
-                SV *v = (SV *)data + k;
+                S3 *v = (S3 *)data + k;
 
                 o->x = (1.0f / 4096.0f) * v->x;
                 o->y = (1.0f / 4096.0f) * v->y;
@@ -1747,11 +1733,13 @@ MdlRes **Tex_LoadArchive(MdlPool *p, s32 *r_in) {
     StamChunk **r = (StamChunk **)r_in;
     s32 size;
     MdlRes **h;
-    Info *hdr;
+    MdlFileHeader *hdr;
 
-    hdr = (Info *)Stam_GetChunkData(*r);
-    size = hdr->xB * 8 +
-           (hdr->xE * 4 + (hdr->xA * 0x50 + (hdr->x6 * 4 + (hdr->x0 * 16 + 0x40 + hdr->x2 * 8))));
+    hdr = (MdlFileHeader *)Stam_GetChunkData(*r);
+    size = hdr->tex_anim_count * 8 +
+           (hdr->kagg_count * 4 + (hdr->hitg_count * 0x50 +
+                                          (hdr->track_count * 4 + (hdr->mesh_count * 16 + 0x40 +
+                                                                          hdr->motion_count * 8))));
     h = Pool_Alloc(p->pool, size);
     if (h == 0) {
         return 0;
@@ -1759,19 +1747,19 @@ MdlRes **Tex_LoadArchive(MdlPool *p, s32 *r_in) {
     Pool_ListAppend(&p->models, h);
     memset(*h, 0, size);
     (*h)->file = (MemPoolBlock *)r;
-    (*h)->mesh_count = hdr->x0;
-    (*h)->motion_count = hdr->x2;
-    (*h)->track_count = hdr->x6;
-    (*h)->hitg_count = hdr->xA;
-    (*h)->kagg_count = hdr->xE;
-    (*h)->tex_anim_count = hdr->xB;
-    (*h)->material_count = hdr->x8;
+    (*h)->mesh_count = hdr->mesh_count;
+    (*h)->motion_count = hdr->motion_count;
+    (*h)->track_count = hdr->track_count;
+    (*h)->hitg_count = hdr->hitg_count;
+    (*h)->kagg_count = hdr->kagg_count;
+    (*h)->tex_anim_count = hdr->tex_anim_count;
+    (*h)->material_count = hdr->material_count;
     (*h)->ref_count = 0;
     (*h)->textures = 0;
     (*h)->flags = 0;
-    (*h)->kind = hdr->xC_3;
+    (*h)->kind = hdr->kind;
     (*h)->b6 = 0;
-    if (hdr->xC_3 == 1 && !hdr->xD_0 && !hdr->xD_2) {
+    if (hdr->kind == 1 && !hdr->unk_D_0 && !hdr->unk_D_2) {
         (*h)->b6 = 1;
     }
     (*h)->b3 = 0;
@@ -1794,7 +1782,7 @@ void Tex_LoadAnimated(
     StamChunk *chunk;
     StamChunk *child;
     MdlRes **texture;
-    Info *info;
+    MdlFileHeader *info;
     StamChunk *animation;
     StamChunk *root;
     s32 **o1;
@@ -1827,26 +1815,27 @@ void Tex_LoadAnimated(
                         animation = Stam_FindChunk(
                                 child, (s32)(texture_find_rodata_001FB900[0] | (*d1 << 8) |
                                                (*d2 << 16) | (*d3 << 24)));
-                        info = (Info *)Stam_GetChunkData(child);
-                        size = info->x0 * 16 + 0x40 + info->x2 * 8 + info->x6 * 4 +
-                               info->xA * 0x50 + info->xE * 4;
+                        info = (MdlFileHeader *)Stam_GetChunkData(child);
+                        size = info->mesh_count * 16 + 0x40 + info->motion_count * 8 +
+                               info->track_count * 4 + info->hitg_count * 0x50 +
+                               info->kagg_count * 4;
                         texture = Pool_Alloc(pool->pool, size);
                         entry = (s8 *)texture;
                         Pool_ListAppend(&pool->models, entry);
                         memset((*texture), 0, size);
                         (*texture)->file = (MemPoolBlock *)sourceAddress;
-                        (*texture)->mesh_count = info->x0;
-                        (*texture)->motion_count = info->x2;
-                        (*texture)->track_count = info->x6;
-                        (*texture)->hitg_count = info->xA;
-                        (*texture)->kagg_count = info->xE;
-                        (*texture)->material_count = info->x8;
+                        (*texture)->mesh_count = info->mesh_count;
+                        (*texture)->motion_count = info->motion_count;
+                        (*texture)->track_count = info->track_count;
+                        (*texture)->hitg_count = info->hitg_count;
+                        (*texture)->kagg_count = info->kagg_count;
+                        (*texture)->material_count = info->material_count;
                         (*texture)->ref_count = 0;
                         (*texture)->textures = 0;
                         (*texture)->flags = 0;
-                        (*texture)->kind = info->xC_3;
+                        (*texture)->kind = info->kind;
                         (*texture)->b6 = 0;
-                        if (info->xC_3 == 1 && info->xD_0 == 0 && info->xD_2 == 0) {
+                        if (info->kind == 1 && info->unk_D_0 == 0 && info->unk_D_2 == 0) {
                             (*texture)->b6 = 1;
                         }
                         (*texture)->b3 = 0;
@@ -1875,9 +1864,8 @@ void Tex_LoadAnimated(
 
 /* texture_find */
 
-s32 Tex_FindAnim(s32 arg0_in) {
-    S *arg0 = (S *)arg0_in;
-    s32 v = (s32)Stam_FindChunk((StamChunk *)*arg0->p,
+s32 Tex_FindAnim(MdlRes *arg0) {
+    s32 v = (s32)Stam_FindChunk((StamChunk *)arg0->file->addr,
             (s32)(texture_find_rodata_001FB900[0] | (texture_find_rodata_001FB901[0] << 8) |
                     (texture_find_rodata_001FB902[0] << 0x10) |
                     (texture_find_rodata_001FB903[0] << 0x18)));
@@ -1885,7 +1873,7 @@ s32 Tex_FindAnim(s32 arg0_in) {
     if (v == 0) {
         return 0;
     }
-    return v - *arg0->p;
+    return v - (s32)arg0->file->addr;
 }
 
 /* .rodata */
@@ -1894,30 +1882,31 @@ const s8 texture_find_rodata_001FB900[8] = "TANI";
 
 MdlRes **Mdl_LoadChunk(MdlPool *mp, MemPoolBlock *file, StamChunk *hdr) {
     MdlRes **b;
-    Info *info;
+    MdlFileHeader *info;
     s32 size;
 
     b = NULL;
     switch (hdr->tag) {
     case 0x4D415453:
-        info = (Info *)Stam_GetChunkData(hdr);
-        size = info->x0 * 16 + 0x40 + info->x2 * 8 + info->x6 * 4 + info->xA * 0x50 + info->xE * 4;
+        info = (MdlFileHeader *)Stam_GetChunkData(hdr);
+        size = info->mesh_count * 16 + 0x40 + info->motion_count * 8 + info->track_count * 4 +
+               info->hitg_count * 0x50 + info->kagg_count * 4;
         b = Pool_Alloc(mp->pool, size);
         Pool_ListAppend(&mp->models, b);
         memset((*b), 0, size);
         (*b)->file = file;
-        (*b)->mesh_count = info->x0;
-        (*b)->motion_count = info->x2;
-        (*b)->track_count = info->x6;
-        (*b)->hitg_count = info->xA;
-        (*b)->kagg_count = info->xE;
-        (*b)->material_count = info->x8;
+        (*b)->mesh_count = info->mesh_count;
+        (*b)->motion_count = info->motion_count;
+        (*b)->track_count = info->track_count;
+        (*b)->hitg_count = info->hitg_count;
+        (*b)->kagg_count = info->kagg_count;
+        (*b)->material_count = info->material_count;
         (*b)->ref_count = 0;
         (*b)->textures = 0;
         (*b)->flags = 0;
-        (*b)->kind = info->xC_3;
+        (*b)->kind = info->kind;
         (*b)->b6 = 0;
-        if (info->xC_3 == 1 && info->xD_0 == 0 && info->xD_2 == 0) {
+        if (info->kind == 1 && info->unk_D_0 == 0 && info->unk_D_2 == 0) {
             (*b)->b6 = 1;
         }
         (*b)->b3 = 0;
@@ -2184,7 +2173,7 @@ void Mdl_RegisterTexAnims(MdlRes **arg0) {
     h = *arg0;
     base = h->file->addr;
     d = (s8 *)h->meshes;
-    d = (s8 *)((B16 *)d + h->mesh_count);
+    d = (s8 *)((MdlMesh *)d + h->mesh_count);
     e = (MdlTexAnim *)(d + h->motion_count * 8 + h->track_count * 4 + h->hitg_count * 0x50 +
                        h->kagg_count * 4);
     for (; i < h->tex_anim_count; i++, e++) {
@@ -2372,7 +2361,7 @@ void Mdl_RunMotionEvents(MdlInst *o, s32 idx, f32 t0, f32 t1, MdlMotionEventFn c
     u32 b;
     u8 *end;
     u32 j;
-    E_Mdl_RunMotionEvents *e;
+    MotTrack *e;
     u8 *base;
     MdlRes *q;
     f32 s;
@@ -2387,16 +2376,16 @@ void Mdl_RunMotionEvents(MdlInst *o, s32 idx, f32 t0, f32 t1, MdlMotionEventFn c
         tbl += (b & 0xFFFF) * 8;
         fp += *(u16 *)(tbl + 4) * 4;
         for (i = 0; i < o->bone_count; i++) {
-            e = (E_Mdl_RunMotionEvents *)(base + ((s32 *)fp)[i + o->first_mesh]);
-            a = e->a;
-            b = e->b;
-            cnt = e->n;
+            e = (MotTrack *)(base + ((s32 *)fp)[i + o->first_mesh]);
+            a = e->nkeys;
+            b = e->nmorph;
+            cnt = e->nevents;
             p = (u8 *)e + 0x10;
             if (a != 0) {
-                p += e->c;
+                p += e->size;
             }
             if (b != 0) {
-                p += e->d;
+                p += e->morph_size;
             }
             if (cnt != 0) {
                 end = p + cnt * 16;

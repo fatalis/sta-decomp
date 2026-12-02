@@ -126,7 +126,7 @@ void ItemMdl_Update(void) {
         item_object_bss_004B4B70.tex =
                 (s32 *)Tex_LoadArchive(item_object_sbss_002022A0, item_object_bss_004B4B70.buf);
         b = item_object_sbss_00202288;
-        b->tex_anim = Tex_FindAnim(*item_object_bss_004B4B70.tex);
+        b->tex_anim = Tex_FindAnim((MdlRes *)*item_object_bss_004B4B70.tex);
         ItemMdl_Spawn(item_object_sbss_00202288, item_object_bss_004B4B70.tex);
         item_object_bss_004B4B70.buf = 0;
         item_object_bss_004B4B70.loaded = 1;
