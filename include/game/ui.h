@@ -353,7 +353,6 @@ void Title_StartNewGame(MenuEvent *o);
 u8 Option_GetSeVolume(void);
 void Menu_DrawHelpText(s32 a0, s32 a1);
 void Menu_DrawItemFrame(f32 f, s32 a0);
-extern const u8 credits_rodata_001FE714[0x1c] __attribute__((aligned(4)));
 
 extern ShopDeal shop_bss_004A3310;
 /* Strings the UI draws or formats. */
@@ -613,9 +612,7 @@ extern s32 ui_global_sbss_00202070;
 extern f32 ui_scroll_sdata_00201CD0;
 extern u8 equip_draw_bss_00495B60[4096];
 extern u8 equip_draw_bss_00496B60[4096];
-
 /* Objects a UI unit defines after the functions that use them. */
-extern const s32 credits_rodata_001FE730[0x6] __attribute__((aligned(4)));
 
 extern const s32 ending_draw_rodata_00201A70[0x44];
 extern const u8 font_draw_rodata_001FB980[0x1000];

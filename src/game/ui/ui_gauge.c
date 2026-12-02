@@ -106,7 +106,6 @@ void Ui_DrawElem(UiElem *e, UiSpriteGroup *g) {
     }
 }
 
-__attribute__((aligned(16)));
 static void MenuProc_DrawScrolled(UiSpriteDraw *a0, s32 a1, u32 n);
 static void MenuProc_DrawGauge(UiSpriteDraw *o, s32 a1, u32 mode, u32 a3);
 static void MenuProc_DrawHpMp(UiSpriteDraw *o, s32 a1, u32 mode, s16 *a3);

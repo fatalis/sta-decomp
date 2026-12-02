@@ -403,7 +403,7 @@ static void TitleMenu_Select(MenuEvent *p) {
             return;
         }
         p->unk_8 = c;
-        if (*(volatile u8 *)&title_bss_004A43A0.next_menu == 7) {
+        if (title_bss_004A43A0.next_menu == 7) {
             Loading_SetVisible(1);
             MenuStack_Push(7);
             p->unk_8 = 0xD;

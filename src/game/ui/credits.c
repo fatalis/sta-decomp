@@ -250,12 +250,17 @@ static void TitleProc_DrawPushStart(UiSpriteDraw *a0, s32 a1, s32 a2) {
     }
 }
 
+s16 credits_sdata_00201E40 = 2;
+f32 credits_sdata_00201E44 = -128.0f;
+f32 credits_sdata_00201E48 = -128.0f;
+char *credits_sdata_00201E4C = "PUSH START";
+
 static void Credits_HandleEvent(MenuEvent *ev) {
     switch (ev->event) {
     case 25:
         credits_sbss_00202340 = 1;
-        (*(s32 *)&credits_sdata_00201E44) = 0xC3000000;
-        (*(s32 *)&credits_sdata_00201E48) = 0xC3000000;
+        credits_sdata_00201E44 = -128.0f;
+        credits_sdata_00201E48 = -128.0f;
         credits_sbss_00202348 = 5;
         credits_sbss_00202334 = 0;
         credits_sbss_0020233C = 0;
@@ -263,7 +268,7 @@ static void Credits_HandleEvent(MenuEvent *ev) {
         credits_sbss_00202354[0] = 0;
         credits_sbss_00202350[1] = 0;
         credits_sbss_00202350[0] = 0;
-        Strm_PlayFile((const char *)credits_rodata_001FE730, 0, 1);
+        Strm_PlayFile("\\TARGET\\STA_TI.ADX", 0, 1);
         break;
     case 27:
     case 0:
@@ -274,15 +279,3 @@ static void Credits_HandleEvent(MenuEvent *ev) {
         break;
     }
 }
-
-/* .rodata */
-const u8 credits_rodata_001FE714[0x1c] __attribute__((aligned(4))) = { 0, 0, 0, 0, 0x50, 0x55, 0x53,
-    0x48, 0x20, 0x53, 0x54, 0x41, 0x52, 0x54, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
-
-const s32 credits_rodata_001FE730[0x6]
-        __attribute__((aligned(4))) = { 0x5241545c, 0x5c544547, 0x5f415453, 0x412e4954, 0x5844, 0 };
-
-s16 credits_sdata_00201E40 = 2;
-f32 credits_sdata_00201E44 = -128.0f;
-f32 credits_sdata_00201E48 = -128.0f;
-char *credits_sdata_00201E4C = (char *)credits_rodata_001FE714 + 0x4;
