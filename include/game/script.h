@@ -242,6 +242,10 @@ s32 Event_CheckTrigger(MapObjMsg *msg);
 
 extern ScriptSlot *script_cur_slot;
 extern u8 trigger_item[4];
+
+/* A script command handler; the dispatchers index tables of them by opcode. */
+typedef void (*ScriptOpFn)(ScriptCmd *cmd);
+
 extern s8 *script_enemy_ptrs[0x10];
 extern s8 *script_map_ptrs[0x20];
 extern u8 map_command_sbss_00202034;

@@ -2,8 +2,6 @@
 #include "sdk/string.h"
 #include "game/core.h"
 
-extern MemPool *enemy_list_sbss_00202278;
-
 static inline s32 registerEnemyData(Actor ***handle) {
     Actor *data;
     u16 slot;

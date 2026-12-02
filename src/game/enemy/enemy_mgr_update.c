@@ -7,8 +7,6 @@ enum {
     LOAD_BUFFER_SIZE = 0x80000
 };
 
-extern MemPool *enemy_list_sbss_00202278;
-
 #define CURRENT_ENTRY (enemy_data_tbl_004A43B0.entries[enemy_mgr_update_sdata_00201DA8])
 
 static inline void bindActors(u32 index) {
