@@ -1058,7 +1058,7 @@ void Player_GetHandMatrix(f32 *out, s32 a1, s32 flag, u32 n) {
     f32 ang;
 
     ang = -12.0f * (PI * n) / 180.0f;
-    sceVu0InversMatrix(m1, D_00222850);
+    sceVu0InversMatrix(m1, &D_00222850);
     sceVu0CopyVector(w, (f32 *)&zero_vec_003139A0);
     w[2] = 180.0f;
     w[1] = 30.0f;

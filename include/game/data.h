@@ -48,18 +48,6 @@ extern s32 fx_sbss_00201F98;
 extern s32 fx_sbss_00201F9C;
 extern struct Texture *fx_sbss_00201FA0;
 extern u16 fx_spawn_sbss_00201FDC;
-extern Mtx game_main_bss_002F1740;
-extern Mtx game_main_bss_002F1900;
-extern f32 game_main_sbss_00201E90;
-extern s32 game_main_sbss_00201E98;
-extern s32 game_main_sbss_00201EA4;
-extern s32 game_main_sbss_00201F90;
-extern f32 game_main_sdata_00201C18;
-extern f32 game_main_sdata_00201C1C;
-extern s32 game_request_sbss_00201E9C;
-extern s32 game_request_sbss_00201EA0;
-extern s32 game_request_sbss_00201EA8;
-extern s32 game_request_sdata_00201C28;
 extern f32 gfx_build_view_matrices_sbss_00201F58, gfx_build_view_matrices_sbss_00201F5C,
         gfx_build_view_matrices_sbss_00201F60, gfx_build_view_matrices_sbss_00201F64,
         gfx_build_view_matrices_sbss_00201F68, gfx_build_view_matrices_sbss_00201F6C,
@@ -108,7 +96,6 @@ extern s32 movie_sdata_00201E70;
 extern int play_time_sbss_00202390;
 extern f32 player_bss_00317244[];
 extern f32 player_bss_00317248[];
-extern s32 player_sbss_00201EB0;
 extern s32 player_sbss_002022D8;
 extern f32 player_sbss_002022DC;
 extern f32 player_sbss_002022E8;
@@ -135,7 +122,6 @@ extern s32 sfx_create_sdata_00201CAC;
 extern u32 sfx_system_sbss_00201FAC;
 extern u16 sfx_system_sdata_00201CA0;
 extern s32 sfx_system_sdata_00201CB0;
-extern s32 sound_bank_load_bss_00222B54[];
 extern s32 tex_resident_sbss_00202018;
 extern s32 texture_anim_sbss_00201FEC;
 extern const s8 texture_hash_rodata_001FB910[];

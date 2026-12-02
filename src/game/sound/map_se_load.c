@@ -69,11 +69,10 @@ void MapSe_LoadTask(void) {
             off = q << 4;
             rem = n - off;
             FlushCache(0);
-            Dma_SprCopy((void *)(*sound_bank_load_bss_00222B54 + map_se_load_bss_004BC2D0.copied),
-                    load_buf_00270F40, q);
+            Dma_SprCopy(
+                    mem_regions.base[1] + map_se_load_bss_004BC2D0.copied, load_buf_00270F40, q);
             if (rem > 0) {
-                memcpy((void *)(*sound_bank_load_bss_00222B54 + off),
-                        (s32 *)(load_buf_00270F40 + off), rem);
+                memcpy(mem_regions.base[1] + off, (s32 *)(load_buf_00270F40 + off), rem);
             }
             map_se_load_bss_004BC2D0.copied += n;
             Task_RemoveWrap(map_se_load_bss_004BC2D0.task);
@@ -85,8 +84,7 @@ void MapSe_LoadTask(void) {
         case 3:
         case 6:
             if (map_se_load_bss_004BC2D0.ready == 0) {
-                MapSe_BindBank(
-                        (void *)(*sound_bank_load_bss_00222B54), *sound_bank_load_bss_00222B54);
+                MapSe_BindBank((StamChunk *)mem_regions.base[1], (s32)mem_regions.base[1]);
                 Snd_SetStreamId(map_se_load_bss_004BC2D0.id);
                 Snd_StartStream1(map_se_load_bss_004BC2D0.id);
                 map_se_load_bss_004BC2D0.ready = 1;

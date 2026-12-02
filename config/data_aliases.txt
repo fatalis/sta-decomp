@@ -3,9 +3,6 @@
 /* bgm */
 /* file */
 /* game_main */
-D_00222A68 = D_00222A60 + 0x8;
-D_00222A70 = D_00222A60 + 0x10;
-D_00222A78 = D_00222A60 + 0x18;
 /* glow_init */
 D_0030D812 = D_0030D790 + 0x82;
 D_0030D894 = D_0030D790 + 0x104;
@@ -22,7 +19,6 @@ D_002F1328 = gs_packet_bss_002F12D0 + 0x58;
 D_002F13A8 = gs_packet_bss_002F13A0 + 0x8;
 D_002F15E8 = mdl_draw_with_overlay_bss_002F15C0 + 0x28;
 D_002F16E8 = sound_emitter_bss_002F16C0 + 0x28;
-D_002F1698 = game_main_bss_002F1680 + 0x18;
 D_002F1414 = gs_packet_bss_002F1410 + 0x4;
 D_002F1504 = gs_packet_bss_002F1500 + 0x4;
 /* gs_packet_bss_002F1990 */
@@ -197,7 +193,6 @@ D_004BA0E1 = se_flush_bss_004BA0E0 + 0x1;
 /* sound_bank_load */
 /* sound_bank_step */
 /* sound_bss */
-D_00222B88 = sound_bank_load_bss_00222B80 + 0x8;
 /* sound_driver_call */
 D_004B7EAF = sound_driver_call_bss_004B7CB0 + 0x1FF;
 D_004B7C3F = sound_driver_call_bss_004B7A40 + 0x1FF;
@@ -254,13 +249,6 @@ glow_init_bss_0030D588 = glow_init_bss_0030D180 + 0x408;
 D_004BDF14 = D_004BDEE0 + 0x34;
 /* combat_rodata_001FABD0 */
 combat_rodata_001FABD7 = combat_rodata_001FABD0 + 0x7;
-/* game_main_bss_00222730 */
-game_main_bss_00222734 = game_main_bss_00222730 + 0x4;
-game_main_bss_00222738 = game_main_bss_00222730 + 0x8;
-game_main_bss_0022273C = game_main_bss_00222730 + 0xC;
-/* game_main_bss_00222740 */
-game_main_bss_00222744 = game_main_bss_00222740 + 0x4;
-game_main_bss_00222748 = game_main_bss_00222740 + 0x8;
 /* gs_packet_bss_002F1130 */
 gs_packet_bss_002F1134 = gs_packet_bss_002F1130 + 0x4;
 gs_packet_bss_002F1138 = gs_packet_bss_002F1130 + 0x8;
@@ -275,10 +263,6 @@ player_bss_004B4CEC = player_bss_004B4CE0 + 0xC;
 player_bss_004B4D04 = player_bss_004B4D00 + 0x4;
 player_bss_004B4D08 = player_bss_004B4D00 + 0x8;
 player_bss_004B4D0C = player_bss_004B4D00 + 0xC;
-/* game_main_data_001F1BC0 */
-game_main_data_001F1BC4 = game_main_data_001F1BC0 + 0x4;
-game_main_data_001F1BC8 = game_main_data_001F1BC0 + 0x8;
-game_main_data_001F1BCC = game_main_data_001F1BC0 + 0xC;
 /* enemy_list_rodata_001FD910 */
 enemy_list_rodata_001FD914 = enemy_list_rodata_001FD910 + 0x4;
 enemy_list_rodata_001FD918 = enemy_list_rodata_001FD910 + 0x8;
@@ -287,22 +271,6 @@ D_001FD91C = enemy_list_rodata_001FD910 + 0xC;
 texture_find_rodata_001FB901 = texture_find_rodata_001FB900 + 0x1;
 texture_find_rodata_001FB902 = texture_find_rodata_001FB900 + 0x2;
 texture_find_rodata_001FB903 = texture_find_rodata_001FB900 + 0x3;
-/* sound_bank_load_bss_00222B80 */
-sound_bank_load_bss_00222B84 = sound_bank_load_bss_00222B80 + 0x4;
-/* sound_bank_load_bss_00222B70 */
-sound_bank_load_bss_00222B74 = sound_bank_load_bss_00222B70 + 0x4;
-sound_bank_load_bss_00222B78 = sound_bank_load_bss_00222B70 + 0x8;
-sound_bank_load_bss_00222B7C = sound_bank_load_bss_00222B70 + 0xC;
-/* sound_bank_load_bss_00222B60 */
-sound_bank_load_bss_00222B64 = sound_bank_load_bss_00222B60 + 0x4;
-sound_bank_load_bss_00222B68 = sound_bank_load_bss_00222B60 + 0x8;
-/* sound_bank_load_bss_00222B50 */
-sound_bank_load_bss_00222B54 = sound_bank_load_bss_00222B50 + 0x4;
-sound_bank_load_bss_00222B58 = sound_bank_load_bss_00222B50 + 0x8;
-sound_bank_load_bss_00222B5C = sound_bank_load_bss_00222B50 + 0xC;
-/* game_main_bss_002F1680 */
-game_main_bss_002F1690 = game_main_bss_002F1680 + 0x10;
-game_main_bss_002F1694 = game_main_bss_002F1680 + 0x14;
 /* equip_draw_bss_004A28C0 */
 equip_draw_bss_004A28C4 = equip_draw_bss_004A28C0 + 0x4;
 equip_draw_bss_004A28C8 = equip_draw_bss_004A28C0 + 0x8;

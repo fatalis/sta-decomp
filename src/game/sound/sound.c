@@ -139,7 +139,7 @@ s32 Snd_UpdateStreams(void) {
     ret = 0;
     if (sound_sbss_002022B8 == 0) {
         if (snd_state_0022EBC0.unk_58 > 0) {
-            s32 a = sound_bank_load_bss_00222B54[0];
+            s32 a = (s32)mem_regions.base[1];
             s32 c = snd_bank_load_0022F040[1].offset;
 
             if (c != 0) {
@@ -157,7 +157,7 @@ skip:
         Snd_RequestStopAll();
         if (snd_state_0022EBC0.unk_58 > 0) {
             SndBank_UploadIndexed(
-                    sound_bank_load_bss_00222B54[0] + snd_bank_load_0022F040[1].offset + 0x10, 1);
+                    (s32)mem_regions.base[1] + snd_bank_load_0022F040[1].offset + 0x10, 1);
             sound_sbss_00201ED4[1] = 0;
         }
         snd_state_0022EBC0.unk_57 = 0;
@@ -349,8 +349,8 @@ s32 Snd_UpdateBgm(void) {
             snd_load_0022EC40.flags[1].f.b2 = 1;
             return 0;
         }
-        if (SndBank_RegisterSet(
-                    sound_bank_load_bss_00222B54[0] + snd_bank_load_0022F040[1].offset, 1) == -1) {
+        if (SndBank_RegisterSet((s32)mem_regions.base[1] + snd_bank_load_0022F040[1].offset, 1) ==
+                -1) {
             FAIL(snd_load_0022EC40.flags[1]);
         }
         snd_load_0022EC40.loading = 1;
@@ -361,7 +361,7 @@ s32 Snd_UpdateBgm(void) {
         if (!MapSe_GetState()) {
             return -1;
         }
-        q = (s8 *)(sound_bank_load_bss_00222B54[0] + snd_bank_load_0022F040[1].offset + 0x10);
+        q = (s8 *)(mem_regions.base[1] + snd_bank_load_0022F040[1].offset + 0x10);
         if (q == NULL) {
             FAIL(snd_load_0022EC40.flags[1]);
         }
@@ -396,8 +396,8 @@ s32 Snd_UpdateBgm(void) {
             return 0;
         }
         snd_state_0022EBC0.bgm_playing = 0;
-        if (SndBank_RegisterSet(
-                    sound_bank_load_bss_00222B54[0] + snd_bank_load_0022F040[2].offset, 2) == -1) {
+        if (SndBank_RegisterSet((s32)mem_regions.base[1] + snd_bank_load_0022F040[2].offset, 2) ==
+                -1) {
             FAIL(snd_load_0022EC40.flags[2]);
         }
         snd_load_0022EC40.loading = 1;
@@ -408,7 +408,7 @@ s32 Snd_UpdateBgm(void) {
         if (!MapSe_GetState()) {
             return -1;
         }
-        q = (s8 *)(sound_bank_load_bss_00222B54[0] + snd_bank_load_0022F040[2].offset + 0x10);
+        q = (s8 *)(mem_regions.base[1] + snd_bank_load_0022F040[2].offset + 0x10);
         if (q == NULL) {
             FAIL(snd_load_0022EC40.flags[2]);
         }

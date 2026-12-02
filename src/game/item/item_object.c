@@ -360,7 +360,7 @@ void ItemObj_TestPickRay(Obj3D *o, Obj3D **best, f32 *dist) {
         } else {
             sceVu0CopyVector(v, &o->m.m[3]);
         }
-        sceVu0ApplyMatrix(v, D_00222850, v);
+        sceVu0ApplyMatrix(v, &D_00222850, v);
         z = v[2];
         x = v[0];
         y = v[1];

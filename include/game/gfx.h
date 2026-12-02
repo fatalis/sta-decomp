@@ -209,6 +209,14 @@ extern f32 D_002F1AD4[];
 extern s32 D_0030D188[];
 extern Mtx game_main_bss_002F1680;
 extern Mtx sound_emitter_bss_002F16C0; /* the view matrix */
+extern Mtx game_main_bss_002F1700;
+extern Mtx game_main_bss_002F1740;
+extern Mtx game_main_bss_002F1780;
+extern Mtx game_main_bss_002F17C0;
+extern Mtx game_main_bss_002F1800;
+extern Mtx game_main_bss_002F1880;
+extern Mtx game_main_bss_002F18C0;
+extern Mtx game_main_bss_002F1900;
 extern s32 glow_init_bss_0030D184[];
 extern volatile u64 gs_packet_bss_002F1420[0xe];
 extern volatile u64 gs_packet_bss_002F1510[0xe];

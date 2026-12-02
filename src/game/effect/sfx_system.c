@@ -10,7 +10,6 @@
 
 extern FxLink *sfx_system_sbss_00201FD4;
 extern u16 sfx_system_sbss_00201FD8;
-extern s32 sound_bank_load_bss_00222B64[];
 
 void Sfx_LoadSystemStam(void);
 
@@ -74,8 +73,7 @@ void Sfx_ClearAll(void) {
 s32 Sfx_InitSystem(void *mem, s32 size, s32 file) {
     u32 t;
 
-    Pool_Init(&sfx_system_bss_0042D850, (void *)sound_bank_load_bss_00222B64[0],
-            sound_bank_load_bss_00222B84[0], 0x200);
+    Pool_Init(&sfx_system_bss_0042D850, mem_regions.base[5], mem_regions.size[5], 0x200);
     if (!Mdl_InitPool(&sfx_all_bss_0042D7E0, &sfx_system_bss_0042D850)) {
         return 0;
     }
