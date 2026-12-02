@@ -222,8 +222,6 @@ src/game/enemy/enemy_script.c
 src/game/player/player_pos.c
 src/game/gfx/gfx_reset.c
 src/game/map/map_raycast.c
-src/game/map/map_raycast_segment.c
-src/game/map/map_capsule.c
 src/game/math/vector_reflect.c
 src/game/entity/actor_yaw.c
 src/game/math/matrix_from.c
@@ -377,16 +375,13 @@ src/game/save/save_options.c
 src/game/save/save_start.c
 src/game/entity/combat_damage.c
 src/game/item/item_object.c
-src/game/item/item_obj_save_state.c
 src/game/item/item_object_spawn.c
 src/game/map/map.c
 src/game/map_object/map_object_sfx.c
 src/game/map_object/map_object_find.c
 src/game/map/map_collision.c
 src/game/map/map_area.c
-src/game/map/map_load_area.c
-src/game/map/map_free.c
-src/game/map/map_find_chunk.c
+src/game/map/map_load.c
 src/game/map_object/map_object.c
 src/game/map_object/map_obj_trigger.c
 src/game/map_object/map_obj_hit.c
@@ -396,9 +391,7 @@ src/game/map_object/map_obj_interact.c
 src/game/map_object/map_obj_corpse.c
 src/game/map_object/map_object_check.c
 src/game/map_object/map_obj_swing.c
-src/game/map_object/map_obj_near_trigger.c
 src/game/map_object/map_obj_update.c
-src/game/map_object/map_object_reset.c
 src/game/player/status_durations.c
 src/game/map_object/map_object_all.c
 src/game/ui/hud_draw_splatter.c

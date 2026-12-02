@@ -8,6 +8,7 @@
 #include "game/map.h"
 #include "game/player.h"
 #include "game/map_object.h"
+#include "game/save.h"
 
 static void *ItemMdl_NextRequest(void);
 static void ItemMdl_Spawn(Obj3D *o, MdlRes **tex);
@@ -989,4 +990,25 @@ Obj3D *ItemObj_AllocSlot(s16 id, u8 side) {
         }
     }
     return 0;
+}
+
+void ItemObj_SaveState(void) {
+    MapObjArea *map;
+    s32 index;
+    s32 bank;
+    MapObjArea ***maps;
+
+    maps = map_areas;
+    for (bank = 0; bank < 2; bank++) {
+        if (maps[bank] != NULL && (map = *maps[bank]) != NULL && (map->flags.b & 1)) {
+            MapState_ClearItems(map->id);
+            for (index = 0; index < item_spawn_lists.count[bank]; index++) {
+                Obj3D *item = item_spawn_lists.list[bank][index];
+
+                if (item->item_id != -1) {
+                    MapState_SetObjectPos(map->id, index, item->item_id, &item->pos, &item->rot);
+                }
+            }
+        }
+    }
 }

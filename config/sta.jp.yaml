@@ -275,8 +275,6 @@ segments:
       - [0x045620, c, game/player/player_pos]
       - [0x045790, c, game/gfx/gfx_reset]
       - [0x045840, c, game/map/map_raycast]
-      - [0x045A80, c, game/map/map_raycast_segment]
-      - [0x045D10, c, game/map/map_capsule]
       - [0x045ED0, c, game/math/vector_reflect]
       - [0x045F40, c, game/entity/actor_yaw]
       - [0x045FB0, c, game/math/matrix_from]
@@ -427,16 +425,13 @@ segments:
       - [0x0AB290, c, game/save/save_start]
       - [0x0AB2C0, c, game/entity/combat_damage]
       - [0x0AB690, c, game/item/item_object]
-      - [0x0AE510, c, game/item/item_obj_save_state]
       - [0x0AE620, c, game/item/item_object_spawn]
       - [0x0B0020, c, game/map/map]
       - [0x0B0EB0, c, game/map_object/map_object_sfx]
       - [0x0B19A0, c, game/map_object/map_object_find]
       - [0x0B1A20, c, game/map/map_collision]
       - [0x0B3240, c, game/map/map_area]
-      - [0x0B51F0, c, game/map/map_load_area]
-      - [0x0B5640, c, game/map/map_free]
-      - [0x0B6190, c, game/map/map_find_chunk]
+      - [0x0B51F0, c, game/map/map_load]
       - [0x0B6800, c, game/map_object/map_object]
       - [0x0B8350, c, game/map_object/map_obj_trigger]
       - [0x0B85B0, c, game/map_object/map_obj_hit]
@@ -446,9 +441,7 @@ segments:
       - [0x0B9360, c, game/map_object/map_obj_corpse]
       - [0x0B9610, c, game/map_object/map_object_check]
       - [0x0B9F10, c, game/map_object/map_obj_swing]
-      - [0x0BA3F0, c, game/map_object/map_obj_near_trigger]
-      - [0x0BA680, c, game/map_object/map_obj_update]
-      - [0x0BAAA0, c, game/map_object/map_object_reset]
+      - [0x0BA3F0, c, game/map_object/map_obj_update]
       - [0x0BAB70, c, game/map_object/map_object_all]
       - [0x0BBCC0, c, game/ui/hud_draw_splatter]
       - [0x0BC0E0, c, game/ui/hud_splatter]
@@ -682,7 +675,7 @@ segments:
       - [0x0FD9A0, .rodata, game/save/save_build]
       - [0x0FD9D0, .rodata, game/item/item_object]
       - [0x0FDA40, .rodata, game/map/map]
-      - [0x0FDA60, .rodata, game/map/map_find_chunk]
+      - [0x0FDA60, .rodata, game/map/map_load]
       - [0x0FDA80, .rodata, game/map_object/map_object]
       - [0x0FDAA0, .rodata, game/map_object/map_object_all]
       - [0x0FDAE0, .rodata, game/player/player]
@@ -804,7 +797,7 @@ segments:
       - { start: 0x101E80, type: .sbss, vram: 0x00202274, name: game/enemy/enemy_list }
       - { start: 0x101E80, type: .sbss, vram: 0x00202284, name: game/enemy/enemy_model }
       - { start: 0x101E80, type: .sbss, vram: 0x00202288, name: game/item/item_object_spawn }
-      - { start: 0x101E80, type: .sbss, vram: 0x002022B4, name: game/map/map_free }
+      - { start: 0x101E80, type: .sbss, vram: 0x002022B4, name: game/map/map_load }
       - { start: 0x101E80, type: .sbss, vram: 0x002022C0, name: game/map_object/map_object }
       - { start: 0x101E80, type: .sbss, vram: 0x002022D4, name: game/map_object/map_object_all }
       - { start: 0x101E80, type: .sbss, vram: 0x002022D8, name: game/player/player }
