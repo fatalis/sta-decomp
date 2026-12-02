@@ -69,7 +69,7 @@ s32 Mdl_SetLayerForMesh(MdlInst **h, MdlDrawMode f, s32 a2);
 u16 Model_GetMotionFrames(s8 *model_in, u8 index);
 /* Functions the game's units call across files. */
 void Mdl_DrawWithOverlay(MdlRes *obj, MdlInst *oth, MdlFrame *ctx, Vec *src);
-MdlRes **Tex_LoadArchive(MdlPool *p, s32 *r_in);
+MdlRes **Tex_LoadArchive(MdlPool *p, MemPoolBlock *file);
 s32 Tex_FindAnim(MdlRes *arg0);
 void Mdl_UpdateBoneMatrices(MdlInst *h, Mtx *a1, s32 a2);
 extern const s8 texture_find_rodata_001FB909[0x1] __attribute__((aligned(1)));

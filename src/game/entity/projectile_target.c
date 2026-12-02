@@ -194,7 +194,7 @@ void Proj_UpdateHoming(FxParticle *o, f32 dt) {
         o->life = o->b1 = 0;
         return;
     }
-    Mtx_FromTransform(&o->m, (void *)Actor_GetBone(cur_Proj_UpdateHoming(o), (u32)o->unk_50.y));
+    Mtx_FromTransform(&o->m, &Actor_GetBone(cur_Proj_UpdateHoming(o), (u32)o->unk_50.y)->m);
     sceVu0CopyVector(o, &o->m.m[3]);
     sceVu0CopyVector(&o->m.m[3], &matrix_from_data_001F2160);
     sceVu0ApplyMatrix(&v110, &o->m, &o->inst->nodes[o->node].sample.v[0].x);
@@ -318,17 +318,17 @@ static inline s32 ok(FxParticle *o) {
 void Proj_Update(FxParticle *o) {
     volatile f32 ang;
     Mtx t;
-    u8 *e;
+    MdlBone *e;
 
     if (!ok(o)) {
         o->life = (f32)(u32)(o->b1 = 0);
         return;
     }
-    e = (void *)Actor_GetBone((s32)(target(o)), (u32)o->unk_50.y);
+    e = Actor_GetBone((s32)(target(o)), (u32)o->unk_50.y);
     o->unk_50.w = 1.0f;
     o->unk_B0.x = o->unk_60[1];
     o->state.w = 0;
-    Mtx_FromTransform(&t, e);
+    Mtx_FromTransform(&t, &e->m);
     o->unk_B0.y = ang = atan2f(t.m[2].x, t.m[2].z);
     Proj_UpdateHoming(o, 0.0f);
 }

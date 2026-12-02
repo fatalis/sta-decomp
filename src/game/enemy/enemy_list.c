@@ -1057,7 +1057,7 @@ u8 **EnemyData_LoadTextures(u8 **arg0_in) {
     MemPoolBlock *ttix;
 
     ttix = NULL;
-    h = Tex_LoadArchive(enemy_list_sbss_00202280, (s32 *)arg0);
+    h = Tex_LoadArchive(enemy_list_sbss_00202280, (MemPoolBlock *)arg0_in);
     if (h == NULL) {
         return NULL;
     }

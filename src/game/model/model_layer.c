@@ -1729,13 +1729,12 @@ void Mdl_BindTexture(MdlRes *a0, MdlInst *a1, MdlMaterial *a2, s32 a3, MdlDrawFl
 
 /* texture_load */
 
-MdlRes **Tex_LoadArchive(MdlPool *p, s32 *r_in) {
-    StamChunk **r = (StamChunk **)r_in;
+MdlRes **Tex_LoadArchive(MdlPool *p, MemPoolBlock *file) {
     s32 size;
     MdlRes **h;
     MdlFileHeader *hdr;
 
-    hdr = (MdlFileHeader *)Stam_GetChunkData(*r);
+    hdr = (MdlFileHeader *)Stam_GetChunkData((StamChunk *)file->addr);
     size = hdr->tex_anim_count * 8 +
            (hdr->kagg_count * 4 + (hdr->hitg_count * 0x50 +
                                           (hdr->track_count * 4 + (hdr->mesh_count * 16 + 0x40 +
@@ -1746,7 +1745,7 @@ MdlRes **Tex_LoadArchive(MdlPool *p, s32 *r_in) {
     }
     Pool_ListAppend(&p->models, h);
     memset(*h, 0, size);
-    (*h)->file = (MemPoolBlock *)r;
+    (*h)->file = file;
     (*h)->mesh_count = hdr->mesh_count;
     (*h)->motion_count = hdr->motion_count;
     (*h)->track_count = hdr->track_count;
@@ -1763,7 +1762,7 @@ MdlRes **Tex_LoadArchive(MdlPool *p, s32 *r_in) {
         (*h)->b6 = 1;
     }
     (*h)->b3 = 0;
-    Mdl_Relocate(*r, *h);
+    Mdl_Relocate((StamChunk *)file->addr, *h);
     return h;
 }
 

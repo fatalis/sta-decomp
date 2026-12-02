@@ -123,8 +123,8 @@ void ItemMdl_Update(void) {
             break;
         }
         item_object_bss_004B4B70.lz_started = 0;
-        item_object_bss_004B4B70.tex =
-                (s32 *)Tex_LoadArchive(item_object_sbss_002022A0, item_object_bss_004B4B70.buf);
+        item_object_bss_004B4B70.tex = (s32 *)Tex_LoadArchive(
+                item_object_sbss_002022A0, (MemPoolBlock *)item_object_bss_004B4B70.buf);
         b = item_object_sbss_00202288;
         b->tex_anim = Tex_FindAnim((MdlRes *)*item_object_bss_004B4B70.tex);
         ItemMdl_Spawn(item_object_sbss_00202288, item_object_bss_004B4B70.tex);

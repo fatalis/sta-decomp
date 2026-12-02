@@ -1895,7 +1895,7 @@ void EnemyCmd_PlaySe(ScriptCmd *a) {
     ScriptSlot *s;
     u16 h;
     u8 b;
-    f32 v[4];
+    Vec v;
     Float2 p;
     s32 k;
 
@@ -1904,8 +1904,8 @@ void EnemyCmd_PlaySe(ScriptCmd *a) {
     h = a->args[0].v.us;
     b = a->args[1].v.uc;
     p = enemy_script_sdata_00201C50;
-    sceVu0CopyVector(v, (f32 *)Enemy_Ptr6F0((void *)k));
-    SndCh_SetRadius(Snd_PlaySeAt(h, b, v), &p);
+    sceVu0CopyVector(&v, Enemy_Ptr6F0((void *)k));
+    SndCh_SetRadius(Snd_PlaySeAt(h, b, &v), &p);
 }
 
 void EnemyCmd_GetModelPos(ScriptCmd *a0) {
