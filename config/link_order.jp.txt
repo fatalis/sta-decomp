@@ -209,7 +209,6 @@ src/game/gfx/screen_fx_model.c
 src/game/entity/combat_apply.c
 src/game/entity/combat.c
 src/game/enemy/enemy_ai.c
-src/game/data/actor_data.c
 src/game/entity/actor.c
 src/game/entity/actor_attachments.c
 src/game/entity/actors.c
@@ -331,7 +330,6 @@ src/game/model/model_length.c
 src/game/math/matrix_compose.c
 src/game/gfx/gfx_end.c
 src/game/model/mdl_create_instance.c
-src/game/data/model_pool_table.c
 src/game/model/model_destroy.c
 src/game/gfx/texture_anim.c
 src/game/gfx/texture.c

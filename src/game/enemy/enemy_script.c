@@ -1960,6 +1960,8 @@ void EnemyCmd_ResetVectors(ScriptCmd *arg0) {
 }
 
 /* .rodata */
+s8 *enemy_script_data_001F1C90[0x10] = { (s8 *)actor_bss_002704D0 };
+
 s32 script_op_data_001F1CD0[0x64] = { (s32)EnemyCmd_ResetVectors, (s32)EnemyCmd_Nop,
     (s32)EnemyCmd_Nop, (s32)EnemyCmd_Nop, (s32)EnemyCmd_FadeScreen, (s32)EnemyCmd_ShowMessage,
     (s32)EnemyCmd_GetModelPos, (s32)EnemyCmd_PlaySe, (s32)EnemyCmd_RestoreHpMp,

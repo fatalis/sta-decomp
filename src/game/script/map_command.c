@@ -2286,6 +2286,11 @@ void MapCmd_GetSfxParamB(ScriptCmd *a) {
     }
 }
 
+s8 *map_command_data_001F2380[0x20] = { (s8 *)mdl_create_instance_bss_00486940,
+    (s8 *)mdl_create_instance_bss_00486900, (s8 *)&menu_bss_00317230[0].rightX,
+    (s8 *)&menu_bss_00317230[0].pressed, (s8 *)&menu_bss_00317230[0].buttons,
+    (s8 *)door_sbss_00202030 };
+
 Fn script_op_data_001F2400[0x64] = { (Fn)MapCmd_GetObjectName, (Fn)MapCmd_GetItemName,
     (Fn)MapCmd_GetSfxParamB, (Fn)MapCmd_SetSfxParamB, (Fn)MapCmd_SetSfxParamA,
     (Fn)MapCmd_SetSfxTransform, (Fn)MapCmd_GetSfxState, (Fn)MapCmd_SetSfx, (Fn)MapCmd_GetSfxParamA,

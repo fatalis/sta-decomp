@@ -2,13 +2,6 @@
 
 typedef ScrVal Val;
 
-extern s8 *script_data_001F1C50[];
-
-s8 *D_001F2300[0x10] = { (s8 *)ScrCmd_NopE, (s8 *)ScrCmd_NopE, (s8 *)ScrCmd_NopE, (s8 *)ScrCmd_NopE,
-    (s8 *)ScrCmd_NopE, (s8 *)ScrCmd_NopE, (s8 *)ScrCmd_NopE, (s8 *)ScrCmd_NopE, (s8 *)ScrCmd_NopE,
-    (s8 *)ScrCmd_NopE, (s8 *)ScrCmd_NopE, (s8 *)ScrCmd_NopE, (s8 *)ScrCmd_NopE, (s8 *)ScrCmd_NopE,
-    (s8 *)ScrCmd_NopE, (s8 *)ScrCmd_NopE };
-
 /* .bss, from the top down (CodeWarrior writes it in reverse) */
 s8 *D_0033F500[0x10];
 ScriptSlot *enemy_script_sbss_00201FA8;
@@ -105,9 +98,9 @@ static inline s8 *get(u8 i, s32 v) {
 
     if (i < 0x40) {
         if (i >= 0x20) {
-            r = (s8 *)(D_001F2300[i] + v);
+            r = (s8 *)(map_command_data_001F2380[i - 0x20] + v);
         } else if (i >= 0x10) {
-            r = (s8 *)(script_data_001F1C50[i] + v);
+            r = (s8 *)(enemy_script_data_001F1C90[i - 0x10] + v);
         } else {
             r = (s8 *)(D_0033F500[i] + v);
         }
@@ -232,9 +225,9 @@ void Script_LoadLocal(ScrVar *a0_in, s32 a1, s32 a2) {
             }
         }
     } else if (t >= 0x20) {
-        dst = D_001F2300[t] + a2;
+        dst = map_command_data_001F2380[t - 0x20] + a2;
     } else if (t >= 0x10) {
-        dst = script_data_001F1C50[t] + a2;
+        dst = enemy_script_data_001F1C90[t - 0x10] + a2;
     } else {
         dst = D_0033F500[t] + a2;
     }
@@ -359,9 +352,9 @@ void Script_LoadLocalB(u8 *a0, s32 a1, s32 a2) {
             }
         }
     } else if (t >= 0x20) {
-        src = D_001F2300[t] + a2;
+        src = map_command_data_001F2380[t - 0x20] + a2;
     } else if (t >= 0x10) {
-        src = script_data_001F1C50[t] + a2;
+        src = enemy_script_data_001F1C90[t - 0x10] + a2;
     } else {
         src = D_0033F500[t] + a2;
     }

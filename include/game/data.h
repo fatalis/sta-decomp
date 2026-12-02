@@ -131,7 +131,5 @@ extern Mtx2 db_item_proc_draw_info_data_001F2F60 __attribute__((aligned(16)));
 
 extern Glow glows_0030D9A0[];
 extern UiElem item_menu_proc_draw_info_bss_004A3250;
-extern s16 actor_data_001F1C10[16];
-extern s16 actor_data_001F1C30[16];
 extern s32 map_area_load_sbss_002022B4;
 #endif

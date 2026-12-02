@@ -14,13 +14,7 @@
 #include "game/map_object.h"
 #include "game/entity.h"
 
-typedef union {
-    s32 raw[0x14];
-    Rec10C v;
-} U_gActorData_001F1C80;
-
-extern U_gActorData_001F1C80 actor_data_001F1C80;
-extern s16 script_data_001F1C50[];
+extern Rec10C actor_data_001F1C80;
 
 s32 Enemy_GetCollider(Actor *, u8, Vec **, Vec **);
 s32 Enemy_GetAttachMatrix(Actor *, ActorCtl *, Mtx *);
@@ -31,6 +25,13 @@ void EnemyScr_Event200B(Actor *, u8);
 void EnemyScr_Event200COnHit(Actor *, u8, u8);
 
 /* .data */
+s16 actor_data_001F1C10[0x10] = { 0x1db, 0x1db, 0x1db, 0x1da, 0x1dc, 0x1de, 0x1dd, -1, 0x1db, 0x1db,
+    -1, -1, -1, -1, 0x1dd, -1 };
+
+s16 actor_data_001F1C30[0x10] = { 0x1e0, 0x1e0, 0x1e0, 0x1e1, 0x1e6, 0x1e2, 0x1e3, 0x1e5, 0x1e0,
+    0x1e0, -1, -1, -1, -1, 0x1e4, -1 };
+
+s16 actor_data_001F1C50[0x8] = { 0x1f4, 0x1f5, 0x1f6, 0x1f4, 0x1f5, 0x1f6, 0, 0 };
 s16 actor_data_001F1C60[0x8] = { 0x1f9, 0x1fa, 0x1fb, 0x1f9, 0x1fa, 0x1fb, 0, 0 };
 
 static inline void rot(Vec *o, Vec *a, Vec *v, f32 c, f32 s, f32 t) {
@@ -51,7 +52,7 @@ void Actor_BuildLookMatrix(Actor *a0, Vec *mat) {
     f32 d;
     f32 r;
 
-    up = actor_data_001F1C80.v;
+    up = actor_data_001F1C80;
     sceVu0SubVector(&m[2], &mat[3], &Player_GetBody()->pos);
     sceVu0Normalize(&m[2], &m[2]);
     sceVu0Normalize(&e, &mat[2]);
@@ -992,8 +993,8 @@ void Combat_UpdateProjectile(
             id = Enemy_Get609(a);
             if (id >= 0) {
                 c = Enemy_Get60A(a);
-                if (c >= 0 && script_data_001F1C50[c] >= 0) {
-                    k = script_data_001F1C50[c] + id * 10;
+                if (c >= 0 && actor_data_001F1C50[c] >= 0) {
+                    k = actor_data_001F1C50[c] + id * 10;
                 }
             }
         } else if (id == 0x1F2) {
@@ -1406,7 +1407,5 @@ void Actor_ResolveGround(Actor *a, f32 unused1) {
 
 /* .bss */
 u8 actor_bss_002704D0[0x80];
-
 /* .data */
-U_gActorData_001F1C80 actor_data_001F1C80 = { 0, 0x3f800000, 0, 0, (s32)actor_bss_002704D0, 0, 0, 0,
-    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
+Rec10C actor_data_001F1C80 = { .v = { 0.0f, 1.0f, 0.0f, 0.0f } };
