@@ -4,13 +4,6 @@
 #include "sdk/libvu0.h"
 #include "game/math.h"
 
-typedef struct {
-    u16 n;
-    u16 idx[64];
-} G;
-
-extern s8 glow_init_bss_0030D180[];
-
 void Glow_OffsetAll(f32 *d) {
     s32 i;
     Glow *e = glows_0030D9A0;
@@ -28,12 +21,12 @@ void Glow_OffsetAll(f32 *d) {
 void Glow_Reset(void) {
     s32 i;
     s32 j;
-    G *g;
+    GlowList *g;
     s32 k;
     Glow *e;
 
     for (i = 0; i < 8; i++) {
-        g = (G *)(glow_init_bss_0030D180 + i * 0x82 + 0x408);
+        g = &glow_init_bss_0030D180.lists[i];
         k = 0;
         for (j = 0; j < g->n; j++) {
             u16 v = g->idx[j];
@@ -135,16 +128,14 @@ s32 Glow_FindNear(s64 kinds, s32 max, s32 *ids, Vec *pos, s32 unused) {
     s32 i;
     s32 n;
     s32 id;
-    s8 *s1;
     u16 *cnt;
     u16 *fp;
     Glow *e;
     f32 r;
 
     n = 0;
-    s1 = glow_init_bss_0030D180;
-    for (i = 0; i < 8; i++, s1 += 0x82) {
-        cnt = (u16 *)(s1 + 0x408);
+    for (i = 0; i < 8; i++) {
+        cnt = &glow_init_bss_0030D180.lists[i].n;
         if (kinds & (1 << i)) {
             for (j = 0, fp = cnt; j < *cnt; j++, fp++) {
                 id = fp[1];
@@ -164,12 +155,9 @@ s32 Glow_FindNear(s64 kinds, s32 max, s32 *ids, Vec *pos, s32 unused) {
 
 void Glow_Enable(s32 arg0) {
     Glow *t = &glows_0030D9A0[arg0];
-    s32 temp_5;
 
     t->released = 1;
     t->used = 0;
-    temp_5 = *glow_init_bss_0030D184;
-    (*glow_init_bss_0030D184) += 1;
-    D_0030D188[temp_5] = arg0;
-    (*((s32 *)glow_init_bss_0030D180)) -= 1;
+    glow_init_bss_0030D180.free[glow_init_bss_0030D180.free_count++] = arg0;
+    glow_init_bss_0030D180.count--;
 }

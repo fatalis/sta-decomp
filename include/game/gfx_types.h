@@ -44,5 +44,21 @@ typedef struct {
     s32 unk_5C;
 } Glow;
 
+/* The glows of one kind (Glow.kind), by index into glows_0030D9A0. */
+typedef struct {
+    u16 n;
+    u16 idx[0x40];
+} GlowList;
+
+/* The glow pool's bookkeeping: the glows in use, the free indices (a stack) and the lists. */
+typedef struct {
+    s32 count; /* 0x000 */
+    s32 free_count; /* 0x004 */
+    s32 free[0x100]; /* 0x008 */
+    GlowList lists[8]; /* 0x408 */
+} GlowPool;
+
+extern GlowPool glow_init_bss_0030D180;
+
 Glow *Glow_Get(int i);
 #endif

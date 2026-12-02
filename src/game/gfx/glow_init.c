@@ -1,36 +1,19 @@
 #include "game/gfx.h"
+#include "game/gfx_types.h"
 #include "game/mdl.h"
-
-extern s32 glow_init_bss_0030D180[0x184];
-extern s16 glow_init_bss_0030D588[];
-extern s16 D_0030D60A[];
-extern s16 D_0030D68C[];
-extern s16 D_0030D70E[];
-
-/* .bss, from the top down (CodeWarrior writes it in reverse) */
-s16 D_0030D790[0x108];
-
-extern s16 D_0030D812[];
-extern s16 D_0030D894[];
-extern s16 D_0030D916[];
 
 void Glow_Init(void) {
     s32 i;
 
-    glow_init_bss_0030D180[0] = 0;
-    D_0030D916[0] = 0;
-    glow_init_bss_0030D184[0] = 0x100;
-    D_0030D894[0] = 0;
-    D_0030D812[0] = 0;
-    D_0030D790[0] = 0;
-    D_0030D70E[0] = 0;
-    D_0030D68C[0] = 0;
-    D_0030D60A[0] = 0;
-    glow_init_bss_0030D588[0] = 0;
+    glow_init_bss_0030D180.count = 0;
+    glow_init_bss_0030D180.free_count = 0x100;
+    for (i = 7; i >= 0; i--) {
+        glow_init_bss_0030D180.lists[i].n = 0;
+    }
     for (i = 0; i < 0x100; i++) {
-        (glow_init_bss_0030D180 + 2)[0xFF - i] = i;
+        glow_init_bss_0030D180.free[0xFF - i] = i;
     }
 }
 
 /* .bss */
-s32 glow_init_bss_0030D180[0x184];
+GlowPool glow_init_bss_0030D180;
