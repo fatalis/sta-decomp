@@ -270,7 +270,7 @@ extern s32 D_004BDF14[];
 s32 movie_sdata_00201E70 = 1;
 T_MovieVideo_PutData movie_sdata_00201E74 = { 0xB7010000 };
 
-s32 MovieFile_Open(s32 *a0, char *name) {
+s32 MovieFile_Open(s32 *a0, const char *name) {
     sceCdRMode mode;
     char path[0x10C];
     char dev[0x40];
@@ -1708,7 +1708,7 @@ void Movie_Shutdown(void) {
     }
 }
 
-void Movie_Init(s32 arg0) {
+void Movie_Init(const char *path) {
     s32 c;
     s32 b;
     s32 a;
@@ -1771,8 +1771,8 @@ void Movie_Init(s32 arg0) {
     tp.option = 0;
     movie_bss_004BE040[0] = CreateThread(&tp);
     StartThread(movie_bss_004BE040[0], movie_bss_004BDF40);
-    while (!MovieFile_Open(D_004BE04C, (void *)arg0) != 0) {
-        printf("Can't Open file %s\n", arg0);
+    while (!MovieFile_Open(D_004BE04C, path) != 0) {
+        printf("Can't Open file %s\n", path);
     }
     D_004BDFF4[0] = AddIntcHandler(2, Movie_DisplayHandler, 0);
     EnableIntc(2);
@@ -1908,10 +1908,10 @@ check:
     return 1;
 }
 
-s32 Movie_PlayFile(s32 a, s32 (*b)(void)) {
+s32 Movie_PlayFile(const char *path, s32 (*b)(void)) {
     s32 r;
 
-    Movie_Init(a);
+    Movie_Init(path);
     r = Movie_ReadLoop(
             (void *)movie_bss_004BDF40, (void *)movie_bss_004BE038[0], (void *)D_004BE04C, b);
     Movie_Shutdown();
@@ -1929,8 +1929,8 @@ static inline s32 al(u32 size) {
     return (s32)p;
 }
 
-s32 Movie_Start(
-        s32 arg0, s32 arg1, s32 arg2, s32 (*arg3)(void), s32 arg4, s16 arg5, s16 arg6, s16 arg7) {
+s32 Movie_Start(const char *path, s32 arg1, s32 arg2, s32 (*arg3)(void), s32 arg4, s16 arg5,
+        s16 arg6, s16 arg7) {
     *movie_bss_004BE000 = arg1;
     *movie_bss_004BE004 = arg1;
     *movie_bss_004BE008 = arg1 + arg2 - 1;
@@ -1976,7 +1976,7 @@ s32 Movie_Start(
         arg4 = 0x3FFF;
     }
     *movie_bss_004BE0D0 = arg4;
-    Movie_PlayFile(arg0, arg3);
+    Movie_PlayFile(path, arg3);
     Movie_ClearScreen((void *)movie_bss_004BE080, 0);
     movie_fade.r = 0;
     movie_fade.g = 0;

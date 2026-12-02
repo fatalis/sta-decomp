@@ -363,7 +363,7 @@ void Movie_Play(const char *path) {
     DisableIntc(9);
     blk = Pool_Alloc(&game_main_bss_00222AF0, 0xA00000);
     Movie_SetParams(0, 0, 0, 0x1E);
-    Movie_Start((s32)path, *blk, 0xA00000, Pad_AnyButtonPressed, vol * 129, 2, 0, 0);
+    Movie_Start(path, *blk, 0xA00000, Pad_AnyButtonPressed, vol * 129, 2, 0, 0);
     EnableIntc(9);
     Pool_Free(&game_main_bss_00222AF0, blk);
     SndDrv_CallRpcSyncWait();
