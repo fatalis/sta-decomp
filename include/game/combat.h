@@ -4,7 +4,7 @@
 
 #include "common.h"
 
-/* The damage part of an attack (GAME.md, Damage): copied in two rows (head, tail). */
+/* The damage part of an attack: copied in two rows (head, tail). */
 typedef struct {
     f32 v[8];
 } Float8a;
@@ -27,7 +27,7 @@ typedef struct AttackDamage {
  * and the EnemyType records' damage part. */
 typedef struct Attack {
     AttackDamage hit;
-    union { /* 0x030 */
+    union {
         u32 flags;
         struct {
             u8 part : 4; /* the body part the armour wear goes to, 4 = any (Equip_WearArmor) */

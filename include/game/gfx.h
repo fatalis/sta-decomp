@@ -1,4 +1,3 @@
-/* Declarations src/game/gfx/ owns (or that only it uses so far). */
 #ifndef GAME_GFX_H
 #define GAME_GFX_H
 
@@ -21,97 +20,97 @@ typedef struct MdlKagg {
  * instance, the mesh and its KAGG record chain, the light direction in view space (w: the depth
  * the overlay is cast over), the mesh's depth range and the file's relocation offset. */
 typedef struct {
-    MdlRes *model; /* 0x00 */
-    MdlInst *inst; /* 0x04 */
-    s32 mesh; /* 0x08 */
-    u8 *kagg; /* 0x0C */
-    Vec dir; /* 0x10 */
-    f32 near; /* 0x20 */
-    f32 far; /* 0x24 */
-    s32 reloc; /* 0x28 MemPoolBlock dest - addr */
+    MdlRes *model;
+    MdlInst *inst;
+    s32 mesh;
+    u8 *kagg;
+    Vec dir;
+    f32 near;
+    f32 far;
+    s32 reloc; /* MemPoolBlock dest - addr */
     s32 pad_2C;
 } MdlOverlay;
 
 /* A light of the area's two groups, or the ambient one: a copy of a kind-0 MapFog (Light_Add).
  * Light_UpdateFog blends the colours and fog ranges of the lights near the camera. */
 typedef struct {
-    sceVu0FVECTOR pos; /* 0x00 w: its reach */
-    sceVu0FVECTOR color; /* 0x10 0..1; w: added to the facing term */
-    sceVu0FVECTOR range; /* 0x20 the fog range, as MapFog.range */
-    f32 intensity; /* 0x30 percent */
-    f32 exponent; /* 0x34 of the falloff over the reach */
-    u8 used : 1; /* 0x38 */
+    sceVu0FVECTOR pos; /* w: its reach */
+    sceVu0FVECTOR color; /* 0..1; w: added to the facing term */
+    sceVu0FVECTOR range; /* the fog range, as MapFog.range */
+    f32 intensity; /* percent */
+    f32 exponent; /* of the falloff over the reach */
+    u8 used : 1;
     u8 pad_39[7];
 } Light;
 
 /* The fog registers of one frame buffer (Fog_ApplyDefault): the VU1 fog parameters and FOGCOL. */
 typedef struct {
-    Vec params; /* 0x00 */
-    Vec color; /* 0x10 */
+    Vec params;
+    Vec color;
 } FogRegs;
 
 /* The lights and the fog they make. */
 typedef struct {
-    FogRegs fog[2]; /* 0x0000 per frame buffer */
-    Light current; /* 0x0040 the blend, smoothed (LightGroup_Get(-1)) */
-    Light accum; /* 0x0080 the blend being summed (Light_CalcIntensity) */
-    Light ambient; /* 0x00C0 Light_SetAmbient (LightGroup_Get(-2)) */
-    Light lights[2][64]; /* 0x0100 */
-    u16 next[2]; /* 0x2100 where Light_Add starts looking */
-    u16 count[2]; /* 0x2104 */
+    FogRegs fog[2]; /* per frame buffer */
+    Light current; /* the blend, smoothed (LightGroup_Get(-1)) */
+    Light accum; /* the blend being summed (Light_CalcIntensity) */
+    Light ambient; /* Light_SetAmbient (LightGroup_Get(-2)) */
+    Light lights[2][64];
+    u16 next[2]; /* where Light_Add starts looking */
+    u16 count[2];
     u8 pad_2108[8];
 } LightState;
 
 /* A point light of the area's two groups (PointLight_Add). Its colour and the two words after
  * it are blended over the lights near the camera into the radial blur (PointLight_Update). */
 typedef struct {
-    sceVu0FVECTOR pos; /* 0x00 w: its reach */
-    f32 intensity; /* 0x10 percent */
-    f32 exponent; /* 0x14 of the falloff over the reach */
-    f32 facing; /* 0x18 added to the facing term */
-    u8 alpha; /* 0x1C */
+    sceVu0FVECTOR pos; /* w: its reach */
+    f32 intensity; /* percent */
+    f32 exponent; /* of the falloff over the reach */
+    f32 facing; /* added to the facing term */
+    u8 alpha;
     u8 r;
     u8 g;
     u8 b;
-    u16 radius; /* 0x20 */
-    u8 angle_step; /* 0x22 */
-    u8 used; /* 0x23 */
+    u16 radius;
+    u8 angle_step;
+    u8 used;
     u8 pad_24[0xC];
 } PointLight;
 
 /* The point lights and their blend. */
 typedef struct {
-    f32 sum[6]; /* 0x000 alpha, r, g, b, radius, angle_step, each weighted by intensity */
+    f32 sum[6]; /* alpha, r, g, b, radius, angle_step, each weighted by intensity */
     u8 pad_18[8];
-    PointLight unk_20; /* 0x020 */
-    PointLight blend; /* 0x050 the blended values */
-    PointLight base; /* 0x080 PointLight_Init's defaults */
-    PointLight lights[2][32]; /* 0x0B0 */
+    PointLight unk_20;
+    PointLight blend; /* the blended values */
+    PointLight base; /* PointLight_Init's defaults */
+    PointLight lights[2][32];
     u8 pad_CB0[4];
-    u16 count[2]; /* 0xCB4 */
+    u16 count[2];
     u8 pad_CB8[8];
 } PointLightState;
 
 /* A screen rectangle for Draw_Sprite, in GS fixed point (1/16 pixel, the screen centred on 0x800),
  * drawn as two triangles: its corners, texture corners, colour and PRIM bits. */
 typedef struct {
-    s32 x0; /* 0x00 */
+    s32 x0;
     s32 y0;
     s32 z0;
     u8 pad_0C[4];
-    s32 x1; /* 0x10 */
+    s32 x1;
     s32 y1;
     s32 z1;
     u8 pad_1C[4];
-    s32 u0; /* 0x20 used when textured */
+    s32 u0; /* used when textured */
     s32 v0;
     u8 pad_28[8];
-    s32 u1; /* 0x30 */
+    s32 u1;
     s32 v1;
     u8 pad_38[0xC];
-    u32 color; /* 0x44 RGBA */
+    u32 color; /* RGBA */
     u8 pad_48[4];
-    u8 gouraud : 1; /* 0x4C PRIM IIP */
+    u8 gouraud : 1; /* PRIM IIP */
     u8 textured : 1; /* PRIM TME */
     u8 blend : 1; /* PRIM ABE */
     u8 pad_4C : 5;
@@ -120,70 +119,70 @@ typedef struct {
 
 /* A motion blur: the last frame drawn again, offset, forwards and backwards (ScreenFx_DrawMotionBlur). */
 typedef struct ScreenFxEcho {
-    s32 dx; /* 0x0 */
-    s32 dy; /* 0x4 */
-    s16 buffer; /* 0x8 which frame buffer to read */
-    u8 alpha; /* 0xA the forward copies */
-    u8 alpha2; /* 0xB the backward copies */
+    s32 dx;
+    s32 dy;
+    s16 buffer; /* which frame buffer to read */
+    u8 alpha; /* the forward copies */
+    u8 alpha2; /* the backward copies */
 } ScreenFxEcho;
 
 /* A radial blur: the frame copied into a small buffer, tinted, and drawn back in rings of copies
  * (ScreenFx_DrawRadialBlur; ScreenFx_InitRadialBlur sets the defaults). */
 typedef struct ScreenFxBlur {
-    u32 fbp; /* 0x00 the small buffer, GS FRAME FBP */
-    u16 width; /* 0x04 */
-    u16 height; /* 0x06 */
-    u8 r; /* 0x08 the tint */
+    u32 fbp; /* the small buffer, GS FRAME FBP */
+    u16 width;
+    u16 height;
+    u8 r; /* the tint */
     u8 g;
     u8 b;
-    u8 alpha; /* 0x0B of the first ring, falloff/128 each ring after */
-    s16 u0_off; /* 0x0C */
+    u8 alpha; /* of the first ring, falloff/128 each ring after */
+    s16 u0_off;
     s16 v0_off;
     s16 u1_off;
     s16 v1_off;
-    u16 radius; /* 0x14 per ring */
-    u16 angle; /* 0x16 degrees, of the first copy in a ring */
-    u16 angle_step; /* 0x18 */
-    u8 copies; /* 0x1A rings, 0 off */
-    u8 falloff; /* 0x1B */
-    s8 buffer; /* 0x1C which frame buffer to read */
-    s8 soften; /* 0x1D */
-    s8 angle_speed; /* 0x1E */
-    s8 dither; /* 0x1F GS DTHE while drawing */
+    u16 radius; /* per ring */
+    u16 angle; /* degrees, of the first copy in a ring */
+    u16 angle_step;
+    u8 copies; /* rings, 0 off */
+    u8 falloff;
+    s8 buffer; /* which frame buffer to read */
+    s8 soften;
+    s8 angle_speed;
+    s8 dither; /* GS DTHE while drawing */
 } ScreenFxBlur;
 
 /* The weather overlay: two grids of points moving like a spring mesh, blended over time. */
 typedef struct {
-    f32 color[3]; /* 0x000 Weather_GetState */
-    f32 scale; /* 0x00C */
-    Rec4B pos[2][8][11]; /* 0x010 */
-    Rec4B vel[2][8][11]; /* 0x2D0 */
-    f32 t; /* 0x590 the blend between the grids */
+    f32 color[3]; /* Weather_GetState */
+    f32 scale;
+    Rec4B pos[2][8][11];
+    Rec4B vel[2][8][11];
+    f32 t; /* the blend between the grids */
 } Weather;
 
 /* The screen effects drawn over the frame (ScreenFx_DrawAll), each with its enable bit. */
 typedef struct {
-    s32 layer; /* 0x000 GsPkt layer */
+    s32 layer; /* GsPkt layer */
     u8 pad_04[0xC];
-    ScreenFxEcho echo[2]; /* 0x010 */
+    ScreenFxEcho echo[2];
     s32 unk_28;
     s32 unk_2C;
-    f32 shift_depth; /* 0x030 the depth ScreenFx_ProjectPoint projects */
+    f32 shift_depth; /* the depth ScreenFx_ProjectPoint projects */
     u8 pad_34[0x64];
-    s16 unk_98; /* 0x098 */
+    s16 unk_98;
     u8 pad_9A[6];
-    Vec fade_color; /* 0x0A0 */
-    ScreenFxBlur blur[2]; /* 0x0B0 */
-    Vec filter; /* 0x0F0 the colour filter */
-    Vec filter_to; /* 0x100 ScreenFx_SetFilterTarget */
-    Vec filter_from; /* 0x110 */
-    f32 filter_time; /* 0x120 */
-    f32 filter_duration; /* 0x124 */
+    Vec fade_color;
+    ScreenFxBlur blur[2];
+    Vec filter; /* the colour filter */
+    Vec filter_to; /* ScreenFx_SetFilterTarget */
+    Vec filter_from;
+    f32 filter_time;
+    f32 filter_duration;
     u8 pad_128[8];
-    Weather weather; /* 0x130 */
+    Weather weather;
     u8 pad_6C4[4];
     struct {
-        u64 motion_blur : 1; /* 0x6C8 echo[0] */
+        u64 motion_blur : 1; /* echo[0] */
         u64 motion_blur2 : 1; /* echo[1] */
         u64 shift : 1;
         u64 color_filter : 1;
@@ -193,7 +192,7 @@ typedef struct {
         u64 enabled : 1;
         u64 pad : 56;
     } flags;
-    f32 prev_view[4][4]; /* 0x6D0 the camera matrix of the frame before (ScreenFx_ProjectPoint) */
+    f32 prev_view[4][4]; /* the camera matrix of the frame before (ScreenFx_ProjectPoint) */
 } ScreenFx;
 
 extern ScreenFx screen_effects;
@@ -229,18 +228,18 @@ typedef union DmaTag {
 /* The GS packet buffer: two chains of 32-byte entries in the VU1 program's memory
  * (Gfx_UploadVu1Program), the layer cursor with its stack, and the open DMA chain. */
 typedef struct {
-    s32 buf; /* 0x00 */
-    s32 size; /* 0x04 */
-    s32 depth; /* 0x08 of the layer stack, -1 empty */
-    s32 cur; /* 0x0C the current layer's entry */
-    s32 stack[16]; /* 0x10 */
-    s32 next; /* 0x50 where the next chain starts */
-    s32 wp; /* 0x54 the open chain's write pointer, 0 none */
-    s32 tag; /* 0x58 the open chain's header */
-    s32 bufs[2]; /* 0x5C */
+    s32 buf;
+    s32 size;
+    s32 depth; /* of the layer stack, -1 empty */
+    s32 cur; /* the current layer's entry */
+    s32 stack[16];
+    s32 next; /* where the next chain starts */
+    s32 wp; /* the open chain's write pointer, 0 none */
+    s32 tag; /* the open chain's header */
+    s32 bufs[2];
     s32 unk_64;
-    s32 base; /* 0x68 the chain the layers index */
-    s32 start; /* 0x6C the frame's first free quadword */
+    s32 base; /* the chain the layers index */
+    s32 start; /* the frame's first free quadword */
 } GsPacket;
 
 extern GsPacket gs_pkt;
@@ -264,10 +263,10 @@ extern const s8 tex_magic_ttix[];
 
 /* A capsule drawn as wire rings (game_settings.debug_lines: colliders, weapon segments). */
 typedef struct {
-    Vec pos; /* 0x00 one end; w: the radius */
-    Vec dir; /* 0x10 unit vector to the other end; w: the length */
-    Mtx m; /* 0x20 */
-    u32 col; /* 0x60 RGBA */
+    Vec pos; /* one end; w: the radius */
+    Vec dir; /* unit vector to the other end; w: the length */
+    Mtx m;
+    u32 col; /* RGBA */
 } DrawCapsule;
 
 void Draw_Rect(s32 left, s32 top, s32 right, s32 bottom, s32 col);

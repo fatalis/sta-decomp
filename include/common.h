@@ -3,7 +3,7 @@
 
 #include "types.h"
 
-/* Types shared across the game code (from KiskarFisk's shadow-tower-abyss). */
+/* Types shared across the game code. */
 typedef struct {
     f32 x, y, z, w;
 } Vec;

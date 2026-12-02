@@ -1,6 +1,6 @@
 /* Actors: the player (id 0) and the enemies. EnemyData_Alloc allocates
  * one (0x750) and puts its handle in a slot of actor_list; the player's
- * is also player_actor. Members named by offset are not understood. */
+ * is also player_actor. */
 #ifndef ACTOR_H
 #define ACTOR_H
 
@@ -160,39 +160,39 @@ typedef struct ActorCtl {
 } ActorCtl;
 
 typedef struct ActorBody {
-    Vec pos; /* 0x000 */
+    Vec pos;
     Vec prev_pos;
-    Vec rot; /* 0x020 .y is the yaw */
+    Vec rot; /* .y is the yaw */
     Vec prev_rot;
     Vec velocity;
-    Vec scale; /* 0x050 */
-    Mtx m; /* 0x060 */
+    Vec scale;
+    Mtx m;
     Vec prev_root_pos;
-    MdlInst **inst; /* 0x0B0 handle */
+    MdlInst **inst; /* handle */
     u8 base_bone;
     u8 body_bone;
     u8 base_part;
     u8 body_part;
     u8 pad_B8[0x8];
-    MapObjArea *area; /* 0x0C0 the area MapObj_FindCollider found it in */
-    MapPart *floor_part; /* 0x0C4 the area part the ground ray hit, */
-    MapObjEntry *floor_entry; /* 0x0C8 or the placed object */
-    MapObjState *floor_state; /* 0x0CC and its state (Actor_ProcessHitEvents) */
-    Mtx floor_matrix; /* 0x0D0 the floor object's bone matrix last frame (Enemy_GetAttachMatrix) */
+    MapObjArea *area; /* the area MapObj_FindCollider found it in */
+    MapPart *floor_part; /* the area part the ground ray hit, */
+    MapObjEntry *floor_entry; /* or the placed object */
+    MapObjState *floor_state; /* and its state (Actor_ProcessHitEvents) */
+    Mtx floor_matrix; /* the floor object's bone matrix last frame (Enemy_GetAttachMatrix) */
     s32 unk_110;
     s32 unk_114;
     u8 pad_118[0x8];
-    u16 dead : 1; /* 0x120 Enemy_Kill sets it, Enemy_IsDead reads it */
+    u16 dead : 1; /* Enemy_Kill sets it, Enemy_IsDead reads it */
     u16 look_blend_rising : 1;
     u16 effects_loaded : 8; /* bit i: effects[i] was spawned from a loaded effect */
     u16 unk_121_2 : 6;
     u8 pad_122[0x2];
-    struct FxInstance *effects[8]; /* 0x124 ActorDef.effects spawned (Enemy_LoadSfx) */
+    struct FxInstance *effects[8]; /* ActorDef.effects spawned (Enemy_LoadSfx) */
     u8 unk_144[0x28];
     s32 hp; /* starts as, and is kept within, the def's max_hp */
-    f32 height; /* 0x170 between body_bone and base_bone */
+    f32 height; /* between body_bone and base_bone */
     u8 pad_174[0xC];
-    ActorCtl ctl; /* 0x180 */
+    ActorCtl ctl;
 } ActorBody;
 
 /* One body part; the table follows the body. */
@@ -218,25 +218,25 @@ typedef struct ActorPart {
     u8 unk_14C[0x4];
     f32 unk_150;
     u8 pad_154[0x8];
-    u16 value; /* 0x15C starts as the def's value */
+    u16 value; /* starts as the def's value */
     u8 unk_15E[0x2];
     Flags8 unk_160;
     u8 unk_161[0x3];
-    struct FxInstance *sfx; /* 0x164 the part definition's effect (Enemy_LoadSfx) */
+    struct FxInstance *sfx; /* the part definition's effect (Enemy_LoadSfx) */
     u8 unk_168[0x8];
 } ActorPart;
 
-/* One record of the enemy type table (EnemyType_Get; GAME.md, Files: 0x03F114AF, 64 bytes each):
+/* One record of the enemy type table (EnemyType_Get; 64 bytes each):
  * the attack that spell and projectile effects started from it carry. */
 typedef struct EnemyType {
     u32 unk_0;
     u32 flags; /* copied to Attack.flags */
     f32 unk_8; /* Sfx_AimMatrix's two angles */
     f32 unk_C;
-    AttackDamage hit; /* 0x010 */
+    AttackDamage hit;
 } EnemyType;
 
-/* An actor's or a part's eight stats (GAME.md, Stats) as a defender: Enemy_ScaleStats scales
+/* An actor's or a part's eight stats as a defender: Enemy_ScaleStats scales
  * them and Combat_SumDamage / Combat_CalcDamage take them as the resistance. */
 typedef struct ActorStats {
     u16 stats[8]; /* 0-3 times the script's physical factor, 4-7 times the magic one */
@@ -303,37 +303,37 @@ typedef struct ActorDef {
     u16 unk_4;
     u8 hp_variance; /* Enemy_GetHpVariance */
     u8 unk_7[3];
-    u16 radius; /* 0x00A */
+    u16 radius;
     u8 material : 3; /* Equip_WearArmor's wear factor: 0 doubles it, 1 keeps it, others x4 */
     u8 unk_C_3 : 3;
     u8 has_effects : 1; /* effects[] are spawned, placed and released */
     u8 unk_C_7 : 1;
     u8 unk_D;
-    u16 height; /* 0x00E */
-    Attack attacks[8]; /* 0x010 */
-    ActorStats stats; /* 0x210 */
+    u16 height;
+    Attack attacks[8];
+    ActorStats stats;
     MdlDrawMode draw_mode;
     u16 scale_x;
     u16 scale_y;
     u16 scale_z;
     u8 unk_24A[6];
-    ActorReward reward; /* 0x250 */
-    ActorSenses senses; /* 0x270 */
-    ActorMoveParams move; /* 0x290 */
+    ActorReward reward;
+    ActorSenses senses;
+    ActorMoveParams move;
     ActorEffectDef effects[8]; /* 0x2B0, used while has_effects */
 } ActorDef;
 
 typedef struct {
     Vec unk_0;
     Vec unk_10;
-    u16 max_value; /* 0x20 */
+    u16 max_value;
     u16 unk_22;
     s16 motion_base;
     u16 unk_26;
     u8 unk_28[2];
     u8 bone;
     u8 unk_2B;
-    u32 kind : 3; /* 0x02C */
+    u32 kind : 3;
     u32 material : 3;
     u32 unk_2C_6 : 2;
     u32 unk_2D_0 : 1;
@@ -344,7 +344,7 @@ typedef struct {
     u32 hittable : 1;
     u32 sfx_id : 10; /* the part's effect (Enemy_LoadSfx); 0 for none */
     u32 unk_2F : 8;
-    ActorStats stats; /* 0x030 */
+    ActorStats stats;
     MdlDrawMode draw_mode;
     u8 unk_64[0x3C];
     Vec unk_A0;
@@ -358,7 +358,7 @@ typedef struct EnemyState {
     union {
         u32 flag_words[2]; /* Enemy_InitState also clears the flags as two words */
         struct {
-            u8 motion_set : 1; /* 0x00 */
+            u8 motion_set : 1;
             u8 unk_0_1 : 1;
             u8 unk_0_2 : 1;
             u8 mode : 3;
@@ -472,16 +472,16 @@ typedef struct EnemyState {
 } EnemyState;
 
 typedef struct Actor {
-    u16 id; /* 0x000 0 is the player */
+    u16 id; /* 0 is the player */
     u16 slot;
-    MdlRes **model; /* 0x004 handle of its model data */
-    ActorBody **body_handle; /* 0x008 */
+    MdlRes **model; /* handle of its model data */
+    ActorBody **body_handle;
     MemPoolBlock *data_handle;
     s32 def_offset; /* offsets into the data, from here */
     s32 motions_offset;
     s32 part_def_offsets[24];
     s32 unk_78;
-    s32 part_count; /* 0x07C */
+    s32 part_count;
     u8 detached_count;
     u8 collider_count;
     u8 collider_parts[0x18]; /* indexes into parts */
@@ -492,17 +492,17 @@ typedef struct Actor {
     u8 pad_49A[0x2];
     void *unk_49C;
     s32 script_offset;
-    ScriptMgr **script; /* 0x4A4 handle of its script context */
+    ScriptMgr **script; /* handle of its script context */
     MapObjArea **area;
     u16 spawn_index;
     s16 light_index;
-    ActorDef *def; /* 0x4B0 */
+    ActorDef *def;
     ActorPartDef *part_defs[24];
-    ActorMotion *motions; /* 0x514 */
+    ActorMotion *motions;
     ActorBody *body;
-    ActorPart *parts; /* 0x51C */
+    ActorPart *parts;
     u8 detached_parts[0x18];
-    ActorProc animate; /* 0x538 callbacks; the player's are PlayerProc_* */
+    ActorProc animate; /* callbacks; the player's are PlayerProc_* */
     ActorProc collide;
     ActorProc update;
     ActorProc update_move;
@@ -512,8 +512,8 @@ typedef struct Actor {
     Vec fog_range;
     f32 fog_intensity;
     u8 pad_574[0xC];
-    struct MdlRes **sfx_list[8]; /* 0x580 its effects' models (Sfx_LoadStam) */
-    u16 spawned : 1; /* 0x5A0 */
+    struct MdlRes **sfx_list[8]; /* its effects' models (Sfx_LoadStam) */
+    u16 spawned : 1;
     u16 awaiting_data : 1;
     u16 active : 1;
     u16 data_slot : 8; /* its EnemyDataTable entry + 1 (EnemyMgr_RequestData) */
@@ -523,7 +523,7 @@ typedef struct Actor {
     u16 unk_5A1_6 : 1;
     u16 unk_5A1_7 : 1;
     u8 pad_5A2[0xE];
-    EnemyState enemy; /* 0x5B0 */
+    EnemyState enemy;
     u16 spawn_id;
     u16 area_id;
     u8 pad_714[0x3C];

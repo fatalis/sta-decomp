@@ -1,5 +1,3 @@
-/* Records several units share, merged from their views (tools/type_views.py merge);
- * a member is named by its offset until it is understood. */
 #ifndef GAME_SOUND_TYPES_H
 #define GAME_SOUND_TYPES_H
 

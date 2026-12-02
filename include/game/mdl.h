@@ -25,31 +25,31 @@ typedef struct {
 /* A mesh's geometry header (at MdlMesh.geom). Its bounds follow if has_bounds is set, then its
  * batch_count batches (MdlBatch, or MdlBoundedBatch if batch_bounds is set). */
 typedef struct {
-    u16 batch_count; /* 0x00 */
-    u8 parent; /* 0x02 the parent mesh, 0xFF for none */
+    u16 batch_count;
+    u8 parent; /* the parent mesh, 0xFF for none */
     u8 unk_3;
     u8 unk_4;
-    u8 bone; /* 0x05 the bone whose matrix and morph weights the mesh is drawn with */
-    u8 bones[4]; /* 0x06 the bones a skinned mesh blends, bone_count of them */
-    u16 material; /* 0x0A 0xFFFF for none */
+    u8 bone; /* the bone whose matrix and morph weights the mesh is drawn with */
+    u8 bones[4]; /* the bones a skinned mesh blends, bone_count of them */
+    u16 material; /* 0xFFFF for none */
     u8 unk_C;
     u8 unk_D;
-    u8 morph_count : 3; /* 0x0E the morph weights sent with the mesh */
+    u8 morph_count : 3; /* the morph weights sent with the mesh */
     u8 unk_E_3 : 3;
     u8 bone_count : 2;
-    u8 has_bounds : 1; /* 0x0F */
+    u8 has_bounds : 1;
     u8 batch_bounds : 1;
     u8 unk_F_2 : 6;
-    Vec bounds; /* 0x10 centre and radius, if has_bounds */
+    Vec bounds; /* centre and radius, if has_bounds */
 } MdlMeshHeader;
 
 /* One draw batch of a mesh: a material and a run of vertex data. */
 typedef struct {
-    u16 material; /* 0x00 0xFFFF for none */
+    u16 material; /* 0xFFFF for none */
     u16 nloop;
-    u16 vertex_offset; /* 0x04 in quadwords from the mesh's vertex data */
+    u16 vertex_offset; /* in quadwords from the mesh's vertex data */
     u16 unk_6;
-    u16 vertex_qwc; /* 0x08 quadword count of its vertex data */
+    u16 vertex_qwc; /* quadword count of its vertex data */
     u16 unk_A;
     u16 unk_C;
     u16 unk_E;
@@ -58,19 +58,19 @@ typedef struct {
 /* A batch with its bounding sphere (MdlMeshHeader.batch_bounds). */
 typedef struct {
     MdlBatch batch;
-    Vec bounds; /* 0x10 centre and radius */
+    Vec bounds; /* centre and radius */
 } MdlBoundedBatch;
 
 /* A model's material (0x40; MdlRes.materials, material_count of them). Mdl_BindMaterial sends its
  * first quadwords to VU1 as they are, then sets the GS state and texture from the rest. */
 typedef struct MdlMaterial {
     s16 unk_0[12]; /* 1.0 is 0x1000 */
-    s16 sprite_x; /* 0x18 where the sprite effect is drawn, 1/4096 units */
+    s16 sprite_x; /* where the sprite effect is drawn, 1/4096 units */
     s16 sprite_y;
     s16 sprite_z;
     s16 unk_1E;
     f32 unk_20;
-    union { /* 0x24 */
+    union {
         u32 flags;
         struct {
             u32 unk_24_0 : 1;
@@ -85,28 +85,28 @@ typedef struct MdlMaterial {
             u32 unk_24_20 : 12;
         };
     };
-    u64 texture_hash; /* 0x28 -1 for none */
-    u64 sprite_name; /* 0x30 "TXFN" and four digits, the sprite effect drawn with it; -1 for none */
-    struct Texture *texture; /* 0x38 found on first use */
+    u64 texture_hash; /* -1 for none */
+    u64 sprite_name; /* "TXFN" and four digits, the sprite effect drawn with it; -1 for none */
+    struct Texture *texture; /* found on first use */
     struct Texture *unk_3C;
 } MdlMaterial;
 
 typedef struct MdlRes {
-    Vec center; /* 0x00 Mdl_SetLayer depth-sorts the model at this point */
-    MemPoolBlock *file; /* 0x10 the STAM file the model was made from */
-    u16 mesh_count; /* 0x14 */
-    u16 motion_count; /* 0x16 */
-    u16 track_count; /* 0x18 TRK_ */
-    u16 material_count; /* 0x1A */
-    u16 hitg_count; /* 0x1C HITG */
-    u16 kagg_count; /* 0x1E KAGG */
-    u16 tex_anim_count; /* 0x20 MXTa */
-    s16 ref_count; /* 0x22 instances */
-    s32 materials; /* 0x24 offset */
+    Vec center; /* Mdl_SetLayer depth-sorts the model at this point */
+    MemPoolBlock *file; /* the STAM file the model was made from */
+    u16 mesh_count;
+    u16 motion_count;
+    u16 track_count; /* TRK_ */
+    u16 material_count;
+    u16 hitg_count; /* HITG */
+    u16 kagg_count; /* KAGG */
+    u16 tex_anim_count; /* MXTa */
+    s16 ref_count; /* instances */
+    s32 materials; /* offset */
     s32 key_values;
-    MemPoolBlock *textures; /* 0x2C the archive Mdl_BindMaterial looks textures up in, if any */
+    MemPoolBlock *textures; /* the archive Mdl_BindMaterial looks textures up in, if any */
     u8 pad_30[0xC];
-    union { /* 0x3C */
+    union {
         u32 flags;
         struct {
             u8 kind : 3;
@@ -117,35 +117,35 @@ typedef struct MdlRes {
             u8 b7 : 1;
         };
     };
-    MdlMesh meshes[1]; /* 0x40 */
+    MdlMesh meshes[1];
 } MdlRes;
 
 /* A model pool (Mdl_InitPool): the memory pool its models and instances are allocated from,
  * and the lists (rings of pool blocks) of the MdlRes and MdlInst handles made in it. */
 typedef struct MdlPool {
     MemPool *pool;
-    MemPoolBlock models; /* 0x04 */
-    MemPoolBlock instances; /* 0x34 */
+    MemPoolBlock models;
+    MemPoolBlock instances;
     u8 pad_64[0xC];
 } MdlPool;
 
 /* A model's hit group (HITG and HBBX chunks, 0x50): offsets into the model's file that
  * Mdl_Relocate fills from the chunks. */
 typedef struct {
-    s32 hitg_offset; /* 0x00 */
+    s32 hitg_offset;
     s32 unk_4;
-    s32 hbbx_offset; /* 0x08 */
+    s32 hbbx_offset;
     s32 unk_C;
-    s32 hitg_offsets[8]; /* 0x10 */
-    s32 hbbx_offsets[8]; /* 0x30 */
+    s32 hitg_offsets[8];
+    s32 hbbx_offsets[8];
 } MdlHitGroup;
 
 /* A model's texture animation (MXTa chunk; MdlSections.tex_anims, tex_anim_count of them):
  * Mdl_RegisterTexAnims registers it as animation id. */
 typedef struct {
-    s32 frames; /* 0x00 offset of its TexAnimFrame records in the model's file */
-    u16 id; /* 0x04 */
-    u16 frame_count; /* 0x06 */
+    s32 frames; /* offset of its TexAnimFrame records in the model's file */
+    u16 id;
+    u16 frame_count;
 } MdlTexAnim;
 
 /* The record tables after a MdlRes's meshes (Mdl_GetSectionPtrs), in Mdl_Relocate's order. */
@@ -216,26 +216,26 @@ typedef union {
 } MdlBoneFlags;
 
 typedef struct {
-    Mtx m; /* 0x000 */
-    Mtx detached_parent; /* 0x040 */
-    Mtx base; /* 0x080 */
-    Mtx blend_pose; /* 0x0C0 Mdl_Animate blends from this pose while the instance's frame < 0 */
+    Mtx m;
+    Mtx detached_parent;
+    Mtx base;
+    Mtx blend_pose; /* Mdl_Animate blends from this pose while the instance's frame < 0 */
     Vec unk_100;
-    f32 morph_weights[8]; /* 0x110 the base shape's weight, then one per morph target */
-    u8 index; /* 0x130 its own number, 0xFF for the root */
-    u8 parent; /* 0x131 0 is the root */
-    u8 coll_mesh; /* 0x132 the mesh the collision tests use, 0xFF for none */
+    f32 morph_weights[8]; /* the base shape's weight, then one per morph target */
+    u8 index; /* its own number, 0xFF for the root */
+    u8 parent; /* 0 is the root */
+    u8 coll_mesh; /* the mesh the collision tests use, 0xFF for none */
     u8 unk_133;
-    f32 scale; /* 0x134 */
-    MdlBoneFlags flags; /* 0x138 */
+    f32 scale;
+    MdlBoneFlags flags;
 } MdlBone;
 
 /* The light set Mdl_UploadLights sends with a model: an ambient colour, four directional lights
  * and their colours. Each frame carries a copy (the area's, or default_lights). */
 typedef struct MdlLights {
-    sceVu0FVECTOR amb; /* 0x00 */
-    f32 dir[4][4]; /* 0x10 */
-    f32 col[4][4]; /* 0x50 */
+    sceVu0FVECTOR amb;
+    f32 dir[4][4];
+    f32 col[4][4];
     f32 unk_90[4];
 } MdlLights;
 
@@ -248,35 +248,35 @@ extern Mtx mdl_mtx_identity;
 /* One of an instance's two frames: its lights and its bones, bone 0 the root, bone i + 1 the
  * instance's mesh first_mesh + i. Mdl_GetFrameData returns the current one. */
 typedef struct {
-    s32 kind; /* 0x00 MdlRes.kind, copied by Mdl_CreateInstance */
+    s32 kind; /* MdlRes.kind, copied by Mdl_CreateInstance */
     s32 glow_count;
     u8 pad_8[8];
-    MdlLights lights; /* 0x10 */
+    MdlLights lights;
     s32 dma_offset;
     u8 pad_B4[0xC];
-    MdlBone bones[1]; /* 0xC0 bone_count + 1 */
+    MdlBone bones[1]; /* bone_count + 1 */
 } MdlFrame;
 
 /* An instance of a model: its motion state and two frames (MdlFrame) of bone_count + 1 bones,
  * one built while the other is drawn. */
 typedef struct {
-    MdlRes **res; /* 0x00 */
-    u16 first_mesh; /* 0x04 */
-    u16 bone_count; /* 0x06 */
+    MdlRes **res;
+    u16 first_mesh;
+    u16 bone_count;
     union {
         struct {
-            u16 motion; /* 0x08 */
+            u16 motion;
             u16 unk_A;
         };
         u32 motion_w;
     };
-    f32 frame; /* 0x0C */
-    f32 prev_frame; /* 0x10 */
+    f32 frame;
+    f32 prev_frame;
     f32 speed;
     f32 blend_in;
     f32 blend_out;
-    f32 blend_frames; /* 0x20 Mdl_Animate blends in from the old pose while frame < 0 */
-    union { /* 0x24 */
+    f32 blend_frames; /* Mdl_Animate blends in from the old pose while frame < 0 */
+    union {
         u32 flags;
         struct {
             u8 b0 : 1;
@@ -294,7 +294,7 @@ typedef struct {
     };
     u8 pad_28[8];
     Vec root_offset;
-    u8 data[1]; /* 0x40 two MdlFrame */
+    u8 data[1]; /* two MdlFrame */
 } MdlInst;
 
 /* One event of a motion: fires while the frame (in 1/2400 s) passes [start, end). Its values

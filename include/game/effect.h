@@ -1,4 +1,3 @@
-/* Declarations src/game/effect/ owns (or that only it uses so far). */
 #ifndef GAME_EFFECT_H
 #define GAME_EFFECT_H
 
@@ -25,19 +24,19 @@ typedef struct LightTexReg {
 
 typedef struct LightTex {
     s32 unk_0;
-    s32 id; /* 0x004 LightTex_HashKey of the light block and the colour */
-    f32 params[4]; /* 0x008 the TXFN digits / 9 */
+    s32 id; /* LightTex_HashKey of the light block and the colour */
+    f32 params[4]; /* the TXFN digits / 9 */
     u8 pad_18[0x8];
-    u32 dma_tag[4]; /* 0x020 the bind's DMA call lands here (return tag, VIF DIRECT) */
+    u32 dma_tag[4]; /* the bind's DMA call lands here (return tag, VIF DIRECT) */
     LightTexGifTag upload_tag;
-    LightTexReg texflush; /* 0x040 */
+    LightTexReg texflush;
     LightTexReg bitbltbuf;
     LightTexReg trxpos;
     LightTexReg trxreg;
     LightTexReg trxdir;
-    LightTexGifTag image_tag; /* 0x090 */
-    u32 texels[0x100]; /* 0x0A0 */
-    LightTexGifTag bind_tag; /* 0x4A0 */
+    LightTexGifTag image_tag;
+    u32 texels[0x100];
+    LightTexGifTag bind_tag;
     LightTexReg bind_texflush;
     LightTexReg tex0;
     LightTexReg tex1;

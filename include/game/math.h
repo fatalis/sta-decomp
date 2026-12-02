@@ -1,4 +1,3 @@
-/* Declarations src/game/math/ owns (or that only it uses so far). */
 #ifndef GAME_MATH_H
 #define GAME_MATH_H
 

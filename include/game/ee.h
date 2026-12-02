@@ -1,4 +1,3 @@
-/* Declarations src/game/ee/ owns (or that only it uses so far). */
 #ifndef GAME_EE_H
 #define GAME_EE_H
 
@@ -81,10 +80,7 @@ typedef struct {
     s32 clip;
     s32 pad88[2];
 } GsTextPacket;
-/* *gs_text, the text renderer's packet state (src/game/ee/gs_text_*.c,
- * 0x138 bytes from GsText_Init). Units that reach the font or packet through
- * their own pointee types keep their own view. */
-/* *gs_text, the text renderer's packet state (src/game/ee/gs_text_*.c). */
+/* *gs_text, the text renderer's packet state (0x138 bytes from GsText_Init). */
 typedef struct {
     union {
         u64 flags;

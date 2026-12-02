@@ -1,4 +1,4 @@
-/* Base integer and float types, and m2c's helper macros. */
+/* Base integer and float types. */
 #ifndef TYPES_H
 #define TYPES_H
 

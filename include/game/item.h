@@ -1,4 +1,3 @@
-/* Declarations src/game/item/ owns (or that only it uses so far). */
 #ifndef GAME_ITEM_H
 #define GAME_ITEM_H
 
@@ -151,7 +150,7 @@ extern ItemDefinition *item_defs;
 extern Obj3D *item_mdl_pending; /* the item object whose model ItemMdl_Update loads */
 extern MemPool *item_mem_pool; /* the pool the item resources load into */
 
-/* The item model load (item_object_bss_004B4B70): ItemMdl_Update reads the model of the item
+/* The item model load (item_mdl_load): ItemMdl_Update reads the model of the item
  * object in front through task (size bytes into buf, copied so far), decompresses it
  * (lz_started), loads its textures (tex) and sets loaded. */
 typedef struct {
@@ -167,8 +166,8 @@ typedef struct {
 
 extern ItemLoad item_mdl_load;
 
-/* The item objects' spawn lists (item_object_spawn_bss_004AC5A0), per side: the high-water
- * mark of item_object_bss_004AE370[side] and the objects listed by ItemObj_Spawn* (count of
+/* The item objects' spawn lists (item_spawn_lists), per side: the high-water
+ * mark of item_objs_map[side] and the objects listed by ItemObj_Spawn* (count of
  * them in list). */
 typedef struct {
     s16 pool_used[2];

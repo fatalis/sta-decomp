@@ -1,7 +1,6 @@
 /* Effects: instances (sfx_instances, 0x100 of 0xED0 bytes), the nodes of
  * their data (24 of 0x80 in each) and the particles of all of them (the pool
- * fx_particles, 0x120 each; Fx_SpawnParticle fills one).
- * Members named xNN are not understood. */
+ * fx_particles, 0x120 each; Fx_SpawnParticle fills one). */
 #ifndef GAME_FX_H
 #define GAME_FX_H
 
@@ -54,17 +53,17 @@ typedef struct {
 } __attribute__((aligned(16))) FxSample;
 /* The first record of an effect's file data. */
 typedef struct {
-    u16 period; /* 0x00 in frames */
+    u16 period; /* in frames */
     u8 x2[2];
-    u8 shape; /* 0x04 what FxShape is: 0 sphere, 1 line, 2 box */
+    u8 shape; /* what FxShape is: 0 sphere, 1 line, 2 box */
     u8 x5;
-    u8 modCount; /* 0x06 */
+    u8 modCount;
     u8 x7;
     u16 x8;
-    u16 curveMask; /* 0x0A */
-    FxCurveVec vecs[6]; /* 0x0C FxShape's, bits 0..5 */
-    FxCurve values[5]; /* 0x6C FxShape's x60.., bits 6..10 */
-    union { /* 0x94 */
+    u16 curveMask;
+    FxCurveVec vecs[6]; /* FxShape's, bits 0..5 */
+    FxCurve values[5]; /* FxShape's x60.., bits 6..10 */
+    union {
         struct {
             u8 loop : 1;
             u8 aim : 1;
@@ -75,7 +74,7 @@ typedef struct {
         u8 flags;
     };
     u8 x95[3];
-    FxMod mods[1]; /* 0x98 */
+    FxMod mods[1];
 } FxHeader;
 /* Where particles start. */
 typedef struct {
@@ -106,12 +105,12 @@ typedef struct {
     u32 tex_w_log2 : 4; /* the texture's width, log2 */
     u32 tex_h_log2 : 4;
     u32 unk_3_7 : 1;
-    MdlDrawMode mode; /* 0x04 */
-    union { /* 0x08 */
+    MdlDrawMode mode;
+    union {
         u64 tex; /* a textured sprite's texture name (Tex_Find) */
         u16 model; /* a model's index in the effect's model list */
     };
-    union { /* 0x10 */
+    union {
         struct {
             u16 u0, v0, u1, v1;
         } uv; /* a textured sprite's texture rectangle */
@@ -124,10 +123,10 @@ typedef struct {
 } FxDraw;
 /* Emitter record in the effect's file data. */
 typedef struct {
-    u16 period; /* 0x00 in frames */
+    u16 period; /* in frames */
     u8 x2[2];
     u8 mod_count, x5, x6;
-    union { /* 0x07 */
+    union {
         u8 x7;
         struct {
             u8 loop : 1;
@@ -140,8 +139,8 @@ typedef struct {
             u8 b7 : 1;
         };
     };
-    u16 proc; /* 0x08 FxTable index */
-    union { /* 0x0A */
+    u16 proc; /* FxTable index */
+    union {
         u16 xA;
         struct {
             u8 no_fog : 1; /* not faded with the distance to the player */
@@ -149,12 +148,12 @@ typedef struct {
         };
     };
     u8 xC[4];
-    FxDraw draw; /* 0x10 */
-    u16 curveMask; /* 0x28 */
+    FxDraw draw;
+    u16 curveMask;
     u16 particle_curves;
-    FxCurve rate; /* 0x2C its emission rate (FxSample.rate); the curves follow in Fx_EvalEmitterCurves's order */
+    FxCurve rate; /* its emission rate (FxSample.rate); the curves follow in Fx_EvalEmitterCurves's order */
     FxCurveVec start_pos;
-    FxCurve life; /* 0x44 its particles' life (FxSample.values[0]); 0: one particle at a time */
+    FxCurve life; /* its particles' life (FxSample.values[0]); 0: one particle at a time */
     FxCurveVec start_vel;
     FxCurve spread;
     FxCurve spread_exp;
@@ -173,7 +172,7 @@ typedef struct {
     FxCurve param_2;
     FxCurve param_3;
     u8 x104[4];
-    FxMod mods[1]; /* 0x108 x4 of them, then x7's tables and the keys */
+    FxMod mods[1]; /* x4 of them, then x7's tables and the keys */
 } FxEmitter;
 /* How an emitter's particles react to a hit: four of these follow its modifiers and the tables
  * x5 and x6 count (Attack_GetHitRules). */
@@ -218,24 +217,24 @@ typedef struct FxEvent {
  * gs_dbuff_index picks drawn while the other is built. Sfx_DrawBillboard sends a sprite's
  * to VU1 as three quadwords; a model particle keeps its instance in it. */
 typedef struct {
-    f32 x, y, z; /* 0x00 */
+    f32 x, y, z;
     union {
-        f32 angle; /* 0x0C a sprite's rotation */
+        f32 angle; /* a sprite's rotation */
         MdlInst **inst; /* a model's instance */
     };
-    sceVu0FVECTOR uv; /* 0x10 the texture rectangle: u0, v0, u1, v1 */
+    sceVu0FVECTOR uv; /* the texture rectangle: u0, v0, u1, v1 */
     union {
-        f32 size[2]; /* 0x20 a sprite's width and height */
+        f32 size[2]; /* a sprite's width and height */
         u16 scale[3]; /* a model's */
     };
     union {
-        u32 rgba; /* 0x28 */
+        u32 rgba;
         struct {
             u8 r, g, b, a;
         };
     };
     union {
-        u16 prim : 11; /* 0x2C GS PRIM: primitive, shading, texture, fog, blending, uv */
+        u16 prim : 11; /* GS PRIM: primitive, shading, texture, fog, blending, uv */
         struct {
             u16 prim_lo : 10; /* Fx_SpawnParticle clears the fog bit of a model's */
             u16 b10 : 1;
@@ -245,7 +244,7 @@ typedef struct {
             u16 b14 : 2;
         };
     };
-    u8 c0 : 1; /* 0x2E */
+    u8 c0 : 1;
     u8 c1 : 1;
     u8 c2 : 6;
     u8 pad_2F;
@@ -253,34 +252,34 @@ typedef struct {
 /* One node of an instance's effect (FxInstance.nodes): the emitter of the same index, the list of
  * its live particles and the record they start from. */
 typedef struct {
-    s32 off; /* 0x00 of its record in the file data */
-    f32 emitted; /* 0x04 */
-    u16 head; /* 0x08 first particle, 0xFFFF none */
-    u16 count; /* 0x0A live particles */
-    s8 child; /* 0x0C node index */
-    s8 next; /* 0x0D node index */
+    s32 off; /* of its record in the file data */
+    f32 emitted;
+    u16 head; /* first particle, 0xFFFF none */
+    u16 count; /* live particles */
+    s8 child; /* node index */
+    s8 next; /* node index */
     u8 pad_E[2];
-    union { /* 0x10 what its particles draw */
+    union { /* what its particles draw */
         struct Texture *tex; /* a billboard's (Sfx_Create: Tex_Find) */
         MdlRes **model; /* a model emitter's, from the effect's model list */
     };
     u8 pad_14[0xC];
-    FxPrim prim; /* 0x20 what its particles start from */
-    FxSample sample; /* 0x50 */
+    FxPrim prim; /* what its particles start from */
+    FxSample sample;
 } FxNode;
 /* A running effect: one of the 0x100 in sfx_instances, made by Sfx_Create from an
  * effect in a file. Node 0 is the header, nodes 1.. the emitters. */
 typedef struct FxInstance {
-    Mtx m; /* 0x000 */
+    Mtx m;
     u8 pad_40[0x110];
-    CollSegment line; /* 0x150 Sfx_SetLine: where particles start instead of shape, while b15 */
-    struct Actor **owner; /* 0x170 an actor's list slot */
-    f32 time; /* 0x174 */
+    CollSegment line; /* Sfx_SetLine: where particles start instead of shape, while b15 */
+    struct Actor **owner; /* an actor's list slot */
+    f32 time;
     f32 unk_178;
-    f32 alpha; /* 0x17C multiplies its particles' alpha */
-    f32 scale; /* 0x180 multiplies its sprites' size and its models' scale */
-    f32 rate_scale; /* 0x184 */
-    union { /* 0x188 */
+    f32 alpha; /* multiplies its particles' alpha */
+    f32 scale; /* multiplies its sprites' size and its models' scale */
+    f32 rate_scale;
+    union {
         struct {
             u8 active : 1;
             u8 visible : 1;
@@ -325,17 +324,17 @@ typedef struct FxInstance {
         u32 flags;
     };
     u8 pad_18C[4];
-    FxShape shape; /* 0x190 */
-    union { /* 0x210 by node; [0] is the header */
+    FxShape shape;
+    union { /* by node; [0] is the header */
         FxHeader *header;
         FxEmitter *emitters[24];
     };
-    FxNode nodes[24]; /* 0x270 */
-    MemPoolBlock *file; /* 0xE70 the file holding the effect */
-    MemPoolBlock *textures; /* 0xE74 the archive Sfx_Create looks its textures up in */
+    FxNode nodes[24];
+    MemPoolBlock *file; /* the file holding the effect */
+    MemPoolBlock *textures; /* the archive Sfx_Create looks its textures up in */
     s32 unk_E78;
-    s32 offset; /* 0xE7C of the effect in the file */
-    Attack attack; /* 0xE80 what its hits do, while b17 (FxProc_AreaDamage) */
+    s32 offset; /* of the effect in the file */
+    Attack attack; /* what its hits do, while b17 (FxProc_AreaDamage) */
     Vec unk_EC0;
 } FxInstance;
 extern FxInstance sfx_instances[0x100];
@@ -364,35 +363,35 @@ typedef union {
  * its emitter's curves, which Fx_UpdateParticle evaluates every frame; the FxTable procs read
  * param_vec and params as their parameters and keep their own state in state and work. */
 typedef struct {
-    Vec pos; /* 0x000 */
-    Vec vel; /* 0x010 */
-    Vec accel; /* 0x020 added to vel every frame */
+    Vec pos;
+    Vec vel;
+    Vec accel; /* added to vel every frame */
     f32 spin[4]; /* xyz the axis of angle, w its speed */
-    Vec color; /* 0x040 r, g, b, a: the draw record's colour */
+    Vec color; /* r, g, b, a: the draw record's colour */
     Vec param_vec;
     f32 params[4];
-    Vec scale; /* 0x070 a sprite's width and height, a model's scale */
-    f32 drag; /* 0x080 vel loses this percentage of itself every frame */
-    f32 frame; /* 0x084 the sprite sheet cell, a model's motion frame */
-    f32 life; /* 0x088 0 ends it */
-    f32 time; /* 0x08C */
-    FxInstance *inst; /* 0x090 */
-    u16 node; /* 0x094 index into inst->nodes and emitters */
-    u8 emitted[8]; /* 0x096 per child node */
-    u16 id; /* 0x09E own index in the pool */
-    u16 parent; /* 0x0A0 index, 0xFFFF none */
+    Vec scale; /* a sprite's width and height, a model's scale */
+    f32 drag; /* vel loses this percentage of itself every frame */
+    f32 frame; /* the sprite sheet cell, a model's motion frame */
+    f32 life; /* 0 ends it */
+    f32 time;
+    FxInstance *inst;
+    u16 node; /* index into inst->nodes and emitters */
+    u8 emitted[8]; /* per child node */
+    u16 id; /* own index in the pool */
+    u16 parent; /* index, 0xFFFF none */
     u8 pad_A2[2];
-    f32 angle; /* 0x0A4 about spin */
-    FxProcState state; /* 0x0A8 */
+    f32 angle; /* about spin */
+    FxProcState state;
     u8 pad_AC[4];
     union {
         Vec work;
-        u16 hit_ids[8]; /* 0x0B0 FxProc_AreaDamage: enemies already hit, 0xFFFF free */
+        u16 hit_ids[8]; /* FxProc_AreaDamage: enemies already hit, 0xFFFF free */
     };
-    Mtx m; /* 0x0C0 */
+    Mtx m;
     Vec prev_pos;
-    s32 sound; /* 0x110 channel, -1 none */
-    u8 active : 1; /* 0x114 */
+    s32 sound; /* channel, -1 none */
+    u8 active : 1;
     u8 b1 : 1;
     u8 dead : 1;
     u8 force_color : 1;

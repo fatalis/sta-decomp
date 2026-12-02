@@ -1,4 +1,3 @@
-/* Declarations src/game/input/ owns (or that only it uses so far). */
 #ifndef GAME_INPUT_H
 #define GAME_INPUT_H
 

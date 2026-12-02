@@ -1,4 +1,3 @@
-/* Declarations src/game/sound/ owns (or that only it uses so far). */
 #ifndef GAME_SOUND_H
 #define GAME_SOUND_H
 

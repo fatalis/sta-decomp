@@ -1,4 +1,3 @@
-/* Declarations src/game/collision/ owns (or that only it uses so far). */
 #ifndef GAME_COLLISION_H
 #define GAME_COLLISION_H
 

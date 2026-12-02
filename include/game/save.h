@@ -1,4 +1,3 @@
-/* Declarations src/game/save/ owns (or that only it uses so far). */
 #ifndef GAME_SAVE_H
 #define GAME_SAVE_H
 
@@ -14,7 +13,7 @@ typedef struct {
     s32 slots[8];
 } CardFiles;
 
-/* One inventory entry (PlayerData.inventory[item id]; GAME.md, Equipment and items). */
+/* One inventory entry (PlayerData.inventory[item id]). */
 typedef struct InventoryEntry {
     u8 durability;
     u8 wear; /* the wear remainder */
@@ -32,27 +31,27 @@ typedef struct PlayerSummary {
     u16 time_h; /* TIME h:m:s on the slot */
     u8 time_m;
     u8 time_s;
-    s16 cunes; /* 0x00C a copy of inventory[1].count, the Cunes held */
+    s16 cunes; /* a copy of inventory[1].count, the Cunes held */
     u8 new_game_plus;
     u8 location; /* the map: the slot shows DbMap_GetLocationName(location / 10) */
 } PlayerSummary;
 
 /* The player's runtime data (PlayerData_Get, 0x10A0 bytes): what the save keeps of the
- * player. GAME.md: Stats, Status effects, Equipment and items. */
+ * player. */
 typedef struct PlayerData {
     PlayerSummary summary;
-    s16 pos[3]; /* 0x010 the position Player_StorePosition keeps, from the area origin */
-    s16 rot[2]; /* 0x016 4096 * the body's rot.x and rot.y */
+    s16 pos[3]; /* the position Player_StorePosition keeps, from the area origin */
+    s16 rot[2]; /* 4096 * the body's rot.x and rot.y */
     u8 pad_1A[0x6];
-    u16 stats[8]; /* 0x020 the base stats */
-    u32 status[8]; /* 0x030 level << 24 | frames: Poison, Paralyze, Dark, Gravity, Curse, Seal */
-    s32 immunity[8]; /* 0x050 frames of immunity after a cure or expiry */
-    u16 buffs[8]; /* 0x070 counted down by PlayerData_TickBuffs */
-    s16 equip[10]; /* 0x080 weapon R, weapon L, head, body, arms, legs, ring, ... */
-    Flags8 flags; /* 0x094 bit 0: the active hand */
+    u16 stats[8]; /* the base stats */
+    u32 status[8]; /* level << 24 | frames: Poison, Paralyze, Dark, Gravity, Curse, Seal */
+    s32 immunity[8]; /* frames of immunity after a cure or expiry */
+    u16 buffs[8]; /* counted down by PlayerData_TickBuffs */
+    s16 equip[10]; /* weapon R, weapon L, head, body, arms, legs, ring, ... */
+    Flags8 flags; /* bit 0: the active hand */
     u8 pad_95[0x3];
-    sceCdCLOCK play_time; /* 0x098 PlayTime_Load / PlayTime_CopyClock */
-    InventoryEntry inventory[0x400]; /* 0x0A0 indexed by item id */
+    sceCdCLOCK play_time; /* PlayTime_Load / PlayTime_CopyClock */
+    InventoryEntry inventory[0x400]; /* indexed by item id */
 } PlayerData;
 
 /* The header of one chunk of a save image: Save_BuildGame and Save_StoreGame write them,
@@ -70,7 +69,7 @@ typedef struct SaveChunk {
     u32 unk_1C; /* the data starts this far (rounded up to 16) after the header */
 } SaveChunk;
 
-/* The merchant's record of one item id (GAME.md: stock, deposit, withdraw). */
+/* The merchant's record of one item id. */
 typedef struct StockEntry {
     u8 durability; /* the item's max_durability when it is stocked */
     u8 wear;
@@ -99,8 +98,8 @@ typedef struct MapState {
 /* The data of the save image's "MAPa" chunk. */
 typedef struct SaveMapData {
     MapState states[42];
-    u16 area_kills[16]; /* 0x4980 enemies killed per area (map id / 10 - 1) */
-    u16 area_best_kills[16]; /* 0x49A0 the most area_kills reached (MapState_AddKill) */
+    u16 area_kills[16]; /* enemies killed per area (map id / 10 - 1) */
+    u16 area_best_kills[16]; /* the most area_kills reached (MapState_AddKill) */
 } SaveMapData;
 
 /* One creature id's databook flags (Bestiary_*). */
@@ -114,16 +113,16 @@ typedef struct BestiaryEntry {
  * SaveChunk header and its data. */
 typedef struct SaveData {
     SaveChunk player_chunk; /* "PCSa" */
-    PlayerData player; /* 0x0020 a copy of the player data (Save_StoreGame, Save_ApplyLoaded) */
-    SaveChunk map_chunk; /* 0x10C0 "MAPa" */
-    SaveMapData map; /* 0x10E0 */
-    SaveChunk enemy_chunk; /* 0x5AA0 "ENEa" */
-    BestiaryEntry bestiary[0x80]; /* 0x5AC0 indexed by creature id */
-    SaveChunk item_chunk; /* 0x5B40 "ITMa" */
-    u32 item_bits[0x20]; /* 0x5B60 one bit per item id (Save_SetItemBit) */
-    SaveChunk stock_chunk; /* 0x5BE0 "SCHa" */
-    StockEntry stock[0x400]; /* 0x5C00 indexed by item id */
-    SaveChunk end_chunk; /* 0x7C00 "END_" */
+    PlayerData player; /* a copy of the player data (Save_StoreGame, Save_ApplyLoaded) */
+    SaveChunk map_chunk; /* "MAPa" */
+    SaveMapData map;
+    SaveChunk enemy_chunk; /* "ENEa" */
+    BestiaryEntry bestiary[0x80]; /* indexed by creature id */
+    SaveChunk item_chunk; /* "ITMa" */
+    u32 item_bits[0x20]; /* one bit per item id (Save_SetItemBit) */
+    SaveChunk stock_chunk; /* "SCHa" */
+    StockEntry stock[0x400]; /* indexed by item id */
+    SaveChunk end_chunk; /* "END_" */
 } SaveData;
 
 /* The memory card state of one port (save_cards[port]): what the last check, scan or request
@@ -157,10 +156,10 @@ extern BestiaryEntry *save_bestiary;
  * chunks like SaveData's. */
 typedef struct SaveOptions {
     SaveChunk options_chunk; /* "OPTa" */
-    GameOptions options; /* 0x20 */
-    SaveChunk system_chunk; /* 0x30 "SYSa" */
-    PlayerSummary slots[8]; /* 0x50 one per save slot of the card */
-    SaveChunk end_chunk; /* 0xD0 "END_" */
+    GameOptions options;
+    SaveChunk system_chunk; /* "SYSa" */
+    PlayerSummary slots[8]; /* one per save slot of the card */
+    SaveChunk end_chunk; /* "END_" */
 } SaveOptions;
 
 extern SaveOptions option_image;

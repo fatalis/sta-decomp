@@ -1,4 +1,3 @@
-/* Declarations src/game/player/ owns (or that only it uses so far). */
 #ifndef GAME_PLAYER_H
 #define GAME_PLAYER_H
 
@@ -18,8 +17,8 @@ typedef union {
  * to 1 by the control type (Option_GetControlType), and copies the pad's button words. */
 typedef struct PlayerInput {
     f32 axis[12];
-    u32 pressed; /* 0x30 InputPort.pressed */
-    u32 held; /* 0x34 InputPort.buttons */
+    u32 pressed; /* InputPort.pressed */
+    u32 held; /* InputPort.buttons */
 } PlayerInput;
 
 typedef union {

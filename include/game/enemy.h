@@ -1,4 +1,3 @@
-/* Declarations src/game/enemy/ owns (or that only it uses so far). */
 #ifndef GAME_ENEMY_H
 #define GAME_ENEMY_H
 
@@ -42,8 +41,8 @@ void Enemy_SetRemovePending(Actor *actor, int value);
  * Enemy_Destroy) and the actor being updated. */
 typedef struct ActorList {
     Actor **handles[0x81];
-    s16 free_count; /* 0x204 */
-    u16 free_slots[0x81]; /* 0x206 a stack of the slots not in use */
+    s16 free_count;
+    u16 free_slots[0x81]; /* a stack of the slots not in use */
     Actor *current;
 } ActorList;
 

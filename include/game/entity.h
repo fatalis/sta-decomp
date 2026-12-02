@@ -1,4 +1,3 @@
-/* Declarations src/game/entity/ owns (or that only it uses so far). */
 #ifndef GAME_ENTITY_H
 #define GAME_ENTITY_H
 

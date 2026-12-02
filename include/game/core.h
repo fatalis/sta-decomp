@@ -1,4 +1,3 @@
-/* Declarations src/game/core/ owns (or that only it uses so far). */
 #ifndef GAME_CORE_H
 #define GAME_CORE_H
 
@@ -427,9 +426,9 @@ typedef struct {
     s32 wakeupCount;
 } ThreadParam;
 
-/* The game's settings (game_settings, Game_Init sets them): the screen ratio and field of view
+/* The game's settings (game_settings, Game_Boot sets them): the screen ratio and field of view
  * the projections are built from, the camera, and switches the drawers and the collision tests
- * read. Several are only ever set by Game_Init: what is left of a debug menu. */
+ * read. Several are only ever set by Game_Boot: what is left of a debug menu. */
 typedef struct {
     s8 screen_ratio; /* Option_GetScreenRatio, each frame; 1 and 2 change the projections */
     s8 camera_mode; /* 0: the fixed camera of game_main's tables, 1: Camera_Update */

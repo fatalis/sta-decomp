@@ -1,4 +1,3 @@
-/* Declarations src/game/model/ owns (or that only it uses so far). */
 #ifndef GAME_MODEL_H
 #define GAME_MODEL_H
 
@@ -87,8 +86,7 @@ extern s32 mdl_layer;
 extern s32 mdl_layer_sorted;
 extern s32 mdl_layer_slot;
 
-/* Mdl_LoadAnimModels only matches with the pool parameter spilled to a 16-byte aligned slot, as
-   this type gives it. */
+/* Mdl_LoadAnimModels spills its pool parameter to a 16-byte aligned slot, which this type gives it. */
 typedef MdlPool MdlPoolArg[1] __attribute__((aligned(16)));
 
 void Mdl_LoadAnimModels(MdlPoolArg pool, MemPoolBlock *file, MdlRes ****out_models,

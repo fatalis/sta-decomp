@@ -1,4 +1,3 @@
-/* Declarations src/game/map/ owns (or that only it uses so far). */
 #ifndef GAME_MAP_H
 #define GAME_MAP_H
 
