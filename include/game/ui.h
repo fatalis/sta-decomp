@@ -440,7 +440,7 @@ extern s16 press_start_glow;
 extern s32 press_start_waiting;
 extern f32 press_start_glow_alpha;
 extern u8 press_start_next_menu;
-extern s16 credits_sbss_00202350[2];
+extern s16 press_start_sbss_00202350[2];
 extern s16 press_start_prompt_alpha[2];
 extern s16 press_start_glow_step;
 extern f32 press_start_bg_alpha;

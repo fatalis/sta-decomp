@@ -8,8 +8,8 @@ static void PressStartProc_DrawPrompt(UiSpriteDraw *draw, s32 id, s32 mode);
 static void PressStart_HandleEvent(MenuEvent *ev);
 
 s16 press_start_prompt_alpha[2];
-s16 credits_sbss_00202350[2];
-s32 credits_sbss_0020234C;
+s16 press_start_sbss_00202350[2];
+s32 press_start_sbss_0020234C;
 u8 press_start_next_menu;
 f32 press_start_glow_alpha;
 s32 press_start_waiting;
@@ -25,10 +25,10 @@ void PressStart_Draw(MenuEvent *ev) {
     list = MenuLayout_Get(3)->lists[0];
     groups = MenuLayout_GetGroups(3);
     if (press_start_time > 45.0f && press_start_time < 75.0f) {
-        credits_sbss_00202350[0] = 127.0f * (press_start_time - 45.0f) / 30.0f;
+        press_start_sbss_00202350[0] = 127.0f * (press_start_time - 45.0f) / 30.0f;
     }
     if (press_start_time > 30.0f && press_start_time < 60.0f) {
-        credits_sbss_00202350[1] = 127.0f * (press_start_time - 30.0f) / 30.0f;
+        press_start_sbss_00202350[1] = 127.0f * (press_start_time - 30.0f) / 30.0f;
     }
     if (press_start_time > 75.0f && press_start_time < 105.0f) {
         press_start_prompt_alpha[0] = 127.0f * (press_start_time - 75.0f) / 30.0f;
@@ -122,8 +122,8 @@ void PressStart_Update(MenuEvent *ev) {
                 alpha = (127.0f * (1830.0f - press_start_time)) / 30.0f;
                 press_start_prompt_alpha[1] = alpha;
                 press_start_prompt_alpha[0] = alpha;
-                credits_sbss_00202350[1] = alpha;
-                credits_sbss_00202350[0] = alpha;
+                press_start_sbss_00202350[1] = alpha;
+                press_start_sbss_00202350[0] = alpha;
             }
         }
     }
@@ -264,8 +264,8 @@ static void PressStart_HandleEvent(MenuEvent *ev) {
         press_start_glow = 0;
         press_start_prompt_alpha[1] = 0;
         press_start_prompt_alpha[0] = 0;
-        credits_sbss_00202350[1] = 0;
-        credits_sbss_00202350[0] = 0;
+        press_start_sbss_00202350[1] = 0;
+        press_start_sbss_00202350[0] = 0;
         Strm_PlayFile("\\TARGET\\STA_TI.ADX", 0, 1);
         break;
     case 27:
