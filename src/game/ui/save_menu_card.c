@@ -18,7 +18,7 @@ void SaveMenu_ScanCard(MenuEvent *ev) {
     SaveMenu_UpdatePortFlags(0, &save_card_menu.card[0].flags);
     SaveMenu_UpdatePortFlags(1, &save_card_menu.card[1].flags);
     if (kind == 1) {
-        MenuDialog_Init(&save_card_dialog, 0x79, 2, SaveMenu_CloseNotice, 0, 1.0f);
+        MenuDialog_Init(&save_card_dialog, MSG_CARD_REMOVED, 2, SaveMenu_CloseNotice, 0, 1.0f);
         MenuDialog_Open(&save_card_dialog);
         ev->dialog = 1;
         ev->modal = 1;
@@ -49,7 +49,7 @@ void SaveMenu_ScanCard(MenuEvent *ev) {
         }
 
         if (status == 1) {
-            MenuDialog_Init(&save_card_dialog, 0x79, 2, SaveMenu_CloseNotice, 0, 1.0f);
+            MenuDialog_Init(&save_card_dialog, MSG_CARD_REMOVED, 2, SaveMenu_CloseNotice, 0, 1.0f);
             MenuDialog_Open(&save_card_dialog);
             ev->dialog = 1;
             ev->modal = 1;
@@ -100,7 +100,7 @@ void SaveMenu_ScanCard(MenuEvent *ev) {
         }
 
         if (status == 1) {
-            MenuDialog_Init(&save_card_dialog, 0x79, 2, SaveMenu_CloseNotice, 0, 1.0f);
+            MenuDialog_Init(&save_card_dialog, MSG_CARD_REMOVED, 2, SaveMenu_CloseNotice, 0, 1.0f);
             MenuDialog_Open(&save_card_dialog);
             ev->dialog = 1;
             ev->modal = 1;
@@ -134,7 +134,7 @@ void SaveMenu_ScanCard(MenuEvent *ev) {
         }
 
         if (status == 1) {
-            MenuDialog_Init(&save_card_dialog, 0x79, 2, SaveMenu_CloseNotice, 0, 1.0f);
+            MenuDialog_Init(&save_card_dialog, MSG_CARD_REMOVED, 2, SaveMenu_CloseNotice, 0, 1.0f);
             MenuDialog_Open(&save_card_dialog);
             ev->dialog = 1;
             ev->modal = 1;
@@ -188,7 +188,7 @@ static void SaveMenu_CloseNoticeCheckCard(MenuEvent *ev) {
     SaveMenu_UpdatePortFlags(0, &save_card_menu.card[0].flags);
     SaveMenu_UpdatePortFlags(1, &save_card_menu.card[1].flags);
     if (kind == 1) {
-        MenuDialog_Init(&save_card_dialog, 0x79, 2, SaveMenu_CloseNotice, 0, 1.0f);
+        MenuDialog_Init(&save_card_dialog, MSG_CARD_REMOVED, 2, SaveMenu_CloseNotice, 0, 1.0f);
         MenuDialog_Open(&save_card_dialog);
         removed = 1;
         ev->dialog = 1;

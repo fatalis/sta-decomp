@@ -117,10 +117,10 @@ static void MenuDialog_DrawSprite(UiSpriteDraw *sprite, s32 id, u32 mode, MenuDi
     case 501:
         sprintf(buf, "\201\233\201F"); /* ○： */
         if (dlg->prompt == 1) {
-            Str_Append(buf, Msg_GetText(100));
+            Str_Append(buf, Msg_GetText(MSG_YES));
             Text_Draw(sprite->left, sprite->top, buf, 1, col, 0.9166667f);
         } else if (dlg->prompt == 3 || dlg->prompt == 4) {
-            Str_Append(buf, Msg_GetText(0x67));
+            Str_Append(buf, Msg_GetText(MSG_OK));
             Text_Draw(sprite->left, sprite->top, buf, 1, col, 0.9166667f);
         }
 
@@ -128,15 +128,15 @@ static void MenuDialog_DrawSprite(UiSpriteDraw *sprite, s32 id, u32 mode, MenuDi
     case 502:
         sprintf(buf, "\201~\201F"); /* ×： */
         if (dlg->prompt == 1) {
-            Str_Append(buf, Msg_GetText(0x65));
+            Str_Append(buf, Msg_GetText(MSG_NO));
             Text_Draw(sprite->left, sprite->top, buf, 1, col, 0.9166667f);
         } else if (dlg->prompt == 3) {
-            Str_Append(buf, Msg_GetText(0x66));
+            Str_Append(buf, Msg_GetText(MSG_CANCEL));
             Text_Draw(sprite->left, sprite->top, buf, 1, col, 0.9166667f);
         }
 
         if (dlg->prompt == 4) {
-            Str_Append(buf, Msg_GetText(0x68));
+            Str_Append(buf, Msg_GetText(MSG_RETRY));
             Text_Draw(sprite->left, sprite->top, buf, 1, col, 0.9166667f);
         }
 
@@ -144,7 +144,7 @@ static void MenuDialog_DrawSprite(UiSpriteDraw *sprite, s32 id, u32 mode, MenuDi
     case 503:
         if (dlg->prompt == 2) {
             sprintf(buf, "\201\233\201F"); /* ○： */
-            Str_Append(buf, Msg_GetText(0x67));
+            Str_Append(buf, Msg_GetText(MSG_OK));
             Text_Draw(sprite->left, sprite->top, buf, 1, col, 0.9166667f);
         }
 

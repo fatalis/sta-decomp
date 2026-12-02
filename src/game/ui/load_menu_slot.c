@@ -195,7 +195,7 @@ static void LoadMenu_DrawSlotText(UiSpriteDraw *spr, s32 unused, u32 kind, s32 s
             if (files.slots[slot] == 2 || files.sys[3] == 2 || interrupted != 0) {
                 color.w = 0x80404080;
                 color.c.a = spr->color.b[3] * 2;
-                Text_Draw(spr->left, spr->top, Msg_GetText(0x69), 0, color, 1.0f);
+                Text_Draw(spr->left, spr->top, Msg_GetText(MSG_CORRUPT_FILE), 0, color, 1.0f);
             } else {
                 Text_Draw(spr->left, spr->top, " EMPTY ", 0, color, 1.0f);
             }
@@ -276,7 +276,7 @@ static void LoadMenu_HandleSlotInput(MenuEvent *ev) {
     s32 buttons;
 
     if (SaveSys_GetCurCardKind() != 0) {
-        MenuDialog_Init(&load_slot_dialog, 0x79, 2, LoadMenu_LeaveOnOk, 0, 1.0f);
+        MenuDialog_Init(&load_slot_dialog, MSG_CARD_REMOVED, 2, LoadMenu_LeaveOnOk, 0, 1.0f);
         MenuDialog_Open(&load_slot_dialog);
         ev->dialog = 1;
         load_slot_menu.unk_4 = 0;
@@ -310,7 +310,7 @@ static void LoadMenu_HandleSlotInput(MenuEvent *ev) {
             Snd_PlaySe(SE_MENU_ERROR, ev->se_volume);
         } else {
             Snd_PlaySe(SE_MENU_SELECT, ev->se_volume);
-            MenuDialog_Init(&load_slot_dialog, 0x71, 3, LoadMenu_ConfirmLoad, 0, 1.0f);
+            MenuDialog_Init(&load_slot_dialog, MSG_CONFIRM_LOAD, 3, LoadMenu_ConfirmLoad, 0, 1.0f);
             MenuDialog_Open(&load_slot_dialog);
             ev->dialog = 1;
             load_slot_menu.flags.f.b0 = 0;
@@ -325,7 +325,7 @@ static void LoadMenu_HandleSlotInput(MenuEvent *ev) {
 
 static void LoadMenu_ConfirmLoad(MenuEvent *ev) {
     if (SaveSys_GetCurCardKind() != 0) {
-        MenuDialog_Init(&load_slot_dialog, 0x79, 2, LoadMenu_LeaveOnOk, 0, 1.0f);
+        MenuDialog_Init(&load_slot_dialog, MSG_CARD_REMOVED, 2, LoadMenu_LeaveOnOk, 0, 1.0f);
         MenuDialog_Open(&load_slot_dialog);
         ev->dialog = 1;
         load_slot_menu.unk_4 = 0;
@@ -334,7 +334,7 @@ static void LoadMenu_ConfirmLoad(MenuEvent *ev) {
     }
 
     if (ev->buttons & PAD_CIRCLE) {
-        MenuDialog_Init(&load_slot_dialog, 0x6B, 0, LoadMenu_ReadSlot, 0, 1.0f);
+        MenuDialog_Init(&load_slot_dialog, MSG_LOADING, 0, LoadMenu_ReadSlot, 0, 1.0f);
         MenuDialog_Open(&load_slot_dialog);
         ev->dialog = 1;
         load_slot_menu.unk_4 = 0;
@@ -371,7 +371,7 @@ static void LoadMenu_ReadSlot(MenuEvent *ev) {
     save = Menu_GetStateBuf(0);
     opts = Menu_GetStateBuf(1);
     if (SaveSys_GetCurCardKind() != 0) {
-        MenuDialog_Init(&load_slot_dialog, 0x79, 2, LoadMenu_LeaveOnOk, 0, 1.0f);
+        MenuDialog_Init(&load_slot_dialog, MSG_CARD_REMOVED, 2, LoadMenu_LeaveOnOk, 0, 1.0f);
         MenuDialog_Open(&load_slot_dialog);
         ev->dialog = 1;
         load_slot_menu.unk_4 = 0;
@@ -394,7 +394,7 @@ static void LoadMenu_ReadSlot(MenuEvent *ev) {
         }
 
         if (status == 1) {
-            MenuDialog_Init(&load_slot_dialog, 0x79, 2, LoadMenu_LeaveOnOk, 0, 1.0f);
+            MenuDialog_Init(&load_slot_dialog, MSG_CARD_REMOVED, 2, LoadMenu_LeaveOnOk, 0, 1.0f);
             MenuDialog_Open(&load_slot_dialog);
             ev->dialog = 1;
             load_slot_menu.unk_4 = 0;
@@ -407,7 +407,7 @@ static void LoadMenu_ReadSlot(MenuEvent *ev) {
         SaveSys_GetFileStates(&files);
         switch (files.slots[load_slot_menu.slot]) {
         case 2:
-            MenuDialog_Init(&load_slot_dialog, 0x6C, 2, LoadMenu_ReturnToList, 0, 1.0f);
+            MenuDialog_Init(&load_slot_dialog, MSG_LOAD_CORRUPT, 2, LoadMenu_ReturnToList, 0, 1.0f);
             MenuDialog_Open(&load_slot_dialog);
             ev->dialog = 1;
             load_slot_menu.flags.f.b0 = 0;
@@ -440,7 +440,7 @@ static void LoadMenu_ReadSlot(MenuEvent *ev) {
         }
 
         if (status == 1) {
-            MenuDialog_Init(&load_slot_dialog, 0x79, 2, LoadMenu_LeaveOnOk, 0, 1.0f);
+            MenuDialog_Init(&load_slot_dialog, MSG_CARD_REMOVED, 2, LoadMenu_LeaveOnOk, 0, 1.0f);
             MenuDialog_Open(&load_slot_dialog);
             ev->dialog = 1;
             load_slot_menu.unk_4 = 0;
@@ -463,19 +463,20 @@ static void LoadMenu_ReadSlot(MenuEvent *ev) {
 
         if (status == 0) {
             if (LoadMenu_SummaryDiffers(&opts->slots[load_slot_menu.slot], &save->player.summary)) {
-                MenuDialog_Init(&load_slot_dialog, 0x6C, 2, LoadMenu_ReturnToList, 0, 1.0f);
+                MenuDialog_Init(
+                        &load_slot_dialog, MSG_LOAD_CORRUPT, 2, LoadMenu_ReturnToList, 0, 1.0f);
                 MenuDialog_Open(&load_slot_dialog);
                 ev->dialog = 1;
                 load_slot_menu.flags.f.b0 = 0;
             } else {
-                MenuDialog_Init(&load_slot_dialog, 0x6D, 2, LoadMenu_FinishLoad, 0, 1.0f);
+                MenuDialog_Init(&load_slot_dialog, MSG_LOAD_DONE, 2, LoadMenu_FinishLoad, 0, 1.0f);
                 MenuDialog_Open(&load_slot_dialog);
                 ev->dialog = 1;
             }
         }
 
         if (status == 1) {
-            MenuDialog_Init(&load_slot_dialog, 0x79, 2, LoadMenu_LeaveOnOk, 0, 1.0f);
+            MenuDialog_Init(&load_slot_dialog, MSG_CARD_REMOVED, 2, LoadMenu_LeaveOnOk, 0, 1.0f);
             MenuDialog_Open(&load_slot_dialog);
             ev->dialog = 1;
             load_slot_menu.unk_4 = 0;

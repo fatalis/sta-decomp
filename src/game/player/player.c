@@ -1227,7 +1227,7 @@ s32 Player_TryPickup(Actor *actor) {
             ctl->pickup_return = 0;
             ctl->pickup_target = target;
         } else {
-            Msg_ShowById(0xCC);
+            Msg_ShowById(MSG_CANT_CARRY);
         }
 
         return 1;

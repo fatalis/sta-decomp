@@ -78,13 +78,13 @@ static void GameOverProc_DrawText(UiSpriteDraw *s, s32 id, u32 mode, u32 color) 
         } else if (mode == 100 && id == 1) {
             col.w = 0x80808080;
             col.c.a = s->color.c.a;
-            Text_Draw(s->left, s->top, Msg_GetText(0x4B), 1, col, 1.0f);
+            Text_Draw(s->left, s->top, Msg_GetText(MSG_GAME_OVER), 1, col, 1.0f);
         }
     } else if (id == 2) {
         if (mode == 100) {
             col.w = 0x80808080;
             col.c.a = s->color.c.a;
-            Text_Draw(s->left, s->top, Msg_GetText(0x4C), 1, col, 1.0f);
+            Text_Draw(s->left, s->top, Msg_GetText(MSG_RETURN_TO_TITLE), 1, col, 1.0f);
         }
 
         if (mode == 0 && game_over_cursor == 0) {
@@ -97,7 +97,7 @@ static void GameOverProc_DrawText(UiSpriteDraw *s, s32 id, u32 mode, u32 color) 
         if (mode == 100 && id == 3) {
             col.w = 0x80808080;
             col.c.a = s->color.c.a;
-            Text_Draw(s->left, s->top, Msg_GetText(0x4D), 1, col, 1.0f);
+            Text_Draw(s->left, s->top, Msg_GetText(MSG_LOAD_GAME), 1, col, 1.0f);
         }
 
         if (mode == 0 && game_over_cursor == 1) {

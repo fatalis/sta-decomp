@@ -87,7 +87,8 @@ void Option_Draw(MenuEvent *ev) {
             UiColor color;
 
             *(u32 *)&color = 0x80FFFFFF;
-            Text_Draw(622.0f, 17.0f, Msg_GetText(option_menu.cursor + 0x28), 2, color, 1.0f);
+            Text_Draw(622.0f, 17.0f, Msg_GetText(option_menu.cursor + MSG_OPTION_HELP), 2, color,
+                    1.0f);
         }
 
         break;
@@ -113,7 +114,8 @@ void Option_Draw(MenuEvent *ev) {
             UiColor color;
 
             *(u32 *)&color = 0x80FFFFFF;
-            Text_Draw(622.0f, 17.0f, Msg_GetText(option_rows.sound_row + 0x32), 2, color, 1.0f);
+            Text_Draw(622.0f, 17.0f, Msg_GetText(option_rows.sound_row + MSG_SOUND_HELP), 2, color,
+                    1.0f);
         }
 
         break;
@@ -140,7 +142,8 @@ void Option_Draw(MenuEvent *ev) {
             UiColor color;
 
             *(u32 *)&color = 0x80FFFFFF;
-            Text_Draw(622.0f, 17.0f, Msg_GetText(option_rows.screen_row + 0x3C), 2, color, 1.0f);
+            Text_Draw(622.0f, 17.0f, Msg_GetText(option_rows.screen_row + MSG_SCREEN_HELP), 2,
+                    color, 1.0f);
         }
 
         break;
@@ -167,8 +170,8 @@ void Option_Draw(MenuEvent *ev) {
             UiColor color;
 
             *(u32 *)&color = 0x80FFFFFF;
-            Text_Draw(
-                    622.0f, 17.0f, Msg_GetText(option_rows.controller_row + 0x46), 2, color, 1.0f);
+            Text_Draw(622.0f, 17.0f, Msg_GetText(option_rows.controller_row + MSG_CONTROLLER_HELP),
+                    2, color, 1.0f);
         }
 
         break;
@@ -833,7 +836,7 @@ static void Option_HandleEvent(MenuEvent *ev) {
         UiAnim_SetTarget(13, 0, 0.0f);
         UiAnim_SetVisible(13, 0, 1);
         if (option_first_setup) {
-            MenuDialog_Init(&option_dialog, 0x2C, 2, Option_CloseSetupNotice, 0, 1.0f);
+            MenuDialog_Init(&option_dialog, MSG_OPTION_SETUP, 2, Option_CloseSetupNotice, 0, 1.0f);
             MenuDialog_Open(&option_dialog);
             option_menu.flags.f.b3 = 1;
             ev->dialog = 1;
