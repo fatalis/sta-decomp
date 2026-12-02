@@ -32,10 +32,16 @@ typedef struct {
     s16 hp;
 } Stats_MenuProc_DrawWeight;
 
+/* A character entry of the databook (DbChar_Find): its id, a value DbChar_DrawStats hands the
+   info proc, and the two stat arrays DbChar_CalcStatBars copies into the stat ring's bars. */
 typedef struct {
     s32 id;
-    char p[0x2C];
-} E_DbChar_Find;
+    u16 unk_04;
+    u16 pad_06;
+    u16 unk_08[8];
+    u16 unk_18[6];
+    u8 pad_24[0xC];
+} DbCharEntry;
 
 typedef struct {
     s32 id;
@@ -295,7 +301,7 @@ void MenuProc_DrawStatValue(UiSpriteDraw *o, s32 id, u32 mode, u32 p);
 void DbCharProc_DrawInfo(UiSpriteDraw *o, s32 a1, u32 mode, s32 a3);
 void CreditsProc_DrawText(UiSpriteDraw *o, s32 idx, u32 kind);
 s32 *Menu_GetStateBuf(s32 arg0);
-void Camera_SetShake(void *arg0);
+void Menu_SetOverlayColor(UiColorF *c);
 s32 Menu_GetMode(void);
 void Menu_SetSubMode(s32 arg0);
 void Msg_SetPool(MemPool *pool);
@@ -318,7 +324,7 @@ void LoadMenu_DrawSlotInfo(UiSpriteDraw *o, s32 unused, u32 kind, s32 idx);
 void LoadMenu_LoadB(MenuEvent *ev);
 void LoadMenu_RetryB(MenuEvent *ev);
 void LoadMenu_UpdateCardFlags(s32 a, s32 *f_in);
-E_DbChar_Find *DbChar_Find(s32 id);
+DbCharEntry *DbChar_Find(s32 id);
 s8 *DbTable_FindA(s32 t_in, s32 id);
 s8 *DbTable_FindB(void *t_in, s32 id);
 s32 DbItem_GetCount(void);
@@ -331,7 +337,7 @@ s32 ItemSort_GetEntry(s32 i, s32 *p);
 s32 ItemSort_GetCount(s32 i);
 char *DbChar_GetListName(s32 i);
 void DbCharProc_Pos(s32 arg0, UiAnimDraw *arg1, UiAnimList *arg2);
-void DbChar_CalcStatBars(void *arg0, void *arg1, void *arg2, Float4 *arg3, void *arg4);
+void DbChar_CalcStatBars(u16 *a, u16 *b, u16 *c, u16 *d, DbCharEntry *e);
 char *DbItem_GetListName(s32 i);
 void DbItemProc_Pos(s32 arg0, UiAnimDraw *arg1, UiAnimList *arg2);
 void Option_LerpLayout(s32 i, UiAnimDraw *a, UiAnimList *b);
@@ -454,7 +460,7 @@ extern Mtx2 ui_draw_elem_data_001F2790;
 extern ImageSlot *ui_gauge_bss_0048D110[];
 extern UiColor ui_gauge_sbss_002020A8;
 extern UiSprite ui_gauge_bss_0048D0E0;
-extern s8 *ui_gauge_sbss_002020AC;
+extern ImageSlot *ui_gauge_sbss_002020AC;
 extern UiElem ui_gauge_bss_0048D060;
 extern f32 ui_gauge_sbss_002020A4;
 extern f32 ui_gauge_sbss_002020A0;

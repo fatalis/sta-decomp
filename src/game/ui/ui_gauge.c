@@ -34,7 +34,7 @@ f32 ui_gauge_sbss_002020BC;
 f32 ui_gauge_sbss_002020B8;
 f32 ui_gauge_sbss_002020B4;
 f32 ui_gauge_sbss_002020B0;
-s8 *ui_gauge_sbss_002020AC;
+ImageSlot *ui_gauge_sbss_002020AC;
 UiColor ui_gauge_sbss_002020A8;
 f32 ui_gauge_sbss_002020A4;
 f32 ui_gauge_sbss_002020A0;
@@ -112,18 +112,6 @@ __attribute__((aligned(16)));
 typedef struct {
     u8 b[0x100];
 } Buf_Ui_LoadItemImageSmall;
-
-typedef struct {
-    u8 a : 1;
-    u8 b : 1;
-    u8 c : 1;
-} BF_Ui_DrawGauge;
-
-typedef struct {
-    MemPoolBlock *x0;
-    s32 x4;
-    Flags8 f8;
-} Res;
 
 extern char ui_gauge_bss_0048CE40[0x100];
 extern s32 ui_gauge_bss_0048CF40[0x10];
@@ -344,11 +332,9 @@ void Ui_DrawWindow(UiElem *e) {
 
 void Ui_LoadMapSheet(s32 arg0) {
     MemPoolBlock *temp_s0;
-    u8 temp_a0;
 
     if (arg0 <= 0) {
-        if ((ui_gauge_sbss_002020AC != NULL) &&
-                (((u64)((s64)M2C_FIELD(ui_gauge_sbss_002020AC, u8 *, 8) << 0x3D) >> 0x3F) != 0) &&
+        if ((ui_gauge_sbss_002020AC != NULL) && ui_gauge_sbss_002020AC->used &&
                 (ui_gauge_bss_0048D0E0.tex != 0)) {
             Tex_Release(ui_gauge_bss_0048D0E0.tex);
             ui_gauge_bss_0048D0E0.tex = 0;
@@ -357,12 +343,10 @@ void Ui_LoadMapSheet(s32 arg0) {
         return;
     }
     if (ui_gauge_sdata_00201CE8 != arg0) {
-        if (ui_gauge_sbss_002020AC != NULL &&
-                (((u64)((s64)M2C_FIELD(ui_gauge_sbss_002020AC, u8 *, 8) << 0x3E) >> 0x3F) != 0)) {
+        if (ui_gauge_sbss_002020AC != NULL && ui_gauge_sbss_002020AC->loading) {
             return;
         }
-        if ((ui_gauge_sbss_002020AC != NULL) &&
-                (((u64)((s64)M2C_FIELD(ui_gauge_sbss_002020AC, u8 *, 8) << 0x3D) >> 0x3F) != 0) &&
+        if ((ui_gauge_sbss_002020AC != NULL) && ui_gauge_sbss_002020AC->used &&
                 (ui_gauge_bss_0048D0E0.tex != 0)) {
             Tex_Release(ui_gauge_bss_0048D0E0.tex);
             ui_gauge_bss_0048D0E0.tex = 0;
@@ -391,14 +375,13 @@ void Ui_LoadMapSheet(s32 arg0) {
         u8 name[16];
 
         if (ui_gauge_sbss_002020AC != NULL) {
-            temp_a0 = M2C_FIELD(ui_gauge_sbss_002020AC, u8 *, 8);
-            if ((((u64)((s64)temp_a0 << 0x3E) >> 0x3F) == 0) &&
-                    (((u64)((s64)temp_a0 << 0x3D) >> 0x3F) == 0) && (temp_a0 & 1)) {
+            if (!ui_gauge_sbss_002020AC->loading && !ui_gauge_sbss_002020AC->used &&
+                    ui_gauge_sbss_002020AC->ready) {
                 sprintf(name, "ms%04d", ui_gauge_sdata_00201CE8);
-                temp_s0 = M2C_FIELD(ui_gauge_sbss_002020AC, MemPoolBlock **, 0);
+                temp_s0 = ui_gauge_sbss_002020AC->image;
                 if (temp_s0 != 0) {
                     ui_gauge_bss_0048D0E0.tex = Tex_Find(Tex_HashName(name), temp_s0);
-                    ((BF_Ui_DrawGauge *)(ui_gauge_sbss_002020AC + 8))->c = 1;
+                    ui_gauge_sbss_002020AC->used = 1;
                 }
             }
         }
@@ -407,11 +390,9 @@ void Ui_LoadMapSheet(s32 arg0) {
 
 void Ui_LoadAreaImage(s32 arg0) {
     MemPoolBlock *temp_s0;
-    u8 temp_a0;
 
     if (arg0 <= 0) {
-        if ((ui_gauge_sbss_002020AC != NULL) &&
-                (((u64)((s64)M2C_FIELD(ui_gauge_sbss_002020AC, u8 *, 8) << 0x3D) >> 0x3F) != 0) &&
+        if ((ui_gauge_sbss_002020AC != NULL) && ui_gauge_sbss_002020AC->used &&
                 (ui_gauge_bss_0048D0E0.tex != 0)) {
             Tex_Release(ui_gauge_bss_0048D0E0.tex);
             ui_gauge_bss_0048D0E0.tex = 0;
@@ -420,12 +401,10 @@ void Ui_LoadAreaImage(s32 arg0) {
         return;
     }
     if (ui_gauge_sdata_00201CE4 != arg0) {
-        if (ui_gauge_sbss_002020AC != NULL &&
-                (((u64)((s64)M2C_FIELD(ui_gauge_sbss_002020AC, u8 *, 8) << 0x3E) >> 0x3F) != 0)) {
+        if (ui_gauge_sbss_002020AC != NULL && ui_gauge_sbss_002020AC->loading) {
             return;
         }
-        if ((ui_gauge_sbss_002020AC != NULL) &&
-                (((u64)((s64)M2C_FIELD(ui_gauge_sbss_002020AC, u8 *, 8) << 0x3D) >> 0x3F) != 0) &&
+        if ((ui_gauge_sbss_002020AC != NULL) && ui_gauge_sbss_002020AC->used &&
                 (ui_gauge_bss_0048D0E0.tex != 0)) {
             Tex_Release(ui_gauge_bss_0048D0E0.tex);
             ui_gauge_bss_0048D0E0.tex = 0;
@@ -454,14 +433,13 @@ void Ui_LoadAreaImage(s32 arg0) {
         u8 name[16];
 
         if (ui_gauge_sbss_002020AC != NULL) {
-            temp_a0 = M2C_FIELD(ui_gauge_sbss_002020AC, u8 *, 8);
-            if ((((u64)((s64)temp_a0 << 0x3E) >> 0x3F) == 0) &&
-                    (((u64)((s64)temp_a0 << 0x3D) >> 0x3F) == 0) && (temp_a0 & 1)) {
+            if (!ui_gauge_sbss_002020AC->loading && !ui_gauge_sbss_002020AC->used &&
+                    ui_gauge_sbss_002020AC->ready) {
                 sprintf(name, "m%04d", ui_gauge_sdata_00201CE4);
-                temp_s0 = M2C_FIELD(ui_gauge_sbss_002020AC, MemPoolBlock **, 0);
+                temp_s0 = ui_gauge_sbss_002020AC->image;
                 if (temp_s0 != 0) {
                     ui_gauge_bss_0048D0E0.tex = Tex_Find(Tex_HashName(name), temp_s0);
-                    ((BF_Ui_DrawGauge *)(ui_gauge_sbss_002020AC + 8))->c = 1;
+                    ui_gauge_sbss_002020AC->used = 1;
                 }
             }
         }
@@ -472,8 +450,7 @@ void Ui_LoadCharImage(s32 id) {
     MemPoolBlock *r;
 
     if (id == -1 || id == 0) {
-        if (((Res *)ui_gauge_sbss_002020AC) && ((Res *)ui_gauge_sbss_002020AC)->f8.f.b2 &&
-                ui_gauge_bss_0048D0E0.tex) {
+        if (ui_gauge_sbss_002020AC && ui_gauge_sbss_002020AC->used && ui_gauge_bss_0048D0E0.tex) {
             Tex_Release(ui_gauge_bss_0048D0E0.tex);
             ui_gauge_bss_0048D0E0.tex = 0;
             ui_gauge_sdata_00201CE0 = -1;
@@ -481,11 +458,10 @@ void Ui_LoadCharImage(s32 id) {
         return;
     }
     if (ui_gauge_sdata_00201CE0 != id) {
-        if (((Res *)ui_gauge_sbss_002020AC) && ((Res *)ui_gauge_sbss_002020AC)->f8.f.b1) {
+        if (ui_gauge_sbss_002020AC && ui_gauge_sbss_002020AC->loading) {
             return;
         }
-        if (((Res *)ui_gauge_sbss_002020AC) && ((Res *)ui_gauge_sbss_002020AC)->f8.f.b2 &&
-                ui_gauge_bss_0048D0E0.tex) {
+        if (ui_gauge_sbss_002020AC && ui_gauge_sbss_002020AC->used && ui_gauge_bss_0048D0E0.tex) {
             Tex_Release(ui_gauge_bss_0048D0E0.tex);
             ui_gauge_bss_0048D0E0.tex = 0;
         }
@@ -497,7 +473,7 @@ void Ui_LoadCharImage(s32 id) {
             s8 buf[0x100] = { 0 };
 
             sprintf(buf, ("chrimg/cimg%04d.tdc"), ui_gauge_sdata_00201CE0);
-            ((Res *)ui_gauge_sbss_002020AC) = ImageLoader_Request((char *)buf, 10);
+            ui_gauge_sbss_002020AC = ImageLoader_Request((char *)buf, 10);
             ui_gauge_bss_0048D0E0.rect[0] = 0.0f;
             ui_gauge_bss_0048D0E0.rect[1] = 0.0f;
             ui_gauge_sbss_002020A8.w = 0;
@@ -509,26 +485,24 @@ void Ui_LoadCharImage(s32 id) {
             ui_gauge_bss_0048D0E0.uv.v[3] = 128.0f;
         }
     }
-    if (((Res *)ui_gauge_sbss_002020AC) && !((Res *)ui_gauge_sbss_002020AC)->f8.f.b1 &&
-            !((Res *)ui_gauge_sbss_002020AC)->f8.f.b2 && ((Res *)ui_gauge_sbss_002020AC)->f8.f.b0) {
+    if (ui_gauge_sbss_002020AC && !ui_gauge_sbss_002020AC->loading &&
+            !ui_gauge_sbss_002020AC->used && ui_gauge_sbss_002020AC->ready) {
         s8 name[16];
 
         sprintf(name, ("cimg%04d"), ui_gauge_sdata_00201CE0);
-        r = ((Res *)ui_gauge_sbss_002020AC)->x0;
+        r = ui_gauge_sbss_002020AC->image;
         if (r) {
             ui_gauge_bss_0048D0E0.tex = Tex_Find(Tex_HashName(name), r);
-            ((Res *)ui_gauge_sbss_002020AC)->f8.f.b2 = 1;
+            ui_gauge_sbss_002020AC->used = 1;
         }
     }
 }
 
 void Ui_LoadItemImage(s32 arg0) {
     MemPoolBlock *temp_s0;
-    u8 temp_a0;
 
     if (arg0 == -1 || arg0 == 0) {
-        if ((ui_gauge_sbss_002020AC != NULL) &&
-                (((u64)((s64)M2C_FIELD(ui_gauge_sbss_002020AC, u8 *, 8) << 0x3D) >> 0x3F) != 0) &&
+        if ((ui_gauge_sbss_002020AC != NULL) && ui_gauge_sbss_002020AC->used &&
                 (ui_gauge_bss_0048D0E0.tex != 0)) {
             Tex_Release(ui_gauge_bss_0048D0E0.tex);
             ui_gauge_bss_0048D0E0.tex = 0;
@@ -537,12 +511,10 @@ void Ui_LoadItemImage(s32 arg0) {
         return;
     }
     if (ui_gauge_sdata_00201CDC != arg0) {
-        if (ui_gauge_sbss_002020AC != NULL &&
-                (((u64)((s64)M2C_FIELD(ui_gauge_sbss_002020AC, u8 *, 8) << 0x3E) >> 0x3F) != 0)) {
+        if (ui_gauge_sbss_002020AC != NULL && ui_gauge_sbss_002020AC->loading) {
             return;
         }
-        if ((ui_gauge_sbss_002020AC != NULL) &&
-                (((u64)((s64)M2C_FIELD(ui_gauge_sbss_002020AC, u8 *, 8) << 0x3D) >> 0x3F) != 0) &&
+        if ((ui_gauge_sbss_002020AC != NULL) && ui_gauge_sbss_002020AC->used &&
                 (ui_gauge_bss_0048D0E0.tex != 0)) {
             Tex_Release(ui_gauge_bss_0048D0E0.tex);
             ui_gauge_bss_0048D0E0.tex = 0;
@@ -571,14 +543,13 @@ void Ui_LoadItemImage(s32 arg0) {
         u8 name[16];
 
         if (ui_gauge_sbss_002020AC != NULL) {
-            temp_a0 = M2C_FIELD(ui_gauge_sbss_002020AC, u8 *, 8);
-            if ((((u64)((s64)temp_a0 << 0x3E) >> 0x3F) == 0) &&
-                    (((u64)((s64)temp_a0 << 0x3D) >> 0x3F) == 0) && (temp_a0 & 1)) {
+            if (!ui_gauge_sbss_002020AC->loading && !ui_gauge_sbss_002020AC->used &&
+                    ui_gauge_sbss_002020AC->ready) {
                 sprintf(name, "img%04d", ui_gauge_sdata_00201CDC);
-                temp_s0 = M2C_FIELD(ui_gauge_sbss_002020AC, MemPoolBlock **, 0);
+                temp_s0 = ui_gauge_sbss_002020AC->image;
                 if (temp_s0 != 0) {
                     ui_gauge_bss_0048D0E0.tex = Tex_Find(Tex_HashName(name), temp_s0);
-                    ((BF_Ui_DrawGauge *)(ui_gauge_sbss_002020AC + 8))->c = 1;
+                    ui_gauge_sbss_002020AC->used = 1;
                 }
             }
         }
@@ -586,14 +557,14 @@ void Ui_LoadItemImage(s32 arg0) {
 }
 
 s32 Ui_IsImageLoading(void) {
-    if (((Res *)ui_gauge_sbss_002020AC) == NULL) {
+    if (ui_gauge_sbss_002020AC == NULL) {
         return 0;
     }
     goto test;
 one:
     return 1;
 test:
-    if (((Res *)ui_gauge_sbss_002020AC)->f8.f.b1) {
+    if (ui_gauge_sbss_002020AC->loading) {
         goto one;
     }
     ui_gauge_sdata_00201CDC = -1;

@@ -5,11 +5,6 @@
 #include "sdk/string.h"
 #include "sdk/math.h"
 
-typedef struct {
-    u8 pad[4];
-    u16 x4;
-} R;
-
 static void DbChar_DrawStats(f32 f);
 static void DbChar_DrawRing(s32 arg, f32 ang);
 
@@ -40,23 +35,23 @@ void DbChar_Draw(MenuEvent *ev) {
 }
 
 static void DbChar_DrawStats(f32 f) {
-    Float4 a;
-    Float4 b;
-    Float4 c;
-    Float4 d;
-    R *r;
+    u16 a[8];
+    u16 b[8];
+    u16 c[8];
+    u16 d[8];
+    DbCharEntry *r;
     s32 id;
 
     id = databook_char_update_wrap_bss_004A11A0[databook_char_update_wrap_bss_004A13E0[0]];
-    r = (R *)DbChar_Find(id);
-    DbChar_CalcStatBars(&a, &b, &c, &d, r);
+    r = DbChar_Find(id);
+    DbChar_CalcStatBars(a, b, c, d, r);
     if (Bestiary_IsSeen(id)) {
-        Menu_DrawStatRing(f, &a, &b, &c, &d);
-        db_char_proc_draw_info_sbss_00202188 = r->x4;
+        Menu_DrawStatRing(f, a, b, c, d);
+        db_char_proc_draw_info_sbss_00202188 = r->unk_04;
     } else {
-        memset(&a, -1, 0x10);
-        memset(&b, -1, 0x10);
-        Menu_DrawStatRing(f, &a, &b, 0, 0);
+        memset(a, -1, sizeof(a));
+        memset(b, -1, sizeof(b));
+        Menu_DrawStatRing(f, a, b, 0, 0);
         db_char_proc_draw_info_sbss_00202188 = 0;
     }
     Menu_DrawFrame(f, 1, databook_char_update_wrap_sbss_0020218C,

@@ -32,7 +32,7 @@ typedef struct {
     char p0[4];
     u32 n;
     char p8[8];
-    E_DbChar_Find e[1];
+    DbCharEntry e[1];
 } T_DbChar_Find;
 
 typedef struct {
@@ -246,9 +246,9 @@ static void Databook_Update(MenuEvent *arg0) {
     }
 }
 
-E_DbChar_Find *DbChar_Find(s32 id) {
+DbCharEntry *DbChar_Find(s32 id) {
     T_DbChar_Find *t;
-    E_DbChar_Find *e;
+    DbCharEntry *e;
     u32 i;
 
     if (!databook_sbss_00202168) {

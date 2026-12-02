@@ -2011,7 +2011,7 @@ void EnemyCmd_ShakeCamera(ScriptCmd *o) {
     T_EnemyCmd_ShakeCamera t = { 0 };
 
     t.v = 256.0f * o->args[0].v.f;
-    Camera_SetShake(&t);
+    Menu_SetOverlayColor(&t);
 }
 
 void EnemyCmd_ResetVectors(ScriptCmd *arg0) {

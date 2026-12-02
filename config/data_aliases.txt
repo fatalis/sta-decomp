@@ -355,10 +355,6 @@ gs_packet_bss_002F1148 = gs_packet_bss_002F1140 + 0x8;
 gs_packet_bss_002F1158 = gs_packet_bss_002F1150 + 0x8;
 /* D_004A0AF0 */
 menu_bss_004A0B0C = D_004A0AF0 + 0x1C;
-/* menu_bss_004A0B10 */
-menu_bss_004A0B14 = menu_bss_004A0B10 + 0x4;
-menu_bss_004A0B18 = menu_bss_004A0B10 + 0x8;
-menu_bss_004A0B1C = menu_bss_004A0B10 + 0xC;
 /* message_bss_004A0B50 */
 message_bss_004A0F54 = message_bss_004A0B50 + 0x404;
 message_bss_004A0F58 = message_bss_004A0B50 + 0x408;

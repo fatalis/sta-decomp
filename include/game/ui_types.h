@@ -16,6 +16,14 @@ typedef struct {
     };
 } UiColor;
 
+/* A colour as four floats (0..256 per channel). */
+typedef struct {
+    f32 r;
+    f32 g;
+    f32 b;
+    f32 a;
+} UiColorF;
+
 /* What a menu handler gets each frame (menu_bss_004A0B20, passed to the menu's update and draw
  * functions, the shop's confirm procs and the MenuDialog callbacks). */
 typedef struct MenuEvent {

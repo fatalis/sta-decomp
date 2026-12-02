@@ -12,9 +12,9 @@ How sure the name is accurate and representative:
 | certainty | meaning | functions |
 | ---: | --- | ---: |
 | 3 | clear evidence in the function itself (file-path strings, SDK calls, an unambiguous body) | 131 |
-| 2 | well supported by its callees and callers, or by the game data its body reads | 244 |
+| 2 | well supported by its callees and callers, or by the game data its body reads | 245 |
 | 1 | subsystem clear, exact role guessed; or a purely mechanical name (`Enemy_Get5B4b5`) | 708 |
-| 0 | best guess from shape and callees | 1140 |
+| 0 | best guess from shape and callees | 1139 |
 
 Evidence is what this repository's code and the retail disc show. A name
 shared with another game's decompilation (King's Field IV) is not evidence on
@@ -188,6 +188,7 @@ A certainty change without a rename is logged the same way.
 | 2026-12-01 | `0017CD10` | `MapCmd_GetPlayerStat2` -> `MapCmd_GetStatusLevel`, 0 -> 3 | writes PlayerData_GetStatusLevel(arg 0) to result arg 1 |
 | 2026-12-01 | `00129EE0` | `RenderState_Init` -> `Mdl_InitMaterial`, 0 -> 2 | clears a 0x40 MdlMaterial and gives it the default values (0x1000 in its sixteen halfwords, ALPHA fields 0/1/2/1 with FIX 0x80, no texture, no sprite); Game_StartSession fills mdl_override_material with it |
 | 2026-12-01 | `0018AEA0` | `Msg_SetParam` -> `Msg_SetPool`, 0 -> 2 | stores the MemPool it is handed; Menu_LoadGameRes passes it the menus' pool (menu_sbss_002020DC) |
+| 2026-12-01 | `00189F00` | `Camera_SetShake` -> `Menu_SetOverlayColor`, 0 -> 2 | copies four floats into the colour Menu_Draw halves into a full-screen sprite drawn over the frame while the fourth (alpha) is positive; its one caller passes black with an alpha |
 
 ## Functions
 
@@ -1360,7 +1361,7 @@ A certainty change without a rename is logged the same way.
 | `00189E90` | MenuStack_Clear | 1 |  |
 | `00189EA0` | MenuStack_Pop | 1 |  |
 | `00189ED0` | MenuStack_Push | 1 |  |
-| `00189F00` | Camera_SetShake | 0 |  |
+| `00189F00` | Menu_SetOverlayColor | 2 | copies four floats into the colour Menu_Draw halves into a full-screen sprite drawn over the frame while the fourth (alpha) is positive; its one caller passes black with an alpha |
 | `00189F40` | Menu_Draw | 1 |  |
 | `0018A200` | Menu_Update | 1 |  |
 | `0018A310` | Menu_SetFlags | 0 |  |

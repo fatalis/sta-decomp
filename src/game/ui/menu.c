@@ -15,9 +15,6 @@ extern s32 D_004A0AE8[];
 extern s32 D_004A0AEC[];
 extern volatile u32 menu_bss_004A0B0C[];
 extern s32 menu_bss_00497B60[0x8];
-extern f32 menu_bss_004A0B14[];
-extern f32 menu_bss_004A0B18[];
-extern f32 menu_bss_004A0B1C[];
 
 f32 menu_data_001F27B0[0x4] = { 0.0f, 0.0f, 640.0f, 448.0f };
 f32 menu_data_001F27C0[0x4] = { 0.0f, 0.0f, 256.0f, 256.0f };
@@ -55,7 +52,7 @@ static void Menu_WaitLoad(MenuEvent *ev);
    uninitialised objects in reverse order) */
 /* .bss */
 MenuEvent menu_bss_004A0B20;
-f32 menu_bss_004A0B10[0x4];
+UiColorF menu_bss_004A0B10;
 s16 D_004A0AF0[0x10];
 s32 D_004A0AE0[0x4]; /* also D_004A0AE8, D_004A0AEC */
 /* the option image of each memory card port */
@@ -466,11 +463,11 @@ void MenuStack_Push(s32 v) {
     menu_sbss_002020E0++;
 }
 
-void Camera_SetShake(void *arg0) {
-    (*menu_bss_004A0B10) = M2C_FIELD(arg0, f32 *, 0);
-    (*menu_bss_004A0B14) = M2C_FIELD(arg0, f32 *, 4);
-    (*menu_bss_004A0B18) = M2C_FIELD(arg0, f32 *, 8);
-    (*menu_bss_004A0B1C) = M2C_FIELD(arg0, f32 *, 0xC);
+void Menu_SetOverlayColor(UiColorF *c) {
+    menu_bss_004A0B10.r = c->r;
+    menu_bss_004A0B10.g = c->g;
+    menu_bss_004A0B10.b = c->b;
+    menu_bss_004A0B10.a = c->a;
 }
 
 void Menu_Draw(void) {
@@ -509,11 +506,11 @@ void Menu_Draw(void) {
         Menu_DrawBackground(0);
         Ui_BeginSprites();
         ScreenFx_DrawBars((Option_GetBrightness() - 0x20) * 2 + 0x80);
-        if (!(menu_bss_004A0B1C[0] <= 0.0f)) {
-            s.b[0] = (s32)(menu_bss_004A0B10[0] / 2.0f);
-            s.b[1] = (s32)(menu_bss_004A0B14[0] / 2.0f);
-            s.b[2] = (s32)(menu_bss_004A0B18[0] / 2.0f);
-            s.b[3] = (s32)(menu_bss_004A0B1C[0] / 2.0f);
+        if (!(menu_bss_004A0B10.a <= 0.0f)) {
+            s.b[0] = (s32)(menu_bss_004A0B10.r / 2.0f);
+            s.b[1] = (s32)(menu_bss_004A0B10.g / 2.0f);
+            s.b[2] = (s32)(menu_bss_004A0B10.b / 2.0f);
+            s.b[3] = (s32)(menu_bss_004A0B10.a / 2.0f);
             Ui_DrawSpriteRotated(0, menu_data_001F27B0, menu_data_001F27C0, &s, 0.0f, 0);
             Ui_BeginSprites();
         }
@@ -579,10 +576,10 @@ void Menu_Open(u8 arg0) {
     ItemMenu_Reset(&menu_bss_004A0B20);
     Equip_Reset(&menu_bss_004A0B20);
     Msg_Close();
-    (*menu_bss_004A0B10) = 0;
-    (*menu_bss_004A0B14) = 0;
-    (*menu_bss_004A0B18) = 0;
-    (*menu_bss_004A0B1C) = 0;
+    menu_bss_004A0B10.r = 0;
+    menu_bss_004A0B10.g = 0;
+    menu_bss_004A0B10.b = 0;
+    menu_bss_004A0B10.a = 0;
 }
 
 static void Menu_SetPool(MemPool *pool) {
