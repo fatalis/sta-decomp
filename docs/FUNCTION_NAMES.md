@@ -12,8 +12,8 @@ How sure the name is accurate and representative:
 | certainty | meaning | functions |
 | ---: | --- | ---: |
 | 3 | clear evidence in the function itself (file-path strings, SDK calls, an unambiguous body) | 176 |
-| 2 | well supported by its callees and callers, or by the game data its body reads | 954 |
-| 1 | subsystem clear, exact role guessed; or a purely mechanical name (`Enemy_Get5B4b5`) | 491 |
+| 2 | well supported by its callees and callers, or by the game data its body reads | 955 |
+| 1 | subsystem clear, exact role guessed; or a purely mechanical name (`Enemy_Get5B4b5`) | 490 |
 | 0 | best guess from shape and callees | 602 |
 
 Evidence is what this repository's code and the retail disc show. A name
@@ -1031,6 +1031,9 @@ A certainty change without a rename is logged the same way.
 | 2026-12-02 | `001D2A20` | `Attack_GetFlagB2` -> `Attack_IsEnemy3Class`, 0 -> 1 | returns the def's move.unk_1D.b2, the actor class that hit-rule bit enemy_3 (mask 8) selects in Attack_TraceProjectile and Attack_SpawnHitEffect; the bit is clear in every creature def on the disc, so the data does not say what the class is |
 | 2026-12-02 | `001B4100` | `Map_UpdateFog` -> `Map_BuildLights`, 0 -> 2 | rebuilds area->lights[i] from each of the area's light definitions (ltd[i]) with Light_BuildModelLights; the light-definition script commands call it after an edit, and game_main for both areas; nothing in it is fog |
 | 2026-12-02 | `001B40B0` | `Map_ApplyFogScale` -> `Map_ApplyCullFar`, 2 -> 2 | passes the area's MapSys.cull_far to Gfx_SetCullFar (the distance beyond which the GsPkt sphere test rejects a model), as Map_Draw does, and does nothing else |
+| 2026-12-02 | `00144A00` | `EnemyCmd_HoldItem` -> `EnemyCmd_RunGiveItem`, 3 -> 3 | script command: steps the player's give (Player_StepGiveItem) and, when none is running, starts one (Player_StartGiveItem) with item arg 0 and count arg 1 in front of, above and beside the actor by args 3-5; result arg 2 is 0 while it runs, 1 when it is done or could not start |
+| 2026-12-02 | `00144BE0` | `EnemyCmd_PlaceItem` -> `EnemyCmd_RunReceiveItem`, 3 -> 3 | script command: steps the player's receive (Player_StepReceiveItem) and, when none is running, starts one (Player_StartReceiveItem) with item arg 0 in front of, above and beside the actor by args 2-4; result arg 1 is 0 while it runs, 1 when it is done or could not start |
+| 2026-12-02 | `0019A790` | `Hud_IsWorldActive` -> `Hud_IsWorldActive`, 1 -> 2 | returns hud_world_active, which Hud_Update sets while the HUD menu idles (event 0x16) and clears whenever it switches to another menu (pausing the sound channels); after Hud_Reset, whether the HUD menu 0x12 is current; game_main updates and draws the world only while it is set, and Game_IsPaused is its negation |
 
 ## Functions
 
@@ -1467,9 +1470,9 @@ A certainty change without a rename is logged the same way.
 | `001444F0` | EnemyCmd_ChooseAttack | 2 | picks one of the actor's attacks (Enemy_GetAttacks) whose [unk_34, unk_36) holds the argument, inside the attack's angle cone, off cooldown and passing its chance, lowest priority first, a random one of ties, and returns 0xFF when the map blocks the line to the player |
 | `00144960` | EnemyCmd_SetOneHitKill | 2 | script command: Enemy_SetOneHitKill(1) |
 | `00144970` | EnemyCmd_GetPosition | 2 |  |
-| `00144A00` | EnemyCmd_HoldItem | 3 | when Player_StepGiveItem returns -1 (no give in progress), starts Player_StartGiveItem with item arg 0 (count arg 1) placed in front of, above and beside the actor by args 3-5 with the actor's rotation; result arg 2 is 0 on success |
+| `00144A00` | EnemyCmd_RunGiveItem | 3 | script command: steps the player's give (Player_StepGiveItem) and, when none is running, starts one (Player_StartGiveItem) with item arg 0 and count arg 1 in front of, above and beside the actor by args 3-5; result arg 2 is 0 while it runs, 1 when it is done or could not start |
 | `00144B80` | EnemyCmd_GetItemCount | 3 | writes the held count of item arg 0 (Inventory_GetEntry(arg)->count), capped at 0x80, to result arg 1, as MapCmd_GetItemCount does |
-| `00144BE0` | EnemyCmd_PlaceItem | 3 | when Player_StepReceiveItem returns -1 (no receive in progress), starts Player_StartReceiveItem with item arg 0 placed in front of, above and beside the actor by args 2-4 with the actor's rotation; result arg 1 is 0 on success |
+| `00144BE0` | EnemyCmd_RunReceiveItem | 3 | script command: steps the player's receive (Player_StepReceiveItem) and, when none is running, starts one (Player_StartReceiveItem) with item arg 0 in front of, above and beside the actor by args 2-4; result arg 1 is 0 while it runs, 1 when it is done or could not start |
 | `00144D50` | EnemyCmd_StartDying | 2 | script command: Enemy_SetDying(1), the fade-out that ends in the removal |
 | `00144D60` | EnemyCmd_Remove | 2 | script command: Enemy_SetRemovePending(1) |
 | `00144D70` | EnemyCmd_SetNoActorCollision | 2 | script command: Enemy_SetNoActorCollision |
@@ -2363,7 +2366,7 @@ A certainty change without a rename is logged the same way.
 | `0019A370` | Equip_CalcStatBars | 0 |  |
 | `0019A500` | Player_CalcStats | 0 |  |
 | `0019A6A0` | EquipProc_Pos | 0 |  |
-| `0019A790` | Hud_IsWorldActive | 1 | game_main draws and updates the world only while it returns nonzero (hud_draw_sbss_002021C0 set, or the HUD menu 0x12 current): the reverse of hidden |
+| `0019A790` | Hud_IsWorldActive | 2 | returns hud_world_active, which Hud_Update sets while the HUD menu idles (event 0x16) and clears whenever it switches to another menu (pausing the sound channels); after Hud_Reset, whether the HUD menu 0x12 is current; game_main updates and draws the world only while it is set, and Game_IsPaused is its negation |
 | `0019A7E0` | Hud_Reset | 0 |  |
 | `0019A840` | Hud_ClearPipFades | 2 | zeroes the fade alpha of the 64 attack and 64 magic gauge pips Hud_DrawStatus steps; there is no timer |
 | `0019A8B0` | Hud_DrawMain | 0 |  |

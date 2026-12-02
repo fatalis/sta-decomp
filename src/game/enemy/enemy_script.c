@@ -1564,7 +1564,7 @@ void EnemyCmd_GetPosition(ScriptCmd *cmd) {
     *out_z = v.z;
 }
 
-void EnemyCmd_HoldItem(ScriptCmd *cmd) {
+void EnemyCmd_RunGiveItem(ScriptCmd *cmd) {
     Vec pos;
     Vec dir;
     Vec rot;
@@ -1611,7 +1611,7 @@ void EnemyCmd_GetItemCount(u16 *cmd) {
     *out = count;
 }
 
-void EnemyCmd_PlaceItem(ScriptCmd *cmd) {
+void EnemyCmd_RunReceiveItem(ScriptCmd *cmd) {
     Actor *actor = script_cur_slot->owner;
     u16 item_id = cmd->args[0].v.us;
     u8 *out = Script_GetArgPtr(cmd, 1);
@@ -1949,8 +1949,8 @@ ScriptOpFn enemy_cmd_table[0x64] = { EnemyCmd_ResetVectors, EnemyCmd_Nop, EnemyC
     EnemyCmd_SetTalkable, EnemyCmd_GetAreaSpawnId, EnemyCmd_SetCameraFocus, EnemyCmd_SetUnk1Bit3,
     EnemyCmd_SetInMotion, EnemyCmd_HealPercent, EnemyCmd_SetMotionSet, EnemyCmd_BreakPart,
     EnemyCmd_SetImmovable, EnemyCmd_SetNoObjectCollision, EnemyCmd_BroadcastMessage,
-    EnemyCmd_SetNoActorCollision, EnemyCmd_Remove, EnemyCmd_StartDying, EnemyCmd_PlaceItem,
-    EnemyCmd_GetItemCount, EnemyCmd_HoldItem, EnemyCmd_GetPosition, EnemyCmd_SetOneHitKill,
+    EnemyCmd_SetNoActorCollision, EnemyCmd_Remove, EnemyCmd_StartDying, EnemyCmd_RunReceiveItem,
+    EnemyCmd_GetItemCount, EnemyCmd_RunGiveItem, EnemyCmd_GetPosition, EnemyCmd_SetOneHitKill,
     EnemyCmd_ChooseAttack, EnemyCmd_SetUnk1Bit4, EnemyCmd_StoreHpToFlag, EnemyCmd_ClampHpFromFlag,
     EnemyCmd_SetUnk0Bit2, EnemyCmd_SetNoWallCollision, EnemyCmd_SetAlwaysActive,
     EnemyCmd_SetAirState, EnemyCmd_ReturnToTitle, EnemyCmd_DisableRewards, EnemyCmd_KillWithCause,
