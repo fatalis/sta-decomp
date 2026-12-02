@@ -9,8 +9,8 @@ section type it does not know ("file format not recognized"), so the
 section's type becomes SHT_PROGBITS; it is not allocated, and the linker
 script discards it. No code or data byte changes.
 
-Literals: retail's linker script has ALIGNALL(0x8) before .rodata (docs/ROADMAP.md,
-"the linker script aligns every object to 8"), so an object CodeWarrior aligned
+Literals: retail's linker script has ALIGNALL(0x8) before .rodata (docs/MATCHING.md),
+so an object CodeWarrior aligned
 to 4 lies at 8. ld 2.10 has no such directive: a .rodata section that holds only
 a compiler-local object (@123) becomes 8-aligned here.
 

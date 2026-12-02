@@ -59,7 +59,7 @@ ROM_END = 0x00201E80
 # Where the game starts in each section: everything before is library code
 # and data (crt0, the SDK, libc/libm/libgcc), everything from here on is the
 # game's. Library and game code never reference each other's data across
-# these lines (see docs/ROADMAP.md).
+# these lines (see docs/BUILD.md).
 #   .text    0x128210  first CodeWarrior function (sq/lq saves), after
 #                      __swsetup and its nop fill
 #   .data    0x1F1AF0  after libc's malloc lock variables
