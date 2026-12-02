@@ -313,7 +313,8 @@ typedef struct MapObjArea {
     struct ScriptMgr **script;
     Vec offset;
     s32 unk_20;
-    s32 *file; /* the area's STAM file (Map_AllocAreaBuf); res and the script are made from it */
+    MemPoolBlock *
+            file; /* the area's STAM file (Map_AllocAreaBuf); res and the script are made from it */
     s32 par_offset;
     s32 obj_offset;
     s32 chr_offset;
