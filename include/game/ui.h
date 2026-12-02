@@ -640,7 +640,7 @@ extern Qword ui_anim_data_001F25D0[0x1];
 extern f32 option_lerp_bss_004A10B0[0x4];
 extern u16 item_menu_draw_bss_004A32A0[];
 
-extern Mtx2 db_item_proc_draw_info_data_001F2F60 __attribute__((aligned(16)));
+extern Mtx2 db_item_proc_draw_info_data_001F2F60;
 
 extern UiElem item_menu_proc_draw_info_bss_004A3250;
 #endif
