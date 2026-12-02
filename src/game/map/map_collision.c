@@ -105,6 +105,7 @@ MapPart *MapObj_FindCollider(MapObjArea *area, CollHit *hit) {
     Mdl_GetSectionPtrs(res, &sections);
     idx = hit->part;
     if (idx != -1) {
+        /* the index is added first: &area->parts[idx] swaps the addu operands */
         part = (MapPart *)((u8 *)(idx * sizeof(MapPart)) + (s32)area->parts);
         counts = (u16 *)(base + sections.hitgs[part->coll_mesh].hitg_offset);
         if (counts == hit->group_counts) {
@@ -304,7 +305,7 @@ s32 MapColl_RayCast(
     if (inst->res == NULL || (res = *inst->res) == NULL) {
         return 0;
     }
-    meshes = (CollMeshOffsets *)((u32)res + 0x40 + res->mesh_count * 16 + res->motion_count * 8 +
+    meshes = (CollMeshOffsets *)((u32)res->meshes + res->mesh_count * 16 + res->motion_count * 8 +
                                  res->track_count * 4);
     data = (s32)res->file->addr;
     frame = Mdl_GetFrameData(state->model);
@@ -393,7 +394,7 @@ s32 MapColl_CapsuleCast(
     if (inst->res == NULL || (res = *inst->res) == NULL) {
         return 0;
     }
-    meshes = (CollMeshOffsets *)((u32)res + 0x40 + res->mesh_count * 16 + res->motion_count * 8 +
+    meshes = (CollMeshOffsets *)((u32)res->meshes + res->mesh_count * 16 + res->motion_count * 8 +
                                  res->track_count * 4);
     data = res->file->addr;
     frame = Mdl_GetFrameData(model);
@@ -467,10 +468,10 @@ s32 MapColl_SphereCast(
     if (state->model == NULL || (inst = *state->model) == NULL) {
         return 0;
     }
-    if (inst->res == NULL || (res = (MdlRes *)*inst->res) == NULL) {
+    if (inst->res == NULL || (res = *inst->res) == NULL) {
         return 0;
     }
-    meshes = (CollMeshOffsets *)((u32)res + 0x40 + res->mesh_count * 16 + res->motion_count * 8 +
+    meshes = (CollMeshOffsets *)((u32)res->meshes + res->mesh_count * 16 + res->motion_count * 8 +
                                  res->track_count * 4);
     data = res->file->addr;
     frame = Mdl_GetFrameData(state->model);
@@ -525,7 +526,7 @@ s32 MapColl_RayCastAll(MapObjArea *area, CollHit *out, CollSegment *ray, u8 mask
     }
     part = area->parts;
     state = area->part_states;
-    meshes = (CollMeshOffsets *)((u32)res + 0x40 + res->mesh_count * 16 + res->motion_count * 8 +
+    meshes = (CollMeshOffsets *)((u32)res->meshes + res->mesh_count * 16 + res->motion_count * 8 +
                                  res->track_count * 4);
     data = (s32)res->file->addr;
     frame = Mdl_GetFrameData(state->model);

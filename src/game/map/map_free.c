@@ -175,16 +175,16 @@ void Map_SpawnSfx(MapObjArea *area) {
 }
 
 void Map_SpawnItems(MapObjArea *area, MapObjArea **handle) {
-    f32 offset[4];
-    f32 pos[4];
-    f32 rot[4];
+    Vec offset;
+    Vec pos;
+    Vec rot;
     u32 i;
     MapItemState *state;
     MapItem *item;
     s32 item_id;
     s16 thrown_id;
 
-    sceVu0CopyVector(offset, &area->offset);
+    sceVu0CopyVector(&offset, &area->offset);
     for (i = 0; i < area->ite_count; i++) {
         item = &area->items[i];
         state = &area->item_states[i];
@@ -192,19 +192,18 @@ void Map_SpawnItems(MapObjArea *area, MapObjArea **handle) {
         if ((!item->b0 || Save_GetNewGamePlus() != 0) && MapState_TestBit(area->id, i) == 0 &&
                 Inventory_CountItem((s16)item_id, 0) != 0) {
             state->frame = Frame_IncCounter();
-            state->object = ItemObj_SpawnFromSource(handle, item, i, (Vec *)offset);
+            state->object = ItemObj_SpawnFromSource(handle, item, i, &offset);
         }
     }
     for (i = 0; i < 0x10; i++) {
-        thrown_id = MapState_GetObjectPos(area->id, i, pos, rot);
+        thrown_id = MapState_GetObjectPos(area->id, i, &pos, &rot);
         if (thrown_id > 0 && Inventory_CountItem((s16)thrown_id, 0) != 0) {
-            ItemObj_SpawnThrown(handle, thrown_id, (Vec *)pos, (Vec *)rot, (Vec *)offset);
+            ItemObj_SpawnThrown(handle, thrown_id, &pos, &rot, &offset);
         }
     }
 }
 
-void Map_InitObjects(MapObjArea *area_in) {
-    MapObjArea *area = (MapObjArea *)area_in;
+void Map_InitObjects(MapObjArea *area) {
     u32 i;
 
     area->spawned[0] = 0;
