@@ -243,8 +243,8 @@ void Title_DrawLogo(MenuEvent *ev) {
     UiSpriteGroup *groups;
     f32 fade;
 
-    list = MenuLayout_Get(3)->lists[2];
-    groups = MenuLayout_GetGroups(3);
+    list = MenuLayout_Get(LAYOUT_TITLE)->lists[2];
+    groups = MenuLayout_GetGroups(LAYOUT_TITLE);
     {
         Vec rect = title_logo_rect;
         Vec uv = { 0 };

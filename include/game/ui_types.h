@@ -75,6 +75,19 @@ typedef enum MenuId {
     MENU_REQ_REPAIR = 0x81 /* request only: the shop on its repair page */
 } MenuId;
 
+/* menu_layouts (MenuLayout_Get, MenuLayout_GetGroups): a menu's sprites and lists, each loaded from
+   "<name>.mnu" with its textures in "<name>.tdc" (file_hash.h). */
+typedef enum MenuLayoutId {
+    LAYOUT_RES = 0, /* in game: shared by most menus */
+    LAYOUT_FRONTEND = 1, /* the HUD */
+    LAYOUT_MAIN = 2, /* the item menu, databook and shop lists */
+    LAYOUT_TITLE = 3, /* the title, press start and option backgrounds */
+    LAYOUT_SAVELOAD = 4,
+    LAYOUT_OPTION = 5,
+    LAYOUT_SHOP = 6,
+    LAYOUT_COUNT = 7
+} MenuLayoutId;
+
 /* A slot of ui_anims (24): the animated list a menu draws with UiAnim_Set / SetTarget / Get. The
    shop and the equipment menu index slots by their page and equipment slot. */
 typedef enum UiAnimSlot {

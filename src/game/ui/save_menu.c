@@ -33,8 +33,8 @@ void SaveMenu_DrawSlotList(MenuEvent *ev) {
     s32 pos;
     s32 slot;
 
-    list = MenuLayout_Get(4)->lists[1];
-    groups = MenuLayout_GetGroups(4);
+    list = MenuLayout_Get(LAYOUT_SAVELOAD)->lists[1];
+    groups = MenuLayout_GetGroups(LAYOUT_SAVELOAD);
     Menu_ShowSwingLists(8);
     Ui_FlushSprites();
     if (ev->event == MENU_EV_IDLE) {
@@ -232,7 +232,7 @@ void SaveMenu_LerpSlotRow(f32 *out_x, f32 *out_y, u8 *out_rgba, f32 pos) {
     f32 cb;
 
     row = (s32)pos;
-    list = MenuLayout_Get(4)->lists[1];
+    list = MenuLayout_Get(LAYOUT_SAVELOAD)->lists[1];
     row_a = list->elems[row % list->count];
     row_b = list->elems[(row + 1) % list->count];
     frac = pos - (f32)row;
@@ -580,8 +580,8 @@ void SaveMenu_DrawCardSelect(MenuEvent *ev) {
     UiList *list;
     UiSpriteGroup *groups;
 
-    list = *(UiList **)MenuLayout_Get(4);
-    groups = MenuLayout_GetGroups(4);
+    list = *(UiList **)MenuLayout_Get(LAYOUT_SAVELOAD);
+    groups = MenuLayout_GetGroups(LAYOUT_SAVELOAD);
     if (ev->menu == MENU_SAVE_CARD) {
         save_card_menu.alpha += 16.0f;
     } else {
@@ -663,7 +663,7 @@ static void SaveMenu_DrawPort(UiSpriteDraw *spr, s32 port, u32 kind) {
 
         break;
     case 0x226:
-        sprite = MenuLayout_GetGroups(0)[21].sprites;
+        sprite = MenuLayout_GetGroups(LAYOUT_RES)[21].sprites;
         px = &xform.x;
         py = &xform.y;
         color.w = 0x30808080;

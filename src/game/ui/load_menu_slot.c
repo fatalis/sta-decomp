@@ -44,8 +44,8 @@ void LoadMenu_DrawSlotList(MenuEvent *ev) {
     u32 unused;
 
     rows = load_slot_rows_init;
-    list = MenuLayout_Get(4)->lists[1];
-    groups = MenuLayout_GetGroups(4);
+    list = MenuLayout_Get(LAYOUT_SAVELOAD)->lists[1];
+    groups = MenuLayout_GetGroups(LAYOUT_SAVELOAD);
     Menu_ShowSwingLists(8);
     Ui_FlushSprites();
     if (ev->event == MENU_EV_IDLE) {
@@ -223,7 +223,7 @@ static void LoadMenu_LerpSlotRow(f32 *out_x, f32 *out_y, u8 *out_rgba, f32 pos) 
     f32 inv;
 
     row = pos;
-    list = MenuLayout_Get(4)->lists[1];
+    list = MenuLayout_Get(LAYOUT_SAVELOAD)->lists[1];
     row_a = list->elems[row % list->count];
     row_b = list->elems[(row + 1) % list->count];
     frac = pos - row;

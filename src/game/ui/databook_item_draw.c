@@ -138,8 +138,8 @@ void DbItem_DrawRing(s32 item, f32 angle) {
     Vec2 pos;
     f32 dist, rot, dir, dx, dy;
 
-    list = MenuLayout_Get(2)->lists[8];
-    groups = MenuLayout_GetGroups(2);
+    list = MenuLayout_Get(LAYOUT_MAIN)->lists[8];
+    groups = MenuLayout_GetGroups(LAYOUT_MAIN);
     Text_DrawGlyphs(0);
     for (i = 0; i < list->count; i++) {
         elem = list->elems[i];
@@ -200,7 +200,7 @@ static void DbItemProc_DrawInfo(UiSpriteDraw *spr, s32 pane, u32 mode, s32 arg) 
     }
 
     if (mode == 500) {
-        sprite = &MenuLayout_GetGroups(0)[10].sprites[19];
+        sprite = &MenuLayout_GetGroups(LAYOUT_RES)[10].sprites[19];
         color.w = 0x30808080;
         xform.x = spr->left;
         xform.y = spr->top;
@@ -215,14 +215,14 @@ static void DbItemProc_DrawInfo(UiSpriteDraw *spr, s32 pane, u32 mode, s32 arg) 
 
     switch (mode) {
     case 0x12C:
-        sprite = &MenuLayout_GetGroups(0)[10].sprites[pane + 15];
+        sprite = &MenuLayout_GetGroups(LAYOUT_RES)[10].sprites[pane + 15];
         color.w = 0x30808080;
         xform.x = spr->left;
         xform.y = spr->top;
         Ui_DrawSprite(sprite->tex, sprite->rect, sprite->uv.v, &color, &xform, mode);
         break;
     case 0x12D:
-        sprite = &MenuLayout_GetGroups(0)[11].sprites[pane + 15];
+        sprite = &MenuLayout_GetGroups(LAYOUT_RES)[11].sprites[pane + 15];
         color.w = 0x30808080;
         xform.m[0] = 1.1f;
         xform.m[3] = 1.0f;

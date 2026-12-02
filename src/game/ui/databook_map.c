@@ -150,8 +150,8 @@ static void DbMap_DrawRing(s32 area, f32 angle) {
     Vec2 pos;
     f32 dist, rot, dir, dx, dy;
 
-    list = MenuLayout_Get(2)->lists[7];
-    groups = MenuLayout_GetGroups(2);
+    list = MenuLayout_Get(LAYOUT_MAIN)->lists[7];
+    groups = MenuLayout_GetGroups(LAYOUT_MAIN);
     Text_DrawGlyphs(0);
     for (i = 0; i < list->count; i++) {
         elem = list->elems[i];
@@ -233,7 +233,7 @@ static void DbMapProc_DrawInfo(UiSpriteDraw *spr, s32 elem_id, u32 mode) {
         }
 
         if (mode == 500) {
-            sprite = &MenuLayout_GetGroups(0)[10].sprites[19];
+            sprite = &MenuLayout_GetGroups(LAYOUT_RES)[10].sprites[19];
             color.w = 0x30808080;
             xform.x = spr->left;
             xform.y = spr->top;

@@ -21,4 +21,14 @@
 #define FILE_PLAYER_TEX 0x0374169A /* the player's textures (Player_InitActor) */
 #define FILE_STAFF_ROLL 0xC6EE908E /* the staff roll (Ending_PlayStaffRoll) */
 
+/* The menu layouts (Menu_LoadLayout), one per .tdc above: "<name>.mnu". Every one of the seven
+   names matches, which also confirms the .tdc names. */
+#define FILE_RES_MNU 0x13BCC6E4 /* "res.mnu" */
+#define FILE_FRONTEND_MNU 0xF733968B /* "frontend.mnu" */
+#define FILE_MAIN_MNU 0x0EBDF3D7 /* "main.mnu" */
+#define FILE_TITLE_MNU 0x45E9E286 /* "title.mnu" */
+#define FILE_SAVELOAD_MNU 0x0178F67D /* "saveload.mnu" */
+#define FILE_OPTION_MNU 0x9D2D9756 /* "option.mnu" */
+#define FILE_SHOP_MNU 0x90BD8B46 /* "shop.mnu" */
+
 #endif

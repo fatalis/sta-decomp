@@ -41,8 +41,8 @@ void Ui_DrawScrollFrameEx(s32 shown, s32 show_arrows, s32 first, s32 last, s32 r
     f32 target;
     f32 step;
 
-    list = MenuLayout_Get(5)->lists[4];
-    groups = MenuLayout_GetGroups(5);
+    list = MenuLayout_Get(LAYOUT_OPTION)->lists[4];
+    groups = MenuLayout_GetGroups(LAYOUT_OPTION);
     if (shown) {
         target = 1.0f;
     } else {
@@ -88,8 +88,8 @@ void Ui_DrawScrollFrame(s32 shown, s32 first, s32 last, s32 row) {
     f32 target;
     f32 step;
 
-    list = MenuLayout_Get(5)->lists[4];
-    groups = MenuLayout_GetGroups(5);
+    list = MenuLayout_Get(LAYOUT_OPTION)->lists[4];
+    groups = MenuLayout_GetGroups(LAYOUT_OPTION);
     if (shown) {
         target = 1.0f;
     } else {
@@ -551,13 +551,13 @@ static void UiProc_DrawIcon(UiSpriteDraw *s, s32 unused, u32 mode, s32 show_arro
     col.c.a = ui_arrow_alpha;
     switch (mode) {
     case 200:
-        sprite = &MenuLayout_GetGroups(0)[17].sprites[1];
+        sprite = &MenuLayout_GetGroups(LAYOUT_RES)[17].sprites[1];
         m.x = s->left;
         m.y = s->top + ui_arrow_swing.dx_neg;
         Ui_DrawSprite(sprite->tex, sprite->rect, sprite->uv.v, &col, &m, 1);
         break;
     case 201:
-        sprite = MenuLayout_GetGroups(0)[17].sprites;
+        sprite = MenuLayout_GetGroups(LAYOUT_RES)[17].sprites;
         m.x = s->left;
         m.y = s->top + ui_arrow_swing.dx;
         Ui_DrawSprite(sprite->tex, sprite->rect, sprite->uv.v, &col, &m, 1);
@@ -574,7 +574,7 @@ static void Ui_DrawScrollBar(f32 *track, s32 first, s32 last, s32 row) {
     UiSpriteGroup *groups;
     Texture *tex;
 
-    groups = MenuLayout_GetGroups(0);
+    groups = MenuLayout_GetGroups(LAYOUT_RES);
     col.w = 0x80404040;
     per_row = 1.0f / (f32)(last - (first - 1));
     track_h = track[3] - track[1];
@@ -740,7 +740,7 @@ static void UiProc_DrawText(UiSpriteDraw *s, s32 id, u32 mode, UiAnimEntry *entr
             return;
         }
 
-        sprite = MenuLayout_GetGroups(0)[24].sprites;
+        sprite = MenuLayout_GetGroups(LAYOUT_RES)[24].sprites;
         m.x = s->left;
         m.y = s->top - 4.0f;
         s->color.b[0] = 0x50;
@@ -755,7 +755,7 @@ static void UiProc_DrawText(UiSpriteDraw *s, s32 id, u32 mode, UiAnimEntry *entr
     switch (mode) {
     case 200:
         if (entry->key == ui_marked_key_a || entry->key == ui_marked_key_b) {
-            sprite = MenuLayout_GetGroups(0)[19].sprites;
+            sprite = MenuLayout_GetGroups(LAYOUT_RES)[19].sprites;
             m.x = s->left;
             m.y = s->top;
             Ui_DrawSprite(sprite->tex, sprite->rect, sprite->uv.v, &s->color, &m, mode);

@@ -22,8 +22,8 @@ void GameOver_DrawFrame(MenuEvent *ev) {
     UiList *list;
     UiSpriteGroup *groups;
 
-    list = MenuLayout_Get(0)->lists[13];
-    groups = MenuLayout_GetGroups(0);
+    list = MenuLayout_Get(LAYOUT_RES)->lists[13];
+    groups = MenuLayout_GetGroups(LAYOUT_RES);
     if (ev->event != MENU_EV_LEAVING && ev->event != MENU_EV_LEFT && ev->event != MENU_EV_SWITCH) {
         switch (game_over_state) {
         case 0:

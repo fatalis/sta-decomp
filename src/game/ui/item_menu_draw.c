@@ -117,8 +117,8 @@ static void ItemMenu_DrawSoulPot(MenuEvent *ev, f32 x) {
     PlayerData *player;
     UiSpriteGroup *gauge_groups;
 
-    gauge_list = MenuLayout_Get(2)->lists[1];
-    gauge_groups = MenuLayout_GetGroups(2);
+    gauge_list = MenuLayout_Get(LAYOUT_MAIN)->lists[1];
+    gauge_groups = MenuLayout_GetGroups(LAYOUT_MAIN);
     Text_DrawGlyphs(0);
     for (i = 0; i < gauge_list->count; i++) {
         gauge_elem = gauge_list->elems[i];
@@ -127,8 +127,8 @@ static void ItemMenu_DrawSoulPot(MenuEvent *ev, f32 x) {
                 ItemMenuProc_DrawSoulPot, (s32)(0));
     }
 
-    value_list = MenuLayout_Get(0)->lists[11];
-    value_groups = MenuLayout_GetGroups(0);
+    value_list = MenuLayout_Get(LAYOUT_RES)->lists[11];
+    value_groups = MenuLayout_GetGroups(LAYOUT_RES);
     player = PlayerData_Get();
     Text_DrawGlyphs(0);
     for (i = 0; i < value_list->count; i++) {
@@ -173,8 +173,8 @@ static void ItemMenu_DrawRing(f32 angle, s32 item) {
     Vec2 pos;
     f32 dist, rot, dir, dx, dy;
 
-    list = MenuLayout_Get(2)->lists[0];
-    groups = MenuLayout_GetGroups(2);
+    list = MenuLayout_Get(LAYOUT_MAIN)->lists[0];
+    groups = MenuLayout_GetGroups(LAYOUT_MAIN);
     Text_DrawGlyphs(0);
     for (i = 0; i < list->count; i++) {
         elem = list->elems[i];
@@ -263,7 +263,7 @@ static void ItemMenuProc_DrawInfo(UiSpriteDraw *spr, s32 elem_id, u32 mode, s32 
 
         break;
     case 500:
-        sprite = &MenuLayout_GetGroups(0)[10].sprites[17];
+        sprite = &MenuLayout_GetGroups(LAYOUT_RES)[10].sprites[17];
         xform.x = spr->left;
         xform.y = spr->top;
         Ui_DrawSprite(sprite->tex, sprite->rect, sprite->uv.v, &spr->color, &xform, 0);

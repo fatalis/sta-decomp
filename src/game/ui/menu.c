@@ -46,7 +46,7 @@ s32 menu_bss_004A0AE0[0x4];
 /* the option image of each memory card port */
 SaveOptions card_options[2];
 u8 menu_bss_004A08D0[0x30]; /* unreferenced */
-MenuLayout menu_layouts[7];
+MenuLayout menu_layouts[LAYOUT_COUNT];
 s32 menu_state_buf[0x1f08];
 s32 menu_state_buf_small[0x40];
 s32 menu_stack[0x8];
@@ -100,11 +100,11 @@ void Menu_FreeSystemRes(void) {
     UiSpriteGroup *group;
 
     i = 0;
-    if (i < menu_layouts[3].list_count) {
+    if (i < menu_layouts[LAYOUT_TITLE].list_count) {
         lists = menu_layouts->lists;
-        groups = menu_layouts[3].groups;
+        groups = menu_layouts[LAYOUT_TITLE].groups;
         do {
-            list = ((MenuLayout *)lists)[3].lists[0];
+            list = ((MenuLayout *)lists)[LAYOUT_TITLE].lists[0];
             if (list != NULL) {
                 for (j = 0; j < list->count; j++) {
                     group = &groups[list->elems[j].group];
@@ -118,10 +118,10 @@ void Menu_FreeSystemRes(void) {
 
             i++;
             lists++;
-        } while (i < menu_layouts[3].list_count);
+        } while (i < menu_layouts[LAYOUT_TITLE].list_count);
     }
 
-    Pool_Free(menu_res_pool, menu_layouts[3].tex_file);
+    Pool_Free(menu_res_pool, menu_layouts[LAYOUT_TITLE].tex_file);
 }
 
 void Menu_LoadSystemRes(void) {
@@ -135,18 +135,18 @@ void Menu_LoadSystemRes(void) {
     tex_size = 0;
     Arc_LoadFile(FILE_TITLE_TDC, menu_res_pool, &tex_file, &tex_size);
     i = 0;
-    if (i < menu_layouts[3].list_count) {
+    if (i < menu_layouts[LAYOUT_TITLE].list_count) {
         lists = menu_layouts->lists;
-        groups = menu_layouts[3].groups;
+        groups = menu_layouts[LAYOUT_TITLE].groups;
         do {
-            MenuLayout_BindTextures(((MenuLayout *)lists)[3].lists[0], groups, tex_file);
+            MenuLayout_BindTextures(((MenuLayout *)lists)[LAYOUT_TITLE].lists[0], groups, tex_file);
             i++;
             lists++;
-        } while (i < menu_layouts[3].list_count);
+        } while (i < menu_layouts[LAYOUT_TITLE].list_count);
     }
 
-    menu_layouts[3].tex_file = tex_file;
-    menu_layouts[3].tex_size = tex_size;
+    menu_layouts[LAYOUT_TITLE].tex_file = tex_file;
+    menu_layouts[LAYOUT_TITLE].tex_size = tex_size;
 }
 
 void Menu_FreeTitleRes(void) {
@@ -160,11 +160,11 @@ void Menu_FreeTitleRes(void) {
         UiSpriteGroup *group;
 
         i = 0;
-        if (i < menu_layouts[2].list_count) {
+        if (i < menu_layouts[LAYOUT_MAIN].list_count) {
             lists = menu_layouts->lists;
-            groups = menu_layouts[2].groups;
+            groups = menu_layouts[LAYOUT_MAIN].groups;
             do {
-                list = ((MenuLayout *)lists)[2].lists[0];
+                list = ((MenuLayout *)lists)[LAYOUT_MAIN].lists[0];
                 if (list != NULL) {
                     for (j = 0; j < list->count; j++) {
                         group = &groups[list->elems[j].group];
@@ -178,10 +178,10 @@ void Menu_FreeTitleRes(void) {
 
                 i++;
                 lists++;
-            } while (i < menu_layouts[2].list_count);
+            } while (i < menu_layouts[LAYOUT_MAIN].list_count);
         }
 
-        Pool_Free(menu_res_pool, menu_layouts[2].tex_file);
+        Pool_Free(menu_res_pool, menu_layouts[LAYOUT_MAIN].tex_file);
     }
     {
         UiList **lists;
@@ -193,11 +193,11 @@ void Menu_FreeTitleRes(void) {
         UiSpriteGroup *group;
 
         i = 0;
-        if (i < menu_layouts[1].list_count) {
+        if (i < menu_layouts[LAYOUT_FRONTEND].list_count) {
             lists = menu_layouts->lists;
-            groups = menu_layouts[1].groups;
+            groups = menu_layouts[LAYOUT_FRONTEND].groups;
             do {
-                list = ((MenuLayout *)lists)[1].lists[0];
+                list = ((MenuLayout *)lists)[LAYOUT_FRONTEND].lists[0];
                 if (list != NULL) {
                     for (j = 0; j < list->count; j++) {
                         group = &groups[list->elems[j].group];
@@ -211,10 +211,10 @@ void Menu_FreeTitleRes(void) {
 
                 i++;
                 lists++;
-            } while (i < menu_layouts[1].list_count);
+            } while (i < menu_layouts[LAYOUT_FRONTEND].list_count);
         }
 
-        Pool_Free(menu_res_pool, menu_layouts[1].tex_file);
+        Pool_Free(menu_res_pool, menu_layouts[LAYOUT_FRONTEND].tex_file);
     }
     {
         UiList **lists;
@@ -226,11 +226,11 @@ void Menu_FreeTitleRes(void) {
         UiSpriteGroup *group;
 
         i = 0;
-        if (i < menu_layouts[6].list_count) {
+        if (i < menu_layouts[LAYOUT_SHOP].list_count) {
             lists = menu_layouts->lists;
-            groups = menu_layouts[6].groups;
+            groups = menu_layouts[LAYOUT_SHOP].groups;
             do {
-                list = ((MenuLayout *)lists)[6].lists[0];
+                list = ((MenuLayout *)lists)[LAYOUT_SHOP].lists[0];
                 if (list != NULL) {
                     for (j = 0; j < list->count; j++) {
                         group = &groups[list->elems[j].group];
@@ -244,10 +244,10 @@ void Menu_FreeTitleRes(void) {
 
                 i++;
                 lists++;
-            } while (i < menu_layouts[6].list_count);
+            } while (i < menu_layouts[LAYOUT_SHOP].list_count);
         }
 
-        Pool_Free(menu_res_pool, menu_layouts[6].tex_file);
+        Pool_Free(menu_res_pool, menu_layouts[LAYOUT_SHOP].tex_file);
     }
 }
 
@@ -266,50 +266,53 @@ void Menu_LoadTitleRes(void) {
     tex_size_2 = 0;
     Arc_LoadFile(FILE_MAIN_TDC, menu_res_pool, &tex_file_2, &tex_size_2);
     i = 0;
-    if (i < menu_layouts[2].list_count) {
+    if (i < menu_layouts[LAYOUT_MAIN].list_count) {
         lists = menu_layouts->lists;
-        groups = menu_layouts[2].groups;
+        groups = menu_layouts[LAYOUT_MAIN].groups;
         do {
-            MenuLayout_BindTextures(((MenuLayout *)lists)[2].lists[0], groups, tex_file_2);
+            MenuLayout_BindTextures(
+                    ((MenuLayout *)lists)[LAYOUT_MAIN].lists[0], groups, tex_file_2);
             i++;
             lists++;
-        } while (i < menu_layouts[2].list_count);
+        } while (i < menu_layouts[LAYOUT_MAIN].list_count);
     }
 
-    menu_layouts[2].tex_file = tex_file_2;
-    menu_layouts[2].tex_size = tex_size_2;
+    menu_layouts[LAYOUT_MAIN].tex_file = tex_file_2;
+    menu_layouts[LAYOUT_MAIN].tex_size = tex_size_2;
     tex_file_1 = 0;
     tex_size_1 = 0;
     Arc_LoadFile(FILE_FRONTEND_TDC, menu_res_pool, &tex_file_1, &tex_size_1);
     i = 0;
-    if (i < menu_layouts[1].list_count) {
+    if (i < menu_layouts[LAYOUT_FRONTEND].list_count) {
         lists = menu_layouts->lists;
-        groups = menu_layouts[1].groups;
+        groups = menu_layouts[LAYOUT_FRONTEND].groups;
         do {
-            MenuLayout_BindTextures(((MenuLayout *)lists)[1].lists[0], groups, tex_file_1);
+            MenuLayout_BindTextures(
+                    ((MenuLayout *)lists)[LAYOUT_FRONTEND].lists[0], groups, tex_file_1);
             i++;
             lists++;
-        } while (i < menu_layouts[1].list_count);
+        } while (i < menu_layouts[LAYOUT_FRONTEND].list_count);
     }
 
-    menu_layouts[1].tex_file = tex_file_1;
-    menu_layouts[1].tex_size = tex_size_1;
+    menu_layouts[LAYOUT_FRONTEND].tex_file = tex_file_1;
+    menu_layouts[LAYOUT_FRONTEND].tex_size = tex_size_1;
     tex_file_6 = 0;
     tex_size_6 = 0;
     Arc_LoadFile(FILE_SHOP_TDC, menu_res_pool, &tex_file_6, &tex_size_6);
     i = 0;
-    if (i < menu_layouts[6].list_count) {
+    if (i < menu_layouts[LAYOUT_SHOP].list_count) {
         lists = menu_layouts->lists;
-        groups = menu_layouts[6].groups;
+        groups = menu_layouts[LAYOUT_SHOP].groups;
         do {
-            MenuLayout_BindTextures(((MenuLayout *)lists)[6].lists[0], groups, tex_file_6);
+            MenuLayout_BindTextures(
+                    ((MenuLayout *)lists)[LAYOUT_SHOP].lists[0], groups, tex_file_6);
             i++;
             lists++;
-        } while (i < menu_layouts[6].list_count);
+        } while (i < menu_layouts[LAYOUT_SHOP].list_count);
     }
 
-    menu_layouts[6].tex_file = tex_file_6;
-    menu_layouts[6].tex_size = tex_size_6;
+    menu_layouts[LAYOUT_SHOP].tex_file = tex_file_6;
+    menu_layouts[LAYOUT_SHOP].tex_size = tex_size_6;
 }
 
 static inline u8 *MenuLayout_LinkList(MenuLayout *layout, u32 j, u8 *p) {
@@ -367,61 +370,63 @@ void Menu_LoadGameRes(MemPool *pool) {
     u32 j;
 
     menu_res_pool = pool;
-    Menu_LoadLayout(&menu_layouts[0], 0x13BCC6E4);
+    Menu_LoadLayout(&menu_layouts[LAYOUT_RES], FILE_RES_MNU);
     tex_file_0 = 0;
     tex_size_0 = 0;
     Arc_LoadFile(FILE_RES_TDC, menu_res_pool, &tex_file_0, &tex_size_0);
     i = 0;
-    if (i < menu_layouts[0].list_count) {
+    if (i < menu_layouts[LAYOUT_RES].list_count) {
         lists = menu_layouts->lists;
         do {
-            MenuLayout_BindTextures(
-                    ((MenuLayout *)lists)[0].lists[0], menu_layouts[0].groups, tex_file_0);
+            MenuLayout_BindTextures(((MenuLayout *)lists)[LAYOUT_RES].lists[0],
+                    menu_layouts[LAYOUT_RES].groups, tex_file_0);
             i++;
             lists++;
-        } while (i < menu_layouts[0].list_count);
+        } while (i < menu_layouts[LAYOUT_RES].list_count);
     }
 
-    menu_layouts[0].tex_file = tex_file_0;
-    menu_layouts[0].tex_size = tex_size_0;
-    Menu_LoadLayout(&menu_layouts[5], 0x9D2D9756);
+    menu_layouts[LAYOUT_RES].tex_file = tex_file_0;
+    menu_layouts[LAYOUT_RES].tex_size = tex_size_0;
+    Menu_LoadLayout(&menu_layouts[LAYOUT_OPTION], FILE_OPTION_MNU);
     tex_file_5 = 0;
     tex_size_5 = 0;
     Arc_LoadFile(FILE_OPTION_TDC, menu_res_pool, &tex_file_5, &tex_size_5);
     j = 0;
-    if (j < menu_layouts[5].list_count) {
+    if (j < menu_layouts[LAYOUT_OPTION].list_count) {
         lists2 = menu_layouts->lists;
-        groups = menu_layouts[5].groups;
+        groups = menu_layouts[LAYOUT_OPTION].groups;
         do {
-            MenuLayout_BindTextures(((MenuLayout *)lists2)[5].lists[0], groups, tex_file_5);
+            MenuLayout_BindTextures(
+                    ((MenuLayout *)lists2)[LAYOUT_OPTION].lists[0], groups, tex_file_5);
             j++;
             lists2++;
-        } while (j < menu_layouts[5].list_count);
+        } while (j < menu_layouts[LAYOUT_OPTION].list_count);
     }
 
-    menu_layouts[5].tex_file = tex_file_5;
-    menu_layouts[5].tex_size = tex_size_5;
-    Menu_LoadLayout(&menu_layouts[4], 0x0178F67D);
+    menu_layouts[LAYOUT_OPTION].tex_file = tex_file_5;
+    menu_layouts[LAYOUT_OPTION].tex_size = tex_size_5;
+    Menu_LoadLayout(&menu_layouts[LAYOUT_SAVELOAD], FILE_SAVELOAD_MNU);
     tex_file_4 = 0;
     tex_size_4 = 0;
     Arc_LoadFile(FILE_SAVELOAD_TDC, menu_res_pool, &tex_file_4, &tex_size_4);
     j = 0;
-    if (j < menu_layouts[4].list_count) {
+    if (j < menu_layouts[LAYOUT_SAVELOAD].list_count) {
         lists2 = menu_layouts->lists;
-        groups = menu_layouts[4].groups;
+        groups = menu_layouts[LAYOUT_SAVELOAD].groups;
         do {
-            MenuLayout_BindTextures(((MenuLayout *)lists2)[4].lists[0], groups, tex_file_4);
+            MenuLayout_BindTextures(
+                    ((MenuLayout *)lists2)[LAYOUT_SAVELOAD].lists[0], groups, tex_file_4);
             j++;
             lists2++;
-        } while (j < menu_layouts[4].list_count);
+        } while (j < menu_layouts[LAYOUT_SAVELOAD].list_count);
     }
 
-    menu_layouts[4].tex_file = tex_file_4;
-    menu_layouts[4].tex_size = tex_size_4;
-    Menu_LoadLayout(&menu_layouts[2], 0x0EBDF3D7);
-    Menu_LoadLayout(&menu_layouts[1], 0xF733968B);
-    Menu_LoadLayout(&menu_layouts[6], 0x90BD8B46);
-    Menu_LoadLayout(&menu_layouts[3], 0x45E9E286);
+    menu_layouts[LAYOUT_SAVELOAD].tex_file = tex_file_4;
+    menu_layouts[LAYOUT_SAVELOAD].tex_size = tex_size_4;
+    Menu_LoadLayout(&menu_layouts[LAYOUT_MAIN], FILE_MAIN_MNU);
+    Menu_LoadLayout(&menu_layouts[LAYOUT_FRONTEND], FILE_FRONTEND_MNU);
+    Menu_LoadLayout(&menu_layouts[LAYOUT_SHOP], FILE_SHOP_MNU);
+    Menu_LoadLayout(&menu_layouts[LAYOUT_TITLE], FILE_TITLE_MNU);
     Ui_SetPool(menu_res_pool);
     Menu_SetPool(menu_res_pool);
     Msg_SetPool(menu_res_pool);

@@ -39,7 +39,7 @@ void DbCharProc_DrawInfo(UiSpriteDraw *spr, s32 pane, u32 mode, s32 arg) {
     }
 
     if (mode == 500) {
-        sprite = &MenuLayout_GetGroups(0)[10].sprites[19];
+        sprite = &MenuLayout_GetGroups(LAYOUT_RES)[10].sprites[19];
         color.w = 0x30808080;
         xform.x = spr->left;
         xform.y = spr->top;
@@ -65,14 +65,14 @@ void DbCharProc_DrawInfo(UiSpriteDraw *spr, s32 pane, u32 mode, s32 arg) {
 
     switch (mode) {
     case 300:
-        sprite = &MenuLayout_GetGroups(0)[10].sprites[pane + 15];
+        sprite = &MenuLayout_GetGroups(LAYOUT_RES)[10].sprites[pane + 15];
         color.w = 0x30808080;
         xform.x = spr->left;
         xform.y = spr->top;
         Ui_DrawSprite(sprite->tex, sprite->rect, sprite->uv.v, &color, &xform, mode);
         break;
     case 301:
-        sprite = &MenuLayout_GetGroups(0)[11].sprites[pane + 15];
+        sprite = &MenuLayout_GetGroups(LAYOUT_RES)[11].sprites[pane + 15];
         color.w = 0x30808080;
         xform.m[0] = 1.1f;
         xform.m[3] = 1.0f;
