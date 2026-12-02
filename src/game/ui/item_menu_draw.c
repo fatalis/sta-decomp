@@ -1,3 +1,4 @@
+#include "game/item_id.h"
 #include "game/item.h"
 #include "game/player.h"
 #include "game/sound.h"
@@ -526,7 +527,7 @@ static void ItemMenu_UpdateList(MenuEvent *ev) {
     } else if (ev->buttons & PAD_CIRCLE) {
         if (item_menu_count > 0) {
             item = item_menu_items[cursor];
-            if (item == 2 || item == 0x50) {
+            if (item == ITEM_SOUL_POT || item == ITEM_SOUL_POT_50) {
                 PlayerData_Get();
                 item_menu.delay = 15.0f;
                 soul_pot_cursor = 0;

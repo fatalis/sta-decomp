@@ -1,3 +1,4 @@
+#include "game/item_id.h"
 #include "game/effect.h"
 #include "game/gfx.h"
 #include "game/item.h"
@@ -513,7 +514,7 @@ static void ItemObj_DrawAll(Obj3D *o, s32 (*filter)(MdlInst **, MdlDrawMode), s3
             mdl = o->mdl;
             res = *(*mdl)->res;
             frame = Mdl_GetFrameData(mdl);
-            if (o->unk_A8.f.b2 && o->item_id == 0x14A) {
+            if (o->unk_A8.f.b2 && o->item_id == ITEM_PLEIADES_RISE) {
                 frame->bones[3].flags.hidden = 1;
                 frame->bones[17].flags.hidden = 1;
             }

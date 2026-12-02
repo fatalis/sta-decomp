@@ -6,11 +6,13 @@
    later ones carry their id. The samurai set (helm, cuirass, gauntlets, greaves) adds
    10% to the stats when worn together (Player_RecalcStats). */
 #define ITEM_CUNES 0x1 /* the money */
+#define ITEM_SOUL_POT 0x2
 #define ITEM_NORMA_DORADO_ASHES 0x3
 #define ITEM_HEALING_POTION 0x4
 #define ITEM_MAGIC_POTION 0x5
 #define ITEM_ANTIDOTE 0x6
 #define ITEM_UNCURSE_STATUE 0x9
+#define ITEM_SOUL_POT_50 0x50
 #define ITEM_ARROWS 0x12
 #define ITEM_BOLTS 0x13
 #define ITEM_AMMO_M1911 0x14
@@ -46,8 +48,11 @@
 #define ITEM_LAMELLAR_GLOVES 0x136
 #define ITEM_METAL_HAND 0x13F
 #define ITEM_STEEL_ARM_FROST 0x148
+#define ITEM_PLEIADES_RISE 0x14A
 #define ITEM_SCARLET_CORD_GAUNTLETS 0x14B
 #define ITEM_BLUE_CORD_GAUNTLETS 0x14C
+#define ITEM_RADIANT_ARM 0x152
+#define ITEM_DISMAL_ARM 0x153
 #define ITEM_KNUCKLE_DUSTER 0x151
 #define ITEM_TACTICAL_GLOVES 0x155
 #define ITEM_ARM_PROTECTOR 0x158
@@ -97,6 +102,20 @@
 #define ITEM_DIRK 0x3E2
 #define ITEM_KINJADOR 0x3E5
 #define ITEM_BARE_HAND 0x3FF /* not in dbitem.txm: the model an empty hand spawns [guess] */
+
+/* Item id ranges (dbitem.txm order). */
+#define ITEM_CONSUMABLE_FIRST 0x3 /* Norma Dorado ashes .. */
+#define ITEM_CONSUMABLE_LAST 0xB /* .. unseal stone */
+#define ITEM_KEY_FIRST 0x1F /* key items: insect fang .. */
+#define ITEM_KEY_LAST 0x31 /* .. cursed stone of hunger; cleared on new game plus */
+#define ITEM_AMMO2_FIRST 0x3D /* derringer ammo .. */
+#define ITEM_AMMO2_LAST 0x45 /* .. M14 ammo */
+#define ITEM_AMMO_INGRAM_M11 0x42
+#define ITEM_AMMO_RPK 0x43
+#define ITEM_HIDE_GLOVES_FIRST 0x12C /* hide, chip and lamellar gloves .. */
+#define ITEM_LAMELLAR_GLOVES_LAST 0x137
+#define ITEM_TACTICAL_GLOVES_FIRST 0x154 /* tactical gloves .. */
+#define ITEM_FLIGHT_GLOVES_LAST 0x157 /* .. flight gloves */
 
 /* ItemDefinition + 0x20 of a weapon (category 2): its type (docs/GAME.md). */
 typedef enum WeaponType {
