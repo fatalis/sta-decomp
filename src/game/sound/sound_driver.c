@@ -6,6 +6,7 @@
 #include "sdk/sifdev.h"
 
 typedef ThreadParam TP;
+#define SND_RPC_PTR ((void *)(sizeof(uptr) == 4 ? (((uptr)snd_rpc_buf & 0x0FFFFFFF) | 0x20000000) : (uptr)snd_rpc_buf))
 typedef char *va_list;
 
 u16 strm_drv_active;
@@ -46,7 +47,7 @@ void SndDrv_RestoreState(void) {
     s32 status, rpc_stat;
     s32 tries;
 
-    dst = (u8 *)(((uptr)snd_rpc_buf & 0x0FFFFFFF) | 0x20000000);
+    dst = (u8 *)SND_RPC_PTR;
     tries = 10000000;
     goto check;
 loop:
@@ -234,7 +235,7 @@ s32 *SndDrv_GetRecvBuffer(void) {
 }
 
 s32 SndDrv_CallWithData(s32 target, s32 blocking, s32 ssize, s32 rsize, s32 cmd, void *src) {
-    u8 *dst = (u8 *)(((uptr)snd_rpc_buf & 0x0FFFFFFF) | 0x20000000);
+    u8 *dst = (u8 *)SND_RPC_PTR;
     s32 tries = 10000000;
     s32 status;
     s32 i;
@@ -296,7 +297,7 @@ out:
         return -1;
     }
 
-    *(s32 *)(((uptr)snd_rpc_buf & 0x0FFFFFFF) | 0x20000000) = arg;
+    *(s32 *)SND_RPC_PTR = arg;
 
     return SndDrv_CallRpc(target, blocking, 4, 4, cmd);
 }
@@ -341,7 +342,7 @@ s32 SndDrv_CallArgs(s32 target, s32 blocking, s32 cmd, ...) {
     s32 status;
     va_list ap;
 
-    args = (s32 *)(((uptr)snd_rpc_buf & 0x0FFFFFFF) | 0x20000000);
+    args = (s32 *)SND_RPC_PTR;
     tries = 10000000;
     goto chk;
 top:

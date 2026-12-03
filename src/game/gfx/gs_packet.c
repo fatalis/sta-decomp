@@ -385,10 +385,10 @@ void GsPkt_Flush(void) {
     tag.d[0] = (u64)(u32)nloop | (0x8000 | ((u64)0x10000000 << 32));
     tag.d[1] = 0xE;
     *(DmaTag *)&gs_pkt.tag[1] = tag;
-    tag = *entry.s.last;
+    tag = *(DmaTag *)(uptr)entry.s.last;
     tag.s.addr = (uptr)gs_pkt.next & 0x0FFFFFFF;
-    *entry.s.last = tag;
-    entry.s.last = (DmaTag *)gs_pkt.next;
+    *(DmaTag *)(uptr)entry.s.last = tag;
+    entry.s.last = (u32)(uptr)gs_pkt.next;
     layer->chain.q = entry.q;
     gs_pkt.tag = 0;
     gs_pkt.next = gs_pkt.wp;
@@ -455,10 +455,10 @@ void GsPkt_CloseChain(void) {
         tag.s.id = 0x20000000;
         tag.s.addr = entry.s.first;
         *(DmaTag *)pkt->wp = tag;
-        tag = *entry.s.last;
+        tag = *(DmaTag *)(uptr)entry.s.last;
         tag.s.addr = (uptr)pkt->next & 0x0FFFFFFF;
-        *entry.s.last = tag;
-        entry.s.last = (DmaTag *)pkt->wp;
+        *(DmaTag *)(uptr)entry.s.last = tag;
+        entry.s.last = (u32)(uptr)pkt->wp;
         layer->chain.q = entry.q;
         end = pkt->wp + 1;
         pkt->wp = end;

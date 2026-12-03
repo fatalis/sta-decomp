@@ -91,7 +91,7 @@ s8 *Attack_SpawnSfx(MdlInst *inst, MdlRes **list, s32 motion, f32 t, u8 bone, Md
 /* The entry is fetched through this accessor at each use (test and address);
  * the CSE'd repeated use is what gives the retail register allocation. */
 static inline FxEmitter *Attack_ParticleEmitterInline(FxParticle *o) {
-    return *(FxEmitter **)((sptr)o->inst + 0x210 + (o->node << 2));
+    return o->inst->emitters[o->node];
 }
 
 void Attack_TriggerSfxEvent(FxParticle *o, s32 id) {

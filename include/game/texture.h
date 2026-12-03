@@ -59,7 +59,7 @@ typedef struct {
     s32 palette_off; /* 0 when there is no palette */
     GsBitbltbuf image_bitbltbuf;
     GsBitbltbuf palette_bitbltbuf;
-    Texture *tex;
+    u32 tex; /* low address of the Texture in use */
     s32 refs;
     GsTexture0 tex0;
     GsTexture1 tex1;
