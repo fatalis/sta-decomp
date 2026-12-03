@@ -1089,7 +1089,7 @@ void EnemyData_Parse(Actor **handle, MdlRes **model) {
         break;
     }
 
-    actor->body_handle = Pool_Alloc(enemy_pool, part_count * 0x170 + 0x640);
+    actor->body_handle = Pool_Alloc(enemy_pool, part_count * sizeof(ActorPart) + sizeof(ActorBody));
     actor->model = model;
     actor->def_offset = def_offset;
     actor->motions_offset = motions_offset;

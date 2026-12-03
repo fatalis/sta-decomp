@@ -48,10 +48,12 @@ static void Map_OnAreaLoaded(MapObjArea *area, MapObjArea **handle) {
     objects = (sptr)Map_FindChunk(
             area, (sptr)(*area->res)->file->addr, (sptr)(*area->res)->file->addr);
     Sfx_LoadStam((*area->res)->file, area->sfx_list, 0x20);
-    size = ((area->part_count + area->spawn_count + area->ite_count) * 8 + 15) & ~15;
-    size = (size + area->entry_count * 0x80 + 15) & ~15;
-    size += area->ltd_count * 0xA0;
-    size += area->animation_count * 0x10 + (area->ltp_count * 4 + area->sfx_count * 8);
+    size = (area->part_count * sizeof(MapPartState) + area->spawn_count * sizeof(MapSpawnState) +
+                   area->ite_count * sizeof(MapItemState) + 15) & ~15;
+    size = (size + area->entry_count * sizeof(MapObjState) + 15) & ~15;
+    size += area->ltd_count * sizeof(MdlLights);
+    size += area->animation_count * sizeof(MapObjAnimationMap) +
+            (area->ltp_count * 4 + area->sfx_count * sizeof(MapSfxSlot));
     area->work = Pool_Alloc(map_area_pool, size);
     memset(*area->work, 0, size);
     Map_ResetArea(area);

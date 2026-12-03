@@ -273,7 +273,7 @@ void Tex_SetTex0(Texture *tex, TtixTable *tbl, TtixEntry *ent) {
     tex->image_size = tex_calc_size.image_size;
     tex->level0_size = tex_calc_size.level0_size;
     tex->palette_size = tex_calc_size.palette_size;
-    ent->tex = tex;
+    ent->tex = (u32)(uptr)tex;
     ent->image_bitbltbuf.DBW = tex_calc_size.width >> 6;
     if (ent->image_bitbltbuf.DBW <= 0) {
         ent->image_bitbltbuf.DBW = 1;
@@ -393,8 +393,8 @@ void Tex_BeginFrame(void) {
     tex_mgr.unk_30 = 1;
     FlushCache(0);
     Dma_SprInit();
-    Dma_SprClear(tex_upload_lists, 0x6610U);
-    Dma_SprClear(tex_uploads, 0x40000U);
+    Dma_SprClear(tex_upload_lists, sizeof(tex_upload_lists));
+    Dma_SprClear(tex_uploads, sizeof(tex_uploads));
     tex_upload_count = 0;
     tex_last_queued = 0;
     memset(tex_upload_groups, 0, 0x33);

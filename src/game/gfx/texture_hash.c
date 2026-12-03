@@ -55,6 +55,8 @@ static inline s32 Tex_TableOffset(s32 *data) {
    second symbol. */
 /* tex_slots[i].next as an s16 array indexed i * 24 (config/linker_syms.txt). */
 extern s16 tex_slots_next[];
+#define TEX_SLOT_NEXT(idx) \
+    (sizeof(uptr) == 4 ? tex_slots_next[(idx) * 24] : tex_slots[idx].next)
 
 static inline void Tex_LinkUsed(s16 idx) {
     s16 head;
@@ -63,13 +65,13 @@ static inline void Tex_LinkUsed(s16 idx) {
     head = tex_mgr.used_head;
     if (head == -1) {
         tex_mgr.used_head = idx;
-        tex_slots_next[idx * 24] = idx;
+        TEX_SLOT_NEXT(idx) = idx;
         tex_slots[idx].prev = idx;
     } else {
-        tex_slots_next[idx * 24] = head;
+        TEX_SLOT_NEXT(idx) = head;
         tex_slots[idx].prev = tex_slots[head].prev;
-        tex_slots[tex_slots_next[idx * 24]].prev = idx;
-        tex_slots_next[tex_slots[idx].prev * 24] = idx;
+        tex_slots[TEX_SLOT_NEXT(idx)].prev = idx;
+        TEX_SLOT_NEXT(tex_slots[idx].prev) = idx;
         tex_mgr.used_head = idx;
     }
 }
@@ -80,12 +82,12 @@ static inline Texture *Tex_TakeFree(s16 idx) {
 
     tex = &tex_slots[idx];
     tex_mgr.free_count--;
-    next = &tex_slots_next[idx * 24];
+    next = &TEX_SLOT_NEXT(idx);
     if (idx == *next) {
         tex_mgr.free_head = -1;
     } else {
         tex_slots[*next].prev = tex_slots[idx].prev;
-        tex_slots_next[tex_slots[idx].prev * 24] = *next;
+        TEX_SLOT_NEXT(tex_slots[idx].prev) = *next;
         if (tex_mgr.free_head == idx) {
             tex_mgr.free_head = *next;
         }
@@ -137,7 +139,7 @@ static Texture *Tex_Lookup(u64 key, MemPoolBlock *file, s32 off) {
         if (i != table->count) {
             if (entries->refs) {
                 entries->refs++;
-                tex = entries->tex;
+                tex = (Texture *)(uptr)entries->tex;
             } else {
                 idx = tex_mgr.free_head;
                 tex = Tex_TakeFree(idx);

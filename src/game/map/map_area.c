@@ -762,29 +762,29 @@ void Map_ResetArea(MapObjArea *area) {
         area->part_states = (MapPartState *)ptr;
     }
 
-    ptr += area->part_count * 8;
+    ptr += area->part_count * sizeof(MapPartState);
     if (area->spawn_count) {
         area->spawn_states = (MapSpawnState *)ptr;
     }
 
-    ptr += area->spawn_count * 8;
+    ptr += area->spawn_count * sizeof(MapSpawnState);
     if (area->ite_count) {
         area->item_states = (MapItemState *)ptr;
     }
 
-    ptr += area->ite_count * 8;
+    ptr += area->ite_count * sizeof(MapItemState);
     ptr = (ptr + 0xF) & ~0xF;
     if (area->entry_count) {
         area->states = (MapObjState *)ptr;
     }
 
-    ptr += area->entry_count * 0x80;
+    ptr += area->entry_count * sizeof(MapObjState);
     ptr = (ptr + 0xF) & ~0xF;
     if (area->ltd_count) {
         area->lights = (MdlLights *)ptr;
     }
 
-    ptr += area->ltd_count * 0xA0;
+    ptr += area->ltd_count * sizeof(MdlLights);
     if (area->ltp_count) {
         area->glows = (s32 *)ptr;
     }
@@ -794,7 +794,7 @@ void Map_ResetArea(MapObjArea *area) {
         area->sfx_slots = (MapSfxSlot *)ptr;
     }
 
-    ptr += area->sfx_count * 8;
+    ptr += area->sfx_count * sizeof(MapSfxSlot);
     if (area->animation_count) {
         area->animations = (MapObjAnimationMap *)ptr;
     }

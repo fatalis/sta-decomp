@@ -219,7 +219,7 @@ typedef union DmaTag {
     struct {
         u32 id; /* qwc in the low half, the tag id from bit 28 */
         u32 addr;
-        union DmaTag *last;
+        u32 last; /* low EE address of the chain's last tag */
         u32 first;
     } s;
     u64 d[2];

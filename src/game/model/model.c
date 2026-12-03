@@ -52,6 +52,8 @@ typedef struct {
 } MotTrack;
 
 /* A model chunk's header: how many of each record follow (MdlRes takes them over) and the kind. */
+#define MDL_RES_HEADER_SIZE (sizeof(MdlRes) - sizeof(MdlMesh))
+
 typedef struct {
     u16 mesh_count; /* 0x0 */
     u16 motion_count; /* 0x2 */
@@ -1836,7 +1838,7 @@ MdlRes **Mdl_Load(MdlPool *mp, MemPoolBlock *file) {
     hdr = (MdlFileHeader *)Stam_GetChunkData((StamChunk *)file->addr);
     size = hdr->tex_anim_count * 8 +
            (hdr->kagg_count * 4 + (hdr->hitg_count * 0x50 +
-                                          (hdr->track_count * 4 + (hdr->mesh_count * 16 + 0x40 +
+                                          (hdr->track_count * 4 + (hdr->mesh_count * 16 + MDL_RES_HEADER_SIZE +
                                                                           hdr->motion_count * 8))));
     handle = Pool_Alloc(mp->pool, size);
     if (handle == 0) {
@@ -1907,7 +1909,7 @@ void Mdl_LoadAnimModels(MdlPoolArg pool, MemPoolBlock *file, MdlRes ****out_mode
                         tani = Stam_FindChunk(child, (s32)(mdl_tani_tag[0] | (*tag1 << 8) |
                                                              (*tag2 << 16) | (*tag3 << 24)));
                         hdr = (MdlFileHeader *)Stam_GetChunkData(child);
-                        size = hdr->mesh_count * 16 + 0x40 + hdr->motion_count * 8 +
+                        size = hdr->mesh_count * 16 + MDL_RES_HEADER_SIZE + hdr->motion_count * 8 +
                                hdr->track_count * 4 + hdr->hitg_count * 0x50 + hdr->kagg_count * 4;
                         handle = Pool_Alloc(pool->pool, size);
                         Pool_ListAppend(&pool->models, handle);
@@ -1977,7 +1979,7 @@ MdlRes **Mdl_LoadChunk(MdlPool *mp, MemPoolBlock *file, StamChunk *chunk) {
     switch (chunk->tag) {
     case 0x4D415453:
         hdr = (MdlFileHeader *)Stam_GetChunkData(chunk);
-        size = hdr->mesh_count * 16 + 0x40 + hdr->motion_count * 8 + hdr->track_count * 4 +
+        size = hdr->mesh_count * 16 + MDL_RES_HEADER_SIZE + hdr->motion_count * 8 + hdr->track_count * 4 +
                hdr->hitg_count * 0x50 + hdr->kagg_count * 4;
         handle = Pool_Alloc(mp->pool, size);
         Pool_ListAppend(&mp->models, handle);
