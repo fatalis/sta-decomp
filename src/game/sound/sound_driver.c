@@ -6,7 +6,11 @@
 #include "sdk/sifdev.h"
 
 typedef ThreadParam TP;
-#define SND_RPC_PTR ((void *)(sizeof(uptr) == 4 ? (((uptr)snd_rpc_buf & 0x0FFFFFFF) | 0x20000000) : (uptr)snd_rpc_buf))
+
+#define SND_RPC_PTR                                                               \
+    ((void *)(sizeof(uptr) == 4 ? (((uptr)snd_rpc_buf & 0x0FFFFFFF) | 0x20000000) \
+                                : (uptr)snd_rpc_buf))
+
 typedef char *va_list;
 
 u16 strm_drv_active;

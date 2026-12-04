@@ -8,7 +8,7 @@ void Ui_DrawElemWrap(UiElem *e, UiSpriteGroup *g) {
     Ui_DrawElem(e, g);
 }
 
-void Ui_DrawList(UiElem *elem, UiSpriteGroup *group, UiDrawProc *fn, s32 arg) {
+void Ui_DrawList(UiElem *elem, UiSpriteGroup *group, UiDrawProc *fn, sptr arg) {
     UiColor col;
     Qword rect;
     UiSpriteDraw sprite_draw;

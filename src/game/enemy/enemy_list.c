@@ -1048,12 +1048,11 @@ void EnemyData_Parse(Actor **handle, MdlRes **model) {
     actor = *handle;
     base = (*model)->file->addr;
     switch (*(s32 *)base) {
-    case 0x4D415453:
+    case TAG_STAM:
         chunk = (StamChunk *)(base + ((StamChunk *)base)->child_offset);
         count = ((StamChunk *)base)->child_count;
         for (i = 0; i < count; i++) {
-            if (chunk->tag ==
-                    ("STCI"[0] | ("STCI"[1] << 8) | ("STCI"[2] << 16) | ("STCI"[3] << 24))) {
+            if (chunk->tag == CHUNK_TAG("STCI")) {
                 break;
             }
 
@@ -1063,17 +1062,17 @@ void EnemyData_Parse(Actor **handle, MdlRes **model) {
         child = (StamChunk *)((u8 *)chunk + chunk->child_offset);
         for (i = 0; i < chunk->child_count; i++) {
             switch (child->tag) {
-            case 0x61444243:
+            case TAG_CBDA:
                 block = &child->block;
                 def_offset = Stam_GetData(block) - base;
                 block = (StamBlock *)((u8 *)block + block->next);
                 motions_offset = Stam_GetData(block) - base;
                 break;
-            case 0x61545043:
+            case TAG_CPTA:
                 block = &child->block;
                 part_offsets[part_count++] = Stam_GetData(block) - base;
                 break;
-            case 0x61524353:
+            case TAG_SCRA:
                 block = &child->block;
                 script_offset = Stam_GetData(block) - base;
                 if (block->size == 0) {

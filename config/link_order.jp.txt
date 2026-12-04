@@ -289,7 +289,6 @@ src/game/model/mdl_instance.c
 src/game/gfx/texture_anim.c
 src/game/gfx/texture.c
 src/game/gfx/texture_hash.c
-src/game/effect/sfx_tag.c
 src/game/model/alpha_test_refs.c
 src/game/gfx/vram_init.c
 src/game/core/timer.c

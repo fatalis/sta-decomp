@@ -341,7 +341,7 @@ typedef struct {
 
 /* A layout element's draw proc: Ui_DrawList calls it for each sprite with the element's id,
  * the sprite's mode and the caller's argument. */
-typedef void UiDrawProc(UiSpriteDraw *s, s32 id, u32 mode, s32 arg);
+typedef void UiDrawProc(UiSpriteDraw *s, s32 id, u32 mode, sptr arg);
 
 /* A menu layout file as Menu_LoadLayout unpacks it. */
 typedef struct {

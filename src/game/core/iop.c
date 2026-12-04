@@ -39,7 +39,7 @@ void Iop_LoadModulesFromArc(s32 hash) {
     File_Close(file);
     Arc_LoadFileTo(hash, pack, size);
     switch (pack->magic) {
-    case 0x53585249:
+    case TAG_IRXS:
         count = pack->count;
         entry = (IrxPackEntry *)(pack + 1);
         for (i = 0; i < count; i++) {

@@ -626,16 +626,15 @@ s32 Snd_RequestHandBank(void) {
     }
 
     switch (*(s32 *)base) {
-    case 0x4D415453:
+    case TAG_STAM:
         chunk = (StamChunk *)(base + ((StamChunk *)base)->child_offset);
         count = ((StamChunk *)base)->child_count;
         for (i = 0; i < count; i++) {
-            if (chunk->tag ==
-                    ("STSE"[0] | ("STSE"[1] << 8) | ("STSE"[2] << 16) | ("STSE"[3] << 24))) {
+            if (chunk->tag == CHUNK_TAG("STSE")) {
                 sub = (StamChunk *)((u8 *)chunk + chunk->child_offset);
                 for (j = 0; j < chunk->child_count; j++) {
                     switch (sub->tag) {
-                    case 0x61444E53:
+                    case TAG_SNDA:
                         block = (StamBlock *)sub;
                         if (*(s32 *)(Stam_GetData(block) + 4) != 0) {
                             snd_bank_loads[3].offset = (u8 *)sub - base;
@@ -714,7 +713,7 @@ s32 Snd_LoadSystemBank(MemPool *pool) {
     Arc_LoadFile(FILE_SE_STATIC, pool, &snd_system_bank_file, &size);
     root = *snd_system_bank_file;
     switch (root->tag) {
-    case 0x4D415453:
+    case TAG_STAM:
         if (SndBank_LoadStam(root) == -1) {
             Pool_Free(pool, snd_system_bank_file);
 
@@ -838,8 +837,6 @@ s32 Snd_Init(void) {
     return 0;
 }
 
-#define BANK_TAG(s) ((s)[0] | ((s)[1] << 8) | ((s)[2] << 16) | ((s)[3] << 24))
-
 void Snd_LoadBank(MapObjArea *area) {
     StamBlock *data;
     StamChunk *root;
@@ -853,20 +850,20 @@ void Snd_LoadBank(MapObjArea *area) {
     }
 
     root = (StamChunk *)(*area->res)->file->addr;
-    if (root->tag != BANK_TAG("STAM")) {
+    if (root->tag != CHUNK_TAG("STAM")) {
         return;
     }
 
     section = (StamChunk *)((u8 *)root + root->child_offset);
     for (i = 0; i < root->child_count; i++) {
-        if (section->tag == BANK_TAG("STMI")) {
+        if (section->tag == CHUNK_TAG("STMI")) {
             StamChunk *chunk;
             s32 result;
 
             chunk = (StamChunk *)((u8 *)section + section->child_offset);
             for (j = 0; j < section->child_count; j++) {
                 data = &chunk->block;
-                if (chunk->tag == BANK_TAG("SEEa")) {
+                if (chunk->tag == CHUNK_TAG("SEEa")) {
                     if (data->size != 0) {
                         u8 *payload;
 
@@ -899,8 +896,6 @@ void Snd_LoadBank(MapObjArea *area) {
         section = (StamChunk *)((u8 *)section + section->size);
     }
 }
-
-#undef BANK_TAG
 
 s32 SndBank_RegisterSet(StamChunk *chunk, s32 group) {
     StamBlock *block;
