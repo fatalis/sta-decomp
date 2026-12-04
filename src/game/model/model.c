@@ -222,7 +222,7 @@ s32 Mdl_SetLayerByDepth(void *pos, MdlDrawMode mode, s32 base) {
     sceVu0CopyVector(&v, pos);
     depth = &v.w;
     *depth = 1.0f;
-    sceVu0ApplyMatrix(&v, (Mtx *)frame_world_screen, &v);
+    sceVu0ApplyMatrix(&v, (Mtx *)frame_mtx.world_screen, &v);
     if (*depth < 0.0f) {
         *depth = 0.0f;
     }

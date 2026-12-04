@@ -618,6 +618,9 @@ static void Ui_DrawScrollBar(f32 *track, s32 first, s32 last, s32 row) {
     Ui_DrawSpriteRotated(tex, bottom, groups[13].sprites[2].uv.v, &col, 0.0f, 0);
 }
 
+/* PORTING: retail reaches ui_anims' members through linker symbols (config/linker_syms.txt) indexed
+   i * 19, the entry's size in words, and the flags at a fixed 0x48. A host whose UiAnim has wider
+   fields must address them as ordinary struct members. */
 static void UiAnim_Step(s32 i) {
     f32 *cur;
     f32 *dst;

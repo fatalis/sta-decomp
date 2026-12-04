@@ -3,6 +3,11 @@
 
 #include "types.h"
 
+/* An EE address as DMA takes it (the 28-bit physical address) and its uncached alias (the
+   0x20000000 segment). On a host neither exists, and both are the address itself. */
+#define EE_PHYS(a) ((uptr)(a) & (PLATFORM_PS2 ? 0x0FFFFFFF : ~(uptr)0))
+#define EE_UNCACHED(a) ((uptr)(a) | (PLATFORM_PS2 ? 0x20000000 : 0))
+
 /* A file chunk's FOURCC: the four characters as the little-endian u32 the file stores. */
 #define CHUNK_ID(a, b, c, d) ((a) | ((b) << 8) | ((c) << 16) | ((d) << 24))
 #define CHUNK_TAG(s) CHUNK_ID((s)[0], (s)[1], (s)[2], (s)[3])

@@ -3,6 +3,8 @@
 #include "sdk/eekernel.h"
 #include "sdk/sifdev.h"
 
+/* PORTING: this va_list walks the EE calling convention's argument area (Se_QueueCommand). A host
+   uses <stdarg.h> va_start/va_arg. */
 typedef char *va_list;
 
 sceSifDmaData se_sif_dma;

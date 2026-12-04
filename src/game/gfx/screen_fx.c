@@ -585,7 +585,7 @@ void ScreenFx_ProjectPoint(s32 *out_dx, s32 *out_dy) {
     point.f[2] = screen_effects.shift_depth;
     sceVu0InversMatrix(&inv_view, &screen_effects.prev_view);
     sceVu0ApplyMatrix(&world, &inv_view, &point.v);
-    sceVu0ApplyMatrix(&clip, (Mtx *)frame_world_screen, &world);
+    sceVu0ApplyMatrix(&clip, (Mtx *)frame_mtx.world_screen, &world);
     inv_w = 1.0f / clip.w;
     clip.x = clip.x * inv_w - 2048.0f;
     clip.y = clip.y * inv_w - 2048.0f;

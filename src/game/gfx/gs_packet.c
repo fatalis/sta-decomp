@@ -16,11 +16,7 @@ void GsPkt_BeginFrame(void) {
 static void Gfx_BuildViewMatrices(void);
 
 GsPacket gs_pkt;
-Mtx frame_view_screen;
-Mtx frame_clip_screen;
-Mtx frame_world_clip;
-u8 frame_world_screen[0x40];
-Mtx vu1_world_screen;
+FrameMatrices frame_mtx;
 Mtx vu1_world_clip;
 Mtx vu1_clip_screen;
 Mtx vu1_proj_view_screen;
@@ -311,11 +307,11 @@ void GsPkt_PushTag(DmaTag *pkt) {
 
     tag.q = 0;
     tag.s.id = 0x20000000;
-    tag.s.addr = (uptr)gs_pkt.next & 0x0FFFFFFF;
+    tag.s.addr = EE_PHYS(gs_pkt.next);
     *pkt = tag;
     tag.q = 0;
     tag.s.id = 0x20000000;
-    tag.s.addr = (uptr)(pkt + 1) & 0x0FFFFFFF;
+    tag.s.addr = EE_PHYS(pkt + 1);
     *(DmaTag *)gs_pkt.wp = tag;
     gs_pkt.next = gs_pkt.wp + 1;
     gs_pkt.wp = 0;
@@ -386,7 +382,7 @@ void GsPkt_Flush(void) {
     tag.d[1] = 0xE;
     *(DmaTag *)&gs_pkt.tag[1] = tag;
     tag = *(DmaTag *)(uptr)entry.s.last;
-    tag.s.addr = (uptr)gs_pkt.next & 0x0FFFFFFF;
+    tag.s.addr = EE_PHYS(gs_pkt.next);
     *(DmaTag *)(uptr)entry.s.last = tag;
     entry.s.last = (u32)(uptr)gs_pkt.next;
     layer->chain.q = entry.q;
@@ -456,7 +452,7 @@ void GsPkt_CloseChain(void) {
         tag.s.addr = entry.s.first;
         *(DmaTag *)pkt->wp = tag;
         tag = *(DmaTag *)(uptr)entry.s.last;
-        tag.s.addr = (uptr)pkt->next & 0x0FFFFFFF;
+        tag.s.addr = EE_PHYS(pkt->next);
         *(DmaTag *)(uptr)entry.s.last = tag;
         entry.s.last = (u32)(uptr)pkt->wp;
         layer->chain.q = entry.q;
@@ -469,6 +465,9 @@ void GsPkt_CloseChain(void) {
 
 void GsPkt_Commit(void) {}
 
+/* PORTING: nothing bounds a frame's packets: Gfx_UploadVu1Program splits the region into two
+   buffers, and a frame that emits more than one holds runs into the next. A host whose packets
+   differ in size should bound the allocation. */
 void *GsPkt_Alloc(s32 qwc) {
     Qword *ptr = gs_pkt.wp;
 
@@ -515,8 +514,7 @@ void Gfx_BeginFramePacket(void) {
 
     gs_pkt.start = (Qword *)(gs_pkt.base + 0xCC1);
     FlushCache(0);
-    Dma_SprCopy((void *)((uptr)gs_pkt.base & 0x0FFFFFFF),
-            (void *)(((uptr)gs_pkt.base - 0x19820) & 0x0FFFFFFF), 0x1982);
+    Dma_SprCopy((void *)EE_PHYS(gs_pkt.base), (void *)EE_PHYS((uptr)gs_pkt.base - 0x19820), 0x1982);
     gs_pkt.wp = 0;
     gs_pkt.tag = 0;
     gs_pkt.depth = 0;
@@ -531,7 +529,7 @@ void Gfx_BeginFramePacket(void) {
     gs_pkt.wp += 5;
     tag.q = 0;
     tag.w[0] = 0x30000010;
-    tag.w[1] = (uptr)frame_world_screen;
+    tag.w[1] = (uptr)frame_mtx.world_screen;
     tag.w[3] = 0x6C100000;
     dst[0].q = tag.q;
     tag.q = 0;
@@ -611,7 +609,7 @@ static void Gfx_BuildViewMatrices(void) {
     Mtx view_alt;
     Mtx shift;
 
-    sceVu0CopyMatrix(&projection, &frame_view_screen);
+    sceVu0CopyMatrix(&projection, &frame_mtx.view_screen);
     Gfx_FrustumPlane(320.0f, projection.m[0].x, &frustum_xw, &frustum_x);
     Gfx_FrustumPlane(224.0f, projection.m[1].y, &frustum_yw, &frustum_y);
     Gfx_FrustumPlane(2000.0f, projection.m[0].x, &guard_xw, &guard_x);
@@ -628,7 +626,7 @@ static void Gfx_BuildViewMatrices(void) {
     }
 
     sceVu0CopyMatrix(&view_mtx, &view);
-    sceVu0CopyMatrix(&clip, &frame_view_screen);
+    sceVu0CopyMatrix(&clip, &frame_mtx.view_screen);
     Gfx_ClipProjection(&clip);
     sceVu0MulMatrix(&frustum_mtx, &clip, &view);
     sceVu0CopyMatrix(&clip, &vu1_proj_view_screen);
@@ -636,6 +634,8 @@ static void Gfx_BuildViewMatrices(void) {
     sceVu0MulMatrix(&frustum_mtx_alt, &clip, &view_alt);
 }
 
+/* PORTING: sends the chain at gs_pkt.base on the VIF1 DMA channel by register (source-chain mode)
+   and waits on D1_CHCR. A host hands gs_pkt.base to its VU1/GS emulation instead. */
 void Gfx_SendPacket(void) {
     if (gs_pkt.next != 0) {
         FlushCache(0);
@@ -646,7 +646,7 @@ void Gfx_SendPacket(void) {
         FlushCache(0);
         *D1_QWC = 0;
         *D1_MADR = 0;
-        *D1_TADR = (uptr)gs_pkt.base & 0x0FFFFFFF;
+        *D1_TADR = EE_PHYS(gs_pkt.base);
         *D1_CHCR = 0x145;
         if (gs_pkt.base == gs_pkt.bufs[0]) {
             gs_pkt.base = gs_pkt.bufs[1];
@@ -658,6 +658,8 @@ void Gfx_SendPacket(void) {
     }
 }
 
+/* PORTING: sceGsSwapDBuff sets the privileged GS display registers. A host must present the frame
+   from the displayed environment (gs_dbuff.disp) itself. */
 void Gfx_FlipBuffers(void) {
     Res_Update();
     if (gs_packet_sent == 1) {
@@ -688,15 +690,15 @@ static inline void Gfx_InitLayerChain(u32 *p) {
         ((u128 *)p)[0] = 0;
         ((u128 *)p)[1] = 0;
         p[0] = 0x20000000;
-        p[1] = (uptr)(p + 8) & 0x0FFFFFFF;
+        p[1] = EE_PHYS(p + 8);
         p[6] = (uptr)p;
-        p[7] = (uptr)(p + 8) & 0x0FFFFFFF;
+        p[7] = EE_PHYS(p + 8);
     }
 
     *(u128 *)p = 0x70000000;
 }
 
-void Gfx_UploadVu1Program(s32 buf_in, s32 size_in) {
+void Gfx_UploadVu1Program(sptr buf_in, sptr size_in) {
     uptr buf = (uptr)buf_in;
     u32 size = (u32)size_in;
     sceDmaChan *ch;
@@ -708,8 +710,10 @@ void Gfx_UploadVu1Program(s32 buf_in, s32 size_in) {
     gs_pkt.unk_64 = ((size >> 5) - 0x1982) >> 1;
     gs_pkt.wp = 0;
     gs_pkt.tag = 0;
-    gs_pkt.bufs[0] = (GsLayer *)((buf + 0x19820) | 0x20000000);
-    gs_pkt.bufs[1] = (GsLayer *)((buf + 0x33040 + gs_pkt.unk_64 * 32) | 0x20000000);
+    /* PORTING: the vu1_*_entry symbols are absolute (config/linker_syms.txt): their addresses are
+       VU1 micro-memory offsets, not data. A host must define them as such. */
+    gs_pkt.bufs[0] = (GsLayer *)EE_UNCACHED(buf + 0x19820);
+    gs_pkt.bufs[1] = (GsLayer *)EE_UNCACHED(buf + 0x33040 + gs_pkt.unk_64 * 32);
     gs_pkt.depth = -1;
     gs_pkt.base = gs_pkt.bufs[1];
     ch = sceDmaGetChan(1);
@@ -729,10 +733,10 @@ void Gfx_UploadVu1Program(s32 buf_in, s32 size_in) {
     Gfx_InitLayerChain((u32 *)gs_pkt.bufs[0]);
     Gfx_InitLayerChain((u32 *)gs_pkt.bufs[1]);
     FlushCache(0);
-    Dma_SprCopy((void *)(((uptr)gs_pkt.bufs[0] - 0x19820) & 0x0FFFFFFF),
-            (void *)((uptr)gs_pkt.bufs[0] & 0x0FFFFFFF), 0x1982);
-    Dma_SprCopy((void *)(((uptr)gs_pkt.bufs[1] - 0x19820) & 0x0FFFFFFF),
-            (void *)((uptr)gs_pkt.bufs[1] & 0x0FFFFFFF), 0x1982);
+    Dma_SprCopy((void *)EE_PHYS((uptr)gs_pkt.bufs[0] - 0x19820), (void *)EE_PHYS(gs_pkt.bufs[0]),
+            0x1982);
+    Dma_SprCopy((void *)EE_PHYS((uptr)gs_pkt.bufs[1] - 0x19820), (void *)EE_PHYS(gs_pkt.bufs[1]),
+            0x1982);
 }
 
 void Gfx_Nop(void) {}

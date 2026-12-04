@@ -736,6 +736,9 @@ s32 GsText_EmitGlyph(GsGlyph *glyph) {
     return 1;
 }
 
+/* PORTING: waits on D2_CHCR/GIF_STAT, then sends the chain at gs_text->packet_base on the GIF DMA
+   channel (source-chain mode, CHCR 0x145) and waits again. A host must not spin on these registers
+   and hands the chain to its GS emulation. */
 void GsText_WaitDma(void) {
     FlushCache(0);
     do {

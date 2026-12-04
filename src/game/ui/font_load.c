@@ -213,9 +213,17 @@ void Font_Load(MemPool *pool) {
     font_textures[1] = Tex_Find(Tex_HashName("sta_font_01"), font_tex_file);
     font_textures[2] = Tex_Find(Tex_HashName("sta_font_02"), font_tex_file);
     ui_font = *font_file;
-    ui_font->ranges = (sptr)((u8 *)ui_font + ui_font->ranges);
-    ui_font->glyphs = (sptr)((u8 *)ui_font + ui_font->glyphs);
+    /* Elsewhere a pointer need not fit the file's 4-byte field: the offsets stay offsets
+       (FONT_TABLE). */
+    if (PLATFORM_PS2) {
+        ui_font->ranges = (uptr)((u8 *)ui_font + ui_font->ranges);
+        ui_font->glyphs = (uptr)((u8 *)ui_font + ui_font->glyphs);
+    }
 }
+
+/* A table of the UI font: the pointer Font_Load relocated it to, or its offset in the file. */
+#define FONT_TABLE(font, field) \
+    (PLATFORM_PS2 ? (u8 *)(uptr)(font)->field : (u8 *)(font) + (font)->field)
 
 static FontGlyph *Font_FindGlyph(GsFont *font, u16 ch) {
     GsFontRange *range;
@@ -231,7 +239,7 @@ static FontGlyph *Font_FindGlyph(GsFont *font, u16 ch) {
     hi = font->range_count - 1;
     for (;;) {
         mid = (lo + hi) / 2;
-        range = &((GsFontRange *)font->ranges)[mid];
+        range = &((GsFontRange *)FONT_TABLE(font, ranges))[mid];
         if (ch < range->lo) {
             if (!(lo < hi)) {
                 break;
@@ -245,7 +253,7 @@ static FontGlyph *Font_FindGlyph(GsFont *font, u16 ch) {
 
             lo = mid + 1;
         } else {
-            return &((FontGlyph *)font->glyphs)[range->base + ch - range->lo];
+            return &((FontGlyph *)FONT_TABLE(font, glyphs))[range->base + ch - range->lo];
         }
     }
 

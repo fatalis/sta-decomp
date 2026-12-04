@@ -6,6 +6,9 @@
 
 #include "common.h"
 
+/* PORTING: the macros below are EE/VU0 inline asm (128-bit lq/sq through a GPR, VU0 macro-mode
+   vector ops). A host needs a C version of each. VU0 arithmetic is not IEEE 754 (no infinities or
+   denormals; overflow clamps), so a host's results can differ at the edges. */
 /* quadword copy through a GPR */
 #define VU0_COPY_QWORD(d, s)            \
     asm __volatile__("lq $6, 0x0(%1)\n" \

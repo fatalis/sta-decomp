@@ -338,7 +338,7 @@ void ScreenFx_TargetOffscreen(void) {
 
 void ScreenFx_EndOffscreen(Vec *color) {
     if (offscreen_active != 0) {
-        ScreenFx_DrawBlurPasses((s32)offscreen_w, (s32)offscreen_h, (void *)color);
+        ScreenFx_DrawBlurPasses((u16)offscreen_w, (u16)offscreen_h, (void *)color);
         GsPkt_BeginAD();
         GsPkt_SetReg(0x1A, 1);
         GsPkt_SetReg(0x42, 0xAA);
@@ -353,8 +353,8 @@ void ScreenFx_EndOffscreen(Vec *color) {
 }
 
 u8 offscreen_active;
-u16 offscreen_h;
-u16 offscreen_w;
+u32 offscreen_h;
+u32 offscreen_w;
 u32 offscreen_zbp;
 u32 offscreen_end_tbp;
 u32 offscreen_end;
@@ -369,8 +369,8 @@ void ScreenFx_BeginOffscreen(s32 fbp, s32 width, s32 height) {
         offscreen_tbp = fbp << 5;
         offscreen_fbp = fbp;
         offscreen_addr = fbp << 13;
-        (*(u32 *)&offscreen_w) = w16;
-        (*(u32 *)&offscreen_h) = (u16)height;
+        offscreen_w = w16;
+        offscreen_h = (u16)height;
         offscreen_end = offscreen_addr + (w16 * (u16)height * 2);
         offscreen_end = (offscreen_end + 0x1FFF) & ~0x1FFF;
         offscreen_active = 1;
@@ -403,7 +403,7 @@ loop:
             *dst = ref_tag.q;
             GsPkt_Commit();
             Tex_FlushAll();
-            ScreenFx_DrawSprite(rec, offscreen_w, offscreen_h, ov);
+            ScreenFx_DrawSprite(rec, (u16)offscreen_w, (u16)offscreen_h, ov);
             dst = GsPkt_Alloc(1);
             *dst = mscal_tag.q;
             GsPkt_Commit();

@@ -15,5 +15,7 @@ struct tm {
     int tm_isdst;
 };
 
+/* PORTING: the game links the SDK's mktime and its struct tm. A host libc's mktime takes a larger
+   struct tm and writes past the game's: give the game the SDK's version under another name. */
 time_t mktime(struct tm *tim_p);
 #endif

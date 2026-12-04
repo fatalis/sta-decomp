@@ -55,7 +55,7 @@ void Sfx_ClearAll(void) {
     Sfx_UpdateAll(1.0f);
     GlowFx_StopAll();
     sceVu0CopyVector((Vec *)sfx_world_offset, &vec_zero);
-    memset(fx_particles, 0, fx_particle_max * sizeof(FxParticle));
+    memset(fx_particles, 0, (size_t)fx_particle_max * sizeof(FxParticle));
     fx_free_count = fx_particle_max;
     for (j = 0; j < fx_particle_max; j++) {
         fx_links[j].prev = j - 1;

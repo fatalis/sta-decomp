@@ -50,8 +50,8 @@ typedef struct {
     u16 height;
     u8 pad0A[6];
     u16 range_count;
-    sptr ranges; /* an offset in the file, a pointer once relocated (Font_Load) */
-    sptr glyphs;
+    u32 ranges; /* an offset in the file; Font_Load makes the UI font's a pointer on the PS2 */
+    u32 glyphs;
 } GsFont;
 
 /* The GS TEX0_1 / TEX1_1 values for one glyph texture (GsText_EmitQuad, GsText_SetQword). */

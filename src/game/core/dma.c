@@ -6,6 +6,10 @@
 
 s32 dma_zero_buf[0xc00];
 
+/* PORTING: these move data through the scratchpad (SPR) with the toSPR/fromSPR DMA channels and
+   wait on the hardware. On a host Dma_SprCopy is memmove (callers such as PoolList shift
+   overlapping ranges) and Dma_SprClear is memset to 0: every caller runs Dma_SprInit, which loads
+   the scratchpad with zeros, just before it. */
 static inline void Dma_Wait(void) {
     DMA_WAIT_CPCOND0();
 }
