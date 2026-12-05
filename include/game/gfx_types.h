@@ -34,13 +34,15 @@ typedef struct {
         struct {
             u8 used : 1;
             u8 released : 1; /* Glow_Release: Glow_Reset drops it from its kind's list */
-            u8 kind : 6;
+            u8 kind : 6; /* GlowPool.lists index */
         };
     };
     f32 radius;
     f32 height;
     s32 unk_5C;
 } Glow;
+
+#define GLOW_KIND_COUNT 8 /* GlowPool.lists: one list per Glow.kind */
 
 /* The glows of one kind (Glow.kind), by index into glows. */
 typedef struct {
@@ -53,7 +55,7 @@ typedef struct {
     s32 count;
     s32 free_count;
     s32 free[256];
-    GlowList lists[8];
+    GlowList lists[GLOW_KIND_COUNT];
 } GlowPool;
 
 extern GlowPool glow_pool;

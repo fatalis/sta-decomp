@@ -8,6 +8,13 @@
 #include "game/map_object_records.h"
 #include "game/item_id.h"
 
+/* ItemDefinition.category: which union the record uses. */
+typedef enum ItemCategory {
+    ITEM_CATEGORY_CONSUMABLE = 0, /* consumable or key */
+    ITEM_CATEGORY_ARMOUR = 1, /* armour, ring or accessory */
+    ITEM_CATEGORY_WEAPON = 2 /* weapon */
+} ItemCategory;
+
 /* One entry of the item table (Item_GetTable), indexed by item id. Category 0 items use `use`,
  * equipment (categories 1 and 2) the effect ids and `armour` or `weapon`. */
 typedef struct ItemDefinition {
@@ -16,7 +23,7 @@ typedef struct ItemDefinition {
     u8 price;
     u8 sell_price;
     u16 unk_08;
-    u16 category; /* 0 consumable or key, 1 armour, ring or accessory, 2 weapon */
+    u16 category; /* ItemCategory */
     u16 sfx;
     u8 pad_0E[2];
     MdlDrawMode draw_mode;

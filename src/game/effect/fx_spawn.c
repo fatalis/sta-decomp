@@ -52,13 +52,13 @@ static inline f32 Fx_DegToRadB(f32 x) {
             OUT->w = 1.0f;                                                                     \
         } else {                                                                               \
             switch (header->shape) {                                                           \
-            case 0:                                                                            \
+            case FX_SHAPE_SPHERE:                                                              \
                 Fx_RandomInSphere(OUT, shape->radius0, shape->exp0);                           \
                 OUT->x += shape->p0.x;                                                         \
                 OUT->y += shape->p0.y;                                                         \
                 OUT->z += shape->p0.z;                                                         \
                 break;                                                                         \
-            case 1:                                                                            \
+            case FX_SHAPE_LINE:                                                                \
                 T = RAND16_UNIT * (f32)(u32)(Rand_Next() & 0xFFFF);                            \
                 on_line.x = shape->p0.x + T * (shape->p1.x - shape->p0.x);                     \
                 on_line.y = shape->p0.y + T * (shape->p1.y - shape->p0.y);                     \
@@ -67,7 +67,7 @@ static inline f32 Fx_DegToRadB(f32 x) {
                         shape->exp0 + T * (shape->exp1 - shape->exp0));                        \
                 sceVu0AddVector(OUT, OUT, &on_line);                                           \
                 break;                                                                         \
-            case 2:                                                                            \
+            case FX_SHAPE_BOX:                                                                 \
                 rand_x = -1.0f + 2.0f * (RAND16_UNIT * (f32)(u32)(Rand_Next() & 0xFFFF));      \
                 rand_y = -1.0f + 2.0f * (RAND16_UNIT * (f32)(u32)(Rand_Next() & 0xFFFF));      \
                 rand_z = -1.0f + 2.0f * (RAND16_UNIT * (f32)(u32)(Rand_Next() & 0xFFFF));      \

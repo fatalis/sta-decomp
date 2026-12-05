@@ -67,7 +67,7 @@ void Inventory_AddItem(s16 item_id, u8 count) {
     }
 
     switch (items[item_id].category) {
-    case 0:
+    case ITEM_CATEGORY_CONSUMABLE:
         entry->stock += count;
         if (entry->stock > 99) {
             entry->stock = 99;
@@ -75,7 +75,7 @@ void Inventory_AddItem(s16 item_id, u8 count) {
 
         entry->state = 3;
         break;
-    case 1:
+    case ITEM_CATEGORY_ARMOUR:
         entry->durability = items[item_id].max_durability;
         entry->wear = 0;
         entry->stock = 1;
@@ -83,7 +83,7 @@ void Inventory_AddItem(s16 item_id, u8 count) {
         entry->deposit = 0;
         entry->state = 3;
         break;
-    case 2:
+    case ITEM_CATEGORY_WEAPON:
         entry->durability = items[item_id].max_durability;
         entry->wear = 0;
         entry->stock = 1;

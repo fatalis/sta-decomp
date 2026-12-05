@@ -147,7 +147,7 @@ static Texture *Tex_Lookup(u64 key, MemPoolBlock *file, s32 off) {
                 tex->file = file;
                 tex->offset = off;
                 tex->index = i;
-                tex->kind = 1;
+                tex->kind = TEX_KIND_FILE;
                 Tex_SetTex0(tex, table, entries);
                 entries->refs++;
             }

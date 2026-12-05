@@ -1794,7 +1794,7 @@ static void Mdl_BindMaterial(
 
             if (mat->texture) {
                 Tex_Bind(MDL_TEXTURE(mat->texture));
-                if (MDL_TEXTURE(mat->texture)->kind == 3) {
+                if (MDL_TEXTURE(mat->texture)->kind == TEX_KIND_RESIDENT) {
                     mat->texture = 0;
                 }
 

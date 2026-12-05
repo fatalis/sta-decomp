@@ -85,7 +85,7 @@ void Arc_LoadFile(s32 hash, MemPool *pool, void *handle_out, u32 *size_out) {
     handle = Pool_Alloc(pool, buf_size);
     dst = *handle;
     src = dst;
-    if (file->compression != 0) {
+    if (file->compression != COMPRESSION_NONE) {
         src = dst + ((buf_size - (packed_size + 1)) & ~0xF);
     }
 
@@ -93,11 +93,11 @@ void Arc_LoadFile(s32 hash, MemPool *pool, void *handle_out, u32 *size_out) {
     Timer_GetTicks();
     while (done < size) {
         switch (file->compression) {
-        case 0:
+        case COMPRESSION_NONE:
             len = 0x4000;
             step = 0x4000;
             break;
-        case 1:
+        case COMPRESSION_LZ_B:
             len = *(u16 *)src;
             step = *(u16 *)(src + 2);
             if (size - done < len) {
@@ -106,7 +106,7 @@ void Arc_LoadFile(s32 hash, MemPool *pool, void *handle_out, u32 *size_out) {
 
             Lz_DecompressB(dst, src, step, len);
             break;
-        case 2:
+        case COMPRESSION_LZ:
             len = *(u16 *)src;
             step = *(u16 *)(src + 2);
             if (size - done < len) {

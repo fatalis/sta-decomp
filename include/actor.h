@@ -336,6 +336,13 @@ typedef struct ActorDef {
     ActorEffectDef effects[8]; /* 0x2B0, used while has_effects */
 } ActorDef;
 
+/* ActorPartDef.kind: the role of a part. */
+typedef enum ActorPartKind {
+    ACTOR_PART_PLAYER = 1, /* the player's hittable part; enemies skip it */
+    ACTOR_PART_BODY = 2, /* the body position, not a hit target */
+    ACTOR_PART_HEAD = 5 /* the head position and look matrix */
+} ActorPartKind;
+
 typedef struct {
     Vec hit_pos; /* the hit capsule in bone space (ActorPart.hit_pos); w: its radius */
     Vec hit_axis; /* its far end in bone space */
@@ -346,7 +353,7 @@ typedef struct {
     u8 unk_28[2];
     u8 bone;
     u8 unk_2B;
-    u32 kind : 3;
+    u32 kind : 3; /* ActorPartKind */
     u32 material : 3;
     u32 unk_2C_6 : 2;
     u32 unk_2D_0 : 1;

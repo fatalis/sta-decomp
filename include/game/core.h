@@ -7,17 +7,23 @@
 #include "sdk/libgraph.h"
 #include "sdk/libcdvd.h"
 
+/* PoolList.kind: how the list words hold the elements. */
+typedef enum PoolListKind {
+    POOL_LIST_ARRAY = 1, /* elem_size records kept in the block's own data */
+    POOL_LIST_RING = 2 /* other blocks linked through their list words */
+} PoolListKind;
+
 /* The list words of a pool block (MemPoolBlock.list). A block used as a list head (MdlPool's
-   lists) is either an array of elem_size records kept in its own data, grown by Pool_Realloc
-   (kind 1), or a ring of other blocks linked through their own list words (kind 2). */
+   lists) is either an array of elem_size records kept in its own data, grown by Pool_Realloc,
+   or a ring of other blocks linked through their own list words. */
 typedef struct {
-    u32 kind : 8; /* 1 array, 2 ring */
+    u32 kind : 8; /* PoolListKind */
     u32 count : 24;
     struct MemPool *pool; /* the pool the elements come from */
-    struct MemPoolBlock *next; /* kind 2 */
-    struct MemPoolBlock *prev; /* kind 2 */
+    struct MemPoolBlock *next; /* POOL_LIST_RING */
+    struct MemPoolBlock *prev; /* POOL_LIST_RING */
     s32 unk_10;
-    u32 elem_size; /* kind 1 */
+    u32 elem_size; /* POOL_LIST_ARRAY */
 } PoolList;
 
 /* A block of a MemPool (0x30, Pool_Init's stride). addr is the data a handle (a pointer to the
@@ -235,6 +241,13 @@ typedef struct {
     u8 pad_A[6];
 } MovieParams;
 
+/* FileHandle.compression, from ArcEntry.tag[3] - '0'. */
+typedef enum FileCompression {
+    COMPRESSION_NONE = 0, /* stored */
+    COMPRESSION_LZ_B = 1, /* Lz_DecompressB */
+    COMPRESSION_LZ = 2 /* Lz_Decompress */
+} FileCompression;
+
 /* An entry of the archive directory (ArcDir). The file is stored packed_size bytes long at sector
    (2048-byte sectors from the archive start); tag[3] is its compression as a digit ('0' none, '1'
    Lz_DecompressB, '2' Lz_Decompress); size is the unpacked size, buf_size the buffer it needs
@@ -268,7 +281,7 @@ typedef struct FileHandle {
     s32 hash;
     ArcEntry *entry;
     volatile u16 flags;
-    u16 compression;
+    u16 compression; /* FileCompression */
     s32 fd;
     s32 size;
 } FileHandle;
@@ -429,9 +442,15 @@ typedef struct {
 /* The game's settings (game_settings, Game_Boot sets them): the screen ratio and field of view
  * the projections are built from, the camera, and switches the drawers and the collision tests
  * read. Several are only ever set by Game_Boot: what is left of a debug menu. */
+/* GameSettings.camera_mode. */
+typedef enum CameraMode {
+    CAMERA_MODE_FIXED = 0, /* the fixed camera of game_main's tables */
+    CAMERA_MODE_UPDATE = 1 /* Camera_Update */
+} CameraMode;
+
 typedef struct {
     s8 screen_ratio; /* Option_GetScreenRatio, each frame; 1 and 2 change the projections */
-    s8 camera_mode; /* 0: the fixed camera of game_main's tables, 1: Camera_Update */
+    s8 camera_mode; /* CameraMode */
     s16 draw_map; /* the map areas are drawn only while set */
     s16 unk_4;
     s16 only_triangle; /* -1, or the one triangle the collision tests try */

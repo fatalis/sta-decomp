@@ -4,6 +4,16 @@
 
 #include "common.h"
 
+/* Attack.kind: the index of the weapon's six damage types. */
+typedef enum AttackDamageType {
+    ATTACK_DAMAGE_SLASH = 0, /* the default, and non-weapons */
+    ATTACK_DAMAGE_BREAK = 1,
+    ATTACK_DAMAGE_PIERCE = 2,
+    ATTACK_DAMAGE_ELEMENT = 3,
+    ATTACK_DAMAGE_SOLVENT = 4,
+    ATTACK_DAMAGE_SPIRIT = 5
+} AttackDamageType;
+
 /* The damage part of an attack: copied in two rows (head, tail). */
 typedef struct {
     f32 v[8];
@@ -31,7 +41,7 @@ typedef struct Attack {
         u32 flags;
         struct {
             u8 part : 4; /* the body part the armour wear goes to, 4 = any (Equip_WearArmor) */
-            u8 kind : 3; /* the main damage type (Equip_GetMainDamageType for the player's weapon) */
+            u8 kind : 3; /* AttackDamageType (Equip_GetMainDamageType for the player's weapon) */
             u8 unk_30_7 : 1;
             u8 unk_31_0 : 1;
             u8 magic : 1; /* Player_TakeMagicHit, not Player_TakePhysicalHit */

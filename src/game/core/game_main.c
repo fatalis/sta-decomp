@@ -197,7 +197,7 @@ static void Camera_UpdateView(void) {
 
     fov = game_settings.fov;
     switch (game_settings.camera_mode) {
-    case 0:
+    case CAMERA_MODE_FIXED:
         fwd = fixed_camera_fwd;
         up = fixed_camera_up;
         sceVu0RotMatrixX(&rot, &mtx_identity, WRAP(fixed_camera_pitch));
@@ -205,7 +205,7 @@ static void Camera_UpdateView(void) {
         sceVu0CameraMatrix(&view_matrix, &fixed_camera_eye, &fwd.v, &up.v);
         sceVu0MulMatrix(&view_matrix, &view_matrix, &rot);
         break;
-    case 1:
+    case CAMERA_MODE_UPDATE:
         if (Player_Exists()) {
             Camera_Update(&view_matrix);
         }
@@ -479,7 +479,7 @@ static void Frame_UpdateGame(f32 dt) {
         frame_times.actors = Timer_GetTicks() - start;
         Hud_UpdateSplatter();
         switch (game_settings.camera_mode) {
-        case 0:
+        case CAMERA_MODE_FIXED:
             fwd = fixed_camera_fwd2;
             up = fixed_camera_up2;
             sceVu0RotMatrixX(&rot, &mtx_identity, WRAP(fixed_camera_pitch));
@@ -487,7 +487,7 @@ static void Frame_UpdateGame(f32 dt) {
             sceVu0CameraMatrix(&camera, &fixed_camera_eye, &fwd.v, &up.v);
             sceVu0MulMatrix(&camera, &camera, &rot);
             break;
-        case 1:
+        case CAMERA_MODE_UPDATE:
             if (Player_Exists()) {
                 Camera_Update(&camera);
             }
@@ -682,7 +682,7 @@ static void Loading_Loop(s32 area_id) {
         }
 
         switch (game_settings.camera_mode) {
-        case 0:
+        case CAMERA_MODE_FIXED:
             fwd = fixed_camera_fwd2;
             up = fixed_camera_up2;
             sceVu0RotMatrixX(&rot, &mtx_identity, WRAP(fixed_camera_pitch));
@@ -690,7 +690,7 @@ static void Loading_Loop(s32 area_id) {
             sceVu0CameraMatrix(&camera, &fixed_camera_eye, &fwd.v, &up.v);
             sceVu0MulMatrix(&camera, &camera, &rot);
             break;
-        case 1:
+        case CAMERA_MODE_UPDATE:
             if (Player_Exists()) {
                 Camera_Update(&camera);
             }
@@ -931,7 +931,7 @@ static s32 Game_MenuLoop(s32 menu) {
         Camera_UpdateView();
         Gfx_SendPacket();
         switch (game_settings.camera_mode) {
-        case 0:
+        case CAMERA_MODE_FIXED:
             fwd = fixed_camera_fwd2;
             up = fixed_camera_up2;
             sceVu0RotMatrixX(&rot, &mtx_identity, WRAP(fixed_camera_pitch));
@@ -939,7 +939,7 @@ static s32 Game_MenuLoop(s32 menu) {
             sceVu0CameraMatrix(&camera, &fixed_camera_eye, &fwd.v, &up.v);
             sceVu0MulMatrix(&camera, &camera, &rot);
             break;
-        case 1:
+        case CAMERA_MODE_UPDATE:
             if (Player_Exists()) {
                 Camera_Update(&camera);
             }
@@ -975,7 +975,7 @@ static void Game_Boot(void) {
     memset(&game_settings, 0, 0x48);
     game_settings.screen_ratio = 0;
     game_settings.fov = 75.0f;
-    game_settings.camera_mode = 1;
+    game_settings.camera_mode = CAMERA_MODE_UPDATE;
     game_settings.draw_map = 1;
     game_settings.unk_4 = -1;
     game_settings.fog_blend = 0.3f;

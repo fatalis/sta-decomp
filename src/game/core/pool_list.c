@@ -51,10 +51,10 @@ static inline void Pool_RingRemoveInline(sptr list_addr, MemPoolBlock *elem) {
 
 void Pool_ListRemove(MemPoolBlock *list, void *elem) {
     switch (list->list.kind) {
-    case 1:
+    case POOL_LIST_ARRAY:
         Pool_ArrayRemoveInline((sptr)list, elem);
         break;
-    case 2:
+    case POOL_LIST_RING:
         Pool_RingRemoveInline((sptr)list, elem);
         break;
     }
@@ -71,7 +71,7 @@ static void Pool_ListInsertAfter(MemPoolBlock *list, MemPoolBlock *after, MemPoo
     u8 *base;
 
     switch (list->list.kind) {
-    case 1:
+    case POOL_LIST_ARRAY:
         esz = list->list.elem_size;
         pool = list->list.pool;
         off = (u8 *)after - list->addr;
@@ -114,8 +114,8 @@ skip:
         memcpy(list->addr + off, elem, esz);
         list->list.count++;
         break;
-    case 2:
-        elem->list.kind = 2;
+    case POOL_LIST_RING:
+        elem->list.kind = POOL_LIST_RING;
         elem->list.next = after->list.next;
         elem->list.prev = after;
         if (after->list.next == list) {
@@ -138,7 +138,7 @@ void Pool_ListAppend(MemPoolBlock *list, void *elem) {
     s32 usable;
 
     switch (list->list.kind) {
-    case 1:
+    case POOL_LIST_ARRAY:
         esz = list->list.elem_size;
         pool = list->list.pool;
         capacity = list->size / esz;
@@ -160,14 +160,14 @@ skip:
         memcpy(list->addr + list->list.count * list->list.elem_size, elem, list->list.elem_size);
         list->list.count++;
         break;
-    case 2:
+    case POOL_LIST_RING:
         Pool_ListInsertAfter(list, list, elem);
         break;
     }
 }
 
 void Pool_InitList(MemPool *pool, MemPoolBlock *list) {
-    list->list.kind = 2;
+    list->list.kind = POOL_LIST_RING;
     list->list.count = 0;
     list->list.next = list;
     list->list.prev = list;

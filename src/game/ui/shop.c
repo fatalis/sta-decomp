@@ -34,10 +34,10 @@ void Shop_ConfirmRepair(MenuEvent *ev) {
             hp_cost = -1;
         } else {
             switch (items[item].category) {
-            case 1:
+            case ITEM_CATEGORY_ARMOUR:
                 repair_cost = items[item].repair_cost;
                 break;
-            case 2:
+            case ITEM_CATEGORY_WEAPON:
                 repair_cost = items[item].repair_cost;
                 break;
             }

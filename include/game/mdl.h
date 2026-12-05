@@ -119,7 +119,7 @@ typedef struct MdlRes {
     union {
         u32 flags;
         struct {
-            u8 kind : 3;
+            u8 kind : 3; /* Mdl_Animate: 0 keys x0, 1 keys x1 (kind 1 allows noclip), 2 keys x1/16 */
             u8 owns_textures : 1;
             u8 has_tex_dict : 1;
             u8 shared_file : 1;
@@ -314,12 +314,20 @@ typedef struct {
     u8 data[0]; /* two frames, MDL_FRAME_SIZE(bone_count) bytes each */
 } MdlInst;
 
+/* MdlMotionEvent.kind: what an animation event does. */
+typedef enum MdlMotionEventKind {
+    MDL_EVENT_SOUND = 0, /* Attack_PlaySe */
+    MDL_EVENT_EFFECT = 1, /* Attack_SpawnSfx */
+    MDL_EVENT_ATTACK = 2, /* Combat_UpdateAttack */
+    MDL_EVENT_FLAGS = 3 /* Combat_DispatchAttack: un/hittable and invulnerable */
+} MdlMotionEventKind;
+
 /* One event of a motion: fires while the frame (in 1/2400 s) passes [start, end). Its values
  * are words of the motion's parameter table, which follows the events. */
 typedef struct {
     s32 start;
     s32 end;
-    u16 kind; /* Combat_DispatchAttack: 0 sound, 1 effect, 2 attack, 3 flags */
+    u16 kind; /* MdlMotionEventKind */
     u16 id; /* sound, effect or enemy type */
     u8 offset; /* of the transform within the event's values */
     u8 pad_D;

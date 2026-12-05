@@ -175,6 +175,13 @@ typedef struct SaveData {
     SaveChunk end_chunk; /* "END_" */
 } SaveData;
 
+/* SaveSys_GetCardKind and SaveSys_GetCurCardKind. */
+typedef enum SaveCardKind {
+    SAVE_CARD_FORMATTED = 0,
+    SAVE_CARD_ABSENT = 1,
+    SAVE_CARD_UNFORMATTED = 2
+} SaveCardKind;
+
 /* The memory card state of one port (save_cards[port]): what the last check, scan or request
    found. dir is the game directory's listing; files / empty_files have a bit per file found
    with data / empty (SaveSys_ClassifyEntry: 1 the directory, 2 icon.sys, 4 the icon, 8

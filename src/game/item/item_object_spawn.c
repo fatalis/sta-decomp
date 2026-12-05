@@ -647,9 +647,9 @@ void Item_LoadTables(MemPool *pool) {
         def = Item_GetDataInline(rec->id);
         if (def != NULL) {
             switch (def->category) {
-            case 0:
+            case ITEM_CATEGORY_CONSUMABLE:
                 break;
-            case 1:
+            case ITEM_CATEGORY_ARMOUR:
                 def->weight = rec->weight;
                 def->price = rec->unk_08;
                 def->sell_price = rec->unk_3D;
@@ -695,7 +695,7 @@ void Item_LoadTables(MemPool *pool) {
                 }
 
                 break;
-            case 2:
+            case ITEM_CATEGORY_WEAPON:
                 def->weight = rec->weight;
                 def->price = rec->unk_08;
                 def->sell_price = rec->unk_3D;

@@ -2060,7 +2060,7 @@ void EnemyCmd_RestoreHpMp(ScriptCmd *cmd) {
 
     for (i = 0; i < 3; i++) {
         if (restored & (1 << i)) {
-            Sfx_Spawn(i + 0x1EA, 0, 1, 0);
+            Sfx_Spawn(FX_RECOVER_HP + i, 0, 1, 0);
         }
     }
 }

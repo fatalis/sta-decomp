@@ -105,26 +105,26 @@ void Actor_UpdatePhysics(Actor *actor, f32 dt) {
         sceVu0ScaleVector(&v, &ctl->velocity, dt);
         sceVu0AddVector(&ctl->pos, &v, &ctl->pos);
     } else {
-        u8 height_mode = 0;
+        u8 height_mode = ENEMY_GROUND_HEIGHT_ROUTE;
         f32 max_step = 2.0f;
         f32 dy = 0.0f;
         Vec *p;
 
         EnemyScr_GetGroundHeight(actor, &height_mode, &max_step, &dy);
         switch (height_mode) {
-        case 0:
+        case ENEMY_GROUND_HEIGHT_ROUTE:
             dy += actor->enemy.route_pos.y;
             dy += Enemy_GetMoveParams(actor)->unk_18;
             break;
-        case 1:
+        case ENEMY_GROUND_HEIGHT_TARGET:
             dy += actor->enemy.target_pos.y;
             dy += Enemy_GetMoveParams(actor)->unk_18;
             break;
-        case 2:
+        case ENEMY_GROUND_HEIGHT_HOME:
             dy += actor->enemy.home_pos.y;
             dy += Enemy_GetMoveParams(actor)->unk_18;
             break;
-        case 3:
+        case ENEMY_GROUND_HEIGHT_AREA_WITH_OFFSET:
             p = Enemy_GetAreaOffset(actor);
             if (p) {
                 dy += p->y;
@@ -132,7 +132,7 @@ void Actor_UpdatePhysics(Actor *actor, f32 dt) {
 
             dy += Enemy_GetMoveParams(actor)->unk_18;
             break;
-        case 4:
+        case ENEMY_GROUND_HEIGHT_AREA:
             p = Enemy_GetAreaOffset(actor);
             if (p) {
                 dy += p->y;

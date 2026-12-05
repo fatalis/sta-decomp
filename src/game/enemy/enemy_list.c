@@ -964,11 +964,11 @@ void Enemy_Spawn(Actor **handle) {
         part_def = actor->part_defs[i];
         part = &actor->parts[i];
         switch (part_def->kind) {
-        case 1:
+        case ACTOR_PART_PLAYER:
             body->base_bone = part_def->bone;
             body->base_part = i;
             break;
-        case 2:
+        case ACTOR_PART_BODY:
             body->body_bone = part_def->bone;
             body->body_part = i;
             break;

@@ -169,12 +169,12 @@ FxInstance *Sfx_Create(MemPoolBlock *file, s32 offset, MdlRes ***models, s32 dis
         prim.z = emitter->start_pos.v[2];
         prim.rgba = color;
         switch (draw->type) {
-        case 0:
-        case 1:
+        case FX_DRAW_SPRITE:
+        case FX_DRAW_TEXTURED_SPRITE:
             prim.size[0] = emitter->scale.v[0];
             prim.size[1] = emitter->scale.v[1];
             break;
-        case 2:
+        case FX_DRAW_MODEL:
             prim.scale[0] = (u32)(100.0f * emitter->scale.v[0]);
             prim.scale[1] = (u32)(100.0f * emitter->scale.v[1]);
             prim.scale[2] = (u32)(100.0f * emitter->scale.v[2]);
@@ -182,12 +182,12 @@ FxInstance *Sfx_Create(MemPoolBlock *file, s32 offset, MdlRes ***models, s32 dis
         }
 
         switch (draw->type) {
-        case 0:
+        case FX_DRAW_SPRITE:
             break;
-        case 1:
+        case FX_DRAW_TEXTURED_SPRITE:
             Sfx_BindNodeTexture(inst, node, draw, &prim);
             break;
-        case 2:
+        case FX_DRAW_MODEL:
             node->model = models[draw->model];
             break;
         }

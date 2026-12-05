@@ -412,26 +412,26 @@ s32 Title_GetCardKinds(void) {
 
     SaveSys_SetPort(0);
     switch (SaveSys_GetCurCardKind()) {
-    case 1:
+    case SAVE_CARD_ABSENT:
         kinds &= ~0xF;
         break;
-    case 0:
+    case SAVE_CARD_FORMATTED:
         kinds |= 3;
         break;
-    case 2:
+    case SAVE_CARD_UNFORMATTED:
         kinds |= 1;
         break;
     }
 
     SaveSys_SetPort(1);
     switch (SaveSys_GetCurCardKind()) {
-    case 1:
+    case SAVE_CARD_ABSENT:
         kinds &= ~0xF0;
         break;
-    case 0:
+    case SAVE_CARD_FORMATTED:
         kinds |= 0x30;
         break;
-    case 2:
+    case SAVE_CARD_UNFORMATTED:
         kinds |= 0x10;
         break;
     }

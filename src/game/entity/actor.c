@@ -153,7 +153,7 @@ void Actor_UpdateBones(Actor *actor) {
             part_idx = b->index;
             part_def = Enemy_GetPartValue(actor, actor->bone_parts[part_idx]);
             if (part_def->bone == part_idx) {
-                if (part_def->kind == 2) {
+                if (part_def->kind == ACTOR_PART_BODY) {
                     if (done == 0) {
                         sceVu0CopyVector(Enemy_GetHeadPosPtr(actor), &b->m.m[3]);
                     }
@@ -161,7 +161,7 @@ void Actor_UpdateBones(Actor *actor) {
                     sceVu0CopyVector(Enemy_GetBodyPosPtr(actor), &b->m.m[3]);
                 }
 
-                if (part_def->kind == 5) {
+                if (part_def->kind == ACTOR_PART_HEAD) {
                     if (ctl->def->move.unk_1D.b3) {
                         Actor_BuildLookMatrix(actor, (Vec *)b);
                     }
@@ -178,7 +178,7 @@ void Actor_UpdateBones(Actor *actor) {
             b->flags.w = flags.w;
             part_idx = b->index;
             part_def = Enemy_GetPartValue(actor, actor->bone_parts[part_idx]);
-            if (part_def->bone == part_idx && part_def->kind == 5) {
+            if (part_def->bone == part_idx && part_def->kind == ACTOR_PART_HEAD) {
                 sceVu0CopyVector(Enemy_GetHeadPosPtr(actor), &bones[b->parent].m.m[3]);
                 done = 1;
             }
@@ -779,12 +779,12 @@ s32 Combat_TraceWeaponHit(
             continue;
         }
 
-        if (part_def->kind == 2) {
+        if (part_def->kind == ACTOR_PART_BODY) {
             continue;
         }
 
         is_player = Actor_IsPlayer(target);
-        if (is_player != (part_def->kind == 1)) {
+        if (is_player != (part_def->kind == ACTOR_PART_PLAYER)) {
             continue;
         }
 
@@ -981,11 +981,11 @@ void Combat_UpdateProjectile(f32 t, MdlInst *inst, s32 motion, u8 bone, MdlMotio
     param = &params[ev->param];
     sfx_id = param[0].i;
     sfx = 0;
-    if (!(u8)Game_IsSplatterEnabled() && sfx_id >= 0x1F2 && sfx_id <= 0x24B) {
+    if (!(u8)Game_IsSplatterEnabled() && sfx_id >= FX_SPLATTER_A && sfx_id <= FX_SPLATTER_LAST) {
         return;
     }
 
-    if (sfx_id == 0x1D4) {
+    if (sfx_id == FX_CAMERA_SHAKE) {
         starting = param[1].i;
         {
             Vec pos;
@@ -1057,14 +1057,14 @@ void Combat_UpdateProjectile(f32 t, MdlInst *inst, s32 motion, u8 bone, MdlMotio
         return;
     }
 
-    if (sfx_id == 0x1E0 || sfx_id == 0x1F2 || sfx_id == 0x1F3) {
+    if (sfx_id == FX_FOOTSTEP || sfx_id == FX_SPLATTER_A || sfx_id == FX_SPLATTER_B) {
         variant = -1;
-        if (sfx_id == 0x1E0) {
+        if (sfx_id == FX_FOOTSTEP) {
             table_idx = Enemy_GetFloorType(actor);
             if (table_idx >= 0 && step_sfx_by_floor[table_idx] >= 0) {
                 variant = step_sfx_by_floor[table_idx];
             }
-        } else if (sfx_id == 0x1F3) {
+        } else if (sfx_id == FX_SPLATTER_B) {
             sfx_id = Enemy_GetSplatterKind(actor);
             if (sfx_id >= 0) {
                 table_idx = Enemy_GetLastAttackKind(actor);
@@ -1072,7 +1072,7 @@ void Combat_UpdateProjectile(f32 t, MdlInst *inst, s32 motion, u8 bone, MdlMotio
                     variant = splatter_sfx_a_by_attack[table_idx] + sfx_id * 10;
                 }
             }
-        } else if (sfx_id == 0x1F2) {
+        } else if (sfx_id == FX_SPLATTER_A) {
             sfx_id = Enemy_GetSplatterKind(actor);
             if (sfx_id >= 0) {
                 table_idx = Enemy_GetLastAttackKind(actor);
@@ -1108,19 +1108,19 @@ void Combat_DispatchAttack(MdlInst *inst, s32 motion, u8 bone, MdlMotionEvent *e
     Actor *actor;
 
     switch (ev->kind) {
-    case 0:
+    case MDL_EVENT_SOUND:
         if (starting != 0) {
             Attack_PlaySe(inst, bone, ev, params, starting);
         }
 
         break;
-    case 1:
+    case MDL_EVENT_EFFECT:
         Combat_UpdateProjectile(t, inst, motion, bone, ev, params, starting);
         break;
-    case 2:
+    case MDL_EVENT_ATTACK:
         Combat_UpdateAttack(inst, motion, bone, ev, params, starting);
         break;
-    case 3:
+    case MDL_EVENT_FLAGS:
         actor = ActorList_GetCurrent();
         params += ev->param;
         if (params->i == 0) {
@@ -1257,7 +1257,7 @@ void Actor_ProcessHitEvents(Actor *actor) {
 
     if (vertex) {
         switch (vertex->kind) {
-        case 2:
+        case COLL_VERTEX_FLOOR:
             Enemy_SetFloorType(actor, vertex->type);
             break;
         case 3:

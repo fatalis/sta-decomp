@@ -16,11 +16,11 @@ s32 Lz_StreamStep(LzStream *stream, s32 steps) {
 
     while ((total = stream->total, pos = stream->pos, pos < total) && --steps != 0) {
         switch (compression) {
-        case 0:
+        case COMPRESSION_NONE:
             len = 0x4000;
             packed_len = len;
             break;
-        case 1:
+        case COMPRESSION_LZ_B:
             left = total - pos;
             len = stream->src->size;
             packed_len = stream->src->packed_size;
@@ -30,7 +30,7 @@ s32 Lz_StreamStep(LzStream *stream, s32 steps) {
 
             Lz_DecompressB(stream->dst, (u8 *)stream->src, packed_len, len);
             break;
-        case 2:
+        case COMPRESSION_LZ:
             left = total - pos;
             len = stream->src->size;
             packed_len = stream->src->packed_size;

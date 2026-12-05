@@ -689,10 +689,10 @@ static void ItemObj_SpawnProjectile(MdlInst *inst, s32 motion, u8 bone, MdlMotio
 
     if (starting) {
         switch (ev->kind) {
-        case 0:
+        case MDL_EVENT_SOUND:
             Attack_PlaySe(inst, bone, ev, params, starting);
             break;
-        case 1:
+        case MDL_EVENT_EFFECT:
             fx = Attack_SpawnSfx(inst, NULL, motion, t, bone, ev, params, starting);
             if (fx) {
                 Sfx_SetOwner(fx, player_actor);
