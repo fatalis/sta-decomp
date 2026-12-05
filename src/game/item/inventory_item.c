@@ -88,12 +88,12 @@ void Inventory_Give(s32 item_id_in) {
     }
 
     switch (items[item_id].category) {
-    case 0:
+    case ITEM_CATEGORY_CONSUMABLE:
         break;
-    case 1:
+    case ITEM_CATEGORY_ARMOUR:
         durability = items[item_id].max_durability;
         break;
-    case 2:
+    case ITEM_CATEGORY_WEAPON:
         durability = items[item_id].max_durability;
         break;
     }

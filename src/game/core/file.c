@@ -60,7 +60,7 @@ void Arc_LoadFileTo(s32 hash, void *dst, s32 size) {
 
     done = 0;
     src = out;
-    if (file->compression != 0) {
+    if (file->compression != COMPRESSION_NONE) {
         src = out + ((buf_size - (packed_size + 1)) & ~0xF);
     }
 
@@ -68,11 +68,11 @@ void Arc_LoadFileTo(s32 hash, void *dst, s32 size) {
     Timer_GetTicks();
     for (; done < unpacked;) {
         switch (file->compression) {
-        case 0:
+        case COMPRESSION_NONE:
             len = 0x4000;
             step = len;
             break;
-        case 1:
+        case COMPRESSION_LZ_B:
             len = *(u16 *)src;
             step = *(u16 *)(src + 2);
             if (unpacked - done < len) {
@@ -81,7 +81,7 @@ void Arc_LoadFileTo(s32 hash, void *dst, s32 size) {
 
             Lz_DecompressB(out, src, step, len);
             break;
-        case 2:
+        case COMPRESSION_LZ:
             len = *(u16 *)src;
             step = *(u16 *)(src + 2);
             if (unpacked - done < len) {

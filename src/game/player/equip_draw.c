@@ -427,7 +427,7 @@ void Equip_CalcStatBars(u16 *bonus, u16 *damage, u16 *bonus_diff, u16 *damage_di
     memset(bonus_diff, 0, 0x10);
     if (item_id >= 0) {
         switch (Item_GetCategory(item_id)) {
-        case 1:
+        case ITEM_CATEGORY_ARMOUR:
             bonus[0] = item->armour.stat_bonus[0];
             bonus[1] = item->armour.stat_bonus[1];
             bonus[2] = item->armour.stat_bonus[2];
@@ -443,7 +443,7 @@ void Equip_CalcStatBars(u16 *bonus, u16 *damage, u16 *bonus_diff, u16 *damage_di
             damage[4] = item->armour_ex.defense[4];
             damage[5] = item->armour_ex.defense[5];
             break;
-        case 2:
+        case ITEM_CATEGORY_WEAPON:
             damage[0] = item->weapon.attack[0];
             damage[1] = item->weapon.attack[1];
             damage[2] = item->weapon.attack[2];

@@ -146,10 +146,10 @@ void MapObj_OnMotionEvent(MdlInst *inst, s32 motion, u8 bone, MdlMotionEvent *ev
         MdlMotionParam *params, s32 starting) {
     if (starting != 0) {
         switch (ev->kind) {
-        case 0:
+        case MDL_EVENT_SOUND:
             Attack_PlaySe(inst, bone, ev, params, starting);
             break;
-        case 1:
+        case MDL_EVENT_EFFECT:
             Attack_SpawnSfx(inst, (MdlRes **)map_obj_event_area->sfx_list, motion, t, bone, ev,
                     params, starting);
             break;

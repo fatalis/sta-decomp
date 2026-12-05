@@ -41,11 +41,11 @@ void Sfx_DrawAll(void) {
 
         if (part_inst->h1 && part_inst->in_range) {
             switch (draw->type) {
-            case 0:
-            case 1:
+            case FX_DRAW_SPRITE:
+            case FX_DRAW_TEXTURED_SPRITE:
                 Sfx_DrawBillboard(part_inst, &part_inst->nodes[part->node], emitter, draw);
                 break;
-            case 2:
+            case FX_DRAW_MODEL:
                 Sfx_DrawMesh(part_inst, &part_inst->nodes[part->node], emitter, draw);
                 break;
             }
@@ -68,11 +68,11 @@ void Sfx_DrawAll(void) {
 
                 if (inst->h1 && inst->in_range && !draw->mode.depth_sort) {
                     switch (draw->type) {
-                    case 0:
-                    case 1:
+                    case FX_DRAW_SPRITE:
+                    case FX_DRAW_TEXTURED_SPRITE:
                         Sfx_DrawBillboard(inst, node, emitter, draw);
                         break;
-                    case 2:
+                    case FX_DRAW_MODEL:
                         Sfx_DrawMesh(inst, node, emitter, draw);
                         break;
                     }

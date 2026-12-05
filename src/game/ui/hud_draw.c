@@ -834,10 +834,10 @@ static void Hud_UpdateEquipWear(void) {
         inv = Equip_GetSlotEntry(*slot);
         def = &Item_GetTable()[item];
         switch (def->category) {
-        case 1:
+        case ITEM_CATEGORY_ARMOUR:
             max = def->max_durability;
             break;
-        case 2:
+        case ITEM_CATEGORY_WEAPON:
             max = def->max_durability;
             break;
         }

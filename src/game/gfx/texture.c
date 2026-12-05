@@ -85,7 +85,7 @@ void Tex_Upload(TexUpload *entry) {
         tex->tex1.K = 0;
     }
 
-    if (tex->kind == 1) {
+    if (tex->kind == TEX_KIND_FILE) {
         if (tex->block != -1) {
             tex_mgr.binds++;
             tex_mgr.binds_total++;
@@ -410,7 +410,7 @@ void Tex_Bind(Texture *tex) {
         return;
     }
 
-    if (tex->kind == 3) {
+    if (tex->kind == TEX_KIND_RESIDENT) {
         tex_mgr.binds++;
         tex_mgr.binds_total++;
         GsPkt_BeginAD();
@@ -457,7 +457,7 @@ u16 Vram_AllocForTex(Texture *tex, u16 qwc) {
         do {
             cur = block;
             block = vram_blocks[block].ring_prev;
-            if ((vram_blocks[block].owner->kind) != 3) {
+            if ((vram_blocks[block].owner->kind) != TEX_KIND_RESIDENT) {
                 freed = Vram_ReleaseBlock((s16)block);
                 block = vram_blocks[cur].ring_prev;
                 if (size < vram_blocks[freed].size) {
@@ -469,7 +469,8 @@ u16 Vram_AllocForTex(Texture *tex, u16 qwc) {
             if (tex_mgr.busy_head == -1) {
                 break;
             }
-        } while (block != tex_mgr.busy_head || (vram_blocks[block].owner->kind) != 3);
+        } while (block != tex_mgr.busy_head ||
+                 (vram_blocks[block].owner->kind) != TEX_KIND_RESIDENT);
     }
 
 found:
@@ -655,7 +656,7 @@ s16 Tex_Release(Texture *tex) {
     s16 idx = tex - tex_slots;
     TtixEntry *ent;
 
-    if (tex->kind == 1) {
+    if (tex->kind == TEX_KIND_FILE) {
         {
             u32 off = tex->index * sizeof(TtixEntry);
 
@@ -690,7 +691,7 @@ s16 Tex_Release(Texture *tex) {
         tex_slots[tex_slots[idx].prev].next = idx;
     }
 
-    tex->kind = 0;
+    tex->kind = TEX_KIND_NONE;
     if (tex->block != -1) {
         Vram_ReleaseBlock(tex->block);
     }
@@ -731,7 +732,7 @@ Texture *Tex_Resident(u16 size, const GsTexture0 *tex0, const GsTexture1 *tex1) 
 
     tex_upload_flag = 0;
     slot = &tex_slots[idx];
-    slot->kind = 3;
+    slot->kind = TEX_KIND_RESIDENT;
     tex_slots[idx].image_size = size << 4;
     tex_slots[idx].palette_size = 0;
     tex_slots[idx].size = size << 4;

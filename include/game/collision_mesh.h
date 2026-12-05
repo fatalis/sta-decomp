@@ -32,12 +32,18 @@ typedef struct {
     Vec sphere;
 } CollMeshStrip;
 
+/* CollMeshVertex.kind: what a collidable vertex is. */
+typedef enum CollMeshVertexKind {
+    COLL_VERTEX_WALL = 1, /* a wall (Player_UpdateClimb) */
+    COLL_VERTEX_FLOOR = 2 /* a floor; CollMeshVertex.type is the floor type */
+} CollMeshVertexKind;
+
 /* A mesh vertex record; the byte after the position holds the surface flags. */
 typedef struct {
     f32 x, y, z;
     u8 type : 4; /* surface type */
     u8 unk_0C_4 : 4;
-    u8 kind : 3; /* 1 wall (Player_UpdateClimb), 2 floor (its type is the floor type) */
+    u8 kind : 3; /* CollMeshVertexKind */
     u8 unk_0D_3 : 5;
     s16 hit_frame; /* frame_counter - 1 when a collision test last hit this triangle */
     Vec normal;

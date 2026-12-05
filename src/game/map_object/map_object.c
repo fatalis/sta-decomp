@@ -271,7 +271,7 @@ MapFog *Map_FindFog(MapObjArea *area, s32 id) {
     count = area->fog_count;
     fog = area->fog;
     for (i = 0; i < count; i++, fog++) {
-        if (fog->kind == 1 && fog->id >= 0 && id == fog->id) {
+        if (fog->kind == MAP_FOG_FOG && fog->id >= 0 && id == fog->id) {
             break;
         }
     }
@@ -293,7 +293,7 @@ void Map_SetupLights(MapObjArea *area, s32 group) {
     LightGroup_Clear(group);
     for (i = 0; i < area->fog_count; i++) {
         fog = &area->fog[i];
-        if (!fog->kind) {
+        if (fog->kind == MAP_FOG_LIGHT) {
             sceVu0CopyVector(&pos, &fog->pos);
             sceVu0AddVector(&pos, &pos, &offset);
             pos.w = fog->pos.w;

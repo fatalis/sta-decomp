@@ -215,17 +215,17 @@ void SaveMenu_CloseNotice(MenuEvent *ev) {
 
 void SaveMenu_UpdatePortFlags(s32 port, Flags8 *flags) {
     switch (SaveSys_GetCardKind(port)) {
-    case 0:
+    case SAVE_CARD_FORMATTED:
         flags->f.b0 = 1;
         flags->f.b1 = 1;
         flags->f.b2 = 1;
         break;
-    case 1:
+    case SAVE_CARD_ABSENT:
         flags->f.b0 = 0;
         flags->f.b1 = 0;
         flags->f.b2 = 0;
         break;
-    case 2:
+    case SAVE_CARD_UNFORMATTED:
         flags->f.b0 = 1;
         flags->f.b1 = 0;
         flags->f.b2 = 0;

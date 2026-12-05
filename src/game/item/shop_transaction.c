@@ -14,10 +14,10 @@ static inline s16 Shop_RepairCost(u32 item_id) {
     }
 
     switch (items[item_id].category) {
-    case 1:
+    case ITEM_CATEGORY_ARMOUR:
         rate = items[item_id].repair_cost;
         break;
-    case 2:
+    case ITEM_CATEGORY_WEAPON:
         rate = items[item_id].repair_cost;
         break;
     }

@@ -13,6 +13,13 @@ typedef struct {
     u64 L : 2, pad21 : 11, K : 12, pad44 : 20;
 } GsTexture1;
 
+/* Texture.kind: where the image lives. */
+typedef enum TextureKind {
+    TEX_KIND_NONE = 0, /* a free slot */
+    TEX_KIND_FILE = 1, /* an image in a loaded file (Tex_Lookup) */
+    TEX_KIND_RESIDENT = 3 /* uploaded to VRAM (Tex_Resident) */
+} TextureKind;
+
 /* A texture: its GS registers, where its image comes from, the ring it is on and its VRAM. */
 typedef struct Texture {
     union {
@@ -24,8 +31,8 @@ typedef struct Texture {
         u64 tex1_word;
     };
     union {
-        struct MemPoolBlock *file; /* kind 1: the file holding the image (Tex_Lookup) */
-        u32 vram_base; /* kind 3: Tex_Resident */
+        struct MemPoolBlock *file; /* TEX_KIND_FILE: the file holding the image (Tex_Lookup) */
+        u32 vram_base; /* TEX_KIND_RESIDENT: Tex_Resident */
     };
     u16 size;
     u8 pad_16[6];
@@ -34,7 +41,7 @@ typedef struct Texture {
     u16 index; /* its entry in the file's TTIX table */
     s16 block; /* its VRAM block, -1 none */
     s32 offset; /* the TTIX table's offset in the file */
-    u8 kind : 3; /* 1 from a file, 3 resident */
+    u8 kind : 3; /* TextureKind */
     u8 flags : 5;
     u8 pad_29;
     u16 image_size; /* in quadwords, mipmaps included (Tex_CalcVramSize) */

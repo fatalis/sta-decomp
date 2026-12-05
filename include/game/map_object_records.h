@@ -70,7 +70,7 @@ typedef struct {
     Vec pos; /* w: Glow_Add's radius */
     Vec color; /* w: Glow_Add's height */
     u16 id; /* scripts address it by id % 100 */
-    u8 kind;
+    u8 kind; /* Glow_Add kind, 0 to GLOW_KIND_COUNT - 1 */
     u8 pad_23[0xD];
 } MapGlow;
 
@@ -226,17 +226,23 @@ typedef struct {
     s32 frame; /* Frame_IncCounter() when it was made */
 } MapItemState;
 
-/* A fog record of an area (MapObjArea.fog, from the FOG chunk). Kind 0 records are lights
-   (Map_LoadArea and Map_SetupLights pass them to Light_Add); kind 1 records are the fog settings
-   objects and parts select by id (Map_FindFog): Fog_RangeToParams and Fog_SetReg take color
-   and range. */
+/* MapFog.kind: light records feed Light_Add, fog records are Map_FindFog's. */
+typedef enum MapFogKind {
+    MAP_FOG_LIGHT = 0,
+    MAP_FOG_FOG = 1
+} MapFogKind;
+
+/* A fog record of an area (MapObjArea.fog, from the FOG chunk). MAP_FOG_LIGHT records are lights
+   (Map_LoadArea and Map_SetupLights pass them to Light_Add); MAP_FOG_FOG records are the fog
+   settings objects and parts select by id (Map_FindFog): Fog_RangeToParams and Fog_SetReg take
+   color and range. */
 typedef struct {
     Vec pos;
     Vec color;
     Vec range; /* x, y: near and far distance; z, w: the fog amount at each */
     f32 intensity; /* a light's, as Light_CalcIntensity reads it */
     f32 exponent;
-    u8 kind;
+    u8 kind; /* MapFogKind */
     s8 id;
     u8 pad_3A[6];
 } MapFog;

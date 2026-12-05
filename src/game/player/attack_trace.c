@@ -173,11 +173,11 @@ static s32 Attack_FindHitPart(FxParticle *o, Actor *actor, CollSegment *ray, Att
             continue;
         }
 
-        if (actor->id != 0 && part_def->kind == 1) {
+        if (actor->id != 0 && part_def->kind == ACTOR_PART_PLAYER) {
             continue;
         }
 
-        if (actor->id != 0 && part_def->kind == 2) {
+        if (actor->id != 0 && part_def->kind == ACTOR_PART_BODY) {
             continue;
         }
 

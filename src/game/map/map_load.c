@@ -96,7 +96,7 @@ void Map_LoadArea(MapObjArea *area, MapAreaLink *link, s32 install) {
                 LightGroup_Clear(group);
                 for (i = 0; i < loaded->fog_count; i++) {
                     fog = &loaded->fog[i];
-                    if (fog->kind == 0) {
+                    if (fog->kind == MAP_FOG_LIGHT) {
                         sceVu0CopyVector(&light_pos, &fog->pos);
                         sceVu0AddVector(&light_pos, &light_pos, &offset);
                         light_pos.w = fog->pos.w;

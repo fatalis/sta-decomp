@@ -88,13 +88,13 @@ s32 SaveSys_GetCardKind(s32 port) {
     s32 kind;
 
     if (save_cards[port].present == 0) {
-        return 1;
+        return SAVE_CARD_ABSENT;
     }
 
     if (save_cards[port].formatted) {
-        kind = 0;
+        kind = SAVE_CARD_FORMATTED;
     } else {
-        kind = 2;
+        kind = SAVE_CARD_UNFORMATTED;
     }
 
     return kind;
@@ -104,11 +104,11 @@ s32 SaveSys_GetCurCardKind(void) {
     s32 kind;
 
     if (save_cards[save_port].present == 0) {
-        kind = 1;
+        kind = SAVE_CARD_ABSENT;
     } else if (save_cards[save_port].formatted != 0) {
-        kind = 0;
+        kind = SAVE_CARD_FORMATTED;
     } else {
-        kind = 2;
+        kind = SAVE_CARD_UNFORMATTED;
     }
 
     return kind;

@@ -324,9 +324,9 @@ void Attack_HandleSfxEvent(
         }
 
         switch (e->kind) {
-        case 0:
+        case FX_EVENT_NONE:
             break;
-        case 1:
+        case FX_EVENT_SPAWN_EFFECT:
             sfx_id = e->args[0];
             mode = e->args[1];
             if (sfx_id != 0) {
@@ -355,12 +355,12 @@ void Attack_HandleSfxEvent(
             }
 
             break;
-        case 2:
+        case FX_EVENT_HIT:
             Attack_ApplyHit(o, e, target, hit, part, 0);
             break;
         }
 
-        if (e->kind != 2 && 0 < e->args[3]) {
+        if (e->kind != FX_EVENT_HIT && 0 < e->args[3]) {
             Attack_ApplyHit(o, e, target, hit, part, 3);
         }
     }

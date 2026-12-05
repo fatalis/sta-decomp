@@ -35,14 +35,14 @@ void Sfx_Free(FxInstance *inst) {
             for (i = 1; i < n; i++) {
                 node = &inst->nodes[i];
                 switch (inst->emitters[i]->draw.type) {
-                case 1:
+                case FX_DRAW_TEXTURED_SPRITE:
                     if (node->tex) {
                         Tex_Release(node->tex);
                         node->tex = NULL;
                     }
 
                     break;
-                case 2:
+                case FX_DRAW_MODEL:
                     break;
                 }
             }

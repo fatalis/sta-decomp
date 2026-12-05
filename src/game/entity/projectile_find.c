@@ -35,11 +35,11 @@ s32 Proj_FindTarget(Vec *start, Vec *end, Actor *target, s32 *out_part, Vec *out
         part = &target->parts[i];
         part_def = target->part_defs[i];
         if (part_def->hittable) {
-            if (target->id != 0 && part_def->kind == 1) {
+            if (target->id != 0 && part_def->kind == ACTOR_PART_PLAYER) {
                 continue;
             }
 
-            if (part_def->kind == 2 && target->id != 0) {
+            if (part_def->kind == ACTOR_PART_BODY && target->id != 0) {
                 continue;
             }
 

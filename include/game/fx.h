@@ -11,6 +11,25 @@
 
 #define FX_INSTANCE_MAX 256 /* slots in sfx_instances */
 
+/* Effect ids the code names directly. The rest come from the item, enemy and map data. The
+   textures named are the ones each effect's chunk uses in the effect system file. */
+typedef enum FxId {
+    FX_CAMERA_SHAKE = 0x1D4, /* Combat_UpdateProjectile: shake and vibration, no instance */
+    FX_LAND_SURFACE_1 = 0x1DB, /* Player_OnLand on surface 1; KEMU_02 smoke */
+    FX_WATER_SPLASH = 0x1DD, /* Player_OnLand on surfaces 6 and 14, Player_SplashInline; SIBU_04 */
+    FX_LAND_SURFACE_5 = 0x1DE, /* Player_OnLand on surface 5; SIBU_04 */
+    FX_FOOTSTEP = 0x1E0, /* Combat_UpdateProjectile: dust by floor; KEMU_02 */
+    FX_RECOVER_HP = 0x1EA, /* a healing item or script restore, bit 0 */
+    FX_RECOVER_MP = 0x1EB, /* bit 1 */
+    FX_RECOVER_STATUS = 0x1EC, /* bit 2 */
+    FX_BUFF = 0x1ED, /* a buff item */
+    FX_REPAIR = 0x1EE, /* a repair item */
+    FX_WATER_BUBBLE = 0x1F0, /* Player_CheckInWater; SUIT_02 */
+    FX_SPLATTER_A = 0x1F2, /* splatter_sfx_a_by_attack + kind * 10 */
+    FX_SPLATTER_B = 0x1F3, /* splatter_sfx_b_by_attack + kind * 10 */
+    FX_SPLATTER_LAST = 0x24B /* the last splatter id (Game_IsSplatterEnabled) */
+} FxId;
+
 /* Curve headers: a constant, or n keys (at keys, in words, after the modifiers)
  * and the modifier to apply (low 4 bits, 0xF none). */
 typedef struct {
@@ -54,11 +73,18 @@ typedef struct {
     f32 values[3];
 } FxSample;
 
+/* FxHeader.shape: where particles start. */
+typedef enum FxShapeKind {
+    FX_SHAPE_SPHERE = 0, /* a sphere at p0 */
+    FX_SHAPE_LINE = 1, /* p0 to p1 */
+    FX_SHAPE_BOX = 2 /* the box in r[] */
+} FxShapeKind;
+
 /* The first record of an effect's file data. */
 typedef struct {
     u16 period; /* in frames */
     u8 x2[2];
-    u8 shape; /* what FxShape is: 0 sphere, 1 line, 2 box */
+    u8 shape; /* FxShapeKind */
     u8 x5;
     u8 modCount;
     u8 x7;
@@ -94,11 +120,18 @@ typedef struct {
     u8 x78[8];
 } FxShape;
 
+/* FxDraw.type: how the emitter draws. */
+typedef enum FxDrawType {
+    FX_DRAW_SPRITE = 0, /* an untextured sprite */
+    FX_DRAW_TEXTURED_SPRITE = 1, /* a sprite with the node's texture */
+    FX_DRAW_MODEL = 2 /* the model in draw.model */
+} FxDrawType;
+
 /* How an emitter's particles are drawn (FxEmitter.draw, handed to the drawers on its own): what
  * they are, a billboard's GS alpha blend and texture size, and the draw mode of a model's (its
  * depth_sort also sorts billboards, its depth bits set a billboard's TEST and ZBUF). */
 typedef struct {
-    u32 type : 3; /* 0 sprite, 1 textured sprite, 2 model */
+    u32 type : 3; /* FxDrawType */
     u32 unk_0_3 : 1;
     u32 alpha_a : 2; /* the GS ALPHA register's fields */
     u32 alpha_b : 2;
@@ -209,11 +242,17 @@ typedef struct FxHitRule {
 
 /* An emitter's event, four after its hit rules (eight while FxEmitter.b1, the first four
  * skipped): raised by id (Attack_TriggerSfxEvent, Attack_Ricochet, Attack_SpawnHitEffect), it
- * plays its sounds at the particle and does kind. */
+ * plays its sounds at the particle and does one of FxEventKind. */
+typedef enum FxEventKind {
+    FX_EVENT_NONE = 0,
+    FX_EVENT_SPAWN_EFFECT = 1, /* args[0] effect, args[1] 0 at the matrix / 1 aimed */
+    FX_EVENT_HIT = 2 /* args[0] enemy type whose attack the hit uses */
+} FxEventKind;
+
 typedef struct FxEvent {
     u16 id;
     u16 rule; /* the hit rule whose hit raises it */
-    u16 kind; /* 1: spawn effect args[0] (args[1]: 0 at the matrix, 1 aimed); 2: hit */
+    u16 kind; /* FxEventKind */
     u16 unk_6;
     s32 args[4]; /* the enemy type whose attack a hit uses: [0] for kind 2, [3] if above 0 */
     struct {

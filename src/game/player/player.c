@@ -95,7 +95,7 @@ static void Hud_DrawStatusTint(u32 status, s32 level, s32 time) {
     }
 
     switch (status) {
-    case 1:
+    case STATUS_PARALYZE:
         period = (u8)((level == 1) ? 60 : 20);
         alpha_lo = 0x40;
         alpha_hi = 0x80;
@@ -104,7 +104,7 @@ static void Hud_DrawStatusTint(u32 status, s32 level, s32 time) {
         b = 100;
         a = 0x30;
         break;
-    case 0:
+    case STATUS_POISON:
         period = (u8)((level == 1) ? 60 : 20);
         alpha_lo = 0;
         alpha_hi = 0x80;
@@ -113,7 +113,7 @@ static void Hud_DrawStatusTint(u32 status, s32 level, s32 time) {
         b = 0x50;
         a = 0x30;
         break;
-    case 4:
+    case STATUS_CURSE:
         period = (u8)((level == 1) ? 60 : 20);
         alpha_lo = 0x40;
         alpha_hi = 0x80;
@@ -122,7 +122,7 @@ static void Hud_DrawStatusTint(u32 status, s32 level, s32 time) {
         b = 0x40;
         a = 0x30;
         break;
-    case 5:
+    case STATUS_SEAL:
         period = (u8)((level == 1) ? 60 : 20);
         alpha_lo = 0;
         alpha_hi = 0x80;
@@ -131,8 +131,8 @@ static void Hud_DrawStatusTint(u32 status, s32 level, s32 time) {
         b = 0x12;
         a = 0x30;
         break;
-    case 3:
-    case 7:
+    case STATUS_GRAVITY:
+    case STATUS_OVERWEIGHT:
         period = (u8)((level == 1) ? 60 : 20);
         alpha_lo = 0x40;
         alpha_hi = 0x80;
@@ -493,7 +493,7 @@ void Player_UpdateArea(Actor *actor) {
         }
     }
 
-    if (floor->kind == 2) {
+    if (floor->kind == COLL_VERTEX_FLOOR) {
         ctl->surface = floor->type;
     }
 }
@@ -502,7 +502,7 @@ static inline void Player_SplashInline(ActorCtl *ctl, CollHit *hit, Mtx *mtx) {
     FxInstance *sfx;
 
     if (!ctl->in_water && ctl->air_time > 10) {
-        sfx = Sfx_Spawn(0x1DD, 0, 0, 0);
+        sfx = Sfx_Spawn(FX_WATER_SPLASH, 0, 0, 0);
         if (sfx != 0) {
             sceVu0RotMatrixY(mtx, &mtx_identity, WRAP(ctl->body->rot.y));
             sceVu0CopyVector(&mtx->m[3], &hit->contact[0]);
@@ -622,16 +622,16 @@ void Player_OnLand(Actor *actor) {
         case 15:
             break;
         case 1:
-            fx = Sfx_Spawn(0x1DB, 0, 0, 0);
+            fx = Sfx_Spawn(FX_LAND_SURFACE_1, 0, 0, 0);
             break;
         case 5:
-            fx = Sfx_Spawn(0x1DE, 0, 0, 0);
+            fx = Sfx_Spawn(FX_LAND_SURFACE_5, 0, 0, 0);
             break;
         case 6:
-            fx = Sfx_Spawn(0x1DD, 0, 0, 0);
+            fx = Sfx_Spawn(FX_WATER_SPLASH, 0, 0, 0);
             break;
         case 14:
-            fx = Sfx_Spawn(0x1DD, 0, 0, 0);
+            fx = Sfx_Spawn(FX_WATER_SPLASH, 0, 0, 0);
             break;
         }
 
@@ -713,7 +713,7 @@ static inline void Player_ClimbPushInline(ActorCtl *ctl) {
         sceVu0ScaleVector(&pull, &pull, 200.0f);
         sceVu0AddVector(&ctl->velocity, &ctl->velocity, &pull);
         ctl->velocity.y -= 196.0f;
-        if (ctl->probe_hit.group_counts != 0 && ctl->probe_hit.vertex->kind == 1 &&
+        if (ctl->probe_hit.group_counts != 0 && ctl->probe_hit.vertex->kind == COLL_VERTEX_WALL &&
                 (ctl->probe_hit.vertex->type == 12 || ctl->probe_hit.vertex->type == 13)) {
             ctl->climb_time += 3;
         }
@@ -750,8 +750,8 @@ void PlayerProc_UpdateMove(Actor *actor) {
             if (ctl->ground_hit.group_counts != 0) {
                 ctl->climb_time = 0;
             } else if (ctl->probe_hit.group_counts != 0) {
-                if (ctl->probe_hit.vertex->kind == 1 && ctl->probe_hit.vertex->type != 12 &&
-                        ctl->probe_hit.vertex->type != 13) {
+                if (ctl->probe_hit.vertex->kind == COLL_VERTEX_WALL &&
+                        ctl->probe_hit.vertex->type != 12 && ctl->probe_hit.vertex->type != 13) {
                     ctl->climb_off_time++;
                 }
             } else {
@@ -768,7 +768,7 @@ void PlayerProc_UpdateMove(Actor *actor) {
         ScreenFx_EnableWaterWarp(1);
         ctl->in_water = 1;
         if (ctl->bubble_timer == 0) {
-            Sfx_Spawn(0x1F0, 0, 1, 0);
+            Sfx_Spawn(FX_WATER_BUBBLE, 0, 1, 0);
             ctl->bubble_timer = rand() % 30 + 30;
         } else {
             ctl->bubble_timer--;
@@ -918,7 +918,7 @@ void PlayerProc_Update(Actor *actor, f32 dt) {
     Player_SetupGauges(0);
     memset(&input, 0, sizeof(input));
     if (!Game_GetBusy()) {
-        if (!game_settings.unk_42_2 || game_settings.camera_mode != 0) {
+        if (!game_settings.unk_42_2 || game_settings.camera_mode != CAMERA_MODE_FIXED) {
             Player_MapControls(actor, &input);
         }
     }
@@ -2545,7 +2545,7 @@ static void Player_UpdateClimb(Actor *actor, PlayerInput *input, f32 dt) {
         }
     }
 
-    if (ctl->probe_hit.group_counts != 0 && ctl->probe_hit.vertex->kind == 1) {
+    if (ctl->probe_hit.group_counts != 0 && ctl->probe_hit.vertex->kind == COLL_VERTEX_WALL) {
         type = ctl->probe_hit.vertex->type;
         if (type == 12 || type == 13) {
             player_climb_dist = player_climb_dist + fabsf(ctl->velocity.y);
@@ -2815,13 +2815,13 @@ void PlayerProc_MotionEvent(MdlInst *inst, s32 motion, u8 bone, MdlMotionEvent *
 
     if (ctl != NULL) {
         switch (ev->kind) {
-        case 0:
+        case MDL_EVENT_SOUND:
             if (starting != 0) {
                 Attack_PlaySe(inst, bone, ev, params, starting);
             }
 
             break;
-        case 1:
+        case MDL_EVENT_EFFECT:
             if (starting != 0) {
                 sfx = Attack_SpawnSfx(inst, (MdlRes **)player_actor->sfx_list, motion, t, bone, ev,
                         params, starting);
@@ -2831,7 +2831,7 @@ void PlayerProc_MotionEvent(MdlInst *inst, s32 motion, u8 bone, MdlMotionEvent *
             }
 
             break;
-        case 2:
+        case MDL_EVENT_ATTACK:
             Combat_UpdateAttackWrap(inst, motion, bone, ev, params, starting);
             if (ctl->weapon_type != WEAPON_NONE) {
                 ActorCtl *ctl2 = Player_ActorCtlInline();
@@ -2846,7 +2846,7 @@ void PlayerProc_MotionEvent(MdlInst *inst, s32 motion, u8 bone, MdlMotionEvent *
 
             ctl->hit_event = 1;
             break;
-        case 3:
+        case MDL_EVENT_FLAGS:
             break;
         }
     }

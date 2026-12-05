@@ -63,10 +63,10 @@ void ShopDialog_DrawRepair(MenuEvent *ev) {
         cost = -1;
     } else {
         switch (items[id].category) {
-        case 1:
+        case ITEM_CATEGORY_ARMOUR:
             repair_cost = items[id].repair_cost;
             break;
-        case 2:
+        case ITEM_CATEGORY_WEAPON:
             repair_cost = items[id].repair_cost;
             break;
         }
