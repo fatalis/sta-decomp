@@ -1215,11 +1215,11 @@ void Actor_ProcessHitEvents(Actor *actor) {
         ctl->base->floor_entry = entry;
         ctl->base->floor_state = floor_state;
         if (entry) {
-            ctl->base->unk_110 = ctl->base->unk_114;
-            ctl->base->unk_114 = floor_state->unk_48;
+            ctl->base->prev_floor_stamp = ctl->base->floor_stamp;
+            ctl->base->floor_stamp = floor_state->create_stamp;
         } else {
-            ctl->base->unk_110 = ctl->base->unk_114;
-            ctl->base->unk_114 = 0;
+            ctl->base->prev_floor_stamp = ctl->base->floor_stamp;
+            ctl->base->floor_stamp = 0;
         }
     }
 

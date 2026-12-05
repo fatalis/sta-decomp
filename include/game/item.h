@@ -22,7 +22,7 @@ typedef struct ItemDefinition {
     u16 weight; /* in tenths */
     u8 price;
     u8 sell_price;
-    u16 unk_08;
+    u16 spawn_priority; /* ItemObj_AllocSlot frees objects of a lower priority to make room */
     u16 category; /* ItemCategory */
     u16 sfx;
     u8 pad_0E[2];
@@ -95,11 +95,11 @@ typedef struct {
     u16 weight;
     u8 effect_id[2];
     u8 effect_value[2];
-    u8 unk_08;
+    u8 price;
     u8 max_durability;
     u8 wear_divisor;
     u8 magazine_size;
-    u8 unk_0C;
+    u8 repair_cost;
     u8 cast_delay;
     u16 mp_cost;
     u8 status[6]; /* armour resist or weapon inflict */
@@ -109,7 +109,7 @@ typedef struct {
     u8 pad_2E[2];
     u16 defense[6];
     u8 spell_damage_div;
-    u8 unk_3D;
+    u8 sell_price;
     u8 pad_3E[2];
 } ItemOverlay;
 

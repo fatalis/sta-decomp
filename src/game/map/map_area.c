@@ -254,7 +254,7 @@ static void Map_DrawArea(MapObjArea *area, s32 (*filter)(MdlInst **, MdlDrawMode
     res = *(*inst)->res;
     for (i = 0; i < area->part_count; i++, part++, state++) {
         mode.w = part->draw_mode.w;
-        if (part->unk_18 == -1) {
+        if (part->mesh_index == -1) {
             continue;
         }
 

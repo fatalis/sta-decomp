@@ -22,8 +22,9 @@ u8 Enemy_IsAiDisabled(void) {
 f32 Enemy_CalcAlpha(Actor *actor) {
     f32 alpha;
 
-    if (game_settings.unk_43_3) {
-        alpha = (1.0f - (1.0f - actor->def->move.unk_0) * (1.0f - actor->enemy.visibility)) *
+    if (game_settings.enemy_visibility) {
+        alpha = (1.0f - (1.0f - actor->def->move.base_visibility) *
+                                (1.0f - actor->enemy.visibility)) *
                 (actor->enemy.alpha * actor->enemy.fade);
     } else {
         alpha = actor->enemy.alpha * actor->enemy.fade;

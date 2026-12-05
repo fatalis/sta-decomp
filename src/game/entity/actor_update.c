@@ -50,7 +50,7 @@ void Actor_Animate(Actor *actor, f32 dt) {
         part_def = Enemy_GetPartValue(actor, i);
         part = Enemy_GetPart(actor, i);
         {
-            f32 blend = part->unk_150;
+            f32 blend = part->motion_weight;
             s16 id;
             f32 frame;
             s32 motion_a;
@@ -58,9 +58,9 @@ void Actor_Animate(Actor *actor, f32 dt) {
 
             if (blend != 0.0f) {
                 id = part->id;
-                frame = part->unk_144;
+                frame = part->motion_frame;
                 motion_a = part_def->bone;
-                motion_b = part_def->unk_2B;
+                motion_b = part_def->bone_count;
                 if (blend == 1.0f) {
                     Mdl_AnimateBones(ctl->inst, id, motion_a, motion_b, frame);
                 } else {
@@ -114,15 +114,15 @@ void Actor_UpdatePhysics(Actor *actor, f32 dt) {
         switch (height_mode) {
         case ENEMY_GROUND_HEIGHT_ROUTE:
             dy += actor->enemy.route_pos.y;
-            dy += Enemy_GetMoveParams(actor)->unk_18;
+            dy += Enemy_GetMoveParams(actor)->ground_height_offset;
             break;
         case ENEMY_GROUND_HEIGHT_TARGET:
             dy += actor->enemy.target_pos.y;
-            dy += Enemy_GetMoveParams(actor)->unk_18;
+            dy += Enemy_GetMoveParams(actor)->ground_height_offset;
             break;
         case ENEMY_GROUND_HEIGHT_HOME:
             dy += actor->enemy.home_pos.y;
-            dy += Enemy_GetMoveParams(actor)->unk_18;
+            dy += Enemy_GetMoveParams(actor)->ground_height_offset;
             break;
         case ENEMY_GROUND_HEIGHT_AREA_WITH_OFFSET:
             p = Enemy_GetAreaOffset(actor);
@@ -130,7 +130,7 @@ void Actor_UpdatePhysics(Actor *actor, f32 dt) {
                 dy += p->y;
             }
 
-            dy += Enemy_GetMoveParams(actor)->unk_18;
+            dy += Enemy_GetMoveParams(actor)->ground_height_offset;
             break;
         case ENEMY_GROUND_HEIGHT_AREA:
             p = Enemy_GetAreaOffset(actor);
@@ -195,7 +195,7 @@ void Actor_UpdatePhysics(Actor *actor, f32 dt) {
         mtx.m[2].z = part->detach_scale.z;
         Quat_ToMatrixB((f32 *)&rot, &part->detach_spin);
         sceVu0MulMatrix(&part->detach_rot, &part->detach_rot, &rot);
-        sceVu0ApplyMatrix(&offset, &part->detach_rot, &part->unk_120);
+        sceVu0ApplyMatrix(&offset, &part->detach_rot, &part->detach_offset);
         sceVu0MulMatrix(&mtx, &mtx, &part->detach_rot);
         sceVu0AddVector(&mtx.m[3], &part->detach_pos, &offset);
         sceVu0CopyMatrix(&ctl->frame->bones[bone + 1].detached_parent, &mtx);
@@ -324,10 +324,10 @@ void Actor_UpdateTransform(Actor *actor, f32 dt, s32 skip) {
             part_def = Enemy_GetPartValue(actor, actor->collider_parts[i]);
             sceVu0CopyMatrix(&bone_mtx, &ctl->frame->bones[part_def->bone + 1].m);
             sceVu0CopyVector(starts[0], ends[0]);
-            sceVu0CopyVector(&local, &part_def->unk_A0);
+            sceVu0CopyVector(&local, &part_def->collider_end);
             local.w = 1.0f;
             sceVu0ApplyMatrix(ends[0], &bone_mtx, &local);
-            ends[0]->w = part_def->unk_A0.w * ctl->scale[1];
+            ends[0]->w = part_def->collider_end.w * ctl->scale[1];
             starts[0]->w < 0.0f ? sceVu0CopyVector(starts[0], ends[0]) : (void)0;
             if (game_settings.debug_lines && !Actor_IsPlayer(actor)) {
                 sceVu0CopyMatrix(&capsule.m, &mtx_identity);

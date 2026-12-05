@@ -213,7 +213,7 @@ s32 Se_Init(void) {
     while (i--) {
         bank->iop_addr = bank->unk_04 = bank->spu_addr = 0;
         bank->spu_size = 0;
-        bank->unk_14 = 15 - i;
+        bank->channel = 15 - i;
         bank++;
     }
 

@@ -114,7 +114,7 @@ MapRoute *Enemy_GetRoute(Actor *actor) {
 }
 
 f32 Enemy_GetRevealTime(Actor *actor) {
-    return actor->def->move.unk_8;
+    return actor->def->move.reveal_time;
 }
 
 void Enemy_GetParamAngles(Actor *actor, f32 *out_a, f32 *out_cos) {
@@ -285,8 +285,8 @@ s32 Enemy_CanAct(Actor *actor) {
         return 0;
     }
 
-    if (game_settings.unk_43_3 && (actor->enemy.visibility == 0.0f) &&
-            (actor->def->move.unk_0 == 0.0f)) {
+    if (game_settings.enemy_visibility && (actor->enemy.visibility == 0.0f) &&
+            (actor->def->move.base_visibility == 0.0f)) {
         return 0;
     }
 

@@ -9,12 +9,12 @@
 typedef struct Obj3D Obj3D;
 
 /* One part of an area's map model (MapObjArea.parts, from the PAR chunk): its placement, the
-   model mesh it draws (unk_18) and the collision mesh it is hit through (coll_mesh), -1 for none. */
+   model mesh it draws (mesh_index) and the collision mesh it is hit through (coll_mesh), -1 for none. */
 typedef struct {
     f32 pos[3];
     s16 rot[3];
     u16 scale[3];
-    s16 unk_18;
+    s16 mesh_index;
     s16 coll_mesh;
     u16 id;
     s16 area_link; /* entry of MapObjArea.sys's area table to load when stood on, or -1 */
@@ -106,10 +106,10 @@ typedef struct {
         u8 b5 : 1;
         u8 b6 : 2;
     } flags;
-    Flags8 unk_25;
+    Flags8 anim_flags; /* bit 0: animate even when not visible or drawn; bits 1-7 unknown */
     s16 area_link; /* as MapPart.area_link */
     s16 item_id;
-    u16 unk_2A;
+    u16 trigger_distance;
     u8 pad_2C[4];
 } MapObjEntry;
 
@@ -122,7 +122,7 @@ typedef struct {
     u16 alternate_node_index;
     u16 effect_id;
     u8 pad_0A[2];
-    u16 unk_0C;
+    u16 view_angle;
     u16 reach;
     u8 pad_10[2];
     Flags8 flags;
@@ -130,7 +130,7 @@ typedef struct {
     u16 threshold;
     u8 resistance[6];
     MdlDrawMode draw_mode;
-    Vec unk_20;
+    Vec collision_sphere;
     u8 pad_30[0x10];
 } MapObjNode;
 
@@ -139,7 +139,7 @@ typedef struct {
     Mtx transform;
     MdlInst **model;
     MdlInst **alternate_model;
-    s32 unk_48;
+    s32 create_stamp; /* Frame_IncCounter at creation; ActorBody.floor_stamp copies it */
     s32 unk_4C;
     u32 status : 2;
     u32 anim_playing : 1;
@@ -249,18 +249,19 @@ typedef struct {
     u8 pad_3A[6];
 } MapFog;
 
-/* A point light of an area (MapObjArea.eff, from the EFF chunk), passed to PointLight_Add. */
+/* A point light of an area (MapObjArea.eff, from the EFF chunk): PointLight_Add's arguments in
+ * its order after the reach, which is pos.w. */
 typedef struct {
-    Vec pos; /* w: PointLight_Add's radius */
-    f32 unk_10;
-    f32 unk_14;
-    f32 unk_18;
-    u8 unk_1C;
-    u8 unk_1D;
-    u8 unk_1E;
-    u8 unk_1F;
-    u16 unk_20;
-    u8 unk_22;
+    Vec pos; /* w: PointLight_Add's reach */
+    f32 intensity;
+    f32 exponent;
+    f32 facing;
+    u8 alpha;
+    u8 r;
+    u8 g;
+    u8 b;
+    u16 radius;
+    u8 angle_step;
     u8 pad_23[0xD];
 } MapPointLight;
 
@@ -280,9 +281,9 @@ typedef struct {
     u16 cull_far; /* Gfx_SetCullFar's distance, also the effects' range; Map_FindChunk makes 0 3000 */
     u8 flags; /* bit 0: Map_Draw draws the opaque parts */
     u8 unk_BD;
-    u16 unk_BE;
-    u16 unk_C0;
-    u8 unk_C2;
+    u16 light_pitch; /* degrees Player_UpdateArea rotates the player light direction by around X */
+    u16 light_yaw; /* the same around Y */
+    u8 light_level; /* percent Player_UpdateArea lerps player_light_level to */
     u8 unk_C3;
     u8 enemy_limit; /* Map_UpdateEnemySpawns spawns no counted enemy beyond it */
 } MapSys;

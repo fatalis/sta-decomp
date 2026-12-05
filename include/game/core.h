@@ -435,7 +435,7 @@ typedef struct {
     u8 unk_42_0 : 1;
     u8 unk_42_1 : 1;
     u8 unk_42_2 : 1;
-    u8 unk_42_3 : 1;
+    u8 no_menus : 1;
     u8 no_object_collision : 1; /* map objects neither collide nor activate (never set: debug) */
     u8 unk_42_5 : 1;
     u8 unk_42_6 : 1;
@@ -443,14 +443,14 @@ typedef struct {
     u8 unk_43_0 : 1;
     u8 unk_43_1 : 1;
     u8 unk_43_2 : 1;
-    u8 unk_43_3 : 1;
+    u8 enemy_visibility : 1;
     u8 death_enabled : 1;
     u8 unk_43_5 : 1;
     u8 unk_43_6 : 1;
     u8 no_status_effects : 1;
     u8 no_overweight : 1; /* skips the overweight penalty and the worst-status checks */
     u8 unk_44_1 : 1;
-    u8 unk_44_2 : 1;
+    u8 draw_crosshair : 1;
     u8 loading
             : 3; /* the streamer reading this frame: 1 map, 2 enemies, 3 item objects, 4 images */
     u8 splatter_enabled : 1;

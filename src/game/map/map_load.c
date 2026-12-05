@@ -113,9 +113,9 @@ void Map_LoadArea(MapObjArea *area, MapAreaLink *link, s32 install) {
                     sceVu0CopyVector(&plight_pos, &plight->pos);
                     sceVu0AddVector(&plight_pos, &plight_pos, &offset_b);
                     plight_pos.w = plight->pos.w;
-                    PointLight_Add(group, &plight_pos, plight_pos.w, plight->unk_18, plight->unk_10,
-                            plight->unk_14, plight->unk_1C, plight->unk_1D, plight->unk_1E,
-                            plight->unk_1F, plight->unk_20, plight->unk_22);
+                    PointLight_Add(group, &plight_pos, plight_pos.w, plight->facing,
+                            plight->intensity, plight->exponent, plight->alpha, plight->r,
+                            plight->g, plight->b, plight->radius, plight->angle_step);
                 }
             }
         } else {

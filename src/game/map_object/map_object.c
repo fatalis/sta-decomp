@@ -96,10 +96,10 @@ static void Map_OnAreaLoaded(MapObjArea *area, MapObjArea **handle) {
             rot[3] = 0.0f;
             scale[3] = 1.0f;
             Mtx_Compose(&frame->bones[i + 1].m, (Vec *)(pos), (Vec *)(rot), (Vec *)(scale));
-            if (area->parts[i].unk_18 == -1) {
+            if (area->parts[i].mesh_index == -1) {
                 frame->bones[i + 1].index = 0xFF;
             } else {
-                frame->bones[i + 1].index = area->parts[i].unk_18;
+                frame->bones[i + 1].index = area->parts[i].mesh_index;
             }
 
             if (area->parts[i].coll_mesh == -1) {
@@ -238,9 +238,8 @@ void Map_SetupPointLights(MapObjArea *area, s32 group) {
         sceVu0CopyVector(&pos, &light->pos);
         sceVu0AddVector(&pos, &pos, &offset);
         pos.w = light->pos.w;
-        PointLight_Add(group, &pos, pos.w, light->unk_18, light->unk_10, light->unk_14,
-                light->unk_1C, light->unk_1D, light->unk_1E, light->unk_1F, light->unk_20,
-                light->unk_22);
+        PointLight_Add(group, &pos, pos.w, light->facing, light->intensity, light->exponent,
+                light->alpha, light->r, light->g, light->b, light->radius, light->angle_step);
     }
 }
 

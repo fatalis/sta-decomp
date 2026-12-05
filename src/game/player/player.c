@@ -180,7 +180,8 @@ void Hud_DrawOverlay(void) {
     Hud_DrawSplatter();
     if (ctl->ranged_kind == 1) {
         ctl2 = Player_GetCtlInline();
-        if (ctl2 != 0 && (ctl2->arm_state == 3 || ctl2->arm_state == 4) && game_settings.unk_44_2) {
+        if (ctl2 != 0 && (ctl2->arm_state == 3 || ctl2->arm_state == 4) &&
+                game_settings.draw_crosshair) {
             GsPkt_BeginAD();
             GsPkt_SetReg(0x42, 0x48);
             GsPkt_Flush();
@@ -463,12 +464,13 @@ void Player_UpdateArea(Actor *actor) {
         dir.y = 0.0f;
         dir.z = 1.0f;
         dir.w = 1.0f;
-        sceVu0RotMatrixX(&mtx, &mtx_identity, WRAP(-(PI * (f32)(u32)area->sys->unk_BE / 180.0f)));
-        sceVu0RotMatrixY(&mtx, &mtx, WRAP(PI * (f32)(u32)area->sys->unk_C0 / 180.0f));
+        sceVu0RotMatrixX(
+                &mtx, &mtx_identity, WRAP(-(PI * (f32)(u32)area->sys->light_pitch / 180.0f)));
+        sceVu0RotMatrixY(&mtx, &mtx, WRAP(PI * (f32)(u32)area->sys->light_yaw / 180.0f));
         sceVu0ApplyMatrix(&dir, &mtx, &dir);
         sceVu0InterVector(&player_light_dir, &dir, &player_light_dir, blend);
         player_light_dir.w = 1.0f;
-        player_light_level = Lerpf(u2f(player_light_level), u2f(area->sys->unk_C2), blend);
+        player_light_level = Lerpf(u2f(player_light_level), u2f(area->sys->light_level), blend);
         player_area_time += 1.0f;
         if (collider != 0) {
             if (collider->unk_22 != -1) {
@@ -3517,9 +3519,9 @@ static void Player_SetArmMotion(f32 frame, f32 blend, u16 motion_idx, s32 flags,
         return;
     }
 
-    bits = &entry->unk_2;
-    Mdl_StartMotion(ctl->inst, motion, speed * (FIX7_SCALE * u2f(entry->unk_1)),
-            0.033333335f * (blend + u2f(bits->unk_0)), 0.033333335f * u2f(bits->unk_5));
+    bits = &entry->blend_adjust;
+    Mdl_StartMotion(ctl->inst, motion, speed * (FIX7_SCALE * u2f(entry->speed_scale)),
+            0.033333335f * (blend + u2f(bits->blend_in)), 0.033333335f * u2f(bits->blend_out));
     sceVu0CopyVector(&ctl->body->prev_root_pos, &vec_zero);
     if (flags & 2) {
         ctl->motion_loop = 1;
@@ -4222,7 +4224,7 @@ void Camera_Update(Mtx *view) {
     sceVu0RotMatrixX(&rot, &rot, ctl->fall_pitch + WRAP(ctl->body->prev_rot.x));
     sceVu0RotMatrixZ(&rot, &rot, WRAP(ctl->body->prev_rot.z));
     sceVu0RotMatrixY(&rot, &rot, WRAP(PI + ctl->body->prev_rot.y));
-    sceVu0ScaleVector(&eye, &axis_y, ctl->unk_370);
+    sceVu0ScaleVector(&eye, &axis_y, ctl->eye_offset);
     sceVu0SubVector(&eye, &ctl->body->pos, &eye);
     if (ctl->running) {
         eye.y += 4.0f * ctl->prev_bob;
@@ -4598,7 +4600,7 @@ void Player_InitActor(Actor *actor, f32 dt) {
     actor->update_move = (ActorProc)PlayerProc_UpdateMove;
     actor->motion_event = (MdlMotionEventFn)PlayerProc_MotionEvent;
     actor->light_index = -1;
-    ctl->body->ctl.unk_370 = 0;
+    ctl->body->ctl.eye_offset = 0;
     ctl->body->ctl.status = cur_player_data;
     ctl->body->ctl.weapon_r_id = -1;
     ctl->body->ctl.weapon_l_id = -1;

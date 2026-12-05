@@ -422,11 +422,11 @@ s32 Bgm_SetTrackParam(s32 port, void *data_in, s32 size, s32 param, u16 vol_r, u
         return 0;
     }
 
-    entry->unk_08 = data;
-    entry->unk_10 = size;
-    entry->unk_0C = param;
-    entry->unk_14 = vol_r;
-    entry->unk_16 = vol_l;
+    entry->data_addr = data;
+    entry->track_size = size;
+    entry->track_param = param;
+    entry->vol_r = vol_r;
+    entry->vol_l = vol_l;
     SndDrv_CallArgs(SND_TARGET_BGM, 0, BGM_CMD_SET_TRACK, port, entry->iop_addr, size, param,
             entry->iop_size, (u16)vol_r, (u16)vol_l);
     entry->unk_18 = 1;
@@ -536,7 +536,7 @@ static s32 Bgm_DmaChunk(sptr src, s32 size, s32 dst, s32 port) {
     }
 
     for (i = 0; i < (u32)size; i++) {
-        bgm_dma_buf[i] = ((u8 *)src + bgm_ports[port].unk_08)[i];
+        bgm_dma_buf[i] = ((u8 *)src + bgm_ports[port].data_addr)[i];
     }
 
     dma->src = (uptr)bgm_dma_buf;

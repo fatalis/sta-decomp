@@ -39,12 +39,12 @@ typedef struct ActorList {
 } ActorList;
 
 /* EnemyScr_GetGroundHeight's out_mode: the base Y the caller adds to the script's dy.
- * Modes 0-3 also add ActorMoveParams.unk_18; mode 4 does not. */
+ * Modes 0-3 also add ActorMoveParams.ground_height_offset; mode 4 does not. */
 typedef enum EnemyGroundHeightMode {
     ENEMY_GROUND_HEIGHT_ROUTE = 0, /* actor->enemy.route_pos.y */
     ENEMY_GROUND_HEIGHT_TARGET = 1, /* actor->enemy.target_pos.y */
     ENEMY_GROUND_HEIGHT_HOME = 2, /* actor->enemy.home_pos.y */
-    ENEMY_GROUND_HEIGHT_AREA_WITH_OFFSET = 3, /* area offset y, plus unk_18 */
+    ENEMY_GROUND_HEIGHT_AREA_WITH_OFFSET = 3, /* area offset y, plus ground_height_offset */
     ENEMY_GROUND_HEIGHT_AREA = 4 /* area offset y only */
 } EnemyGroundHeightMode;
 
