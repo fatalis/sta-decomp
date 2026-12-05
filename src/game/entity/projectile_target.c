@@ -4,6 +4,7 @@
 #include "game/entity.h"
 #include "game/enemy.h"
 #include "game/enemy_id.h"
+#include "game/player.h"
 
 static inline Vec *Actor_PosOrOrigin(Actor *actor) {
     return actor ? &actor->body->m.m[3] : &vec_origin;

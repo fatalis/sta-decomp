@@ -3,6 +3,8 @@
 
 #include "sdk/eetypes.h"
 
+#define SCE_GIF_CLEAR_TAG(tp) (*(u_long128 *)(tp) = 0)
+
 typedef struct {
     short sceGsInterMode;
     short sceGsOutMode;
@@ -38,8 +40,6 @@ typedef struct {
     unsigned long long REGS14 : 4;
     unsigned long long REGS15 : 4;
 } sceGifTag;
-
-#define SCE_GIF_CLEAR_TAG(tp) (*(u_long128 *)(tp) = 0)
 
 /* GS registers as records (eestruct.h), for the members written field by field. */
 typedef struct {
@@ -157,23 +157,23 @@ typedef struct {
     sceGifTag giftag1;
 } sceGsLoadImage;
 
-void sceGsResetGraph(short mode, short inter, short omode, short ffmd);
+int sceGsExecLoadImage(sceGsLoadImage *lp, const void *srcaddr);
 sceGsGParam *sceGsGetGParam(void);
-void sceGsResetPath(void);
-void sceGsSetDefDispEnv(sceGsDispEnv *disp, short psm, short w, short h, short dx, short dy);
 void sceGsPutDispEnv(sceGsDispEnv *disp);
-short sceGszbufaddr(short psm, short w, short h);
-int sceGsSetDefDrawEnv(sceGsDrawEnv1 *draw, short psm, short w, short h, short ztest, short zpsm);
+int sceGsPutDrawEnv(sceGifTag *giftag);
+void sceGsResetGraph(short mode, short inter, short omode, short ffmd);
+void sceGsResetPath(void);
 int sceGsSetDefClear(sceGsClear *cp, short ztest, short x, short y, short w, short h,
         unsigned char r, unsigned char g, unsigned char b, unsigned char a, unsigned int z);
-int sceGsPutDrawEnv(sceGifTag *giftag);
 void sceGsSetDefDBuff(
         sceGsDBuff *db, short psm, short w, short h, short ztest, short zpsm, short clear);
-int sceGsSwapDBuff(sceGsDBuff *db, int id);
-int sceGsSyncV(int mode);
-int sceGsSyncPath(int mode, unsigned short timeout);
+void sceGsSetDefDispEnv(sceGsDispEnv *disp, short psm, short w, short h, short dx, short dy);
+int sceGsSetDefDrawEnv(sceGsDrawEnv1 *draw, short psm, short w, short h, short ztest, short zpsm);
 int sceGsSetDefLoadImage(
         sceGsLoadImage *lp, short dbp, short dbw, short dpsm, short x, short y, short w, short h);
-int sceGsExecLoadImage(sceGsLoadImage *lp, const void *srcaddr);
 void sceGsSetHalfOffset(sceGsDrawEnv1 *draw, short centerx, short centery, short halfoff);
+int sceGsSwapDBuff(sceGsDBuff *db, int id);
+int sceGsSyncPath(int mode, unsigned short timeout);
+int sceGsSyncV(int mode);
+short sceGszbufaddr(short psm, short w, short h);
 #endif

@@ -2,10 +2,9 @@
 #define GAME_MAP_H
 
 #include "common.h"
-#include "game/core.h"
-
-#include "game/map_object_records.h"
 #include "game/collision_mesh.h"
+#include "game/core.h"
+#include "game/map_object_records.h"
 
 /* The placement a placed record of an area starts with (MapPart, MapSfxEntry, MapObjEntry,
    MapSpawn, MapItem): position, then rotation and scale in 1/4096 units. */
@@ -42,78 +41,72 @@ typedef struct {
     s32 copied;
 } MapStream;
 
-extern MapStream map_stream;
-extern MapObjArea **map_areas[2]; /* the two loaded areas (Map_LoadArea, Map_FindLoaded) */
 extern s32 map_alloc_area_id;
+extern MapObjArea **map_areas[2]; /* the two loaded areas (Map_LoadArea, Map_FindLoaded) */
 extern s32 map_slot; /* the slot of map_areas the last area was loaded into */
-extern Vec recenter_offset; /* the offset the world is drawn shifted by */
+extern MapStream map_stream;
+extern u32 player_area_id;
 extern MapObjArea **player_map_area; /* the loaded area the player stands in (Player_UpdateArea) */
+extern Vec recenter_offset; /* the offset the world is drawn shifted by */
 
-s16 Map_GetLightIndex(s32 id, s32 base);
-void MapObj_DropItem(u16 area_id, u16 map_item_id);
-void Map_RecenterWorld(void);
-void Map_SetGroupOverride(s32 area_id, s32 group);
-void Map_SetupAmbient(void);
-void Map_StreamFlush(void);
-void Map_FreeAll(void);
-void Map_FreeAll(void);
-void Map_StreamInit(void);
-void Map_StreamStart(void);
-s32 Map_StreamGetResult(MapStreamResult *out);
-void Map_UpdateBones(MapObjArea *area);
-void Map_BuildLights(MapObjArea *area);
-f32 Vec_DistXZ(Vec *, void *);
-u8 *Map_FindMessage(s32 area_id, s32 msg_id);
-void MapColl_QueryHit(MapObjArea *area, CollHit *hit, CollSegment *ray, u8 mask, s32 mode);
-s32 MapColl_RayCastAll(MapObjArea *area, CollHit *out, CollSegment *ray, u8 mask, u8 first_hit);
-s32 MapColl_RayCast(
-        MapObjArea *area, CollHit *out, CollSegment *ray, u16 entry_idx, u8 mask, u8 first_hit);
 s32 MapColl_CapsuleCast(
         MapObjArea *area, CollHit *out, Vec *endpoints, u16 entry_idx, u8 mask, u8 first_hit);
 s32 MapColl_CapsuleCastAll(MapObjArea *area, CollHit *hit, Vec *endpoints, u8 mask, u8 first_hit);
+void MapColl_QueryHit(MapObjArea *area, CollHit *hit, CollSegment *ray, u8 mask, s32 mode);
+s32 MapColl_RayCast(
+        MapObjArea *area, CollHit *out, CollSegment *ray, u16 entry_idx, u8 mask, u8 first_hit);
+s32 MapColl_RayCastAll(MapObjArea *area, CollHit *out, CollSegment *ray, u8 mask, u8 first_hit);
+s32 MapColl_RayVsObjects(MapObjArea *area, CollHit *hit, CollLine *line, s32 mask, s32 flags);
 s32 MapColl_SphereCast(
         MapObjArea *area, CollHit *out, Vec *sphere, u16 entry_idx, u8 mask, u8 first_hit);
 s32 MapColl_SphereCastAll(MapObjArea *area, CollHit *hit, Vec *sphere, u8 mask, u8 first_hit);
-MapObjEntry *MapObj_GetSection(MapObjArea *area, CollHit *hit, MapObjState **state);
+s32 MapObj_CheckActivate(MapObjArea *area, s32 entry_idx, s32 type);
+void MapObj_DropItem(u16 area_id, u16 map_item_id);
 MapPart *MapObj_FindCollider(MapObjArea *area, CollHit *hit);
+MapObjEntry *MapObj_GetSection(MapObjArea *area, CollHit *hit, MapObjState **state);
 void MapObj_SendEvent(MapObjArea *area, s32 entered);
+void MapObj_SpawnItem(
+        s32 item_id, Vec *pos, Vec *rot, Vec *unused, u16 unused2, u16 area_id, s32 ground);
+void MapObj_SpawnSfx(s16 area_id, s16 effect_id, Vec *pos, Vec *rot);
 MapObjArea **Map_AllocAreaBuf(s32 area_id);
+void Map_ApplyCullFar(MapObjArea *area);
+void Map_BuildLights(MapObjArea *area);
 void Map_BuildNodeMatrix(Mtx *m, MapTransform *t);
 void Map_CopyOrigin(MapObjArea *area, void *out);
 void Map_DecodeTransform(MapTransform *t, Vec *pos, Vec *rot, Vec *scale);
 void Map_Draw(MapObjArea *area);
 StamChunk *Map_FindChunk(MapObjArea *area, sptr root_in, sptr base);
 MapObjArea **Map_FindLoaded(MapObjArea *area);
-void Map_GetFile(s32 area_id, char *out_name, s32 *out_size);
-void Map_InitObjects(MapObjArea *area_in);
+u8 *Map_FindMessage(s32 area_id, s32 msg_id);
+void Map_FreeAll(void);
 void Map_FreeArea(MapObjArea **handle);
-void Map_SetupLights(MapObjArea *area, s32 group);
-void Map_SetupPointLights(MapObjArea *area, s32 group);
-void Map_LoadArea(MapObjArea *area, MapAreaLink *link, s32 install);
+void Map_GetFile(s32 area_id, char *out_name, s32 *out_size);
+u16 Map_GetGlowIndex(s32 area_id, s32 glow_id);
+MapLightDef *Map_GetLightDef(MapObjArea *area, s32 i);
+s16 Map_GetLightIndex(s32 id, s32 base);
+void Map_InitObjects(MapObjArea *area_in);
 s32 Map_LineTest(Vec *start, Vec *end, u8 flags, u8 mask, s32 first_hit, Vec *out);
+void Map_LoadArea(MapObjArea *area, MapAreaLink *link, s32 install);
 void Map_LoadTextures(MapObjArea **handle);
 void Map_OnAreaLoadedWrap(MapObjArea **handle);
 s32 Map_RaycastCapsule(Vec *start, Vec *end, u8 mask, s32 first_hit, CollHit *out);
 s32 Map_RaycastNearest(CollSegment *ray, u8 mask, s32 first_hit, CollHit *out);
 s32 Map_RaycastSegment(Vec *start_in, Vec *end, u8 mask, s32 first_hit, CollHit *out_in);
+void Map_RecenterWorld(void);
 void Map_RequestArea(s32 area_id, Vec *pos, s32 force);
 void Map_ResetArea(MapObjArea *area);
+void Map_SetGroupOverride(s32 area_id, s32 group);
 void Map_SetOrigin(MapObjArea *area, Vec *offset);
+void Map_SetupAmbient(void);
+void Map_SetupLights(MapObjArea *area, s32 group);
+void Map_SetupPointLights(MapObjArea *area, s32 group);
 void Map_SpawnItems(MapObjArea *area, MapObjArea **handle);
 void Map_SpawnSfx(MapObjArea *area);
 void Map_StreamFlush(void);
-void Map_StreamStart(void);
 s32 Map_StreamGetResult(MapStreamResult *out);
+void Map_StreamInit(void);
+void Map_StreamStart(void);
 void Map_UpdateArea(MapObjArea *area, f32 dt);
-void Map_ApplyCullFar(MapObjArea *area);
-void MapObj_SpawnSfx(s16 area_id, s16 effect_id, Vec *pos, Vec *rot);
-MapLightDef *Map_GetLightDef(MapObjArea *area, s32 i);
-
-extern u32 player_area_id;
-
-s32 MapObj_CheckActivate(MapObjArea *area, s32 entry_idx, s32 type);
-s32 MapColl_RayVsObjects(MapObjArea *area, CollHit *hit, CollLine *line, s32 mask, s32 flags);
-u16 Map_GetGlowIndex(s32 area_id, s32 glow_id);
-void MapObj_SpawnItem(
-        s32 item_id, Vec *pos, Vec *rot, Vec *unused, u16 unused2, u16 area_id, s32 ground);
+void Map_UpdateBones(MapObjArea *area);
+f32 Vec_DistXZ(Vec *, void *);
 #endif

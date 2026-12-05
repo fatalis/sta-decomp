@@ -76,6 +76,26 @@
 #define TAG_CAPS CHUNK_ID('C', 'A', 'P', 'S')
 #define TAG_IRXS CHUNK_ID('I', 'R', 'X', 'S')
 
+/* Angles in float: PI, a full turn, 1/TWO_PI, and the few angle values the game repeats: a right
+   angle, 60 degrees, and the degree-to-radian factor retail uses (short of PI / 180).
+   WRAP(x) folds x into [-PI, PI). */
+#define PI 3.1415927f
+#define TWO_PI 6.2831855f
+#define INV_TWO_PI 0.15915494f
+#define HALF_PI 1.5707964f
+#define PI_OVER_3 1.0471976f
+#define DEG_TO_RAD 0.01745f
+#define WRAP(x)                                                \
+    ((((PI + (x)) - TWO_PI * (s32)(INV_TWO_PI * (PI + (x)))) + \
+             ((PI + (x)) < 0.0f ? TWO_PI : 0.0f)) -            \
+            PI)
+
+/* Scales from integers. FIX12_SCALE: 4.12 fixed point (1.0 is 0x1000) to float. FIX7_SCALE: a
+   byte of 1.7 fixed point to float. RAND16_UNIT: 1/65535, a 16-bit random value to [0, 1]. */
+#define FIX12_SCALE 0.000244140625f
+#define FIX7_SCALE 0.0078125f
+#define RAND16_UNIT 0.000015259022f
+
 /* Types shared across the game code. */
 typedef struct {
     f32 x, y, z, w;
@@ -138,25 +158,36 @@ typedef struct {
     u8 b7 : 1;
 } Bits8;
 
-/* Angles in float: PI, a full turn, 1/TWO_PI, and the few angle values the game repeats: a right
-   angle, 60 degrees, and the degree-to-radian factor retail uses (short of PI / 180).
-   WRAP(x) folds x into [-PI, PI). */
-#define PI 3.1415927f
-#define TWO_PI 6.2831855f
-#define INV_TWO_PI 0.15915494f
-#define HALF_PI 1.5707964f
-#define PI_OVER_3 1.0471976f
-#define DEG_TO_RAD 0.01745f
-#define WRAP(x)                                                \
-    ((((PI + (x)) - TWO_PI * (s32)(INV_TWO_PI * (PI + (x)))) + \
-             ((PI + (x)) < 0.0f ? TWO_PI : 0.0f)) -            \
-            PI)
+/* Small records several units share. */
+typedef struct {
+    Vec p;
+    Vec d;
+} Rec20;
 
-/* Scales from integers. FIX12_SCALE: 4.12 fixed point (1.0 is 0x1000) to float. FIX7_SCALE: a
-   byte of 1.7 fixed point to float. RAND16_UNIT: 1/65535, a 16-bit random value to [0, 1]. */
-#define FIX12_SCALE 0.000244140625f
-#define FIX7_SCALE 0.0078125f
-#define RAND16_UNIT 0.000015259022f
+typedef struct {
+    s16 x, y;
+} ShortVec2;
+
+typedef struct {
+    u8 pad[0x30];
+    union {
+        f32 v[4];
+        Vec vec;
+    };
+} Rec40a;
+
+typedef struct {
+    f32 a;
+    f32 b;
+} Float2;
+
+typedef struct {
+    u16 v[8];
+} StatSet;
+
+typedef struct {
+    f32 x, z;
+} VecXZ;
 
 static inline f32 u2f(u32 x) {
     return x;
@@ -187,36 +218,4 @@ static inline f32 u2fScale(u32 x, f32 k) {
 
     return f * k;
 }
-
-/* Small records several units share. */
-
-typedef struct {
-    Vec p;
-    Vec d;
-} Rec20;
-
-typedef struct {
-    s16 x, y;
-} ShortVec2;
-
-typedef struct {
-    u8 pad[0x30];
-    union {
-        f32 v[4];
-        Vec vec;
-    };
-} Rec40a;
-
-typedef struct {
-    f32 a;
-    f32 b;
-} Float2;
-
-typedef struct {
-    u16 v[8];
-} StatSet;
-
-typedef struct {
-    f32 x, z;
-} VecXZ;
 #endif

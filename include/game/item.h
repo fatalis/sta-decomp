@@ -3,10 +3,10 @@
 
 #include "common.h"
 #include "game/core.h"
-#include "obj3d.h"
+#include "game/item_id.h"
 #include "game/libvu0.h"
 #include "game/map_object_records.h"
-#include "game/item_id.h"
+#include "obj3d.h"
 
 /* ItemDefinition.category: which union the record uses. */
 typedef enum ItemCategory {
@@ -113,51 +113,6 @@ typedef struct {
     u8 pad_3E[2];
 } ItemOverlay;
 
-void Inventory_Consume(s16 item_id, u8 rounds);
-void Inventory_Give(s32 item_id_in);
-void Shop_ApplyTransaction(void);
-s32 Inventory_CountRounds(s16 item_id);
-void Inventory_Recount(void);
-void Inventory_AddCunes(s16 amount);
-void ItemMdl_Update(void);
-Obj3D *ItemObj_AllocSlot(s16 id, u8 side);
-void ItemObj_BindCaps(void);
-void ItemObj_FreeAll(void);
-void ItemObj_Draw(void);
-Obj3D *ItemObj_FindPickTarget(void);
-void ItemObj_Init(void);
-void ItemObj_PickUp(Obj3D *o);
-void ItemObj_ResetAll(void);
-void ItemObj_SaveState(void);
-void ItemObj_UpdateAll(f32 dt);
-s32 ItemType_IsTwoHanded(s32 type);
-void Item_ClearNewFlag(s16 item_id);
-s32 Item_GetCategory(s32 item_id);
-s32 Item_IsDurabilityLow(s32 item_id, s32 in_stock);
-void Item_LoadTables(MemPool *pool);
-s32 Inventory_CanObtain(s32 item_id, s32 with_found);
-s32 Inventory_GetCount(s16 item_id);
-s32 ItemMdl_SetTransform(s32 area_id, u16 map_item_id_in, Vec *pos);
-void ItemObj_FreeOwned(MapObjArea **area);
-s32 ItemObj_OffsetAll(s32 area_id, u16 map_item_id, Vec *out);
-void ItemObj_SetPools(MemPool *pool, MdlPool *models);
-Obj3D *ItemObj_SpawnAt(s16 id, Vec *pos, Vec *rot);
-void ItemObj_Free(Obj3D *o);
-void ItemObj_GetScale(Obj3D *o, Vec *out);
-void ItemObj_GetMatrix(Obj3D *o, Mtx *out);
-Obj3D *ItemObj_SpawnFromMap(MapObjArea **area, s16 id, Vec *pos, Vec *rot, s16 slot);
-Obj3D *ItemObj_SpawnFromSource(MapObjArea **area, MapItem *item, u16 slot, Vec *offset);
-void ItemObj_DropToGround(MapObjArea **area, Obj3D *obj, MapObjArea *unused);
-void ItemObj_UpdateTransforms(Vec *delta);
-void Item_GetStatBlock(ItemDefinition *out, s16 item_id, u8 durability);
-ItemDefinition *Item_GetTable(void);
-ItemDefinition *Item_GetData(s16 item_id);
-s32 Item_LoadTableB(MemPool *pool);
-
-extern ItemDefinition *item_defs;
-extern Obj3D *item_mdl_pending; /* the item object whose model ItemMdl_Update loads */
-extern MemPool *item_mem_pool; /* the pool the item resources load into */
-
 /* The item model load (item_mdl_load): ItemMdl_Update reads the model of the item
  * object in front through task (size bytes into buf, copied so far), decompresses it
  * (lz_started), loads its textures (tex) and sets loaded. */
@@ -172,8 +127,6 @@ typedef struct {
     s32 pad_1C;
 } ItemLoad;
 
-extern ItemLoad item_mdl_load;
-
 /* The item objects' spawn lists (item_spawn_lists), per side: the high-water
  * mark of item_objs_map[side] and the objects listed by ItemObj_Spawn* (count of
  * them in list). */
@@ -183,19 +136,66 @@ typedef struct {
     Obj3D *list[2][16];
 } ItemSpawnLists;
 
+extern ItemDefinition *item_defs;
+extern Obj3D *item_event_obj;
+extern s32 item_mdl_cancel;
+extern ItemLoad item_mdl_load;
+extern Obj3D *item_mdl_pending; /* the item object whose model ItemMdl_Update loads */
+extern MdlPool *item_mdl_pool;
+extern MemPool *item_mem_pool; /* the pool the item resources load into */
 extern volatile ItemSpawnLists item_spawn_lists;
 
-void ItemObj_SetRotation(Obj3D *o, s32 anim);
-void ItemObj_SetAnim(Obj3D *o, s32 anim);
-s32 ItemObj_FindGround(MapObjArea **area, Vec *pos, f32 *out);
-Obj3D *ItemObj_Drop(MapObjArea **owner, s16 id, Vec *pos, Vec *rot, s32 ground, s32 rel);
-Obj3D *ItemObj_SpawnThrown(MapObjArea **area, s16 id, Vec *pos, Vec *rot, Vec *offset);
+void Inventory_AddCunes(s16 amount);
 s32 Inventory_CanCarry(s32 item_id_in);
-s32 Item_GetWeight(s16 item_id);
+s32 Inventory_CanObtain(s32 item_id, s32 with_found);
+void Inventory_Consume(s16 item_id, u8 rounds);
+s32 Inventory_CountRounds(s16 item_id);
+s32 Inventory_GetCount(s16 item_id);
+void Inventory_Give(s32 item_id_in);
+void Inventory_Recount(void);
+s32 ItemMdl_SetTransform(s32 area_id, u16 map_item_id_in, Vec *pos);
+void ItemMdl_Update(void);
+Obj3D *ItemObj_AllocSlot(s16 id, u8 side);
+void ItemObj_BindCaps(void);
+void ItemObj_Draw(void);
+Obj3D *ItemObj_Drop(MapObjArea **owner, s16 id, Vec *pos, Vec *rot, s32 ground, s32 rel);
+void ItemObj_DropToGround(MapObjArea **area, Obj3D *obj, MapObjArea *unused);
+s32 ItemObj_FindGround(MapObjArea **area, Vec *pos, f32 *out);
+Obj3D *ItemObj_FindPickTarget(void);
+void ItemObj_Free(Obj3D *o);
+void ItemObj_FreeAll(void);
+void ItemObj_FreeOwned(MapObjArea **area);
+void ItemObj_GetMatrix(Obj3D *o, Mtx *out);
+void ItemObj_GetScale(Obj3D *o, Vec *out);
+void ItemObj_Init(void);
+s32 ItemObj_OffsetAll(s32 area_id, u16 map_item_id, Vec *out);
+void ItemObj_PickUp(Obj3D *o);
+void ItemObj_ResetAll(void);
+void ItemObj_SaveState(void);
+void ItemObj_SetAnim(Obj3D *o, s32 anim);
+void ItemObj_SetPools(MemPool *pool, MdlPool *models);
+void ItemObj_SetRotation(Obj3D *o, s32 anim);
+Obj3D *ItemObj_SpawnAt(s16 id, Vec *pos, Vec *rot);
+Obj3D *ItemObj_SpawnFromMap(MapObjArea **area, s16 id, Vec *pos, Vec *rot, s16 slot);
+Obj3D *ItemObj_SpawnFromSource(MapObjArea **area, MapItem *item, u16 slot, Vec *offset);
+Obj3D *ItemObj_SpawnThrown(MapObjArea **area, s16 id, Vec *pos, Vec *rot, Vec *offset);
+void ItemObj_UpdateAll(f32 dt);
+void ItemObj_UpdateTransforms(Vec *delta);
 s32 ItemType_GetRangedKind(s32 type);
 s32 ItemType_IsBow(s32 type);
 s32 ItemType_IsFullAuto(s32 type);
 s32 ItemType_IsSniperRifle(s32 type);
+s32 ItemType_IsTwoHanded(s32 type);
+void Item_ClearNewFlag(s16 item_id);
+s32 Item_GetCategory(s32 item_id);
+ItemDefinition *Item_GetData(s16 item_id);
+void Item_GetStatBlock(ItemDefinition *out, s16 item_id, u8 durability);
+ItemDefinition *Item_GetTable(void);
+s32 Item_GetWeight(s16 item_id);
+s32 Item_IsDurabilityLow(s32 item_id, s32 in_stock);
+s32 Item_LoadTableB(MemPool *pool);
+void Item_LoadTables(MemPool *pool);
+void Shop_ApplyTransaction(void);
 
 static inline ItemDefinition *Item_GetDataInline(s16 item_id) {
     if (item_defs != NULL && item_id > 0 && item_id < ITEM_MAX) {
@@ -247,8 +247,4 @@ static inline s32 ItemType_IsTwoHandedInline(u16 type) {
 
     return 0;
 }
-
-extern MdlPool *item_mdl_pool;
-extern Obj3D *item_event_obj;
-extern s32 item_mdl_cancel;
 #endif

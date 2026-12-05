@@ -16,5 +16,4 @@
                      "nop\n"          \
                      "bc0f DmaWait\n" \
                      "nop\n")
-
 #endif

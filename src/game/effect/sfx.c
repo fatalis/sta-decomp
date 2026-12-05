@@ -2,6 +2,7 @@
 #include "game/effect.h"
 #include "sdk/math.h"
 #include "game/enemy.h"
+#include "game/player.h"
 
 FxInstance sfx_instances[FX_INSTANCE_MAX];
 MdlRes **sfx_system_models[64];

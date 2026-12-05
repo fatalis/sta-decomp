@@ -28,6 +28,8 @@ typedef struct {
 
 extern VibeState vibe_state;
 
+void Input_Init(void);
+void Input_Poll(void);
 s32 Pad_AnyButtonPressed(void);
 void Vibe_Clear(void);
 void Vibe_Enable(s32 on);
@@ -35,6 +37,4 @@ void Vibe_StartLarge(f32 scale, f32 amp, f32 base, f32 duration, f32 rate);
 void Vibe_StartSmall(f32 scale, f32 amp, f32 base, f32 duration, f32 rate);
 void Vibe_StopAll(void);
 void Vibe_Update(s32 on, f32 dt);
-void Input_Init(void);
-void Input_Poll(void);
 #endif

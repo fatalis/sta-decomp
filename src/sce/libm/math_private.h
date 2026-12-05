@@ -3,19 +3,6 @@
 
 #include <math.h>
 
-typedef union {
-    float value;
-    unsigned int word;
-} ieee_float_shape_type;
-
-typedef union {
-    double value;
-    struct {
-        unsigned int lsw;
-        unsigned int msw;
-    } parts;
-} ieee_double_shape_type;
-
 #define EXTRACT_WORDS(hi, lo, d)     \
     do {                             \
         ieee_double_shape_type ew_u; \
@@ -69,14 +56,27 @@ typedef union {
         (d) = sf_u.value;           \
     } while (0)
 
-double __ieee754_pow(double x, double y);
-double __ieee754_sqrt(double x);
+typedef union {
+    float value;
+    unsigned int word;
+} ieee_float_shape_type;
+
+typedef union {
+    double value;
+    struct {
+        unsigned int lsw;
+        unsigned int msw;
+    } parts;
+} ieee_double_shape_type;
+
 float __ieee754_acosf(float x);
 float __ieee754_asinf(float x);
 float __ieee754_atan2f(float y, float x);
 float __ieee754_expf(float x);
+double __ieee754_pow(double x, double y);
 float __ieee754_powf(float x, float y);
 int __ieee754_rem_pio2f(float x, float *y);
+double __ieee754_sqrt(double x);
 float __ieee754_sqrtf(float x);
 float __kernel_cosf(float x, float y);
 int __kernel_rem_pio2f(float *x, float *y, int e0, int nx, int prec, const int *ipio2);

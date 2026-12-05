@@ -1,5 +1,6 @@
 #ifndef DP_BIT_H
 #define DP_BIT_H
+
 #include "libgcc2.h"
 
 #define CLASS_SNAN 0
@@ -25,6 +26,22 @@ typedef struct {
     } fraction;
 } fp_number_type_d;
 
+typedef union {
+    struct {
+        unsigned long long fraction : 52;
+        unsigned int exp : 11;
+        unsigned int sign : 1;
+    } bits;
+    long long value;
+} FLO_union_type_d;
+
+extern const fp_number_type_d __thenan_df;
+
+int __fpcmp_parts_d(fp_number_type_d *a, fp_number_type_d *b);
+long long __pack_d(void *s);
+fp_number_type_d *_fpadd_parts(fp_number_type_d *a, fp_number_type_d *b, fp_number_type_d *tmp);
+int dpcmp(DFtype arg_a, DFtype arg_b);
+
 static __inline__ int isnan_d(fp_number_type_d *x) {
     return x->class == CLASS_SNAN || x->class == CLASS_QNAN;
 }
@@ -37,23 +54,7 @@ static __inline__ int iszero_d(fp_number_type_d *x) {
     return x->class == CLASS_ZERO;
 }
 
-extern const fp_number_type_d __thenan_df;
-
 static __inline__ fp_number_type_d *nan_d(void) {
     return (fp_number_type_d *)&__thenan_df;
 }
-
-typedef union {
-    struct {
-        unsigned long long fraction : 52;
-        unsigned int exp : 11;
-        unsigned int sign : 1;
-    } bits;
-    long long value;
-} FLO_union_type_d;
-
-long long __pack_d(void *s);
-fp_number_type_d *_fpadd_parts(fp_number_type_d *a, fp_number_type_d *b, fp_number_type_d *tmp);
-int __fpcmp_parts_d(fp_number_type_d *a, fp_number_type_d *b);
-int dpcmp(DFtype arg_a, DFtype arg_b);
 #endif

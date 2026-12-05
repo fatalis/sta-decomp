@@ -9,6 +9,8 @@
 #include "game/mdl.h"
 #include "game/model.h"
 
+typedef struct MapObjArea MapObjArea;
+
 /* Obj3D.state: the model's load and animation state. */
 typedef union {
     u8 b;
@@ -50,8 +52,6 @@ typedef struct {
     u8 pad_50[0x10];
     CollSegment line; /* 0x60 */
 } Obj3DCaps;
-
-typedef struct MapObjArea MapObjArea;
 
 typedef struct Obj3D {
     Mtx m; /* world matrix; m.m[3] is the position */

@@ -83,12 +83,12 @@ typedef s32 CollMeshOffsets[MESH_HEADER_WORDS];
 
 s32 Coll_CapsuleVsMesh(CollHit *out, CollMeshOffsets offsets, u8 *base, CollisionVector start,
         CollisionVector end, Mtx *m, u8 mask, u8 check_bounds);
-s32 Coll_SphereVsMesh(CollHit *out, CollMeshOffsets offsets, u8 *data, CollisionVector sphere,
-        Mtx *transform, u8 mask, u8 check_bounds);
-s32 Coll_RayVsMesh(CollHit *out, CollMeshOffsets mesh, u8 *base, CollSegment *ray, Mtx *m, u8 mask,
-        u8 check_bounds);
 void Coll_QueryMapCells(CollHit *hit, MdlInst *inst, CollSegment *ray, u8 mask, s32 mode,
         s32 *count, s32 max, CollHit *list, MapObjArea *area, s32 skip);
+s32 Coll_RayVsMesh(CollHit *out, CollMeshOffsets mesh, u8 *base, CollSegment *ray, Mtx *m, u8 mask,
+        u8 check_bounds);
+s32 Coll_SphereVsMesh(CollHit *out, CollMeshOffsets offsets, u8 *data, CollisionVector sphere,
+        Mtx *transform, u8 mask, u8 check_bounds);
 s32 Coll_SweptVsTriangle(CollHit *out, Vec *start, Vec *end, Vec *tri, Vec *normal, s32 tri_index,
         s32 two_sided, f32 *dist);
 s32 Coll_TestTriangle(CollHit *hit, CollSegment *ray, Vec *tri, CollMeshVertex *vertex, Mtx *m,

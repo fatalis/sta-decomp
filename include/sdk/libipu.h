@@ -14,7 +14,7 @@ typedef struct {
 } sceIpuDmaEnv;
 
 void sceIpuInit(void);
-void sceIpuStopDMA(sceIpuDmaEnv *env);
 void sceIpuRestartDMA(sceIpuDmaEnv *env);
+void sceIpuStopDMA(sceIpuDmaEnv *env);
 int sceIpuSync(int mode, unsigned short timeout);
 #endif

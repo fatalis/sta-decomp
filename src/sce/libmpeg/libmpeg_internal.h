@@ -4,6 +4,8 @@
 #include <libipu.h>
 #include <libmpeg.h>
 
+#define MPEG_SYS_AT(f, o) typedef char mpeg_sys_##f[(int)&((MpegSys *)0)->f == (o) ? 1 : -1]
+
 /* one entry of the callback table, by callback type */
 typedef struct {
     sceMpegCallback func;
@@ -151,9 +153,12 @@ typedef struct MpegSys {
     long long tagBuf[264]; /* _sendDataToIPU's DMA chain, rounded up to a quadword */
 } MpegSys;
 
-#define MPEG_SYS_AT(f, o) typedef char mpeg_sys_##f[(int)&((MpegSys *)0)->f == (o) ? 1 : -1]
-
 typedef char mpeg_sys_size[sizeof(MpegSys) == 0x10C0 ? 1 : -1];
+
+extern int _chroma_format;
+extern unsigned char _defIQM[64];
+extern unsigned char _defNIQM[64];
+extern int _maxval;
 
 void _ErrMessage(char *msg);
 void _Error(MpegSys *p, char *msg);
@@ -162,42 +167,80 @@ int _alalcAlloc(MpegSys *p, MpegHeap *heap, int size, unsigned int align);
 void _alalcFree(MpegHeap *heap);
 void _alalcInit(MpegHeap *heap, int base, int size);
 void _alalcSetDynamic(MpegHeap *heap);
-
-extern int _chroma_format;
-
 void _clearEach(MpegSys *p);
 void _clearOnce(MpegSys *p);
+void _copyAddRefImage(void *dst, void *ref, void *diff);
+void _copyRefImage(void *dst, void *src);
+void _copyrightExtension(MpegSys *p);
+void _cpr8(MpegSys *p, int *im);
 void _csc_storeRefImage(MpegSys *p, int *img);
+int _decMB0(MpegSys *p, int *mb_type, int *motion_type, int *dct_type, int PMV[2][2][2],
+        int mv_field_sel[2][2], int *dmvector);
+int _decPicture(MpegSys *p);
 int _decodeOrSkip(sceMpeg *mp, int count, int limit);
 int _decodeOrSkipField(sceMpeg *mp, int count, int limit);
 int _decodeOrSkipFrame(sceMpeg *mp, int count, int limit);
+void _decode_motion_vector(int *pred, int r_size, int motion_code, int motion_r, int full_pel);
 int _defRestartDMA(sceMpeg *mp, void *cbdata, void *data);
 int _defStopDMA(sceMpeg *mp, void *cbdata, void *data);
+void _dispRefImage(MpegSys *p, int *img, int frame);
+void _dispRefImageField(MpegSys *p, int *top, int *bot, int frame);
 int _dispatchMpegCallback(sceMpeg *mp, int *cbdata);
 void _dispatchMpegCbNodata(sceMpeg *mp);
-
-extern unsigned char _defIQM[64];
-extern unsigned char _defNIQM[64];
-
+int _dmVector(MpegSys *p);
 void _doCSC2(MpegSys *p, int addr, int n);
+void _doMC(MpegSys *p, int idx);
+void _dualPrimeVector(MpegSys *p, int *DMV, int *dmvector, int mvx, int mvy);
+void _extensionAndUserData(MpegSys *p);
+void _extrainfo(MpegSys *p);
+void _flushBuf(MpegSys *p, int bits);
+void _getAllRefs(MpegSys *p, int x, int y, int mbflags, int motion_type, int PMV[2][2][2],
+        int mv_field_sel[2][2], int *dmvector);
+void _getPtsDtsFlags(MpegSys *p, int *img, long long *pts, long long *dts, long long *flags);
+void _getRef0(MpegSys *p, int *img, int lineOff, int predIdx, int yoff, int h, int x, int y,
+        int mvx, int mvy, int fld, int avg);
 int _getpic(sceMpeg *mp);
+void _groupOfPicturesHeader(MpegSys *p);
 void _initRefImages(int *frame0, int *frame1, int *frame2, int *top0, int *top1, int *top2,
         int *bot0, int *bot1, int *bot2, int y, int cb, int cr, int width, int height);
 void _initSeq(sceMpeg *mp);
 void _initSeqAgain(MpegSys *p);
+void _ipuSetMPEG1(int on);
+int _ipuVdec(MpegSys *p, int tbl);
+int _isOutSizeOK(MpegSys *p, int *pq);
 void _lastFrame(MpegSys *p);
-
-extern int _maxval;
-
+int _markOutput(MpegSys *p);
+int _mbAddressIncrement(MpegSys *p);
+int _motionComp0(MpegSys *p, int mba, int inc, int mb_type, int motion_type, int PMV[2][2][2],
+        int mv_field_sel[2][2], int *dmvector);
+void _motionVector(MpegSys *p, int *PMV, int *dmvector, int h_r_size, int v_r_size, int dmv,
+        int mvscale, int full_pel);
+void _motionVectors(MpegSys *p, int PMV[2][2][2], int *dmvector, int mv_field_sel[2][2], int s,
+        int mv_count, int mv_format, int h_r_size, int v_r_size, int dmv, int mvscale);
+unsigned int _nextBit(MpegSys *p, int bits);
+int _nextHeader(MpegSys *p);
+void _nextStartCode(MpegSys *p);
+void _outputFrame(MpegSys *p, int frame, int refCount);
+int _peepBit(MpegSys *p, int bits);
+void _pictureCodingExtension(MpegSys *p);
+int _pictureData0(MpegSys *p);
+void _pictureDisplayExtension(MpegSys *p);
+void _pictureHeader(MpegSys *p);
 void _pictureSpatialScalableExtension(MpegSys *p);
 void _pictureTemporalScalableExtension(MpegSys *p);
+void _quantMatrixExtension(MpegSys *p);
 int _sceMpegFlush(sceMpeg *mp);
 void _sendDataToIPU(MpegSys *p, int data, int size);
+void _sendIpuCommand(MpegSys *p, unsigned int cmd);
 void _sequenceDisplayExtension(MpegSys *p);
 void _sequenceExtension(MpegSys *p);
 void _sequenceHeader(MpegSys *p);
 void _sequenceScalableExtension(MpegSys *p);
 void _setDefaultQM(MpegSys *p, int cmd, unsigned char *qm);
+int _skipMB0(MpegSys *p, int PMV[2][2][2], int *motion_type, int mv_field_sel[2][2], int *mb_type);
+int _slice0(MpegSys *p, int total);
+int _sliceA0(MpegSys *p, int total, int *mba, int *inc, int PMV[2][2][2]);
+int _sliceB(MpegSys *p);
 int _sysbitGet(int *self, int n);
 void _sysbitInit(int *bs, int base, int wrap, int size);
 void _sysbitJump(int *bs, int bytes);
@@ -206,57 +249,9 @@ int _sysbitNext(void *bs, int n);
 int _sysbitPtr(int *bs, int bits);
 long long _type2id(int type, int ch);
 void _unknown_extension(MpegSys *p);
-int _motionComp0(MpegSys *p, int mba, int inc, int mb_type, int motion_type, int PMV[2][2][2],
-        int mv_field_sel[2][2], int *dmvector);
-void _getAllRefs(MpegSys *p, int x, int y, int mbflags, int motion_type, int PMV[2][2][2],
-        int mv_field_sel[2][2], int *dmvector);
-void _getRef0(MpegSys *p, int *img, int lineOff, int predIdx, int yoff, int h, int x, int y,
-        int mvx, int mvy, int fld, int avg);
-void _doMC(MpegSys *p, int idx);
-void _copyAddRefImage(void *dst, void *ref, void *diff);
-void _copyRefImage(void *dst, void *src);
-void _ipuSetMPEG1(int on);
+int _updateRefImage(MpegSys *p, int second);
+void _updateTempTackData(MpegSys *p, int tr);
 int _waitBdecOut(MpegSys *p);
-int _dmVector(MpegSys *p);
-void _dualPrimeVector(MpegSys *p, int *DMV, int *dmvector, int mvx, int mvy);
-int _mbAddressIncrement(MpegSys *p);
-int _pictureData0(MpegSys *p);
-int _sliceA0(MpegSys *p, int total, int *mba, int *inc, int PMV[2][2][2]);
-int _slice0(MpegSys *p, int total);
-int _skipMB0(MpegSys *p, int PMV[2][2][2], int *motion_type, int mv_field_sel[2][2], int *mb_type);
-int _decMB0(MpegSys *p, int *mb_type, int *motion_type, int *dct_type, int PMV[2][2][2],
-        int mv_field_sel[2][2], int *dmvector);
-void _decode_motion_vector(int *pred, int r_size, int motion_code, int motion_r, int full_pel);
-void _motionVectors(MpegSys *p, int PMV[2][2][2], int *dmvector, int mv_field_sel[2][2], int s,
-        int mv_count, int mv_format, int h_r_size, int v_r_size, int dmv, int mvscale);
-void _motionVector(MpegSys *p, int *PMV, int *dmvector, int h_r_size, int v_r_size, int dmv,
-        int mvscale, int full_pel);
-void _sendIpuCommand(MpegSys *p, unsigned int cmd);
 void _waitIpuIdle(MpegSys *p);
 long long _waitIpuIdle64(MpegSys *p);
-int _ipuVdec(MpegSys *p, int tbl);
-int _peepBit(MpegSys *p, int bits);
-void _flushBuf(MpegSys *p, int bits);
-unsigned int _nextBit(MpegSys *p, int bits);
-void _nextStartCode(MpegSys *p);
-int _sliceB(MpegSys *p);
-int _nextHeader(MpegSys *p);
-void _pictureHeader(MpegSys *p);
-void _extensionAndUserData(MpegSys *p);
-void _pictureCodingExtension(MpegSys *p);
-void _extrainfo(MpegSys *p);
-void _updateTempTackData(MpegSys *p, int tr);
-void _groupOfPicturesHeader(MpegSys *p);
-void _quantMatrixExtension(MpegSys *p);
-void _pictureDisplayExtension(MpegSys *p);
-void _copyrightExtension(MpegSys *p);
-int _decPicture(MpegSys *p);
-void _outputFrame(MpegSys *p, int frame, int refCount);
-int _updateRefImage(MpegSys *p, int second);
-int _isOutSizeOK(MpegSys *p, int *pq);
-void _cpr8(MpegSys *p, int *im);
-int _markOutput(MpegSys *p);
-void _getPtsDtsFlags(MpegSys *p, int *img, long long *pts, long long *dts, long long *flags);
-void _dispRefImage(MpegSys *p, int *img, int frame);
-void _dispRefImageField(MpegSys *p, int *top, int *bot, int frame);
 #endif /* SCE_LIBMPEG_LIBMPEG_INTERNAL_H */

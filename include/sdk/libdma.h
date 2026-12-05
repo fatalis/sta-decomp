@@ -46,18 +46,18 @@ typedef struct {
 } sceDmaChan;
 
 sceDmaChan *sceDmaGetChan(unsigned int id);
-int sceDmaReset(int mode);
-int sceDmaPutEnv(sceDmaEnv *env);
 sceDmaEnv *sceDmaGetEnv(sceDmaEnv *env);
+int sceDmaPause(sceDmaChan *d);
+int sceDmaPutEnv(sceDmaEnv *env);
 int sceDmaPutStallAddr(unsigned int addr);
-void sceDmaSend(sceDmaChan *d, void *tag);
-void sceDmaSendN(sceDmaChan *d, unsigned int addr, int size);
-void sceDmaSendI(sceDmaChan *d, unsigned int addr, int size);
 void sceDmaRecv(sceDmaChan *d);
-void sceDmaRecvN(sceDmaChan *d, unsigned int addr, int size);
 void sceDmaRecvI(sceDmaChan *d, unsigned int addr, int size);
+void sceDmaRecvN(sceDmaChan *d, unsigned int addr, int size);
+int sceDmaReset(int mode);
+int sceDmaRestart(sceDmaChan *d, int chcr);
+void sceDmaSend(sceDmaChan *d, void *tag);
+void sceDmaSendI(sceDmaChan *d, unsigned int addr, int size);
+void sceDmaSendN(sceDmaChan *d, unsigned int addr, int size);
 int sceDmaSync(sceDmaChan *d, int mode, int timeout);
 int sceDmaWatch(sceDmaChan *d, unsigned int addr, int mode, int timeout);
-int sceDmaPause(sceDmaChan *d);
-int sceDmaRestart(sceDmaChan *d, int chcr);
 #endif

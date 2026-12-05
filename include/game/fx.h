@@ -5,14 +5,14 @@
 #define GAME_FX_H
 
 #include "common.h"
-#include "game/mdl.h"
-#include "game/combat.h"
 #include "game/collision.h"
+#include "game/combat.h"
+#include "game/mdl.h"
+
+#define FX_INSTANCE_MAX 256 /* slots in sfx_instances */
 
 typedef struct Actor Actor;
 typedef struct Texture Texture;
-
-#define FX_INSTANCE_MAX 256 /* slots in sfx_instances */
 
 /* Effect ids the code names directly. The rest come from the item, enemy and map data. The
    textures named are the ones each effect's chunk uses in the effect system file. */
@@ -391,57 +391,6 @@ typedef struct FxInstance {
     Vec unk_EC0;
 } FxInstance;
 
-static inline void Sfx_RelocEmitters(FxInstance *inst) {
-    if (inst != NULL) {
-        s32 n;
-        s8 *base;
-        s32 j;
-
-        n = inst->node_count;
-        base = (s8 *)inst->file->addr + inst->offset;
-        for (j = 0; j < n; j++) {
-            inst->emitters[j] = (FxEmitter *)(base + inst->nodes[j].off);
-        }
-    }
-}
-
-static inline FxEmitter *Attack_EmitterInline(FxInstance **inst, u16 *node) {
-    return (*inst)->emitters[*node];
-}
-
-static inline u8 Attack_ActorMaskInline(FxHitRule *rule) {
-    u8 mask = 0;
-
-    if (rule->flags == 0) {
-        return 0;
-    }
-
-    if (rule->player) {
-        mask |= 1;
-    }
-
-    if (rule->enemy_1) {
-        mask |= 2;
-    }
-
-    if (rule->enemy_2) {
-        mask |= 4;
-    }
-
-    if (rule->enemy_3) {
-        mask |= 8;
-    }
-
-    return mask;
-}
-
-extern FxInstance sfx_instances[FX_INSTANCE_MAX];
-/* The system effect file (Sfx_InitSystem) and the models Sfx_LoadStam loaded from it. */
-extern MemPoolBlock *sfx_system_file;
-extern MdlRes **sfx_system_models[64];
-extern s32 sfx_system_offsets[1024];
-extern s32 sfx_chunk_tag;
-
 /* A particle's own state word (FxParticle.state), as its FxProc uses it. */
 typedef union {
     u32 w;
@@ -504,8 +453,6 @@ typedef struct {
     u8 pad_115[0xB];
 } FxParticle;
 
-extern FxParticle *fx_particles;
-
 /* What a particle does (FxEmitter.proc picks one): init when Fx_SpawnParticle makes it, update
  * every frame from Fx_UpdateParticle, end when Fx_EndParticle lets it go. */
 typedef struct {
@@ -524,15 +471,6 @@ typedef union {
     };
 } FxProcFlags;
 
-extern FxProcFlags fx_proc_flags[32];
-extern FxProc fx_proc_table[29];
-
-FxProcFlags FxTable_GetFlags(u16 proc);
-s32 FxTable_CallInit(u16 proc, FxParticle *part);
-s32 FxTable_CallUpdate(u16 proc, FxParticle *part, f32 dt);
-s32 FxTable_CallEnd(u16 proc, FxParticle *part);
-extern FxPrim (*fx_prims)[2];
-
 /* The particle pool's lists (fx_links), by particle index; 0xFFFF ends one. */
 typedef struct {
     u16 prev;
@@ -540,19 +478,80 @@ typedef struct {
     u16 sibling;
 } FxLink;
 
-extern FxLink *fx_links;
 extern u16 fx_free_count;
-extern u16 fx_live_head, fx_free_head, fx_sorted_head;
-extern s32 sfx_live_count;
-extern u16 fx_model_count;
 extern u8 fx_freeze;
 extern s32 fx_freeze_buf;
-extern s32 light_tex_tbp;
-extern s32 light_tex_calls;
-extern Texture *light_tex_vram;
-extern s32 sfx_range_cull;
-extern s32 sfx_tag_list;
-extern s32 sfx_tag_effect;
+extern FxLink *fx_links;
+extern u16 fx_live_head, fx_free_head, fx_sorted_head;
+extern u16 fx_model_count;
 extern u32 fx_particle_max;
+extern FxParticle *fx_particles;
+
+extern FxPrim (*fx_prims)[2];
+
+extern FxProcFlags fx_proc_flags[32];
+extern FxProc fx_proc_table[29];
+extern s32 light_tex_calls;
+extern s32 light_tex_tbp;
+extern Texture *light_tex_vram;
+extern s32 sfx_chunk_tag;
+extern FxInstance sfx_instances[FX_INSTANCE_MAX];
+extern s32 sfx_live_count;
+extern s32 sfx_range_cull;
+/* The system effect file (Sfx_InitSystem) and the models Sfx_LoadStam loaded from it. */
+extern MemPoolBlock *sfx_system_file;
+extern MdlRes **sfx_system_models[64];
+extern s32 sfx_system_offsets[1024];
+extern s32 sfx_tag_effect;
 extern s32 sfx_tag_emitter;
+extern s32 sfx_tag_list;
+
+s32 FxTable_CallEnd(u16 proc, FxParticle *part);
+s32 FxTable_CallInit(u16 proc, FxParticle *part);
+s32 FxTable_CallUpdate(u16 proc, FxParticle *part, f32 dt);
+FxProcFlags FxTable_GetFlags(u16 proc);
+
+static inline void Sfx_RelocEmitters(FxInstance *inst) {
+    if (inst != NULL) {
+        s32 n;
+        s8 *base;
+        s32 j;
+
+        n = inst->node_count;
+        base = (s8 *)inst->file->addr + inst->offset;
+        for (j = 0; j < n; j++) {
+            inst->emitters[j] = (FxEmitter *)(base + inst->nodes[j].off);
+        }
+    }
+}
+
+static inline FxEmitter *Attack_EmitterInline(FxInstance **inst, u16 *node) {
+    return (*inst)->emitters[*node];
+}
+
+static inline u8 Attack_ActorMaskInline(FxHitRule *rule) {
+    u8 mask = 0;
+
+    if (rule->flags == 0) {
+        return 0;
+    }
+
+    if (rule->player) {
+        mask |= 1;
+    }
+
+    if (rule->enemy_1) {
+        mask |= 2;
+    }
+
+    if (rule->enemy_2) {
+        mask |= 4;
+    }
+
+    if (rule->enemy_3) {
+        mask |= 8;
+    }
+
+    return mask;
+}
 #endif

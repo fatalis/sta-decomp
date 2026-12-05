@@ -1,5 +1,6 @@
 #include "game/vu0.h"
 #include "common.h"
+#include "game/math.h"
 
 f32 Vec_DistSqXZ(Vec *a, Vec *b) {
     Vec r;
@@ -25,7 +26,7 @@ f32 Vec_DistSq(Vec *a, Vec *b) {
     return r.z;
 }
 
-f32 Vec_DistB(Vec *a, Vec *b) {
+f32 Vec_DistB(Vec *a, void *b) {
     Vec r;
 
     VU0_DIST(&r, a, b);

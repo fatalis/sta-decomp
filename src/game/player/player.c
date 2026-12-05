@@ -14,6 +14,7 @@
 #include "sdk/stdlib.h"
 #include "game/item_id.h"
 #include "game/file_hash.h"
+#include "game/math.h"
 
 PlayerData player_data_storage;
 Vec player_climb_normal;

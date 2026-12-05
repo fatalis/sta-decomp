@@ -190,24 +190,24 @@ typedef struct {
     TexAnim anims[4];
 } TexAnimState;
 
+extern TtixFile tex_archives[8];
+extern TexManager tex_mgr;
 extern Texture tex_slots[256];
 extern VramBlock vram_blocks[256];
-extern TexManager tex_mgr;
-extern TtixFile tex_archives[8];
 
+Texture *TexAnim_GetFrame(s32 id);
+void TexAnim_Register(s32 id, u32 n, TexAnimFrame *src, MemPoolBlock *file);
+void TexAnim_Release(s32 id, MemPoolBlock *file);
+void Tex_Bind(Texture *tex);
+void Tex_BindFlush(Texture *tex);
 Texture *Tex_Find(u64 hash, MemPoolBlock *file);
 Texture *Tex_FindByHash(u64 hash);
 u64 Tex_HashName(const char *s);
-void Tex_Bind(Texture *tex);
-void Tex_UploadQueuedWrap(void);
-void Tex_BindFlush(Texture *tex);
-s16 Tex_Release(Texture *tex);
-Texture *TexAnim_GetFrame(s32 id);
-void TexAnim_Release(s32 id, MemPoolBlock *file);
-void TexAnim_Register(s32 id, u32 n, TexAnimFrame *src, MemPoolBlock *file);
-Texture *Tex_Resident(u16 size, const GsTexture0 *tex0, const GsTexture1 *tex1);
 void Tex_RegisterTtix(MemPoolBlock *file);
+s16 Tex_Release(Texture *tex);
 void Tex_ReleaseList(MemPoolBlock *file);
+Texture *Tex_Resident(u16 size, const GsTexture0 *tex0, const GsTexture1 *tex1);
 void Tex_SetTex0(Texture *tex, TtixTable *tbl, TtixEntry *ent);
+void Tex_UploadQueuedWrap(void);
 u16 Vram_AllocForTex(Texture *tex, u16 qwc);
 #endif
