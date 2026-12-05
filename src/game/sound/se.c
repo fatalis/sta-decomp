@@ -3,12 +3,10 @@
 #include "sdk/eekernel.h"
 #include "sdk/sifdev.h"
 
-extern u8 se_cmd_queue[0x200];
+extern u8 se_cmd_queue[512];
 extern SeDriverStatus se_driver_status;
-extern u32 se_voice_status[0x10];
+extern u32 se_voice_status[16];
 extern s32 se_cmd_reply_size;
-
-/* Declared top down: CodeWarrior emits .bss in reverse. */
 
 void Se_FlushQueue(void) {
     s32 n = se_cmd_ptr - se_cmd_queue;
@@ -49,7 +47,7 @@ s32 Se_ReadStatus(void) {
     result = SndDrv_CallWithData(SND_TARGET_SE, 1, 0, 0xA0, SE_CMD_READ_STATUS, NULL);
     src = (u8 *)(u8 *)SndDrv_GetRecvBuffer();
     dst = (u8 *)&se_driver_status;
-    for (i = 0; i < 0xA0; i++) {
+    for (i = 0; i < 160; i++) {
         *dst = *src;
         src = src + 1;
         dst = dst + 1;
@@ -88,7 +86,7 @@ void Se_UpdateStatus(void) {
         }
     }
 
-    for (i = 0; i < 0x40; i++) {
+    for (i = 0; i < 64; i++) {
         entry = &se_state.voices[i];
         if (entry->state == 1 &&
                 !((1 << entry->bit) & se_voice_status[se_state.ports[entry->port].channel])) {
@@ -99,15 +97,14 @@ void Se_UpdateStatus(void) {
 
 static void Se_CalcVoiceParam(s32 *out_a, s32 *out_b, s32 volume, s32 pan, s32 lim);
 
-/* Declared top down: CodeWarrior emits .bss in reverse. */
 SeState se_state;
 SeVoiceBatch se_voice_batch;
 SeBankDma se_bank_dma;
 s32 se_calc_vol_r;
 s32 se_calc_vol_l;
-u8 se_cmd_queue[0x200];
+u8 se_cmd_queue[512];
 SeDriverStatus se_driver_status;
-u32 se_voice_status[0x10];
+u32 se_voice_status[16];
 s32 se_cmd_reply_size = 1;
 
 void Se_SendVoiceParams(s32 count_in, SeVoiceParam *params) {

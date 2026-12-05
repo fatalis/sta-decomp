@@ -5,7 +5,6 @@
 #include "obj3d.h"
 #include "game/sound.h"
 
-/* Declared top down: CodeWarrior emits .bss in reverse. */
 Vec player_held_item_rot;
 Vec player_held_item_pos;
 s32 player_held_item_frames;

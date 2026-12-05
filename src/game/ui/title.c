@@ -13,7 +13,6 @@ static void TitleMenu_Select(MenuEvent *ev);
 static void TitleMenu_Open(MenuEvent *ev);
 static s32 Title_CheckSaveData(void);
 
-/* Declared top down: CodeWarrior emits .bss in reverse. */
 TitleExit title_exit;
 TitleMenu title_menu;
 MenuDialog title_card_dialog;
@@ -620,13 +619,13 @@ void Title_StartNewGame(MenuEvent *ev) {
 
 Vec title_logo_rect = { 0.0f, 0.0f, 639.0f, 447.0f };
 
-UiAnimKey title_menu_keys[8] = { { -3.0f, 4006 }, { -2.0f, 4005 }, { -1.0f, 4004 }, { 0.0f, 4003 },
+UiAnimKey title_menu_keys[] = { { -3.0f, 4006 }, { -2.0f, 4005 }, { -1.0f, 4004 }, { 0.0f, 4003 },
     { 1.0f, 4002 }, { 2.0f, 4001 }, { 3.0f, 4000 }, { 0.0f, 0 } };
 
 UiAnimDraw title_menu_draw = { 0, 5, 0, title_menu_keys, 7, -3.0f, 0, 0 };
-char str_new_game[0x10] = "NEW GAME";
-char str_load_game[0x10] = "LOAD GAME";
+char str_new_game[16] = "NEW GAME";
+char str_load_game[16] = "LOAD GAME";
 s32 title_card_msg = -1;
 f32 title_card_msg_y = -20.0f;
 f32 title_card_check_delay = 30.0f;
-s32 title_menu_ids[0x2] = { 0, 1 };
+s32 title_menu_ids[] = { 0, 1 };

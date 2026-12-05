@@ -43,12 +43,12 @@ s16 Vram_ReleaseBlock(s32);
 
 s32 tex_upload_flag;
 TexManager tex_mgr;
-Texture tex_slots[0x100];
-VramBlock vram_blocks[0x100];
+Texture tex_slots[256];
+VramBlock vram_blocks[256];
 TtixFile tex_archives[8];
-TexUpload tex_uploads[0x4000];
-TexUploadList tex_upload_lists[0xCC2];
-u8 tex_upload_groups[0x40];
+TexUpload tex_uploads[16384];
+TexUploadList tex_upload_lists[3266];
+u8 tex_upload_groups[64];
 TexSize tex_calc_size;
 u64 tex_last_queued;
 s32 tex_upload_count;
@@ -214,9 +214,9 @@ void Tex_UploadQueued(void) {
     TexUpload *entry;
 
     GsPkt_CloseChain();
-    for (i = 0; i < 0x33; i++) {
+    for (i = 0; i < 51; i++) {
         if (tex_upload_groups[i] != 0) {
-            for (j = i * 0x40; j < i * 0x40 + 0x40; j++) {
+            for (j = i * 64; j < i * 64 + 64; j++) {
                 entry = tex_upload_lists[j].head;
                 while (entry != NULL) {
                     Tex_Upload(entry);

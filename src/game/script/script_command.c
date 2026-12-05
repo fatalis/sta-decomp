@@ -85,7 +85,7 @@ void ScrCmd_NopD(ScriptCmd *cmd) {}
 
 void ScrCmd_NopE(ScriptCmd *cmd) {}
 
-ScriptOpFn scr_cmd_table[0x64] = { ScrCmd_NopE, ScrCmd_NopD, ScrCmd_NopD, ScrCmd_NopC, ScrCmd_NopB,
+ScriptOpFn scr_cmd_table[] = { ScrCmd_NopE, ScrCmd_NopD, ScrCmd_NopD, ScrCmd_NopC, ScrCmd_NopB,
     ScrCmd_ResetAllSlots, ScrCmd_SendEvent, ScrCmd_NopD, ScrCmd_SetVar, ScrCmd_GetVar, ScrCmd_Nop,
     ScrCmd_GetArg0, ScrCmd_NopE, ScrCmd_NopE, ScrCmd_NopE, ScrCmd_NopE, ScrCmd_NopE, ScrCmd_NopE,
     ScrCmd_NopE, ScrCmd_NopE, ScrCmd_NopE, ScrCmd_NopE, ScrCmd_NopE, ScrCmd_NopE, ScrCmd_NopE,

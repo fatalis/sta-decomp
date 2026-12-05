@@ -1,4 +1,9 @@
 #include "game/save.h"
+#include "game/core.h"
+
+u32 Rand_Range(s32 max) {
+    return Rand_Next() % (u32)(max + 1);
+}
 
 void GameFlag_GetWordWrap(u8 map_id, u8 bit, u16 unused) {
     MapState_GetWord(map_id, (u8)bit >> 5);

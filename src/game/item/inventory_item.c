@@ -147,6 +147,7 @@ static inline s32 Inventory_CanCarryInline(s16 item_id) {
 
 s32 Inventory_CanCarry(s32 item_id_in) {
     s16 item_id = (s16)item_id_in;
+    /* kept for the match: removing it changes the code */
     ItemDefinition *items = Item_GetTable();
 
     if (item_id < 0 || item_id >= 0x400) {
@@ -214,7 +215,6 @@ s32 Inventory_GetCount(s16 item_id) {
 s32 Inventory_CanObtain(s32 item_id, s32 with_found) {
     PlayerData *pd;
     ItemDefinition *items;
-    ItemDefinition *def;
     s32 sum;
     u8 *max_count;
 
@@ -225,7 +225,6 @@ s32 Inventory_CanObtain(s32 item_id, s32 with_found) {
         return 0;
     }
 
-    def = &items[item_id];
     if (items[item_id].category == 0) {
         max_count = &items[item_id].use.max_count;
         if (*max_count == 0) {

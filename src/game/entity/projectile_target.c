@@ -318,6 +318,7 @@ static inline s32 Proj_OwnerValidB(FxParticle *fx) {
         if ((!Proj_IsSub10(sub)) != 0) {
             bad_c = 1;
         } else {
+            /* kept for the match: removing the self-assignment changes the code */
             bad_c = bad_c;
         }
     }

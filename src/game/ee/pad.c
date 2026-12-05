@@ -137,7 +137,7 @@ void Pad_UpdateAll(void) {
                         continue;
                     }
 
-                    if (id > 0x100) {
+                    if (id > 256) {
                         continue;
                     }
 

@@ -82,7 +82,7 @@ static inline void Str_Append(char *dst, const char *src) {
 }
 
 static void MenuDialog_DrawSprite(UiSpriteDraw *sprite, s32 id, u32 mode, MenuDialog *dlg) {
-    char buf[0x400];
+    char buf[1024];
     Mtx2 m;
     UiColor col;
     const char *text;

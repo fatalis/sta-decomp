@@ -6,13 +6,13 @@
 static void Databook_Update(MenuEvent *ev);
 static void DatabookProc_PlaceTab(s32 row, UiAnimDraw *draw, UiAnimList *list);
 
-const char db_empty_text[0x8] = { 0, 0, 0, 0, 0, 0, 0, 0 };
+const char db_empty_text[] = { 0, 0, 0, 0, 0, 0, 0, 0 };
 
-UiAnimKey databook_tab_keys[8] = { { -3.0f, 4006 }, { -2.0f, 4005 }, { -1.0f, 4004 },
-    { 0.0f, 4003 }, { 1.0f, 4002 }, { 2.0f, 4001 }, { 3.0f, 4000 }, { 0.0f, 0 } };
+UiAnimKey databook_tab_keys[] = { { -3.0f, 4006 }, { -2.0f, 4005 }, { -1.0f, 4004 }, { 0.0f, 4003 },
+    { 1.0f, 4002 }, { 2.0f, 4001 }, { 3.0f, 4000 }, { 0.0f, 0 } };
 
 UiAnimDraw databook_tab_draw = { 0, 5, 0, databook_tab_keys, 7, -3.0f, 0, 0 };
-s32 databook_tab_ids[0x4] = { 0, 1, 2, 0 };
+s32 databook_tab_ids[] = { 0, 1, 2, 0 };
 MsgTable **help_txm;
 ItemList *item_menu_lists;
 ItemList **itemmenu_tbl;
@@ -125,7 +125,7 @@ void Databook_UpdateWrap(MenuEvent *ev) {
     Databook_Update(ev);
 }
 
-const char *databook_tab_names[0x4] = { "MAP", "CREATURE", "ITEM" };
+const char *databook_tab_names[4] = { "MAP", "CREATURE", "ITEM" };
 
 static const char *Databook_GetTab(s32 tab) {
     if (tab < 0 || tab > 3) {
@@ -353,7 +353,7 @@ static void DatabookProc_PlaceTab(s32 row, UiAnimDraw *draw, UiAnimList *list) {
     draw->t = -5.0f;
 }
 
-u8 databook_tab_menus[0x4] = { 0x19, 0x1a, 0x1b, 0 };
+u8 databook_tab_menus[] = { 0x19, 0x1a, 0x1b, 0 };
 f32 *databook_tab_pos = (f32 *)menu_list_pos_buf;
 char *databook_area_name = (char *)db_empty_text;
 char *databook_area_text = (char *)db_empty_text;

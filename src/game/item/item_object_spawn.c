@@ -13,7 +13,6 @@ typedef struct {
     s32 unk_0C;
 } ItemOverlayFile;
 
-/* .bss, from the top down (CodeWarrior writes it in reverse) */
 ItemDefinition *item_defs;
 s32 item_object_unused_e;
 s32 item_object_unused_d;
@@ -344,7 +343,7 @@ Obj3D *ItemObj_SpawnFromSource(MapObjArea **area, MapItem *item, u16 slot, Vec *
     }
 
     bank = !side;
-    if (slot >= 0x40) {
+    if (slot >= 64) {
         return NULL;
     }
 

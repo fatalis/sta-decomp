@@ -174,7 +174,7 @@ void CreditsCb_DrawText(CreditsNode *node) {
         if (pos.x > 640.0f || pos.x + (s32)w < 0.0f || pos.y > 448.0f || pos.y + (s32)h < 0.0f) {
             GsText_DrawString(&pos.x, credits_empty_text);
         } else {
-            u8 col[4] = { node->u.text.color[0], node->u.text.color[1], node->u.text.color[2],
+            u8 col[] = { node->u.text.color[0], node->u.text.color[1], node->u.text.color[2],
                 node->u.text.color[3] };
 
             alpha = col[3];

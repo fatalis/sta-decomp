@@ -18,8 +18,7 @@ typedef struct {
     s16 volume;
 } StrmState;
 
-/* Declared top down: CodeWarrior emits .bss in reverse. */
-SndEmitter snd_emitters[0x40];
+SndEmitter snd_emitters[64];
 Mtx snd_inv_view_matrix;
 s32 snd_next_channel;
 StrmState strm_state;
@@ -46,7 +45,7 @@ s32 SndBank_IopTransferC(StamBlock *block, u32 group) {
             break;
         }
 
-        if ((u32)block->size > 0x40000) {
+        if ((u32)block->size > 262144) {
             break;
         }
 
@@ -235,7 +234,7 @@ void SndEmit_SpawnFromMap(MapObjArea *area) {
     for (i = 0; i < area->se_count; i++) {
         src = &area->se[i];
         emitter = NULL;
-        for (j = 0; j < 0x40; j++) {
+        for (j = 0; j < 64; j++) {
             if (snd_emitters[j].active == 0) {
                 emitter = &snd_emitters[j];
                 break;
@@ -528,7 +527,7 @@ void Strm_Update(void) {
 s32 Strm_PlayFile(const char *path, s32 mode, s32 loop) {
     s32 tries = 0;
     s32 file[12];
-    char name[0x100];
+    char name[256];
 
     if (strm_state.playing) {
         return -1;
@@ -997,7 +996,7 @@ static s32 Snd_StartRequest(void) {
     }
 
     start = snd_next_channel;
-    for (i = start; i < 0x3F; i++) {
+    for (i = start; i < 63; i++) {
         if (snd_channels[i].active == 0) {
             ch = &snd_channels[i];
             break;

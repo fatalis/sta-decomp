@@ -83,7 +83,7 @@ static s32 Bgm_FindTrack(
 static void Bgm_Tick(void);
 static s32 *Bgm_RpcCallback(u32 cmd, s32 *args, s32 unused, s32 *size);
 
-u8 bgm_dma_data[0x40];
+u8 bgm_dma_data[64];
 BgmState bgm_state;
 BgmPort bgm_ports[4];
 s32 bgm_rpc_reply;

@@ -181,8 +181,8 @@ typedef struct {
     TexAnim anims[4];
 } TexAnimState;
 
-extern Texture tex_slots[0x100];
-extern VramBlock vram_blocks[0x100];
+extern Texture tex_slots[256];
+extern VramBlock vram_blocks[256];
 extern TexManager tex_mgr;
 extern TtixFile tex_archives[8];
 

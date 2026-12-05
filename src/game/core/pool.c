@@ -185,7 +185,7 @@ s32 Pool_Realloc(MemPool *pool, void *handle, u32 size) {
         copy_size = new_block->size;
     }
 
-    if ((s32)copy_size >= 0x1400) {
+    if ((s32)copy_size >= 5120) {
         FlushCache(0);
         Dma_SprCopy(new_block->addr, block->addr, (s32)copy_size / 16);
     } else {
@@ -278,7 +278,7 @@ void *Pool_Alloc(MemPool *pool, s32 size) {
     }
 
     pool->tail = block;
-    if ((u32)size >= 0x1400) {
+    if ((u32)size >= 5120) {
         FlushCache(0);
         Dma_SprInit();
         Dma_SprClear(block->addr, size);

@@ -4,7 +4,7 @@
 #include "sdk/string.h"
 
 u32 File_HashName(const char *s) {
-    char buf[0x100];
+    char buf[256];
     u32 h = 0;
     s32 n;
     char *p;

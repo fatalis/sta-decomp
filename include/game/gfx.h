@@ -269,7 +269,7 @@ extern Mtx vu1_world_clip;
    four from vu1_world_screen or the four from world_screen with one tag. */
 typedef struct {
     Mtx vu1_world_screen;
-    u8 world_screen[0x40];
+    u8 world_screen[64];
     Mtx world_clip;
     Mtx clip_screen;
     Mtx view_screen;

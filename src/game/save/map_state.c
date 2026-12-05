@@ -1,10 +1,10 @@
 #include "game/save.h"
 #include "game/item.h"
 
-s16 map_state_ids[0x30] = { 0xa, 0xb, 0xc, 0xd, 0x16, 0x21, 0x28, 0x29, 0x2a, 0x2b, 0x32, 0x33,
-    0x34, 0x35, 0x3c, 0x3d, 0x3e, 0x3f, 0x40, 0x46, 0x47, 0x50, 0x51, 0x52, 0x53, 0x5a, 0x5b, 0x5c,
-    0x64, 0x65, 0x6e, 0x6f, 0x70, 0x78, 0x79, 0x7a, 0x7b, 0x82, 0x83, 0x84, 0x8c, 0x96, 0, 0, 0, 0,
-    0, 0 };
+s16 map_state_ids[] = { 0xa, 0xb, 0xc, 0xd, 0x16, 0x21, 0x28, 0x29, 0x2a, 0x2b, 0x32, 0x33, 0x34,
+    0x35, 0x3c, 0x3d, 0x3e, 0x3f, 0x40, 0x46, 0x47, 0x50, 0x51, 0x52, 0x53, 0x5a, 0x5b, 0x5c, 0x64,
+    0x65, 0x6e, 0x6f, 0x70, 0x78, 0x79, 0x7a, 0x7b, 0x82, 0x83, 0x84, 0x8c, 0x96, 0, 0, 0, 0, 0,
+    0 };
 
 static inline u32 MapState_FindSlot(s32 id) {
     u32 i;
@@ -52,8 +52,8 @@ void Inventory_AddItem(s16 item_id, u8 count) {
 
         on_map = 0;
         state = save_data->map.states;
-        for (j = 0; j < 0x2A; j++, state++) {
-            for (k = 0; k < 0x10; k++) {
+        for (j = 0; j < 42; j++, state++) {
+            for (k = 0; k < 16; k++) {
                 if (item_id == state->items.ids[k]) {
                     on_map++;
                 }
@@ -357,8 +357,8 @@ s32 MapState_CountItem(s16 item_id) {
 
     count = 0;
     states = save_data->map.states;
-    for (j = 0; j < 0x2A; j++) {
-        for (i = 0; i < 0x10; i++) {
+    for (j = 0; j < 42; j++) {
+        for (i = 0; i < 16; i++) {
             if (item_id == states[j].items.ids[i]) {
                 count++;
             }
@@ -387,11 +387,11 @@ BestiaryEntry *save_bestiary = save_image.bestiary;
 #pragma explicit_zero_data on
 
 s32 map_state_unused_a = 0;
-s32 map_state_unused_b[2] = { 0, 0 };
-s32 map_state_unused_c[2] = { 0, 0 };
-s32 map_state_unused_d[2] = { 0, 0 };
-s32 map_state_unused_e[2] = { 0, 0 };
-s32 map_state_unused_f[2] = { 0, 0 };
-s32 map_state_unused_g[2] = { 0, 0 };
+s32 map_state_unused_b[] = { 0, 0 };
+s32 map_state_unused_c[] = { 0, 0 };
+s32 map_state_unused_d[] = { 0, 0 };
+s32 map_state_unused_e[] = { 0, 0 };
+s32 map_state_unused_f[] = { 0, 0 };
+s32 map_state_unused_g[] = { 0, 0 };
 
 #pragma explicit_zero_data reset

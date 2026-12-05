@@ -67,7 +67,7 @@ build/  tools/cc/  .venv/     generated or local, not committed
   [`docs/FUNCTION_NAMES.md`](docs/FUNCTION_NAMES.md), which also logs every rename with its
   evidence. Only this repository's code and the retail disc count; matching another game's
   decompilation does not. A name the code does not support stays a placeholder: a struct
-  member `unk_<offset>`, a data object `<unit>_<section>_<ADDR>` (about 140 objects).
+  member `unk_<offset>`.
 - **One declaration each.** A function has one prototype, in the header of the subsystem that
   defines it; a global is defined in the unit that owns it and declared in that subsystem's
   header; a struct used by several units is defined once in a header. The exceptions are the

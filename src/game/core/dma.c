@@ -4,7 +4,7 @@
 #include "sdk/eeregs.h"
 #define SPR 0x70000000
 
-s32 dma_zero_buf[0xc00];
+s32 dma_zero_buf[3072];
 
 /* PORTING: these move data through the scratchpad (SPR) with the toSPR/fromSPR DMA channels and
    wait on the hardware. On a host Dma_SprCopy is memmove (callers such as PoolList shift
@@ -66,7 +66,7 @@ void Dma_SprClear(void *dst_p, u32 size) {
     u32 dst = (uptr)dst_p;
     u32 qwc;
 
-    while (size >= 0x3000) {
+    while (size >= 12288) {
         *D_PCR = 0xFFFFFC00;
         *D_STAT = 0x100;
         *D8_MADR = dst;
@@ -79,7 +79,7 @@ void Dma_SprClear(void *dst_p, u32 size) {
         size -= 0x3000;
     }
 
-    if (size >= 0x10) {
+    if (size >= 16) {
         qwc = size >> 4;
         *D_PCR = 0xFFFFFC00;
         *D_STAT = 0x100;

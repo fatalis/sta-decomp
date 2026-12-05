@@ -54,7 +54,7 @@ static void ImageLoader_Update(void) {
             break;
         case 5:
             len = job->size - job->loaded;
-            len = (len > 0x80000) ? 0x80000 : len;
+            len = (len > 524288) ? 524288 : len;
             memcpy(job->block->addr + job->loaded, load_buf, len);
             job->loaded += len;
             Res_Resume(job->task);

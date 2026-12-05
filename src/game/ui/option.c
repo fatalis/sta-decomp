@@ -40,16 +40,16 @@ static const char *Option_GetMainLabel(s32 row);
 static void OptionProc_DrawKeyAssign(UiSpriteDraw *spr, s32 unused, u32 mode, s8 *data);
 static void Option_DrawSliderValue(UiSpriteDraw *spr, u32 mode, s32 value);
 
-UiAnimKey option_main_keys[6] = { { -2.0f, 4000 }, { -1.0f, 4001 }, { 0.0f, 4002 }, { 1.0f, 4003 },
+UiAnimKey option_main_keys[] = { { -2.0f, 4000 }, { -1.0f, 4001 }, { 0.0f, 4002 }, { 1.0f, 4003 },
     { 2.0f, 4004 }, { 0.0f, 0 } };
 
-UiAnimKey option_page_keys[8] = { { -4.0f, 4000 }, { -3.0f, 4001 }, { -2.0f, 4002 },
-    { -1.0f, 4003 }, { 0.0f, 4004 }, { 1.0f, 4005 }, { 1.5f, 4006 }, { 2.0f, 4007 } };
+UiAnimKey option_page_keys[] = { { -4.0f, 4000 }, { -3.0f, 4001 }, { -2.0f, 4002 }, { -1.0f, 4003 },
+    { 0.0f, 4004 }, { 1.0f, 4005 }, { 1.5f, 4006 }, { 2.0f, 4007 } };
 
-f32 option_key_assign_keys[0x8] = { 0.0f, 5.745e-42f, 0.33f, 5.747e-42f, 0.67f, 5.748e-42f, 1.0f,
+f32 option_key_assign_keys[] = { 0.0f, 5.745e-42f, 0.33f, 5.747e-42f, 0.67f, 5.748e-42f, 1.0f,
     5.75e-42f };
 
-f32 option_screen_panel_keys[0x8] = { 1.0f, 5.745e-42f, 1.33f, 5.747e-42f, 1.67f, 5.748e-42f, 2.0f,
+f32 option_screen_panel_keys[] = { 1.0f, 5.745e-42f, 1.33f, 5.747e-42f, 1.67f, 5.748e-42f, 2.0f,
     5.75e-42f };
 
 s32 option_close_done;
@@ -57,8 +57,7 @@ s32 option_back_done;
 OptionRows option_rows;
 OptionMenu option_menu;
 ArrowSwing option_arrow_swing;
-f32 option_list_pos[0x4];
-/* Declared top down: CodeWarrior emits .bss in reverse. */
+f32 option_list_pos[4];
 MenuDialog option_dialog;
 GameOptions option_edit;
 CardMenuState load_card_menu;
@@ -228,20 +227,20 @@ void Option_DrawSetupBackground(MenuEvent *ev) {
     }
 }
 
-const char *option_menu_labels[0x4] = { "SOUND SETTING", "SCREEN SETTING",
+const char *option_menu_labels[] = { "SOUND SETTING", "SCREEN SETTING",
     "CONTROLLER\012          SETTING", "QUIT GAME" };
 
-const char *option_output_names[0x4] = { "MONO", "STEREO", "Dolby ProLogic II", 0 };
-const char *option_sound_labels[0x4] = { "SOUND", "BGM VOLUME", "SE VOLUME", 0 };
-const char *option_screen_labels[0x4] = { "MOVE EFFECT", "SCREEN RATIO", "BRIGHTNESS", 0 };
-const char *option_ratio_names[0x4] = { "4:3", "16:9", "16:9(LB)", 0 };
-const char *option_controller_labels[0x2] = { "VIBRATION", "KEY ASSIGN" };
+const char *option_output_names[] = { "MONO", "STEREO", "Dolby ProLogic II", 0 };
+const char *option_sound_labels[] = { "SOUND", "BGM VOLUME", "SE VOLUME", 0 };
+const char *option_screen_labels[] = { "MOVE EFFECT", "SCREEN RATIO", "BRIGHTNESS", 0 };
+const char *option_ratio_names[] = { "4:3", "16:9", "16:9(LB)", 0 };
+const char *option_controller_labels[] = { "VIBRATION", "KEY ASSIGN" };
 
-const char *option_control_type_names[0x8] = { "\203^\203C\203v\202P", "\203^\203C\203v\202Q",
+const char *option_control_type_names[] = { "\203^\203C\203v\202P", "\203^\203C\203v\202Q",
     "\203^\203C\203v\202R", "\203^\203C\203v\202R\201E\203\212\203o\201[\203X",
     "\203^\203C\203v\202S", "\203^\203C\203v\202S\201E\203\212\203o\201[\203X", 0, 0 };
 
-const char *option_key_names[0x18] = { "\210\332\223\256", "\210\332\223\256\201E\220\371\211\361",
+const char *option_key_names[] = { "\210\332\223\256", "\210\332\223\256\201E\220\371\211\361",
     "\210\332\223\256\201E\216\213\223_", "\220\371\211\361",
     "\215\266\225\275\215s\210\332\223\256", "\211E\225\275\215s\210\332\223\256",
     "\216\213\223_\217\343", "\216\213\223_\211\272", "\226\202\226@",
@@ -251,10 +250,10 @@ const char *option_key_names[0x18] = { "\210\332\223\256", "\210\332\223\256\201
     "\215U\214\202", "\220\371\211\361\201E\216\213\223_", "\215\266\220\371\211\361",
     "\211E\220\371\211\361", 0, 0 };
 
-const char *option_on_off[0x2] = { "ON", "OFF" };
+const char *option_on_off[] = { "ON", "OFF" };
 
 /* the label each key-assign element (ids 200..212) shows, per control type */
-const s8 option_key_map[6][13] = { { 4, 6, 5, 7, 8, 9, 10, 11, 1, 1, 13, 12, 15 },
+const s8 option_key_map[][13] = { { 4, 6, 5, 7, 8, 9, 10, 11, 1, 1, 13, 12, 15 },
     { 20, 6, 21, 7, 8, 9, 10, 11, 0, 0, 13, 12, 15 },
     { 16, 18, 17, 18, 8, 9, 10, 11, 1, 1, 13, 12, 2 },
     { 16, 18, 17, 18, 8, 9, 10, 11, 1, 1, 13, 12, 2 },
@@ -1338,7 +1337,7 @@ static void Option_DrawSliderValue(UiSpriteDraw *spr, u32 mode, s32 value) {
     Mtx2 xform;
     Float4 saved_uv;
     Float4 saved_rect;
-    char buf[0x400];
+    char buf[1024];
     f32 fill;
 
     xform = option_slider_identity;
@@ -1397,17 +1396,17 @@ Mtx2 option_sound_identity = { { 1.0f, 0.0f, 0.0f, 1.0f }, 0.0f, 0.0f };
 Mtx2 option_screen_identity = { { 1.0f, 0.0f, 0.0f, 1.0f }, 0.0f, 0.0f };
 Mtx2 option_controller_identity = { { 1.0f, 0.0f, 0.0f, 1.0f }, 0.0f, 0.0f };
 Mtx2 option_key_assign_identity = { { 1.0f, 0.0f, 0.0f, 1.0f }, 0.0f, 0.0f };
-s32 option_main_ids[0x4] = { 0, 1, 2, 3 };
+s32 option_main_ids[] = { 0, 1, 2, 3 };
 
 UiAnimDraw option_main_draw = { 5, 0, 0, option_main_keys, 5, 0.0f, 0,
     (UiDrawProc *)OptionProc_DrawMainRow };
 
-s32 option_sound_ids[0x4] = { 0, 1, 2, 0 };
+s32 option_sound_ids[] = { 0, 1, 2, 0 };
 
 UiAnimDraw option_sound_draw = { 5, 1, 0, option_page_keys, 8, 0.0f, 0,
     (UiDrawProc *)OptionProc_DrawSoundRow };
 
-s32 option_screen_ids[0x4] = { 0, 1, 2, 0 };
+s32 option_screen_ids[] = { 0, 1, 2, 0 };
 
 UiAnimDraw option_screen_draw = { 5, 3, 0, option_page_keys, 8, 0.0f, 0,
     (UiDrawProc *)OptionProc_DrawScreenRow };
@@ -1415,10 +1414,10 @@ UiAnimDraw option_screen_draw = { 5, 3, 0, option_page_keys, 8, 0.0f, 0,
 UiAnimDraw option_controller_draw = { 5, 2, 0, option_page_keys, 8, 0.0f, 0,
     (UiDrawProc *)OptionProc_DrawControllerRow };
 
-Qword option_dim_rect[0x1] = { { .f = { 0.0f, 0.0f, 640.0f, 480.0f } } };
-Qword option_dim_uv[0x1] = { { .f = { 0.0f, 0.0f, 128.0f, 128.0f } } };
+Qword option_dim_rect[] = { { .f = { 0.0f, 0.0f, 640.0f, 480.0f } } };
+Qword option_dim_uv[] = { { .f = { 0.0f, 0.0f, 128.0f, 128.0f } } };
 s32 option_screen_panel_id = 2;
-s32 option_controller_ids[0x2] = { 0, 1 };
+s32 option_controller_ids[] = { 0, 1 };
 s32 option_key_assign_id = 1;
 f32 option_frame_slide = -1.0f;
 

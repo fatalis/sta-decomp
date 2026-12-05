@@ -1,5 +1,6 @@
 #include "game/gfx.h"
 #include "game/entity.h"
+#include "game/vu0.h"
 
 s32 Actor_GetBoneWorldMatrix(Actor *actor, u8 idx, Mtx *out) {
     Mtx flip;
@@ -60,4 +61,12 @@ MdlBone *Actor_GetBone(Actor *actor, u32 idx_in) {
 
     return &((MdlFrame *)((idx + 1) * sizeof(MdlBone) + (sptr)MDL_FRAME(inst, gs_dbuff_index)))
                     ->bones[0];
+}
+
+f32 Vec_Distance(Vec *a, Vec *b) {
+    Vec dist;
+
+    VU0_DIST(&dist, a, b);
+
+    return dist.x;
 }

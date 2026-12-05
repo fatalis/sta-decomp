@@ -20,7 +20,7 @@ static s32 mc_copy_done;
 static s32 mc_read_raw_pos;
 static McState mc_state;
 static s32 mc_fd;
-static u8 mc_block_buf[0x448];
+static u8 mc_block_buf[1096];
 static sceMcTblGetDir mc_file_entry[1];
 
 s32 Mc_PollGetInfo(s32 port, s32 slot, s32 *type, s32 *free, s32 *format, u32 step) {
@@ -246,7 +246,7 @@ s32 Mc_StepGetDir(void) {
     return 0;
 }
 
-const s32 mc_unused[0x2] = { 0, 0 };
+const s32 mc_unused[] = { 0, 0 };
 
 s32 Mc_StepWriteChecked(void) {
     u8 *source;
@@ -1262,7 +1262,7 @@ s32 Mc_StepWrite(void) {
         break;
     case 10:
         mc_write_raw_len = mc_state.size - mc_write_raw_pos;
-        if (mc_write_raw_len > 0x400) {
+        if (mc_write_raw_len > 1024) {
             mc_write_raw_len = 0x400;
         }
 
@@ -1386,7 +1386,7 @@ s32 Mc_StepCopyFile(void) {
     s32 step = mc_state.step;
     s32 slot = mc_state.slot;
     s32 port = mc_state.port;
-    char path[0x40];
+    char path[64];
     s32 result;
     s32 err;
     s32 free_clusters;
@@ -2594,4 +2594,4 @@ s32 Mc_CheckRoom(s32 port, s32 slot, u32 need) {
     return need;
 }
 
-const s32 pad_unused[0x2] = { 0, 0 };
+const s32 pad_unused[] = { 0, 0 };

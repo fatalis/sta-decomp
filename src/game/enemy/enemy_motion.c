@@ -248,7 +248,6 @@ void Enemy_UpdateMotion(Actor *actor, f32 dt) {
     f32 length;
     f32 frame;
     MdlInst **inst;
-    f32 *frame_ptr;
 
     rem = dt;
     if ((u8)Enemy_GetAirState(actor) == 2) {
@@ -299,7 +298,6 @@ void Enemy_UpdateMotion(Actor *actor, f32 dt) {
             inst = &actor->body->ctl.inst;
             (*inst)->prev_frame = (*inst)->frame;
             (*inst)->frame = (*inst)->frame + rem * (*inst)->speed;
-            frame_ptr = &(*inst)->frame;
             if (!((*inst)->frame <= length)) {
                 over = (*inst)->frame - length;
                 (*inst)->frame = length;

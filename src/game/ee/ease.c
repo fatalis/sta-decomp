@@ -28,10 +28,10 @@ f32 Ease_InCubic(CreditsKey *key, u32 time) {
     return t * (t * t);
 }
 
-CreditsEaseFunc credits_ease_funcs[6] = { Ease_Linear, Ease_OutQuad, Ease_InQuad, Ease_OutCubic,
+CreditsEaseFunc credits_ease_funcs[] = { Ease_Linear, Ease_OutQuad, Ease_InQuad, Ease_OutCubic,
     Ease_InCubic, NULL };
 
-u16 sjis_table_e0[11][0xBD] = {
+u16 sjis_table_e0[][189] = {
     { 0x6F3E, 0x6F13, 0x6EF7, 0x6F86, 0x6F7A, 0x6F78, 0x6F81, 0x6F80, 0x6F6F, 0x6F5B, 0x6FF3,
             0x6F6D, 0x6F82, 0x6F7C, 0x6F58, 0x6F8E, 0x6F91, 0x6FC2, 0x6F66, 0x6FB3, 0x6FA3, 0x6FA1,
             0x6FA4, 0x6FB9, 0x6FC6, 0x6FAA, 0x6FDF, 0x6FD5, 0x6FEC, 0x6FD4, 0x6FD8, 0x6FF1, 0x6FEE,

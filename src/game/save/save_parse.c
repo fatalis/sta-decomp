@@ -148,4 +148,4 @@ SaveData *Save_GetData(void) {
 
 const s8 save_tag_end[8] = "END_";
 const s8 save_tag_options[8] = "OPTa";
-const s8 save_tag_system[0x8] = "SYSa";
+const s8 save_tag_system[8] = "SYSa";

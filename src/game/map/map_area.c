@@ -44,7 +44,8 @@ s32 MapColl_CapsuleCastAll(MapObjArea *area, CollHit *hit, Vec *endpoints, u8 ma
     part_def = area->parts;
     part_state = area->part_states;
     meshes = (CollMeshOffsets *)((uptr)model->meshes + model->mesh_count * sizeof(MdlMesh) +
-                                 model->motion_count * sizeof(MdlMotion) + model->track_count * sizeof(s32));
+                                 model->motion_count * sizeof(MdlMotion) +
+                                 model->track_count * sizeof(s32));
     data = model->file->addr;
     frames = Mdl_GetFrameData(part_state->model);
     if (frames == NULL || model->hitg_count == 0) {
@@ -100,7 +101,8 @@ s32 MapColl_SphereCastAll(MapObjArea *area, CollHit *hit, Vec *sphere, u8 mask, 
     part_def = area->parts;
     part_state = area->part_states;
     meshes = (CollMeshOffsets *)((uptr)model->meshes + model->mesh_count * sizeof(MdlMesh) +
-                                 model->motion_count * sizeof(MdlMotion) + model->track_count * sizeof(s32));
+                                 model->motion_count * sizeof(MdlMotion) +
+                                 model->track_count * sizeof(s32));
     data = model->file->addr;
     frames = Mdl_GetFrameData(part_state->model);
     if (frames == NULL || model->hitg_count == 0) {

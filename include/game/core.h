@@ -126,7 +126,7 @@ typedef struct {
    sent), from which the SPU2 plays; iop_zero is a 0x800-byte block of silence. */
 typedef struct {
     s32 state;
-    u8 hdr[0x28];
+    u8 hdr[40];
     s32 hdr_count;
     s32 data;
     s32 put;
@@ -256,7 +256,7 @@ typedef struct ArcDir {
     s32 size;
     s32 count;
     s32 unk_0C;
-    ArcEntry entries[0xC00];
+    ArcEntry entries[3072];
 } ArcDir;
 
 /* An open file (Arc_FindByHash, Arc_Mount; sixteen in file_handles, a free one has size 0).
@@ -620,7 +620,7 @@ typedef struct {
     MemPoolBlock *block;
     s32 unk_14;
     s32 requested;
-    char name[0x100];
+    char name[256];
 } ImageLoadJob;
 
 void ImageLoader_Init(void);

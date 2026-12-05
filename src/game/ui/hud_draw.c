@@ -9,7 +9,7 @@
 #include "sdk/stdio.h"
 #include "game/gfx.h"
 
-const s16 hud_equip_slot_ids[7] = { 2, 3, 6, 5, 4, 1, 0 };
+const s16 hud_equip_slot_ids[] = { 2, 3, 6, 5, 4, 1, 0 };
 
 static void Hud_DrawStatus(UiList *list, UiSpriteGroup *groups);
 static void Hud_HandleInput(MenuEvent *ev);
@@ -83,8 +83,8 @@ static void Hud_DrawStatus(UiList *list, UiSpriteGroup *groups) {
     u8 j;
     UiElem *unused;
     UiColor col;
-    char hp_text[0x100];
-    char mp_text[0x100];
+    char hp_text[256];
+    char mp_text[256];
 
     pd = PlayerData_Get();
     Hud_UpdateGauges();

@@ -347,11 +347,11 @@ typedef struct FxInstance {
     Vec unk_EC0;
 } FxInstance;
 
-extern FxInstance sfx_instances[0x100];
+extern FxInstance sfx_instances[256];
 /* The system effect file (Sfx_InitSystem) and the models Sfx_LoadStam loaded from it. */
 extern MemPoolBlock *sfx_system_file;
-extern MdlRes **sfx_system_models[0x40];
-extern s32 sfx_system_offsets[0x400];
+extern MdlRes **sfx_system_models[64];
+extern s32 sfx_system_offsets[1024];
 extern s32 sfx_chunk_tag;
 
 /* A particle's own state word (FxParticle.state), as its FxProc uses it. */
@@ -434,7 +434,7 @@ typedef union {
     };
 } FxProcFlags;
 
-extern FxProcFlags fx_proc_flags[0x20];
+extern FxProcFlags fx_proc_flags[32];
 extern FxProc fx_proc_table[29];
 
 FxProcFlags FxTable_GetFlags(u16 proc);

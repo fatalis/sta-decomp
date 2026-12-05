@@ -2,8 +2,7 @@
 #include "game/sound.h"
 #include "game/input_port.h"
 
-/* Declared top down: CodeWarrior emits .bss in reverse. */
-s32 merchant_cursor[0x4];
+s32 merchant_cursor[4];
 
 static void Merchant_DrawStatus(MenuEvent *ev, f32 slide);
 static void Merchant_HandleInput(MenuEvent *ev);
@@ -132,11 +131,11 @@ static void MerchantProc_Place(s32 idx, UiAnimDraw *draw, UiAnimList *list) {
     draw->t = (f32)(list->pos - (f32)idx);
 }
 
-const u8 str_buy_item[0x10] = "BUY ITEM\000\000\000\000\000\000\000\000";
-const u8 str_sell_item[0x10] = "SELL ITEM\000\000\000\000\000\000\000";
-const u8 str_put_item[0x10] = "PUT ITEM\000\000\000\000\000\000\000\000";
-const u8 str_draw_item[0xa] = "DRAW ITEM\000";
-const u8 *merchant_menu_labels[0x8] = { str_buy_item, str_sell_item, str_put_item, str_draw_item };
+const u8 str_buy_item[16] = "BUY ITEM\000\000\000\000\000\000\000\000";
+const u8 str_sell_item[16] = "SELL ITEM\000\000\000\000\000\000\000";
+const u8 str_put_item[16] = "PUT ITEM\000\000\000\000\000\000\000\000";
+const u8 str_draw_item[10] = "DRAW ITEM\000";
+const u8 *merchant_menu_labels[8] = { str_buy_item, str_sell_item, str_put_item, str_draw_item };
 
 const u8 *Merchant_GetLabel(s32 i) {
     if (i < 0 || i > 4) {
@@ -146,9 +145,9 @@ const u8 *Merchant_GetLabel(s32 i) {
     return merchant_menu_labels[i];
 }
 
-s32 merchant_list_keys[0x4] = { 0, 1, 2, 3 };
+s32 merchant_list_keys[] = { 0, 1, 2, 3 };
 
-UiAnimKey merchant_anim_keys[8] = { { -3.0f, 4006 }, { -2.0f, 4005 }, { -1.0f, 4004 },
+UiAnimKey merchant_anim_keys[] = { { -3.0f, 4006 }, { -2.0f, 4005 }, { -1.0f, 4004 },
     { 0.0f, 4003 }, { 1.0f, 4002 }, { 2.0f, 4001 }, { 3.0f, 4000 }, { 0.0f, 0 } };
 
 f32 merchant_frame_slide = -2.99f;

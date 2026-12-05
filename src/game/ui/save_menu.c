@@ -23,7 +23,7 @@ void SaveMenu_DrawSlotList(MenuEvent *ev) {
     f32 x;
     f32 y;
     UiColor color;
-    s32 rows[5] = { -1, 0, 0, 0, 0 };
+    s32 rows[] = { -1, 0, 0, 0, 0 };
     UiElem elem;
     UiList *list;
     UiSpriteGroup *groups;
@@ -145,7 +145,7 @@ void SaveMenu_DrawSlotText(UiSpriteDraw *spr, s32 unused, u32 kind, s32 slot) {
     summary = &card_options[SaveSys_GetPort()].slots[slot];
     interrupted = Save_GetSlotInfo(0)[slot];
     {
-        char buf[0x100] = { 0 };
+        char buf[256] = { 0 };
         CardFiles files = { 0 };
 
         SaveSys_GetFileStates(&files);

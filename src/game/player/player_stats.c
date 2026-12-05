@@ -841,7 +841,7 @@ void Player_RecalcStats(s32 hands) {
     pd2 = PlayerData_Get();
     items = Item_GetTable();
     weight = 0;
-    for (n = 0; n < 0x400; n++) {
+    for (n = 0; n < 1024; n++) {
         weight += pd2->inventory[n].count * items[n].weight;
     }
 

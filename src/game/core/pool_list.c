@@ -100,7 +100,7 @@ skip:
             base = list->addr;
             if (!(((sptr)base | esz) & 0xF)) {
                 size = esz * moved;
-                if (size > 0x1400) {
+                if (size > 5120) {
                     FlushCache(0);
                     Dma_SprCopy(list->addr + off + esz, list->addr + off, size / 16);
                 } else {

@@ -96,7 +96,7 @@ s32 SndBank_IopTransferA(StamBlock *block, u32 group) {
             break;
         }
 
-        if ((u32)block->size > 0x40000) {
+        if ((u32)block->size > 262144) {
             break;
         }
 
@@ -155,9 +155,9 @@ s32 SndBank_IopTransferB(StamBlock *block, u32 group) {
         snd_upload.size = 0;
     case 1:
         data = (s8 *)Stam_GetData(block) + snd_upload.offset;
-        snd_upload.size = (snd_upload.remaining > 0x40000) ? 0x40000 : snd_upload.remaining;
+        snd_upload.size = (snd_upload.remaining > 262144) ? 0x40000 : snd_upload.remaining;
         Se_SetBankSlot(snd_state.bank[group], snd_state.spu_addr[group] + snd_upload.offset);
-        if (snd_upload.size > 0x1000) {
+        if (snd_upload.size > 4096) {
             FlushCache(0);
             Dma_SprCopy(snd_upload_buf, data, ((snd_upload.size + 0xF) & ~0xF) >> 4);
         } else {

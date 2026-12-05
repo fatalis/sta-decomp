@@ -40,9 +40,9 @@ void Enemy_SetRemovePending(Actor *actor, int value);
 /* Every actor's handle by slot, the free slots (ActorList_Init, EnemyData_Alloc,
  * Enemy_Destroy) and the actor being updated. */
 typedef struct ActorList {
-    Actor **handles[0x81];
+    Actor **handles[129];
     s16 free_count;
-    u16 free_slots[0x81]; /* a stack of the slots not in use */
+    u16 free_slots[129]; /* a stack of the slots not in use */
     Actor *current;
 } ActorList;
 
@@ -376,7 +376,7 @@ extern s32 actor_list_cursor;
 extern struct MemPool *enemy_pool;
 extern struct MdlPool *enemy_mdl_pool;
 extern s32 enemy_data_loading;
-extern ScriptOpFn enemy_cmd_table[0x64];
+extern ScriptOpFn enemy_cmd_table[100];
 extern u8 *enemy_type_file;
 
 void EnemyMgr_Update(void);

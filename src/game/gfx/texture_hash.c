@@ -2,8 +2,8 @@
 #include "game/gfx.h"
 #include "game/texture.h"
 
-const s8 tex_magic_ttix[0x8] = "TTIX";
-const s8 tex_prefix_txmi[0x10] = "TXMI";
+const s8 tex_magic_ttix[8] = "TTIX";
+const s8 tex_prefix_txmi[16] = "TXMI";
 
 static Texture *Tex_Lookup(u64 key, MemPoolBlock *file, s32 off);
 

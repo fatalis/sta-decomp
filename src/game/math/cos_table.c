@@ -10,7 +10,7 @@ f32 CosTable_Lookup(f32 angle) {
     return cosine_table[(s32)(100.0f * angle)];
 }
 
-f32 cosine_table[0x278];
+f32 cosine_table[632];
 
 void CosTable_Init(void) {
     s32 i;

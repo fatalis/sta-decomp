@@ -4,7 +4,7 @@
 #include "game/sound.h"
 #include "game/input_port.h"
 
-UiAnimKey shop_list_keys[8] = { { -3.0f, 4006 }, { -2.0f, 4005 }, { -1.0f, 4004 }, { 0.0f, 4003 },
+UiAnimKey shop_list_keys[] = { { -3.0f, 4006 }, { -2.0f, 4005 }, { -1.0f, 4004 }, { 0.0f, 4003 },
     { 1.0f, 4002 }, { 2.0f, 4001 }, { 3.0f, 4000 }, { 0.0f, 0 } };
 
 UiAnimDraw shop_list_draw = { 0, 5, 0, shop_list_keys, 7, -3.0f, 0, 0 };
@@ -16,7 +16,7 @@ static void Shop_LoadIcons(u32 page);
 static void ShopProc_Place(s32 row, UiAnimDraw *draw, UiAnimList *list);
 
 ShopList shop_list;
-s32 shop_new_marks[0x400];
+s32 shop_new_marks[1024];
 ShopScreen shop_screen;
 s32 shop_category;
 s32 shop_count_before;
@@ -372,7 +372,7 @@ static void Shop_UpdateList(MenuEvent *ev) {
         Equip_MarkWornItems(Shop_PageSourceInline(page) != 2);
         if (page == 1) {
             p = shop_new_marks;
-            for (i = 0; i < 0x400; i++, p++) {
+            for (i = 0; i < 1024; i++, p++) {
                 *p = 0;
                 if (Inventory_GetSlot(i)->state == 3) {
                     Item_GetTable();
@@ -542,7 +542,7 @@ static void Shop_BuildList(s32 category, s32 source) {
     items = Item_GetTable();
     shop_item_count = 0;
     memset(shop_items, -1, 0x1000);
-    for (i = 0; i < 0x400; i++) {
+    for (i = 0; i < 1024; i++) {
         entry = (u8 *)(Inventory_GetEntry(ItemSort_GetItem(i)));
         switch (source) {
         case 0:
@@ -586,7 +586,7 @@ void Shop_ClearNewMarksIfShown(void) {
     s32 i;
 
     if (shop_list.flags.f.b6) {
-        for (i = 0; i < 0x400; i++) {
+        for (i = 0; i < 1024; i++) {
             shop_new_marks[i] = 0;
             if (Inventory_GetSlot(i)->state == 3) {
                 Inventory_GetSlot(i)->state = 1;
@@ -601,7 +601,7 @@ void Shop_ClearNewMarks(void) {
     s32 i;
     s32 *p = shop_new_marks;
 
-    for (i = 0; i < 0x400; i++, p++) {
+    for (i = 0; i < 1024; i++, p++) {
         *p = 0;
         if (Inventory_GetSlot(i)->state == 3) {
             Inventory_GetSlot(i)->state = 1;

@@ -10,7 +10,7 @@
 MapStream map_stream;
 
 static void Map_StreamUpdate(void) {
-    char path[0x100];
+    char path[256];
     s32 chunk;
     s32 qwords;
     s32 bulk;

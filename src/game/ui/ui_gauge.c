@@ -26,16 +26,16 @@
 
 UiSprite item_image_small_sprites[10];
 UiColor ui_elem_colors[12];
-ImageSlot *item_image_small_slots[0xc];
+ImageSlot *item_image_small_slots[12];
 UiSprite ui_image_sprite;
 UiElem menu_image_elem;
 UiElem menu_item_image_elem;
-f32 menu_status_alpha[0x8];
-s32 menu_stat_diff_alpha[0x10];
-s32 menu_stat_value_alpha[0x10];
-s32 menu_stat_diff[0x10];
-s32 menu_stat_value[0x10];
-char menu_text_buf[0x100];
+f32 menu_status_alpha[8];
+s32 menu_stat_diff_alpha[16];
+s32 menu_stat_value_alpha[16];
+s32 menu_stat_diff[16];
+s32 menu_stat_value[16];
+char menu_text_buf[256];
 f32 menu_cursor_target_x;
 f32 menu_cursor_target_y;
 f32 menu_cursor2_target_x;
@@ -114,16 +114,13 @@ static void MenuProc_DrawWeight(UiSpriteDraw *s, s32 elem_id, u32 mode, ActorCtl
 Mtx2 stat_value_mtx_a = { { 1.0f, 0.0f, 0.0f, 1.0f }, 0.0f, 0.0f };
 Mtx2 stat_value_mtx_b = { { 1.0f, 0.0f, 0.0f, 1.0f }, 0.0f, 0.0f };
 Mtx2 stat_value_mtx_c = { { 1.0f, 0.0f, 0.0f, 1.0f }, 0.0f, 0.0f };
-
-const char *status_names[0x8] = { "Poison", "Paralyze", "Darkness", "Gravity", "Curse", "Seal", 0,
-    0 };
-
+const char *status_names[] = { "Poison", "Paralyze", "Darkness", "Gravity", "Curse", "Seal", 0, 0 };
 Mtx2 weight_mtx = { { 1.0f, 0.0f, 0.0f, 1.0f }, 0.0f, 0.0f };
 Mtx2 hp_mp_mtx = { { 1.0f, 0.0f, 0.0f, 1.0f }, 0.0f, 0.0f };
-Qword menu_frame_track[0x1] = { { .f = { 615.0f, 275.0f, 619.0f, 399.0f } } };
+Qword menu_frame_track[] = { { .f = { 615.0f, 275.0f, 619.0f, 399.0f } } };
 Mtx2 slot_cursor_mtx = { { 1.0f, 0.0f, 0.0f, 1.0f }, 0.0f, 0.0f };
 Mtx2 item_stats_mtx = { { 1.0f, 0.0f, 0.0f, 1.0f }, 0.0f, 0.0f };
-s32 item_image_small_ids[0xc] = { -0x1 };
+s32 item_image_small_ids[12] = { -0x1 };
 
 void Ui_DrawSideArrows(s32 x0, s32 y0, s32 x1, s32 y1, f32 u0, f32 u1, f32 alpha) {
     Mtx2 m = { { 1.0f, 0.0f, 0.0f, 1.0f }, 0.0f, 0.0f };
@@ -215,7 +212,7 @@ static void Ui_DrawItemImageSmall(UiElem *elem, s32 slot, s32 mode) {
     col->c.r = 0xFF;
     ui_elem_colors[slot].c.g = 0xFF;
     ui_elem_colors[slot].c.b = 0xFF;
-    if (ui_elem_colors[slot].c.a > 0xD0) {
+    if (ui_elem_colors[slot].c.a > 208) {
         ui_elem_colors[slot].c.a = 0xFF;
     } else {
         ui_elem_colors[slot].c.a += 0x20;
@@ -272,7 +269,7 @@ void Ui_LoadItemImageSmall(s32 id, s32 slot) {
         }
 
         {
-            char path[0x100] = { 0 };
+            char path[256] = { 0 };
 
             sprintf(path, "item/imgs%04d.tdc", *cur_id);
             *loader_p = ImageLoader_Request(path, slot);
@@ -358,7 +355,7 @@ void Ui_LoadMapSheet(s32 sheet) {
         ui_item_image_id = -1;
         ui_area_image_id = -1;
         {
-            char path[0x100] = { 0 };
+            char path[256] = { 0 };
 
             sprintf(path, "mapsheet/ms%04d.tdc", ui_map_sheet_id);
             ui_image_slot = ImageLoader_Request(path, 10);
@@ -418,7 +415,7 @@ void Ui_LoadAreaImage(s32 area) {
         ui_item_image_id = -1;
         ui_map_sheet_id = -1;
         {
-            char path[0x100] = { 0 };
+            char path[256] = { 0 };
 
             sprintf(path, "area/m%04d.tdc", ui_area_image_id);
             ui_image_slot = ImageLoader_Request(path, 10);
@@ -478,7 +475,7 @@ void Ui_LoadCharImage(s32 id) {
         ui_item_image_id = -1;
         ui_map_sheet_id = -1;
         {
-            char path[0x100] = { 0 };
+            char path[256] = { 0 };
 
             sprintf(path, ("chrimg/cimg%04d.tdc"), ui_char_image_id);
             ui_image_slot = ImageLoader_Request((char *)path, 10);
@@ -534,7 +531,7 @@ void Ui_LoadItemImage(s32 id) {
         ui_char_image_id = -1;
         ui_map_sheet_id = -1;
         {
-            char path[0x100] = { 0 };
+            char path[256] = { 0 };
 
             sprintf(path, "item/img%04d.tdc", ui_item_image_id);
             ui_image_slot = ImageLoader_Request(path, 10);

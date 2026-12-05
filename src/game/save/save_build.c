@@ -41,7 +41,7 @@ void Save_InitNewGamePlus(void) {
     s32 i;
 
     pd = PlayerData_Get();
-    for (i = 0; i < 0x2A; i++) {
+    for (i = 0; i < 42; i++) {
         memset(save_map->states[i].flags, 0, sizeof(save_map->states[i].flags));
         memset(save_map->states[i].kills, 0, sizeof(save_map->states[i].kills));
         memset(save_map->states[i].bits, 0, sizeof(save_map->states[i].bits));
@@ -127,7 +127,7 @@ void Save_BuildGame(SaveData *save) {
     s32 j;
 
     memset(save, 0, sizeof(SaveData));
-    for (i = 0; i < 0x2A; i++) {
+    for (i = 0; i < 42; i++) {
         for (j = 0; j < 16; j++) {
             save->map.states[i].items.ids[j] = -1;
         }
@@ -213,23 +213,22 @@ void Save_BuildOptions(SaveOptions *opts) {
     SaveChunk_Init(&opts->end_chunk, save_tag_end, sizeof(SaveChunk), 0x10, 0);
 }
 
-const s8 save_tag_player[0x8] = "PCSa";
-const s8 save_tag_map[0x8] = "MAPa";
-const s8 save_tag_enemy[0x8] = "ENEa";
-const s8 save_tag_item[0x8] = "ITMa";
-const s8 save_tag_stock[0x10] = "SCHa";
-/* Declared top down: CodeWarrior emits .bss in reverse. */
-u8 save_build_unused[0x10];
+const s8 save_tag_player[8] = "PCSa";
+const s8 save_tag_map[8] = "MAPa";
+const s8 save_tag_enemy[8] = "ENEa";
+const s8 save_tag_item[8] = "ITMa";
+const s8 save_tag_stock[16] = "SCHa";
+u8 save_build_unused[16];
 SaveOptions option_image;
 
 #pragma explicit_zero_data on
 
 SaveOptions *option_data = &option_image;
 s32 save_build_unused_a = 0;
-s32 save_build_unused_b[2] = { 0, 0 };
+s32 save_build_unused_b[] = { 0, 0 };
 GameOptions *game_options = &option_image.options;
 s32 save_build_unused_c = 0;
-s32 save_build_unused_d[2] = { 0, 0 };
+s32 save_build_unused_d[] = { 0, 0 };
 
 #pragma explicit_zero_data reset
 

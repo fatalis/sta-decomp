@@ -2,7 +2,7 @@
 #include "game/item.h"
 #include "game/player.h"
 
-u8 stats_unused[0xa0];
+u8 stats_unused[160];
 ItemDefinition stats_equip_blocks[EQUIP_SHORTCUT];
 
 static inline s32 Item_IsTwoHandedTypeInline(u16 type) {

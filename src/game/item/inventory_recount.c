@@ -1,6 +1,16 @@
 #include "game/item.h"
 #include "game/player.h"
 
+u16 Item_GetType(s16 item_id) {
+    ItemDefinition *items = Item_GetTable();
+
+    if (item_id == -1) {
+        return 0;
+    }
+
+    return items[item_id].type;
+}
+
 void Inventory_Recount(void) {
     ItemDefinition *items;
     PlayerData *pd;

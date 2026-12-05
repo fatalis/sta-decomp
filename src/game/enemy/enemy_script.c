@@ -2134,13 +2134,13 @@ void EnemyCmd_ResetVectors(ScriptCmd *cmd) {
     Enemy_ResetVectors(script_cur_slot->owner, cmd->args[0].v.uc);
 }
 
-s8 *script_enemy_ptrs[0x10] = { (s8 *)script_enemy_vars };
+s8 *script_enemy_ptrs[16] = { (s8 *)script_enemy_vars };
 
-ScriptOpFn enemy_cmd_table[0x64] = { EnemyCmd_ResetVectors, EnemyCmd_Nop, EnemyCmd_Nop,
-    EnemyCmd_Nop, EnemyCmd_SetOverlayAlpha, EnemyCmd_ShowMessage, EnemyCmd_GetAreaOffset,
-    EnemyCmd_PlaySe, EnemyCmd_RestoreHpMp, EnemyCmd_SetSplatterKind, EnemyCmd_SelectMotionB,
-    EnemyCmd_SetMode, EnemyCmd_GetHpPercent, EnemyCmd_SetMovement, EnemyCmd_GetMotionSet,
-    EnemyCmd_AddHp, EnemyCmd_SetUnk0Bit1, EnemyCmd_GetType, EnemyCmd_Random, EnemyCmd_KillNoCause,
+ScriptOpFn enemy_cmd_table[] = { EnemyCmd_ResetVectors, EnemyCmd_Nop, EnemyCmd_Nop, EnemyCmd_Nop,
+    EnemyCmd_SetOverlayAlpha, EnemyCmd_ShowMessage, EnemyCmd_GetAreaOffset, EnemyCmd_PlaySe,
+    EnemyCmd_RestoreHpMp, EnemyCmd_SetSplatterKind, EnemyCmd_SelectMotionB, EnemyCmd_SetMode,
+    EnemyCmd_GetHpPercent, EnemyCmd_SetMovement, EnemyCmd_GetMotionSet, EnemyCmd_AddHp,
+    EnemyCmd_SetUnk0Bit1, EnemyCmd_GetType, EnemyCmd_Random, EnemyCmd_KillNoCause,
     EnemyCmd_SetUnk0Bit7, EnemyCmd_SetLookBlendRising, EnemyCmd_TestGameFlag, EnemyCmd_SetGameFlag,
     EnemyCmd_SetInvulnerable, EnemyCmd_RegisterFight, EnemyCmd_RegisterKill, EnemyCmd_RecordDefeat,
     EnemyCmd_SetTalkable, EnemyCmd_GetAreaSpawnId, EnemyCmd_SetCameraFocus, EnemyCmd_SetUnk1Bit3,

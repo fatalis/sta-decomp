@@ -3,7 +3,6 @@
 #include "game/sound.h"
 #include "game/input_port.h"
 
-/* Declared top down: CodeWarrior emits .bss in reverse. */
 ShopDeal shop_deal;
 
 static void Shop_CloseDealOnOk(MenuEvent *ev);

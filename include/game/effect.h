@@ -35,7 +35,7 @@ typedef struct LightTex {
     LightTexReg trxreg;
     LightTexReg trxdir;
     LightTexGifTag image_tag;
-    u32 texels[0x100];
+    u32 texels[256];
     LightTexGifTag bind_tag;
     LightTexReg bind_texflush;
     LightTexReg tex0;
@@ -168,5 +168,5 @@ void Fx_GetWorldMatrix(FxParticle *part, Mtx *out);
 void Fx_GetWorldVel(FxParticle *part, Vec *out);
 
 extern Vec sfx_world_offset;
-extern const f32 fx_seek_range[0x2];
+extern const f32 fx_seek_range[2];
 #endif

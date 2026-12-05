@@ -106,7 +106,7 @@ typedef struct {
     s32 op;
     ScrVar args[16];
     u8 x84[16];
-    u8 x94[0x1C];
+    u8 x94[28];
 } ScriptCmd;
 
 /* A call frame: where to return and the caller's stack window. */
@@ -142,7 +142,7 @@ typedef struct {
         struct Actor *actor;
         s32 owneri;
     }; /* the actor, for enemy scripts */
-    u8 stack[0x100];
+    u8 stack[256];
 } ScriptSlot;
 
 /* A label Script_FindLabel found, cached by its key. */
@@ -160,7 +160,7 @@ typedef struct ScriptMgr {
             *file; /* the loaded script file; labels and pcs are offsets from its address */
     s32 start; /* offset of this script in the file */
     s32 unk_10;
-    u8 globals[0x200];
+    u8 globals[512];
     ScriptLabel label_cache[32];
     ScriptSlot slots[1];
 } ScriptMgr;
@@ -312,10 +312,10 @@ extern u8 trigger_item[4];
 /* A script command handler; the dispatchers index tables of them by opcode. */
 typedef void (*ScriptOpFn)(ScriptCmd *cmd);
 
-extern ScriptOpFn map_cmd_table[0x64];
-extern ScriptOpFn scr_cmd_table[0x64];
-extern s8 *script_enemy_ptrs[0x10];
-extern s8 *script_map_ptrs[0x20];
+extern ScriptOpFn map_cmd_table[100];
+extern ScriptOpFn scr_cmd_table[100];
+extern s8 *script_enemy_ptrs[16];
+extern s8 *script_map_ptrs[32];
 extern u8 map_cmd_unused_byte;
 extern s32 map_busy_count;
 #endif

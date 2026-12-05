@@ -67,8 +67,6 @@ static void Status_DrawStats(f32 angle, MenuEvent *ev) {
 }
 
 f32 status_angle = -2.99f;
-/* Declared top down: CodeWarrior emits .bss in reverse. */
-
 PauseMenuState pause_menu_state;
 s32 pause_menu_list_mode;
 s32 pause_menu_leave_flag;
@@ -182,7 +180,7 @@ void PauseMenu_HandleInput(MenuEvent *ev) {
     }
 }
 
-const char *pause_menu_labels[0x8] = { "ITEM", "EQUIPMENT", "DATABOOK", "LOAD GAME", "OPTION" };
+const char *pause_menu_labels[8] = { "ITEM", "EQUIPMENT", "DATABOOK", "LOAD GAME", "OPTION" };
 
 const char *PauseMenu_GetEntry(s32 entry) {
     if (entry < 0 || entry > 5) {
@@ -213,9 +211,9 @@ void Pause_HandleEvent(MenuEvent *ev) {
     }
 }
 
-s32 pause_menu_ids[0x8] = { 0, 1, 2, 3, 4, 0, 0, 0 };
+s32 pause_menu_ids[] = { 0, 1, 2, 3, 4, 0, 0, 0 };
 
-UiAnimKey pause_menu_keys[8] = { { -3.0f, 4006 }, { -2.0f, 4005 }, { -1.0f, 4004 }, { 0.0f, 4003 },
+UiAnimKey pause_menu_keys[] = { { -3.0f, 4006 }, { -2.0f, 4005 }, { -1.0f, 4004 }, { 0.0f, 4003 },
     { 1.0f, 4002 }, { 2.0f, 4001 }, { 3.0f, 4000 }, { 0.0f, 0 } };
 
 UiAnimDraw pause_menu_draw = { 0, 5, 0, pause_menu_keys, 7, -3.0f, 0, 0 };

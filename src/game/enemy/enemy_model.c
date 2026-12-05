@@ -61,7 +61,7 @@ void ActorList_Init(MemPool *pool, struct MdlPool *models) {
     enemy_pool = pool;
     enemy_mdl_pool = models;
     memset(&actor_list, 0, sizeof(ActorList));
-    for (i = 0; i < 0x81; i++) {
+    for (i = 0; i < 129; i++) {
         actor_list.free_slots[i] = i;
     }
 

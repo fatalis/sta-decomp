@@ -28,7 +28,7 @@ s16 Player_UseItem(s16);
 u16 soul_pot_points[8];
 ItemMenuState item_menu;
 UiElem item_menu_window;
-char item_menu_text_buf[0x100];
+char item_menu_text_buf[256];
 s32 item_menu_dim_alpha;
 s32 soul_pot_scroll;
 s32 item_menu_count;
@@ -606,7 +606,7 @@ static void ItemMenu_BuildList(void) {
     items = Item_GetTable();
     item_menu_count = 0;
     memset(item_menu_items, -1, 0x1000);
-    for (i = 0; i < 0x400; i++) {
+    for (i = 0; i < 1024; i++) {
         entry = Inventory_GetEntry(ItemSort_GetItem(i));
         if (entry->count > 0 ||
                 (ItemMenu_IsAmmoIdInline(ItemSort_GetItem(i)) && entry->rounds > 0)) {
@@ -652,14 +652,14 @@ static void ItemMenuProc_Place(s32 row, UiAnimDraw *draw, UiAnimList *list) {
     }
 }
 
-UiAnimKey item_menu_list_keys[8] = { { -3.0f, 4006 }, { -2.0f, 4005 }, { -1.0f, 4004 },
+UiAnimKey item_menu_list_keys[] = { { -3.0f, 4006 }, { -2.0f, 4005 }, { -1.0f, 4004 },
     { 0.0f, 4003 }, { 1.0f, 4002 }, { 2.0f, 4001 }, { 3.0f, 4000 }, { 0.0f, 0 } };
 
 UiAnimDraw item_menu_list_draw = { 0, 5, 0, item_menu_list_keys, 7, -3.0f, 0, 0 };
 Mtx2 item_menu_info_identity = { { 1.0f, 0.0f, 0.0f, 1.0f }, 0.0f, 0.0f };
 Mtx2 soul_pot_identity = { { 1.0f, 0.0f, 0.0f, 1.0f }, 0.0f, 0.0f };
-Qword item_menu_dim_rect[0x1] = { { .w = { 0, 0, 0x44200000, 0x43f00000 } } };
-Qword item_menu_dim_uv[0x1] = { { .w = { 0, 0, 0x44200000, 0x43f00000 } } };
+Qword item_menu_dim_rect[] = { { .w = { 0, 0, 0x44200000, 0x43f00000 } } };
+Qword item_menu_dim_uv[] = { { .w = { 0, 0, 0x44200000, 0x43f00000 } } };
 s32 *item_menu_items = (s32 *)menu_list_items_buf;
 f32 *item_menu_item_pos = (f32 *)menu_list_pos_buf;
 f32 item_menu_angle = -2.99f;

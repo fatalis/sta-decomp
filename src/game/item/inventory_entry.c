@@ -1,4 +1,15 @@
 #include "game/player.h"
+#include "game/item.h"
+
+s32 Item_GetWeight(s16 item_id) {
+    ItemDefinition *items = Item_GetTable();
+
+    if (item_id >= 0 && item_id <= 0x3FF) {
+        return items[item_id].weight;
+    }
+
+    return 0;
+}
 
 InventoryEntry *Inventory_GetEntry(s16 item_id) {
     PlayerData *pd = PlayerData_Get();

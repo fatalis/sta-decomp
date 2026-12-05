@@ -517,7 +517,7 @@ typedef struct {
    stages Msg_Show runs), the frames left in the stage, and flags (b0: Text_Render has
    drawn the whole text). */
 typedef struct {
-    char text[0x400];
+    char text[1024];
     u8 pad_400[4];
     s32 state;
     f32 time;

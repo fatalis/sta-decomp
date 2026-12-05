@@ -86,7 +86,7 @@ typedef struct PlayerData {
     Flags8 flags; /* bit 0: the active hand */
     u8 pad_95[0x3];
     sceCdCLOCK play_time; /* PlayTime_Load / PlayTime_CopyClock */
-    InventoryEntry inventory[0x400]; /* indexed by item id */
+    InventoryEntry inventory[1024]; /* indexed by item id */
 } PlayerData;
 
 /* The header of one chunk of a save image: Save_BuildGame and Save_StoreGame write them,
@@ -152,11 +152,11 @@ typedef struct SaveData {
     SaveChunk map_chunk; /* "MAPa" */
     SaveMapData map;
     SaveChunk enemy_chunk; /* "ENEa" */
-    BestiaryEntry bestiary[0x80]; /* indexed by creature id */
+    BestiaryEntry bestiary[128]; /* indexed by creature id */
     SaveChunk item_chunk; /* "ITMa" */
-    u32 item_bits[0x20]; /* one bit per item id (Save_SetItemBit) */
+    u32 item_bits[32]; /* one bit per item id (Save_SetItemBit) */
     SaveChunk stock_chunk; /* "SCHa" */
-    StockEntry stock[0x400]; /* indexed by item id */
+    StockEntry stock[1024]; /* indexed by item id */
     SaveChunk end_chunk; /* "END_" */
 } SaveData;
 
@@ -267,8 +267,8 @@ void MapState_SetWord(s32 map_id, s16 word, u32 value);
 s32 Inventory_GetDeposit(s16 item_id);
 s32 Inventory_GetStock(s16 item_id);
 
-extern u8 save_dir_probe[0x380];
-extern u8 save_icon_sys[0x3d0];
+extern u8 save_dir_probe[896];
+extern u8 save_icon_sys[976];
 extern const s8 save_tag_player[];
 extern const s8 save_tag_map[];
 extern const s8 save_tag_enemy[];

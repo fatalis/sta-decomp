@@ -30,7 +30,6 @@ static void MovieVideo_GetSpace(
 static s32 MovieVideo_Reset(MovieViBuf *vibuf);
 static s32 MovieAudio_Send(MovieAudioDec *adec);
 
-/* Declared top down: CodeWarrior emits .bss in reverse. */
 MovieParams movie_params;
 MovieDisplay movie_display;
 MovieStream movie_stream;
@@ -39,9 +38,9 @@ MovieArena movie_arena;
 MovieVideoDec video_dec;
 MovieAudioDec audio_dec;
 VoBuf vo_buf;
-s32 movie_zero_block[0x200];
-u32 movie_disp_packet[0x60];
-u32 movie_clear_packet[0x70];
+s32 movie_zero_block[512];
+u32 movie_disp_packet[96];
+u32 movie_clear_packet[112];
 MovieFade movie_fade;
 s32 movie_vblank_misses;
 s32 movie_handler_error;
@@ -50,26 +49,26 @@ s32 movie_frame_end;
 s32 movie_vblank_count;
 s32 movie_count_vblank;
 
-const char movie_free_error_fmt[0x20] = { 0x73, 0x63, 0x65, 0x53, 0x69, 0x66, 0x46, 0x72, 0x65,
-    0x65, 0x49, 0x6f, 0x70, 0x48, 0x65, 0x61, 0x70, 0x20, 0x45, 0x72, 0x72, 0x6f, 0x72, 0x20, 0x25,
-    0x73, 0x20, 0x25, 0x64, 0xa, 0, 0 };
+const char movie_free_error_fmt[] = { 0x73, 0x63, 0x65, 0x53, 0x69, 0x66, 0x46, 0x72, 0x65, 0x65,
+    0x49, 0x6f, 0x70, 0x48, 0x65, 0x61, 0x70, 0x20, 0x45, 0x72, 0x72, 0x6f, 0x72, 0x20, 0x25, 0x73,
+    0x20, 0x25, 0x64, 0xa, 0, 0 };
 
-const char movie_source_name[0x10] = { 0x66, 0x73, 0x6c, 0x69, 0x62, 0x6d, 0x70, 0x67, 0x2e, 0x63,
-    0, 0, 0, 0, 0, 0 };
+const char movie_source_name[] = { 0x66, 0x73, 0x6c, 0x69, 0x62, 0x6d, 0x70, 0x67, 0x2e, 0x63, 0, 0,
+    0, 0, 0, 0 };
 
-const char movie_dev_cdrom[0x7] = "cdrom0\000";
-const char movie_no_version[0x8] = { 0, 0, 0, 0, 0, 0, 0, 0 };
-const char movie_cd_version[0x8] = ";1\000\000\000\000\000\000";
-const char movie_cd_path_fmt[0x5] = "%s%s\000";
-const char movie_dev_path_fmt[0x8] = { 0x25, 0x73, 0x3a, 0x25, 0x73, 0, 0, 0 };
-const char movie_dev_host[0x6] = "host0\000";
+const char movie_dev_cdrom[7] = "cdrom0\000";
+const char movie_no_version[] = { 0, 0, 0, 0, 0, 0, 0, 0 };
+const char movie_cd_version[8] = ";1\000\000\000\000\000\000";
+const char movie_cd_path_fmt[5] = "%s%s\000";
+const char movie_dev_path_fmt[] = { 0x25, 0x73, 0x3a, 0x25, 0x73, 0, 0, 0 };
+const char movie_dev_host[6] = "host0\000";
 s32 movie_with_audio = 1;
 MpegStartCode movie_seq_end_code = { { 0x00, 0x00, 0x01, 0xB7 } };
 
 static s32 MovieFile_Open(MovieStrFile *f, const char *name) {
     sceCdRMode mode;
-    char path[0x10C];
-    char dev[0x40];
+    char path[268];
+    char dev[64];
     char *colon;
     s32 dev_len;
     s32 i;
@@ -1402,7 +1401,7 @@ static s32 MovieCb_AudioStream(s32 mp, sceMpegCbDataStr *str, u8 *ring_in) {
         hdr_take = 0x28 - audio_dec.hdr_count;
         hdr_take = (hdr_take < (u32)total) ? hdr_take : total;
         audio_dec.hdr_count += hdr_take;
-        if ((u32)audio_dec.hdr_count >= 0x28U) {
+        if ((u32)audio_dec.hdr_count >= 40U) {
             audio_dec.state = 1;
         }
 

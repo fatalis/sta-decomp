@@ -42,8 +42,8 @@ void Sfx_ClearAll(void) {
     FxInstance *inst;
     u32 j;
 
-    for (i = 0, inst = sfx_instances; i < 0x100; i++, inst++) {
-        if (inst >= sfx_instances && !(&sfx_instances[0xFF] < inst)) {
+    for (i = 0, inst = sfx_instances; i < 256; i++, inst++) {
+        if (inst >= sfx_instances && !(&sfx_instances[255] < inst)) {
             Sfx_Free(inst);
             inst->active = 1;
             inst->released = 1;

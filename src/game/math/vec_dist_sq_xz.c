@@ -1,4 +1,5 @@
 #include "game/vu0.h"
+#include "common.h"
 
 f32 Vec_DistSqXZ(Vec *a, Vec *b) {
     Vec r;
@@ -30,4 +31,8 @@ f32 Vec_DistB(Vec *a, Vec *b) {
     VU0_DIST(&r, a, b);
 
     return r.x;
+}
+
+f32 Lerpf(f32 a, f32 b, f32 t) {
+    return a + (t * (b - a));
 }

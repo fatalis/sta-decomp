@@ -60,7 +60,6 @@ typedef struct {
 PlayerData *cur_player_data = &player_data_storage;
 u8 player_light_level = 0x80;
 B2 hud_dark_alpha = { { 0x40, 0x60 } };
-/* Declared top down: CodeWarrior emits .sbss in reverse. */
 s32 player_pickup_frames;
 f32 player_climb_dist;
 struct Actor *player_actor;

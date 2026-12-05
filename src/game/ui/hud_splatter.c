@@ -2,6 +2,8 @@
 #include "sdk/math.h"
 #include "sdk/stdlib.h"
 #include "game/gfx.h"
+#include "sdk/string.h"
+#include "game/texture.h"
 
 static inline ActorCtl *Hud_GetPlayerCtl(void) {
     if (player_actor == 0) {
@@ -141,7 +143,7 @@ static void Hud_StartSplatter(u8 *col) {
     }
 }
 
-s32 hud_splatter_colors[0xc] = { -0x7fffdfc0, -0x7fffcdce, -0x7fffbfce, -0x7fffd800, -0x7fcdf000,
+s32 hud_splatter_colors[12] = { -0x7fffdfc0, -0x7fffcdce, -0x7fffbfce, -0x7fffd800, -0x7fcdf000,
     -0x7fd5fff0, -0x80000000, -0x7fbfbfc0, -0x80000000 };
 
 void Hud_AddSplatter(Vec *pos, s32 kind) {
@@ -185,3 +187,29 @@ void Hud_AddSplatter(Vec *pos, s32 kind) {
 }
 
 HudSplat hud_splats[2];
+
+void Hud_DrawQuad(s32 x0, s32 y0, s32 x1, s32 y1, u32 col, s32 blend, Texture *tex) {
+    SpriteRect rect;
+
+    memset(&rect, 0, sizeof(rect));
+    rect.color = col;
+    rect.gouraud = 1;
+    rect.textured = 0;
+    rect.blend = blend;
+    rect.x0 = ((s16)x0 + 0x800) << 4;
+    rect.y0 = ((s16)y0 + 0x800) << 4;
+    rect.z0 = -1;
+    rect.x1 = ((s16)x1 + 0x800) << 4;
+    rect.y1 = ((s16)y1 + 0x800) << 4;
+    rect.z1 = -1;
+    rect.u0 = 0;
+    rect.v0 = 0;
+    if (tex) {
+        rect.u1 = 1 << tex->tex0.TW << 4;
+        rect.v1 = 1 << tex->tex0.TH << 4;
+        rect.textured = 1;
+        Tex_Bind(tex);
+    }
+
+    Draw_Sprite(&rect);
+}

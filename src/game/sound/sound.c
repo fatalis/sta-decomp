@@ -7,7 +7,6 @@
 #include "sdk/libsdr.h"
 #include "game/file_hash.h"
 
-/* Declared top down: CodeWarrior emits .bss in reverse. */
 u8 snd_upload_buf[0x40000];
 SndBankUpload snd_upload;
 SndBankLoad snd_bank_loads[4];
@@ -15,7 +14,7 @@ SeVoiceParam snd_voice_params[63];
 SndLoadCtl snd_load;
 SndState snd_state;
 SndCh snd_channels[64];
-SndSeDef snd_se_defs[0x2800];
+SndSeDef snd_se_defs[10240];
 u8 snd_bank_loaded[4];
 SndCh *snd_request;
 s32 sound_unused_b;
@@ -513,7 +512,7 @@ void Snd_Update(void) {
     ch = snd_channels;
     i = 0;
     params = snd_voice_params;
-    for (; i < 0x3F; i++) {
+    for (; i < 63; i++) {
         if (ch->active == 1 && ch->looped == 0 && Se_IsVoiceActive(ch->voice) != 1) {
             ch->active = 0;
         }
@@ -815,7 +814,7 @@ s32 Snd_Init(void) {
         ch++;
     }
 
-    for (i = 0x27FF; i >= 0; i--) {
+    for (i = 10239; i >= 0; i--) {
         snd_se_defs[i].word = -1;
     }
 
@@ -980,7 +979,7 @@ s32 SndBank_UnregisterSet(StamBlock *block, s32 group) {
     if (0 < count) {
         do {
             sound_id = *data;
-            if (!(sound_id < 0x2800)) {
+            if (!(sound_id < 10240)) {
                 return -1;
             }
 
@@ -1019,7 +1018,7 @@ static s32 SndBank_ParseHeader(StamBlock *block, s32 group) {
             return -1;
         }
 
-        if (sound_id >= 0x2800) {
+        if (sound_id >= 10240) {
             return -1;
         }
 

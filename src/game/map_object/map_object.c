@@ -7,9 +7,11 @@
 #include "sdk/math.h"
 #include "game/player.h"
 #include "game/effect.h"
+#include "game/save.h"
+#include "game/entity.h"
 
-const char map_stm_path_fmt[0x20] = { 0x6d, 0x61, 0x70, 0x2f, 0x6d, 0x25, 0x34, 0x2e, 0x30, 0x34,
-    0x64, 0x6d, 0x2e, 0x73, 0x74, 0x6d, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
+const char map_stm_path_fmt[] = { 0x6d, 0x61, 0x70, 0x2f, 0x6d, 0x25, 0x34, 0x2e, 0x30, 0x34, 0x64,
+    0x6d, 0x2e, 0x73, 0x74, 0x6d, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
 
 MapFog map_default_fog = {
     { 0.0f, 0.0f, 0.0f, 30000.0f },
@@ -181,7 +183,7 @@ void Map_LoadTextures(MapObjArea **handle) {
 }
 
 void Map_GetFile(s32 area_id, char *out_name, s32 *out_size) {
-    char path[0x100];
+    char path[256];
     FileHandle *file;
 
     sprintf(path, map_stm_path_fmt, area_id);
@@ -197,7 +199,7 @@ void Map_GetFile(s32 area_id, char *out_name, s32 *out_size) {
 }
 
 static inline void Map_GetFileSizeInline(s32 area_id, s32 *out_size) {
-    char path[0x100];
+    char path[256];
     FileHandle *file;
 
     sprintf(path, map_stm_path_fmt, area_id);
@@ -727,5 +729,225 @@ static void MapObj_Reset(s32 area_id, u32 idx) {
                 Sfx_SetTransform(state->sfx, &frame->bones[1].m);
             }
         }
+    }
+}
+
+typedef enum {
+    AnimationForward,
+    AnimationReverse
+} AnimationDirection;
+
+/* This caller passes the entry's signed halfword item ID. */
+void MapObj_SpawnContainedItem(
+        MapObjArea *area, s32 idx, s16 item_id, MapObjEntry *entry, s32 lift);
+
+void MapObj_TriggerEx(s32 area_id, s32 index, s32 reverse) {
+    MapObjArea *area;
+    MapObjEntry *entry;
+    MapObjState *sel_state;
+    MapObjState *state;
+    MapObjNode *sel_node;
+    MdlInst *model;
+    MdlInst **handle;
+    MapObjNode *node;
+    MapObjEntry *sel_entry;
+
+    area = MapObj_Find(area_id);
+    if (area != NULL) {
+        entry = &area->entries[index];
+        state = &area->states[(s32)index];
+        node = &area->nodes[entry->node_index];
+        if (node->type == 2 && !(state->status)) {
+            state->status = 1;
+            sel_state = &area->states[index];
+            sel_entry = &area->entries[index];
+            sel_node = &area->nodes[sel_entry->node_index];
+            if ((sel_state->status) && sel_node->flags.f.b3) {
+                sel_node = &area->nodes[sel_node->alternate_node_index];
+                handle = sel_state->alternate_model;
+            } else {
+                handle = sel_state->model;
+            }
+
+            model = *handle;
+            if (sel_node->flags.f.b2) {
+                MapObj_SetAnimFrame(area, index, 1,
+                        (u8)(reverse ? AnimationReverse : AnimationForward), 0.0f, 1.0f);
+                Mdl_AnimateAll(model, model->motion, model->frame);
+            } else if (sel_node->flags.f.b7) {
+                state->status = 2;
+                state->timer = 1.0f;
+            } else {
+                state->status = 3;
+                state->finished = 1;
+            }
+
+            sceVu0CopyVector(&model->root_offset, &area->offset);
+            Mdl_UpdateBoneMatricesCur(model, &state->transform);
+            state->refresh_frames = 2;
+            if (MapState_GetField(area_id, index) == 0) {
+                MapObj_SpawnContainedItem(area, index, entry->item_id, entry, 0);
+            }
+
+            MapState_SetField(area_id, index, 1);
+        }
+    }
+}
+
+static inline MapObjNode *MapObj_HitNodeInline(MapObjArea *area, s32 index) {
+    MapObjState *states = area->states;
+    MapObjEntry *entries = area->entries;
+    MapObjNode *nodes = area->nodes;
+    MapObjState *state = &states[index];
+    MapObjEntry *entry = &entries[index];
+    u8 status = state->status;
+    MapObjNode *node = &nodes[entry->node_index];
+
+    if (status && node->flags.f.b3) {
+        return &nodes[node->alternate_node_index];
+    }
+
+    return node;
+}
+
+s32 MapObj_Hit(Attack *attack, CollHit *hit) {
+    s32 area_id;
+    s32 index;
+    MapObjNode *node;
+    MapObjArea *area;
+    MapObjEntry *hit_entry;
+    MapObjArea *cur_area;
+    MapObjEntry *entry;
+    u16 resistance[8];
+    MapObjMsg event;
+
+    hit_entry = hit->entry;
+    if (hit_entry != NULL) {
+        if (hit->state != NULL) {
+            area = hit->object;
+            area_id = area->id;
+            index = hit_entry - area->entries;
+            node = MapObj_HitNodeInline(area, index);
+            if (node->type != 2) {
+                return 0;
+            }
+
+            if (hit->state->status) {
+                return 0;
+            }
+
+            memset(resistance, 0, sizeof(resistance));
+            resistance[1] = node->resistance[0];
+            resistance[2] = node->resistance[1];
+            resistance[3] = node->resistance[2];
+            resistance[5] = node->resistance[3];
+            resistance[6] = node->resistance[4];
+            resistance[7] = node->resistance[5];
+            if (Combat_SumDamage(attack->hit.damage, resistance) >= node->threshold) {
+                MapObj_TriggerEx(area_id, index, 0);
+                cur_area = MapObj_Find(area_id);
+                if (cur_area != NULL) {
+                    entry = &cur_area->entries[(u32)index];
+                    if (entry->id % 100) {
+                        memset(&event, 0, sizeof(event));
+                        event.type = TRIGGER_HIT;
+                        event.a = entry->id % 100;
+                        event.b = area_id;
+                        event.c = index;
+                        Event_CheckTrigger(&event);
+                    }
+                }
+
+                return 1;
+            }
+        }
+    }
+
+    return 0;
+}
+
+void MapObj_SetAnimFrame(MapObjArea *area, u32 index, s32 anim, s32 flags, f32 frame, f32 speed) {
+    MapObjState *state;
+    MdlInst *model;
+    MdlRes **res;
+    MdlInst **handle;
+    u16 anim_idx;
+    u16 node_idx;
+    MapObjNode *nodes;
+    MapObjNode *node;
+    MapObjAnimationMap *animation;
+    f32 length;
+    MapObjState *states;
+    MapObjEntry *entry;
+    u32 status;
+
+    if (area == NULL || index >= area->entry_count) {
+        return;
+    }
+
+    /* volatile: retail reads it from memory each time it is named, in source order. */
+    states = ((volatile MapObjArea *)area)->states;
+    state = &states[index];
+    status = state->status;
+    entry = &area->entries[index];
+    node_idx = entry->node_index;
+    nodes = area->nodes;
+    node = &nodes[node_idx];
+    if (status && node->flags.f.b3) {
+        anim_idx = area->nodes[node->alternate_node_index].id;
+        handle = state->alternate_model;
+    } else {
+        handle = state->model;
+        anim_idx = node_idx;
+    }
+
+    model = *handle;
+    res = model->res;
+    animation = &area->animations[anim_idx];
+    if (res == NULL || *res == NULL) {
+        return;
+    }
+
+    if ((*res)->motion_count <= 0) {
+        return;
+    }
+
+    if (anim < 0 || (u32)anim >= animation->count) {
+        return;
+    }
+
+    anim = animation->motion_ids[anim];
+    if (anim == 0xFF) {
+        return;
+    }
+
+    Mdl_StartMotion(model, anim, speed, 0.0f, 0.0f);
+    state->anim_playing = 1;
+    state->anim_done = 0;
+    length = Mdl_GetMotionLength(*res, anim);
+    if (flags & 0x80) {
+        state->anim_loop = 1;
+    } else {
+        state->anim_loop = 0;
+    }
+
+    if (flags & 0x40) {
+        state->anim_reverse = 1;
+    } else {
+        state->anim_reverse = 0;
+    }
+
+    if (!(flags & 1)) {
+        model->frame = frame;
+        model->prev_frame = frame;
+        model->blend_frames = model->frame;
+    } else {
+        model->frame = length - frame;
+        if (model->frame < 0.0f) {
+            model->frame = 0.0f;
+        }
+
+        model->prev_frame = model->frame;
+        model->blend_frames = model->frame;
     }
 }

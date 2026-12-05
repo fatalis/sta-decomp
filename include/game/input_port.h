@@ -77,7 +77,7 @@ typedef struct PadRepeat {
    is Pad_UpdateAll's state machine, saved_phase where it resumes after aligning the actuators.
    flags: 1 analog mode available, 2 actuators, 4 pressure mode available. */
 typedef struct PadPort {
-    u8 dma[0x100] __attribute__((aligned(64)));
+    u8 dma[256] __attribute__((aligned(64)));
     PadRecord rec;
     PadRepeat repeat[16];
     u16 repeat_mask;

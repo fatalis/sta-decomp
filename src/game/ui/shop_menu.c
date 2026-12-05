@@ -26,7 +26,7 @@ static void MenuProc_DrawLabel(UiSpriteDraw *spr, s32 elem_id, u32 mode, MsgId l
 UiElem shop_info_window;
 ShopInfoFade shop_info_fade;
 UiElem shop_stats_window;
-char shop_text_buf[0x100];
+char shop_text_buf[256];
 s32 shop_menu_category;
 s32 shop_menu_page;
 s32 shop_menu_unused;

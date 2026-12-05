@@ -1,7 +1,6 @@
 #include "game/script.h"
 
-/* Declared top down: CodeWarrior emits .bss in reverse. */
-s8 *script_local_ptrs[0x10];
+s8 *script_local_ptrs[16];
 ScriptSlot *script_cur_slot;
 ScriptMgr *script_cur_mgr;
 

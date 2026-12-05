@@ -8,7 +8,7 @@ typedef struct {
     s16 v[10];
 } Ids;
 
-UiAnimKey equip_list_keys[8] = { { -3.0f, 4006 }, { -2.0f, 4005 }, { -1.0f, 4004 }, { 0.0f, 4003 },
+UiAnimKey equip_list_keys[] = { { -3.0f, 4006 }, { -2.0f, 4005 }, { -1.0f, 4004 }, { 0.0f, 4003 },
     { 1.0f, 4002 }, { 2.0f, 4001 }, { 3.0f, 4000 }, { 0.0f, 0 } };
 
 UiAnimDraw equip_list_draw = { 0, 5, 0, equip_list_keys, 7, -3.0f, 0, 0 };
@@ -19,8 +19,7 @@ static void Equip_BuildList(s32 slot);
 static void EquipProc_Place(s32 i, UiAnimDraw *draw, UiAnimList *list);
 
 EquipMenuState equip_menu;
-/* Declared top down: CodeWarrior emits .bss in reverse. */
-s32 equip_worn_items[0x400]; /* by item id: 1 when its durability is low */
+s32 equip_worn_items[1024]; /* by item id: 1 when its durability is low */
 f32 equip_menu_frame_timer;
 f32 equip_menu_frame_offset;
 s32 equip_menu_item_count;
@@ -350,7 +349,7 @@ void Equip_MarkWornItems(s32 in_stock) {
         equip_worn_items[i] = 0;
     }
 
-    for (i = 100; i < 0x400; i++) {
+    for (i = 100; i < 1024; i++) {
         Item_GetTable();
         equip_worn_items[i] = 0;
         if (DbItem_GetName(i) && Item_IsDurabilityLow(i, in_stock)) {
@@ -371,7 +370,7 @@ static void Equip_BuildList(s32 slot) {
     items = Item_GetTable();
     equip_menu_item_count = 0;
     memset(equip_menu_items, -1, 0x1000);
-    for (i = 0; i < 0x400; i++) {
+    for (i = 0; i < 1024; i++) {
         entry = Inventory_GetEntry(ItemSort_GetItem(i));
         if (!(entry->count > 0)) {
             if (ItemMenu_IsAmmo(ItemSort_GetItem(i)) == 0) {
