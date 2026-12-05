@@ -3,7 +3,7 @@
 #include "game/map.h"
 
 /* As this unit calls them: the callers disagree on u8/s16 versus s32, so no header has them. */
-void Enemy_SetBonusStats(Actor *, int);
+void Enemy_SetBonusStats(Actor *, s32);
 u8 EnemyScr_Turn(Actor *, s16);
 u8 EnemyScr_React(Actor *, s16);
 
@@ -353,7 +353,7 @@ void Enemy_UpdateMotion(Actor *actor, f32 dt) {
 }
 
 void Enemy_ClearFlash(Actor *actor) {
-    int zero = 0;
+    s32 zero = 0;
 
     actor->enemy.flash = zero;
 }

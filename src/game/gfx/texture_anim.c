@@ -415,7 +415,7 @@ void TexAnim_DrawAll(void) {
 }
 
 void TexAnim_Init(void) {
-    int i;
+    s32 i;
 
     memset(&tex_anim_state, 0, sizeof(TexAnimState));
     for (i = 3; i >= 0; i--) {

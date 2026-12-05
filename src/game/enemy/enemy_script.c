@@ -1894,9 +1894,9 @@ void EnemyCmd_SetUnk1Bit3(ScriptCmd *cmd) {
 
 void EnemyCmd_SetCameraFocus(ScriptCmd *cmd) {
     Actor *actor = script_cur_slot->owner;
-    int focus = cmd->args[0].v.uc;
+    s32 focus = cmd->args[0].v.uc;
 
-    if (!(unsigned char)Enemy_HasCameraFocus(actor) && focus) {
+    if (!(u8)Enemy_HasCameraFocus(actor) && focus) {
         Msg_Close();
     }
 

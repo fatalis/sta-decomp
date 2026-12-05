@@ -2540,7 +2540,7 @@ s32 Mc_Init(void) {
     return result;
 }
 
-int Mc_GetInfoResult(int port, int slot) {
+s32 Mc_GetInfoResult(s32 port, s32 slot) {
     return mc_state.res[port][slot];
 }
 
@@ -2564,7 +2564,7 @@ s32 Mc_GetFreeClusters(s32 port, s32 slot) {
     return free_clusters;
 }
 
-int Mc_GetCardType(int port, int slot) {
+s32 Mc_GetCardType(s32 port, s32 slot) {
     return mc_state.type[port][slot];
 }
 

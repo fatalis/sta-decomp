@@ -275,7 +275,7 @@ static void ShopProc_DrawItemInfo(UiSpriteDraw *spr, s32 pane, u32 mode, s32 arg
                 }
 
                 color.w = 0x80808080;
-                sprintf(buf, "%3.1f", (double)(u2f(def2->weight) / 10.0f));
+                sprintf(buf, "%3.1f", (f64)(u2f(def2->weight) / 10.0f));
                 Text_Draw(spr->left, spr->top, buf, 2, color, 0.9f);
             }
 

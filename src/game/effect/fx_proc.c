@@ -725,7 +725,7 @@ void FxProc_SplashDamage(FxParticle *part, f32 dt) {
     s32 hit;
     s32 in_height;
     f32 *pos;
-    double dz_sq;
+    f64 dz_sq;
     FxInstance *inst;
 
     if (part->state.w == 0) {

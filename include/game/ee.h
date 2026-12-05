@@ -348,7 +348,7 @@ s32 GsText_GetCount(void);
 s32 GsText_GetPacketSize(s32 mode, s32 glyphs);
 void GsText_GetPos(f32 *pos);
 s32 GsText_GetWorkSize(s32 wide_len);
-int GsText_GlyphSize(u16 glyph);
+s32 GsText_GlyphSize(u16 glyph);
 void GsText_Init(sptr heap, u8 auto_flush, u16 wide_len);
 void GsText_Kick(void);
 s32 GsText_Measure(u16 *text, f32 *width, f32 *height, s32 single_line);

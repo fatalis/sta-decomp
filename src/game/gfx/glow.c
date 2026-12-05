@@ -3,7 +3,7 @@
 #include "game/math.h"
 #include "sdk/string.h"
 
-Glow *Glow_Get(int i) {
+Glow *Glow_Get(s32 i) {
     return &glows[i];
 }
 

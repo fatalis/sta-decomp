@@ -170,7 +170,7 @@ void Sfx_SetOwner(void *ptr, Actor *actor) {
     }
 }
 
-void Sfx_SetEnabled(FxInstance *inst, int on) {
+void Sfx_SetEnabled(FxInstance *inst, s32 on) {
     if (inst) {
         inst->enabled = on;
     }
@@ -186,7 +186,7 @@ void Sfx_SetLine(FxInstance *inst, CollSegment *line) {
         }
 
         {
-            int off = 0;
+            s32 off = 0;
 
             inst->use_line = off;
         }

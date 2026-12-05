@@ -104,7 +104,7 @@ u64 Enemy_IsOutOfRange(Actor *actor) {
     return actor->enemy.out_of_range;
 }
 
-void Enemy_SetOutOfRange(Actor *actor, int value) {
+void Enemy_SetOutOfRange(Actor *actor, s32 value) {
     actor->enemy.out_of_range = value;
 }
 

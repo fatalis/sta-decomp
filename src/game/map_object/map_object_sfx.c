@@ -126,7 +126,7 @@ void MapObj_SetSfxVisible(s32 area_id, s32 id, s32 visible) {
         MapSfxSlot *slot = &area->sfx_slots[idx];
 
         slot->manual_visibility = 1;
-        Sfx_SetEnabled(slot->effect, (int)(visible));
+        Sfx_SetEnabled(slot->effect, (s32)(visible));
     }
 }
 
@@ -258,7 +258,7 @@ static inline s32 MapObj_FloorPartIndexInline(s32 *out_area_id) {
     return -1;
 }
 
-s32 MapObj_GetFloorPart(int *out_area_id) {
+s32 MapObj_GetFloorPart(s32 *out_area_id) {
     MapObjArea *area;
     s32 i;
 

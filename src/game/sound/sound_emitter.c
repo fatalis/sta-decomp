@@ -482,7 +482,7 @@ void Strm_SetVolume(u16 volume) {
 
 void Strm_Stop(void) {
     if (strm_state.playing) {
-        int stopped = 0;
+        s32 stopped = 0;
 
         Strm_DrvStop(1);
         Strm_DrvCloseFile(1);
