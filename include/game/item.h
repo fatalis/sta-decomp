@@ -134,25 +134,25 @@ s32 ItemType_IsTwoHanded(s32 type);
 void Item_ClearNewFlag(s16 item_id);
 s32 Item_GetCategory(s32 item_id);
 s32 Item_IsDurabilityLow(s32 item_id, s32 in_stock);
-void Item_LoadTables(struct MemPool *pool);
+void Item_LoadTables(MemPool *pool);
 s32 Inventory_CanObtain(s32 item_id, s32 with_found);
 s32 Inventory_GetCount(s16 item_id);
 s32 ItemMdl_SetTransform(s32 area_id, u16 map_item_id_in, Vec *pos);
 void ItemObj_FreeOwned(MapObjArea **area);
 s32 ItemObj_OffsetAll(s32 area_id, u16 map_item_id, Vec *out);
-void ItemObj_SetPools(struct MemPool *pool, struct MdlPool *models);
+void ItemObj_SetPools(MemPool *pool, MdlPool *models);
 Obj3D *ItemObj_SpawnAt(s16 id, Vec *pos, Vec *rot);
 void ItemObj_Free(Obj3D *o);
 void ItemObj_GetScale(Obj3D *o, Vec *out);
 void ItemObj_GetMatrix(Obj3D *o, Mtx *out);
-Obj3D *ItemObj_SpawnFromMap(struct MapObjArea **area, s16 id, Vec *pos, Vec *rot, s16 slot);
+Obj3D *ItemObj_SpawnFromMap(MapObjArea **area, s16 id, Vec *pos, Vec *rot, s16 slot);
 Obj3D *ItemObj_SpawnFromSource(MapObjArea **area, MapItem *item, u16 slot, Vec *offset);
 void ItemObj_DropToGround(MapObjArea **area, Obj3D *obj, MapObjArea *unused);
 void ItemObj_UpdateTransforms(Vec *delta);
 void Item_GetStatBlock(ItemDefinition *out, s16 item_id, u8 durability);
 ItemDefinition *Item_GetTable(void);
 ItemDefinition *Item_GetData(s16 item_id);
-s32 Item_LoadTableB(struct MemPool *pool);
+s32 Item_LoadTableB(MemPool *pool);
 
 extern ItemDefinition *item_defs;
 extern Obj3D *item_mdl_pending; /* the item object whose model ItemMdl_Update loads */
@@ -163,7 +163,7 @@ extern MemPool *item_mem_pool; /* the pool the item resources load into */
  * (lz_started), loads its textures (tex) and sets loaded. */
 typedef struct {
     s32 loaded;
-    struct ResTask *task;
+    ResTask *task;
     s32 size;
     s32 copied;
     MemPoolBlock *buf;
@@ -187,9 +187,9 @@ extern volatile ItemSpawnLists item_spawn_lists;
 
 void ItemObj_SetRotation(Obj3D *o, s32 anim);
 void ItemObj_SetAnim(Obj3D *o, s32 anim);
-s32 ItemObj_FindGround(struct MapObjArea **area, Vec *pos, f32 *out);
-Obj3D *ItemObj_Drop(struct MapObjArea **owner, s16 id, Vec *pos, Vec *rot, s32 ground, s32 rel);
-Obj3D *ItemObj_SpawnThrown(struct MapObjArea **area, s16 id, Vec *pos, Vec *rot, Vec *offset);
+s32 ItemObj_FindGround(MapObjArea **area, Vec *pos, f32 *out);
+Obj3D *ItemObj_Drop(MapObjArea **owner, s16 id, Vec *pos, Vec *rot, s32 ground, s32 rel);
+Obj3D *ItemObj_SpawnThrown(MapObjArea **area, s16 id, Vec *pos, Vec *rot, Vec *offset);
 s32 Inventory_CanCarry(s32 item_id_in);
 s32 Item_GetWeight(s16 item_id);
 s32 ItemType_GetRangedKind(s32 type);
@@ -248,7 +248,7 @@ static inline s32 ItemType_IsTwoHandedInline(u16 type) {
     return 0;
 }
 
-extern struct MdlPool *item_mdl_pool;
-extern struct Obj3D *item_event_obj;
+extern MdlPool *item_mdl_pool;
+extern Obj3D *item_event_obj;
 extern s32 item_mdl_cancel;
 #endif

@@ -41,6 +41,18 @@ typedef union {
     } f;
 } Obj3DOpts;
 
+/* The CAPS chunk of an item's model: the weapon capsule at 0x00, the pickup ray's second
+ * point at 0x40, and the effect line at 0x60. */
+typedef struct {
+    CollSegment capsule; /* 0x00: p's w is the radius, d's w the length */
+    u8 pad_20[0x20];
+    Vec pick_b; /* 0x40 */
+    u8 pad_50[0x10];
+    CollSegment line; /* 0x60 */
+} Obj3DCaps;
+
+typedef struct MapObjArea MapObjArea;
+
 typedef struct Obj3D {
     Mtx m; /* world matrix; m.m[3] is the position */
     Vec pos; /* Mtx_Compose's translate, rotate and scale */
@@ -49,8 +61,8 @@ typedef struct Obj3D {
     Vec offset; /* added to the position (ItemObj_OffsetAll, ItemMdl_SetTransform) */
     MdlDrawMode draw_mode;
     MdlInst **mdl;
-    s8 *caps;
-    struct MapObjArea **area;
+    Obj3DCaps *caps;
+    MapObjArea **area;
     s32 tex_anim;
     u8 pad_94[8];
     s16 item_id; /* -1 = slot free */

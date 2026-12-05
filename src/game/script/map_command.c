@@ -1582,12 +1582,12 @@ void MapCmd_GetPlayerPos(ScriptCmd *cmd) {
     f32 *out_x = Script_GetArgPtr(cmd, 0);
     f32 *out_y = Script_GetArgPtr(cmd, 1);
     f32 *out_z = Script_GetArgPtr(cmd, 2);
-    f32 pos[4];
+    Vec pos;
 
-    Player_GetHeadPos((Vec *)pos);
-    *out_x = pos[0];
-    *out_y = pos[1];
-    *out_z = pos[2];
+    Player_GetHeadPos(&pos);
+    *out_x = pos.x;
+    *out_y = pos.y;
+    *out_z = pos.z;
 }
 
 void MapCmd_SetObjectAlpha(ScriptCmd *cmd) {

@@ -55,7 +55,7 @@ void Enemy_UpdateModelMatrix(Actor *actor) {
     ctl->ground_hit.group_counts = 0;
 }
 
-void ActorList_Init(MemPool *pool, struct MdlPool *models) {
+void ActorList_Init(MemPool *pool, MdlPool *models) {
     u16 i;
 
     enemy_pool = pool;

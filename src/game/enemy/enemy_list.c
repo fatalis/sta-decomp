@@ -23,9 +23,9 @@ static void Enemy_InitBody(Actor *actor);
 static void Enemy_SetVisible(Actor *actor, s32 visible, s32 show_hidden);
 
 ActorList actor_list;
-struct MdlPool *enemy_mdl_pool;
+MdlPool *enemy_mdl_pool;
 s32 enemy_list_unused;
-struct MemPool *enemy_pool;
+MemPool *enemy_pool;
 s32 actor_list_cursor;
 
 void EnemyMgr_Init(void) {
@@ -581,7 +581,7 @@ void Enemy_Draw(Actor *actor) {
             continue;
         }
 
-        Seg_Init(&seg, (Vec *)part_def, &part_def->hit_axis, part_def->hit_pos.w);
+        Seg_Init(&seg, &part_def->hit_pos, &part_def->hit_axis, part_def->hit_pos.w);
         Sfx_SetLine(part->sfx, &seg);
         Sfx_SetTransform(part->sfx, &frame->bones[i + 1].m);
     }
@@ -762,10 +762,10 @@ void Enemy_Respawn(Actor *actor) {
         if (area_ref != NULL) {
             area = *area_ref;
             body = actor->body;
-            Map_DecodeTransform((MapTransform *)&area->spawns[actor->spawn_index], (Vec *)body,
+            Map_DecodeTransform((MapTransform *)&area->spawns[actor->spawn_index], &body->pos,
                     &body->rot, &body->scale);
-            sceVu0AddVector((Vec *)body, (Vec *)body, &area->offset);
-            sceVu0CopyVector(&body->prev_pos, (Vec *)body);
+            sceVu0AddVector(&body->pos, &body->pos, &area->offset);
+            sceVu0CopyVector(&body->prev_pos, &body->pos);
             sceVu0CopyVector(&body->prev_rot, &body->rot);
         }
 

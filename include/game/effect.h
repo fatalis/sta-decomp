@@ -134,19 +134,19 @@ void LightTex_Build(LightTex *tex, u32 *out, Vec *dirs, Vec *colors, Vec *color)
 Attack *Sfx_GetAttack(FxInstance *inst);
 f32 Sfx_GetAlpha(FxInstance *inst);
 f32 Sfx_GetScale(FxInstance *inst);
-void Sfx_SetOwner(void *ptr, struct Actor *actor);
+void Sfx_SetOwner(void *ptr, Actor *actor);
 void Sfx_SetAlpha(FxInstance *inst, f32 alpha);
 void Sfx_SetScale(FxInstance *inst, f32 scale);
 s32 Sfx_Release(void *ptr);
 void Sfx_RequestStop(FxInstance *inst);
 void Sfx_AimMatrix(s8 *mtx, f32 max_yaw, f32 max_pitch);
-struct Actor *Sfx_GetOwner(FxInstance *inst);
+Actor *Sfx_GetOwner(FxInstance *inst);
 void Sfx_SetLine(FxInstance *inst, CollSegment *line);
 void Sfx_DrawMesh(FxInstance *inst, FxNode *node, FxEmitter *emitter, FxDraw *draw);
 void Sfx_DrawBillboard(FxInstance *inst, FxNode *node, FxEmitter *emitter, FxDraw *draw);
 s32 Sfx_SetAttack(FxInstance *inst, Attack *attack);
 void Sfx_SetEnabled(FxInstance *inst, int on);
-void Sfx_ReleaseOwned(struct Actor *actor);
+void Sfx_ReleaseOwned(Actor *actor);
 void Sfx_GetMatrix(void *ptr, Mtx *dst);
 void Sfx_SetPosition(FxInstance *inst, Vec *pos);
 void Sfx_SetMatrixOrAim(void *ptr, void *src);
@@ -162,7 +162,7 @@ void Sfx_FreeStam(MdlRes ***models, u32 n);
 FxInstance *Sfx_Create(MemPoolBlock *file, s32 offset, MdlRes ***models, s32 disabled,
         s32 on_camera, s32 flag6, u16 id);
 
-extern struct MemPool sfx_pool;
+extern MemPool sfx_pool;
 
 void Fx_GetWorldMatrix(FxParticle *part, Mtx *out);
 void Fx_GetWorldVel(FxParticle *part, Vec *out);

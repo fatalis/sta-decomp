@@ -71,7 +71,7 @@ void Fx_GetWorldMatrix(FxParticle *part, Mtx *out) {
     sceVu0CopyVector(&out->m[3], &part->pos);
     out->m[3].w = 1.0f;
     if (part->angle != 0.0f) {
-        sceVu0CopyVector(&axis, (Vec *)part->spin);
+        sceVu0CopyVector(&axis, &part->spin_vec);
         axis.w = 0.0f;
         Mtx_AxisAngle(&spin, &axis, part->angle);
         sceVu0MulMatrix(out, out, &spin);
@@ -211,7 +211,7 @@ s32 LightTex_Bind(u32 params, MdlLights *lights, Vec *color_in) {
         tex->params[1] = param_bytes.b[1] / 9.0f;
         tex->params[2] = param_bytes.b[2] / 9.0f;
         tex->params[3] = param_bytes.b[3] / 9.0f;
-        LightTex_Build(tex, tex->texels, (Vec *)lights->dir, (Vec *)lights->col, (Vec *)color);
+        LightTex_Build(tex, tex->texels, lights->dir, lights->col, color);
         light_tex_cache.count[gs_dbuff_index]++;
         tex->id = key;
         pkt = GsPkt_Alloc(1);

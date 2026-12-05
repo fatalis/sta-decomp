@@ -48,19 +48,13 @@ s32 movie_odd_field;
 s32 movie_frame_end;
 s32 movie_vblank_count;
 s32 movie_count_vblank;
-
-const char movie_free_error_fmt[] = { 0x73, 0x63, 0x65, 0x53, 0x69, 0x66, 0x46, 0x72, 0x65, 0x65,
-    0x49, 0x6f, 0x70, 0x48, 0x65, 0x61, 0x70, 0x20, 0x45, 0x72, 0x72, 0x6f, 0x72, 0x20, 0x25, 0x73,
-    0x20, 0x25, 0x64, 0xa, 0, 0 };
-
-const char movie_source_name[] = { 0x66, 0x73, 0x6c, 0x69, 0x62, 0x6d, 0x70, 0x67, 0x2e, 0x63, 0, 0,
-    0, 0, 0, 0 };
-
+const char movie_free_error_fmt[32] = "sceSifFreeIopHeap Error %s %d\n";
+const char movie_source_name[16] = "fslibmpg.c";
 const char movie_dev_cdrom[7] = "cdrom0\000";
 const char movie_no_version[] = { 0, 0, 0, 0, 0, 0, 0, 0 };
 const char movie_cd_version[8] = ";1\000\000\000\000\000\000";
 const char movie_cd_path_fmt[5] = "%s%s\000";
-const char movie_dev_path_fmt[] = { 0x25, 0x73, 0x3a, 0x25, 0x73, 0, 0, 0 };
+const char movie_dev_path_fmt[8] = "%s:%s";
 const char movie_dev_host[6] = "host0\000";
 s32 movie_with_audio = 1;
 MpegStartCode movie_seq_end_code = { { 0x00, 0x00, 0x01, 0xB7 } };

@@ -5,6 +5,8 @@
 #include "game/texture.h"
 #include "game/math.h"
 
+typedef struct MemPool MemPool;
+
 /* A colour as a word, as bytes and as channels. */
 typedef union {
     u8 b;
@@ -206,7 +208,7 @@ typedef struct MenuEvent {
     u8 unk_D;
     u8 se_volume; /* the volume the handler's Snd_PlaySe calls take */
     u8 request; /* MenuId */
-    struct MemPool *pool; /* the menus' pool (Menu_LoadGameRes) */
+    MemPool *pool; /* the menus' pool (Menu_LoadGameRes) */
     union {
         struct {
             u8 exit_to_title : 1; /* fade out, then Game_RequestExit(0) (quit, game over) */
@@ -348,7 +350,7 @@ typedef struct {
     UiList *lists[16];
     UiSpriteGroup groups[64];
     u8 **file; /* the layout file */
-    struct MemPoolBlock *tex_file; /* its texture archive */
+    MemPoolBlock *tex_file; /* its texture archive */
     u32 list_count;
     u32 tex_size;
 } MenuLayout;

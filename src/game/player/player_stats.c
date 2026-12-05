@@ -855,7 +855,7 @@ void Player_RecalcStats(s32 hands) {
     id = Equip_SlotItemInline(pd->flags.b & 1);
     items = Item_GetTable();
     idx = (s16)id;
-    ctl->weapon_type = (idx == -1) ? 0 : items[idx].type;
+    ctl->weapon_type = (idx == -1) ? WEAPON_NONE : items[idx].type;
 }
 
 void Player_CalcStatsFor(u16 *stats, u32 *resist, u16 *attack, u32 *inflict, s16 *equip,

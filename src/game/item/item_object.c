@@ -75,7 +75,7 @@ void ItemMdl_Update(void) {
     }
 
     if (!item_mdl_pending->state.f.loading) {
-        is_equip = item_mdl_pending->pool == 2 && item_mdl_pending->item_id >= 800;
+        is_equip = item_mdl_pending->pool == 2 && item_mdl_pending->item_id >= ITEM_LOW_SWORD;
         item_id = item_mdl_pending->item_id;
         if (is_equip) {
             sprintf(path, "equip/e%4.04dm.stm", item_id);
@@ -252,8 +252,7 @@ static inline void ItemObj_UpdateMatrix(Obj3D *o) {
         } else {
             ItemDefinition *def = &defs[o->item_id];
 
-            Mtx_Compose(&local, (Vec *)&def->model_pos, (Vec *)&def->model_rot,
-                    (Vec *)&def->model_scale);
+            Mtx_Compose(&local, &def->model_pos, &def->model_rot, &def->model_scale);
             Mtx_Compose((Mtx *)o, &o->pos, &o->rot, &o->scale);
             sceVu0MulMatrix((Mtx *)o, (Mtx *)o, &local);
         }
@@ -322,8 +321,8 @@ static void ItemObj_TestPickRay(Obj3D *o, Obj3D **best, f32 *dist) {
 
     if (o->item_id != -1 && o->state.f.loaded && !o->state.f.first_person && o->pick_delay == 0) {
         if (o->caps != 0) {
-            memcpy(&cap_a, o->caps, 0x10);
-            memcpy(&cap_b, o->caps + 0x40, 0x10);
+            memcpy(&cap_a, &o->caps->capsule.p, sizeof(Vec));
+            memcpy(&cap_b, &o->caps->pick_b, sizeof(Vec));
             sceVu0InterVector(&center, &cap_a, &cap_b, 0.5f);
             center.w = 1.0f;
             sceVu0ApplyMatrix(&center, (Mtx *)o, &center);
@@ -383,8 +382,7 @@ static inline void ItemObj_MoveBy(Obj3D *o, Vec *delta) {
                     Mtx local;
                     ItemDefinition *def = &defs[o->item_id];
 
-                    Mtx_Compose(&local, (Vec *)&def->model_pos, (Vec *)&def->model_rot,
-                            (Vec *)&def->model_scale);
+                    Mtx_Compose(&local, &def->model_pos, &def->model_rot, &def->model_scale);
                     Mtx_Compose((Mtx *)o, &o->pos, &o->rot, &o->scale);
                     sceVu0MulMatrix((Mtx *)o, (Mtx *)o, &local);
                 }
@@ -747,8 +745,7 @@ static inline void ItemObj_UpdateMatrixB(Obj3D *o) {
             Mtx local;
             ItemDefinition *def = &defs[o->item_id];
 
-            Mtx_Compose(&local, (Vec *)&def->model_pos, (Vec *)&def->model_rot,
-                    (Vec *)&def->model_scale);
+            Mtx_Compose(&local, &def->model_pos, &def->model_rot, &def->model_scale);
             Mtx_Compose((Mtx *)o, &o->pos, &o->rot, &o->scale);
             sceVu0MulMatrix((Mtx *)o, (Mtx *)o, &local);
         }
@@ -845,8 +842,8 @@ static void ItemObj_Animate(Obj3D *obj, f32 dt) {
 
     if (o->sfx) {
         if (o->caps) {
-            sceVu0CopyVector(&line_start, (Vec *)(o->caps + 0x60));
-            sceVu0CopyVector(&line_end, (Vec *)(o->caps + 0x70));
+            sceVu0CopyVector(&line_start, &o->caps->line.p);
+            sceVu0CopyVector(&line_end, &o->caps->line.d);
             Seg_Init(&line, &line_start, &line_end, line_start.w);
             Sfx_SetLine(o->sfx, &line);
         }
@@ -940,8 +937,7 @@ void ItemObj_GetMatrix(Obj3D *o, Mtx *out) {
             Mtx local;
             ItemDefinition *def = &defs[o->item_id];
 
-            Mtx_Compose(&local, (Vec *)&def->model_pos, (Vec *)&def->model_rot,
-                    (Vec *)&def->model_scale);
+            Mtx_Compose(&local, &def->model_pos, &def->model_rot, &def->model_scale);
             Mtx_Compose(out, &o->pos, &o->rot, &o->scale);
             sceVu0MulMatrix(out, out, &local);
         }
@@ -957,7 +953,7 @@ static inline void ItemObj_FindCaps(Obj3D *o) {
         o->caps = 0;
         chunk = Stam_FindChunk((StamChunk *)(*(*o->mdl)->res)->file->addr, (s32)CHUNK_TAG("CAPS"));
         if (chunk != NULL) {
-            o->caps = (s8 *)Stam_GetChunkData(chunk);
+            o->caps = (Obj3DCaps *)Stam_GetChunkData(chunk);
         }
     }
 }

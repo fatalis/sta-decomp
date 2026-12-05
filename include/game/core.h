@@ -7,6 +7,9 @@
 #include "sdk/libgraph.h"
 #include "sdk/libcdvd.h"
 
+typedef struct MdlPool MdlPool;
+typedef struct MenuEvent MenuEvent;
+
 /* PoolList.kind: how the list words hold the elements. */
 typedef enum PoolListKind {
     POOL_LIST_ARRAY = 1, /* elem_size records kept in the block's own data */
@@ -554,7 +557,7 @@ s32 Game_TryRequestEvent(s32 mode);
 
 struct MenuEvent;
 
-void MapSheet_Draw(struct MenuEvent *ev);
+void MapSheet_Draw(MenuEvent *ev);
 void MapSheet_Open(s32 sheet_id);
 void PlayTime_Pause(void);
 void PlayTime_Resume(void);
@@ -584,7 +587,7 @@ u64 Game_IsSplatterEnabled(void);
 void Game_InitSaveIcon(void);
 s32 Lz_DecompressB(u8 *out, u8 *hdr, s32 packed_size, u32 size);
 s32 Lz_Decompress(u8 *out, u8 *hdr, s32 packed_size, u32 size);
-void MapSheet_Update(struct MenuEvent *ev);
+void MapSheet_Update(MenuEvent *ev);
 void Mem_LayoutRegions(s32 *unused);
 
 extern MemRegions mem_regions;
@@ -662,7 +665,7 @@ static inline void File_GetSizeByName(const char *name, s32 *out_size) {
     }
 }
 
-extern struct MdlPool game_mdl_pool;
+extern MdlPool game_mdl_pool;
 /* game_main.c's objects that other units read, or that it uses above their definitions. */
 extern s32 mem_heap_size;
 extern sptr game_mdl_pool_ptr;
@@ -690,7 +693,7 @@ extern Qword fixed_camera_up;
 extern Qword fixed_camera_fwd2;
 extern Qword fixed_camera_up2;
 extern s32 cd_initialized;
-extern struct FileHandle *arc_file;
+extern FileHandle *arc_file;
 extern s32 arc_on_host;
 extern s32 host_read_busy;
 extern s32 arc_mode;

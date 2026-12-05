@@ -7,6 +7,8 @@
 #include "game/core.h"
 #include "game/libvu0.h"
 
+typedef struct Texture Texture;
+
 /* One mesh of a model: offsets into the model's file. */
 typedef struct {
     s32 geom;
@@ -99,7 +101,7 @@ typedef struct MdlMaterial {
 } MdlMaterial;
 
 /* The Texture a material slot holds. */
-#define MDL_TEXTURE(slot) ((struct Texture *)(uptr)(slot))
+#define MDL_TEXTURE(slot) ((Texture *)(uptr)(slot))
 
 typedef struct MdlRes {
     Vec center; /* Mdl_SetLayer depth-sorts the model at this point */

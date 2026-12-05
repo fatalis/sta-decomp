@@ -3,6 +3,8 @@
 
 #include "common.h"
 
+typedef struct MemPoolBlock MemPoolBlock;
+
 typedef struct {
     u64 TBP0 : 14, TBW : 6, PSM : 6, TW : 4, TH : 4, TCC : 1, TFX : 2;
     u64 CBP : 14, CPSM : 4, CSM : 1, CSA : 5, CLD : 3;
@@ -31,7 +33,7 @@ typedef struct Texture {
         u64 tex1_word;
     };
     union {
-        struct MemPoolBlock *file; /* TEX_KIND_FILE: the file holding the image (Tex_Lookup) */
+        MemPoolBlock *file; /* TEX_KIND_FILE: the file holding the image (Tex_Lookup) */
         u32 vram_base; /* TEX_KIND_RESIDENT: Tex_Resident */
     };
     u16 size;
@@ -83,7 +85,7 @@ typedef struct {
 
 /* A file whose TTIX table Tex_FindByHash searches (Tex_RegisterTtix). */
 typedef struct {
-    struct MemPoolBlock *file;
+    MemPoolBlock *file;
     s32 offset; /* of its TTIX table */
 } TtixFile;
 
@@ -177,7 +179,7 @@ typedef struct {
     GsTexture0 tex0;
     GsTexture1 tex1;
     Texture *texture; /* the texture drawn into */
-    struct MemPoolBlock *file; /* the model file holding the frames' textures */
+    MemPoolBlock *file; /* the model file holding the frames' textures */
     TexAnimFrame frames[8];
     TexAnimLayer layers[8];
 } TexAnim;
@@ -193,7 +195,7 @@ extern VramBlock vram_blocks[256];
 extern TexManager tex_mgr;
 extern TtixFile tex_archives[8];
 
-Texture *Tex_Find(u64 hash, struct MemPoolBlock *file);
+Texture *Tex_Find(u64 hash, MemPoolBlock *file);
 Texture *Tex_FindByHash(u64 hash);
 u64 Tex_HashName(const char *s);
 void Tex_Bind(Texture *tex);
@@ -201,11 +203,11 @@ void Tex_UploadQueuedWrap(void);
 void Tex_BindFlush(Texture *tex);
 s16 Tex_Release(Texture *tex);
 Texture *TexAnim_GetFrame(s32 id);
-void TexAnim_Release(s32 id, struct MemPoolBlock *file);
-void TexAnim_Register(s32 id, u32 n, TexAnimFrame *src, struct MemPoolBlock *file);
+void TexAnim_Release(s32 id, MemPoolBlock *file);
+void TexAnim_Register(s32 id, u32 n, TexAnimFrame *src, MemPoolBlock *file);
 Texture *Tex_Resident(u16 size, const GsTexture0 *tex0, const GsTexture1 *tex1);
-void Tex_RegisterTtix(struct MemPoolBlock *file);
-void Tex_ReleaseList(struct MemPoolBlock *file);
+void Tex_RegisterTtix(MemPoolBlock *file);
+void Tex_ReleaseList(MemPoolBlock *file);
 void Tex_SetTex0(Texture *tex, TtixTable *tbl, TtixEntry *ent);
 u16 Vram_AllocForTex(Texture *tex, u16 qwc);
 #endif

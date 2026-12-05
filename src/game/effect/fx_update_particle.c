@@ -138,7 +138,7 @@ s32 Fx_UpdateParticle(FxParticle *part, FxPrim *prim, f32 dt) {
     }
 
     if (curves & 0x2) {
-        Fx_EvalCurveVec(age, (Vec *)part->spin, &emitter->spin_axis, mods, keys, loop, period);
+        Fx_EvalCurveVec(age, &part->spin_vec, &emitter->spin_axis, mods, keys, loop, period);
     }
 
     if (curves & 0x8) {

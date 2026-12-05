@@ -17,8 +17,8 @@ typedef struct {
 ItemDefinition *item_defs;
 s32 item_object_unused_e;
 s32 item_object_unused_d;
-struct Obj3D *item_event_obj;
-struct MdlPool *item_mdl_pool;
+Obj3D *item_event_obj;
+MdlPool *item_mdl_pool;
 s32 item_object_unused_c;
 s32 item_object_unused_b;
 s32 item_object_unused_a;
@@ -62,7 +62,7 @@ Obj3D *ItemObj_SpawnAt(s16 id, Vec *pos, Vec *rot) {
     o->scale.y = 1.0f;
     o->scale.x = 1.0f;
     o->scale.w = 0.0f;
-    Mtx_Compose((Mtx *)o, pos, rot, (Vec *)&defs[id].model_scale);
+    Mtx_Compose((Mtx *)o, pos, rot, &defs[id].model_scale);
     if (item_mdl_pending == 0) {
         item_mdl_pending = o;
     }
@@ -113,8 +113,7 @@ static inline void ItemObj_UpdateMatrixB(Obj3D *o) {
             Mtx local;
             ItemDefinition *def = &defs[o->item_id];
 
-            Mtx_Compose(&local, (Vec *)&def->model_pos, (Vec *)&def->model_rot,
-                    (Vec *)&def->model_scale);
+            Mtx_Compose(&local, &def->model_pos, &def->model_rot, &def->model_scale);
             Mtx_Compose((Mtx *)o, &o->pos, &o->rot, &o->scale);
             sceVu0MulMatrix((Mtx *)o, (Mtx *)o, &local);
         }
@@ -209,8 +208,7 @@ static inline void ItemObj_UpdateMatrix(Obj3D *o) {
         Mtx_Compose((Mtx *)o, &o->pos, &o->rot, &o->scale);
     } else {
         def = &defs[o->item_id];
-        Mtx_Compose(
-                &local, (Vec *)&def->model_pos, (Vec *)&def->model_rot, (Vec *)&def->model_scale);
+        Mtx_Compose(&local, &def->model_pos, &def->model_rot, &def->model_scale);
         Mtx_Compose((Mtx *)o, &o->pos, &o->rot, &o->scale);
         sceVu0MulMatrix((Mtx *)o, (Mtx *)o, &local);
     }
@@ -544,7 +542,7 @@ void ItemObj_FreeAll(void) {
     item_spawn_lists.count[1] = 0;
 }
 
-void ItemObj_SetPools(MemPool *pool, struct MdlPool *models) {
+void ItemObj_SetPools(MemPool *pool, MdlPool *models) {
     item_mem_pool = pool;
     item_mdl_pool = models;
     ItemObj_ClearTables();
@@ -603,15 +601,15 @@ static void ItemObj_ClearTables(void) {
 }
 
 s32 Item_GetCategory(s32 item_id) {
-    if ((item_id >= 0) && (item_id < 0x64)) {
+    if ((item_id >= 0) && (item_id < ITEM_ARMOUR_FIRST)) {
         return 0;
     }
 
-    if ((item_id >= 0x64) && (item_id < 0x320)) {
+    if ((item_id >= ITEM_ARMOUR_FIRST) && (item_id < ITEM_LOW_SWORD)) {
         return 1;
     }
 
-    if ((item_id >= 0x320) && (item_id < ITEM_MAX)) {
+    if ((item_id >= ITEM_LOW_SWORD) && (item_id < ITEM_MAX)) {
         return 2;
     }
 
@@ -619,7 +617,7 @@ s32 Item_GetCategory(s32 item_id) {
 }
 
 ItemDefinition *Item_GetData(s16 item_id) {
-    if (item_defs && item_id > 0 && item_id <= 0x3FF) {
+    if (item_defs && item_id > 0 && item_id < ITEM_MAX) {
         return &item_defs[item_id];
     }
 

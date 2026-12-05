@@ -15,7 +15,7 @@ InventoryEntry *PlayerData_GetEquipEntry(void) {
         item_id = pd->equip[EQUIP_WEAPON_R];
     }
 
-    if (item_id >= 0 && item_id <= 0x3FF) {
+    if (item_id >= 0 && item_id < ITEM_MAX) {
         return &pd->inventory[item_id];
     }
 

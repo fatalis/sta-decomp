@@ -3,6 +3,9 @@
 
 #include "common.h"
 
+typedef struct Actor Actor;
+typedef struct MemPoolBlock MemPoolBlock;
+
 /* Message the map, player and script code pass each other. */
 /* A script word is op << 16 | arg (Script_Exec). The ops below are the interpreter's own; any other
    op is a command: 0-99 scr_cmd_table, 100-199 script_cmd_table_100, 200-299 enemy_cmd_table,
@@ -177,7 +180,7 @@ typedef struct {
     s32 unk_150;
     union {
         void *owner;
-        struct Actor *actor;
+        Actor *actor;
         s32 owneri;
     }; /* the actor, for enemy scripts */
     u8 stack[256];
@@ -194,8 +197,7 @@ typedef struct {
 typedef struct ScriptMgr {
     s32 id;
     u32 count; /* of slots */
-    struct MemPoolBlock
-            *file; /* the loaded script file; labels and pcs are offsets from its address */
+    MemPoolBlock *file; /* the loaded script file; labels and pcs are offsets from its address */
     s32 start; /* offset of this script in the file */
     s32 unk_10;
     u8 globals[512];
@@ -319,7 +321,7 @@ void ScrCmd_Nop(ScriptCmd *cmd);
 void ScrCmd_ResetAllSlots(ScriptCmd *cmd);
 void ScrCmd_SendEvent(ScriptCmd *cmd);
 s32 Script_FindLabel(ScriptMgr *mgr, u16 key);
-void Script_InitContext(ScriptMgr **mgr_ref, struct MemPoolBlock *file, s32 start, u32 count);
+void Script_InitContext(ScriptMgr **mgr_ref, MemPoolBlock *file, s32 start, u32 count);
 void Script_ResetSlot(ScriptSlot *slot);
 s8 Script_Exec(ScriptMgr *mgr, ScriptSlot *slot);
 void Script_OpArith(ScriptMgr *mgr, ScriptSlot *slot);

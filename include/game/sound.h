@@ -7,7 +7,7 @@
 
 #include "game/sound_types.h"
 
-struct MapObjArea;
+typedef struct MapObjArea MapObjArea;
 
 #define SND_SE_MAX 0x2800 /* one past the last sound-effect id */
 
@@ -252,7 +252,7 @@ s32 Snd_RequestHandBank(void);
 s32 Snd_Init(void);
 void Snd_Shutdown(void);
 s32 Snd_CountActiveVoices(void);
-void Snd_LoadBankWrap(struct MapObjArea *area);
+void Snd_LoadBankWrap(MapObjArea *area);
 void Snd_FadeOutBgm(void);
 void Snd_SetAllPortVolume(s32 volume);
 void Snd_SetBgmVolume(s32 volume);
@@ -307,8 +307,8 @@ s32 SndBank_UnregisterSet(StamBlock *block, s32 group);
 s32 SndCh_SetPositionStatic(s32 ch_id, Vec *pos);
 s32 SndDrv_CallWithData(s32 target, s32 blocking, s32 ssize, s32 rsize, s32 cmd, void *src);
 s32 *SndDrv_GetRecvBuffer(void);
-void SndEmit_SpawnFromMap(struct MapObjArea *area);
-void Snd_LoadBank(struct MapObjArea *area);
+void SndEmit_SpawnFromMap(MapObjArea *area);
+void Snd_LoadBank(MapObjArea *area);
 void Snd_StartBgm(s32 volume);
 void Snd_SetBank1Offset(s32 offset, s32 unused);
 void Snd_SetBank2Offset(s32 offset, s32 unused);

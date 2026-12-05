@@ -9,7 +9,7 @@ Vec player_held_item_rot;
 Vec player_held_item_pos;
 s32 player_held_item_frames;
 s32 player_held_item_step;
-struct Obj3D *player_held_item;
+Obj3D *player_held_item;
 
 /* item.h is not included: its ItemObj_SpawnAt takes s16, this unit passes an s32 untouched. */
 void Inventory_ChangeCount(s32 id, s32 n, s32 durability);

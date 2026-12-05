@@ -80,5 +80,5 @@ void Coll_SweepCapsules(CollSweepHit *hit, CollCapsuleEnd *a_start, CollCapsuleE
 
 extern s32 coll_sweep_steps;
 
-s32 Coll_CylinderVsSegment(void *seg_in, void *point_in, f32 radius, f32 height);
+s32 Coll_CylinderVsSegment(CollSegment *seg, Vec *point, f32 radius, f32 height);
 #endif
