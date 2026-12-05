@@ -38,6 +38,9 @@ s32 Script_GetResultU8(ScriptMgr *mgr, u8 slot, u8 idx) {
     return vars[idx].v.uc;
 }
 
+/* stack is the last member, so the size difference is its offset. */
+#define SCRIPT_SLOT_STACK_OFF (sizeof(ScriptSlot) - sizeof(((ScriptSlot *)0)->stack))
+
 void Script_SetArgF32(ScriptMgr *mgr, u8 slot, s32 idx_in, f32 value) {
     u8 idx = (u8)idx_in;
     ScrVar *vars = mgr->slots[slot].vars;
@@ -122,7 +125,7 @@ static s8 *Script_ResolveOperand(ScriptMgr *mgr, ScriptSlot *slot, ScrVar *var) 
             slot->stack_top = end;
         }
 
-        ptr = (s8 *)(off + (slot->stack_base + (sptr)slot) + 0x158);
+        ptr = (s8 *)(off + (slot->stack_base + (sptr)slot) + SCRIPT_SLOT_STACK_OFF);
         break;
     }
     case 0x13: {
@@ -145,7 +148,7 @@ void Script_StoreStack(ScriptMgr *mgr, ScrVar *src, ScriptSlot *slot, s32 key, s
         slot->stack_top = end;
     }
 
-    dst = (ScrVal *)(off + (slot->stack_base + (sptr)slot) + 0x158);
+    dst = (ScrVal *)(off + (slot->stack_base + (sptr)slot) + SCRIPT_SLOT_STACK_OFF);
     switch (type) {
     case 0:
         dst->c = src->v.c;
@@ -263,7 +266,7 @@ void Script_LoadStack(ScriptMgr *mgr, ScrVar *out, ScriptSlot *slot, s32 key, s3
         slot->stack_top = end;
     }
 
-    src = (ScrVal *)(off + (slot->stack_base + (sptr)slot) + 0x158);
+    src = (ScrVal *)(off + (slot->stack_base + (sptr)slot) + SCRIPT_SLOT_STACK_OFF);
     switch (type) {
     case 0:
         out->v.i = src->c;

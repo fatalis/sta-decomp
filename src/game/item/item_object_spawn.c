@@ -744,7 +744,7 @@ s32 Item_LoadTableB(MemPool *pool) {
     Arc_LoadFile(FILE_ITEM_TABLE, pool, &hdr, &size);
     file = *hdr;
     switch (file[0]) {
-    case 0x4D505449:
+    case TAG_ITPM:
         body = (sptr)file + 0x10;
         item_defs = (ItemDefinition *)(body + 0x10 + ((*(u32 *)(body + 0xC) + 0xF) & ~0xF));
         break;

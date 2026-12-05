@@ -214,6 +214,9 @@ extern GsDimx screen_dimx; /* ScreenFx_Init sets it, the screen effects send it 
 /* A DMA chain tag: its id and quadword count, its address and the quadword's upper half. In the
  * second quadword of a layer entry (GsPacket.cur) the upper half holds the layer chain's last tag
  * and the address the chain starts at. */
+/* PORTING: addr, last and first are 32-bit EE addresses, as the DMA hardware reads them. A 64-bit
+   host needs the packet buffers, and everything a tag points at, below 4 GB, or tags that carry
+   offsets. */
 typedef union DmaTag {
     u128 q;
     struct {
@@ -261,10 +264,18 @@ extern Mtx frame_view_clip;
 extern Mtx vu1_proj_view_screen;
 extern Mtx vu1_clip_screen;
 extern Mtx vu1_world_clip;
-extern Mtx vu1_world_screen;
-extern Mtx frame_world_clip;
-extern Mtx frame_clip_screen;
-extern Mtx frame_view_screen;
+
+/* The frame's matrices, in the order the VU1 uploads read them: GsPkt_UploadMatrices sends the
+   four from vu1_world_screen or the four from world_screen with one tag. */
+typedef struct {
+    Mtx vu1_world_screen;
+    u8 world_screen[0x40];
+    Mtx world_clip;
+    Mtx clip_screen;
+    Mtx view_screen;
+} FrameMatrices;
+
+extern FrameMatrices frame_mtx;
 extern Mtx view_mtx;
 extern const s8 tex_prefix_txfn[];
 extern const s8 tex_magic_ttix[];
@@ -383,7 +394,7 @@ void *GsPkt_AllocDirect(s32 qwc);
 void GsPkt_SetReg(s32 reg_in, u64 data);
 void *GsPkt_Alloc(s32 qwc);
 void GsPkt_UploadMatrices(void *src_in);
-void Gfx_UploadVu1Program(s32 buf_in, s32 size_in);
+void Gfx_UploadVu1Program(sptr buf_in, sptr size_in);
 
 extern u32 vu1_program[0xf40];
 
@@ -410,7 +421,6 @@ void ScreenFx_DrawFlash(void);
 void ScreenFx_DrawLetterbox(void);
 void ScreenFx_DrawDistort(void);
 
-extern u8 frame_world_screen[64];
 extern s32 gs_clear_color;
 extern s32 vu1_mesh_noclip_addr;
 extern u32 vu1_mesh_clip_addr;
@@ -441,8 +451,8 @@ extern u8 vu1_entry_3C70[];
 extern u8 vu1_screen_model_entry[];
 extern u32 vu1_mesh_setup_addr;
 extern u32 vu1_mesh_light_tex_addr;
-extern u16 offscreen_w;
-extern u16 offscreen_h;
+extern u32 offscreen_w;
+extern u32 offscreen_h;
 extern s32 gs_dbuff_index;
 extern s32 tex_upload_flag;
 extern const s8 tex_prefix_txmi[];

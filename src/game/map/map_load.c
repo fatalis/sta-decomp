@@ -359,9 +359,6 @@ void Map_InitObjects(MapObjArea *area) {
     }
 }
 
-#define CHUNK_ID(a, b, c, d) ((a) | ((b) << 8) | ((c) << 16) | ((d) << 24))
-#define CHUNK_TAG(s) CHUNK_ID((s)[0], (s)[1], (s)[2], (s)[3])
-
 static inline s32 Map_ChunkOffset(StamBlock *data, sptr base) {
     return (sptr)Stam_GetData(data) - base;
 }
@@ -373,7 +370,7 @@ StamChunk *Map_FindChunk(MapObjArea *area, sptr root_in, sptr base) {
     StamChunk *section;
     StamChunk *objects = NULL;
 
-    if (root->tag != CHUNK_ID('S', 'T', 'A', 'M')) {
+    if (root->tag != TAG_STAM) {
         return NULL;
     }
 
@@ -390,57 +387,57 @@ StamChunk *Map_FindChunk(MapObjArea *area, sptr root_in, sptr base) {
                 StamBlock *data = &chunk->block;
 
                 switch (chunk->tag) {
-                case CHUNK_ID('P', 'A', 'R', 'a'):
+                case TAG_PARA:
                     area->par_offset = Map_ChunkOffset(data, base);
                     area->part_count = data->count;
                     break;
-                case CHUNK_ID('O', 'B', 'J', 'a'):
+                case TAG_OBJA:
                     area->obj_offset = Map_ChunkOffset(data, base);
                     area->entry_count = data->count;
                     break;
-                case CHUNK_ID('C', 'H', 'R', 'a'):
+                case TAG_CHRA:
                     area->chr_offset = Map_ChunkOffset(data, base);
                     area->spawn_count = data->count;
                     break;
-                case CHUNK_ID('I', 'T', 'E', 'a'):
+                case TAG_ITEA:
                     area->ite_offset = Map_ChunkOffset(data, base);
                     area->ite_count = data->count;
                     break;
-                case CHUNK_ID('L', 'T', 'D', 'a'):
+                case TAG_LTDA:
                     area->ltd_offset = Map_ChunkOffset(data, base);
                     area->ltd_count = data->count;
                     break;
-                case CHUNK_ID('F', 'O', 'G', 'a'):
+                case TAG_FOGA:
                     area->fog_offset = Map_ChunkOffset(data, base);
                     area->fog_count = data->count;
                     break;
-                case CHUNK_ID('E', 'F', 'F', 'a'):
+                case TAG_EFFA:
                     area->eff_offset = Map_ChunkOffset(data, base);
                     area->eff_count = data->count;
                     break;
-                case CHUNK_ID('L', 'T', 'P', 'a'):
+                case TAG_LTPA:
                     area->ltp_offset = Map_ChunkOffset(data, base);
                     area->ltp_count = data->count;
                     break;
-                case CHUNK_ID('S', 'E', '_', 'a'):
+                case TAG_SE_A:
                     area->se_offset = Map_ChunkOffset(data, base);
                     area->se_count = data->count;
                     break;
-                case CHUNK_ID('S', 'F', 'X', 'b'):
+                case TAG_SFXB:
                     area->sfx_offset = Map_ChunkOffset(data, base);
                     area->sfx_count = data->count;
                     break;
-                case CHUNK_ID('G', 'R', 'P', 'a'):
+                case TAG_GRPA:
                     area->grp_offset = Map_ChunkOffset(data, base);
                     break;
-                case CHUNK_ID('S', 'C', 'R', 'a'):
+                case TAG_SCRA:
                     area->scr_offset = Map_ChunkOffset(data, base);
                     if (data->size == 0) {
                         area->scr_offset = 0;
                     }
 
                     break;
-                case CHUNK_ID('S', 'Y', 'S', 'a'): {
+                case TAG_SYSA: {
                     MapSys *sys;
 
                     area->sys_offset = Map_ChunkOffset(data, base);
@@ -451,7 +448,7 @@ StamChunk *Map_FindChunk(MapObjArea *area, sptr root_in, sptr base) {
 
                     break;
                 }
-                case CHUNK_ID('R', 'O', 'U', 'T'):
+                case TAG_ROUT:
                     area->rout_offset = Map_ChunkOffset(data, base);
                     if (data->size == 0) {
                         area->rout_offset = 0;
@@ -472,7 +469,7 @@ StamChunk *Map_FindChunk(MapObjArea *area, sptr root_in, sptr base) {
                 StamBlock *data = &chunk->block;
 
                 switch (chunk->tag) {
-                case CHUNK_ID('M', 'S', 'G', 'a'):
+                case TAG_MSGA:
                     area->msg_offset = Map_ChunkOffset(data, base);
                     break;
                 }
@@ -490,11 +487,11 @@ StamChunk *Map_FindChunk(MapObjArea *area, sptr root_in, sptr base) {
                 StamBlock *data = &chunk->block;
 
                 switch (chunk->tag) {
-                case CHUNK_ID('O', 'M', 'D', 'a'):
+                case TAG_OMDA:
                     area->node_offset = Map_ChunkOffset(data, base);
                     area->animation_count = data->count;
                     break;
-                case CHUNK_ID('S', 'T', 'A', 'M'):
+                case TAG_STAM:
                     break;
                 }
             }

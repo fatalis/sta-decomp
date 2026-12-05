@@ -151,18 +151,17 @@ void MapSe_BindBank(StamChunk *root, void *file) {
     StamChunk *sub;
 
     switch (root->tag) {
-    case 0x4D415453:
+    case TAG_STAM:
         child = (StamChunk *)((u8 *)root + root->child_offset);
         for (i = 0; i < root->child_count; i++) {
-            if (child->tag ==
-                    ("STSE"[0] | (("STSE")[1] << 8) | (("STSE")[2] << 16) | (("STSE")[3] << 24))) {
+            if (child->tag == CHUNK_TAG("STSE")) {
                 sub = (StamChunk *)((u8 *)child + child->child_offset);
                 for (j = 0; j < child->child_count; j++) {
                     switch (sub->tag) {
-                    case 0x61444E53:
+                    case TAG_SNDA:
                         Snd_SetBank1Offset((u8 *)sub - (u8 *)file, 0);
                         break;
-                    case 0x62444E53:
+                    case TAG_SNDB:
                         Snd_SetBank2Offset((u8 *)sub - (u8 *)file, 0);
                         break;
                     }

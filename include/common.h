@@ -3,6 +3,79 @@
 
 #include "types.h"
 
+/* An EE address as DMA takes it (the 28-bit physical address) and its uncached alias (the
+   0x20000000 segment). On a host neither exists, and both are the address itself. */
+#define EE_PHYS(a) ((uptr)(a) & (PLATFORM_PS2 ? 0x0FFFFFFF : ~(uptr)0))
+#define EE_UNCACHED(a) ((uptr)(a) | (PLATFORM_PS2 ? 0x20000000 : 0))
+
+/* A file chunk's FOURCC: the four characters as the little-endian u32 the file stores. */
+#define CHUNK_ID(a, b, c, d) ((a) | ((b) << 8) | ((c) << 16) | ((d) << 24))
+#define CHUNK_TAG(s) CHUNK_ID((s)[0], (s)[1], (s)[2], (s)[3])
+
+/* File chunk tags, as the little-endian u32 the file stores. These must use
+   CHUNK_ID: mwcc rejects CHUNK_TAG("...") in a case label as an illegal
+   constant expression. CHUNK_TAG is for comparisons and initialisers. */
+#define TAG_STAM CHUNK_ID('S', 'T', 'A', 'M')
+#define TAG_MATL CHUNK_ID('M', 'A', 'T', 'L')
+#define TAG_MODL CHUNK_ID('M', 'O', 'D', 'L')
+#define TAG_WMRX CHUNK_ID('W', 'M', 'R', 'X')
+#define TAG_LMRX CHUNK_ID('L', 'M', 'R', 'X')
+#define TAG_GEOM CHUNK_ID('G', 'E', 'O', 'M')
+#define TAG_ANIM CHUNK_ID('A', 'N', 'I', 'M')
+#define TAG_ASEQ CHUNK_ID('A', 'S', 'E', 'Q')
+#define TAG_TRK_ CHUNK_ID('T', 'R', 'K', '_')
+#define TAG_ATBL CHUNK_ID('A', 'T', 'B', 'L')
+#define TAG_STMI CHUNK_ID('S', 'T', 'M', 'I')
+#define TAG_STCI CHUNK_ID('S', 'T', 'C', 'I')
+#define TAG_STOI CHUNK_ID('S', 'T', 'O', 'I')
+#define TAG_STSI CHUNK_ID('S', 'T', 'S', 'I')
+#define TAG_STIM CHUNK_ID('S', 'T', 'I', 'M')
+#define TAG_STEM CHUNK_ID('S', 'T', 'E', 'M')
+#define TAG_SFXM CHUNK_ID('S', 'F', 'X', 'M')
+#define TAG_STTE CHUNK_ID('S', 'T', 'T', 'E')
+#define TAG_MXTA CHUNK_ID('M', 'X', 'T', 'a')
+#define TAG_TDIC CHUNK_ID('T', 'D', 'I', 'C')
+#define TAG_HITM CHUNK_ID('H', 'I', 'T', 'M')
+#define TAG_HITG CHUNK_ID('H', 'I', 'T', 'G')
+#define TAG_HBBX CHUNK_ID('H', 'B', 'B', 'X')
+#define TAG_KAGE CHUNK_ID('K', 'A', 'G', 'E')
+#define TAG_KAGM CHUNK_ID('K', 'A', 'G', 'M')
+#define TAG_KAGG CHUNK_ID('K', 'A', 'G', 'G')
+#define TAG_PARA CHUNK_ID('P', 'A', 'R', 'a')
+#define TAG_OBJA CHUNK_ID('O', 'B', 'J', 'a')
+#define TAG_CHRA CHUNK_ID('C', 'H', 'R', 'a')
+#define TAG_ITEA CHUNK_ID('I', 'T', 'E', 'a')
+#define TAG_LTDA CHUNK_ID('L', 'T', 'D', 'a')
+#define TAG_FOGA CHUNK_ID('F', 'O', 'G', 'a')
+#define TAG_EFFA CHUNK_ID('E', 'F', 'F', 'a')
+#define TAG_LTPA CHUNK_ID('L', 'T', 'P', 'a')
+#define TAG_SE_A CHUNK_ID('S', 'E', '_', 'a')
+#define TAG_SFXB CHUNK_ID('S', 'F', 'X', 'b')
+#define TAG_GRPA CHUNK_ID('G', 'R', 'P', 'a')
+#define TAG_SCRA CHUNK_ID('S', 'C', 'R', 'a')
+#define TAG_SYSA CHUNK_ID('S', 'Y', 'S', 'a')
+#define TAG_ROUT CHUNK_ID('R', 'O', 'U', 'T')
+#define TAG_MSGA CHUNK_ID('M', 'S', 'G', 'a')
+#define TAG_OMDA CHUNK_ID('O', 'M', 'D', 'a')
+#define TAG_PCSA CHUNK_ID('P', 'C', 'S', 'a')
+#define TAG_MAPA CHUNK_ID('M', 'A', 'P', 'a')
+#define TAG_ENEA CHUNK_ID('E', 'N', 'E', 'a')
+#define TAG_ITMA CHUNK_ID('I', 'T', 'M', 'a')
+#define TAG_SCHA CHUNK_ID('S', 'C', 'H', 'a')
+#define TAG_OPTA CHUNK_ID('O', 'P', 'T', 'a')
+#define TAG_END CHUNK_ID('E', 'N', 'D', '_')
+#define TAG_SNDA CHUNK_ID('S', 'N', 'D', 'a')
+#define TAG_SNDB CHUNK_ID('S', 'N', 'D', 'b')
+#define TAG_CBDA CHUNK_ID('C', 'B', 'D', 'a')
+#define TAG_CPTA CHUNK_ID('C', 'P', 'T', 'a')
+#define TAG_STSE CHUNK_ID('S', 'T', 'S', 'E')
+#define TAG_SEEA CHUNK_ID('S', 'E', 'E', 'a')
+#define TAG_RTTA CHUNK_ID('R', 'T', 'T', 'a')
+#define TAG_PTIA CHUNK_ID('P', 'T', 'I', 'a')
+#define TAG_ITPM CHUNK_ID('I', 'T', 'P', 'M')
+#define TAG_CAPS CHUNK_ID('C', 'A', 'P', 'S')
+#define TAG_IRXS CHUNK_ID('I', 'R', 'X', 'S')
+
 /* Types shared across the game code. */
 typedef struct {
     f32 x, y, z, w;

@@ -3,6 +3,9 @@
 #include "sdk/eekernel.h"
 #include "sdk/eeregs.h"
 
+/* PORTING: ticks are EE timer 0 counts (T0_MODE 0x1C1: BUSCLK/16, 9.216 MHz) plus 5000 per compare
+   interrupt. The game uses them only for the frame_times profile, so a host can take them from any
+   monotonic clock. */
 void Timer_Update(void) {
     timer_total_ticks += *T0_COUNT + timer_intr_count * 5000;
     *T0_COUNT = 0;

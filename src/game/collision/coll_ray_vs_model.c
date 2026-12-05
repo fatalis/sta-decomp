@@ -48,9 +48,9 @@ s32 Coll_RayVsModel(
 
     /* Retail adds each count in its own register: the steps below keep that. */
     header = (u8 *)model->meshes;
-    header = (u8 *)((u8 *)header + model->mesh_count * 16);
-    groups = (MdlHitGroup *)(header + model->motion_count * 8);
-    groups = (MdlHitGroup *)((u8 *)groups + model->track_count * 4);
+    header = (u8 *)((u8 *)header + model->mesh_count * sizeof(MdlMesh));
+    groups = (MdlHitGroup *)(header + model->motion_count * sizeof(MdlMotion));
+    groups = (MdlHitGroup *)((u8 *)groups + model->track_count * sizeof(s32));
     file = model->file->addr;
     frame = MDL_FRAME(inst, gs_dbuff_index);
     if (model->hitg_count == 0) {

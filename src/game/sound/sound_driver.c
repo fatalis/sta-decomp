@@ -6,7 +6,11 @@
 #include "sdk/sifdev.h"
 
 typedef ThreadParam TP;
-#define SND_RPC_PTR ((void *)(sizeof(uptr) == 4 ? (((uptr)snd_rpc_buf & 0x0FFFFFFF) | 0x20000000) : (uptr)snd_rpc_buf))
+
+#define SND_RPC_PTR ((void *)EE_UNCACHED(EE_PHYS(snd_rpc_buf)))
+
+/* PORTING: this va_list and the va_start/va_arg below walk the EE calling convention's argument
+   area. A host uses <stdarg.h>. */
 typedef char *va_list;
 
 u16 strm_drv_active;

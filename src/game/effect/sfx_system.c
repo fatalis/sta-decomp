@@ -54,8 +54,8 @@ void Sfx_ClearAll(void) {
     Sfx_UpdateAll(1.0f);
     Sfx_UpdateAll(1.0f);
     GlowFx_StopAll();
-    sceVu0CopyVector((Vec *)sfx_world_offset, &vec_zero);
-    memset(fx_particles, 0, fx_particle_max * 0x120);
+    sceVu0CopyVector(&sfx_world_offset, &vec_zero);
+    memset(fx_particles, 0, (size_t)fx_particle_max * sizeof(FxParticle));
     fx_free_count = fx_particle_max;
     for (j = 0; j < fx_particle_max; j++) {
         fx_links[j].prev = j - 1;
@@ -78,7 +78,7 @@ s32 Sfx_InitSystem(void *mem, s32 size, s32 file_hash) {
     }
 
     fx_particles = mem;
-    fx_particle_max = (u32)size / 390;
+    fx_particle_max = (u32)size / (sizeof(FxParticle) + 2 * sizeof(FxPrim) + sizeof(FxLink));
     fx_prims = (FxPrim(*)[2])(fx_particles + fx_particle_max);
     fx_links = (FxLink *)(fx_prims + fx_particle_max);
     Noise_InitWrap();
@@ -199,7 +199,7 @@ MemPool sfx_pool;
 u16 fx_live_head = 0xFFFF;
 u16 fx_free_head = 0xFFFF;
 u16 fx_sorted_head = 0xFFFF;
-s32 sfx_tag_list = 0x49535453;
-s32 sfx_tag_effect = 0x61545452;
-s32 sfx_tag_emitter = 0x61495450;
+s32 sfx_tag_list = TAG_STSI;
+s32 sfx_tag_effect = TAG_RTTA;
+s32 sfx_tag_emitter = TAG_PTIA;
 MemPoolBlock *sfx_system_file;

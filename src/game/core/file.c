@@ -450,6 +450,10 @@ void Arc_Mount(const char *arc_path, s32 mode, s32 entry_count) {
     char c;
     FileHandle *f;
 
+    /* PORTING: cd_mode 0 opens the archive with sceOpen at "host0:S:/STA/<name>" (the development
+       host), any other mode finds it on the disc. A host takes the host0 branch with its own path,
+       and must set arc_file->size to 0x800 there whatever arc_mode is: File_Read clamps every read
+       to size. */
     cd_mode = mode & 0x300;
     arc_on_host = cd_mode == 0;
     arc_mode = mode & 3;

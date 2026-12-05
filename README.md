@@ -108,6 +108,19 @@ categories, with one example each (the reasons are in
 - Game code holds no inline asm except VU0 macros in headers (the policy is in
   `docs/MATCHING.md`, and the build checks it).
 
+## Porting
+
+The source builds only the PS2 image, but it is kept ready for a port to other platforms:
+
+- Retail code that cannot run on another platform as written carries a comment starting
+  `PORTING:` that says why and what a port has to do instead: inline asm, hardware
+  registers, the EE's varargs walk, 32-bit DMA tag addresses, absolute VU1 symbols, file
+  records that hold pointers. `grep -rn "PORTING:" src include` lists them all.
+- `PLATFORM_PS2` (`include/types.h`) is 1 under CodeWarrior and ee-gcc and 0 elsewhere. Code
+  tests it as a constant, not with `#if`, so both sides compile on every platform and the
+  PS2 side still matches. `EE_PHYS` and `EE_UNCACHED` (`include/common.h`) apply the EE's
+  physical-address mask and uncached segment on the PS2 and leave addresses alone elsewhere.
+
 ## Toolchain
 
 | tool | role |

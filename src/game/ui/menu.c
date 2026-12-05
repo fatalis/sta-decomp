@@ -342,6 +342,9 @@ static void Menu_LoadLayout(MenuLayout *layout, u64 key) {
     p += 0x10;
     for (i = 0; i < group_count; i++) {
         layout->groups[i].count = *(u32 *)p;
+        /* PORTING: the sprites are used in place in the layout file, whose records hold a 4-byte
+           tex field. A 64-bit host's UiSprite is wider: copy each record into a host UiSprite and
+           step p by the file's record size. */
         layout->groups[i].sprites = (UiSprite *)(p + 0x10);
         p += layout->groups[i].count * sizeof(UiSprite) + 0x10;
     }

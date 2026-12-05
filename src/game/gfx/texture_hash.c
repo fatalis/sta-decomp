@@ -55,8 +55,8 @@ static inline s32 Tex_TableOffset(s32 *data) {
    second symbol. */
 /* tex_slots[i].next as an s16 array indexed i * 24 (config/linker_syms.txt). */
 extern s16 tex_slots_next[];
-#define TEX_SLOT_NEXT(idx) \
-    (sizeof(uptr) == 4 ? tex_slots_next[(idx) * 24] : tex_slots[idx].next)
+
+#define TEX_SLOT_NEXT(idx) (*(PLATFORM_PS2 ? &tex_slots_next[(idx) * 24] : &tex_slots[idx].next))
 
 static inline void Tex_LinkUsed(s16 idx) {
     s16 head;
@@ -229,4 +229,6 @@ void Tex_RegisterTtix(MemPoolBlock *file) {
     }
 }
 
-s32 tex_chunk_tag = 0x43494454;
+s32 tex_chunk_tag = TAG_TDIC;
+/* sfx_chunk_tag (fx.h) shares this unit's .sdata so its retail address stays put. */
+s32 sfx_chunk_tag = TAG_SFXM;

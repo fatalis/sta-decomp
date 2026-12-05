@@ -59,6 +59,9 @@ static void Mem_Init(void) {
         mem_heap_size = 0x06000000;
     }
 
+    /* PORTING: mem_free_size is Iop_Reboot's measure of EE memory (the heap is capped at
+       0x6000000). DMA tags hold heap addresses in 32 bits (DmaTag), so a 64-bit host must place
+       this heap below 4 GB. */
     mem_heap = memalign(0x80, mem_heap_size);
     Dma_SprInit();
     Dma_SprClear(mem_heap, (u32)mem_heap_size);
@@ -251,19 +254,19 @@ static void Camera_UpdateView(void) {
     fov = letterbox_height;
     gs_dbuff.draw1.scissor1 = gs_dbuff.draw0.scissor1 =
             0x27F0000 | ((u64)(fov) << 32) | ((u64)(448.0f - fov - 1.0f) << 48);
-    sceVu0CopyMatrix(&frame_clip_screen, &proj_clip_screen);
-    sceVu0CopyMatrix(&frame_view_screen, &proj_view_screen);
+    sceVu0CopyMatrix(&frame_mtx.clip_screen, &proj_clip_screen);
+    sceVu0CopyMatrix(&frame_mtx.view_screen, &proj_view_screen);
     sceVu0CopyMatrix(&frame_view_clip, &proj_view_clip);
     sceVu0CopyMatrix(&frame_view, &view_matrix);
-    sceVu0MulMatrix((Mtx *)&frame_world_screen, &frame_view_screen, &frame_view);
-    sceVu0MulMatrix(&frame_world_clip, &frame_view_clip, &frame_view);
+    sceVu0MulMatrix((Mtx *)&frame_mtx.world_screen, &frame_mtx.view_screen, &frame_view);
+    sceVu0MulMatrix(&frame_mtx.world_clip, &frame_view_clip, &frame_view);
     sceVu0CopyMatrix(&vu1_clip_screen, &proj_vu1_clip_screen);
     sceVu0CopyMatrix(&vu1_proj_view_screen, &proj_vu1_view_screen);
     sceVu0CopyMatrix(&frame_view_flip, &frame_view);
     frame_view_flip.m[1].x *= -1.0f;
     frame_view_flip.m[1].y *= -1.0f;
     frame_view_flip.m[1].z *= -1.0f;
-    sceVu0MulMatrix(&vu1_world_screen, &proj_vu1_view_screen, &frame_view_flip);
+    sceVu0MulMatrix(&frame_mtx.vu1_world_screen, &proj_vu1_view_screen, &frame_view_flip);
     sceVu0MulMatrix(&vu1_world_clip, &proj_vu1_view_clip, &frame_view_flip);
     vu1_depth_params[3] = 0.0f;
     vu1_depth_params[0] = 15000.0f;
@@ -320,7 +323,7 @@ static void Frame_RenderGame(void) {
     TexAnim_DrawAll();
     LightTex_BeginFrame();
     GsPkt_SetLayerRange(0, 0);
-    GsPkt_UploadMatrices(&vu1_world_screen);
+    GsPkt_UploadMatrices(&frame_mtx.vu1_world_screen);
     GsPkt_BeginAD();
     GsPkt_SetReg(0x49, 0);
     GsPkt_SetReg(0x4C, 0x5015E);
@@ -334,7 +337,7 @@ static void Frame_RenderGame(void) {
     GsPkt_CloseChain();
     GsPkt_EndLayer();
     GsPkt_SetLayerRange(3, 0);
-    GsPkt_UploadMatrices(frame_world_screen);
+    GsPkt_UploadMatrices(frame_mtx.world_screen);
     GsPkt_BeginFrame();
     memset(&rect, 0, sizeof(rect));
     zero = 0;
@@ -494,7 +497,7 @@ static void Frame_UpdateGame(f32 dt) {
             break;
         }
 
-        sceVu0MulMatrix(&camera_screen_matrix, &frame_view_screen, &camera);
+        sceVu0MulMatrix(&camera_screen_matrix, &frame_mtx.view_screen, &camera);
         sceVu0MulMatrix(&camera_clip_matrix, &frame_view_clip, &camera);
         start = Timer_GetTicks();
         ItemObj_UpdateAll(dt);
@@ -697,7 +700,7 @@ static void Loading_Loop(s32 area_id) {
             break;
         }
 
-        sceVu0MulMatrix(&camera_screen_matrix, &frame_view_screen, &camera);
+        sceVu0MulMatrix(&camera_screen_matrix, &frame_mtx.view_screen, &camera);
         sceVu0MulMatrix(&camera_clip_matrix, &frame_view_clip, &camera);
         Menu_Update();
         Pool_PlanCompact(&game_pool, -1);
@@ -842,7 +845,7 @@ static void Frame_RenderLoading(void) {
     Gfx_BeginFramePacket();
     Tex_BeginFrame();
     GsPkt_SetLayerRange(0, 0);
-    GsPkt_UploadMatrices(&vu1_world_screen);
+    GsPkt_UploadMatrices(&frame_mtx.vu1_world_screen);
     GsPkt_BeginAD();
     GsPkt_SetReg(0x49, 0);
     GsPkt_SetReg(0x4C, 0x5015E);
@@ -856,7 +859,7 @@ static void Frame_RenderLoading(void) {
     GsPkt_CloseChain();
     GsPkt_EndLayer();
     GsPkt_SetLayerRange(3, 0);
-    GsPkt_UploadMatrices(frame_world_screen);
+    GsPkt_UploadMatrices(frame_mtx.world_screen);
     GsPkt_BeginFrame();
     memset(&rect, 0, sizeof(rect));
     zero = 0;
@@ -946,7 +949,7 @@ static s32 Game_MenuLoop(s32 menu) {
             break;
         }
 
-        sceVu0MulMatrix(&camera_screen_matrix, &frame_view_screen, &camera);
+        sceVu0MulMatrix(&camera_screen_matrix, &frame_mtx.view_screen, &camera);
         sceVu0MulMatrix(&camera_clip_matrix, &frame_view_clip, &camera);
         Menu_Update();
         Pool_PlanCompact(&game_pool, -1);

@@ -108,11 +108,9 @@ void Save_InitNewGamePlus(void) {
     pd->summary.location = AREA_START;
 }
 
-#define FCC(s) ((s)[0] | ((s)[1] << 8) | ((s)[2] << 16) | ((s)[3] << 24))
-
 static inline void SaveChunk_Init(
         SaveChunk *chunk, const s8 *tag, u32 size, u32 copy_size, u32 data_size) {
-    chunk->tag = FCC(tag);
+    chunk->tag = CHUNK_TAG(tag);
     chunk->size = size;
     chunk->unk_8 = 0x43;
     chunk->unk_8_8 = 0;
@@ -183,12 +181,17 @@ void Save_BuildGame(SaveData *save) {
     Inventory_AddItem(ITEM_M1911_3B7, 1);
     Inventory_AddItem(ITEM_SW_NO2, 1);
     Inventory_AddItem(ITEM_FLINTLOCK, 1);
-    SaveChunk_Init(&save->player_chunk, save_tag_player, 0x10C0, 0x10B0, 0x10A0);
-    SaveChunk_Init(&save->map_chunk, save_tag_map, 0x49E0, 0x49D0, 0x49C0);
-    SaveChunk_Init(&save->enemy_chunk, save_tag_enemy, 0xA0, 0x90, 0x80);
-    SaveChunk_Init(&save->item_chunk, save_tag_item, 0xA0, 0x90, 0x80);
-    SaveChunk_Init(&save->stock_chunk, save_tag_stock, 0x2020, 0x2010, 0x2000);
-    SaveChunk_Init(&save->end_chunk, save_tag_end, 0x20, 0x10, 0);
+    SaveChunk_Init(&save->player_chunk, save_tag_player, sizeof(save->player) + 0x20,
+            sizeof(save->player) + 0x10, sizeof(save->player));
+    SaveChunk_Init(&save->map_chunk, save_tag_map, sizeof(save->map) + 0x20,
+            sizeof(save->map) + 0x10, sizeof(save->map));
+    SaveChunk_Init(&save->enemy_chunk, save_tag_enemy, sizeof(save->bestiary) + 0x20,
+            sizeof(save->bestiary) + 0x10, sizeof(save->bestiary));
+    SaveChunk_Init(&save->item_chunk, save_tag_item, sizeof(save->item_bits) + 0x20,
+            sizeof(save->item_bits) + 0x10, sizeof(save->item_bits));
+    SaveChunk_Init(&save->stock_chunk, save_tag_stock, sizeof(save->stock) + 0x20,
+            sizeof(save->stock) + 0x10, sizeof(save->stock));
+    SaveChunk_Init(&save->end_chunk, save_tag_end, sizeof(SaveChunk), 0x10, 0);
 }
 
 void Save_BuildOptions(SaveOptions *opts) {
@@ -203,9 +206,11 @@ void Save_BuildOptions(SaveOptions *opts) {
     opts->options.control_type = 0;
     opts->options.move_effect = 1;
     opts->options.unk_9 = 1;
-    SaveChunk_Init(&opts->options_chunk, save_tag_options, 0x30, 0x20, 0x10);
-    SaveChunk_Init(&opts->system_chunk, save_tag_system, 0xA0, 0x90, 0x80);
-    SaveChunk_Init(&opts->end_chunk, save_tag_end, 0x20, 0x10, 0);
+    SaveChunk_Init(&opts->options_chunk, save_tag_options, sizeof(opts->options) + 0x20,
+            sizeof(opts->options) + 0x10, sizeof(opts->options));
+    SaveChunk_Init(&opts->system_chunk, save_tag_system, sizeof(opts->slots) + 0x20,
+            sizeof(opts->slots) + 0x10, sizeof(opts->slots));
+    SaveChunk_Init(&opts->end_chunk, save_tag_end, sizeof(SaveChunk), 0x10, 0);
 }
 
 const s8 save_tag_player[0x8] = "PCSa";

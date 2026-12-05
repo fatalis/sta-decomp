@@ -39,7 +39,7 @@ void Iop_LoadModulesFromArc(s32 hash) {
     File_Close(file);
     Arc_LoadFileTo(hash, pack, size);
     switch (pack->magic) {
-    case 0x53585249:
+    case TAG_IRXS:
         count = pack->count;
         entry = (IrxPackEntry *)(pack + 1);
         for (i = 0; i < count; i++) {
@@ -70,6 +70,8 @@ static inline s32 Iop_ImageBaseInline(void) {
     return (sptr)text_start + 0x1000;
 }
 
+/* PORTING: reboots the IOP from the disc image and measures free EE memory for the PS2 memory
+   layout. A host has no IOP: skip it and set mem_free_size to what the game's regions need. */
 void Iop_Reboot(void) {
     s32 size;
     s32 *probe;

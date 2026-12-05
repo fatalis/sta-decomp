@@ -1136,8 +1136,8 @@ void Combat_DispatchAttack(MdlInst *inst, s32 motion, u8 bone, MdlMotionEvent *e
 }
 
 void Actor_UpdateAttachedColliders(Actor *actor) {
-    u8 offset[16];
-    u8 attach_mtx[48];
+    Vec offset;
+    u8 attach_mtx[3 * sizeof(Vec)];
     Vec local;
     Vec world;
     ActorCtl *ctl;
@@ -1160,7 +1160,7 @@ void Actor_UpdateAttachedColliders(Actor *actor) {
 
             Enemy_GetRotationPtr(actor)->y = yaw;
         }
-        Actor_OffsetColliders(actor, (Vec *)offset);
+        Actor_OffsetColliders(actor, &offset);
     }
 
     if (Enemy_IsOnGround(actor) != 0) {

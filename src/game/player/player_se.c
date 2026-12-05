@@ -302,8 +302,8 @@ s8 Player_StepGiveItem(void) {
 }
 
 s32 Player_StartGiveItem(s32 item_id, s32 count, Vec *pos, Vec *rot) {
-    s32 tmp_pos[4];
-    s32 hand_mtx[12];
+    s32 tmp_pos[sizeof(Vec) / sizeof(s32)];
+    s32 hand_mtx[3 * sizeof(Vec) / sizeof(s32)];
 
     if (player_held_item != NULL) {
         ItemObj_Free(player_held_item);
@@ -335,7 +335,7 @@ s32 Player_StartGiveItem(s32 item_id, s32 count, Vec *pos, Vec *rot) {
 }
 
 s32 Player_StepReceiveItem(void) {
-    u8 hand_mtx[0x40];
+    Mtx hand_mtx;
 
     if (player_held_item == NULL) {
         return -1;
@@ -354,8 +354,8 @@ s32 Player_StepReceiveItem(void) {
             player_held_item_frames++;
         }
 
-        Player_GetHandMatrix((Mtx *)hand_mtx, player_held_item, 0, frame_counter);
-        Mtx_Lerp((Mtx *)player_held_item, (Mtx *)player_held_item, (Mtx *)hand_mtx,
+        Player_GetHandMatrix(&hand_mtx, player_held_item, 0, frame_counter);
+        Mtx_Lerp((Mtx *)player_held_item, (Mtx *)player_held_item, &hand_mtx,
                 1.0f - (f32)player_held_item_frames / 15.0f);
         if (input_ports[0].pressed & PAD_CIRCLE) {
             Inventory_Give(player_held_item->item_id);
@@ -365,8 +365,8 @@ s32 Player_StepReceiveItem(void) {
 
         break;
     case 3:
-        Player_GetHandMatrix((Mtx *)hand_mtx, player_held_item, 1, frame_counter);
-        Mtx_Lerp((Mtx *)player_held_item, (Mtx *)player_held_item, (Mtx *)hand_mtx,
+        Player_GetHandMatrix(&hand_mtx, player_held_item, 1, frame_counter);
+        Mtx_Lerp((Mtx *)player_held_item, (Mtx *)player_held_item, &hand_mtx,
                 1.0f - (f32)player_held_item_frames / 15.0f);
         player_held_item_frames++;
         if (player_held_item_frames >= 0xF) {

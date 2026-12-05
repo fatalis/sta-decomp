@@ -468,8 +468,7 @@ s32 Sfx_LoadStam(MemPoolBlock *file, MdlRes ***models, u32 n) {
     count = 0;
     chunk = (StamChunk *)((s8 *)list + list->child_offset);
     for (i = 0; i < list->child_count; i++) {
-        if (chunk->tag ==
-                ("STAM"[0] | (("STAM")[1] << 8) | (("STAM")[2] << 16) | (("STAM")[3] << 24))) {
+        if (chunk->tag == CHUNK_TAG("STAM")) {
             model = Mdl_LoadChunk(&sfx_mdl_pool, file, chunk);
             (*model)->ref_count++;
             *models++ = model;

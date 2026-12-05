@@ -49,7 +49,8 @@ static void Map_OnAreaLoaded(MapObjArea *area, MapObjArea **handle) {
             area, (sptr)(*area->res)->file->addr, (sptr)(*area->res)->file->addr);
     Sfx_LoadStam((*area->res)->file, area->sfx_list, 0x20);
     size = (area->part_count * sizeof(MapPartState) + area->spawn_count * sizeof(MapSpawnState) +
-                   area->ite_count * sizeof(MapItemState) + 15) & ~15;
+                   area->ite_count * sizeof(MapItemState) + 15) &
+           ~15;
     size = (size + area->entry_count * sizeof(MapObjState) + 15) & ~15;
     size += area->ltd_count * sizeof(MdlLights);
     size += area->animation_count * sizeof(MapObjAnimationMap) +
@@ -143,8 +144,8 @@ static void Map_OnAreaLoaded(MapObjArea *area, MapObjArea **handle) {
     }
 
     if (area->scr_offset) {
-        area->script = Pool_Alloc(map_area_pool, 0x963C);
-        Script_InitContext(area->script, area->file, area->scr_offset, 0x3F);
+        area->script = Pool_Alloc(map_area_pool, SCRIPT_MGR_SIZE(SCRIPT_SLOTS_MAP));
+        Script_InitContext(area->script, area->file, area->scr_offset, SCRIPT_SLOTS_MAP);
         Script_SendEvent(*area->script, 0x7FFF, 0);
     }
 

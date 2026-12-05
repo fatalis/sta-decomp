@@ -17,10 +17,10 @@ void Save_ParseOptions(SaveChunk *chunk) {
         }
 
         switch (chunk->tag) {
-        case 0x6154504F:
+        case TAG_OPTA:
             memcpy(&option_data->options, data, *size);
             break;
-        case 0x61535953:
+        case TAG_SYSA:
             memcpy(option_data->slots, data, *size);
             break;
         }
@@ -29,11 +29,9 @@ void Save_ParseOptions(SaveChunk *chunk) {
     }
 }
 
-#define FCC(s) ((s)[0] | ((s)[1] << 8) | ((s)[2] << 16) | ((s)[3] << 24))
-
 static inline void SaveChunk_Init(
         SaveChunk *chunk, const s8 *tag, u32 size, u32 copy_size, u32 data_size) {
-    chunk->tag = FCC(tag);
+    chunk->tag = CHUNK_TAG(tag);
     chunk->size = size;
     chunk->unk_8 = 0x43;
     chunk->unk_8_8 = 0;
@@ -48,11 +46,13 @@ static inline void SaveChunk_Init(
 void Save_WriteOptions(void) {
     SaveOptions *opts = option_data;
 
-    SaveChunk_Init(&opts->options_chunk, save_tag_options, 0x30, 0x20, 0x10);
+    SaveChunk_Init(&opts->options_chunk, save_tag_options, sizeof(opts->options) + 0x20,
+            sizeof(opts->options) + 0x10, sizeof(opts->options));
     opts = option_data;
-    SaveChunk_Init(&opts->system_chunk, save_tag_system, 0xA0, 0x90, 0x80);
+    SaveChunk_Init(&opts->system_chunk, save_tag_system, sizeof(opts->slots) + 0x20,
+            sizeof(opts->slots) + 0x10, sizeof(opts->slots));
     opts = option_data;
-    SaveChunk_Init(&opts->end_chunk, save_tag_end, 0x20, 0x10, 0);
+    SaveChunk_Init(&opts->end_chunk, save_tag_end, sizeof(SaveChunk), 0x10, 0);
 }
 
 void Save_ApplyLoaded(void) {
@@ -92,19 +92,19 @@ void Save_ParseGameImage(SaveChunk *chunk) {
         }
 
         switch (chunk->tag) {
-        case 0x61534350:
+        case TAG_PCSA:
             memcpy(&save_data->player, data, *size);
             break;
-        case 0x6150414D:
+        case TAG_MAPA:
             memcpy(&save_data->map, data, *size);
             break;
-        case 0x61454E45:
+        case TAG_ENEA:
             memcpy(save_data->bestiary, data, *size);
             break;
-        case 0x614D5449:
+        case TAG_ITMA:
             memcpy(save_data->item_bits, data, *size);
             break;
-        case 0x61484353:
+        case TAG_SCHA:
             memcpy(save_data->stock, data, *size);
             break;
         }
@@ -124,17 +124,22 @@ void Save_StoreGame(void) {
     pd->summary.time_s = pd->play_time.second;
     memcpy(&save_data->player, pd, sizeof(PlayerData));
     save = save_data;
-    SaveChunk_Init(&save->player_chunk, save_tag_player, 0x10C0, 0x10B0, 0x10A0);
+    SaveChunk_Init(&save->player_chunk, save_tag_player, sizeof(save->player) + 0x20,
+            sizeof(save->player) + 0x10, sizeof(save->player));
     save = save_data;
-    SaveChunk_Init(&save->map_chunk, save_tag_map, 0x49E0, 0x49D0, 0x49C0);
+    SaveChunk_Init(&save->map_chunk, save_tag_map, sizeof(save->map) + 0x20,
+            sizeof(save->map) + 0x10, sizeof(save->map));
     save = save_data;
-    SaveChunk_Init(&save->enemy_chunk, save_tag_enemy, 0xA0, 0x90, 0x80);
+    SaveChunk_Init(&save->enemy_chunk, save_tag_enemy, sizeof(save->bestiary) + 0x20,
+            sizeof(save->bestiary) + 0x10, sizeof(save->bestiary));
     save = save_data;
-    SaveChunk_Init(&save->item_chunk, save_tag_item, 0xA0, 0x90, 0x80);
+    SaveChunk_Init(&save->item_chunk, save_tag_item, sizeof(save->item_bits) + 0x20,
+            sizeof(save->item_bits) + 0x10, sizeof(save->item_bits));
     save = save_data;
-    SaveChunk_Init(&save->stock_chunk, save_tag_stock, 0x2020, 0x2010, 0x2000);
+    SaveChunk_Init(&save->stock_chunk, save_tag_stock, sizeof(save->stock) + 0x20,
+            sizeof(save->stock) + 0x10, sizeof(save->stock));
     save = save_data;
-    SaveChunk_Init(&save->end_chunk, save_tag_end, 0x20, 0x10, 0);
+    SaveChunk_Init(&save->end_chunk, save_tag_end, sizeof(SaveChunk), 0x10, 0);
 }
 
 SaveData *Save_GetData(void) {

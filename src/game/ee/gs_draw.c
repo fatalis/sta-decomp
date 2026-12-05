@@ -105,6 +105,8 @@ enum {
     PSMT4HL = 0x24
 };
 
+/* PORTING: busy-waits on the GIF DMA channel (D2_CHCR) and GIF_STAT. A host must not spin on these
+   registers. */
 static inline void Gs_WaitGifDma(void) {
     do {
         while (*D2_CHCR & 0x100) {

@@ -3,6 +3,10 @@
 # that file). Adapted from the ico decompilation (MIT); finds the host's
 # 32-bit libc on Debian- and Fedora-style layouts.
 set -eu
+# The period tools run through the host libc, and ee-as expands a switch-table
+# load (`lw $3,sym($2)`) into different code under a UTF-8 locale: `LANG=C.UTF-8`
+# emits a literal load, the ROM then does not match retail. Pin C.
+export LC_ALL=C LANG=C
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 SO="${ROOT}/build/period_obstack.so"
 case "${SO}" in *" "*) echo "period_env.sh: LD_PRELOAD cannot take a path with spaces: ${SO}" >&2; exit 1 ;; esac

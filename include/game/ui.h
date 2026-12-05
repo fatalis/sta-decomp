@@ -17,7 +17,7 @@ extern TextGlyph text_glyphs[0x400];
 MenuLayout *MenuLayout_Get(s32 i);
 UiSpriteGroup *MenuLayout_GetGroups(s32 i);
 void Ui_DrawElem(UiElem *elem, UiSpriteGroup *group);
-void Ui_DrawList(UiElem *elem, UiSpriteGroup *group, UiDrawProc *fn, s32 arg);
+void Ui_DrawList(UiElem *elem, UiSpriteGroup *group, UiDrawProc *fn, sptr arg);
 
 /* A character entry of the databook (DbChar_Find): its id, its HP and the two arrays
    DbChar_CalcStatBars copies into the stat ring's bars. */

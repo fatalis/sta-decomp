@@ -2,6 +2,10 @@
 #include "sdk/eekernel.h"
 #include "game/core.h"
 
+/* memcpy on the PS2, as retail calls it for these overlapping shifts (forward copies); memmove
+   elsewhere, where memcpy on overlapping ranges is undefined. */
+#define POOL_SHIFT(dst, src, n) (PLATFORM_PS2 ? memcpy(dst, src, n) : memmove(dst, src, n))
+
 static inline void Pool_ArrayRemoveInline(sptr list_addr, u8 *elem) {
     MemPoolBlock *list = (MemPoolBlock *)list_addr;
     s32 bytes;
@@ -22,10 +26,10 @@ static inline void Pool_ArrayRemoveInline(sptr list_addr, u8 *elem) {
                 FlushCache(0);
                 Dma_SprCopy(list->addr + off, list->addr + off + esz, bytes / 16);
             } else {
-                memcpy(base + off, base + off + esz, bytes);
+                POOL_SHIFT(base + off, base + off + esz, bytes);
             }
         } else {
-            memcpy(base + off, base + off + esz, after * esz);
+            POOL_SHIFT(base + off, base + off + esz, after * esz);
         }
     }
 
@@ -88,6 +92,10 @@ static void Pool_ListInsertAfter(MemPoolBlock *list, MemPoolBlock *after, MemPoo
 
 skip:
         moved = list->list.count - off / (s32)esz;
+        /* The tail moves up one element, so the ranges overlap once two or more move. The EE's
+           memcpy copies forward and would repeat the first moved element over the rest, and
+           Dma_SprCopy goes wrong past its first 0x3000-byte chunk: a retail bug if this path ever
+           moves two or more. */
         if (moved != 0) {
             base = list->addr;
             if (!(((sptr)base | esz) & 0xF)) {
@@ -96,10 +104,10 @@ skip:
                     FlushCache(0);
                     Dma_SprCopy(list->addr + off + esz, list->addr + off, size / 16);
                 } else {
-                    memcpy(base + off + esz, base + off, size);
+                    POOL_SHIFT(base + off + esz, base + off, size);
                 }
             } else {
-                memcpy(base + off + esz, base + off, moved * esz);
+                POOL_SHIFT(base + off + esz, base + off, moved * esz);
             }
         }
 

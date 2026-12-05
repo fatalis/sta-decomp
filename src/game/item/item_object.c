@@ -973,8 +973,7 @@ static inline void ItemObj_FindCaps(Obj3D *o) {
 
     if (o->item_id != -1 && o->state.f.loaded) {
         o->caps = 0;
-        chunk = Stam_FindChunk((StamChunk *)(*((sptr **)***(sptr ****)o->mdl)[4]),
-                (s32)("CAPS"[0] | ("CAPS"[1] << 8) | ("CAPS"[2] << 16) | ("CAPS"[3] << 24)));
+        chunk = Stam_FindChunk((StamChunk *)(*(*o->mdl)->res)->file->addr, (s32)CHUNK_TAG("CAPS"));
         if (chunk != NULL) {
             o->caps = (s8 *)Stam_GetChunkData(chunk);
         }
