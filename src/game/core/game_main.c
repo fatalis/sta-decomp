@@ -412,7 +412,7 @@ static void Frame_RenderGame(void) {
     GsPkt_SetReg(0x41, 0x27F0000 | (s64)0x1BF0000 << 32);
     GsPkt_SetReg(0x49, 0);
     GsPkt_Flush();
-    if (!game_settings.unk_42_3) {
+    if (!game_settings.no_menus) {
         Menu_DrawWrap();
     }
 
@@ -532,7 +532,7 @@ static void Frame_UpdateGame(f32 dt) {
         Vibe_Enable(1);
     }
 
-    if (!game_settings.unk_42_3) {
+    if (!game_settings.no_menus) {
         Menu_Update();
     }
 }
@@ -985,15 +985,15 @@ static void Game_Boot(void) {
     game_settings.no_overlay = 0;
     game_settings.debug_lines = 0;
     game_settings.unk_41_2 = 0;
-    game_settings.unk_42_3 = 0;
+    game_settings.no_menus = 0;
     game_settings.no_frustum_cull = 0;
     game_settings.unk_42_1 = 0;
     game_settings.unk_43_2 = 1;
-    game_settings.unk_43_3 = 1;
+    game_settings.enemy_visibility = 1;
     game_settings.death_enabled = 1;
     game_settings.no_overweight = 0;
     game_settings.unk_44_1 = 0;
-    game_settings.unk_44_2 = 0;
+    game_settings.draw_crosshair = 0;
     game_settings.splatter_enabled = 1;
     Gfx_UploadVu1Program((sptr)mem_regions.base[2], mem_regions.size[2]);
     Res_Init();

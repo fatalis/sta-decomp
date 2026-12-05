@@ -649,8 +649,8 @@ void Item_LoadTables(MemPool *pool) {
                 break;
             case ITEM_CATEGORY_ARMOUR:
                 def->weight = rec->weight;
-                def->price = rec->unk_08;
-                def->sell_price = rec->unk_3D;
+                def->price = rec->price;
+                def->sell_price = rec->sell_price;
                 def->effect_id[0] = rec->effect_id[0];
                 def->effect_id[1] = rec->effect_id[1];
                 def->effect_value[0] = rec->effect_value[0];
@@ -670,7 +670,7 @@ void Item_LoadTables(MemPool *pool) {
                 def->armour.stat_bonus[6] = rec->stats[6];
                 def->armour.stat_bonus[7] = rec->stats[7];
                 def->max_durability = rec->max_durability;
-                def->repair_cost = rec->unk_0C;
+                def->repair_cost = rec->repair_cost;
                 def->wear_divisor = rec->wear_divisor;
                 def->magazine_size = rec->magazine_size;
                 def->armour_ex.spell_inflict[0] = rec->spell_inflict[0];
@@ -695,8 +695,8 @@ void Item_LoadTables(MemPool *pool) {
                 break;
             case ITEM_CATEGORY_WEAPON:
                 def->weight = rec->weight;
-                def->price = rec->unk_08;
-                def->sell_price = rec->unk_3D;
+                def->price = rec->price;
+                def->sell_price = rec->sell_price;
                 def->effect_id[0] = rec->effect_id[0];
                 def->effect_id[1] = rec->effect_id[1];
                 def->effect_value[0] = rec->effect_value[0];
@@ -716,7 +716,7 @@ void Item_LoadTables(MemPool *pool) {
                 def->weapon.attack[4] = rec->stats[6];
                 def->weapon.attack[5] = rec->stats[7];
                 def->max_durability = rec->max_durability;
-                def->repair_cost = rec->unk_0C;
+                def->repair_cost = rec->repair_cost;
                 def->wear_divisor = rec->wear_divisor;
                 def->magazine_size = rec->magazine_size;
                 break;

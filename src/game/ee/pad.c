@@ -64,7 +64,7 @@ s32 Pad_Init(s32 mode) {
         pad->mode = -1;
         pad->req_mode = -1;
         pad->lock = 0;
-        pad->unk_182 = 0;
+        pad->small_rumble_enabled = 0;
         pad++;
     }
 
@@ -427,7 +427,7 @@ void Pad_SetRumble(s32 port, s32 slot, u32 level_in) {
     u8 level = (u8)level_in;
     PadPort *pad = &pad_state.ports[port * 4 + slot];
 
-    if (!pad->unk_182) {
+    if (!pad->small_rumble_enabled) {
         if (level) {
             pad->act[0] = 1;
         } else {
@@ -441,13 +441,13 @@ void Pad_SetRumble(s32 port, s32 slot, u32 level_in) {
 void Pad_SetRumbleSmall(s32 port, s32 slot, u16 level) {
     PadPort *pad = &pad_state.ports[port * 4 + slot];
 
-    if (pad->unk_182) {
+    if (pad->small_rumble_enabled) {
         pad->act[0] = level;
     }
 }
 
 void Pad_SetEnabled(s32 port, s32 slot, u8 on) {
-    pad_state.ports[port * 4 + slot].unk_182 = on;
+    pad_state.ports[port * 4 + slot].small_rumble_enabled = on;
 }
 
 void Pad_RequestDigital(s32 port, s32 slot, s8 lock) {

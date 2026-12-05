@@ -94,7 +94,7 @@ typedef struct PadPort {
     u8 req_mode;
     u8 lock;
     u8 act_aligned;
-    u8 unk_182;
+    u8 small_rumble_enabled; /* 1: act[0] is Pad_SetRumbleSmall's level; 0: Pad_SetRumble's on/off */
     u8 pad_183[0x3D];
 } PadPort;
 

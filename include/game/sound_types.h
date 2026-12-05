@@ -103,8 +103,8 @@ typedef struct {
     u32 spu_addr;
     u32 iop_size;
     s32 spu_size;
-    s16 unk_14;
-    s16 unk_16;
+    s16 channel;
+    s16 dma_index; /* se_bank_dma.iop_buf's buffer for the transfer (Se_TransferBank) */
     u8 pad_18[8];
 } SeBank;
 
@@ -320,15 +320,15 @@ typedef struct {
 } SeDriverStatus;
 
 /* A music port (bgm_ports[4]): SndDrv_SetPortParam sets iop_addr / iop_size, Bgm_SetTrackParam
- * the rest; unk_08 is the offset Bgm_DmaChunk copies the port's data from. */
+ * the rest; data_addr is the address Bgm_DmaChunk copies the port's data from. */
 typedef struct {
     s32 iop_addr;
     s32 iop_size;
-    s32 unk_08;
-    s32 unk_0C;
-    s32 unk_10;
-    u16 unk_14;
-    u16 unk_16;
+    s32 data_addr;
+    s32 track_param;
+    s32 track_size;
+    u16 vol_r;
+    u16 vol_l;
     u8 unk_18;
     u8 pad_19[7];
 } BgmPort;

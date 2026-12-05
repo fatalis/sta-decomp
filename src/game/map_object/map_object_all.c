@@ -75,7 +75,8 @@ void MapObj_UpdateAll(MapObjArea *area, f32 dt) {
             if (auto_entry->flags.b6 == 2) {
                 frame = Mdl_GetFrameData(auto_state->model);
                 Player_GetFootPos(&player_pos);
-                if (Vec_DistB(&player_pos, &frame->bones[1].m.m[3]) <= (f32)auto_entry->unk_2A) {
+                if (Vec_DistB(&player_pos, &frame->bones[1].m.m[3]) <=
+                        (f32)auto_entry->trigger_distance) {
                     MapObj_SetAnimFrame(area, i, 0xB, 0, 0.0f, 1.0f);
                     auto_state->b22 = 1;
                     MapState_SetField(area->id, i, 1);
@@ -105,7 +106,8 @@ void MapObj_UpdateAll(MapObjArea *area, f32 dt) {
             break;
         }
 
-        if ((entry->unk_25.f.b0 || (!entry->unk_25.f.b0 && state->visible && state->drawn)) &&
+        if ((entry->anim_flags.f.b0 ||
+                    (!entry->anim_flags.f.b0 && state->visible && state->drawn)) &&
                 (*res)->motion_count != 0 && state->anim_playing) {
             length = Mdl_GetMotionLength(*res, model->motion);
             model->prev_frame = model->frame;
@@ -165,10 +167,10 @@ void MapObj_UpdateAll(MapObjArea *area, f32 dt) {
 
         frame = Mdl_GetFrameData(handle);
         if (!state->finished && state->visible && !state->status && node->flags.f.b6) {
-            sceVu0CopyVector(&state->unk_70, &node->unk_20);
+            sceVu0CopyVector(&state->unk_70, &node->collision_sphere);
             state->unk_70.w = 1.0f;
             sceVu0ApplyMatrix(&state->unk_70, &frame->bones[1].m, &state->unk_70);
-            state->unk_70.w = node->unk_20.w * state->max_scale;
+            state->unk_70.w = node->collision_sphere.w * state->max_scale;
         }
 
         if (!area->flags.f.b4 && entry->flags.b4 && (effect_id = node->effect_id) != 0) {
@@ -365,7 +367,7 @@ void MapObj_Create(MdlPool *pool, MapObjArea *area, s32 objects) {
         state = &area->states[i];
         node = &area->nodes[entry->node_index];
         node_idx = entry->node_index;
-        state->unk_48 = Frame_IncCounter();
+        state->create_stamp = Frame_IncCounter();
         state->unk_4C = node->threshold;
         state->b6 = node->flags.f.b1;
         state->b7 = node->flags.f.b2;

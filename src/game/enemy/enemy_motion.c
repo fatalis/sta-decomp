@@ -29,10 +29,11 @@ void Enemy_PlayMotion(
 
     if (motion_id >= 1000 && part != 0xFF) {
         part_rec = Enemy_GetPart(actor, part);
-        part_rec->unk_150 = 1.0f;
+        part_rec->motion_weight = 1.0f;
         part_rec->id = actor->motions[motion_id - 1000].motion;
-        part_rec->unk_148 = scale * (u2f(actor->motions[motion_id - 1000].unk_1) * FIX7_SCALE);
-        part_rec->unk_144 = 0;
+        part_rec->motion_speed =
+                scale * (u2f(actor->motions[motion_id - 1000].speed_scale) * FIX7_SCALE);
+        part_rec->motion_frame = 0;
 
         return;
     }
@@ -40,8 +41,8 @@ void Enemy_PlayMotion(
     idx = (u16)motion_id;
     ctl = &actor->body->ctl;
     entry = &ctl->motions[idx];
-    blend = 0.033333335f * (f32)(blend_adjust + entry->unk_2.unk_0);
-    blend_b = 0.033333335f * (f32)(blend_adjust_b + entry->unk_2.unk_5);
+    blend = 0.033333335f * (f32)(blend_adjust + entry->blend_adjust.blend_in);
+    blend_b = 0.033333335f * (f32)(blend_adjust_b + entry->blend_adjust.blend_out);
     if (flags & 2) {
         blend = 0.0f;
         ctl->inst->blend_out = 0;
@@ -55,7 +56,7 @@ void Enemy_PlayMotion(
     }
 
     Mdl_StartMotion(ctl->inst, ctl->motions[idx].motion,
-            scale * (u2f(ctl->motions[idx].unk_1) * FIX7_SCALE), blend, blend_b);
+            scale * (u2f(ctl->motions[idx].speed_scale) * FIX7_SCALE), blend, blend_b);
     sceVu0CopyVector(&ctl->body->prev_root_pos, &vec_zero);
 }
 
@@ -65,8 +66,8 @@ static void Enemy_SetMotion(void *ptr, s16 motion, s8 blend_adjust, s8 blend_adj
     Actor *actor = ptr;
 
     actor->enemy.next_motion = motion;
-    actor->enemy.unk_124 = blend_adjust;
-    actor->enemy.unk_125 = blend_adjust_b;
+    actor->enemy.next_blend_adjust = blend_adjust;
+    actor->enemy.next_blend_adjust_b = blend_adjust_b;
     actor->enemy.next_motion_flags = flags;
     if ((motion >= 8 && motion < 12) || (motion >= 16 && motion < 19) ||
             (motion >= 40 && motion < 44) || (motion >= 48 && motion < 51)) {
@@ -274,8 +275,8 @@ void Enemy_UpdateMotion(Actor *actor, f32 dt) {
                 actor->enemy.next_motion_flags = 2;
             }
 
-            Enemy_PlayMotion(actor, 0xFF, actor->enemy.next_motion, actor->enemy.unk_124,
-                    actor->enemy.unk_125, actor->enemy.next_motion_flags);
+            Enemy_PlayMotion(actor, 0xFF, actor->enemy.next_motion, actor->enemy.next_blend_adjust,
+                    actor->enemy.next_blend_adjust_b, actor->enemy.next_motion_flags);
             actor->enemy.motion = actor->enemy.next_motion;
             actor->enemy.next_motion = -1;
         }
@@ -338,15 +339,15 @@ void Enemy_UpdateMotion(Actor *actor, f32 dt) {
 
     for (idx = 0; idx < actor->part_count; idx++) {
         part = Enemy_GetPart(actor, idx);
-        if (part->unk_150 != 0.0f) {
+        if (part->motion_weight != 0.0f) {
             length = Mdl_GetMotionLength(*actor->body->ctl.model, part->id);
-            frame = part->unk_144;
-            frame += dt * part->unk_148;
+            frame = part->motion_frame;
+            frame += dt * part->motion_speed;
             if (!(frame <= length)) {
                 frame -= length;
             }
 
-            part->unk_144 = frame;
+            part->motion_frame = frame;
         }
     }
 }

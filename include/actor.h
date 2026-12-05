@@ -19,16 +19,16 @@ struct Obj3D;
 struct PlayerData;
 
 typedef struct {
-    u16 unk_0 : 5;
-    u16 unk_5 : 5;
+    u16 blend_in : 5;
+    u16 blend_out : 5;
     u16 unk_A : 6;
 } ActorMotionBits;
 
 /* One entry of an actor's motion table (Actor.motions). */
 typedef struct {
     u8 motion; /* passed to Mdl_GetMotionLength, compared with MdlInst.motion */
-    u8 unk_1;
-    ActorMotionBits unk_2;
+    u8 speed_scale;
+    ActorMotionBits blend_adjust;
 } ActorMotion;
 
 /* Motion/collision state inside ActorBody. The player's goes on from 0x360. */
@@ -58,7 +58,7 @@ typedef struct ActorCtl {
     u8 pad_290[0xD4];
     s32 unk_364;
     u8 pad_368[0x8];
-    f32 unk_370;
+    f32 eye_offset; /* Camera_Update puts the eye this far below pos along its up axis */
     f32 cast_delay;
     struct FxInstance *spell_sfx;
     f32 look_at_speed;
@@ -179,8 +179,8 @@ typedef struct ActorBody {
     MapObjEntry *floor_entry; /* or the placed object */
     MapObjState *floor_state; /* and its state (Actor_ProcessHitEvents) */
     Mtx floor_matrix; /* the floor object's bone matrix last frame (Enemy_GetAttachMatrix) */
-    s32 unk_110;
-    s32 unk_114;
+    s32 prev_floor_stamp; /* floor_state->create_stamp last frame, 0 for none */
+    s32 floor_stamp; /* floor_state->create_stamp, 0 for none (Enemy_GetAttachMatrix) */
     u8 pad_118[0x8];
     u16 dead : 1; /* Enemy_Kill sets it, Enemy_IsDead reads it */
     u16 look_blend_rising : 1;
@@ -210,14 +210,14 @@ typedef struct ActorPart {
     Vec detach_scale;
     Vec detach_velocity;
     Mtx detach_rot;
-    Vec unk_120;
+    Vec detach_offset;
     Vec detach_spin;
     s16 id;
     u8 unk_142[0x2];
-    f32 unk_144;
-    f32 unk_148;
+    f32 motion_frame; /* the detached part's animation frame */
+    f32 motion_speed; /* frames per second added to motion_frame */
     u8 unk_14C[0x4];
-    f32 unk_150;
+    f32 motion_weight; /* 1 draws motion_frame, 0 blends it with the part's own motion */
     u8 pad_154[0x8];
     u16 value; /* starts as the def's value */
     u8 unk_15E[0x2];
@@ -275,13 +275,13 @@ typedef struct ActorSenses {
 
 /* How the actor moves (Enemy_GetMoveParams). */
 typedef struct ActorMoveParams {
-    f32 unk_0; /* Enemy_CalcAlpha */
+    f32 base_visibility; /* Enemy_CalcAlpha's visibility factor with nothing revealed */
     f32 fade_time; /* seconds to fade out (Enemy_UpdateFade); 0 vanishes at once */
-    f32 unk_8; /* Enemy_GetRevealTime */
+    f32 reveal_time; /* Enemy_GetRevealTime */
     u8 unk_C[4];
     f32 turn_rate; /* degrees (Enemy_GetTurnRateRad) */
     u8 unk_14[4];
-    f32 unk_18; /* added to the attachment height (actor_attachments.c) */
+    f32 ground_height_offset; /* added to the base ground Y (Actor_UpdatePhysics) */
     u8 unk_1C_0 : 2;
     u8 unk_1C_2 : 2;
     u8 unk_1C_4 : 1;
@@ -352,7 +352,7 @@ typedef struct {
     u16 unk_26;
     u8 unk_28[2];
     u8 bone;
-    u8 unk_2B;
+    u8 bone_count; /* bones from bone that the part's motion moves */
     u32 kind : 3; /* ActorPartKind */
     u32 material : 3;
     u32 unk_2C_6 : 2;
@@ -367,7 +367,7 @@ typedef struct {
     ActorStats stats;
     MdlDrawMode draw_mode;
     u8 unk_64[0x3C];
-    Vec unk_A0;
+    Vec collider_end; /* the collider's far end in bone space; .w nonzero marks a collider */
 } ActorPartDef;
 
 typedef void (*ActorProc)(struct Actor *, f32);
@@ -478,12 +478,12 @@ typedef struct EnemyState {
     s16 hp_change;
     f32 home_extent;
     u8 waypoint;
-    u8 unk_111;
+    u8 targeting_state; /* EnemyScr_GetTargeting's state (SCRIPT_EVENT_ENEMY_TARGETING arg 5) */
     u8 pad_112[0xE];
     s16 motion;
     s16 next_motion;
-    s8 unk_124;
-    s8 unk_125;
+    s8 next_blend_adjust; /* next_motion's first blend adjustment (Enemy_SetMotion) */
+    s8 next_blend_adjust_b; /* next_motion's second blend adjustment */
     u8 next_motion_flags;
     u8 pad_127[0x9];
     Vec head_pos;

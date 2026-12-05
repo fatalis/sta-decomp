@@ -171,7 +171,7 @@ typedef struct {
     s32 unk_2C;
     f32 shift_depth; /* the depth ScreenFx_ProjectPoint projects */
     u8 pad_34[0x64];
-    s16 unk_98;
+    s16 shift_holdoff; /* one-shot shift suppression counter (ScreenFx_DrawAll counts it down) */
     u8 pad_9A[6];
     Vec fade_color;
     ScreenFxBlur blur[2];

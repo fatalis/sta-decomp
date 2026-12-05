@@ -1078,9 +1078,9 @@ Obj3D *ItemObj_AllocSlot(s16 id, u8 side) {
         }
     }
 
-    for (priority = 0; priority < defs[id].unk_08; priority++) {
+    for (priority = 0; priority < defs[id].spawn_priority; priority++) {
         for (i = 0; i < 16; i++) {
-            if (defs[item_spawn_lists.list[side][i]->item_id].unk_08 <= priority) {
+            if (defs[item_spawn_lists.list[side][i]->item_id].spawn_priority <= priority) {
                 ItemObj_Free(item_spawn_lists.list[side][i]);
                 for (j = 0; j < 16; j++) {
                     if (item_objs_dropped[side][j].item_id == -1) {

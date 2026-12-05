@@ -639,7 +639,7 @@ void ScreenFx_SetFilterTarget(Vec *color, f32 duration) {
 }
 
 void ScreenFx_SetFadeColor(Vec *color) {
-    screen_effects.unk_98 = 2;
+    screen_effects.shift_holdoff = 2;
     sceVu0CopyVector(&screen_effects.fade_color, color);
 }
 
@@ -735,7 +735,7 @@ void ScreenFx_DrawAll(void) {
 
         GsPkt_SetLayer(screen_effects.layer, 0);
         screen_effects.unk_2C = 0;
-        screen_effects.unk_98 = 2;
+        screen_effects.shift_holdoff = 2;
         screen_effects.unk_28 = 0;
         if (screen_effects.flags.color_filter) {
             ScreenFx_DrawColorFilter((f32 *)&screen_effects.filter);
@@ -758,7 +758,7 @@ void ScreenFx_DrawAll(void) {
 
     if (screen_effects.flags.shift) {
         ScreenFx_ProjectPoint(&dx, &dy);
-        if (screen_effects.unk_98 != 1) {
+        if (screen_effects.shift_holdoff != 1) {
             ScreenFx_DrawShift(dx, dy);
         }
     }
@@ -774,8 +774,8 @@ void ScreenFx_DrawAll(void) {
         ScreenFx_DrawRadialBlur(&screen_effects.blur[1]);
     }
 
-    if (screen_effects.unk_98 != 0) {
-        screen_effects.unk_98 -= 1;
+    if (screen_effects.shift_holdoff != 0) {
+        screen_effects.shift_holdoff -= 1;
     }
 
     if (screen_effects.flags.water_warp) {

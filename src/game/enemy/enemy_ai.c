@@ -29,7 +29,7 @@ void Enemy_UpdateAI(Actor *actor, f32 dt) {
     target = Enemy_SelectTarget(actor, &dist, &cos_angle, &dy);
     EnemyScr_AIUpdate(actor, target, dist, cos_angle, dy, dt);
     hit_angle = Combat_CalcHitAngle(actor, &hit_threshold, &hit_extent, &hit_dist);
-    actor->enemy.unk_111 = EnemyScr_GetTargeting(actor, actor->enemy.unk_111,
+    actor->enemy.targeting_state = EnemyScr_GetTargeting(actor, actor->enemy.targeting_state,
             Enemy_IsTargetingPlayer(actor), hit_angle, hit_threshold, hit_extent, hit_dist);
     actor->enemy.move_timer -= dt;
     if (actor->enemy.move_timer <= 0.0f) {
@@ -179,11 +179,11 @@ void Enemy_InitState(Actor *actor) {
     state->hp_change = 0;
     state->home_extent = 0.0f;
     state->waypoint = 0xFF;
-    state->unk_111 = 0;
+    state->targeting_state = 0;
     state->motion = -1;
     state->next_motion = -1;
-    state->unk_124 = 0;
-    state->unk_125 = 0;
+    state->next_blend_adjust = 0;
+    state->next_blend_adjust_b = 0;
     state->next_motion_flags = 0;
     Enemy_CopyPosition(actor, &state->head_pos);
     Enemy_CopyPosition(actor, &state->body_pos);

@@ -113,7 +113,7 @@ void Enemy_ScatterPart(Actor *actor, u8 idx) {
         sceVu0Normalize(&part->detach_rot.m[1], row1);
         sceVu0Normalize(&part->detach_rot.m[2], row2);
         sceVu0CopyVector(&part->detach_rot.m[3], &vec_origin);
-        sceVu0CopyVector(&part->unk_120, &vec_zero);
+        sceVu0CopyVector(&part->detach_offset, &vec_zero);
         sceVu0CopyVector(&part->detach_spin, &vec_origin);
         sceVu0CopyMatrix(&((MdlFrame *)((u8 *)cur_frame + off))->bones[0].detached_parent, &mtx);
         sceVu0CopyMatrix(&((MdlFrame *)other_bone)->bones[0].detached_parent, &mtx);
@@ -129,9 +129,9 @@ void Enemy_ScatterPart(Actor *actor, u8 idx) {
         sceVu0AddVector(&spin_axis, &rand_z, &spin_axis);
         sceVu0Normalize(&spin_axis, &spin_axis);
         Quat_FromAxisAngle(&part->detach_spin, &spin_axis, 0.09424778f);
-        sceVu0ScaleVector(&part->unk_120, &axis_z, 50.0f);
+        sceVu0ScaleVector(&part->detach_offset, &axis_z, 50.0f);
         sceVu0ScaleVector(&drift, &axis_y, -30.0f);
-        sceVu0AddVector(&part->unk_120, &drift, &part->unk_120);
+        sceVu0AddVector(&part->detach_offset, &drift, &part->detach_offset);
     }
 }
 

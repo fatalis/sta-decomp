@@ -259,7 +259,7 @@ u8 Enemy_GetAttachMatrix(Actor *actor, ActorCtl *ctl, Mtx *out) {
         sceVu0CopyMatrix((Mtx *)prev_m, &ctl->base->floor_matrix);
         sceVu0CopyMatrix((Mtx *)cur_m, &frame->bones[1].m);
         sceVu0CopyMatrix(&ctl->base->floor_matrix, (Mtx *)cur_m);
-        if (ctl->base->unk_114 == ctl->base->unk_110) {
+        if (ctl->base->floor_stamp == ctl->base->prev_floor_stamp) {
             for (i = 0; i < 4; i++) {
                 for (j = 0; j < 4; j++) {
                     if (prev_m[i][j] != cur_m[i][j]) {
@@ -800,7 +800,7 @@ static void Enemy_InitBody(Actor *actor) {
             memset(&part->prev_hit_pos, 0, 0x20);
             memset(&part->attack_seg[0], 0, 0x20);
             memset(&part->prev_attack_seg[0], 0, 0x20);
-            if (!(part_def->unk_A0.w <= 0.0f)) {
+            if (!(part_def->collider_end.w <= 0.0f)) {
                 part->collider_start.w = -100.0f;
                 part->collider_end.w = -100.0f;
             }
@@ -976,7 +976,7 @@ void Enemy_Spawn(Actor **handle) {
 
         part->value = part_def->max_value;
         part->sfx = NULL;
-        if (!(part_def->unk_A0.w <= 0.0f)) {
+        if (!(part_def->collider_end.w <= 0.0f)) {
             actor->collider_parts[actor->collider_count] = i;
             actor->collider_count++;
             part->collider_start.w = -100.0f;
@@ -1105,7 +1105,7 @@ void EnemyData_Parse(Actor **handle, MdlRes **model) {
 
     for (k = 0; k < part_count; k++) {
         part_def = (ActorPartDef *)(base + part_offsets[k]);
-        for (bone = part_def->bone; bone < part_def->bone + part_def->unk_2B; bone++) {
+        for (bone = part_def->bone; bone < part_def->bone + part_def->bone_count; bone++) {
             actor->bone_parts[bone] = k;
             if (part_def->own_draw_mode) {
                 actor->bone_draw_parts[bone] = (u8)k;

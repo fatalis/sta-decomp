@@ -54,7 +54,7 @@ s32 MapObj_CheckFacing(MapObjArea *area, s32 idx) {
     sceVu0InversMatrix(&mtx, &mtx);
     sceVu0ApplyMatrix(&local, &mtx, &delta);
     d = fabsf(atan2f(-local.x, -local.z));
-    if (!(d <= PI * u2f(node->unk_0C) / 180.0f)) {
+    if (!(d <= PI * u2f(node->view_angle) / 180.0f)) {
         return 0;
     }
 
