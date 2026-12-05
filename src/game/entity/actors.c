@@ -34,7 +34,7 @@ void Actors_UpdateAll(f32 dt) {
         do {
             ActorList_SetCurrent(actor);
             if ((!Enemy_HasCameraFocus(actor)) == 0) {
-                EnemyScr_Event2018(actor);
+                EnemyScr_CameraFocus(actor);
                 focus = actor;
                 break;
             }

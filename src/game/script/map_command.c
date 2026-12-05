@@ -177,7 +177,7 @@ s32 Event_CheckTrigger(MapObjMsg *msg) {
         for (actor = ActorList_Next(&it); actor; actor = ActorList_Next(&it)) {
             ActorList_SetCurrent(actor);
             if (Event_IsPlayerFacing(actor, &dist_to, &facing) && Enemy_IsTalkable(actor) &&
-                    msg->f && EnemyScr_Event2014(actor) == 1) {
+                    msg->f && EnemyScr_Talk(actor) == 1) {
                 result = 1;
             }
         }
@@ -280,7 +280,7 @@ void MapCmd_NotifyEnemies(ScriptCmd *cmd) {
             u8 area_id = Enemy_GetAreaId(actor);
 
             if (spawn_id == cmd->args[1].v.uc && area_id == cmd->args[0].v.uc) {
-                EnemyScr_Event2015(actor, cmd->args[0].v.uc, cmd->args[2].v.uc, cmd->args[3].v.uc);
+                EnemyScr_Notify(actor, cmd->args[0].v.uc, cmd->args[2].v.uc, cmd->args[3].v.uc);
             }
         }
     }

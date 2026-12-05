@@ -57,7 +57,7 @@ void Enemy_UpdateFade(Actor *actor, f32 dt) {
     if (timer > 0.0f) {
         visibility = 1.0f;
     } else if (actor->enemy.force_visible || actor->enemy.revealed ||
-               !(u8)EnemyScr_Event2020(actor)) {
+               !(u8)EnemyScr_IsHidden(actor)) {
         visibility += dt / 1.5f;
         if (visibility > 1.0f) {
             visibility = 1.0f;

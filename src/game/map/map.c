@@ -304,7 +304,8 @@ void MapObj_SendEvent(MapObjArea *area, s32 entered) {
     if (area != NULL) {
         script = area->script;
         if ((script != NULL) && (area->flags.b & 1)) {
-            Script_SendEvent(*script, (entered != 0) ? 0x7FFE : 0x7FFD, 0);
+            Script_SendEvent(
+                    *script, (entered != 0) ? SCRIPT_EVENT_MAP_ENTER : SCRIPT_EVENT_MAP_LEAVE, 0);
         }
     }
 }

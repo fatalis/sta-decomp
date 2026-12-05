@@ -27,9 +27,9 @@ void Enemy_UpdateAI(Actor *actor, f32 dt) {
 
     in_home = (u8)Enemy_IsInHomeArea(actor, NULL);
     target = Enemy_SelectTarget(actor, &dist, &cos_angle, &dy);
-    EnemyScr_Event200F(actor, target, dist, cos_angle, dy, dt);
+    EnemyScr_AIUpdate(actor, target, dist, cos_angle, dy, dt);
     hit_angle = Combat_CalcHitAngle(actor, &hit_threshold, &hit_extent, &hit_dist);
-    actor->enemy.unk_111 = EnemyScr_Event2026(actor, actor->enemy.unk_111,
+    actor->enemy.unk_111 = EnemyScr_GetTargeting(actor, actor->enemy.unk_111,
             Enemy_IsTargetingPlayer(actor), hit_angle, hit_threshold, hit_extent, hit_dist);
     actor->enemy.move_timer -= dt;
     if (actor->enemy.move_timer <= 0.0f) {

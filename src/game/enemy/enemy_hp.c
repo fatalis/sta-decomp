@@ -142,7 +142,7 @@ s32 Enemy_CheckOutOfRange(Actor *actor) {
         return 0;
     }
 
-    if (EnemyScr_Event2021(actor)) {
+    if (EnemyScr_IsAlwaysActive(actor)) {
         return 0;
     }
 

@@ -330,7 +330,7 @@ void FxProc_ChaseEnemy(FxParticle *part, f32 dt) {
         if (phase == 4) {
             done = Vec_Distance(Enemy_GetBodyPosPtr(actor), &part->pos) < 100.0f;
             if (done) {
-                EnemyScr_Event2015(
+                EnemyScr_Notify(
                         actor, (u8)(FxProc_PlayerAreaLoaded() ? (*player_map_area)->id : 0), 3, 0);
                 part->life = (f32)(u32)(part->b1 = 0);
             }
@@ -1174,7 +1174,7 @@ void FxProc_HomeOnEnemy(FxParticle *part, f32 dt) {
         sceVu0AddVector(&goal, (Vec *)POS(actor), &part->param_vec);
         goal.w = 1.0f;
         if (Vec_Distance(&part->pos, &goal) < hit_radius) {
-            EnemyScr_Event2015(
+            EnemyScr_Notify(
                     actor, (u8)(FxProc_PlayerAreaLoadedB() ? (*player_map_area)->id : 0), 3, 0);
             part->life = (f32)(u32)(part->b1 = 0);
         }

@@ -3,7 +3,7 @@
 #include "game/player.h"
 
 /* As this unit calls them: the callers disagree on u8/s16 versus s32, so no header has them. */
-void EnemyScr_Event200E(Actor *, u8);
+void EnemyScr_PartBroken(Actor *, u8);
 
 s32 Enemy_GetSpawnId(Actor *actor) {
     MapObjArea **area;
@@ -89,7 +89,7 @@ void Enemy_CountHitTaken(Actor *actor) {
 void Enemy_Kill(Actor *actor, s32 cause) {
     if (!actor->body->ctl.base->dead) {
         actor->body->ctl.base->dead = 1;
-        EnemyScr_Event2017OnDeath(actor, cause);
+        EnemyScr_OnDeath(actor, cause);
         if (actor->body->ctl.base->dead) {
             if (!actor->enemy.no_drops) {
                 Enemy_DropItems(actor);
@@ -223,7 +223,7 @@ void Enemy_BreakPart(Actor *actor, u8 hit_part, s32 flag) {
         Enemy_HidePart(actor, hp_part);
         if ((*part_def_ref)->switches_motion_set) {
             actor->enemy.motion_set = 1;
-            EnemyScr_Event2010(actor);
+            EnemyScr_MotionSetChanged(actor);
         }
     } else {
         inst = *actor->body->inst;
@@ -239,5 +239,5 @@ void Enemy_BreakPart(Actor *actor, u8 hit_part, s32 flag) {
         }
     }
 
-    EnemyScr_Event200E(actor, hp_part);
+    EnemyScr_PartBroken(actor, hp_part);
 }

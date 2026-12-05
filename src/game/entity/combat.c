@@ -19,7 +19,7 @@ void Enemy_Kill(Actor *, u8);
 u8 Ent_GetTypeByte(u16 *);
 void Enemy_SetBonusStats(Actor *, u8);
 u8 Enemy_IsAiDisabled(void);
-void EnemyScr_Event2025(Actor *, s8 *, u8, u8, u8);
+void EnemyScr_GetActionBias(Actor *, s8 *, u8, u8, u8);
 u8 Enemy_GetDamagePart(Actor *, s32);
 
 const u8 combat_motion_scores[] = { 2, 6, 8, 0xfe, 0xfe, 0xf8, 4, 4, 4, 0xf8, 0xfc, 0xfc, 2, 4, 4,
@@ -115,7 +115,7 @@ void Combat_ChooseAction(
         bias[i] = 0;
     }
 
-    EnemyScr_Event2025(actor, bias, angle_class, yaw_class, range_class);
+    EnemyScr_GetActionBias(actor, bias, angle_class, yaw_class, range_class);
     for (i = 0; i < 1; i++) {
         scores[0] += bias[i];
     }
@@ -501,7 +501,7 @@ s32 Enemy_TurnTowardTarget(Actor *actor, f32 rate) {
         break;
     }
 
-    if (actor->enemy.mode_motion && EnemyScr_Event2020(actor)) {
+    if (actor->enemy.mode_motion && EnemyScr_IsHidden(actor)) {
         sceVu0SubVector(&to_target, &actor->enemy.target_pos, Enemy_GetPositionPtr(actor));
     } else {
         sceVu0SubVector(&to_target, &actor->enemy.route_pos, Enemy_GetPositionPtr(actor));
@@ -761,7 +761,7 @@ void Enemy_ExecMoveCmd(Actor *actor, s32 cmd) {
     u16 kinds;
     u8 pos_kind, rot_kind;
 
-    kinds = EnemyScr_Event2024GetMove(actor, cmd, &x, &y, &z);
+    kinds = EnemyScr_GetMoveCmdAlt(actor, cmd, &x, &y, &z);
     pos_kind = kinds & 0xFF;
     rot_kind = kinds >> 8;
     switch (pos_kind) {
@@ -905,7 +905,7 @@ void Enemy_ExecMoveCmdInt(Actor *actor, s32 cmd) {
     u16 kinds;
     u8 pos_kind, rot_kind;
 
-    kinds = EnemyScr_Event2013GetMove(actor, cmd, &x, &y, &z);
+    kinds = EnemyScr_GetMoveCmd(actor, cmd, &x, &y, &z);
     pos_kind = kinds & 0xFF;
     rot_kind = kinds >> 8;
     switch (pos_kind) {
@@ -1139,8 +1139,7 @@ static u8 Enemy_CanSensePlayer(Actor *actor, f32 *out_dist, f32 *out_cos, f32 *o
     sensed = 0;
     senses = Enemy_GetSenses(actor);
     Enemy_SetTargetingPlayer(actor, 1);
-    EnemyScr_Event2011GetWeights(
-            actor, &sight_scale, &active_scale, &scale_c, &scale_d, &near_scale);
+    EnemyScr_GetSightWeights(actor, &sight_scale, &active_scale, &scale_c, &scale_d, &near_scale);
     sceVu0SubVector(&to_player, Player_GetPosition(), Enemy_GetPositionPtr(actor));
     dist = sqrtf(sceVu0InnerProduct(&to_player, &to_player));
     dy = to_player.y;
@@ -1328,7 +1327,7 @@ s32 Combat_ApplyDamage(Actor *target, s32 part, Attack *attack, u8 attacker_type
             Enemy_Kill(target, attacker_type);
             if (Enemy_PartSwitchesMotionSet(target, part_idx)) {
                 Enemy_SetMotionSet(target, 1);
-                EnemyScr_Event2010(target);
+                EnemyScr_MotionSetChanged(target);
             }
         } else if (hp > 0) {
             show_splatter = 0;
@@ -1336,7 +1335,7 @@ s32 Combat_ApplyDamage(Actor *target, s32 part, Attack *attack, u8 attacker_type
             Enemy_TryStartAttackMotion(target, part_idx, attack_kind);
             if (Enemy_PartSwitchesMotionSet(target, part_idx)) {
                 Enemy_SetMotionSet(target, 1);
-                EnemyScr_Event2010(target);
+                EnemyScr_MotionSetChanged(target);
             }
         } else {
             show_splatter = 1;
