@@ -66,16 +66,16 @@ s32 SaveSys_StartScan(sceMcTblGetDir **out_dir, s32 *out_count) {
     return 0;
 }
 
-int SaveSys_GetFreeClusters(int port) {
+s32 SaveSys_GetFreeClusters(s32 port) {
     return save_cards[port].free_clusters;
 }
 
-int SaveSys_GetCurFreeClusters(void) {
+s32 SaveSys_GetCurFreeClusters(void) {
     return save_cards[save_port].free_clusters;
 }
 
-int SaveSys_GetRequest(s32 *out_status) {
-    int i = save_port;
+s32 SaveSys_GetRequest(s32 *out_status) {
+    s32 i = save_port;
 
     if (out_status) {
         *out_status = save_cards[i].status;

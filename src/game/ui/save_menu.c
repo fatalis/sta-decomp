@@ -570,7 +570,7 @@ static void SaveMenu_ReturnToList(MenuEvent *ev) {
     }
 }
 
-void SaveMenu_SetClearData(int clear) {
+void SaveMenu_SetClearData(s32 clear) {
     save_clear_data = clear != 0;
     save_card_menu.flags.f.b1 = 1;
 }

@@ -606,7 +606,7 @@ void ScreenFx_ProjectPoint(s32 *out_dx, s32 *out_dy) {
     sceVu0CopyMatrix(&screen_effects.prev_view, &frame_view);
 }
 
-void ScreenFx_SetEnabled(int on) {
+void ScreenFx_SetEnabled(s32 on) {
     screen_effects.flags.enabled = on;
 }
 
@@ -679,29 +679,29 @@ f32 *ScreenFx_EnableWaterWarp(s32 on) {
     return screen_effects.water_warp.color;
 }
 
-ScreenFxBlur *ScreenFx_EnableRadialBlur2(int on) {
+ScreenFxBlur *ScreenFx_EnableRadialBlur2(s32 on) {
     screen_effects.flags.radial_blur2 = on != 0;
 
     return &screen_effects.blur[1];
 }
 
-ScreenFxBlur *ScreenFx_EnableRadialBlur(int on) {
+ScreenFxBlur *ScreenFx_EnableRadialBlur(s32 on) {
     screen_effects.flags.radial_blur = on != 0;
 
     return &screen_effects.blur[0];
 }
 
-void ScreenFx_EnableShift(int on) {
+void ScreenFx_EnableShift(s32 on) {
     screen_effects.flags.shift = on != 0;
 }
 
-ScreenFxEcho *ScreenFx_EnableMotionBlur2(int on) {
+ScreenFxEcho *ScreenFx_EnableMotionBlur2(s32 on) {
     screen_effects.flags.motion_blur2 = on != 0;
 
     return &screen_effects.echo[1];
 }
 
-ScreenFxEcho *ScreenFx_EnableMotionBlur(int on) {
+ScreenFxEcho *ScreenFx_EnableMotionBlur(s32 on) {
     screen_effects.flags.motion_blur = on != 0;
 
     return &screen_effects.echo[0];

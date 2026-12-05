@@ -67,9 +67,7 @@ s32 GsText_GetWorkSize(s32 wide_len) {
     return (wide_len & 0xFFFF) * 2 + sizeof(GsTextState) + sizeof(GsTextStyle);
 }
 
-typedef unsigned short u16;
-
-int GsText_GlyphSize(u16 glyph) {
+s32 GsText_GlyphSize(u16 glyph) {
     return glyph * 144;
 }
 

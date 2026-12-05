@@ -26,7 +26,7 @@ f32 MapObj_GetAnimLengthById(s32 area_id, s32 id, s32 anim);
 s32 MapObj_GetBgColor(s32 area_id, f32 *out_red, f32 *out_green, f32 *out_blue, f32 *out_alpha);
 void MapObj_GetBoneMatrix(s32 area_id, s32 id, u32 mesh, Mtx *out);
 s32 MapObj_GetFloorEntry(s32 *out_area_id);
-s32 MapObj_GetFloorPart(int *out_area_id);
+s32 MapObj_GetFloorPart(s32 *out_area_id);
 u16 MapObj_GetLight(s32 area_id, s32 id);
 u8 MapObj_GetMaterial(MapObjArea *area, MapObjEntry *entry);
 void MapObj_GetSfxMatrix(s32 area_id, s32 id, Mtx *matrix);

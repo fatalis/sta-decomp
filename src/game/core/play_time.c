@@ -5,7 +5,7 @@ static s32 PlayTime_DiffNow(void);
 
 sceCdCLOCK play_time_clock_now;
 sceCdCLOCK play_time_total;
-int play_time_paused;
+s32 play_time_paused;
 sceCdCLOCK play_time_base;
 sceCdCLOCK play_time_clock_start;
 

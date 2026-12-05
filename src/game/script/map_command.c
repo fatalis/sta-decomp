@@ -1911,9 +1911,9 @@ void MapCmd_SpawnSfx(ScriptCmd *cmd) {
 }
 
 void MapCmd_GetFloorPart(ScriptCmd *cmd) {
-    int *out = Script_GetArgPtr(cmd, 0);
-    int area_id = cmd->args[1].v.i;
-    int floor_area_id = -1;
+    s32 *out = Script_GetArgPtr(cmd, 0);
+    s32 area_id = cmd->args[1].v.i;
+    s32 floor_area_id = -1;
 
     *out = MapObj_GetFloorPart(&floor_area_id);
     if (floor_area_id != area_id) {

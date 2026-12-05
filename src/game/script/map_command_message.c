@@ -4,7 +4,7 @@
 void MapCmd_ShowMessage(ScriptCmd *cmd) {
     char *out = Script_GetArgPtr(cmd, 1);
     const char *text = Msg_GetText(cmd->args[0].v.i);
-    int result = 3;
+    s32 result = 3;
 
     if (text) {
         result = Msg_ShowWrap(text, 0);

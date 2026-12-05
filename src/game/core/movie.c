@@ -1613,9 +1613,9 @@ static void Movie_Init(const char *path) {
         printf("Can't Open file %s\n", path);
     }
 
-    video_dec.hid_vblank = AddIntcHandler(2, (int (*)(int))Movie_VblankHandler, 0);
+    video_dec.hid_vblank = AddIntcHandler(2, (s32 (*)(s32))Movie_VblankHandler, 0);
     EnableIntc(2);
-    video_dec.hid_endimage = AddDmacHandler(2, (int (*)(int))Movie_EndImageHandler, 0);
+    video_dec.hid_endimage = AddDmacHandler(2, (s32 (*)(s32))Movie_EndImageHandler, 0);
     EnableDmac(2);
 }
 

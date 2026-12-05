@@ -397,11 +397,11 @@ u64 Enemy_IsIgnoringPlayer(Actor *actor) {
     return actor->enemy.ignore_player;
 }
 
-void Enemy_SetFadingIn(Actor *actor, int value) {
+void Enemy_SetFadingIn(Actor *actor, s32 value) {
     actor->enemy.fading_in = value;
 }
 
-void Enemy_SetSightTick(Actor *actor, int value) {
+void Enemy_SetSightTick(Actor *actor, s32 value) {
     actor->enemy.sight_tick = value;
 }
 
@@ -409,15 +409,15 @@ u64 Enemy_IsSightTick(Actor *actor) {
     return actor->enemy.sight_tick;
 }
 
-void Enemy_SetHitWall(Actor *actor, int value) {
+void Enemy_SetHitWall(Actor *actor, s32 value) {
     actor->enemy.hit_wall = value;
 }
 
-int Enemy_HasHitWall(Actor *actor) {
+s32 Enemy_HasHitWall(Actor *actor) {
     return actor->enemy.hit_wall;
 }
 
-void Enemy_SetHitActor(Actor *actor, int value) {
+void Enemy_SetHitActor(Actor *actor, s32 value) {
     actor->enemy.hit_actor = value;
 }
 
@@ -425,15 +425,15 @@ s32 Enemy_HasHitActor(Actor *actor) {
     return actor->enemy.hit_actor;
 }
 
-void Enemy_SetBonusStats(Actor *actor, int value) {
+void Enemy_SetBonusStats(Actor *actor, s32 value) {
     actor->enemy.bonus_stats = value;
 }
 
-void Enemy_SetNoReward(Actor *actor, int value) {
+void Enemy_SetNoReward(Actor *actor, s32 value) {
     actor->enemy.no_reward = value;
 }
 
-void Enemy_SetNoDrops(Actor *actor, int value) {
+void Enemy_SetNoDrops(Actor *actor, s32 value) {
     actor->enemy.no_drops = value;
 }
 
@@ -445,7 +445,7 @@ u64 Enemy_GetAirState(Actor *actor) {
     return actor->enemy.air_state;
 }
 
-void Enemy_SetOnGround(Actor *actor, int value) {
+void Enemy_SetOnGround(Actor *actor, s32 value) {
     actor->enemy.on_ground = value;
 }
 
@@ -453,7 +453,7 @@ u64 Enemy_IsOnGround(Actor *actor) {
     return actor->enemy.on_ground;
 }
 
-void Enemy_SetOneHitKill(Actor *actor, int value) {
+void Enemy_SetOneHitKill(Actor *actor, s32 value) {
     actor->enemy.one_hit_kill = value;
 }
 
@@ -461,7 +461,7 @@ u64 Enemy_IsOneHitKill(Actor *actor) {
     return actor->enemy.one_hit_kill;
 }
 
-void Enemy_SetRemovePending(Actor *actor, int value) {
+void Enemy_SetRemovePending(Actor *actor, s32 value) {
     actor->enemy.remove_pending = value;
 }
 
@@ -524,7 +524,7 @@ u64 Enemy_IsInMotion(Actor *actor) {
     return actor->enemy.in_motion;
 }
 
-void Enemy_SetEndMotion(Actor *actor, int value) {
+void Enemy_SetEndMotion(Actor *actor, s32 value) {
     actor->enemy.end_motion = value;
 }
 
@@ -532,7 +532,7 @@ u64 Enemy_GetEndMotion(Actor *actor) {
     return actor->enemy.end_motion;
 }
 
-void Enemy_SetUnk1Bit4IfIdle(Actor *actor, int value) {
+void Enemy_SetUnk1Bit4IfIdle(Actor *actor, s32 value) {
     if (!actor->enemy.in_motion) {
         actor->enemy.unk_1_4 = value;
     }
@@ -542,7 +542,7 @@ u64 Enemy_GetUnk1Bit4(Actor *actor) {
     return actor->enemy.unk_1_4;
 }
 
-void Enemy_SetUnk1Bit3IfIdle(Actor *actor, int value) {
+void Enemy_SetUnk1Bit3IfIdle(Actor *actor, s32 value) {
     if (!actor->enemy.in_motion) {
         actor->enemy.unk_1_3 = value;
     }
@@ -552,11 +552,11 @@ u64 Enemy_GetUnk1Bit3(Actor *actor) {
     return actor->enemy.unk_1_3;
 }
 
-void Enemy_SetCameraFocus(Actor *actor, int value) {
+void Enemy_SetCameraFocus(Actor *actor, s32 value) {
     actor->enemy.camera_focus = value;
 }
 
-int Enemy_HasCameraFocus(Actor *actor) {
+s32 Enemy_HasCameraFocus(Actor *actor) {
     return actor->enemy.camera_focus;
 }
 
@@ -568,7 +568,7 @@ u64 Enemy_IsTalkable(Actor *actor) {
     return actor->enemy.talkable;
 }
 
-void Enemy_SetTargetingPlayer(Actor *actor, int value) {
+void Enemy_SetTargetingPlayer(Actor *actor, s32 value) {
     actor->enemy.targeting_player = value;
 }
 
@@ -576,7 +576,7 @@ u32 Enemy_IsTargetingPlayer(Actor *actor) {
     return actor->enemy.targeting_player;
 }
 
-void Enemy_SetFrameUnhittable(Actor *actor, int value) {
+void Enemy_SetFrameUnhittable(Actor *actor, s32 value) {
     actor->enemy.frame_unhittable = value;
 }
 
@@ -584,7 +584,7 @@ u64 Enemy_IsFrameUnhittable(Actor *actor) {
     return actor->enemy.frame_unhittable;
 }
 
-void Enemy_SetFrameInvulnerable(Actor *actor, int value) {
+void Enemy_SetFrameInvulnerable(Actor *actor, s32 value) {
     actor->enemy.frame_invulnerable = value;
 }
 
@@ -608,7 +608,7 @@ u64 Enemy_GetUnk0Bit7(Actor *actor) {
     return actor->enemy.unk_0_7;
 }
 
-void Enemy_SetAttackActive(Actor *actor, int value) {
+void Enemy_SetAttackActive(Actor *actor, s32 value) {
     actor->enemy.attack_active = value;
 }
 

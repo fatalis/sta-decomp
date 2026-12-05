@@ -187,7 +187,7 @@ u16 Fx_AllocParticle(u16 head, s32 sorted) {
     return id;
 }
 
-void Sfx_SetDrawLayer(FxInstance *inst, int on) {
+void Sfx_SetDrawLayer(FxInstance *inst, s32 on) {
     inst->header->b3 = on;
 }
 

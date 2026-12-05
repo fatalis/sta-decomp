@@ -1006,7 +1006,7 @@ static void Game_Boot(void) {
     Font_Load(&resident_pool);
 }
 
-int main(void) {
+s32 main(void) {
     frame_counter = 0;
     Game_Boot();
     Save_InitOptions();
@@ -1059,7 +1059,7 @@ void Game_RequestTitle(void) {
     Vibe_StopAll();
 }
 
-void Game_RequestExit(int out) {
+void Game_RequestExit(s32 out) {
     if (out) {
         game_menu = 3;
     } else {
