@@ -105,6 +105,20 @@ typedef struct SaveChunk {
     u32 unk_1C; /* the data starts this far (rounded up to 16) after the header */
 } SaveChunk;
 
+static inline void SaveChunk_Init(
+        SaveChunk *chunk, const s8 *tag, u32 size, u32 copy_size, u32 data_size) {
+    chunk->tag = CHUNK_TAG(tag);
+    chunk->size = size;
+    chunk->unk_8 = 0x43;
+    chunk->unk_8_8 = 0;
+    chunk->unk_C = 1;
+    chunk->unk_E = 0;
+    chunk->copy_size = copy_size;
+    chunk->data_size = data_size;
+    chunk->unk_18 = 0;
+    chunk->unk_1C = 0;
+}
+
 /* The merchant's record of one item id. */
 typedef struct StockEntry {
     u8 durability; /* the item's max_durability when it is stocked */
@@ -185,6 +199,15 @@ typedef struct {
 extern SaveCard save_cards[2];
 extern SaveData save_image;
 extern SaveData *save_data;
+
+static inline StockEntry *Inventory_GetSlotInline(s16 item_id) {
+    if (0 > item_id || item_id >= ITEM_MAX) {
+        return NULL;
+    }
+
+    return &save_data->stock[item_id];
+}
+
 extern SaveMapData *save_map;
 extern BestiaryEntry *save_bestiary;
 

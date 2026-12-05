@@ -6,26 +6,6 @@
 u8 stats_unused[160];
 ItemDefinition stats_equip_blocks[EQUIP_SHORTCUT];
 
-static inline s32 Item_IsTwoHandedTypeInline(u16 type) {
-    switch (type) {
-    case 2:
-    case 4:
-    case 6:
-    case 9:
-    case 0xB:
-    case 0xC:
-    case 0xD:
-    case 0xF:
-    case 0x10:
-    case 0x11:
-    case 0x12:
-    case 0x13:
-        return 1;
-    }
-
-    return 0;
-}
-
 static inline void Stats_AddWeaponAttackInline(AttackDamage *out, ItemDefinition *item, f32 scale) {
     out->damage[0] = out->damage[0] + (s32)(u32)(scale * u2f(item->weapon.attack[0]));
     out->damage[1] = out->damage[1] + (s32)(u32)(scale * u2f(item->weapon.attack[1]));
@@ -56,7 +36,7 @@ void Stats_CalcAttack(AttackDamage *out, u32 *inflict, u16 *stats, s16 *equip,
     inflict[3] += stats_equip_blocks[hand].weapon.inflict[4];
     inflict[4] += stats_equip_blocks[hand].weapon.inflict[3];
     inflict[5] += stats_equip_blocks[hand].weapon.inflict[5];
-    if (!Item_IsTwoHandedTypeInline(stats_equip_blocks[hand].type)) {
+    if (!ItemType_IsTwoHandedInline(stats_equip_blocks[hand].type)) {
         hand = !hand;
         Stats_AddWeaponAttackInline(out, &stats_equip_blocks[hand], 0.1f);
     }
@@ -171,7 +151,7 @@ void Stats_CalcHandsAttack(
         attack[5] += value;
     }
 
-    if (Item_IsTwoHandedTypeInline(stats_equip_blocks[EQUIP_WEAPON_R].type)) {
+    if (ItemType_IsTwoHandedInline(stats_equip_blocks[EQUIP_WEAPON_R].type)) {
         attack[0] = stats_equip_blocks[EQUIP_WEAPON_R].weapon.attack[0];
         attack[1] = stats_equip_blocks[EQUIP_WEAPON_R].weapon.attack[1];
         attack[2] = stats_equip_blocks[EQUIP_WEAPON_R].weapon.attack[2];
@@ -216,7 +196,7 @@ void Stats_CalcHandsAttack(
             inflict[5] += stats_equip_blocks[EQUIP_WEAPON_L].weapon.inflict[5];
         }
 
-        if (Item_IsTwoHandedTypeInline(stats_equip_blocks[EQUIP_WEAPON_R].type)) {
+        if (ItemType_IsTwoHandedInline(stats_equip_blocks[EQUIP_WEAPON_R].type)) {
             inflict[0] = stats_equip_blocks[EQUIP_WEAPON_R].weapon.inflict[0];
             inflict[1] = stats_equip_blocks[EQUIP_WEAPON_R].weapon.inflict[1];
             inflict[2] = stats_equip_blocks[EQUIP_WEAPON_R].weapon.inflict[2];

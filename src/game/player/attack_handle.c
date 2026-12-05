@@ -8,32 +8,6 @@
 #include "game/entity.h"
 #include "sdk/math.h"
 
-static inline u8 Attack_ActorMaskInline(FxHitRule *rule) {
-    u8 mask = 0;
-
-    if (rule->flags == 0) {
-        return 0;
-    }
-
-    if (rule->player) {
-        mask |= 1;
-    }
-
-    if (rule->enemy_1) {
-        mask |= 2;
-    }
-
-    if (rule->enemy_2) {
-        mask |= 4;
-    }
-
-    if (rule->enemy_3) {
-        mask |= 8;
-    }
-
-    return mask;
-}
-
 s32 Attack_SpawnHitEffect(FxParticle *o, Actor *target, s32 part, AttackHit *hit, s32 mode) {
     FxHitRule *matched[4];
     Mtx mtx;
@@ -159,10 +133,6 @@ s32 Attack_SpawnHitEffect(FxParticle *o, Actor *target, s32 part, AttackHit *hit
     }
 
     return result;
-}
-
-static inline FxEmitter *Attack_EmitterInline(FxInstance **inst, u16 *node) {
-    return (*inst)->emitters[*node];
 }
 
 /* Same entry, fetched base first and updated in place: inside the loop retail

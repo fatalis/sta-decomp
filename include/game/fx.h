@@ -349,6 +349,50 @@ typedef struct FxInstance {
     Vec unk_EC0;
 } FxInstance;
 
+static inline void Sfx_RelocEmitters(FxInstance *inst) {
+    if (inst != NULL) {
+        s32 n;
+        s8 *base;
+        s32 j;
+
+        n = inst->node_count;
+        base = (s8 *)inst->file->addr + inst->offset;
+        for (j = 0; j < n; j++) {
+            inst->emitters[j] = (FxEmitter *)(base + inst->nodes[j].off);
+        }
+    }
+}
+
+static inline FxEmitter *Attack_EmitterInline(FxInstance **inst, u16 *node) {
+    return (*inst)->emitters[*node];
+}
+
+static inline u8 Attack_ActorMaskInline(FxHitRule *rule) {
+    u8 mask = 0;
+
+    if (rule->flags == 0) {
+        return 0;
+    }
+
+    if (rule->player) {
+        mask |= 1;
+    }
+
+    if (rule->enemy_1) {
+        mask |= 2;
+    }
+
+    if (rule->enemy_2) {
+        mask |= 4;
+    }
+
+    if (rule->enemy_3) {
+        mask |= 8;
+    }
+
+    return mask;
+}
+
 extern FxInstance sfx_instances[FX_INSTANCE_MAX];
 /* The system effect file (Sfx_InitSystem) and the models Sfx_LoadStam loaded from it. */
 extern MemPoolBlock *sfx_system_file;

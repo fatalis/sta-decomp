@@ -454,6 +454,11 @@ extern u32 vu1_mesh_light_tex_addr;
 extern u32 offscreen_w;
 extern u32 offscreen_h;
 extern s32 gs_dbuff_index;
+
+static inline s32 ScreenFx_DrawBufAddr(void) {
+    return gs_dbuff_index ? 0 : 0x1180;
+}
+
 extern s32 tex_upload_flag;
 extern const s8 tex_prefix_txmi[];
 #endif

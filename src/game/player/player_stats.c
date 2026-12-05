@@ -159,16 +159,6 @@ void Player_UpdateEquipEffects(void) {
     }
 }
 
-static inline u32 Player_StatusLevelInline(s32 status) {
-    PlayerData *pd = PlayerData_Get();
-
-    if (pd->immunity[status] == 0 && pd->status[status] != 0) {
-        return pd->status[status] >> 24;
-    }
-
-    return 0;
-}
-
 static inline s32 Player_OverweightStageInline(void) {
     ActorCtl *ctl = Player_GetCtl();
     u16 limit;
@@ -469,28 +459,6 @@ void Player_FillMagicGauge(ActorCtl *ctl) {
 }
 
 /* Needs mwcps2-3.0b38 (config/game_cflags.txt): b52 emits addiu at the switch range check. */
-static inline s32 Player_RangedKindInline(s32 type) {
-    switch (type) {
-    case WEAPON_REVOLVER:
-    case WEAPON_DERRINGER:
-    case WEAPON_PISTOL:
-    case WEAPON_SHOTGUN:
-    case WEAPON_SNIPER_RIFLE:
-    case WEAPON_GRENADE_LAUNCHER:
-    case WEAPON_FLINTLOCK:
-    case WEAPON_SMG:
-    case WEAPON_MACHINE_GUN:
-    case WEAPON_RIFLE:
-    case WEAPON_PANZERFAUST:
-        return 1;
-    case WEAPON_BOW:
-    case WEAPON_CROSSBOW:
-        return 2;
-    }
-
-    return 0;
-}
-
 void Player_FillAttackGauge(ActorCtl *ctl) {
     u16 *stats = ctl->stats;
     PlayerData *pd;
@@ -500,7 +468,7 @@ void Player_FillAttackGauge(ActorCtl *ctl) {
 
     pd = PlayerData_Get();
     items = Item_GetTable();
-    if (Player_RangedKindInline(ctl->weapon_type) == 0) {
+    if (ItemType_GetRangedKindInline(ctl->weapon_type) == 0) {
         item_id = pd->equip[pd->flags.b & 1];
         if (item_id == -1 || item_id == 0) {
             weight = (u16)3;
@@ -615,7 +583,7 @@ void Player_SetupAttackGauge(ActorCtl *ctl, s32 reset) {
 
     weapon = &items[item_id];
     entry = pd->inventory[item_id];
-    ranged = Player_RangedKindInline(weapon->type);
+    ranged = ItemType_GetRangedKindInline(weapon->type);
     switch (ranged) {
     case 0:
         weight = weapon->weight;
@@ -735,16 +703,6 @@ void Player_CalcAttack(Attack *attack, u32 *inflict, s32 attack_kind) {
             }
         }
     }
-}
-
-static inline s32 Equip_SlotItemInline(s32 slot) {
-    PlayerData *pd = PlayerData_Get();
-
-    if (slot >= 0 && slot < EQUIP_SLOT_COUNT) {
-        return pd->equip[slot];
-    }
-
-    return -1;
 }
 
 static inline s32 Stats_PercentInline(u16 *value, f32 fraction) {

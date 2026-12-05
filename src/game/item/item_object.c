@@ -23,16 +23,6 @@ Obj3D item_mdl_objs[4];
 volatile ItemSpawnLists item_spawn_lists;
 
 /* The buffer size of an archive file, by name, into *out_size when out_size is not NULL. */
-static inline void File_GetSizeByName(const char *name, s32 *out_size) {
-    FileHandle *file;
-
-    if (out_size) {
-        file = Arc_FindByHash(File_HashName(name));
-        *out_size = File_GetBufSize(file);
-        File_Close(file);
-    }
-}
-
 static inline void ItemMdl_ClearLoad(void) {
     if (item_mdl_load.buf) {
         Pool_Free(item_mem_pool, item_mdl_load.buf);
@@ -188,14 +178,6 @@ static void *ItemMdl_NextRequest(void) {
         if (o->item_id != -1 && !o->state.f.loaded && !o->state.f.loading) {
             return o;
         }
-    }
-
-    return NULL;
-}
-
-static inline ItemDefinition *Item_GetDataInline(s16 item_id) {
-    if (item_defs != NULL && item_id > 0 && item_id < ITEM_MAX) {
-        return &item_defs[item_id];
     }
 
     return NULL;

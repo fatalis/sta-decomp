@@ -121,6 +121,7 @@
 
 /* ItemDefinition + 0x20 of a weapon (category 2): its type (docs/GAME.md). */
 typedef enum WeaponType {
+    WEAPON_NONE = 0, /* unarmed, or no weapon in the slot */
     WEAPON_SWORD = 1, /* one-handed sword, dagger, sabre */
     WEAPON_GREATSWORD = 2, /* two-handed sword */
     WEAPON_MACE = 3, /* mace, club */

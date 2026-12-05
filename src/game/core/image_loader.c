@@ -7,16 +7,6 @@ s32 image_load_current = -1;
 MemPool *image_pool;
 
 /* The buffer size of an archive file, by name, into *out_size when out_size is not NULL. */
-static inline void File_GetSizeByName(const char *name, s32 *out_size) {
-    FileHandle *file;
-
-    if (out_size) {
-        file = Arc_FindByHash(File_HashName(name));
-        *out_size = File_GetBufSize(file);
-        File_Close(file);
-    }
-}
-
 static void ImageLoader_Update(void) {
     ImageSlot *slot;
     ImageLoadJob *job;

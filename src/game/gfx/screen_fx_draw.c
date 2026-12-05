@@ -1,10 +1,6 @@
 #include "game/gfx.h"
 #include "sdk/string.h"
 
-static inline s32 ScreenFx_DrawBufAddr(void) {
-    return gs_dbuff_index ? 0 : 0x1180;
-}
-
 void ScreenFx_DrawBlurPasses(s32 w, s32 h, f32 *color) {
     Qword q1;
     Qword q2;

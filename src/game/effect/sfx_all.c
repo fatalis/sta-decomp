@@ -161,20 +161,6 @@ static inline s32 Sfx_HasLiveParticles(FxInstance *inst) {
     return found;
 }
 
-static inline void Sfx_RelocEmitters(FxInstance *inst) {
-    if (inst != NULL) {
-        s32 n;
-        s8 *base;
-        s32 j;
-
-        n = inst->node_count;
-        base = (s8 *)inst->file->addr + inst->offset;
-        for (j = 0; j < n; j++) {
-            inst->emitters[j] = (FxEmitter *)(base + inst->nodes[j].off);
-        }
-    }
-}
-
 s32 Sfx_UpdateInstances(f32 dt) {
     s32 i;
     s32 count;

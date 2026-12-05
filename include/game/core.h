@@ -633,6 +633,16 @@ u32 File_HashName(const char *s);
 StamChunk *Stam_FindChunk(StamChunk *chunk, s32 tag);
 s32 File_GetBufSize(FileHandle *f);
 
+static inline void File_GetSizeByName(const char *name, s32 *out_size) {
+    FileHandle *file;
+
+    if (out_size) {
+        file = Arc_FindByHash(File_HashName(name));
+        *out_size = File_GetBufSize(file);
+        File_Close(file);
+    }
+}
+
 extern struct MdlPool game_mdl_pool;
 /* game_main.c's objects that other units read, or that it uses above their definitions. */
 extern s32 mem_heap_size;

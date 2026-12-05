@@ -8,36 +8,6 @@
 /* Retail passes Player_UseItem's s16 id untouched; an s32 prototype would sign-extend it. */
 void Inventory_ChangeCount(s16 id, s32 n, s32 durability);
 
-static inline s32 Item_IsTwoHandedInline(ItemDefinition *item) {
-    switch (item->type) {
-    case 2:
-    case 4:
-    case 6:
-    case 9:
-    case 0xB:
-    case 0xC:
-    case 0xD:
-    case 0xF:
-    case 0x10:
-    case 0x11:
-    case 0x12:
-    case 0x13:
-        return 1;
-    }
-
-    return 0;
-}
-
-static inline u32 Player_StatusLevelInline(s32 status) {
-    PlayerData *pd = PlayerData_Get();
-
-    if (pd->immunity[status] == 0 && pd->status[status] != 0) {
-        return pd->status[status] >> 24;
-    }
-
-    return 0;
-}
-
 static inline void Player_ClearStatusInline(s32 status) {
     PlayerData *pd = PlayerData_Get();
 
@@ -236,7 +206,7 @@ s16 Player_UseItem(s16 id) {
                 continue;
             }
 
-            if (i == 1 && Item_IsTwoHandedInline(&items[item_id])) {
+            if (i == 1 && ItemType_IsTwoHandedInline(items[item_id].type)) {
                 continue;
             }
 
@@ -264,7 +234,7 @@ s16 Player_UseItem(s16 id) {
                 continue;
             }
 
-            if (i == 1 && Item_IsTwoHandedInline(&items[item_id])) {
+            if (i == 1 && ItemType_IsTwoHandedInline(items[item_id].type)) {
                 continue;
             }
 

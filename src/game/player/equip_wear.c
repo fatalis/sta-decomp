@@ -38,16 +38,6 @@ void Equip_WearRing(u32 concentration) {
     }
 }
 
-static inline s16 Equip_SlotItemInline(s32 slot) {
-    PlayerData *pd = PlayerData_Get();
-
-    if (slot >= 0 && slot < 10) {
-        return pd->equip[slot];
-    }
-
-    return -1;
-}
-
 void Equip_WearActiveWeapon(void) {
     s32 slot;
     InventoryEntry *entry;

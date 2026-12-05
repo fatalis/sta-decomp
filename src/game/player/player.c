@@ -2833,7 +2833,7 @@ void PlayerProc_MotionEvent(MdlInst *inst, s32 motion, u8 bone, MdlMotionEvent *
             break;
         case 2:
             Combat_UpdateAttackWrap(inst, motion, bone, ev, params, starting);
-            if (ctl->weapon_type != 0) {
+            if (ctl->weapon_type != WEAPON_NONE) {
                 ActorCtl *ctl2 = Player_ActorCtlInline();
 
                 if (ctl2 != NULL) {
@@ -3598,7 +3598,7 @@ void Player_OnHitEnemy(Actor *target, u32 damage, s32 part, u8 flag) {
         return;
     }
 
-    if (ctl->weapon_type == 0) {
+    if (ctl->weapon_type == WEAPON_NONE) {
         pd = ctl->status;
         if ((f32)pd->summary.hp / (f32)pd->summary.hp_max > 0.01f) {
             Player_ApplyDamage((s32)(0.01f * (f32)pd->summary.hp_max), 0, 0, 0);
@@ -4601,7 +4601,7 @@ void Player_InitActor(Actor *actor, f32 dt) {
     ctl->body->ctl.status = cur_player_data;
     ctl->body->ctl.weapon_r_id = -1;
     ctl->body->ctl.weapon_l_id = -1;
-    ctl->weapon_type = 0;
+    ctl->weapon_type = WEAPON_NONE;
     Arc_LoadFile(FILE_PLAYER_TEX, enemy_pool, &ctl->textures, (u32 *)&size);
     ctl->scope_tex = Tex_Find(Tex_HashName("RIFLE01"), ctl->textures);
     ctl->status_tex = Tex_Find(Tex_HashName("JYO"), ctl->textures);

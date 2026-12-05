@@ -68,28 +68,6 @@ s32 Inventory_CountRounds(s16 item_id) {
 }
 
 /* Needs mwcps2-3.0b38 (config/game_cflags.txt): b52 emits addiu at the switch range check. */
-static inline s32 ItemType_GetRangedKindInline(s32 type) {
-    switch (type) {
-    case WEAPON_REVOLVER:
-    case WEAPON_DERRINGER:
-    case WEAPON_PISTOL:
-    case WEAPON_SHOTGUN:
-    case WEAPON_SNIPER_RIFLE:
-    case WEAPON_GRENADE_LAUNCHER:
-    case WEAPON_FLINTLOCK:
-    case WEAPON_SMG:
-    case WEAPON_MACHINE_GUN:
-    case WEAPON_RIFLE:
-    case WEAPON_PANZERFAUST:
-        return 1;
-    case WEAPON_BOW:
-    case WEAPON_CROSSBOW:
-        return 2;
-    }
-
-    return 0;
-}
-
 static inline InventoryEntry *Inventory_GetEntryInline(s16 item_id) {
     PlayerData *pd = PlayerData_Get();
 

@@ -6,10 +6,6 @@
 Qword screen_fx_origin[] = { { .f = { 0.0f, 0.0f, 0.0f, 1.0f } } };
 Qword depth_clear_color = { .w = { 0, 0, 0, 0x3f800000 } };
 
-static inline s32 ScreenFx_DrawBufAddr(void) {
-    return gs_dbuff_index ? 0 : 0x1180;
-}
-
 void ScreenFx_ClearDepth(s32 depth) {
     Qword qw;
     Qword color;

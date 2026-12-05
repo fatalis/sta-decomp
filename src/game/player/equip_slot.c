@@ -1,31 +1,12 @@
 #include "game/item.h"
 #include "game/player.h"
+#include "game/item_id.h"
 
 void Equip_SetSlot(s32 slot, s16 item_id) {
     PlayerData *pd = PlayerData_Get();
 
     Equip_Assign(pd->equip, slot, item_id);
     Player_RecalcStats(3);
-}
-
-static inline s32 Item_IsTwoHandedInline(ItemDefinition *item) {
-    switch (item->type) {
-    case 2:
-    case 4:
-    case 6:
-    case 9:
-    case 0xB:
-    case 0xC:
-    case 0xD:
-    case 0xF:
-    case 0x10:
-    case 0x11:
-    case 0x12:
-    case 0x13:
-        return 1;
-    }
-
-    return 0;
 }
 
 void Equip_Assign(s16 *slots, s32 slot, s16 id) {
@@ -56,7 +37,7 @@ void Equip_Assign(s16 *slots, s32 slot, s16 id) {
             return;
         }
 
-        if (Item_IsTwoHandedInline(&items[cur])) {
+        if (ItemType_IsTwoHandedInline(items[cur].type)) {
             slots[slot] = -1;
             slots[!slot] = -1;
         } else {
@@ -66,14 +47,14 @@ void Equip_Assign(s16 *slots, s32 slot, s16 id) {
         return;
     }
 
-    if (Item_IsTwoHandedInline(&items[id])) {
+    if (ItemType_IsTwoHandedInline(items[id].type)) {
         slots[slot] = id;
         slots[!slot] = id;
 
         return;
     }
 
-    if (cur > 0 && Item_IsTwoHandedInline(&items[cur])) {
+    if (cur > 0 && ItemType_IsTwoHandedInline(items[cur].type)) {
         slots[slot] = -1;
         slots[!slot] = -1;
     }
@@ -82,16 +63,6 @@ void Equip_Assign(s16 *slots, s32 slot, s16 id) {
     if (slots[!slot] == id) {
         slots[!slot] = -1;
     }
-}
-
-static inline s16 Equip_SlotItemInline(s32 slot) {
-    PlayerData *pd = PlayerData_Get();
-
-    if (slot >= 0 && slot < 10) {
-        return pd->equip[slot];
-    }
-
-    return -1;
 }
 
 s32 Equip_IsStatusImmune(s32 status) {

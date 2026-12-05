@@ -6,6 +6,7 @@
 #include "obj3d.h"
 #include "game/libvu0.h"
 #include "game/map_object_records.h"
+#include "game/item_id.h"
 
 /* One entry of the item table (Item_GetTable), indexed by item id. Category 0 items use `use`,
  * equipment (categories 1 and 2) the effect ids and `armour` or `weapon`. */
@@ -188,6 +189,57 @@ s32 ItemType_GetRangedKind(s32 type);
 s32 ItemType_IsBow(s32 type);
 s32 ItemType_IsFullAuto(s32 type);
 s32 ItemType_IsSniperRifle(s32 type);
+
+static inline ItemDefinition *Item_GetDataInline(s16 item_id) {
+    if (item_defs != NULL && item_id > 0 && item_id < ITEM_MAX) {
+        return &item_defs[item_id];
+    }
+
+    return NULL;
+}
+
+/* Needs mwcps2-3.0b38 (config/game_cflags.txt): b52 emits addiu at the switch range check. */
+static inline s32 ItemType_GetRangedKindInline(s32 type) {
+    switch (type) {
+    case WEAPON_REVOLVER:
+    case WEAPON_DERRINGER:
+    case WEAPON_PISTOL:
+    case WEAPON_SHOTGUN:
+    case WEAPON_SNIPER_RIFLE:
+    case WEAPON_GRENADE_LAUNCHER:
+    case WEAPON_FLINTLOCK:
+    case WEAPON_SMG:
+    case WEAPON_MACHINE_GUN:
+    case WEAPON_RIFLE:
+    case WEAPON_PANZERFAUST:
+        return 1;
+    case WEAPON_BOW:
+    case WEAPON_CROSSBOW:
+        return 2;
+    }
+
+    return 0;
+}
+
+static inline s32 ItemType_IsTwoHandedInline(u16 type) {
+    switch (type) {
+    case WEAPON_GREATSWORD:
+    case WEAPON_WAR_HAMMER:
+    case WEAPON_GREAT_AXE:
+    case WEAPON_BOW:
+    case WEAPON_SHOTGUN:
+    case WEAPON_SNIPER_RIFLE:
+    case WEAPON_GRENADE_LAUNCHER:
+    case WEAPON_SMG:
+    case WEAPON_MACHINE_GUN:
+    case WEAPON_RIFLE:
+    case WEAPON_PANZERFAUST:
+    case WEAPON_CROSSBOW:
+        return 1;
+    }
+
+    return 0;
+}
 
 extern struct MdlPool *item_mdl_pool;
 extern struct Obj3D *item_event_obj;

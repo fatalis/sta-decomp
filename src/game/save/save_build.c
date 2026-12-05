@@ -24,18 +24,6 @@ u8 Save_GetLocation(void) {
     return save_data->player.summary.location;
 }
 
-static inline StockEntry *Inventory_GetSlotInline(s16 item_id) {
-    StockEntry *entry;
-
-    if (0 > item_id || item_id >= ITEM_MAX) {
-        entry = NULL;
-    } else {
-        entry = &save_data->stock[item_id];
-    }
-
-    return entry;
-}
-
 void Save_InitNewGamePlus(void) {
     PlayerData *pd;
     s32 i;
@@ -106,20 +94,6 @@ void Save_InitNewGamePlus(void) {
     Inventory_AddItem(ITEM_INGRAM_M11, 1);
     pd->summary.new_game_plus = 1;
     pd->summary.location = AREA_START;
-}
-
-static inline void SaveChunk_Init(
-        SaveChunk *chunk, const s8 *tag, u32 size, u32 copy_size, u32 data_size) {
-    chunk->tag = CHUNK_TAG(tag);
-    chunk->size = size;
-    chunk->unk_8 = 0x43;
-    chunk->unk_8_8 = 0;
-    chunk->unk_C = 1;
-    chunk->unk_E = 0;
-    chunk->copy_size = copy_size;
-    chunk->data_size = data_size;
-    chunk->unk_18 = 0;
-    chunk->unk_1C = 0;
 }
 
 void Save_BuildGame(SaveData *save) {

@@ -12,10 +12,6 @@ static s32 Attack_IsEnemy1Class(Actor *actor);
 static s32 Attack_IsPlayer(u16 *actor);
 static u8 Attack_GetActorMask(FxParticle *o);
 
-static inline FxEmitter *Attack_EmitterInline(FxInstance **inst, u16 *node) {
-    return (*inst)->emitters[*node];
-}
-
 s32 Attack_TraceProjectile(FxParticle *o, f32 unused1) {
     s32 ret;
     CollSegment ray;
@@ -214,32 +210,6 @@ static s32 Attack_IsEnemy1Class(Actor *actor) {
 
 static s32 Attack_IsPlayer(u16 *actor) {
     return *actor == 0;
-}
-
-static inline u8 Attack_ActorMaskInline(FxHitRule *rule) {
-    u8 mask = 0;
-
-    if (rule->flags == 0) {
-        return 0;
-    }
-
-    if (rule->player) {
-        mask |= 1;
-    }
-
-    if (rule->enemy_1) {
-        mask |= 2;
-    }
-
-    if (rule->enemy_2) {
-        mask |= 4;
-    }
-
-    if (rule->enemy_3) {
-        mask |= 8;
-    }
-
-    return mask;
 }
 
 static u8 Attack_GetActorMask(FxParticle *o) {

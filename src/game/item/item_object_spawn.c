@@ -630,14 +630,6 @@ ItemDefinition *Item_GetTable(void) {
     return item_defs;
 }
 
-static inline ItemDefinition *Item_GetDataInline(s16 item_id) {
-    if (item_defs != NULL && item_id > 0 && item_id < ITEM_MAX) {
-        return &item_defs[item_id];
-    }
-
-    return NULL;
-}
-
 void Item_LoadTables(MemPool *pool) {
     u32 size;
     ItemOverlayFile **hdr;

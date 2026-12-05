@@ -74,9 +74,10 @@ build/  tools/cc/  .venv/     generated or local, not committed
   few file-local declarations the match needs (below).
 - **Formatting.** Every `.c` and `.h` under `src/` and `include/` is laid out by
   `tools/format.py` (clang-format 21.1.8 behind a pre-pass that decides line breaks and blank
-  lines from the tokens alone); nothing is formatted by hand. `tools/format.py --check` lists
-  files that are not formatted. The script needs clang-format 21.1.8 exactly, which
-  `tools/setup.sh` installs into `.venv`.
+  lines from the tokens alone); nothing is formatted by hand. Before committing, run
+  `FORMAT_UNCRUSTIFY=1 .venv/bin/python tools/format.py`: the uncrustify pass is part of the
+  checked-in style, so `--check` needs the same variable. The script needs clang-format 21.1.8
+  exactly, which `tools/setup.sh` installs into `.venv`.
 - **Renaming.** Replace the name as a whole identifier in `src/`, `include/` and `config/`
   (names are unique), rebuild with `make`, and for a function update its row and the
   change log in `docs/FUNCTION_NAMES.md`.
