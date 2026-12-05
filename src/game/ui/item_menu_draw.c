@@ -606,7 +606,7 @@ static void ItemMenu_BuildList(void) {
     items = Item_GetTable();
     item_menu_count = 0;
     memset(item_menu_items, -1, 0x1000);
-    for (i = 0; i < 1024; i++) {
+    for (i = 0; i < ITEM_MAX; i++) {
         entry = Inventory_GetEntry(ItemSort_GetItem(i));
         if (entry->count > 0 ||
                 (ItemMenu_IsAmmoIdInline(ItemSort_GetItem(i)) && entry->rounds > 0)) {

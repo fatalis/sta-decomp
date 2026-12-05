@@ -5,6 +5,7 @@
 #include "sdk/libmc.h"
 #include "sdk/libcdvd.h"
 #include "game/ui_types.h"
+#include "game/item_id.h"
 
 /* What SaveSys_GetFileStates reports for each file on the card (0 none, 1 present,
    2 damaged): four files ahead of the eight save slots (sys[3] is checked with them). */
@@ -82,11 +83,11 @@ typedef struct PlayerData {
     u32 status[8]; /* level << 24 | frames: Poison, Paralyze, Dark, Gravity, Curse, Seal */
     s32 immunity[8]; /* frames of immunity after a cure or expiry */
     u16 buffs[8]; /* counted down by PlayerData_TickBuffs */
-    s16 equip[10]; /* weapon R, weapon L, head, body, arms, legs, ring, ... */
+    s16 equip[EQUIP_SLOT_COUNT]; /* weapon R, weapon L, head, body, arms, legs, ring, ... */
     Flags8 flags; /* bit 0: the active hand */
     u8 pad_95[0x3];
     sceCdCLOCK play_time; /* PlayTime_Load / PlayTime_CopyClock */
-    InventoryEntry inventory[1024]; /* indexed by item id */
+    InventoryEntry inventory[ITEM_MAX]; /* indexed by item id */
 } PlayerData;
 
 /* The header of one chunk of a save image: Save_BuildGame and Save_StoreGame write them,
@@ -156,7 +157,7 @@ typedef struct SaveData {
     SaveChunk item_chunk; /* "ITMa" */
     u32 item_bits[32]; /* one bit per item id (Save_SetItemBit) */
     SaveChunk stock_chunk; /* "SCHa" */
-    StockEntry stock[1024]; /* indexed by item id */
+    StockEntry stock[ITEM_MAX]; /* indexed by item id */
     SaveChunk end_chunk; /* "END_" */
 } SaveData;
 

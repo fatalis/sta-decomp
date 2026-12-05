@@ -4,6 +4,7 @@
 #include "game/map.h"
 #include "game/effect.h"
 #include "game/file_hash.h"
+#include "game/item_id.h"
 
 /* The item overlay file Item_LoadTables reads: a header, then count ItemOverlay records. */
 typedef struct {
@@ -610,7 +611,7 @@ s32 Item_GetCategory(s32 item_id) {
         return 1;
     }
 
-    if ((item_id >= 0x320) && (item_id < 0x400)) {
+    if ((item_id >= 0x320) && (item_id < ITEM_MAX)) {
         return 2;
     }
 
@@ -630,7 +631,7 @@ ItemDefinition *Item_GetTable(void) {
 }
 
 static inline ItemDefinition *Item_GetDataInline(s16 item_id) {
-    if (item_defs != NULL && item_id > 0 && item_id < 0x400) {
+    if (item_defs != NULL && item_id > 0 && item_id < ITEM_MAX) {
         return &item_defs[item_id];
     }
 

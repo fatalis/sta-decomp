@@ -52,7 +52,7 @@ void Sfx_DrawAll(void) {
         }
     }
 
-    for (i = 0, inst = sfx_instances; i < 256; i++, inst++) {
+    for (i = 0, inst = sfx_instances; i < FX_INSTANCE_MAX; i++, inst++) {
         if (inst->h0 && !inst->h4) {
             GsPkt_CloseChain();
             if (inst->header->b3) {
@@ -186,7 +186,7 @@ s32 Sfx_UpdateInstances(f32 dt) {
     Mtx view;
 
     count = 0;
-    for (i = 0, inst = sfx_instances; i < 256; i++, inst++) {
+    for (i = 0, inst = sfx_instances; i < FX_INSTANCE_MAX; i++, inst++) {
         if (!inst->h0) {
             continue;
         }

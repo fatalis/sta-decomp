@@ -66,7 +66,7 @@ static inline FxInstance *Sfx_AllocInstance(void) {
     u32 i;
     FxInstance *inst;
 
-    for (i = 0; i < 256; i++) {
+    for (i = 0; i < FX_INSTANCE_MAX; i++) {
         inst = &sfx_instances[i];
         if (!inst->h0) {
             inst->flags = 0;
@@ -77,7 +77,7 @@ static inline FxInstance *Sfx_AllocInstance(void) {
         }
     }
 
-    if (i == 0x100) {
+    if (i == FX_INSTANCE_MAX) {
         inst = NULL;
     }
 

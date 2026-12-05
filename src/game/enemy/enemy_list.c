@@ -7,6 +7,7 @@
 #include "game/item.h"
 #include "game/entity.h"
 #include "game/player.h"
+#include "game/item_id.h"
 
 const f32 status_tint_colors[][4] = { { 128.0f, 0.0f, 128.0f, 100.0f },
     { 0.0f, 0.0f, 0.0f, 100.0f }, { 128.0f, 128.0f, 128.0f, 100.0f },
@@ -65,7 +66,7 @@ Actor *ActorList_Next(s32 *it) {
 
     i = *it;
     actor = 0;
-    while (i < 129) {
+    while (i < ACTOR_MAX) {
         handle = actor_list.handles[0x80 - i];
         i++;
         if (handle != 0 && (*handle)->spawned && (*handle)->active &&
@@ -85,7 +86,7 @@ Actor **ActorList_NextAllocated(void) {
     Actor ***slot;
 
     i = actor_list_cursor;
-    if (i >= 129) {
+    if (i >= ACTOR_MAX) {
         return NULL;
     }
 
@@ -100,7 +101,7 @@ body:
     slot++;
     i++;
 cond:
-    if (i < 129) {
+    if (i < ACTOR_MAX) {
         goto body;
     }
 
@@ -115,7 +116,7 @@ Actor **ActorList_FirstAllocated(void) {
     Actor ***slot;
 
     actor_list_cursor = 0;
-    for (i = 0, slot = actor_list.handles; i < 129; i++, slot++) {
+    for (i = 0, slot = actor_list.handles; i < ACTOR_MAX; i++, slot++) {
         if (*slot && (((**slot)->spawned) || (**slot)->awaiting_data)) {
             actor_list_cursor = i + 1;
 
@@ -130,7 +131,7 @@ Actor *ActorList_NextActive(void) {
     s32 i = actor_list_cursor;
     Actor ***slot;
 
-    if (!(i < 129)) {
+    if (!(i < ACTOR_MAX)) {
         return NULL;
     }
 
@@ -145,7 +146,7 @@ body:
     slot++;
     i++;
 cond:
-    if (!(i < 129)) {
+    if (!(i < ACTOR_MAX)) {
         return NULL;
     }
 
@@ -160,7 +161,7 @@ Actor *ActorList_FirstActive(void) {
     Actor ***slot;
 
     actor_list_cursor = 0;
-    for (i = 0, slot = actor_list.handles; i < 129; i++, slot++) {
+    for (i = 0, slot = actor_list.handles; i < ACTOR_MAX; i++, slot++) {
         if (*slot && ((**slot)->spawned) && (**slot)->active) {
             actor_list_cursor = i + 1;
 
@@ -231,7 +232,7 @@ void Enemy_DropItems(Actor *actor) {
     for (i = 0; i < 4; i++) {
         item_id = reward->drop_item[i];
         chance = reward->drop_chance[i];
-        if (item_id < 0x400 && chance != 0 && Inventory_CanObtain(item_id, 1) &&
+        if (item_id < ITEM_MAX && chance != 0 && Inventory_CanObtain(item_id, 1) &&
                 (u32)Rand_Next() % 100 < chance) {
             sceVu0CopyVector(&pos, &actor->body->pos);
             sceVu0CopyVector(&rot, &actor->body->rot);
@@ -308,7 +309,7 @@ void ActorList_TranslateAll(Vec *delta) {
     Vec *vec;
 
     slot = actor_list.handles;
-    for (i = 0; i < 129; i++) {
+    for (i = 0; i < ACTOR_MAX; i++) {
         handle = *slot;
         if (handle != NULL) {
             actor = *handle;
@@ -615,7 +616,7 @@ void Enemies_DrawAll(void) {
 
     i = 0;
     slot = actor_list.handles;
-    for (; i < 129; i++, slot++) {
+    for (; i < ACTOR_MAX; i++, slot++) {
         Actor **handle = *slot;
 
         if (handle != NULL) {
@@ -651,7 +652,7 @@ void Enemies_DrawAll(void) {
 void Enemies_RebindData(void) {
     s32 i;
 
-    for (i = 0; i < 129; i++) {
+    for (i = 0; i < ACTOR_MAX; i++) {
         Actor **handle = actor_list.handles[i];
 
         if (handle) {

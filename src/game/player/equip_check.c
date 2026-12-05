@@ -1,4 +1,5 @@
 #include "game/item.h"
+#include "game/item_id.h"
 
 s32 Equip_GetMainDamageType(s32 item_id) {
     ItemDefinition *items;
@@ -11,7 +12,7 @@ s32 Equip_GetMainDamageType(s32 item_id) {
     idx = item_id;
     kind = 0;
     /* retail's guard is always false; kept as compiled */
-    if (idx < 0 && idx >= 0x400) {
+    if (idx < 0 && idx >= ITEM_MAX) {
         return 1;
     }
 

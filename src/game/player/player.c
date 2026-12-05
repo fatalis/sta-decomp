@@ -4640,7 +4640,7 @@ void PlayerData_InitNew(void) {
     cur_player_data->stats[7] = 8;
     cur_player_data->summary.hp = 9999;
     cur_player_data->summary.mp = 9999;
-    for (i = 0; i < 10; i++) {
+    for (i = 0; i < EQUIP_SLOT_COUNT; i++) {
         cur_player_data->equip[i] = -1;
     }
 

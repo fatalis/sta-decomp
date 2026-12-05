@@ -14,7 +14,7 @@ SeVoiceParam snd_voice_params[63];
 SndLoadCtl snd_load;
 SndState snd_state;
 SndCh snd_channels[64];
-SndSeDef snd_se_defs[10240];
+SndSeDef snd_se_defs[SND_SE_MAX];
 u8 snd_bank_loaded[4];
 SndCh *snd_request;
 s32 sound_unused_b;
@@ -814,7 +814,7 @@ s32 Snd_Init(void) {
         ch++;
     }
 
-    for (i = 10239; i >= 0; i--) {
+    for (i = SND_SE_MAX - 1; i >= 0; i--) {
         snd_se_defs[i].word = -1;
     }
 
@@ -979,7 +979,7 @@ s32 SndBank_UnregisterSet(StamBlock *block, s32 group) {
     if (0 < count) {
         do {
             sound_id = *data;
-            if (!(sound_id < 10240)) {
+            if (!(sound_id < SND_SE_MAX)) {
                 return -1;
             }
 
@@ -1018,7 +1018,7 @@ static s32 SndBank_ParseHeader(StamBlock *block, s32 group) {
             return -1;
         }
 
-        if (sound_id >= 10240) {
+        if (sound_id >= SND_SE_MAX) {
             return -1;
         }
 

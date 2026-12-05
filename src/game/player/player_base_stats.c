@@ -3,6 +3,7 @@
 #include "game/map_object.h"
 #include "game/effect.h"
 #include "game/sound.h"
+#include "game/item_id.h"
 
 /* Retail passes Player_UseItem's s16 id untouched; an s32 prototype would sign-extend it. */
 void Inventory_ChangeCount(s16 id, s32 n, s32 durability);
@@ -75,7 +76,7 @@ s16 Player_UseItem(s16 id) {
     Player_GetCtl();
     pd = PlayerData_Get();
     items = Item_GetTable();
-    if (id < 0 || id >= 0x400) {
+    if (id < 0 || id >= ITEM_MAX) {
         return 0;
     }
 
@@ -302,8 +303,8 @@ void Player_AddBaseStats(u16 *add) {
             pd->stats[i] = 0;
         }
 
-        if ((s16)pd->stats[i] > 999) {
-            pd->stats[i] = 999;
+        if ((s16)pd->stats[i] > STAT_MAX) {
+            pd->stats[i] = STAT_MAX;
         }
     }
 

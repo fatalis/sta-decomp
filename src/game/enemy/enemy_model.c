@@ -61,11 +61,11 @@ void ActorList_Init(MemPool *pool, struct MdlPool *models) {
     enemy_pool = pool;
     enemy_mdl_pool = models;
     memset(&actor_list, 0, sizeof(ActorList));
-    for (i = 0; i < 129; i++) {
+    for (i = 0; i < ACTOR_MAX; i++) {
         actor_list.free_slots[i] = i;
     }
 
-    actor_list.free_count = 0x81;
+    actor_list.free_count = ACTOR_MAX;
 }
 
 EnemyType *EnemyType_Get(s32 id) {

@@ -986,7 +986,7 @@ static s32 Snd_StartRequest(void) {
 
     ch = 0;
     id = snd_request->sound_id;
-    if (id < 0 || id >= 0x2800) {
+    if (id < 0 || id >= SND_SE_MAX) {
         return -1;
     }
 

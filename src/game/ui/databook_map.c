@@ -6,6 +6,7 @@
 #include "game/sound.h"
 #include "game/map.h"
 #include "game/input_port.h"
+#include "game/item_id.h"
 
 #ifdef __clang__
 /* Retail passes arguments its format strings do not use. */
@@ -88,7 +89,7 @@ void DbItem_BuildList(s32 category) {
     items = Item_GetTable();
     dbitem_count = 0;
     memset(dbitem_ids, -1, sizeof(*dbitem_ids));
-    for (i = 100; i < 1024; i++) {
+    for (i = 100; i < ITEM_MAX; i++) {
         Inventory_GetEntry(ItemSort_GetItem(i));
         def = &items[ItemSort_GetItem(i)];
         if (def->weight > 0 && (category >= 2 || def->category == 2)) {

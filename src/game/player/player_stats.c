@@ -715,7 +715,7 @@ void Player_CalcAttack(Attack *attack, u32 *inflict, s32 attack_kind) {
     }
 
     memset(entries, 0, sizeof(entries));
-    for (i = 0; i < 10; i++) {
+    for (i = 0; i < EQUIP_SLOT_COUNT; i++) {
         if (pd->equip[i] != -1) {
             entries[i] = pd->inventory[pd->equip[i]];
         }
@@ -730,8 +730,8 @@ void Player_CalcAttack(Attack *attack, u32 *inflict, s32 attack_kind) {
                 attack->hit.damage[i] = 0;
             }
 
-            if ((s16)attack->hit.damage[i] > 999) {
-                attack->hit.damage[i] = 999;
+            if ((s16)attack->hit.damage[i] > STAT_MAX) {
+                attack->hit.damage[i] = STAT_MAX;
             }
         }
     }
@@ -740,7 +740,7 @@ void Player_CalcAttack(Attack *attack, u32 *inflict, s32 attack_kind) {
 static inline s32 Equip_SlotItemInline(s32 slot) {
     PlayerData *pd = PlayerData_Get();
 
-    if (slot >= 0 && slot < 10) {
+    if (slot >= 0 && slot < EQUIP_SLOT_COUNT) {
         return pd->equip[slot];
     }
 
@@ -782,7 +782,7 @@ void Player_RecalcStats(s32 hands) {
     }
 
     memset(entries, 0, sizeof(entries));
-    for (i = 0; i < 10; i++) {
+    for (i = 0; i < EQUIP_SLOT_COUNT; i++) {
         item_id = pd->equip[i];
         if (item_id != -1) {
             entries[i] = pd->inventory[item_id];
@@ -804,8 +804,8 @@ void Player_RecalcStats(s32 hands) {
                 ctl->stats[i] = 0;
             }
 
-            if ((s16)ctl->stats[i] > 999) {
-                ctl->stats[i] = 999;
+            if ((s16)ctl->stats[i] > STAT_MAX) {
+                ctl->stats[i] = STAT_MAX;
             }
         }
     }
@@ -831,8 +831,8 @@ void Player_RecalcStats(s32 hands) {
                 ctl->attack[i] = 0;
             }
 
-            if ((s16)ctl->attack[i] > 999) {
-                ctl->attack[i] = 999;
+            if ((s16)ctl->attack[i] > STAT_MAX) {
+                ctl->attack[i] = STAT_MAX;
             }
         }
     }
@@ -841,7 +841,7 @@ void Player_RecalcStats(s32 hands) {
     pd2 = PlayerData_Get();
     items = Item_GetTable();
     weight = 0;
-    for (n = 0; n < 1024; n++) {
+    for (n = 0; n < ITEM_MAX; n++) {
         weight += pd2->inventory[n].count * items[n].weight;
     }
 
@@ -853,8 +853,8 @@ void Player_RecalcStats(s32 hands) {
         weight = 0;
     }
 
-    if (weight > 999) {
-        weight = 999;
+    if (weight > STAT_MAX) {
+        weight = STAT_MAX;
     }
 
     ctl->weight = weight;

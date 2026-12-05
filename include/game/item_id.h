@@ -5,6 +5,8 @@
    on the disc (archive entry 16). Some names belong to several ids (an item's variants); the
    later ones carry their id. The samurai set (helm, cuirass, gauntlets, greaves) adds
    10% to the stats when worn together (Player_RecalcStats). */
+#define ITEM_MAX 1024 /* one past the last item id */
+
 #define ITEM_CUNES 0x1 /* the money */
 #define ITEM_SOUL_POT 0x2
 #define ITEM_NORMA_DORADO_ASHES 0x3

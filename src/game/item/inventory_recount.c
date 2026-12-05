@@ -19,7 +19,7 @@ void Inventory_Recount(void) {
 
     items = Item_GetTable();
     pd = PlayerData_Get();
-    for (i = 0; i < 10; i++) {
+    for (i = 0; i < EQUIP_SLOT_COUNT; i++) {
         item_id = pd->equip[i];
         if ((u32)(item_id + 1) > 1) {
             if (i == 9 && items[item_id].category == 0 && items[item_id].use.use_type == 5) {

@@ -27,7 +27,7 @@ u8 Save_GetLocation(void) {
 static inline StockEntry *Inventory_GetSlotInline(s16 item_id) {
     StockEntry *entry;
 
-    if (0 > item_id || item_id >= 0x400) {
+    if (0 > item_id || item_id >= ITEM_MAX) {
         entry = NULL;
     } else {
         entry = &save_data->stock[item_id];

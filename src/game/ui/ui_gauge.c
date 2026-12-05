@@ -1310,16 +1310,16 @@ static void MenuProc_DrawWeight(UiSpriteDraw *s, s32 elem_id, u32 mode, ActorCtl
             ctl->weight = 0;
         }
 
-        if ((s16)ctl->weight > 999) {
-            ctl->weight = 999;
+        if ((s16)ctl->weight > STAT_MAX) {
+            ctl->weight = STAT_MAX;
         }
 
         if ((s16)ctl->weight_limit < 0) {
             ctl->weight_limit = 0;
         }
 
-        if ((s16)ctl->weight_limit > 999) {
-            ctl->weight_limit = 999;
+        if ((s16)ctl->weight_limit > STAT_MAX) {
+            ctl->weight_limit = STAT_MAX;
         }
 
         if (ctl->weight > ctl->weight_limit) {
@@ -1337,16 +1337,16 @@ static void MenuProc_DrawWeight(UiSpriteDraw *s, s32 elem_id, u32 mode, ActorCtl
             ctl->weight = 0;
         }
 
-        if ((s16)ctl->weight > 999) {
-            ctl->weight = 999;
+        if ((s16)ctl->weight > STAT_MAX) {
+            ctl->weight = STAT_MAX;
         }
 
         if ((s16)ctl->weight_limit < 0) {
             ctl->weight_limit = 0;
         }
 
-        if ((s16)ctl->weight_limit > 999) {
-            ctl->weight_limit = 999;
+        if ((s16)ctl->weight_limit > STAT_MAX) {
+            ctl->weight_limit = STAT_MAX;
         }
 
         col.w = 0x80808080;

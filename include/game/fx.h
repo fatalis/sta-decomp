@@ -9,6 +9,8 @@
 #include "game/combat.h"
 #include "game/collision.h"
 
+#define FX_INSTANCE_MAX 256 /* slots in sfx_instances */
+
 /* Curve headers: a constant, or n keys (at keys, in words, after the modifiers)
  * and the modifier to apply (low 4 bits, 0xF none). */
 typedef struct {
@@ -347,7 +349,7 @@ typedef struct FxInstance {
     Vec unk_EC0;
 } FxInstance;
 
-extern FxInstance sfx_instances[256];
+extern FxInstance sfx_instances[FX_INSTANCE_MAX];
 /* The system effect file (Sfx_InitSystem) and the models Sfx_LoadStam loaded from it. */
 extern MemPoolBlock *sfx_system_file;
 extern MdlRes **sfx_system_models[64];

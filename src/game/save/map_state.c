@@ -1,5 +1,6 @@
 #include "game/save.h"
 #include "game/item.h"
+#include "game/item_id.h"
 
 s16 map_state_ids[] = { 0xa, 0xb, 0xc, 0xd, 0x16, 0x21, 0x28, 0x29, 0x2a, 0x2b, 0x32, 0x33, 0x34,
     0x35, 0x3c, 0x3d, 0x3e, 0x3f, 0x40, 0x46, 0x47, 0x50, 0x51, 0x52, 0x53, 0x5a, 0x5b, 0x5c, 0x64,
@@ -27,7 +28,7 @@ void Inventory_AddItem(s16 item_id, u8 count) {
     s32 on_map;
 
     items = Item_GetTable();
-    if (0 > item_id || item_id >= 0x400) {
+    if (0 > item_id || item_id >= ITEM_MAX) {
         entry = NULL;
     } else {
         entry = &save_data->stock[item_id];
@@ -98,7 +99,7 @@ void Inventory_AddItem(s16 item_id, u8 count) {
 }
 
 StockEntry *Inventory_GetSlot(s16 item_id) {
-    if (0 > item_id || item_id >= 0x400) {
+    if (0 > item_id || item_id >= ITEM_MAX) {
         return NULL;
     }
 

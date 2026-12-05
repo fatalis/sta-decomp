@@ -3,7 +3,7 @@
 #include "sdk/math.h"
 #include "game/enemy.h"
 
-FxInstance sfx_instances[256];
+FxInstance sfx_instances[FX_INSTANCE_MAX];
 MdlRes **sfx_system_models[64];
 Vec sfx_world_offset;
 s32 sfx_system_offsets[1024];
@@ -12,7 +12,7 @@ u32 fx_particle_max;
 s32 Sfx_Release(void *ptr) {
     FxInstance *inst = ptr;
 
-    if (ptr < (void *)sfx_instances || ptr > (void *)&sfx_instances[255]) {
+    if (ptr < (void *)sfx_instances || ptr > (void *)&sfx_instances[FX_INSTANCE_MAX - 1]) {
         return 0;
     }
 
@@ -143,7 +143,7 @@ void Sfx_ReleaseOwned(Actor *actor) {
 
         i++;
         inst++;
-    } while (i < 256);
+    } while (i < FX_INSTANCE_MAX);
 }
 
 Actor *Sfx_GetOwner(FxInstance *inst) {
@@ -245,7 +245,7 @@ void Sfx_OffsetAll(Vec *offset) {
     FxInstance *inst;
 
     inst = sfx_instances;
-    for (i = 0; i < 256; i++, inst++) {
+    for (i = 0; i < FX_INSTANCE_MAX; i++, inst++) {
         if (inst->active) {
             sceVu0AddVector(&inst->m.m[3], &inst->m.m[3], offset);
             inst->m.m[3].w = 1.0f;

@@ -37,12 +37,14 @@ void Enemy_SetRemovePending(Actor *actor, int value);
 
 #include "game/script.h"
 
+#define ACTOR_MAX 129 /* actor slots in ActorList, including the player */
+
 /* Every actor's handle by slot, the free slots (ActorList_Init, EnemyData_Alloc,
  * Enemy_Destroy) and the actor being updated. */
 typedef struct ActorList {
-    Actor **handles[129];
+    Actor **handles[ACTOR_MAX];
     s16 free_count;
-    u16 free_slots[129]; /* a stack of the slots not in use */
+    u16 free_slots[ACTOR_MAX]; /* a stack of the slots not in use */
     Actor *current;
 } ActorList;
 

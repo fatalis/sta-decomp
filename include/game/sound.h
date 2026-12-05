@@ -9,7 +9,9 @@
 
 struct MapObjArea;
 
-extern SndSeDef snd_se_defs[10240];
+#define SND_SE_MAX 0x2800 /* one past the last sound-effect id */
+
+extern SndSeDef snd_se_defs[SND_SE_MAX];
 
 /* Sound effect ids, the index into snd_se_defs (0 to 0x27FF). A bank registers its ids when it
    loads; the banks are on the disc (STAZ.STZ), each naming its source S:\STA\work\se\<name>.stb:

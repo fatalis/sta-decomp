@@ -3,6 +3,7 @@
 #include "sdk/string.h"
 #include "game/sound.h"
 #include "game/input_port.h"
+#include "game/item_id.h"
 
 typedef struct {
     s16 v[10];
@@ -19,7 +20,7 @@ static void Equip_BuildList(s32 slot);
 static void EquipProc_Place(s32 i, UiAnimDraw *draw, UiAnimList *list);
 
 EquipMenuState equip_menu;
-s32 equip_worn_items[1024]; /* by item id: 1 when its durability is low */
+s32 equip_worn_items[ITEM_MAX]; /* by item id: 1 when its durability is low */
 f32 equip_menu_frame_timer;
 f32 equip_menu_frame_offset;
 s32 equip_menu_item_count;
@@ -185,7 +186,7 @@ void Equip_Open(MenuEvent *ev) {
     }
 
     Ui_LoadItemImage(item_id);
-    for (i = 0; i < 10; i++) {
+    for (i = 0; i < EQUIP_SLOT_COUNT; i++) {
         Ui_LoadItemImageSmall((s16)Equip_GetSlotItem(i), i);
     }
 
@@ -195,7 +196,7 @@ void Equip_Open(MenuEvent *ev) {
         equip_menu.flags = 0;
         Equip_BuildList(equip_menu_slot);
         Player_RecalcStats(3);
-        for (i = 0; i < 10; i++) {
+        for (i = 0; i < EQUIP_SLOT_COUNT; i++) {
             Ui_LoadItemImageSmall((s16)Equip_GetSlotItem(i), i);
         }
 
@@ -349,7 +350,7 @@ void Equip_MarkWornItems(s32 in_stock) {
         equip_worn_items[i] = 0;
     }
 
-    for (i = 100; i < 1024; i++) {
+    for (i = 100; i < ITEM_MAX; i++) {
         Item_GetTable();
         equip_worn_items[i] = 0;
         if (DbItem_GetName(i) && Item_IsDurabilityLow(i, in_stock)) {
@@ -370,7 +371,7 @@ static void Equip_BuildList(s32 slot) {
     items = Item_GetTable();
     equip_menu_item_count = 0;
     memset(equip_menu_items, -1, 0x1000);
-    for (i = 0; i < 1024; i++) {
+    for (i = 0; i < ITEM_MAX; i++) {
         entry = Inventory_GetEntry(ItemSort_GetItem(i));
         if (!(entry->count > 0)) {
             if (ItemMenu_IsAmmo(ItemSort_GetItem(i)) == 0) {
@@ -468,7 +469,7 @@ void Player_CalcStats(u16 *stats, u16 *attack, s32 *weight, s32 *hp_max, s32 *mp
         Equip_Assign(equip.v, slot, item_id);
     }
 
-    for (i = 0; i < 10; i++) {
+    for (i = 0; i < EQUIP_SLOT_COUNT; i++) {
         if (equip.v[i] != -1) {
             entries[i] = pd->inventory[equip.v[i]];
             if (i == slot && from_stock != 0) {

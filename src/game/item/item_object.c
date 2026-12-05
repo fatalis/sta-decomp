@@ -194,7 +194,7 @@ static void *ItemMdl_NextRequest(void) {
 }
 
 static inline ItemDefinition *Item_GetDataInline(s16 item_id) {
-    if (item_defs != NULL && item_id > 0 && item_id < 0x400) {
+    if (item_defs != NULL && item_id > 0 && item_id < ITEM_MAX) {
         return &item_defs[item_id];
     }
 

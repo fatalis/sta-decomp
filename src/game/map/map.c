@@ -6,6 +6,7 @@
 #include "game/item.h"
 #include "game/math.h"
 #include "game/effect.h"
+#include "game/item_id.h"
 
 MapStream map_stream;
 
@@ -292,7 +293,7 @@ void MapObj_SpawnItem(
         handle = cand;
     }
 
-    if (handle && (u32)item_id < 0x400 && area_id < 200 && Inventory_CanObtain(item_id, 1)) {
+    if (handle && (u32)item_id < ITEM_MAX && area_id < 200 && Inventory_CanObtain(item_id, 1)) {
         ItemObj_Drop(handle, item_id, pos, rot, ground, 0);
     }
 }

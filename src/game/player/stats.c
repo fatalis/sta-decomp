@@ -1,6 +1,7 @@
 #include "sdk/string.h"
 #include "game/item.h"
 #include "game/player.h"
+#include "game/item_id.h"
 
 u8 stats_unused[160];
 ItemDefinition stats_equip_blocks[EQUIP_SHORTCUT];
@@ -285,48 +286,48 @@ void Stats_AddWeighted(u16 *damage, u16 *stats) {
         damage[0] = 0;
     }
 
-    if ((s16)damage[0] > 999) {
-        damage[0] = 999;
+    if ((s16)damage[0] > STAT_MAX) {
+        damage[0] = STAT_MAX;
     }
 
     if ((s16)damage[1] < 0) {
         damage[1] = 0;
     }
 
-    if ((s16)damage[1] > 999) {
-        damage[1] = 999;
+    if ((s16)damage[1] > STAT_MAX) {
+        damage[1] = STAT_MAX;
     }
 
     if ((s16)damage[2] < 0) {
         damage[2] = 0;
     }
 
-    if ((s16)damage[2] > 999) {
-        damage[2] = 999;
+    if ((s16)damage[2] > STAT_MAX) {
+        damage[2] = STAT_MAX;
     }
 
     if ((s16)damage[3] < 0) {
         damage[3] = 0;
     }
 
-    if ((s16)damage[3] > 999) {
-        damage[3] = 999;
+    if ((s16)damage[3] > STAT_MAX) {
+        damage[3] = STAT_MAX;
     }
 
     if ((s16)damage[4] < 0) {
         damage[4] = 0;
     }
 
-    if ((s16)damage[4] > 999) {
-        damage[4] = 999;
+    if ((s16)damage[4] > STAT_MAX) {
+        damage[4] = STAT_MAX;
     }
 
     if ((s16)damage[5] < 0) {
         damage[5] = 0;
     }
 
-    if ((s16)damage[5] > 999) {
-        damage[5] = 999;
+    if ((s16)damage[5] > STAT_MAX) {
+        damage[5] = STAT_MAX;
     }
 }
 
@@ -346,11 +347,11 @@ void Stats_AddWeighted(u16 *damage, u16 *stats) {
             stats_equip_blocks[EQUIP_RING].armour.resist[k] +     \
             stats_equip_blocks[EQUIP_BRACELET].armour.resist[k] + \
             stats_equip_blocks[EQUIP_AMULET].armour.resist[k]
-#define CH(i)              \
-    if ((s16)out[i] < 0)   \
-        out[i] = 0;        \
-    if ((s16)out[i] > 999) \
-    out[i] = 999
+#define CH(i)                   \
+    if ((s16)out[i] < 0)        \
+        out[i] = 0;             \
+    if ((s16)out[i] > STAT_MAX) \
+    out[i] = STAT_MAX
 #define CB(i)                 \
     if (*(s16 *)&st[i] < 0)   \
         st[i] = 0;            \
@@ -437,7 +438,7 @@ s32 Stats_CalcWeight(void) {
     pd = PlayerData_Get();
     items = Item_GetTable();
     weight = 0;
-    for (i = 0; i < 1024; i++) {
+    for (i = 0; i < ITEM_MAX; i++) {
         weight += pd->inventory[i].count * items[i].weight;
     }
 

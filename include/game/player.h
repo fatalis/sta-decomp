@@ -7,6 +7,8 @@
 #include "game/save.h"
 #include "game/fx.h"
 
+#define STAT_MAX 999 /* player stat, damage and weight cap */
+
 /* Frames between the status-effect sounds, by level (Player_UpdateStatusSounds). */
 typedef union {
     u64 d;

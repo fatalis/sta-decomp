@@ -2,6 +2,7 @@
 #include "game/player.h"
 #include "sdk/stdlib.h"
 #include "game/sound.h"
+#include "game/item_id.h"
 
 static inline InventoryEntry *Equip_SlotEntryInline(s32 slot) {
     PlayerData *pd = PlayerData_Get();
@@ -184,7 +185,7 @@ s32 Equip_AddWear(s16 id, s32 wear) {
 
     pd = PlayerData_Get();
     items = Item_GetTable();
-    if (id < 0 || id >= 0x400) {
+    if (id < 0 || id >= ITEM_MAX) {
         return 0;
     }
 

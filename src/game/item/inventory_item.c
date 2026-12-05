@@ -15,7 +15,7 @@ static inline s32 Inventory_CountRoundsInline(s16 item_id) {
     ItemDefinition *items = Item_GetTable();
     PlayerData *pd = PlayerData_Get();
 
-    if (item_id < 0 || item_id >= 0x400) {
+    if (item_id < 0 || item_id >= ITEM_MAX) {
         return 0;
     }
 
@@ -32,7 +32,7 @@ void Inventory_Consume(s16 item_id, u8 rounds) {
     PlayerData *pd = PlayerData_Get();
     s32 left;
 
-    if (item_id < 0 || item_id >= 0x400) {
+    if (item_id < 0 || item_id >= ITEM_MAX) {
         return;
     }
 
@@ -55,7 +55,7 @@ s32 Inventory_CountRounds(s16 item_id) {
     ItemDefinition *items = Item_GetTable();
     PlayerData *pd = PlayerData_Get();
 
-    if (item_id < 0 || item_id >= 0x400) {
+    if (item_id < 0 || item_id >= ITEM_MAX) {
         return 0;
     }
 
@@ -93,7 +93,7 @@ static inline s32 ItemType_GetRangedKindInline(s32 type) {
 static inline InventoryEntry *Inventory_GetEntryInline(s16 item_id) {
     PlayerData *pd = PlayerData_Get();
 
-    if (item_id >= 0 && item_id < 0x400) {
+    if (item_id >= 0 && item_id < ITEM_MAX) {
         return &pd->inventory[item_id];
     }
 
@@ -105,7 +105,7 @@ void Inventory_Give(s32 item_id_in) {
     s16 item_id = item_id_in;
     s32 durability = 0;
 
-    if (item_id < 0 || item_id >= 0x400) {
+    if (item_id < 0 || item_id >= ITEM_MAX) {
         return;
     }
 
@@ -136,7 +136,7 @@ static inline s32 Inventory_CanCarryInline(s16 item_id) {
     PlayerData *pd = PlayerData_Get();
     s32 count;
 
-    if (item_id < 0 || item_id >= 0x400) {
+    if (item_id < 0 || item_id >= ITEM_MAX) {
         return 0;
     }
 
@@ -150,7 +150,7 @@ s32 Inventory_CanCarry(s32 item_id_in) {
     /* kept for the match: removing it changes the code */
     ItemDefinition *items = Item_GetTable();
 
-    if (item_id < 0 || item_id >= 0x400) {
+    if (item_id < 0 || item_id >= ITEM_MAX) {
         return 0;
     }
 
@@ -165,7 +165,7 @@ void Inventory_ChangeCount(s32 item_id_in, s32 delta, s32 durability) {
     pd = PlayerData_Get();
     items = Item_GetTable();
     item_id = item_id_in;
-    if (item_id < 0 || item_id >= 0x400) {
+    if (item_id < 0 || item_id >= ITEM_MAX) {
         return;
     }
 
@@ -205,7 +205,7 @@ void Inventory_ChangeCount(s32 item_id_in, s32 delta, s32 durability) {
 s32 Inventory_GetCount(s16 item_id) {
     PlayerData *pd = PlayerData_Get();
 
-    if (item_id < 0 || item_id >= 0x400) {
+    if (item_id < 0 || item_id >= ITEM_MAX) {
         return 0;
     }
 
@@ -221,7 +221,7 @@ s32 Inventory_CanObtain(s32 item_id, s32 with_found) {
     pd = PlayerData_Get();
     items = Item_GetTable();
     sum = 0;
-    if (item_id <= 0 || !(item_id < 0x400)) {
+    if (item_id <= 0 || !(item_id < ITEM_MAX)) {
         return 0;
     }
 
