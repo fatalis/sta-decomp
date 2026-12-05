@@ -231,7 +231,7 @@ void GsText_Kick(void) {
 
 /* passes the a1..a7 register save area (va_list contents); gcc va_start keeps an extra struct */
 void GsText_Printf(const char *fmt, ...) {
-    char buf[0x200];
+    char buf[512];
 #ifdef __R5900
     vsnprintf(buf, 0x1FF, fmt, (char *)__builtin_next_arg(fmt) - 0x38);
 #else
@@ -243,7 +243,7 @@ void GsText_Printf(const char *fmt, ...) {
         __builtin_va_end(ap);
     }
 #endif
-    buf[0x1FF] = 0;
+    buf[511] = 0;
     Sjis_ToWide(gs_text->wide_buf, 0x100, (u8 *)buf, -1);
     GsText_DrawString(&gs_text_style->pos.x, gs_text->wide_buf);
 }
@@ -254,7 +254,7 @@ void GsText_Print(u8 *sjis) {
 }
 
 void GsText_PrintfAt(f32 *pos, const char *fmt, ...) {
-    char buf[0x200];
+    char buf[512];
 #ifdef __R5900
     vsnprintf(buf, 0x1FF, fmt, (char *)__builtin_next_arg(fmt) - 0x30);
 #else
@@ -266,7 +266,7 @@ void GsText_PrintfAt(f32 *pos, const char *fmt, ...) {
         __builtin_va_end(ap);
     }
 #endif
-    buf[0x1FF] = 0;
+    buf[511] = 0;
     Sjis_ToWide(gs_text->wide_buf, 0x100, (u8 *)buf, -1);
     gs_text_style->line_x = pos[0];
     GsText_DrawString(pos, gs_text->wide_buf);
@@ -701,7 +701,7 @@ s32 GsText_EmitGlyph(GsGlyph *glyph) {
 
     {
         GsTextStyle *style = gs_text_style;
-        GlyphPoint corners[2] = { { top_left.x + offset, top_left.y },
+        GlyphPoint corners[] = { { top_left.x + offset, top_left.y },
             { bottom_right.x + offset, bottom_right.y } };
 
         if (style->clip_right < corners[0].x || corners[1].x < style->clip_left ||

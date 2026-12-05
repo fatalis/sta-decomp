@@ -373,7 +373,7 @@ s32 Mc_GetFreeClusters(s32 port, s32 slot);
 s32 Mc_GetInfoStatus(s32 result);
 s32 Mc_GetResult(void);
 s32 Mc_GetError(void);
-s32 Mc_Init();
+s32 Mc_Init(void);
 void Mc_SetErrorStatus(s32 result);
 s32 Mc_StartReadChecked(u32 port, u32 slot, char *name, void *buf, s32 size);
 s32 Mc_StepChdir(void);
@@ -402,8 +402,8 @@ f32 Ease_Linear(CreditsKey *key, u32 time);
 f32 Ease_InQuad(CreditsKey *key, u32 time);
 f32 Ease_InCubic(CreditsKey *key, u32 time);
 
-extern const u16 sjis_table_81[31][0xBD];
-extern u16 sjis_table_e0[11][0xBD];
+extern const u16 sjis_table_81[31][189];
+extern u16 sjis_table_e0[11][189];
 
 u32 *GifTag_Build(void *p, s32 nloop, s32 eop, s32 prim, s32 flg, s32 nreg, u64 regs);
 u32 *DmaTag_Set(u64 *p, u16 qwc, s32 id);

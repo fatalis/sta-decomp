@@ -9,7 +9,9 @@
 
 struct MapObjArea;
 
-extern SndSeDef snd_se_defs[0x2800];
+#define SND_SE_MAX 0x2800 /* one past the last sound-effect id */
+
+extern SndSeDef snd_se_defs[SND_SE_MAX];
 
 /* Sound effect ids, the index into snd_se_defs (0 to 0x27FF). A bank registers its ids when it
    loads; the banks are on the disc (STAZ.STZ), each naming its source S:\STA\work\se\<name>.stb:
@@ -264,7 +266,7 @@ void Snd_RequestMapBgmBank(void);
 void Snd_StopAll(void);
 void Snd_CancelHandBank(void);
 s32 Snd_CancelBankLoad(s32 group);
-s32 Snd_UpdateBankLoad();
+s32 Snd_UpdateBankLoad(void);
 s32 Snd_UpdateArea(void);
 void Snd_Update(void);
 s32 Snd_PlaySe(u32 id, s32 volume);
@@ -328,7 +330,7 @@ s32 Strm_DrvOpenFile(s32 ch, void *name, s32 buf_size);
 s32 Se_SetVoiceParams(s32 voice, s32 port, u8 param_a, u8 param_b, u8 loop);
 s32 Se_FindFreeBank(void);
 
-extern const char map_se_path_fmt[0x10];
+extern const char map_se_path_fmt[16];
 
 s32 Strm_PlayFile(const char *path, s32 mode, s32 loop);
 void Strm_SetVolume(u16 volume);

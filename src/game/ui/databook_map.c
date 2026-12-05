@@ -6,6 +6,7 @@
 #include "game/sound.h"
 #include "game/map.h"
 #include "game/input_port.h"
+#include "game/item_id.h"
 
 #ifdef __clang__
 /* Retail passes arguments its format strings do not use. */
@@ -22,8 +23,8 @@ static void DbMapProc_Place(s32 row, UiAnimDraw *draw, UiAnimList *list);
 
 DbMapPage dbmap_page;
 UiElem dbmap_window;
-char dbmap_name_buf[0x100];
-s32 dbmap_areas[0xc8];
+char dbmap_name_buf[256];
+s32 dbmap_areas[200];
 s32 dbmap_count;
 u32 dbmap_visited_percent;
 
@@ -88,7 +89,7 @@ void DbItem_BuildList(s32 category) {
     items = Item_GetTable();
     dbitem_count = 0;
     memset(dbitem_ids, -1, sizeof(*dbitem_ids));
-    for (i = 100; i < 0x400; i++) {
+    for (i = 100; i < ITEM_MAX; i++) {
         Inventory_GetEntry(ItemSort_GetItem(i));
         def = &items[ItemSort_GetItem(i)];
         if (def->weight > 0 && (category >= 2 || def->category == 2)) {
@@ -217,7 +218,7 @@ static void DbMapProc_DrawInfo(UiSpriteDraw *spr, s32 elem_id, u32 mode) {
     xform = dbmap_info_identity;
     map_id = dbmap_areas[dbmap_page.cursor] * 10;
     {
-        char buf[0x100] = { 0 };
+        char buf[256] = { 0 };
 
         if (mode < 300) {
             if (PlayerData_Get()->summary.new_game_plus == 0 && elem_id == 200) {
@@ -479,14 +480,14 @@ static void DbMapProc_Place(s32 row, UiAnimDraw *draw, UiAnimList *list) {
     draw->t = (f32)(list->pos - (f32)row);
 }
 
-UiAnimKey dbitem_list_keys[8] = { { -3.0f, 4006 }, { -2.0f, 4005 }, { -1.0f, 4004 }, { 0.0f, 4003 },
+UiAnimKey dbitem_list_keys[] = { { -3.0f, 4006 }, { -2.0f, 4005 }, { -1.0f, 4004 }, { 0.0f, 4003 },
     { 1.0f, 4002 }, { 2.0f, 4001 }, { 3.0f, 4000 }, { 0.0f, 0 } };
 
 UiAnimDraw dbitem_list_draw = { 0, 5, 0, dbitem_list_keys, 7, -3.0f, 0, 0 };
 f32 dbmap_angle = -2.99f;
 Mtx2 dbitem_info_identity = { { 1.0f, 0.0f, 0.0f, 1.0f }, 0.0f, 0.0f };
 
-UiAnimKey dbmap_list_keys[8] = { { -3.0f, 4006 }, { -2.0f, 4005 }, { -1.0f, 4004 }, { 0.0f, 4003 },
+UiAnimKey dbmap_list_keys[] = { { -3.0f, 4006 }, { -2.0f, 4005 }, { -1.0f, 4004 }, { 0.0f, 4003 },
     { 1.0f, 4002 }, { 2.0f, 4001 }, { 3.0f, 4000 }, { 0.0f, 0 } };
 
 UiAnimDraw dbmap_list_draw = { 0, 5, 0, dbmap_list_keys, 7, -3.0f, 0, 0 };

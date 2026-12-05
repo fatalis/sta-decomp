@@ -42,7 +42,7 @@ void ShopDialog_DrawBackground(MenuEvent *ev) {
 
 void ShopDialog_DrawRepair(MenuEvent *ev) {
     UiColor col;
-    char buf[0x100] = { 0 };
+    char buf[256] = { 0 };
     s32 id;
     s16 repair_cost;
     ItemDefinition *items;
@@ -85,7 +85,7 @@ void ShopDialog_DrawRepair(MenuEvent *ev) {
 }
 
 void ShopDialog_DrawHeal(MenuEvent *ev) {
-    char buf[0x100] = { 0 };
+    char buf[256] = { 0 };
     UiColor col;
 
     col.w = 0x80808080;
@@ -97,7 +97,7 @@ void ShopDialog_DrawHeal(MenuEvent *ev) {
 }
 
 void ShopDialog_DrawWithdraw(MenuEvent *ev) {
-    char buf[0x100] = { 0 };
+    char buf[256] = { 0 };
     UiColor col;
 
     col.w = 0x80808080;
@@ -121,7 +121,7 @@ void ShopDialog_DrawWithdraw(MenuEvent *ev) {
 }
 
 void ShopDialog_DrawDeposit(MenuEvent *ev) {
-    char buf[0x100] = { 0 };
+    char buf[256] = { 0 };
     UiColor col;
 
     col.w = 0x80808080;
@@ -142,7 +142,7 @@ void ShopDialog_DrawDeposit(MenuEvent *ev) {
 
 void ShopDialog_DrawSell(MenuEvent *ev) {
     UiColor col;
-    char buf[0x100];
+    char buf[256];
     s32 id;
     ItemDefinition *items;
     s16 price;
@@ -168,7 +168,7 @@ void ShopDialog_DrawSell(MenuEvent *ev) {
 
 void ShopDialog_DrawBuy(MenuEvent *ev) {
     UiColor col;
-    char buf[0x100];
+    char buf[256];
     s32 id;
     ItemDefinition *items;
     s16 price;
@@ -203,5 +203,5 @@ void ShopDialog_DrawBuy(MenuEvent *ev) {
     ShopDialog_DrawText(320.0f, 260.0f, 1.0f, buf, 1, &col);
 }
 
-Qword shop_dialog_bg_rect[0x1] = { { .w = { 0, 0, 0x44200000, 0x43e00000 } } };
-Qword shop_dialog_bg_uv[0x1] = { { .w = { 0, 0, 0x43000000, 0x43000000 } } };
+Qword shop_dialog_bg_rect[] = { { .w = { 0, 0, 0x44200000, 0x43e00000 } } };
+Qword shop_dialog_bg_uv[] = { { .w = { 0, 0, 0x43000000, 0x43000000 } } };

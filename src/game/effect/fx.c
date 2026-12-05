@@ -171,7 +171,7 @@ static inline LightTex *LightTex_Find(s32 key) {
  * cache (they start 0x10 into the cache); &strips[k][n] gives other register use. */
 typedef struct {
     u8 pad[0x10];
-    u8 s[0x4D0];
+    u8 s[1232];
 } LightTexRow;
 
 s32 LightTex_Bind(u32 params, MdlLights *lights, Vec *color_in) {

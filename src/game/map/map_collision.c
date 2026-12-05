@@ -343,7 +343,8 @@ s32 MapColl_RayCast(
         return 0;
     }
 
-    meshes = (CollMeshOffsets *)((uptr)res->meshes + res->mesh_count * sizeof(MdlMesh) + res->motion_count * sizeof(MdlMotion) +
+    meshes = (CollMeshOffsets *)((uptr)res->meshes + res->mesh_count * sizeof(MdlMesh) +
+                                 res->motion_count * sizeof(MdlMotion) +
                                  res->track_count * sizeof(s32));
     data = res->file->addr;
     frame = Mdl_GetFrameData(state->model);
@@ -444,7 +445,8 @@ s32 MapColl_CapsuleCast(
         return 0;
     }
 
-    meshes = (CollMeshOffsets *)((uptr)res->meshes + res->mesh_count * sizeof(MdlMesh) + res->motion_count * sizeof(MdlMotion) +
+    meshes = (CollMeshOffsets *)((uptr)res->meshes + res->mesh_count * sizeof(MdlMesh) +
+                                 res->motion_count * sizeof(MdlMotion) +
                                  res->track_count * sizeof(s32));
     data = res->file->addr;
     frame = Mdl_GetFrameData(model);
@@ -532,7 +534,8 @@ s32 MapColl_SphereCast(
         return 0;
     }
 
-    meshes = (CollMeshOffsets *)((uptr)res->meshes + res->mesh_count * sizeof(MdlMesh) + res->motion_count * sizeof(MdlMotion) +
+    meshes = (CollMeshOffsets *)((uptr)res->meshes + res->mesh_count * sizeof(MdlMesh) +
+                                 res->motion_count * sizeof(MdlMotion) +
                                  res->track_count * sizeof(s32));
     data = res->file->addr;
     frame = Mdl_GetFrameData(state->model);
@@ -592,7 +595,8 @@ s32 MapColl_RayCastAll(MapObjArea *area, CollHit *out, CollSegment *ray, u8 mask
 
     part = area->parts;
     state = area->part_states;
-    meshes = (CollMeshOffsets *)((uptr)res->meshes + res->mesh_count * sizeof(MdlMesh) + res->motion_count * sizeof(MdlMotion) +
+    meshes = (CollMeshOffsets *)((uptr)res->meshes + res->mesh_count * sizeof(MdlMesh) +
+                                 res->motion_count * sizeof(MdlMotion) +
                                  res->track_count * sizeof(s32));
     data = res->file->addr;
     frame = Mdl_GetFrameData(state->model);

@@ -23,16 +23,6 @@ Obj3D item_mdl_objs[4];
 volatile ItemSpawnLists item_spawn_lists;
 
 /* The buffer size of an archive file, by name, into *out_size when out_size is not NULL. */
-static inline void File_GetSizeByName(const char *name, s32 *out_size) {
-    FileHandle *file;
-
-    if (out_size) {
-        file = Arc_FindByHash(File_HashName(name));
-        *out_size = File_GetBufSize(file);
-        File_Close(file);
-    }
-}
-
 static inline void ItemMdl_ClearLoad(void) {
     if (item_mdl_load.buf) {
         Pool_Free(item_mem_pool, item_mdl_load.buf);
@@ -52,8 +42,8 @@ static inline void ItemMdl_ClearLoad(void) {
 }
 
 void ItemMdl_Update(void) {
-    char path_copy[0x100];
-    char path[0x100];
+    char path_copy[256];
+    char path[256];
     u32 chunk;
     s32 rest;
     s32 quads;
@@ -193,14 +183,6 @@ static void *ItemMdl_NextRequest(void) {
     return NULL;
 }
 
-static inline ItemDefinition *Item_GetDataInline(s16 item_id) {
-    if (item_defs != NULL && item_id > 0 && item_id < 0x400) {
-        return &item_defs[item_id];
-    }
-
-    return NULL;
-}
-
 static void ItemMdl_Spawn(Obj3D *o, MdlRes **tex) {
     s8 *fx;
     s32 piece;
@@ -318,7 +300,7 @@ s32 ItemObj_OffsetAll(s32 area_id, u16 map_item_id, Vec *out) {
     }
 
     for (i = 0, row = item_objs_map[0]; i < 2; i++, row += 64) {
-        for (o = row, j = 0; j < 0x40; j++, o++) {
+        for (o = row, j = 0; j < 64; j++, o++) {
             if (o->pool == 0 && o->opts.f.spawned == 0 && o->area != NULL && *o->area != NULL &&
                     o->item_id != -1 && (*o->area)->id == area_id &&
                     o->map_item_id == map_item_id) {
@@ -418,7 +400,7 @@ void ItemObj_UpdateTransforms(Vec *delta) {
     Obj3D *o;
 
     o = item_objs_map[0];
-    for (i = 0; i < 0x40; i++) {
+    for (i = 0; i < 64; i++) {
         ItemObj_MoveBy(o, delta);
         ItemObj_MoveBy(o + 0x40, delta);
         o++;
@@ -427,7 +409,7 @@ void ItemObj_UpdateTransforms(Vec *delta) {
     {
         Obj3D *dropped = item_objs_dropped[0];
 
-        for (i = 0; i < 0x10; i++) {
+        for (i = 0; i < 16; i++) {
             ItemObj_MoveBy(dropped, delta);
             ItemObj_MoveBy(dropped + 0x10, delta);
             dropped++;
@@ -728,7 +710,7 @@ static void ItemObj_SpawnProjectile(MdlInst *inst, s32 motion, u8 bone, MdlMotio
 void ItemObj_ResetAll(void) {
     s32 i;
 
-    for (i = 0; i < 0x40; i++) {
+    for (i = 0; i < 64; i++) {
         if (item_objs_map[0][i].item_id != -1 && (item_objs_map[0][i].state.b & 1)) {
             Mdl_CopyOtherFrame(item_objs_map[0][i].mdl);
         }
@@ -738,7 +720,7 @@ void ItemObj_ResetAll(void) {
         }
     }
 
-    for (i = 0; i < 0x10; i++) {
+    for (i = 0; i < 16; i++) {
         if (item_objs_dropped[0][i].item_id != -1 && (item_objs_dropped[0][i].state.b & 1)) {
             Mdl_CopyOtherFrame(item_objs_dropped[0][i].mdl);
         }
@@ -902,12 +884,12 @@ static void ItemObj_Animate(Obj3D *obj, f32 dt) {
 void ItemObj_UpdateAll(f32 dt) {
     s32 i;
 
-    for (i = 0; i < 0x40; i++) {
+    for (i = 0; i < 64; i++) {
         ItemObj_Animate(&item_objs_map[0][i], dt);
         ItemObj_Animate(&item_objs_map[1][i], dt);
     }
 
-    for (i = 0; i < 0x10; i++) {
+    for (i = 0; i < 16; i++) {
         ItemObj_Animate(&item_objs_dropped[0][i], dt);
         ItemObj_Animate(&item_objs_dropped[1][i], dt);
     }
@@ -916,7 +898,7 @@ void ItemObj_UpdateAll(f32 dt) {
         ItemObj_Animate(&item_mdl_objs[i], dt);
     }
 
-    for (i = 0; i < 0x10; i++) {
+    for (i = 0; i < 16; i++) {
         if (item_objs_dropped[0][i].item_id != -1 && !(item_objs_dropped[0][i].pos.y < 29000.0f)) {
             ItemObj_Free((void *)(&item_objs_dropped[0][i]));
             ItemObj_SaveState();
@@ -983,12 +965,12 @@ static inline void ItemObj_FindCaps(Obj3D *o) {
 void ItemObj_BindCaps(void) {
     s32 i;
 
-    for (i = 0; i < 0x40; i++) {
+    for (i = 0; i < 64; i++) {
         ItemObj_FindCaps(&item_objs_map[0][i]);
         ItemObj_FindCaps(&item_objs_map[1][i]);
     }
 
-    for (i = 0; i < 0x10; i++) {
+    for (i = 0; i < 16; i++) {
         ItemObj_FindCaps(&item_objs_dropped[0][i]);
         ItemObj_FindCaps(&item_objs_dropped[1][i]);
     }

@@ -119,7 +119,7 @@ static void GameOverProc_DrawText(UiSpriteDraw *s, s32 id, u32 mode, u32 color) 
     }
 }
 
-const char game_over_adx_path[0x13] = "\\TARGET\\STA_GO.ADX\000";
+const char game_over_adx_path[19] = "\\TARGET\\STA_GO.ADX\000";
 
 void GameOver_Update(MenuEvent *ev) {
     s32 buttons;

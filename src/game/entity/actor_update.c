@@ -13,8 +13,8 @@ typedef void (*Cb)(Actor *, f32);
 void Enemy_Kill(Actor *, s32);
 s32 Ent_GetTypeByte(Actor *);
 u8 Enemy_IsAiDisabled(void);
-u8 EnemyScr_Event2001(Actor *, s32);
-void EnemyScr_Event200COnHit(Actor *, s32, u8);
+u8 EnemyScr_CanHit(Actor *, s32);
+void EnemyScr_OnHit(Actor *, s32, u8);
 s32 Enemy_GetCollider(Actor *, u8, Vec **, Vec **);
 
 void Actor_Animate(Actor *actor, f32 dt) {
@@ -43,7 +43,7 @@ void Actor_Animate(Actor *actor, f32 dt) {
         return;
     }
 
-    EnemyScr_Event2012(actor, dt);
+    EnemyScr_Update(actor, dt);
     Enemy_UpdateMotion(actor, dt);
     Mdl_AnimateAll(ctl->inst, ctl->inst->motion, ctl->inst->frame);
     for (i = 0; i < (u32)actor->part_count; i++) {
@@ -110,7 +110,7 @@ void Actor_UpdatePhysics(Actor *actor, f32 dt) {
         f32 dy = 0.0f;
         Vec *p;
 
-        EnemyScr_Event2023(actor, &height_mode, &max_step, &dy);
+        EnemyScr_GetGroundHeight(actor, &height_mode, &max_step, &dy);
         switch (height_mode) {
         case 0:
             dy += actor->enemy.route_pos.y;
@@ -165,7 +165,7 @@ void Actor_UpdatePhysics(Actor *actor, f32 dt) {
         if (!Enemy_IsDead(actor)) {
             Enemy_AddHp(actor, -Enemy_GetMaxHp(actor) - 1);
             Enemy_Kill(actor, 0);
-            EnemyScr_Event200COnHit(actor, 0, Enemy_GetHpPercent(actor));
+            EnemyScr_OnHit(actor, 0, Enemy_GetHpPercent(actor));
         }
 
         Enemy_IsDying(actor);
@@ -425,7 +425,7 @@ static inline u8 Combat_CanHit(Actor *attacker, Actor *target) {
         return 1;
     }
 
-    return EnemyScr_Event2001(attacker, Ent_GetTypeByte(target));
+    return EnemyScr_CanHit(attacker, Ent_GetTypeByte(target));
 }
 
 u8 Actor_CanTarget(FxInstance *fx, Actor *target) {

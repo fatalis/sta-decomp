@@ -113,10 +113,9 @@ s32 Lz_GetPackedOffset(LzStream *stream) {
 
 static u32 Bits_Read(u32 **src, s32 n);
 
-u8 script_map_vars_a[0x40];
-u8 script_map_vars_b[0x40];
-/* Declared top down: CodeWarrior emits .bss in reverse. */
-u16 lz_mtf_table[0x400];
+u8 script_map_vars_a[64];
+u8 script_map_vars_b[64];
+u16 lz_mtf_table[1024];
 u32 lz_bit_buf;
 u8 lz_bits_left;
 
@@ -195,7 +194,7 @@ s32 Lz_Decompress(u8 *out, u8 *hdr, s32 packed_size, u32 size) {
     literals = (u8 *)src + lit_offset;
     lz_bits_left = 0;
     lz_bit_buf = 0;
-    for (i = 0; i < 0x400; i++) {
+    for (i = 0; i < 1024; i++) {
         lz_mtf_table[i] = i + 1;
     }
 

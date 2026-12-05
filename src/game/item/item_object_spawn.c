@@ -4,6 +4,7 @@
 #include "game/map.h"
 #include "game/effect.h"
 #include "game/file_hash.h"
+#include "game/item_id.h"
 
 /* The item overlay file Item_LoadTables reads: a header, then count ItemOverlay records. */
 typedef struct {
@@ -13,7 +14,6 @@ typedef struct {
     s32 unk_0C;
 } ItemOverlayFile;
 
-/* .bss, from the top down (CodeWarrior writes it in reverse) */
 ItemDefinition *item_defs;
 s32 item_object_unused_e;
 s32 item_object_unused_d;
@@ -344,7 +344,7 @@ Obj3D *ItemObj_SpawnFromSource(MapObjArea **area, MapItem *item, u16 slot, Vec *
     }
 
     bank = !side;
-    if (slot >= 0x40) {
+    if (slot >= 64) {
         return NULL;
     }
 
@@ -611,7 +611,7 @@ s32 Item_GetCategory(s32 item_id) {
         return 1;
     }
 
-    if ((item_id >= 0x320) && (item_id < 0x400)) {
+    if ((item_id >= 0x320) && (item_id < ITEM_MAX)) {
         return 2;
     }
 
@@ -628,14 +628,6 @@ ItemDefinition *Item_GetData(s16 item_id) {
 
 ItemDefinition *Item_GetTable(void) {
     return item_defs;
-}
-
-static inline ItemDefinition *Item_GetDataInline(s16 item_id) {
-    if (item_defs != NULL && item_id > 0 && item_id < 0x400) {
-        return &item_defs[item_id];
-    }
-
-    return NULL;
 }
 
 void Item_LoadTables(MemPool *pool) {

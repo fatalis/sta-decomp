@@ -8,8 +8,51 @@
 #include "game/math.h"
 #include "sdk/stdio.h"
 #include "game/gfx.h"
+#include "game/item_id.h"
+/* Layout element ids of the HUD's equipment slots (frontend.mnu, list 0; Hud_DrawEquipSlot
+   matches them against the elements it draws). Each is one sprite of the HUD texture; the
+   two-letter suffixes are the hand a sprite belongs to, the plain names the weapon slot's
+   icon. */
+typedef enum HudIcon {
+    HUD_ICON_BOW = 0x2710,
+    HUD_ICON_LEGS_HOLSTER = 0x2711, /* legs, with the pistol holster */
+    HUD_ICON_CROSSBOW = 0x2712,
+    HUD_ICON_ARM_BOW_L = 0x2713, /* the off hand on a bow */
+    HUD_ICON_LEGS = 0x2714,
+    HUD_ICON_HEAD = 0x2715,
+    HUD_ICON_BODY = 0x2716,
+    HUD_ICON_ARM_MELEE_L = 0x2717, /* the off hand on a one-handed melee weapon */
+    HUD_ICON_AXE = 0x2718,
+    HUD_ICON_AXE_L = 0x2719,
+    HUD_ICON_SWORD = 0x271A,
+    HUD_ICON_ARM_EMPTY_R = 0x271B,
+    HUD_ICON_LONG_GUN = 0x271C,
+    HUD_ICON_GREATSWORD = 0x271D,
+    HUD_ICON_WAR_HAMMER = 0x271E,
+    HUD_ICON_ARM_EMPTY_L = 0x271F,
+    HUD_ICON_ARM_GUN_R = 0x2721, /* the weapon hand of the guns and the bow */
+    HUD_ICON_GREAT_AXE = 0x2722,
+    HUD_ICON_HANDGUN = 0x2723,
+    HUD_ICON_MACE = 0x2724,
+    HUD_ICON_ARM_LONG_GUN_R = 0x2725,
+    HUD_ICON_ARM_GUN_L = 0x2726, /* the off hand of a handgun or a second sword */
+    HUD_ICON_ARM_GREAT_AXE_L = 0x2727,
+    HUD_ICON_MACE_L = 0x2728,
+    HUD_ICON_SWORD_L = 0x2729,
+    HUD_ICON_ARM_TWO_HANDED_L = 0x272B,
+    HUD_ICON_HANDGUN_L = 0x272C,
+    HUD_ICON_RING = 0x272D,
+    HUD_ICON_SWORD_L_DUAL = 0x272E, /* the second sword's off hand */
+    HUD_ICON_ARM_MELEE_R = 0x272F,
+    HUD_ICON_ARM_SMG_R = 0x2730,
+    HUD_ICON_PANZERFAUST = 0x2731,
+    HUD_ICON_PANZERFAUST_TIP = 0x2732,
+    HUD_ICON_PANZERFAUST_L = 0x2733,
+    HUD_ICON_SMG = 0x2734,
+    HUD_ICON_SMG_B = 0x2735
+} HudIcon;
 
-const s16 hud_equip_slot_ids[7] = { 2, 3, 6, 5, 4, 1, 0 };
+const s16 hud_equip_slot_ids[] = { 2, 3, 6, 5, 4, 1, 0 };
 
 static void Hud_DrawStatus(UiList *list, UiSpriteGroup *groups);
 static void Hud_HandleInput(MenuEvent *ev);
@@ -83,8 +126,8 @@ static void Hud_DrawStatus(UiList *list, UiSpriteGroup *groups) {
     u8 j;
     UiElem *unused;
     UiColor col;
-    char hp_text[0x100];
-    char mp_text[0x100];
+    char hp_text[256];
+    char mp_text[256];
 
     pd = PlayerData_Get();
     Hud_UpdateGauges();
@@ -432,26 +475,26 @@ static inline s32 Hud_WeaponHandsInline(s32 item, ItemDefinition *def) {
 
     Item_GetCategory(item);
     switch (def->type) {
-    case 1:
-    case 3:
-    case 5:
-    case 7:
-    case 8:
-    case 10:
-    case 14:
+    case WEAPON_SWORD:
+    case WEAPON_MACE:
+    case WEAPON_AXE:
+    case WEAPON_REVOLVER:
+    case WEAPON_DERRINGER:
+    case WEAPON_PISTOL:
+    case WEAPON_FLINTLOCK:
         return 1;
-    case 2:
-    case 4:
-    case 6:
-    case 9:
-    case 11:
-    case 12:
-    case 13:
-    case 15:
-    case 16:
-    case 17:
-    case 18:
-    case 19:
+    case WEAPON_GREATSWORD:
+    case WEAPON_WAR_HAMMER:
+    case WEAPON_GREAT_AXE:
+    case WEAPON_BOW:
+    case WEAPON_SHOTGUN:
+    case WEAPON_SNIPER_RIFLE:
+    case WEAPON_GRENADE_LAUNCHER:
+    case WEAPON_SMG:
+    case WEAPON_MACHINE_GUN:
+    case WEAPON_RIFLE:
+    case WEAPON_PANZERFAUST:
+    case WEAPON_CROSSBOW:
         return 2;
     }
 
@@ -542,28 +585,28 @@ static void Hud_DrawEquipSlot(UiElem *elem, UiSpriteGroup *group, s32 id) {
 /* Needs mwcps2-3.0b38 (config/game_cflags.txt): b52 emits addiu at the switch range check. */
 static inline void Hud_SetArmsSpriteInline(ItemDefinition *right) {
     switch (right->type) {
-    case 5:
-        hud_equip_slots[4].id[1] = 0x2717;
+    case WEAPON_AXE:
+        hud_equip_slots[4].id[1] = HUD_ICON_ARM_MELEE_L;
         break;
-    case 6:
-        hud_equip_slots[4].id[1] = 0x2727;
+    case WEAPON_GREAT_AXE:
+        hud_equip_slots[4].id[1] = HUD_ICON_ARM_GREAT_AXE_L;
         break;
-    case 7:
-    case 8:
-    case 10:
-    case 14:
+    case WEAPON_REVOLVER:
+    case WEAPON_DERRINGER:
+    case WEAPON_PISTOL:
+    case WEAPON_FLINTLOCK:
         break;
-    case 9:
-        hud_equip_slots[4].id[1] = 0x2713;
+    case WEAPON_BOW:
+        hud_equip_slots[4].id[1] = HUD_ICON_ARM_BOW_L;
         break;
-    case 11:
-    case 12:
-    case 13:
-    case 15:
-    case 16:
-    case 17:
-    case 18:
-    case 19:
+    case WEAPON_SHOTGUN:
+    case WEAPON_SNIPER_RIFLE:
+    case WEAPON_GRENADE_LAUNCHER:
+    case WEAPON_SMG:
+    case WEAPON_MACHINE_GUN:
+    case WEAPON_RIFLE:
+    case WEAPON_PANZERFAUST:
+    case WEAPON_CROSSBOW:
         hud_equip_slots[4].id[1] = -1;
         break;
     }
@@ -577,9 +620,9 @@ static void Hud_UpdateEquipSprites(void) {
     s32 left_item;
     ItemDefinition *right;
 
-    hud_equip_slots[0].id[0] = 0x2715;
-    hud_equip_slots[1].id[0] = 0x2716;
-    hud_equip_slots[2].id[0] = 0x272D;
+    hud_equip_slots[0].id[0] = HUD_ICON_HEAD;
+    hud_equip_slots[1].id[0] = HUD_ICON_BODY;
+    hud_equip_slots[2].id[0] = HUD_ICON_RING;
     left_item = (s16)Equip_GetSlotItem(hud_equip_slot_ids[5]);
     left_entry = Equip_GetSlotEntry(hud_equip_slot_ids[5]);
     if (left_item != -1) {
@@ -601,85 +644,85 @@ static void Hud_UpdateEquipSprites(void) {
         hud_equip_slots[5].id[0] = -1;
         hud_equip_slots[6].id[1] = -1;
         hud_equip_slots[5].id[1] = -1;
-        hud_equip_slots[4].id[0] = 0x271B;
-        hud_equip_slots[4].id[1] = 0x271F;
-        hud_equip_slots[3].id[0] = 0x2711;
+        hud_equip_slots[4].id[0] = HUD_ICON_ARM_EMPTY_R;
+        hud_equip_slots[4].id[1] = HUD_ICON_ARM_EMPTY_L;
+        hud_equip_slots[3].id[0] = HUD_ICON_LEGS_HOLSTER;
 
         return;
     }
 
-    hud_equip_slots[3].id[0] = 0x2714;
-    if (right != 0 && right->type == 10) {
-        hud_equip_slots[3].id[0] = 0x2711;
+    hud_equip_slots[3].id[0] = HUD_ICON_LEGS;
+    if (right != 0 && right->type == WEAPON_PISTOL) {
+        hud_equip_slots[3].id[0] = HUD_ICON_LEGS_HOLSTER;
     }
 
-    hud_equip_slots[4].id[0] = 0x271B;
+    hud_equip_slots[4].id[0] = HUD_ICON_ARM_EMPTY_R;
     if (right != 0) {
         switch (right->type) {
-        case 7:
-        case 8:
-        case 9:
-        case 10:
-        case 14:
-            hud_equip_slots[4].id[0] = 0x2721;
+        case WEAPON_REVOLVER:
+        case WEAPON_DERRINGER:
+        case WEAPON_BOW:
+        case WEAPON_PISTOL:
+        case WEAPON_FLINTLOCK:
+            hud_equip_slots[4].id[0] = HUD_ICON_ARM_GUN_R;
             break;
-        case 1:
-        case 2:
-        case 3:
-        case 4:
-        case 5:
-        case 6:
-            hud_equip_slots[4].id[0] = 0x272F;
+        case WEAPON_SWORD:
+        case WEAPON_GREATSWORD:
+        case WEAPON_MACE:
+        case WEAPON_WAR_HAMMER:
+        case WEAPON_AXE:
+        case WEAPON_GREAT_AXE:
+            hud_equip_slots[4].id[0] = HUD_ICON_ARM_MELEE_R;
             break;
-        case 11:
-        case 12:
-        case 13:
-        case 16:
-        case 17:
-        case 18:
-        case 19:
-            hud_equip_slots[4].id[0] = 0x2725;
+        case WEAPON_SHOTGUN:
+        case WEAPON_SNIPER_RIFLE:
+        case WEAPON_GRENADE_LAUNCHER:
+        case WEAPON_MACHINE_GUN:
+        case WEAPON_RIFLE:
+        case WEAPON_PANZERFAUST:
+        case WEAPON_CROSSBOW:
+            hud_equip_slots[4].id[0] = HUD_ICON_ARM_LONG_GUN_R;
             break;
-        case 15:
-            hud_equip_slots[4].id[0] = 0x2730;
+        case WEAPON_SMG:
+            hud_equip_slots[4].id[0] = HUD_ICON_ARM_SMG_R;
             break;
         default:
-            hud_equip_slots[4].id[0] = 0x271B;
+            hud_equip_slots[4].id[0] = HUD_ICON_ARM_EMPTY_R;
             break;
         }
     }
 
-    hud_equip_slots[4].id[1] = 0x271F;
+    hud_equip_slots[4].id[1] = HUD_ICON_ARM_EMPTY_L;
     if (left != 0) {
         switch (left->type) {
-        case 1:
+        case WEAPON_SWORD:
             if (right != 0) {
-                if (right->type == 1) {
-                    hud_equip_slots[4].id[1] = 0x2726;
+                if (right->type == WEAPON_SWORD) {
+                    hud_equip_slots[4].id[1] = HUD_ICON_ARM_GUN_L;
                 } else {
-                    hud_equip_slots[4].id[1] = 0x2717;
+                    hud_equip_slots[4].id[1] = HUD_ICON_ARM_MELEE_L;
                 }
             } else {
-                hud_equip_slots[4].id[1] = 0x2717;
+                hud_equip_slots[4].id[1] = HUD_ICON_ARM_MELEE_L;
             }
 
             break;
-        case 14:
-        case 7:
-        case 8:
-        case 10:
-            hud_equip_slots[4].id[1] = 0x2726;
+        case WEAPON_FLINTLOCK:
+        case WEAPON_REVOLVER:
+        case WEAPON_DERRINGER:
+        case WEAPON_PISTOL:
+            hud_equip_slots[4].id[1] = HUD_ICON_ARM_GUN_L;
             break;
-        case 3:
-        case 5:
-            hud_equip_slots[4].id[1] = 0x2717;
+        case WEAPON_MACE:
+        case WEAPON_AXE:
+            hud_equip_slots[4].id[1] = HUD_ICON_ARM_MELEE_L;
             break;
-        case 2:
-        case 4:
-            hud_equip_slots[4].id[1] = 0x272B;
+        case WEAPON_GREATSWORD:
+        case WEAPON_WAR_HAMMER:
+            hud_equip_slots[4].id[1] = HUD_ICON_ARM_TWO_HANDED_L;
             break;
         default:
-            hud_equip_slots[4].id[1] = 0x271F;
+            hud_equip_slots[4].id[1] = HUD_ICON_ARM_EMPTY_L;
             if (right != 0) {
                 Hud_SetArmsSpriteInline(right);
             }
@@ -692,52 +735,52 @@ static void Hud_UpdateEquipSprites(void) {
     hud_equip_slots[6].id[1] = -1;
     if (right != 0) {
         switch (right->type) {
-        case 0:
+        case WEAPON_NONE:
             break;
-        case 7:
-        case 8:
-        case 10:
-        case 14:
-            hud_equip_slots[6].id[0] = 0x2723;
+        case WEAPON_REVOLVER:
+        case WEAPON_DERRINGER:
+        case WEAPON_PISTOL:
+        case WEAPON_FLINTLOCK:
+            hud_equip_slots[6].id[0] = HUD_ICON_HANDGUN;
             break;
-        case 9:
-            hud_equip_slots[6].id[0] = 0x2710;
+        case WEAPON_BOW:
+            hud_equip_slots[6].id[0] = HUD_ICON_BOW;
             break;
-        case 1:
-            hud_equip_slots[6].id[0] = 0x271A;
+        case WEAPON_SWORD:
+            hud_equip_slots[6].id[0] = HUD_ICON_SWORD;
             break;
-        case 2:
-            hud_equip_slots[6].id[0] = 0x271D;
+        case WEAPON_GREATSWORD:
+            hud_equip_slots[6].id[0] = HUD_ICON_GREATSWORD;
             break;
-        case 3:
-            hud_equip_slots[6].id[0] = 0x2724;
+        case WEAPON_MACE:
+            hud_equip_slots[6].id[0] = HUD_ICON_MACE;
             break;
-        case 4:
-            hud_equip_slots[6].id[0] = 0x271E;
+        case WEAPON_WAR_HAMMER:
+            hud_equip_slots[6].id[0] = HUD_ICON_WAR_HAMMER;
             break;
-        case 5:
-            hud_equip_slots[6].id[0] = 0x2718;
+        case WEAPON_AXE:
+            hud_equip_slots[6].id[0] = HUD_ICON_AXE;
             break;
-        case 6:
-            hud_equip_slots[6].id[0] = 0x2722;
+        case WEAPON_GREAT_AXE:
+            hud_equip_slots[6].id[0] = HUD_ICON_GREAT_AXE;
             break;
-        case 19:
-            hud_equip_slots[6].id[0] = 0x2712;
+        case WEAPON_CROSSBOW:
+            hud_equip_slots[6].id[0] = HUD_ICON_CROSSBOW;
             break;
-        case 11:
-        case 12:
-        case 13:
-        case 16:
-        case 17:
-            hud_equip_slots[6].id[0] = 0x271C;
+        case WEAPON_SHOTGUN:
+        case WEAPON_SNIPER_RIFLE:
+        case WEAPON_GRENADE_LAUNCHER:
+        case WEAPON_MACHINE_GUN:
+        case WEAPON_RIFLE:
+            hud_equip_slots[6].id[0] = HUD_ICON_LONG_GUN;
             break;
-        case 15:
-            hud_equip_slots[6].id[0] = 0x2734;
-            hud_equip_slots[6].id[1] = 0x2735;
+        case WEAPON_SMG:
+            hud_equip_slots[6].id[0] = HUD_ICON_SMG;
+            hud_equip_slots[6].id[1] = HUD_ICON_SMG_B;
             break;
-        case 18:
-            hud_equip_slots[6].id[0] = 0x2731;
-            hud_equip_slots[6].id[1] = 0x2732;
+        case WEAPON_PANZERFAUST:
+            hud_equip_slots[6].id[0] = HUD_ICON_PANZERFAUST;
+            hud_equip_slots[6].id[1] = HUD_ICON_PANZERFAUST_TIP;
             break;
         }
     }
@@ -746,27 +789,27 @@ static void Hud_UpdateEquipSprites(void) {
     hud_equip_slots[5].id[1] = -1;
     if (left != 0) {
         switch (left->type) {
-        case 14:
-        case 7:
-        case 8:
-        case 10:
-            hud_equip_slots[5].id[0] = 0x272C;
+        case WEAPON_FLINTLOCK:
+        case WEAPON_REVOLVER:
+        case WEAPON_DERRINGER:
+        case WEAPON_PISTOL:
+            hud_equip_slots[5].id[0] = HUD_ICON_HANDGUN_L;
             break;
-        case 1:
-            hud_equip_slots[5].id[0] = 0x2729;
-            if (hud_equip_slots[6].id[0] == 0x271A) {
-                hud_equip_slots[5].id[0] = 0x272E;
+        case WEAPON_SWORD:
+            hud_equip_slots[5].id[0] = HUD_ICON_SWORD_L;
+            if (hud_equip_slots[6].id[0] == HUD_ICON_SWORD) {
+                hud_equip_slots[5].id[0] = HUD_ICON_SWORD_L_DUAL;
             }
 
             break;
-        case 3:
-            hud_equip_slots[5].id[0] = 0x2728;
+        case WEAPON_MACE:
+            hud_equip_slots[5].id[0] = HUD_ICON_MACE_L;
             break;
-        case 5:
-            hud_equip_slots[5].id[0] = 0x2719;
+        case WEAPON_AXE:
+            hud_equip_slots[5].id[0] = HUD_ICON_AXE_L;
             break;
-        case 18:
-            hud_equip_slots[5].id[0] = 0x2733;
+        case WEAPON_PANZERFAUST:
+            hud_equip_slots[5].id[0] = HUD_ICON_PANZERFAUST_L;
             break;
         }
     }

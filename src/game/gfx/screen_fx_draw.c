@@ -1,10 +1,6 @@
 #include "game/gfx.h"
 #include "sdk/string.h"
 
-static inline s32 ScreenFx_DrawBufAddr(void) {
-    return gs_dbuff_index ? 0 : 0x1180;
-}
-
 void ScreenFx_DrawBlurPasses(s32 w, s32 h, f32 *color) {
     Qword q1;
     Qword q2;
@@ -249,7 +245,7 @@ void ScreenFx_DrawSprite(MdlKagg *rec, u32 width, u32 height, MdlOverlay *overla
     qw.d[0] = 0x8001 | ((u64)0x24000 << 32);
     qw.d[1] = 0x4E4E4E44 | ((u64)0x4E4E44E4 << 32);
     dst[1].q = qw.q;
-    dst[0x12].q = qw.q;
+    dst[18].q = qw.q;
     qw.w[0] = rec->count - 1;
     qw.w[1] = 0x11;
     qw.w[2] = 0;
@@ -276,7 +272,7 @@ void ScreenFx_DrawSprite(MdlKagg *rec, u32 width, u32 height, MdlOverlay *overla
     qw.f[1] = overlay->dir.y * depth;
     qw.f[2] = overlay->dir.z * depth;
     qw.f[3] = depth;
-    dst[0x11].q = qw.q;
+    dst[17].q = qw.q;
     GsPkt_Commit();
     Tex_FlushAll();
 }
@@ -423,6 +419,4 @@ setup:
         mscal_tag.w[2] = ((uptr)vu1_screen_model_entry >> 3) | 0x15000000;
         goto loop;
     }
-
-end:;
 }

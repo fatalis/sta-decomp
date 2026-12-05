@@ -686,7 +686,7 @@ void Gfx_FlipBuffers(void) {
 static inline void Gfx_InitLayerChain(u32 *p) {
     s32 i;
 
-    for (i = 0; i < 0xCC0; i++, p += 8) {
+    for (i = 0; i < 3264; i++, p += 8) {
         ((u128 *)p)[0] = 0;
         ((u128 *)p)[1] = 0;
         p[0] = 0x20000000;
@@ -751,7 +751,7 @@ void GsPkt_EndLayer(void) {
     gs_pkt.depth--;
     gs_pkt.cur = gs_pkt.stack[gs_pkt.depth];
     entry_idx = gs_pkt.cur - gs_pkt.base;
-    if ((u32)entry_idx < 0x660) {
+    if ((u32)entry_idx < 1632) {
         gs_alt_view = 1;
     } else {
         gs_alt_view = 0;
@@ -771,7 +771,7 @@ void GsPkt_PushLayer(s32 slot) {
     gs_pkt.stack[gs_pkt.depth] = gs_pkt.cur;
     gs_pkt.depth++;
     entry_idx = gs_pkt.cur - gs_pkt.base;
-    if ((u32)entry_idx < 0x660) {
+    if ((u32)entry_idx < 1632) {
         gs_alt_view = 1;
     } else {
         gs_alt_view = 0;

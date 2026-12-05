@@ -8,16 +8,15 @@
 #pragma clang diagnostic ignored "-Wformat-extra-args"
 #endif
 
-/* Declared top down: CodeWarrior emits .bss in reverse. */
 s32 save_poll_port;
 s32 save_port;
 s32 save_mc_slot;
 s32 save_request;
-u8 save_icon_sys[0x3d0];
-u8 save_dir_probe[0x380];
-char save_path_buf[0x40];
+u8 save_icon_sys[976];
+u8 save_dir_probe[896];
+char save_path_buf[64];
 SaveCard save_cards[2];
-u8 save_system_step_unused[0x10];
+u8 save_system_step_unused[16];
 s32 save_step;
 s32 save_file_no;
 void *save_io_buf;

@@ -3,6 +3,10 @@
 #include "game/math.h"
 #include "sdk/string.h"
 
+Glow *Glow_Get(int i) {
+    return &glows[i];
+}
+
 void Glow_OffsetAll(Vec *offset) {
     s32 i;
     Glow *glow = glows;
@@ -43,7 +47,7 @@ void Glow_Reset(void) {
         list->n = kept;
     }
 
-    for (i = 0; i < 0x100; i++) {
+    for (i = 0; i < 256; i++) {
         glow = &glows[i];
         if (glow->used) {
             sceVu0CopyVector(&glow->regs[gs_dbuff_index].pos, &glow->pos);
@@ -209,10 +213,10 @@ void Glow_Init(void) {
         glow_pool.lists[i].n = 0;
     }
 
-    for (i = 0; i < 0x100; i++) {
+    for (i = 0; i < 256; i++) {
         glow_pool.free[0xFF - i] = i;
     }
 }
 
-Glow glows[0x100];
+Glow glows[256];
 GlowPool glow_pool;

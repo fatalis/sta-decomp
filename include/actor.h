@@ -497,11 +497,11 @@ typedef struct Actor {
     s32 part_count;
     u8 detached_count;
     u8 collider_count;
-    u8 collider_parts[0x18]; /* indexes into parts */
-    u8 bone_parts[0x100];
-    u8 bone_draw_parts[0x100];
-    u8 bone_hit_parts[0x100];
-    u8 bone_hp_parts[0x100];
+    u8 collider_parts[24]; /* indexes into parts */
+    u8 bone_parts[256];
+    u8 bone_draw_parts[256];
+    u8 bone_hit_parts[256];
+    u8 bone_hp_parts[256];
     u8 pad_49A[0x2];
     void *unk_49C;
     s32 script_offset;
@@ -514,7 +514,7 @@ typedef struct Actor {
     ActorMotion *motions;
     ActorBody *body;
     ActorPart *parts;
-    u8 detached_parts[0x18];
+    u8 detached_parts[24];
     ActorProc animate; /* callbacks; the player's are PlayerProc_* */
     ActorProc collide;
     ActorProc update;

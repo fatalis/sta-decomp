@@ -45,19 +45,19 @@ typedef struct {
 /* The glows of one kind (Glow.kind), by index into glows. */
 typedef struct {
     u16 n;
-    u16 idx[0x40];
+    u16 idx[64];
 } GlowList;
 
 /* The glow pool's bookkeeping: the glows in use, the free indices (a stack) and the lists. */
 typedef struct {
     s32 count;
     s32 free_count;
-    s32 free[0x100];
+    s32 free[256];
     GlowList lists[8];
 } GlowPool;
 
 extern GlowPool glow_pool;
-extern Glow glows[0x100];
+extern Glow glows[256];
 
 Glow *Glow_Get(int i);
 #endif

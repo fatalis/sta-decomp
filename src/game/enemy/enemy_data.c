@@ -3,10 +3,10 @@
 #include "game/core.h"
 #include "game/enemy.h"
 
-const char enemy_stm_path_fmt[0x11] = "chr/c%4.04dm.stm\000";
+const char enemy_stm_path_fmt[17] = "chr/c%4.04dm.stm\000";
 
 void EnemyData_GetFile(s32 id, char *out_path, s32 *out_size) {
-    char buf[0x100];
+    char buf[256];
     FileHandle *file;
 
     sprintf(buf, enemy_stm_path_fmt, id);

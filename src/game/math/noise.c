@@ -70,12 +70,11 @@ void Noise_Eval(Noise *noise, u32 count, f32 *out, f32 x, f32 lo, f32 hi) {
     }
 }
 
-/* Declared top down: CodeWarrior emits .bss in reverse. */
-s32 noise_perm[0x204];
-f32 noise_grad3[0x202][3];
+s32 noise_perm[516];
+f32 noise_grad3[514][3];
 f32 noise_grad2[0x1010 / sizeof(f32[2])][2];
-f32 noise_grad1[0x204];
-f32 noise_fbm_weights[0xc];
+f32 noise_grad1[516];
+f32 noise_fbm_weights[12];
 
 f32 Noise_Fbm(f32 x, f32 h, f32 lacunarity, f32 octaves) {
     f32 freq;

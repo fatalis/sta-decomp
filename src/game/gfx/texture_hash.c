@@ -2,8 +2,8 @@
 #include "game/gfx.h"
 #include "game/texture.h"
 
-const s8 tex_magic_ttix[0x8] = "TTIX";
-const s8 tex_prefix_txmi[0x10] = "TXMI";
+const s8 tex_magic_ttix[8] = "TTIX";
+const s8 tex_prefix_txmi[16] = "TXMI";
 
 static Texture *Tex_Lookup(u64 key, MemPoolBlock *file, s32 off);
 
@@ -196,27 +196,11 @@ void Tex_ReleaseList(MemPoolBlock *file) {
     }
 }
 
-static inline s32 Tex_TableOffsetB(s32 *data) {
-    StamChunk *chunk;
-
-    if (*data == (tex_magic_ttix[0] | (tex_magic_ttix[1] << 8) | (tex_magic_ttix[2] << 16) |
-                         (tex_magic_ttix[3] << 24))) {
-        return 0;
-    }
-
-    chunk = Stam_FindChunk((StamChunk *)data, tex_chunk_tag);
-    if (chunk != NULL) {
-        return (sptr)Stam_GetChunkData(chunk) - (sptr)data;
-    }
-
-    return -1;
-}
-
 void Tex_RegisterTtix(MemPoolBlock *file) {
     s32 off;
     s32 i;
 
-    off = Tex_TableOffsetB((s32 *)file->addr);
+    off = Tex_TableOffset((s32 *)file->addr);
     if (off != -1) {
         for (i = 0; i < 8; i++) {
             if (tex_archives[i].file == NULL) {

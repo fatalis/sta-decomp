@@ -15,7 +15,7 @@ static inline s32 Inventory_CountRoundsInline(s16 item_id) {
     ItemDefinition *items = Item_GetTable();
     PlayerData *pd = PlayerData_Get();
 
-    if (item_id < 0 || item_id >= 0x400) {
+    if (item_id < 0 || item_id >= ITEM_MAX) {
         return 0;
     }
 
@@ -32,7 +32,7 @@ void Inventory_Consume(s16 item_id, u8 rounds) {
     PlayerData *pd = PlayerData_Get();
     s32 left;
 
-    if (item_id < 0 || item_id >= 0x400) {
+    if (item_id < 0 || item_id >= ITEM_MAX) {
         return;
     }
 
@@ -55,7 +55,7 @@ s32 Inventory_CountRounds(s16 item_id) {
     ItemDefinition *items = Item_GetTable();
     PlayerData *pd = PlayerData_Get();
 
-    if (item_id < 0 || item_id >= 0x400) {
+    if (item_id < 0 || item_id >= ITEM_MAX) {
         return 0;
     }
 
@@ -68,32 +68,10 @@ s32 Inventory_CountRounds(s16 item_id) {
 }
 
 /* Needs mwcps2-3.0b38 (config/game_cflags.txt): b52 emits addiu at the switch range check. */
-static inline s32 ItemType_GetRangedKindInline(s32 type) {
-    switch (type) {
-    case WEAPON_REVOLVER:
-    case WEAPON_DERRINGER:
-    case WEAPON_PISTOL:
-    case WEAPON_SHOTGUN:
-    case WEAPON_SNIPER_RIFLE:
-    case WEAPON_GRENADE_LAUNCHER:
-    case WEAPON_FLINTLOCK:
-    case WEAPON_SMG:
-    case WEAPON_MACHINE_GUN:
-    case WEAPON_RIFLE:
-    case WEAPON_PANZERFAUST:
-        return 1;
-    case WEAPON_BOW:
-    case WEAPON_CROSSBOW:
-        return 2;
-    }
-
-    return 0;
-}
-
 static inline InventoryEntry *Inventory_GetEntryInline(s16 item_id) {
     PlayerData *pd = PlayerData_Get();
 
-    if (item_id >= 0 && item_id < 0x400) {
+    if (item_id >= 0 && item_id < ITEM_MAX) {
         return &pd->inventory[item_id];
     }
 
@@ -105,7 +83,7 @@ void Inventory_Give(s32 item_id_in) {
     s16 item_id = item_id_in;
     s32 durability = 0;
 
-    if (item_id < 0 || item_id >= 0x400) {
+    if (item_id < 0 || item_id >= ITEM_MAX) {
         return;
     }
 
@@ -136,7 +114,7 @@ static inline s32 Inventory_CanCarryInline(s16 item_id) {
     PlayerData *pd = PlayerData_Get();
     s32 count;
 
-    if (item_id < 0 || item_id >= 0x400) {
+    if (item_id < 0 || item_id >= ITEM_MAX) {
         return 0;
     }
 
@@ -147,9 +125,10 @@ static inline s32 Inventory_CanCarryInline(s16 item_id) {
 
 s32 Inventory_CanCarry(s32 item_id_in) {
     s16 item_id = (s16)item_id_in;
+    /* kept for the match: removing it changes the code */
     ItemDefinition *items = Item_GetTable();
 
-    if (item_id < 0 || item_id >= 0x400) {
+    if (item_id < 0 || item_id >= ITEM_MAX) {
         return 0;
     }
 
@@ -164,7 +143,7 @@ void Inventory_ChangeCount(s32 item_id_in, s32 delta, s32 durability) {
     pd = PlayerData_Get();
     items = Item_GetTable();
     item_id = item_id_in;
-    if (item_id < 0 || item_id >= 0x400) {
+    if (item_id < 0 || item_id >= ITEM_MAX) {
         return;
     }
 
@@ -204,7 +183,7 @@ void Inventory_ChangeCount(s32 item_id_in, s32 delta, s32 durability) {
 s32 Inventory_GetCount(s16 item_id) {
     PlayerData *pd = PlayerData_Get();
 
-    if (item_id < 0 || item_id >= 0x400) {
+    if (item_id < 0 || item_id >= ITEM_MAX) {
         return 0;
     }
 
@@ -214,18 +193,16 @@ s32 Inventory_GetCount(s16 item_id) {
 s32 Inventory_CanObtain(s32 item_id, s32 with_found) {
     PlayerData *pd;
     ItemDefinition *items;
-    ItemDefinition *def;
     s32 sum;
     u8 *max_count;
 
     pd = PlayerData_Get();
     items = Item_GetTable();
     sum = 0;
-    if (item_id <= 0 || !(item_id < 0x400)) {
+    if (item_id <= 0 || !(item_id < ITEM_MAX)) {
         return 0;
     }
 
-    def = &items[item_id];
     if (items[item_id].category == 0) {
         max_count = &items[item_id].use.max_count;
         if (*max_count == 0) {

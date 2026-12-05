@@ -39,4 +39,4 @@ void Timer_Init(void) {
     timer_frame_flag = 0;
 }
 
-s32 timer_handler_ids[0x2] = { -1, 0 };
+s32 timer_handler_ids[] = { -1, 0 };

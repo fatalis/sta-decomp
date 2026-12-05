@@ -778,7 +778,7 @@ static void UiProc_DrawText(UiSpriteDraw *s, s32 id, u32 mode, UiAnimEntry *entr
 }
 
 Mtx2 ui_proc_draw_icon_identity = { { 1.0f, 0.0f, 0.0f, 1.0f }, 0.0f, 0.0f };
-Qword ui_scroll_track[0x1] = { { .f = { 40.0f, 83.0f, 52.0f, 157.0f } } };
-Qword ui_scroll_track_ex[0x1] = { { .f = { 40.0f, 180.0f, 52.0f, 254.0f } } };
+Qword ui_scroll_track[] = { { .f = { 40.0f, 83.0f, 52.0f, 157.0f } } };
+Qword ui_scroll_track_ex[] = { { .f = { 40.0f, 180.0f, 52.0f, 254.0f } } };
 s32 ui_marked_key_a = -2;
 s32 ui_marked_key_b = -2;

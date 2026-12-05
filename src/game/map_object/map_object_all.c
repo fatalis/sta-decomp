@@ -4,6 +4,7 @@
 #include "game/player.h"
 #include "game/model.h"
 #include "game/map_object.h"
+#include "game/item_id.h"
 
 static void MapObj_RestoreState(MapObjArea *area, u32 i);
 void MapObj_SpawnContainedItem(
@@ -301,7 +302,7 @@ void MapObj_SpawnContainedItem(
     Vec scale;
 
     slot = -1;
-    if ((s16)item_id <= 0 || !((s16)item_id < 0x400)) {
+    if ((s16)item_id <= 0 || !((s16)item_id < ITEM_MAX)) {
         return;
     }
 

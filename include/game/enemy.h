@@ -37,12 +37,14 @@ void Enemy_SetRemovePending(Actor *actor, int value);
 
 #include "game/script.h"
 
+#define ACTOR_MAX 129 /* actor slots in ActorList, including the player */
+
 /* Every actor's handle by slot, the free slots (ActorList_Init, EnemyData_Alloc,
  * Enemy_Destroy) and the actor being updated. */
 typedef struct ActorList {
-    Actor **handles[0x81];
+    Actor **handles[ACTOR_MAX];
     s16 free_count;
-    u16 free_slots[0x81]; /* a stack of the slots not in use */
+    u16 free_slots[ACTOR_MAX]; /* a stack of the slots not in use */
     Actor *current;
 } ActorList;
 
@@ -135,16 +137,16 @@ void EnemyData_GetFile(s32 id, char *out_path, s32 *out_size);
 void EnemyMgr_Init(void);
 void EnemyMgr_RequestData(Actor **handle);
 u8 EnemyScr_BroadcastQuery(u32 param0, u32 param1);
-void EnemyScr_Event2010(Actor *actor);
-void EnemyScr_Event2011GetWeights(Actor *actor, f32 *out_sight, f32 *out_active, f32 *out_scale_c,
+void EnemyScr_MotionSetChanged(Actor *actor);
+void EnemyScr_GetSightWeights(Actor *actor, f32 *out_sight, f32 *out_active, f32 *out_scale_c,
         f32 *out_scale_d, f32 *out_near);
-void EnemyScr_Event2012(Actor *actor, f32 dt);
-u8 EnemyScr_Event2014(Actor *actor);
-void EnemyScr_Event2017OnDeath(Actor *actor, s32 cause);
-void EnemyScr_Event2018(Actor *actor);
-void EnemyScr_Event2022(Actor *actor);
-void EnemyScr_Event2023(Actor *actor, u8 *out_mode, f32 *out_max_step, f32 *out_dy);
-u16 EnemyScr_Event2024GetMove(Actor *actor, s32 cmd, f32 *out_x, f32 *out_y, f32 *out_z);
+void EnemyScr_Update(Actor *actor, f32 dt);
+u8 EnemyScr_Talk(Actor *actor);
+void EnemyScr_OnDeath(Actor *actor, s32 cause);
+void EnemyScr_CameraFocus(Actor *actor);
+void EnemyScr_DeathEnd(Actor *actor);
+void EnemyScr_GetGroundHeight(Actor *actor, u8 *out_mode, f32 *out_max_step, f32 *out_dy);
+u16 EnemyScr_GetMoveCmdAlt(Actor *actor, s32 cmd, f32 *out_x, f32 *out_y, f32 *out_z);
 void EnemyScr_EventInit(Actor *actor);
 f32 Enemy_CalcAlpha(Actor *actor);
 s32 Enemy_CheckOutOfRange(Actor *actor);
@@ -326,21 +328,20 @@ Vec *Enemy_GetRotationPtr(Actor *actor);
 void Enemy_CopyRotation(Actor *actor, Vec *out);
 Vec *Enemy_GetPositionPtr(Actor *actor);
 void Enemy_CopyPosition(Actor *actor, Vec *out);
-u8 EnemyScr_Event2026(
+u8 EnemyScr_GetTargeting(
         Actor *actor, s32 prev, u32 targeting, f32 angle, f32 threshold, f32 extent, f32 dist);
-s32 EnemyScr_Event2021(Actor *actor);
-s32 EnemyScr_Event2020(Actor *actor);
-u32 EnemyScr_Event2016(Actor *actor);
-u16 EnemyScr_Event2013GetMove(Actor *actor, s32 cmd, f32 *out_x, f32 *out_y, f32 *out_z);
-void EnemyScr_Event200DGetStats(
-        Actor *actor, f32 *out_a, f32 *out_b, f32 *out_physical, f32 *out_magic);
-u8 EnemyScr_Event2009Move(Actor *actor, s32 motion);
-u8 EnemyScr_Event2004Attack(Actor *actor, u8 motion, s32 part);
-u32 EnemyScr_Event2002(Actor *actor);
+s32 EnemyScr_IsAlwaysActive(Actor *actor);
+s32 EnemyScr_IsHidden(Actor *actor);
+u32 EnemyScr_MotionEndAlt(Actor *actor);
+u16 EnemyScr_GetMoveCmd(Actor *actor, s32 cmd, f32 *out_x, f32 *out_y, f32 *out_z);
+void EnemyScr_GetStatScale(Actor *actor, f32 *out_a, f32 *out_b, f32 *out_physical, f32 *out_magic);
+u8 EnemyScr_Move(Actor *actor, s32 motion);
+u8 EnemyScr_Attack(Actor *actor, u8 motion, s32 part);
+u32 EnemyScr_MotionEnd(Actor *actor);
 u32 Enemy_GetAreaSpawnId(Actor *actor);
 s32 Enemy_IsBusy(Actor *actor);
 u8 Enemy_SelectTarget(Actor *actor, f32 *out_dist, f32 *out_cos, f32 *out_dy);
-void EnemyScr_Event200F(Actor *actor, s32 has_target, f32 dist, f32 cos_angle, f32 dy, f32 dt);
+void EnemyScr_AIUpdate(Actor *actor, s32 has_target, f32 dist, f32 cos_angle, f32 dy, f32 dt);
 s32 Enemy_IsDead(Actor *actor);
 void EnemyScr_GetScriptPath(u8 type, char *path);
 u8 Enemy_PickWaypointToward(MapRoute *route, Vec *origin, Vec *pos);
@@ -366,7 +367,7 @@ void Enemy_UpdateSfxTransform(Actor *actor);
 void Enemy_UpdateModelMatrix(Actor *actor);
 u16 Enemy_GetMaxHp(Actor *actor);
 u16 Enemy_GetPartMaxValue(Actor *actor, u8 part);
-u8 EnemyScr_Event2015(Actor *actor, u32 area_id, u32 param0, u32 param1);
+u8 EnemyScr_Notify(Actor *actor, u32 area_id, u32 param0, u32 param1);
 void Actor_SegmentToRay(Vec *from, Vec *to, Vec *out_start, Vec *out_dir, f32 radius);
 
 extern u8 enemy_next_spawn_id;
@@ -376,7 +377,7 @@ extern s32 actor_list_cursor;
 extern struct MemPool *enemy_pool;
 extern struct MdlPool *enemy_mdl_pool;
 extern s32 enemy_data_loading;
-extern ScriptOpFn enemy_cmd_table[0x64];
+extern ScriptOpFn enemy_cmd_table[100];
 extern u8 *enemy_type_file;
 
 void EnemyMgr_Update(void);

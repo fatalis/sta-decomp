@@ -60,7 +60,6 @@ typedef struct {
 PlayerData *cur_player_data = &player_data_storage;
 u8 player_light_level = 0x80;
 B2 hud_dark_alpha = { { 0x40, 0x60 } };
-/* Declared top down: CodeWarrior emits .sbss in reverse. */
 s32 player_pickup_frames;
 f32 player_climb_dist;
 struct Actor *player_actor;
@@ -2834,7 +2833,7 @@ void PlayerProc_MotionEvent(MdlInst *inst, s32 motion, u8 bone, MdlMotionEvent *
             break;
         case 2:
             Combat_UpdateAttackWrap(inst, motion, bone, ev, params, starting);
-            if (ctl->weapon_type != 0) {
+            if (ctl->weapon_type != WEAPON_NONE) {
                 ActorCtl *ctl2 = Player_ActorCtlInline();
 
                 if (ctl2 != NULL) {
@@ -3599,7 +3598,7 @@ void Player_OnHitEnemy(Actor *target, u32 damage, s32 part, u8 flag) {
         return;
     }
 
-    if (ctl->weapon_type == 0) {
+    if (ctl->weapon_type == WEAPON_NONE) {
         pd = ctl->status;
         if ((f32)pd->summary.hp / (f32)pd->summary.hp_max > 0.01f) {
             Player_ApplyDamage((s32)(0.01f * (f32)pd->summary.hp_max), 0, 0, 0);
@@ -4602,7 +4601,7 @@ void Player_InitActor(Actor *actor, f32 dt) {
     ctl->body->ctl.status = cur_player_data;
     ctl->body->ctl.weapon_r_id = -1;
     ctl->body->ctl.weapon_l_id = -1;
-    ctl->weapon_type = 0;
+    ctl->weapon_type = WEAPON_NONE;
     Arc_LoadFile(FILE_PLAYER_TEX, enemy_pool, &ctl->textures, (u32 *)&size);
     ctl->scope_tex = Tex_Find(Tex_HashName("RIFLE01"), ctl->textures);
     ctl->status_tex = Tex_Find(Tex_HashName("JYO"), ctl->textures);
@@ -4641,7 +4640,7 @@ void PlayerData_InitNew(void) {
     cur_player_data->stats[7] = 8;
     cur_player_data->summary.hp = 9999;
     cur_player_data->summary.mp = 9999;
-    for (i = 0; i < 10; i++) {
+    for (i = 0; i < EQUIP_SLOT_COUNT; i++) {
         cur_player_data->equip[i] = -1;
     }
 

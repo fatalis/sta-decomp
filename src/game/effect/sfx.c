@@ -3,17 +3,16 @@
 #include "sdk/math.h"
 #include "game/enemy.h"
 
-/* Declared top down: CodeWarrior emits .bss in reverse. */
-FxInstance sfx_instances[0x100];
-MdlRes **sfx_system_models[0x40];
+FxInstance sfx_instances[FX_INSTANCE_MAX];
+MdlRes **sfx_system_models[64];
 Vec sfx_world_offset;
-s32 sfx_system_offsets[0x400];
+s32 sfx_system_offsets[1024];
 u32 fx_particle_max;
 
 s32 Sfx_Release(void *ptr) {
     FxInstance *inst = ptr;
 
-    if (ptr < (void *)sfx_instances || ptr > (void *)&sfx_instances[0xFF]) {
+    if (ptr < (void *)sfx_instances || ptr > (void *)&sfx_instances[FX_INSTANCE_MAX - 1]) {
         return 0;
     }
 
@@ -92,7 +91,7 @@ s32 Sfx_SetAttack(FxInstance *inst, Attack *attack) {
     return 1;
 }
 
-inline s32 Sfx_PlayerHasBody(void) {
+static inline s32 Sfx_PlayerHasBody(void) {
     s32 result = 0;
 
     if (player_actor != NULL && player_actor->body != NULL) {
@@ -100,16 +99,6 @@ inline s32 Sfx_PlayerHasBody(void) {
     }
 
     return result;
-}
-
-inline s32 sgn(f32 v) {
-    s32 s = 1;
-
-    if (v < 0.0f) {
-        s = -1;
-    }
-
-    return s;
 }
 
 void Sfx_AimMatrix(s8 *mtx, f32 max_yaw, f32 max_pitch) {
@@ -154,7 +143,7 @@ void Sfx_ReleaseOwned(Actor *actor) {
 
         i++;
         inst++;
-    } while (i < 0x100);
+    } while (i < FX_INSTANCE_MAX);
 }
 
 Actor *Sfx_GetOwner(FxInstance *inst) {
@@ -256,7 +245,7 @@ void Sfx_OffsetAll(Vec *offset) {
     FxInstance *inst;
 
     inst = sfx_instances;
-    for (i = 0; i < 0x100; i++, inst++) {
+    for (i = 0; i < FX_INSTANCE_MAX; i++, inst++) {
         if (inst->active) {
             sceVu0AddVector(&inst->m.m[3], &inst->m.m[3], offset);
             inst->m.m[3].w = 1.0f;

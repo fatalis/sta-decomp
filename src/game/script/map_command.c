@@ -177,7 +177,7 @@ s32 Event_CheckTrigger(MapObjMsg *msg) {
         for (actor = ActorList_Next(&it); actor; actor = ActorList_Next(&it)) {
             ActorList_SetCurrent(actor);
             if (Event_IsPlayerFacing(actor, &dist_to, &facing) && Enemy_IsTalkable(actor) &&
-                    msg->f && EnemyScr_Event2014(actor) == 1) {
+                    msg->f && EnemyScr_Talk(actor) == 1) {
                 result = 1;
             }
         }
@@ -250,6 +250,7 @@ static s32 Event_IsPlayerFacing(Actor *actor, f32 *out_dist, f32 *out_facing) {
 
     return result;
 }
+
 #define MAP_OBJ_STATE_STRIDE sizeof(MapObjState)
 
 void MapCmd_SetUnusedByte(ScriptCmd *cmd) {
@@ -279,7 +280,7 @@ void MapCmd_NotifyEnemies(ScriptCmd *cmd) {
             u8 area_id = Enemy_GetAreaId(actor);
 
             if (spawn_id == cmd->args[1].v.uc && area_id == cmd->args[0].v.uc) {
-                EnemyScr_Event2015(actor, cmd->args[0].v.uc, cmd->args[2].v.uc, cmd->args[3].v.uc);
+                EnemyScr_Notify(actor, cmd->args[0].v.uc, cmd->args[2].v.uc, cmd->args[3].v.uc);
             }
         }
     }
@@ -289,7 +290,7 @@ void MapCmd_SetGroupOverride(ScriptCmd *cmd) {
     s32 area_id;
 
     area_id = cmd->args[0].v.i;
-    if (area_id < 0xC9) {
+    if (area_id < 201) {
         Map_SetGroupOverride(area_id, cmd->args[1].v.s);
     }
 }
@@ -905,7 +906,8 @@ void MapCmd_PlaySeOnObjectB(ScriptCmd *cmd) {
         return;
     }
 
-    frame = Mdl_GetFrameData(((MapObjState *)((s8 *)area->states + node * MAP_OBJ_STATE_STRIDE))->model);
+    frame = Mdl_GetFrameData(
+            ((MapObjState *)((s8 *)area->states + node * MAP_OBJ_STATE_STRIDE))->model);
     if (frame == 0) {
         return;
     }
@@ -2301,11 +2303,11 @@ void MapCmd_GetSfxScale(ScriptCmd *cmd) {
     }
 }
 
-s8 *script_map_ptrs[0x20] = { (s8 *)script_map_vars_a, (s8 *)script_map_vars_b,
+s8 *script_map_ptrs[32] = { (s8 *)script_map_vars_a, (s8 *)script_map_vars_b,
     (s8 *)&input_ports[0].right_x, (s8 *)&input_ports[0].pressed, (s8 *)&input_ports[0].buttons,
     (s8 *)trigger_item };
 
-ScriptOpFn map_cmd_table[0x64] = { MapCmd_ShowMapMessage, MapCmd_ShowMessage, MapCmd_GetSfxScale,
+ScriptOpFn map_cmd_table[] = { MapCmd_ShowMapMessage, MapCmd_ShowMessage, MapCmd_GetSfxScale,
     MapCmd_SetSfxScale, MapCmd_SetSfxAlpha, MapCmd_SetSfxTransform, MapCmd_SetSfxPos,
     MapCmd_SetSfxVisible, MapCmd_GetSfxAlpha, MapCmd_QueryEnemies, MapCmd_RunAction,
     MapCmd_GetObjectAnimLength, MapCmd_ResetObject, MapCmd_TriggerObject, MapCmd_SetObjectAnimFrame,

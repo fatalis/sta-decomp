@@ -4,7 +4,7 @@
 #include "sdk/stdio.h"
 #include "sdk/eekernel.h"
 
-const char map_se_path_fmt[0x10] = "se/m%3.03ds.mse\000";
+const char map_se_path_fmt[16] = "se/m%3.03ds.mse\000";
 MapSeLoad map_se_load_state;
 
 static void MapSe_LoadTask(void) {

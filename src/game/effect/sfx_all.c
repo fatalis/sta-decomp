@@ -52,7 +52,7 @@ void Sfx_DrawAll(void) {
         }
     }
 
-    for (i = 0, inst = sfx_instances; i < 0x100; i++, inst++) {
+    for (i = 0, inst = sfx_instances; i < FX_INSTANCE_MAX; i++, inst++) {
         if (inst->h0 && !inst->h4) {
             GsPkt_CloseChain();
             if (inst->header->b3) {
@@ -161,20 +161,6 @@ static inline s32 Sfx_HasLiveParticles(FxInstance *inst) {
     return found;
 }
 
-static inline void Sfx_RelocEmitters(FxInstance *inst) {
-    if (inst != NULL) {
-        s32 n;
-        s8 *base;
-        s32 j;
-
-        n = inst->node_count;
-        base = (s8 *)inst->file->addr + inst->offset;
-        for (j = 0; j < n; j++) {
-            inst->emitters[j] = (FxEmitter *)(base + inst->nodes[j].off);
-        }
-    }
-}
-
 s32 Sfx_UpdateInstances(f32 dt) {
     s32 i;
     s32 count;
@@ -186,7 +172,7 @@ s32 Sfx_UpdateInstances(f32 dt) {
     Mtx view;
 
     count = 0;
-    for (i = 0, inst = sfx_instances; i < 0x100; i++, inst++) {
+    for (i = 0, inst = sfx_instances; i < FX_INSTANCE_MAX; i++, inst++) {
         if (!inst->h0) {
             continue;
         }
@@ -483,7 +469,6 @@ s32 Sfx_LoadStam(MemPoolBlock *file, MdlRes ***models, u32 n) {
 
 MdlPool sfx_mdl_pool;
 s32 sfx_range_cull = 1;
-/* Declared top down: CodeWarrior emits .sbss in reverse. */
 s32 fx_freeze_buf;
 u8 fx_freeze;
 u16 fx_model_count;

@@ -19,8 +19,6 @@
 static void Frame_FlushN(s32 count);
 static void Frame_RenderLoading(void);
 
-/* CodeWarrior writes uninitialised objects in reverse order: these are defined from the
-   highest address down. */
 MemRegions mem_regions;
 MemPool menu_pool;
 MemPool game_pool;
@@ -1033,7 +1031,7 @@ loop_1:
 }
 
 Vec fixed_camera_eye = { 0.0f, -100.0f, -1350.0f, 1.0f };
-f32 vu1_depth_params[4] = { 15000.0f, 32000.0f, 0.4999995f, 0.0f };
+f32 vu1_depth_params[] = { 15000.0f, 32000.0f, 0.4999995f, 0.0f };
 Qword fixed_camera_fwd = { .v = { 0.0f, 0.0f, 1.0f, 1.0f } };
 Qword fixed_camera_up = { .v = { 0.0f, 1.0f, 0.0f, 1.0f } };
 Qword fixed_camera_fwd2 = { .v = { 0.0f, 0.0f, 1.0f, 1.0f } };

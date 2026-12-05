@@ -10,10 +10,10 @@ void Menu_DrawWrap(void) {
     Menu_Draw();
 }
 
-f32 menu_screen_rect[0x4] = { 0.0f, 0.0f, 640.0f, 448.0f };
-f32 menu_screen_uv[0x4] = { 0.0f, 0.0f, 256.0f, 256.0f };
+f32 menu_screen_rect[] = { 0.0f, 0.0f, 640.0f, 448.0f };
+f32 menu_screen_uv[] = { 0.0f, 0.0f, 256.0f, 256.0f };
 
-MenuHandler menu_update_handlers[44] = { MenuDialog_Update, Title_UpdateCardCheck, 0,
+MenuHandler menu_update_handlers[] = { MenuDialog_Update, Title_UpdateCardCheck, 0,
     Title_UpdateLogo, Title_UpdateOpening, PressStart_Update, TitleMenu_Update, Title_StartNewGame,
     0, LoadMenu_UpdateCardSelect, SaveMenu_UpdateCardSelect, LoadMenu_UpdateSlotList,
     SaveMenu_UpdateSlotList, Option_Update, 0, 0, 0, MapSheet_Update, Hud_Update, Pause_HandleEvent,
@@ -21,7 +21,7 @@ MenuHandler menu_update_handlers[44] = { MenuDialog_Update, Title_UpdateCardChec
     DbChar_UpdateWrap, DbItem_Update, 0, 0, 0, Merchant_Update, 0, 0, Shop_Update, 0,
     DemoNotice_Update, DemoEnd_Update, 0, Loading_Nop, GameOver_Update, Ending_OpenSaveMenu, 0, 0 };
 
-MenuHandler menu_draw_handlers[44] = { MenuDialog_Draw, Title_DrawCardCheck, 0, Title_DrawLogo,
+MenuHandler menu_draw_handlers[] = { MenuDialog_Draw, Title_DrawCardCheck, 0, Title_DrawLogo,
     Title_PlayOpening, PressStart_Draw, TitleMenu_Draw, Title_PlayPrologue, 0,
     LoadMenu_DrawCardSelect, SaveMenu_DrawCardSelect, LoadMenu_DrawSlotList, SaveMenu_DrawSlotList,
     Option_Draw, 0, 0, 0, MapSheet_Draw, Hud_DrawMain, Pause_DrawText, Status_Draw, ItemMenu_Draw,
@@ -38,18 +38,17 @@ static void Menu_UpdateExitFade(MenuEvent *ev);
 static void Menu_UpdateSwingLists(void);
 static void Menu_ReadInput(MenuEvent *ev);
 
-/* Declared top down: CodeWarrior emits .bss in reverse. */
 MenuEvent menu_event;
 UiColorF menu_overlay_color;
 MenuClock menu_clock;
-s32 menu_draw_state[0x4];
+s32 menu_draw_state[4];
 /* the option image of each memory card port */
 SaveOptions card_options[2];
-u8 menu_unused[0x30]; /* unreferenced */
+u8 menu_unused[48]; /* unreferenced */
 MenuLayout menu_layouts[LAYOUT_COUNT];
-s32 menu_state_buf[0x1f08];
-s32 menu_state_buf_small[0x40];
-s32 menu_stack[0x8];
+s32 menu_state_buf[7944];
+s32 menu_state_buf_small[64];
+s32 menu_stack[8];
 f32 menu_flag_dim_alpha;
 f32 menu_dialog_dim_alpha;
 f32 menu_dim_alpha;
@@ -826,10 +825,10 @@ f:
     }
 }
 
-MenuHandler menu_bg_handlers[44] = { 0, 0, 0, 0, 0, PressStart_DrawBg, PressStart_DrawBg, 0, 0,
+MenuHandler menu_bg_handlers[] = { 0, 0, 0, 0, 0, PressStart_DrawBg, PressStart_DrawBg, 0, 0,
     Option_DrawSetupBackground, 0, Option_DrawSetupBackground, 0, Option_DrawSetupBackground, 0, 0,
     0, Hud_DrawMain, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
 
-f32 menu_swing_angles[4] = { -2.89f, -2.89f, -2.89f, -2.89f };
+f32 menu_swing_angles[] = { -2.89f, -2.89f, -2.89f, -2.89f };
 s32 menu_current = -1;
 s32 menu_last_event = -1;

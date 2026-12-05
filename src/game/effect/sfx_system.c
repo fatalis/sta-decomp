@@ -42,8 +42,8 @@ void Sfx_ClearAll(void) {
     FxInstance *inst;
     u32 j;
 
-    for (i = 0, inst = sfx_instances; i < 0x100; i++, inst++) {
-        if (inst >= sfx_instances && !(&sfx_instances[0xFF] < inst)) {
+    for (i = 0, inst = sfx_instances; i < FX_INSTANCE_MAX; i++, inst++) {
+        if (inst >= sfx_instances && !(&sfx_instances[FX_INSTANCE_MAX - 1] < inst)) {
             Sfx_Free(inst);
             inst->active = 1;
             inst->released = 1;
@@ -66,7 +66,7 @@ void Sfx_ClearAll(void) {
     fx_links[0].prev = 0xFFFF;
     fx_links[fx_particle_max - 1].next = 0xFFFF;
     fx_free_head = 0;
-    memset(sfx_instances, 0, sizeof(FxInstance) * 0x100);
+    memset(sfx_instances, 0, sizeof(FxInstance) * FX_INSTANCE_MAX);
 }
 
 s32 Sfx_InitSystem(void *mem, s32 size, s32 file_hash) {

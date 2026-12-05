@@ -4,20 +4,6 @@
 #include "game/texture.h"
 #include "game/effect.h"
 
-static inline void Sfx_RelocEmitters(FxInstance *inst) {
-    if (inst != NULL) {
-        s32 n;
-        s8 *base;
-        s32 j;
-
-        n = inst->node_count;
-        base = (s8 *)inst->file->addr + inst->offset;
-        for (j = 0; j < n; j++) {
-            inst->emitters[j] = (FxEmitter *)(base + inst->nodes[j].off);
-        }
-    }
-}
-
 static inline u32 Sfx_PackRgba(u32 r, u32 g, u32 b, u32 a) {
     return (a << 24) | (b << 16) | (g << 8) | r;
 }
@@ -66,7 +52,7 @@ static inline FxInstance *Sfx_AllocInstance(void) {
     u32 i;
     FxInstance *inst;
 
-    for (i = 0; i < 0x100; i++) {
+    for (i = 0; i < FX_INSTANCE_MAX; i++) {
         inst = &sfx_instances[i];
         if (!inst->h0) {
             inst->flags = 0;
@@ -77,7 +63,7 @@ static inline FxInstance *Sfx_AllocInstance(void) {
         }
     }
 
-    if (i == 0x100) {
+    if (i == FX_INSTANCE_MAX) {
         inst = NULL;
     }
 

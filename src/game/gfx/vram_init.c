@@ -30,21 +30,21 @@ void Vram_Init(s32 base, s32 size) {
     tex_mgr.busy_head = -1;
     tex_mgr.busy_count = 0;
     tex_mgr.free_head = 0;
-    for (j = 0; j < 0x100; j++) {
+    for (j = 0; j < 256; j++) {
         tex_slots[j].next = j + 1;
         tex_slots[j].prev = j - 1;
     }
 
-    tex_slots[0xFF].next = 0;
+    tex_slots[255].next = 0;
     tex_slots[0].prev = 0xFF;
     tex_mgr.spare_count = 0x100;
     tex_mgr.spare_head = 0;
-    for (k = 0; k < 0x100; k++) {
+    for (k = 0; k < 256; k++) {
         vram_blocks[k].next = k + 1;
         vram_blocks[k].prev = k - 1;
     }
 
-    vram_blocks[0xFF].next = 0;
+    vram_blocks[255].next = 0;
     vram_blocks[0].prev = 0xFF;
     tex_mgr.spare_count--;
     if (vram_blocks[0].next == 0) {

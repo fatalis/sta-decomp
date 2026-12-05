@@ -3,12 +3,8 @@
 #include "sdk/string.h"
 #include "game/math.h"
 
-Qword screen_fx_origin[0x1] = { { .f = { 0.0f, 0.0f, 0.0f, 1.0f } } };
+Qword screen_fx_origin[] = { { .f = { 0.0f, 0.0f, 0.0f, 1.0f } } };
 Qword depth_clear_color = { .w = { 0, 0, 0, 0x3f800000 } };
-
-static inline s32 ScreenFx_DrawBufAddr(void) {
-    return gs_dbuff_index ? 0 : 0x1180;
-}
 
 void ScreenFx_ClearDepth(s32 depth) {
     Qword qw;
@@ -435,7 +431,7 @@ void ScreenFx_DrawMotionBlur(ScreenFxEcho *echo) {
         rect.x0 += echo->dx;
         rect.y0 += echo->dy;
         rect.color = (echo->alpha << 24) | 0x808080;
-        for (i = 0; i < 0x280; i += 0x40) {
+        for (i = 0; i < 640; i += 64) {
             Draw_Sprite(&rect);
             rect.x0 += 0x400;
             rect.x1 += 0x400;
@@ -448,7 +444,7 @@ void ScreenFx_DrawMotionBlur(ScreenFxEcho *echo) {
         rect.x0 -= echo->dx;
         rect.y0 -= echo->dy;
         rect.color = (echo->alpha2 << 24) | 0x808080;
-        for (i = 0; i < 0x280; i += 0x40) {
+        for (i = 0; i < 640; i += 64) {
             Draw_Sprite(&rect);
             rect.x0 += 0x400;
             rect.x1 += 0x400;

@@ -15,12 +15,14 @@ f32 Approachf(f32 cur, f32 target, f32 rate) {
 
         if (diff > 0.0f) {
             if (target - cur > 0.0f) {
+                /* kept for the match: removing the self-assignment changes the code */
                 cur = cur;
             } else {
                 cur = target;
             }
         } else {
             if (target - cur < 0.0f) {
+                /* kept for the match: removing the self-assignment changes the code */
                 cur = cur;
             } else {
                 cur = target;

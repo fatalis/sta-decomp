@@ -2437,7 +2437,7 @@ MdlFrame *Mdl_GetFrameData(MdlInst **handle) {
     return frame;
 }
 
-inline MdlFrame *Mdl_GetFrameInline(MdlInst **handle, s32 sel) {
+static inline MdlFrame *Mdl_GetFrameInline(MdlInst **handle, s32 sel) {
     MdlInst *inst;
     MdlFrame *frame;
 

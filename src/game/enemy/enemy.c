@@ -74,7 +74,7 @@ void Enemy_UpdateDeath(Actor *actor, f32 dt) {
 
         actor->enemy.fade = fade;
         if (fade == 0.0f && !actor->enemy.remove_pending) {
-            EnemyScr_Event2022(actor);
+            EnemyScr_DeathEnd(actor);
             actor->enemy.remove_pending = 1;
         }
 
@@ -151,7 +151,7 @@ void Enemy_ScaleStats(Actor *actor, ActorStats *stats, u16 *out) {
     bonus = actor->enemy.bonus_stats;
     physical = 1.0f;
     magic = 1.0f;
-    EnemyScr_Event200DGetStats(actor, NULL, NULL, &physical, &magic);
+    EnemyScr_GetStatScale(actor, NULL, NULL, &physical, &magic);
     for (i = 0; i < 4; i++) {
         out[i] = (u32)(one * (physical * (f32)(u32)stats->stats[i]));
         if (bonus) {

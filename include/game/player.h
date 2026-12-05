@@ -7,6 +7,8 @@
 #include "game/save.h"
 #include "game/fx.h"
 
+#define STAT_MAX 999 /* player stat, damage and weight cap */
+
 /* Frames between the status-effect sounds, by level (Player_UpdateStatusSounds). */
 typedef union {
     u64 d;
@@ -87,6 +89,27 @@ s32 Equip_GetSlotItem(s32 slot);
 void Equip_Open(MenuEvent *ev);
 void Equip_Reset(MenuEvent *ev);
 PlayerData *PlayerData_Get(void);
+
+static inline u32 Player_StatusLevelInline(s32 status) {
+    PlayerData *pd = PlayerData_Get();
+
+    if (pd->immunity[status] == 0 && pd->status[status] != 0) {
+        return pd->status[status] >> 24;
+    }
+
+    return 0;
+}
+
+static inline s16 Equip_SlotItemInline(s32 slot) {
+    PlayerData *pd = PlayerData_Get();
+
+    if (slot >= 0 && slot < EQUIP_SLOT_COUNT) {
+        return pd->equip[slot];
+    }
+
+    return -1;
+}
+
 s32 PlayerData_GetCunes(void);
 void Player_CopyRotation(Vec *v);
 Vec *Player_GetRotationPtr(void);

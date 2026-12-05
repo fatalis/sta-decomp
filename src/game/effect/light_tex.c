@@ -5,7 +5,7 @@
 #include "game/gfx.h"
 #include "sdk/math.h"
 
-Vec light_tex_normals[0x100];
+Vec light_tex_normals[256];
 
 static void LightTex_InitNormals(void);
 

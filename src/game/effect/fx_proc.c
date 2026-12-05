@@ -8,11 +8,11 @@
 #include "game/map.h"
 #include "game/player.h"
 
-FxProcFlags fx_proc_flags[0x20] = { { 0 }, { 0 }, { 0 }, { 0 }, { 0 }, { 0 }, { 0 }, { 0 }, { 0 },
+FxProcFlags fx_proc_flags[] = { { 0 }, { 0 }, { 0 }, { 0 }, { 0 }, { 0 }, { 0 }, { 0 }, { 0 },
     { 0 }, { 0 }, { 0 }, { 0 }, { 1 }, { 0 }, { 0 }, { 0 }, { 0 }, { 0 }, { 0 }, { 0 }, { 0 },
     { 0 }, { 0 }, { 0 }, { 0 }, { 3 }, { 3 }, { 0 }, { 0 }, { 0 }, { 0 } };
 
-FxProc fx_proc_table[29] = { { FxProc_ClearState, FxProc_NopC, FxProc_NopA },
+FxProc fx_proc_table[] = { { FxProc_ClearState, FxProc_NopC, FxProc_NopA },
     { FxProc_ClearState, FxProc_NopB, FxProc_NopA },
     { FxProc_InitSeekCone, FxProc_SeekEnemyInCone, FxProc_NopA },
     { FxProc_InitHomeOnPlayer, FxProc_HomeOnPlayer, FxProc_NopA },
@@ -330,7 +330,7 @@ void FxProc_ChaseEnemy(FxParticle *part, f32 dt) {
         if (phase == 4) {
             done = Vec_Distance(Enemy_GetBodyPosPtr(actor), &part->pos) < 100.0f;
             if (done) {
-                EnemyScr_Event2015(
+                EnemyScr_Notify(
                         actor, (u8)(FxProc_PlayerAreaLoaded() ? (*player_map_area)->id : 0), 3, 0);
                 part->life = (f32)(u32)(part->b1 = 0);
             }
@@ -349,7 +349,7 @@ void FxProc_ChaseEnemy(FxParticle *part, f32 dt) {
     part->state.w = state.w;
 }
 
-const f32 fx_seek_range[0x2] = { 100000.0f, 0.0f };
+const f32 fx_seek_range[] = { 100000.0f, 0.0f };
 
 /* The compiler runtime's double add, called directly; no header declares it. */
 f64 dpadd(f64, f64);
@@ -672,7 +672,7 @@ static inline f32 FxProc_DegToRad(f32 a) {
     return a ? DEG_TO_RAD * a : 0.0f;
 }
 
-inline s32 FxProc_PlayerHasBody(void) {
+static inline s32 FxProc_PlayerHasBody(void) {
     return player_actor != NULL && player_actor->body != NULL;
 }
 
@@ -1174,7 +1174,7 @@ void FxProc_HomeOnEnemy(FxParticle *part, f32 dt) {
         sceVu0AddVector(&goal, (Vec *)POS(actor), &part->param_vec);
         goal.w = 1.0f;
         if (Vec_Distance(&part->pos, &goal) < hit_radius) {
-            EnemyScr_Event2015(
+            EnemyScr_Notify(
                     actor, (u8)(FxProc_PlayerAreaLoadedB() ? (*player_map_area)->id : 0), 3, 0);
             part->life = (f32)(u32)(part->b1 = 0);
         }
@@ -1379,6 +1379,7 @@ void FxProc_FadeByDistance(FxParticle *part, f32 dt) {
 
     dist = Vec_Distance(&pos, FxProc_PlayerHasBody() ? &player_actor->body->ctl.pos : &vec_origin);
     if (far_dist < dist) {
+        /* kept for the match: removing the self-assignment changes the code */
         far_alpha = far_alpha;
     } else if (dist < near_dist) {
         far_alpha = near_alpha;
@@ -1415,7 +1416,7 @@ void FxProc_RandomJitter(FxParticle *part) {
     dst = kick_ptr;
     range = (f32 *)part;
     for (i = 0; i < 3; i++) {
-        *dst++ = range[0x18] * (RAND16_UNIT * (f32)((u32)(Rand_Next() & 0xFFFF) & 0xFFFF) - 0.5f);
+        *dst++ = range[24] * (RAND16_UNIT * (f32)((u32)(Rand_Next() & 0xFFFF) & 0xFFFF) - 0.5f);
         range++;
     }
 

@@ -9,6 +9,8 @@
 #include "game/combat.h"
 #include "game/collision.h"
 
+#define FX_INSTANCE_MAX 256 /* slots in sfx_instances */
+
 /* Curve headers: a constant, or n keys (at keys, in words, after the modifiers)
  * and the modifier to apply (low 4 bits, 0xF none). */
 typedef struct {
@@ -347,11 +349,55 @@ typedef struct FxInstance {
     Vec unk_EC0;
 } FxInstance;
 
-extern FxInstance sfx_instances[0x100];
+static inline void Sfx_RelocEmitters(FxInstance *inst) {
+    if (inst != NULL) {
+        s32 n;
+        s8 *base;
+        s32 j;
+
+        n = inst->node_count;
+        base = (s8 *)inst->file->addr + inst->offset;
+        for (j = 0; j < n; j++) {
+            inst->emitters[j] = (FxEmitter *)(base + inst->nodes[j].off);
+        }
+    }
+}
+
+static inline FxEmitter *Attack_EmitterInline(FxInstance **inst, u16 *node) {
+    return (*inst)->emitters[*node];
+}
+
+static inline u8 Attack_ActorMaskInline(FxHitRule *rule) {
+    u8 mask = 0;
+
+    if (rule->flags == 0) {
+        return 0;
+    }
+
+    if (rule->player) {
+        mask |= 1;
+    }
+
+    if (rule->enemy_1) {
+        mask |= 2;
+    }
+
+    if (rule->enemy_2) {
+        mask |= 4;
+    }
+
+    if (rule->enemy_3) {
+        mask |= 8;
+    }
+
+    return mask;
+}
+
+extern FxInstance sfx_instances[FX_INSTANCE_MAX];
 /* The system effect file (Sfx_InitSystem) and the models Sfx_LoadStam loaded from it. */
 extern MemPoolBlock *sfx_system_file;
-extern MdlRes **sfx_system_models[0x40];
-extern s32 sfx_system_offsets[0x400];
+extern MdlRes **sfx_system_models[64];
+extern s32 sfx_system_offsets[1024];
 extern s32 sfx_chunk_tag;
 
 /* A particle's own state word (FxParticle.state), as its FxProc uses it. */
@@ -434,7 +480,7 @@ typedef union {
     };
 } FxProcFlags;
 
-extern FxProcFlags fx_proc_flags[0x20];
+extern FxProcFlags fx_proc_flags[32];
 extern FxProc fx_proc_table[29];
 
 FxProcFlags FxTable_GetFlags(u16 proc);

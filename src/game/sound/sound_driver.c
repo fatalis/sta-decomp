@@ -17,20 +17,19 @@ u16 strm_drv_active;
 /* volatile: retail reads it from memory each time it is named, in source order. */
 volatile s32 snd_effect_volume;
 sceSifRpcClientData snd_rpc_client;
-/* Declared top down: CodeWarrior emits .bss in reverse. */
-u8 snd_drv_thread_stack[0x2000];
-SndDrvRpcHandler snd_rpc_handlers[0x10];
-u8 snd_rpc_saved[0x200];
+u8 snd_drv_thread_stack[8192];
+SndDrvRpcHandler snd_rpc_handlers[16];
+u8 snd_rpc_saved[512];
 sceSifQueueData snd_rpc_queue;
 sceSifServeData snd_rpc_serve;
-u8 snd_rpc_buf[0x200];
-char snd_rpc_server_buf[0x200];
+u8 snd_rpc_buf[512];
+char snd_rpc_server_buf[512];
 /* The IOP writes the reply here; volatile also keeps its address out of the copy loops. */
-volatile s32 snd_rpc_reply[0x40];
+volatile s32 snd_rpc_reply[64];
 s32 snd_drv_thread_started[2];
 s32 snd_drv_bound;
 s32 snd_drv_thread_id = -1;
-const char snd_rpc_busy_msg[0x30] = "<CallRpcSyncWait> sceSifCheckStatRpc() == 1\n";
+const char snd_rpc_busy_msg[48] = "<CallRpcSyncWait> sceSifCheckStatRpc() == 1\n";
 
 static s32 SndDrv_CallRpc(s32 target, s32 blocking, s32 ssize, s32 rsize, u32 cmd);
 static void SndDrv_RpcServerThread(void);

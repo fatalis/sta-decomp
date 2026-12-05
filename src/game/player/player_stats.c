@@ -159,16 +159,6 @@ void Player_UpdateEquipEffects(void) {
     }
 }
 
-static inline u32 Player_StatusLevelInline(s32 status) {
-    PlayerData *pd = PlayerData_Get();
-
-    if (pd->immunity[status] == 0 && pd->status[status] != 0) {
-        return pd->status[status] >> 24;
-    }
-
-    return 0;
-}
-
 static inline s32 Player_OverweightStageInline(void) {
     ActorCtl *ctl = Player_GetCtl();
     u16 limit;
@@ -469,28 +459,6 @@ void Player_FillMagicGauge(ActorCtl *ctl) {
 }
 
 /* Needs mwcps2-3.0b38 (config/game_cflags.txt): b52 emits addiu at the switch range check. */
-static inline s32 Player_RangedKindInline(s32 type) {
-    switch (type) {
-    case WEAPON_REVOLVER:
-    case WEAPON_DERRINGER:
-    case WEAPON_PISTOL:
-    case WEAPON_SHOTGUN:
-    case WEAPON_SNIPER_RIFLE:
-    case WEAPON_GRENADE_LAUNCHER:
-    case WEAPON_FLINTLOCK:
-    case WEAPON_SMG:
-    case WEAPON_MACHINE_GUN:
-    case WEAPON_RIFLE:
-    case WEAPON_PANZERFAUST:
-        return 1;
-    case WEAPON_BOW:
-    case WEAPON_CROSSBOW:
-        return 2;
-    }
-
-    return 0;
-}
-
 void Player_FillAttackGauge(ActorCtl *ctl) {
     u16 *stats = ctl->stats;
     PlayerData *pd;
@@ -500,7 +468,7 @@ void Player_FillAttackGauge(ActorCtl *ctl) {
 
     pd = PlayerData_Get();
     items = Item_GetTable();
-    if (Player_RangedKindInline(ctl->weapon_type) == 0) {
+    if (ItemType_GetRangedKindInline(ctl->weapon_type) == 0) {
         item_id = pd->equip[pd->flags.b & 1];
         if (item_id == -1 || item_id == 0) {
             weight = (u16)3;
@@ -615,7 +583,7 @@ void Player_SetupAttackGauge(ActorCtl *ctl, s32 reset) {
 
     weapon = &items[item_id];
     entry = pd->inventory[item_id];
-    ranged = Player_RangedKindInline(weapon->type);
+    ranged = ItemType_GetRangedKindInline(weapon->type);
     switch (ranged) {
     case 0:
         weight = weapon->weight;
@@ -715,7 +683,7 @@ void Player_CalcAttack(Attack *attack, u32 *inflict, s32 attack_kind) {
     }
 
     memset(entries, 0, sizeof(entries));
-    for (i = 0; i < 10; i++) {
+    for (i = 0; i < EQUIP_SLOT_COUNT; i++) {
         if (pd->equip[i] != -1) {
             entries[i] = pd->inventory[pd->equip[i]];
         }
@@ -730,21 +698,11 @@ void Player_CalcAttack(Attack *attack, u32 *inflict, s32 attack_kind) {
                 attack->hit.damage[i] = 0;
             }
 
-            if ((s16)attack->hit.damage[i] > 999) {
-                attack->hit.damage[i] = 999;
+            if ((s16)attack->hit.damage[i] > STAT_MAX) {
+                attack->hit.damage[i] = STAT_MAX;
             }
         }
     }
-}
-
-static inline s32 Equip_SlotItemInline(s32 slot) {
-    PlayerData *pd = PlayerData_Get();
-
-    if (slot >= 0 && slot < 10) {
-        return pd->equip[slot];
-    }
-
-    return -1;
 }
 
 static inline s32 Stats_PercentInline(u16 *value, f32 fraction) {
@@ -782,7 +740,7 @@ void Player_RecalcStats(s32 hands) {
     }
 
     memset(entries, 0, sizeof(entries));
-    for (i = 0; i < 10; i++) {
+    for (i = 0; i < EQUIP_SLOT_COUNT; i++) {
         item_id = pd->equip[i];
         if (item_id != -1) {
             entries[i] = pd->inventory[item_id];
@@ -804,8 +762,8 @@ void Player_RecalcStats(s32 hands) {
                 ctl->stats[i] = 0;
             }
 
-            if ((s16)ctl->stats[i] > 999) {
-                ctl->stats[i] = 999;
+            if ((s16)ctl->stats[i] > STAT_MAX) {
+                ctl->stats[i] = STAT_MAX;
             }
         }
     }
@@ -831,8 +789,8 @@ void Player_RecalcStats(s32 hands) {
                 ctl->attack[i] = 0;
             }
 
-            if ((s16)ctl->attack[i] > 999) {
-                ctl->attack[i] = 999;
+            if ((s16)ctl->attack[i] > STAT_MAX) {
+                ctl->attack[i] = STAT_MAX;
             }
         }
     }
@@ -841,7 +799,7 @@ void Player_RecalcStats(s32 hands) {
     pd2 = PlayerData_Get();
     items = Item_GetTable();
     weight = 0;
-    for (n = 0; n < 0x400; n++) {
+    for (n = 0; n < ITEM_MAX; n++) {
         weight += pd2->inventory[n].count * items[n].weight;
     }
 
@@ -853,8 +811,8 @@ void Player_RecalcStats(s32 hands) {
         weight = 0;
     }
 
-    if (weight > 999) {
-        weight = 999;
+    if (weight > STAT_MAX) {
+        weight = STAT_MAX;
     }
 
     ctl->weight = weight;

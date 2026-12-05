@@ -24,24 +24,12 @@ u8 Save_GetLocation(void) {
     return save_data->player.summary.location;
 }
 
-static inline StockEntry *Inventory_GetSlotInline(s16 item_id) {
-    StockEntry *entry;
-
-    if (0 > item_id || item_id >= 0x400) {
-        entry = NULL;
-    } else {
-        entry = &save_data->stock[item_id];
-    }
-
-    return entry;
-}
-
 void Save_InitNewGamePlus(void) {
     PlayerData *pd;
     s32 i;
 
     pd = PlayerData_Get();
-    for (i = 0; i < 0x2A; i++) {
+    for (i = 0; i < 42; i++) {
         memset(save_map->states[i].flags, 0, sizeof(save_map->states[i].flags));
         memset(save_map->states[i].kills, 0, sizeof(save_map->states[i].kills));
         memset(save_map->states[i].bits, 0, sizeof(save_map->states[i].bits));
@@ -108,26 +96,12 @@ void Save_InitNewGamePlus(void) {
     pd->summary.location = AREA_START;
 }
 
-static inline void SaveChunk_Init(
-        SaveChunk *chunk, const s8 *tag, u32 size, u32 copy_size, u32 data_size) {
-    chunk->tag = CHUNK_TAG(tag);
-    chunk->size = size;
-    chunk->unk_8 = 0x43;
-    chunk->unk_8_8 = 0;
-    chunk->unk_C = 1;
-    chunk->unk_E = 0;
-    chunk->copy_size = copy_size;
-    chunk->data_size = data_size;
-    chunk->unk_18 = 0;
-    chunk->unk_1C = 0;
-}
-
 void Save_BuildGame(SaveData *save) {
     s32 i;
     s32 j;
 
     memset(save, 0, sizeof(SaveData));
-    for (i = 0; i < 0x2A; i++) {
+    for (i = 0; i < 42; i++) {
         for (j = 0; j < 16; j++) {
             save->map.states[i].items.ids[j] = -1;
         }
@@ -213,23 +187,22 @@ void Save_BuildOptions(SaveOptions *opts) {
     SaveChunk_Init(&opts->end_chunk, save_tag_end, sizeof(SaveChunk), 0x10, 0);
 }
 
-const s8 save_tag_player[0x8] = "PCSa";
-const s8 save_tag_map[0x8] = "MAPa";
-const s8 save_tag_enemy[0x8] = "ENEa";
-const s8 save_tag_item[0x8] = "ITMa";
-const s8 save_tag_stock[0x10] = "SCHa";
-/* Declared top down: CodeWarrior emits .bss in reverse. */
-u8 save_build_unused[0x10];
+const s8 save_tag_player[8] = "PCSa";
+const s8 save_tag_map[8] = "MAPa";
+const s8 save_tag_enemy[8] = "ENEa";
+const s8 save_tag_item[8] = "ITMa";
+const s8 save_tag_stock[16] = "SCHa";
+u8 save_build_unused[16];
 SaveOptions option_image;
 
 #pragma explicit_zero_data on
 
 SaveOptions *option_data = &option_image;
 s32 save_build_unused_a = 0;
-s32 save_build_unused_b[2] = { 0, 0 };
+s32 save_build_unused_b[] = { 0, 0 };
 GameOptions *game_options = &option_image.options;
 s32 save_build_unused_c = 0;
-s32 save_build_unused_d[2] = { 0, 0 };
+s32 save_build_unused_d[] = { 0, 0 };
 
 #pragma explicit_zero_data reset
 

@@ -10,11 +10,11 @@ typedef struct {
 
 static FontGlyph *Font_FindGlyph(GsFont *font, u16 ch);
 
-u8 menu_list_pos_buf[0x1000];
-u8 menu_list_items_buf[0x1000];
-TextGlyph text_glyphs[0x400];
-u16 text_wide_buf[0x400];
-Texture *font_textures[0x4];
+u8 menu_list_pos_buf[4096];
+u8 menu_list_items_buf[4096];
+TextGlyph text_glyphs[1024];
+u16 text_wide_buf[1024];
+Texture *font_textures[4];
 MemPoolBlock *font_tex_file;
 GsFont **font_file;
 GsFont *ui_font;

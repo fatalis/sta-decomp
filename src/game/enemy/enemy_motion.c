@@ -4,8 +4,8 @@
 
 /* As this unit calls them: the callers disagree on u8/s16 versus s32, so no header has them. */
 void Enemy_SetBonusStats(Actor *, int);
-u8 EnemyScr_Event2005Turn(Actor *, s16);
-u8 EnemyScr_Event2003React(Actor *, s16);
+u8 EnemyScr_Turn(Actor *, s16);
+u8 EnemyScr_React(Actor *, s16);
 
 void Enemy_PlayMotion(
         Actor *actor, u8 part, s16 motion_id, s8 blend_adjust, s8 blend_adjust_b, u8 flags) {
@@ -148,7 +148,7 @@ u8 Enemy_TryStartMoveMotion(Actor *actor) {
     u8 handled;
     s16 motion = (actor->enemy.move_mode & 3) + (actor->enemy.motion_set * 32 + 12);
 
-    handled = EnemyScr_Event2009Move(actor, motion);
+    handled = EnemyScr_Move(actor, motion);
     if (!handled) {
         Enemy_SetMotion(actor, motion, 0, 0, 2);
     }
@@ -170,7 +170,7 @@ u8 Enemy_TryStartTurnMotion(Actor *actor) {
         motion = (actor->enemy.motion_set << 5) + 0x17;
     }
 
-    handled = EnemyScr_Event2005Turn(actor, motion);
+    handled = EnemyScr_Turn(actor, motion);
     if (handled == 0) {
         Enemy_SetMotion(actor, motion, 0, 0, 2);
     }
@@ -191,7 +191,7 @@ u8 Enemy_TryStartAttackMotion(Actor *actor, u8 part, u8 variant) {
         motion += (s16)(actor->enemy.motion_set + 2 + variant * 2);
     }
 
-    handled = EnemyScr_Event2004Attack(actor, motion, (u8)part);
+    handled = EnemyScr_Attack(actor, motion, (u8)part);
     if (handled == 0) {
         Enemy_SetMotion(actor, motion, 0, 0, 2);
     }
@@ -216,7 +216,7 @@ u8 Enemy_TryStartReactMotion(Actor *actor, u8 part) {
         motion += (s32)actor->enemy.motion_set;
     }
 
-    handled = EnemyScr_Event2003React(actor, motion);
+    handled = EnemyScr_React(actor, motion);
     if (handled == 0) {
         Enemy_SetMotion(actor, motion, 0, 0, 2);
     }
@@ -248,7 +248,6 @@ void Enemy_UpdateMotion(Actor *actor, f32 dt) {
     f32 length;
     f32 frame;
     MdlInst **inst;
-    f32 *frame_ptr;
 
     rem = dt;
     if ((u8)Enemy_GetAirState(actor) == 2) {
@@ -299,7 +298,6 @@ void Enemy_UpdateMotion(Actor *actor, f32 dt) {
             inst = &actor->body->ctl.inst;
             (*inst)->prev_frame = (*inst)->frame;
             (*inst)->frame = (*inst)->frame + rem * (*inst)->speed;
-            frame_ptr = &(*inst)->frame;
             if (!((*inst)->frame <= length)) {
                 over = (*inst)->frame - length;
                 (*inst)->frame = length;
@@ -322,11 +320,11 @@ void Enemy_UpdateMotion(Actor *actor, f32 dt) {
                 Enemy_SetMotion(actor, (actor->enemy.motion_set << 5) + 0x1D, 5, 0, 1);
                 Enemy_SetInMotion(actor, 1);
             } else if (!actor->enemy.unk_0_7) {
-                if (!Enemy_IsDead(actor) && !(u8)EnemyScr_Event2002(actor)) {
+                if (!Enemy_IsDead(actor) && !(u8)EnemyScr_MotionEnd(actor)) {
                     rem = 0.0f;
                 }
             } else {
-                if (!(u8)EnemyScr_Event2016(actor)) {
+                if (!(u8)EnemyScr_MotionEndAlt(actor)) {
                     rem = 0.0f;
                 }
             }

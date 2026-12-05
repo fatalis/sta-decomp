@@ -12,7 +12,7 @@ void Hud_DrawQuad(s32 x0, s32 y0, s32 x1, s32 y1, u32 color, s32 blend, Texture 
 #include "game/gfx_types.h"
 #include "game/ui_types.h"
 
-extern TextGlyph text_glyphs[0x400];
+extern TextGlyph text_glyphs[1024];
 
 MenuLayout *MenuLayout_Get(s32 i);
 UiSpriteGroup *MenuLayout_GetGroups(s32 i);
@@ -509,7 +509,7 @@ extern s32 *item_menu_items;
 extern f32 *item_menu_item_pos;
 extern f32 item_menu_angle;
 extern f32 soul_pot_x;
-extern char item_menu_text_buf[0x100];
+extern char item_menu_text_buf[256];
 extern f32 save_slot_scroll;
 extern s32 save_clear_data;
 extern s32 text_glyph_count;
@@ -616,35 +616,35 @@ extern u8 menu_list_pos_buf[4096];
 
 /* The stream the ending plays: its path, then a word retail sets to text_start. */
 typedef struct {
-    char path[0x90];
+    char path[144];
     void (*entry)(void);
     s32 pad_94[0x1F];
 } DemoStreamFile;
 
 extern const DemoStreamFile demo_end_stream_file;
-extern const u8 debug_font_pixels[0x1000];
-extern Qword item_menu_dim_rect[0x1];
-extern Qword item_menu_dim_uv[0x1];
-extern const Vec text_trail_offsets[0x9];
-extern const Vec text_spread_offsets[0x9];
-extern Qword shop_dialog_bg_rect[0x1];
-extern Qword shop_dialog_bg_uv[0x1];
-extern Qword option_dim_rect[0x1];
-extern Qword option_dim_uv[0x1];
-extern s32 option_sound_ids[0x4];
-extern s32 option_main_ids[0x4];
-extern s32 option_screen_ids[0x4];
-extern const char *option_screen_labels[0x4];
-extern const char *option_sound_labels[0x4];
-extern const char *option_key_names[0x18];
-extern const char *option_control_type_names[0x8];
-extern const char *option_ratio_names[0x4];
-extern const char *option_output_names[0x4];
-extern char str_new_game[0x10];
-extern char str_load_game[0x10];
-extern Qword ui_scroll_track_ex[0x1];
-extern Qword ui_scroll_track[0x1];
-extern f32 option_list_pos[0x4];
+extern const u8 debug_font_pixels[4096];
+extern Qword item_menu_dim_rect[1];
+extern Qword item_menu_dim_uv[1];
+extern const Vec text_trail_offsets[9];
+extern const Vec text_spread_offsets[9];
+extern Qword shop_dialog_bg_rect[1];
+extern Qword shop_dialog_bg_uv[1];
+extern Qword option_dim_rect[1];
+extern Qword option_dim_uv[1];
+extern s32 option_sound_ids[4];
+extern s32 option_main_ids[4];
+extern s32 option_screen_ids[4];
+extern const char *option_screen_labels[4];
+extern const char *option_sound_labels[4];
+extern const char *option_key_names[24];
+extern const char *option_control_type_names[8];
+extern const char *option_ratio_names[4];
+extern const char *option_output_names[4];
+extern char str_new_game[16];
+extern char str_load_game[16];
+extern Qword ui_scroll_track_ex[1];
+extern Qword ui_scroll_track[1];
+extern f32 option_list_pos[4];
 extern u16 soul_pot_points[];
 extern Mtx2 dbitem_info_identity;
 extern UiElem item_menu_window;

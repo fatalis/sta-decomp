@@ -25,6 +25,44 @@ typedef enum ScriptOp {
     SCR_OP_DATA = 0x19D /* arg + 1 words of data, skipped */
 } ScriptOp;
 
+/* A script event: the label Script_SendEvent sends the manager to (event & 0xFFFF). The
+   enemy ones are the labels of the EnemyScr handlers; INIT is sent to every
+   script when it starts, MAP_ENTER and MAP_LEAVE by MapObj_SendEvent. */
+typedef enum ScriptEvent {
+    SCRIPT_EVENT_ENEMY_CAN_HIT = 0x2001, /* Combat_CanHit: may the attacker hit this target */
+    SCRIPT_EVENT_ENEMY_MOTION_END = 0x2002, /* Enemy_UpdateMotion: a motion ended */
+    SCRIPT_EVENT_ENEMY_REACT = 0x2003, /* Enemy_TryStartReactMotion */
+    SCRIPT_EVENT_ENEMY_ATTACK = 0x2004, /* Enemy_TryStartAttackMotion */
+    SCRIPT_EVENT_ENEMY_TURN = 0x2005, /* Enemy_TryStartTurnMotion */
+    SCRIPT_EVENT_ENEMY_MOVE = 0x2009, /* Enemy_TryStartMoveMotion */
+    SCRIPT_EVENT_ENEMY_HIT_LANDED = 0x200B, /* the attacker's hit landed */
+    SCRIPT_EVENT_ENEMY_HIT_TAKEN = 0x200C, /* the target was hit */
+    SCRIPT_EVENT_ENEMY_STAT_SCALE =
+            0x200D, /* Enemy_ScaleStats: the physical and magic scale factors */
+    SCRIPT_EVENT_ENEMY_PART_BROKEN = 0x200E, /* Enemy_BreakPart: the part that broke */
+    SCRIPT_EVENT_ENEMY_AI_UPDATE = 0x200F, /* Enemy_UpdateAI: target, distance, angle, dt */
+    SCRIPT_EVENT_ENEMY_MOTION_SET_CHANGED = 0x2010, /* a broken part switched the motion set */
+    SCRIPT_EVENT_ENEMY_SIGHT_WEIGHTS = 0x2011, /* Enemy target sensing: the sight weights */
+    SCRIPT_EVENT_ENEMY_UPDATE = 0x2012, /* the actor's per-frame update, before the motion */
+    SCRIPT_EVENT_ENEMY_MOVE_CMD = 0x2013, /* Enemy_ExecMoveCmdInt: the move command */
+    SCRIPT_EVENT_ENEMY_TALK = 0x2014, /* the examine trigger: may the actor be talked to */
+    SCRIPT_EVENT_ENEMY_NOTIFY = 0x2015, /* MapCmd_NotifyEnemies and the proximity trigger */
+    SCRIPT_EVENT_ENEMY_MOTION_END_ALT = 0x2016, /* Enemy_UpdateMotion while unk_0_7 is set */
+    SCRIPT_EVENT_ENEMY_DEATH = 0x2017, /* Enemy_Kill: the cause of death */
+    SCRIPT_EVENT_ENEMY_CAMERA_FOCUS = 0x2018, /* the actor became the camera's focus */
+    SCRIPT_EVENT_ENEMY_MESSAGE = 0x2019, /* EnemyScr_SendMessage and EnemyScr_BroadcastMessage */
+    SCRIPT_EVENT_ENEMY_HIDDEN = 0x2020, /* nonzero keeps the actor hidden */
+    SCRIPT_EVENT_ENEMY_ALWAYS_ACTIVE = 0x2021, /* nonzero skips Enemy_CheckOutOfRange */
+    SCRIPT_EVENT_ENEMY_DEATH_END = 0x2022, /* the death fade ended, the actor is removed */
+    SCRIPT_EVENT_ENEMY_GROUND_HEIGHT = 0x2023, /* the height mode, max step and dy of a move */
+    SCRIPT_EVENT_ENEMY_MOVE_CMD_ALT = 0x2024, /* Enemy_ExecMoveCmd, the unk_0_7 variant */
+    SCRIPT_EVENT_ENEMY_ACTION_BIAS = 0x2025, /* Combat_ChooseAction: the per-action bias */
+    SCRIPT_EVENT_ENEMY_TARGETING = 0x2026, /* Enemy_UpdateAI: the hit-angle targeting */
+    SCRIPT_EVENT_MAP_LEAVE = 0x7FFD,
+    SCRIPT_EVENT_MAP_ENTER = 0x7FFE,
+    SCRIPT_EVENT_INIT = 0x7FFF
+} ScriptEvent;
+
 /* ScrVar.type and an operand's type: which ScrVal member holds the value. */
 typedef enum ScrVarType {
     SCR_VAR_S8 = 0, /* c */
@@ -106,7 +144,7 @@ typedef struct {
     s32 op;
     ScrVar args[16];
     u8 x84[16];
-    u8 x94[0x1C];
+    u8 x94[28];
 } ScriptCmd;
 
 /* A call frame: where to return and the caller's stack window. */
@@ -142,7 +180,7 @@ typedef struct {
         struct Actor *actor;
         s32 owneri;
     }; /* the actor, for enemy scripts */
-    u8 stack[0x100];
+    u8 stack[256];
 } ScriptSlot;
 
 /* A label Script_FindLabel found, cached by its key. */
@@ -160,7 +198,7 @@ typedef struct ScriptMgr {
             *file; /* the loaded script file; labels and pcs are offsets from its address */
     s32 start; /* offset of this script in the file */
     s32 unk_10;
-    u8 globals[0x200];
+    u8 globals[512];
     ScriptLabel label_cache[32];
     ScriptSlot slots[1];
 } ScriptMgr;
@@ -312,10 +350,10 @@ extern u8 trigger_item[4];
 /* A script command handler; the dispatchers index tables of them by opcode. */
 typedef void (*ScriptOpFn)(ScriptCmd *cmd);
 
-extern ScriptOpFn map_cmd_table[0x64];
-extern ScriptOpFn scr_cmd_table[0x64];
-extern s8 *script_enemy_ptrs[0x10];
-extern s8 *script_map_ptrs[0x20];
+extern ScriptOpFn map_cmd_table[100];
+extern ScriptOpFn scr_cmd_table[100];
+extern s8 *script_enemy_ptrs[16];
+extern s8 *script_map_ptrs[32];
 extern u8 map_cmd_unused_byte;
 extern s32 map_busy_count;
 #endif

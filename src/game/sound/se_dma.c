@@ -15,7 +15,7 @@ s32 se_bank_upload_state;
 s32 se_port_upload_state;
 u8 *se_cmd_ptr;
 
-s16 se_sine_table[0x80] = { 0, 0xca, 0x195, 0x25f, 0x32a, 0x3f4, 0x4be, 0x588, 0x652, 0x71c, 0x7e5,
+s16 se_sine_table[] = { 0, 0xca, 0x195, 0x25f, 0x32a, 0x3f4, 0x4be, 0x588, 0x652, 0x71c, 0x7e5,
     0x8ae, 0x976, 0xa3f, 0xb06, 0xbce, 0xc95, 0xd5b, 0xe21, 0xee6, 0xfab, 0x106f, 0x1133, 0x11f6,
     0x12b8, 0x1379, 0x143a, 0x14fa, 0x15b9, 0x1677, 0x1734, 0x17f1, 0x18ac, 0x1967, 0x1a20, 0x1ad9,
     0x1b90, 0x1c46, 0x1cfc, 0x1db0, 0x1e63, 0x1f14, 0x1fc5, 0x2074, 0x2122, 0x21cf, 0x227a, 0x2324,
@@ -168,7 +168,7 @@ s32 Se_DmaBegin(u32 iop_addr, void *src, s32 size) {
     se_upload.iop_addr = iop_addr;
     se_upload.busy = 1;
     se_upload.remaining = size;
-    if ((u32)size > 0x4000) {
+    if ((u32)size > 16384) {
         se_upload.size_aligned = 0x4000;
         se_upload.size = 0x4000;
     } else {
@@ -301,7 +301,7 @@ void Se_QueueCommand(u8 cmd, s32 count, ...) {
     {
         i = count;
         while (i--) {
-            if (se_cmd_ptr >= &se_cmd_queue[0x200]) {
+            if (se_cmd_ptr >= &se_cmd_queue[512]) {
                 break;
             }
 
@@ -334,7 +334,7 @@ s16 Se_Cos(s32 angle) {
             return base + weight * (se_sine_table[idx] - base) / 4;
         }
 
-        return se_sine_table[0x7F];
+        return se_sine_table[127];
     case 1:
         if (idx > 0) {
             base = se_sine_table[0x7F - idx];
@@ -342,7 +342,7 @@ s16 Se_Cos(s32 angle) {
             return base + weight * (se_sine_table[0x80 - idx] - base) / 4;
         }
 
-        return se_sine_table[0x7F];
+        return se_sine_table[127];
     case 2:
         if (idx < 0x7F) {
             base = se_sine_table[idx + 1];
@@ -350,7 +350,7 @@ s16 Se_Cos(s32 angle) {
             return -(base + weight * (se_sine_table[idx] - base) / 4);
         }
 
-        return -se_sine_table[0x7F];
+        return -se_sine_table[127];
     case 3:
         if (idx > 0) {
             base = se_sine_table[0x7F - idx];
@@ -358,7 +358,7 @@ s16 Se_Cos(s32 angle) {
             return -(base + weight * (se_sine_table[0x80 - idx] - base) / 4);
         }
 
-        return -se_sine_table[0x7F];
+        return -se_sine_table[127];
     }
 
     return 0;
@@ -378,7 +378,7 @@ s16 Se_Sin(s32 angle) {
             return base + weight * (se_sine_table[idx] - base) / 4;
         }
 
-        return se_sine_table[0x7F];
+        return se_sine_table[127];
     case 1:
         if (idx > 0) {
             base = se_sine_table[0x7F - idx];
@@ -386,7 +386,7 @@ s16 Se_Sin(s32 angle) {
             return base + weight * (se_sine_table[0x80 - idx] - base) / 4;
         }
 
-        return se_sine_table[0x7F];
+        return se_sine_table[127];
     case 2:
         if (idx < 0x7F) {
             base = se_sine_table[idx + 1];
@@ -394,7 +394,7 @@ s16 Se_Sin(s32 angle) {
             return -(base + weight * (se_sine_table[idx] - base) / 4);
         }
 
-        return -se_sine_table[0x7F];
+        return -se_sine_table[127];
     case 3:
         if (idx > 0) {
             base = se_sine_table[0x7F - idx];
@@ -402,7 +402,7 @@ s16 Se_Sin(s32 angle) {
             return -(base + weight * (se_sine_table[0x80 - idx] - base) / 4);
         }
 
-        return -se_sine_table[0x7F];
+        return -se_sine_table[127];
     }
 
     return 0;

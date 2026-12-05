@@ -74,7 +74,7 @@ extern s32 noise_fbm_first;
 void Mtx_ToQuat(Vec *out, Mtx *mtx);
 void Mtx_LerpNormalize(Mtx *out, Mtx *a, Mtx *b, f32 t);
 
-extern f32 cosine_table[0x278];
+extern f32 cosine_table[632];
 
 void Noise_Init(void);
 void Mtx_Lerp(Mtx *out, Mtx *a, Mtx *b, f32 t);

@@ -17,16 +17,16 @@
 
 static void DbChar_Update(MenuEvent *ev);
 
-s32 dbchar_cursor[0x4];
+s32 dbchar_cursor[4];
 UiElem dbchar_window;
-s32 dbchar_ids[0x80];
+s32 dbchar_ids[128];
 s32 dbchar_count;
 s32 dbchar_hp;
 u32 dbchar_killed_percent;
 
 void DbCharProc_DrawInfo(UiSpriteDraw *spr, s32 pane, u32 mode, s32 arg) {
     Mtx2 xform = dbchar_info_identity;
-    char buf[0x100] = { 0 };
+    char buf[256] = { 0 };
     UiColor color;
     UiSprite *sprite;
     ItemDefinition *def;
@@ -250,7 +250,7 @@ static void DbChar_Update(MenuEvent *ev) {
     Ui_LoadCharImage(dbchar_ids[dbchar_cursor[0]]);
 }
 
-UiAnimKey dbchar_list_keys[8] = { { -3.0f, 4006 }, { -2.0f, 4005 }, { -1.0f, 4004 }, { 0.0f, 4003 },
+UiAnimKey dbchar_list_keys[] = { { -3.0f, 4006 }, { -2.0f, 4005 }, { -1.0f, 4004 }, { 0.0f, 4003 },
     { 1.0f, 4002 }, { 2.0f, 4001 }, { 3.0f, 4000 }, { 0.0f, 0 } };
 
 UiAnimDraw dbchar_list_draw = { 0, 5, 0, dbchar_list_keys, 7, -3.0f, 0, 0 };

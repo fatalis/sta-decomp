@@ -14,18 +14,18 @@ s32 Enemy_GetCollider(Actor *, u8, Vec **, Vec **);
 s32 Enemy_GetAttachMatrix(Actor *, ActorCtl *, Mtx *);
 u8 Ent_GetTypeByte(u16 *);
 s32 Enemy_IsAiDisabled(void);
-u8 EnemyScr_Event2001(Actor *, u8);
-void EnemyScr_Event200B(Actor *, u8);
-void EnemyScr_Event200COnHit(Actor *, u8, u8);
+u8 EnemyScr_CanHit(Actor *, u8);
+void EnemyScr_HitLanded(Actor *, u8);
+void EnemyScr_OnHit(Actor *, u8, u8);
 
-s16 land_sfx_by_floor[0x10] = { 0x1db, 0x1db, 0x1db, 0x1da, 0x1dc, 0x1de, 0x1dd, -1, 0x1db, 0x1db,
-    -1, -1, -1, -1, 0x1dd, -1 };
+s16 land_sfx_by_floor[] = { 0x1db, 0x1db, 0x1db, 0x1da, 0x1dc, 0x1de, 0x1dd, -1, 0x1db, 0x1db, -1,
+    -1, -1, -1, 0x1dd, -1 };
 
-s16 step_sfx_by_floor[0x10] = { 0x1e0, 0x1e0, 0x1e0, 0x1e1, 0x1e6, 0x1e2, 0x1e3, 0x1e5, 0x1e0,
-    0x1e0, -1, -1, -1, -1, 0x1e4, -1 };
+s16 step_sfx_by_floor[] = { 0x1e0, 0x1e0, 0x1e0, 0x1e1, 0x1e6, 0x1e2, 0x1e3, 0x1e5, 0x1e0, 0x1e0,
+    -1, -1, -1, -1, 0x1e4, -1 };
 
-s16 splatter_sfx_a_by_attack[0x8] = { 0x1f4, 0x1f5, 0x1f6, 0x1f4, 0x1f5, 0x1f6, 0, 0 };
-s16 splatter_sfx_b_by_attack[0x8] = { 0x1f9, 0x1fa, 0x1fb, 0x1f9, 0x1fa, 0x1fb, 0, 0 };
+s16 splatter_sfx_a_by_attack[] = { 0x1f4, 0x1f5, 0x1f6, 0x1f4, 0x1f5, 0x1f6, 0, 0 };
+s16 splatter_sfx_b_by_attack[] = { 0x1f9, 0x1fa, 0x1fb, 0x1f9, 0x1fa, 0x1fb, 0, 0 };
 Vec combat_update_projectile_ones = { 1.0f, 1.0f, 1.0f };
 Qword world_up = { .v = { 0.0f, 1.0f, 0.0f, 0.0f } };
 
@@ -720,7 +720,7 @@ static inline u8 Combat_CanHit(Actor *attacker, Actor *target) {
         return 1;
     }
 
-    return EnemyScr_Event2001(attacker, Ent_GetTypeByte((u16 *)target));
+    return EnemyScr_CanHit(attacker, Ent_GetTypeByte((u16 *)target));
 }
 
 s32 Combat_TraceWeaponHit(
@@ -841,7 +841,7 @@ void Combat_ProcessHit(Actor *attacker, Attack *attack, Actor *target, s32 part)
 
         Enemy_SetAttackActive(attacker, 0);
         if (landed) {
-            EnemyScr_Event200B(attacker, Ent_GetTypeByte((u16 *)target));
+            EnemyScr_HitLanded(attacker, Ent_GetTypeByte((u16 *)target));
         } else {
             Enemy_TryStartMoveMotion(attacker);
         }
@@ -849,7 +849,7 @@ void Combat_ProcessHit(Actor *attacker, Attack *attack, Actor *target, s32 part)
         landed = (u8)Combat_ApplyDamage(
                 target, part, attack, Ent_GetTypeByte((u16 *)attacker), &damage);
         hp_percent = Enemy_GetHpPercent(target);
-        EnemyScr_Event200COnHit(target, Ent_GetTypeByte((u16 *)attacker), hp_percent);
+        EnemyScr_OnHit(target, Ent_GetTypeByte((u16 *)attacker), hp_percent);
         if (attacker == 0) {
             return;
         }
@@ -866,7 +866,7 @@ void Combat_ProcessHit(Actor *attacker, Attack *attack, Actor *target, s32 part)
             }
         } else {
             Enemy_SetAttackActive(attacker, 0);
-            EnemyScr_Event200B(attacker, Ent_GetTypeByte((u16 *)target));
+            EnemyScr_HitLanded(attacker, Ent_GetTypeByte((u16 *)target));
         }
     }
 }
@@ -1515,4 +1515,4 @@ void Actor_ResolveGround(Actor *actor, f32 unused1) {
     }
 }
 
-u8 script_enemy_vars[0x80];
+u8 script_enemy_vars[128];

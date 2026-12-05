@@ -298,8 +298,8 @@ typedef struct {
    with w <= 0 is unused. next[a][b] is the waypoint to go to from a on the way to b, 0xFF none. */
 typedef struct MapRoute {
     u8 pad_0[0x10];
-    u8 next[0x100][0x100];
-    Vec points[0x100];
+    u8 next[256][256];
+    Vec points[256];
 } MapRoute;
 
 /* A loaded map area (MapObj_Find). The chunk offsets and counts are what Map_FindChunk reads

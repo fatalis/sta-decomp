@@ -3,8 +3,7 @@
 #include "sdk/stdio.h"
 #include "sdk/sifdev.h"
 
-/* Declared top down: CodeWarrior emits .bss in reverse. */
-FileHandle file_handles[0x10];
+FileHandle file_handles[16];
 ArcDir arc_dir;
 s32 host_read_busy;
 s32 arc_on_host;
@@ -202,8 +201,8 @@ static inline void File_SeekInlineB(FileHandle *f) {
 s32 File_Read(FileHandle *f, void *buf_in, u32 n_in, s32 mode) {
     u8 *buf = buf_in;
     s32 n = n_in;
-    u8 sector[0x800];
-    u8 sector2[0x800];
+    u8 sector[2048];
+    u8 sector2[2048];
     u8 cd_mode[4];
     s32 left;
     s32 len;
@@ -442,8 +441,8 @@ FileHandle *Arc_FindByHash(s32 hash) {
 }
 
 void Arc_Mount(const char *arc_path, s32 mode, s32 entry_count) {
-    char path[0x100];
-    char name[0x100];
+    char path[256];
+    char name[256];
     s32 cd_file[12];
     s32 cd_mode;
     char *p;

@@ -1,6 +1,10 @@
 #include "game/enemy.h"
 #include "game/player.h"
 
+u16 Enemy_GetPartMaxValue(Actor *actor, u8 part) {
+    return actor->part_defs[part]->max_value;
+}
+
 u16 Enemy_AddPartValue(Actor *actor, u8 idx, s32 delta) {
     ActorPart *part = &actor->parts[idx];
     s32 value = part->value + delta;
@@ -138,7 +142,7 @@ s32 Enemy_CheckOutOfRange(Actor *actor) {
         return 0;
     }
 
-    if (EnemyScr_Event2021(actor)) {
+    if (EnemyScr_IsAlwaysActive(actor)) {
         return 0;
     }
 

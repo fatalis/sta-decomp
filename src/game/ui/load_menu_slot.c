@@ -24,7 +24,7 @@ static void LoadMenu_ReadSlot(MenuEvent *ev);
 
 SlotMenuState load_slot_menu;
 MenuDialog load_slot_dialog;
-s32 menu_cursors[0x2];
+s32 menu_cursors[2];
 f32 load_slot_scroll;
 
 void LoadMenu_DrawSlotList(MenuEvent *ev) {
@@ -139,7 +139,7 @@ static void LoadMenu_DrawSlotText(UiSpriteDraw *spr, s32 unused, u32 kind, s32 s
     Mtx2 xform = { { 1.0f, 0.0f, 0.0f, 1.0f }, 0.0f, 0.0f };
     PlayerSummary *summary = &card_options[SaveSys_GetPort()].slots[slot];
     s32 interrupted = Save_GetSlotInfo(0)[slot];
-    char buf[0x100] = { 0 };
+    char buf[256] = { 0 };
     CardFiles files = { 0 };
     UiColor color;
     u8 location;

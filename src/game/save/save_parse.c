@@ -29,20 +29,6 @@ void Save_ParseOptions(SaveChunk *chunk) {
     }
 }
 
-static inline void SaveChunk_Init(
-        SaveChunk *chunk, const s8 *tag, u32 size, u32 copy_size, u32 data_size) {
-    chunk->tag = CHUNK_TAG(tag);
-    chunk->size = size;
-    chunk->unk_8 = 0x43;
-    chunk->unk_8_8 = 0;
-    chunk->unk_C = 1;
-    chunk->unk_E = 0;
-    chunk->copy_size = copy_size;
-    chunk->data_size = data_size;
-    chunk->unk_18 = 0;
-    chunk->unk_1C = 0;
-}
-
 void Save_WriteOptions(void) {
     SaveOptions *opts = option_data;
 
@@ -148,4 +134,4 @@ SaveData *Save_GetData(void) {
 
 const s8 save_tag_end[8] = "END_";
 const s8 save_tag_options[8] = "OPTa";
-const s8 save_tag_system[0x8] = "SYSa";
+const s8 save_tag_system[8] = "SYSa";

@@ -1,6 +1,23 @@
 #include "game/ui.h"
 #include "game/gfx.h"
 
+void TextParam_Init(TextParam *t, const void *text, u64 len) {
+    *(u64 *)&t->x = 0;
+    t->fade_time = 0;
+    t->width_scale = 1.0f;
+    t->scale = 1.0f;
+    t->fade_rate = 0.1f;
+    t->fade_delay = 1.6f;
+    t->spacing = 0;
+    t->wrap_width = 0;
+    t->fixed_pitch = 0;
+    t->text = text;
+    t->len = len;
+    t->wide = 0;
+    t->align = 0;
+    t->period_break = 0;
+}
+
 void Text_DrawGlyphs(s32 mode) {
     Vec rect;
     Vec uv;
@@ -100,11 +117,11 @@ void Text_DrawGlyphs(s32 mode) {
     text_glyph_count = 0;
 }
 
-const Vec text_trail_offsets[0x9] = { 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 1.0f, 1.0f, 1.0f, 2.0f, 2.0f,
+const Vec text_trail_offsets[9] = { 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 1.0f, 1.0f, 1.0f, 2.0f, 2.0f,
     2.0f, 2.0f, 3.2f, 3.2f, 3.2f, 3.2f, 4.6f, 4.6f, 4.6f, 4.6f, 6.2f, 6.2f, 6.2f, 6.2f, 8.0f, 8.0f,
     8.0f, 8.0f, 10.0f, 10.0f, 10.0f, 10.0f, 12.0f, 12.0f, 12.0f, 12.0f };
 
-const Vec text_spread_offsets[0x9] = { 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, -3.0f, 0.0f, 3.0f, 0.0f, -6.0f,
+const Vec text_spread_offsets[9] = { 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, -3.0f, 0.0f, 3.0f, 0.0f, -6.0f,
     0.0f, 6.0f, 0.0f, -9.6f, 0.0f, 9.6f, 0.0f, -13.799999f, 0.0f, 13.799999f, 0.0f, -18.599998f,
     0.0f, 18.599998f, 0.0f, -24.0f, 0.0f, 24.0f, 0.0f, -30.0f, 0.0f, 30.0f, 0.0f, -36.0f, 0.0f,
     36.0f };

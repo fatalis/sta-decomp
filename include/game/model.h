@@ -74,8 +74,8 @@ extern s32 vu1_mesh_inside_addr;
 extern s32 tex_anim_tables_ready;
 extern u8 alpha_test_refs[4];
 /* GIF tags by draw flags (Gfx_InitGifTagTables fills them, the emitters point packets at them). */
-extern Qword mdl_giftags[0x500][2];
-extern Qword mdl_light_tex_giftags[0x28][2];
+extern Qword mdl_giftags[1280][2];
+extern Qword mdl_light_tex_giftags[40][2];
 
 void Mdl_RegisterTexAnims(MdlRes **handle);
 

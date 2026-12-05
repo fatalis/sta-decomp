@@ -6,11 +6,12 @@
 #include "game/item.h"
 #include "game/math.h"
 #include "game/effect.h"
+#include "game/item_id.h"
 
 MapStream map_stream;
 
 static void Map_StreamUpdate(void) {
-    char path[0x100];
+    char path[256];
     s32 chunk;
     s32 qwords;
     s32 bulk;
@@ -292,7 +293,7 @@ void MapObj_SpawnItem(
         handle = cand;
     }
 
-    if (handle && (u32)item_id < 0x400 && area_id < 200 && Inventory_CanObtain(item_id, 1)) {
+    if (handle && (u32)item_id < ITEM_MAX && area_id < 200 && Inventory_CanObtain(item_id, 1)) {
         ItemObj_Drop(handle, item_id, pos, rot, ground, 0);
     }
 }
@@ -303,7 +304,8 @@ void MapObj_SendEvent(MapObjArea *area, s32 entered) {
     if (area != NULL) {
         script = area->script;
         if ((script != NULL) && (area->flags.b & 1)) {
-            Script_SendEvent(*script, (entered != 0) ? 0x7FFE : 0x7FFD, 0);
+            Script_SendEvent(
+                    *script, (entered != 0) ? SCRIPT_EVENT_MAP_ENTER : SCRIPT_EVENT_MAP_LEAVE, 0);
         }
     }
 }

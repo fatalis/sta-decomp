@@ -156,11 +156,11 @@ static inline u32 cv(f32 x) {
 
 #define H(a) (*(a)->script)
 
-u8 EnemyScr_Event2026(
+u8 EnemyScr_GetTargeting(
         Actor *actor, s32 prev, u32 targeting, f32 angle, f32 threshold, f32 extent, f32 dist) {
     s32 id;
 
-    id = Script_SendEvent(H(actor), 0x2026, actor);
+    id = Script_SendEvent(H(actor), SCRIPT_EVENT_ENEMY_TARGETING, actor);
     Script_SetArgU8(H(actor), id, 0, prev);
     if (angle > 1.0f) {
         angle = 1.0f;
@@ -189,10 +189,11 @@ u8 EnemyScr_Event2026(
     return Script_GetResultU8(H(actor), id, 0);
 }
 
-void EnemyScr_Event2025(Actor *actor, s8 *bias, u32 angle_class, u32 yaw_class, u32 range_class) {
+void EnemyScr_GetActionBias(
+        Actor *actor, s8 *bias, u32 angle_class, u32 yaw_class, u32 range_class) {
     s32 id;
 
-    id = Script_SendEvent(H(actor), 0x2025, actor);
+    id = Script_SendEvent(H(actor), SCRIPT_EVENT_ENEMY_ACTION_BIAS, actor);
     Script_SetArgS8(H(actor), id, 0, bias[0]);
     Script_SetArgS8(H(actor), id, 1, bias[1]);
     Script_SetArgS8(H(actor), id, 2, bias[2]);
@@ -219,13 +220,13 @@ static inline u16 EnemyScr_PackMoveInline(u16 lo, u16 hi) {
     return (u8)lo | ((u8)hi << 8);
 }
 
-u16 EnemyScr_Event2024GetMove(Actor *actor, s32 cmd, f32 *out_x, f32 *out_y, f32 *out_z) {
+u16 EnemyScr_GetMoveCmdAlt(Actor *actor, s32 cmd, f32 *out_x, f32 *out_y, f32 *out_z) {
     s32 query;
     s32 move;
     u16 kinds;
 
-    move = Script_SendEvent(H(actor), 0x2024, actor);
-    query = Script_SendEvent(H(actor), 0x2020, actor);
+    move = Script_SendEvent(H(actor), SCRIPT_EVENT_ENEMY_MOVE_CMD_ALT, actor);
+    query = Script_SendEvent(H(actor), SCRIPT_EVENT_ENEMY_HIDDEN, actor);
     Script_SetArgU8(H(actor), query, 0, 0);
     while ((s8)Script_RunEvent(H(actor), query) != 0) {
     }
@@ -266,10 +267,10 @@ u16 EnemyScr_Event2024GetMove(Actor *actor, s32 cmd, f32 *out_x, f32 *out_y, f32
     return kinds;
 }
 
-void EnemyScr_Event2023(Actor *actor, u8 *out_mode, f32 *out_max_step, f32 *out_dy) {
+void EnemyScr_GetGroundHeight(Actor *actor, u8 *out_mode, f32 *out_max_step, f32 *out_dy) {
     s32 h;
 
-    h = Script_SendEvent(H(actor), 0x2023, actor);
+    h = Script_SendEvent(H(actor), SCRIPT_EVENT_ENEMY_GROUND_HEIGHT, actor);
     Script_SetArgU8(H(actor), h, 0, 0);
     Script_SetArgF32(H(actor), h, 1, 2.0f);
     Script_SetArgF32(H(actor), h, 2, 0.0f);
@@ -289,15 +290,15 @@ void EnemyScr_Event2023(Actor *actor, u8 *out_mode, f32 *out_max_step, f32 *out_
     }
 }
 
-void EnemyScr_Event2022(Actor *actor) {
-    s32 h = Script_SendEvent(*actor->script, 0x2022, actor);
+void EnemyScr_DeathEnd(Actor *actor) {
+    s32 h = Script_SendEvent(*actor->script, SCRIPT_EVENT_ENEMY_DEATH_END, actor);
 
     while ((s8)(s32)(s8)Script_RunEvent(*actor->script, h)) {
     }
 }
 
-s32 EnemyScr_Event2021(Actor *actor) {
-    s32 h = Script_SendEvent(*actor->script, 0x2021, actor);
+s32 EnemyScr_IsAlwaysActive(Actor *actor) {
+    s32 h = Script_SendEvent(*actor->script, SCRIPT_EVENT_ENEMY_ALWAYS_ACTIVE, actor);
 
     Script_SetArgU8(*actor->script, h, 0, 0);
     while ((s8)(s32)(s8)Script_RunEvent(*actor->script, h)) {
@@ -306,8 +307,8 @@ s32 EnemyScr_Event2021(Actor *actor) {
     return (u8)Script_GetResultU8(*actor->script, h, 0);
 }
 
-s32 EnemyScr_Event2020(Actor *actor) {
-    s32 h = Script_SendEvent(*actor->script, 0x2020, actor);
+s32 EnemyScr_IsHidden(Actor *actor) {
+    s32 h = Script_SendEvent(*actor->script, SCRIPT_EVENT_ENEMY_HIDDEN, actor);
 
     Script_SetArgU8(*actor->script, h, 0, 0);
     while ((s8)(s32)(s8)Script_RunEvent(*actor->script, h)) {
@@ -326,7 +327,7 @@ void EnemyScr_SendMessage(u8 area_id, u8 spawn_id, u32 sender, u32 value) {
     while (actor != NULL) {
         if (!Actor_IsPlayer(actor) && area_id == Enemy_GetAreaId(actor) &&
                 spawn_id == (u8)Enemy_GetSpawnId(actor)) {
-            h = Script_SendEvent(H(actor), 0x2019, actor);
+            h = Script_SendEvent(H(actor), SCRIPT_EVENT_ENEMY_MESSAGE, actor);
             Script_SetArgU8(H(actor), h, 0, sender);
             Script_SetArgU8(H(actor), h, 1, value);
             while ((s8)(s32)(s8)Script_RunEvent(H(actor), h)) {
@@ -350,7 +351,7 @@ void EnemyScr_BroadcastMessage(u8 area_id, u8 group, u32 sender, u32 value) {
         do {
             if (!Actor_IsPlayer(actor) && Enemy_GetAreaId(actor) == area_id &&
                     (u8)Enemy_GetSpawnGroup(actor) == group) {
-                id = Script_SendEvent(H(actor), 0x2019, actor);
+                id = Script_SendEvent(H(actor), SCRIPT_EVENT_ENEMY_MESSAGE, actor);
                 Script_SetArgU8(H(actor), id, 0, sender);
                 Script_SetArgU8(H(actor), id, 1, value);
                 while ((s8)Script_RunEvent(H(actor), id) != 0) {
@@ -362,23 +363,23 @@ void EnemyScr_BroadcastMessage(u8 area_id, u8 group, u32 sender, u32 value) {
     }
 }
 
-void EnemyScr_Event2018(Actor *actor) {
-    s32 h = Script_SendEvent(*actor->script, 0x2018, actor);
+void EnemyScr_CameraFocus(Actor *actor) {
+    s32 h = Script_SendEvent(*actor->script, SCRIPT_EVENT_ENEMY_CAMERA_FOCUS, actor);
 
     while ((s8)(s32)(s8)Script_RunEvent(*actor->script, h)) {
     }
 }
 
-void EnemyScr_Event2017OnDeath(Actor *actor, s32 cause) {
-    s32 h = Script_SendEvent(*actor->script, 0x2017, actor);
+void EnemyScr_OnDeath(Actor *actor, s32 cause) {
+    s32 h = Script_SendEvent(*actor->script, SCRIPT_EVENT_ENEMY_DEATH, actor);
 
     Script_SetArgU8(*actor->script, h, 0, cause);
     while ((s8)(s32)(s8)Script_RunEvent(*actor->script, h)) {
     }
 }
 
-u32 EnemyScr_Event2016(Actor *actor) {
-    s32 h = Script_SendEvent(*actor->script, 0x2016, actor);
+u32 EnemyScr_MotionEndAlt(Actor *actor) {
+    s32 h = Script_SendEvent(*actor->script, SCRIPT_EVENT_ENEMY_MOTION_END_ALT, actor);
 
     Script_SetArgU8(*actor->script, h, 0, 0);
     while ((s8)(s32)(s8)Script_RunEvent(*actor->script, h)) {
@@ -405,7 +406,7 @@ u8 EnemyScr_BroadcastQuery(u32 param0, u32 param1) {
                 type = Ent_GetTypeByte((u16 *)actor);
                 if (type >= ENEMY_NEGA_MORDOLLY && type <= ENEMY_GARE_MORDOLL &&
                         !Enemy_IsDead(actor)) {
-                    id = Script_SendEvent(H(actor), 0x2015, actor);
+                    id = Script_SendEvent(H(actor), SCRIPT_EVENT_ENEMY_NOTIFY, actor);
                     Script_SetArgU8(H(actor), id, 0, 0);
                     Script_SetArgU8(H(actor), id, 1, area_id);
                     Script_SetArgU8(H(actor), id, 2, param0);
@@ -424,10 +425,10 @@ u8 EnemyScr_BroadcastQuery(u32 param0, u32 param1) {
     return count;
 }
 
-u8 EnemyScr_Event2015(Actor *actor, u32 area_id, u32 param0, u32 param1) {
+u8 EnemyScr_Notify(Actor *actor, u32 area_id, u32 param0, u32 param1) {
     s32 id;
 
-    id = Script_SendEvent(H(actor), 0x2015, actor);
+    id = Script_SendEvent(H(actor), SCRIPT_EVENT_ENEMY_NOTIFY, actor);
     Script_SetArgU8(H(actor), id, 0, 0);
     Script_SetArgU8(H(actor), id, 1, area_id);
     Script_SetArgU8(H(actor), id, 2, param0);
@@ -438,8 +439,8 @@ u8 EnemyScr_Event2015(Actor *actor, u32 area_id, u32 param0, u32 param1) {
     return Script_GetResultU8(H(actor), id, 0);
 }
 
-u8 EnemyScr_Event2014(Actor *actor) {
-    s32 h = Script_SendEvent(*actor->script, 0x2014, actor);
+u8 EnemyScr_Talk(Actor *actor) {
+    s32 h = Script_SendEvent(*actor->script, SCRIPT_EVENT_ENEMY_TALK, actor);
 
     Script_SetArgU8(*actor->script, h, 0, 0);
     while ((s8)(s32)(s8)Script_RunEvent(*actor->script, h)) {
@@ -448,13 +449,13 @@ u8 EnemyScr_Event2014(Actor *actor) {
     return (u8)Script_GetResultU8(*actor->script, h, 0);
 }
 
-u16 EnemyScr_Event2013GetMove(Actor *actor, s32 cmd, f32 *out_x, f32 *out_y, f32 *out_z) {
+u16 EnemyScr_GetMoveCmd(Actor *actor, s32 cmd, f32 *out_x, f32 *out_y, f32 *out_z) {
     s32 query;
     s32 move;
     u16 kinds;
 
-    move = Script_SendEvent(H(actor), 0x2013, actor);
-    query = Script_SendEvent(H(actor), 0x2020, actor);
+    move = Script_SendEvent(H(actor), SCRIPT_EVENT_ENEMY_MOVE_CMD, actor);
+    query = Script_SendEvent(H(actor), SCRIPT_EVENT_ENEMY_HIDDEN, actor);
     Script_SetArgU8(H(actor), query, 0, 0);
     while ((s8)Script_RunEvent(H(actor), query) != 0) {
     }
@@ -495,21 +496,21 @@ u16 EnemyScr_Event2013GetMove(Actor *actor, s32 cmd, f32 *out_x, f32 *out_y, f32
     return kinds;
 }
 
-void EnemyScr_Event2012(Actor *actor, f32 dt) {
+void EnemyScr_Update(Actor *actor, f32 dt) {
     s32 id;
 
-    id = Script_SendEvent(H(actor), 0x2012, actor);
+    id = Script_SendEvent(H(actor), SCRIPT_EVENT_ENEMY_UPDATE, actor);
     Script_SetArgF32(H(actor), id, 0, dt);
     while ((s8)Script_RunEvent(H(actor), id) != 0) {
     }
 }
 
-void EnemyScr_Event2011GetWeights(Actor *actor, f32 *out_sight, f32 *out_active, f32 *out_scale_c,
+void EnemyScr_GetSightWeights(Actor *actor, f32 *out_sight, f32 *out_active, f32 *out_scale_c,
         f32 *out_scale_d, f32 *out_near) {
     s32 h;
     u32 sight_pct, active_pct, pct_c, pct_d, near_pct;
 
-    h = Script_SendEvent(H(actor), 0x2011, actor);
+    h = Script_SendEvent(H(actor), SCRIPT_EVENT_ENEMY_SIGHT_WEIGHTS, actor);
     Script_SetArgU8(H(actor), h, 0, 100);
     Script_SetArgU8(H(actor), h, 1, 100);
     Script_SetArgU8(H(actor), h, 2, 100);
@@ -548,19 +549,19 @@ void EnemyScr_Event2011GetWeights(Actor *actor, f32 *out_sight, f32 *out_active,
     }
 }
 
-void EnemyScr_Event2010(Actor *actor) {
-    s32 h = Script_SendEvent(*actor->script, 0x2010, actor);
+void EnemyScr_MotionSetChanged(Actor *actor) {
+    s32 h = Script_SendEvent(*actor->script, SCRIPT_EVENT_ENEMY_MOTION_SET_CHANGED, actor);
 
     while ((s8)(s32)(s8)Script_RunEvent(*actor->script, h)) {
     }
 }
 
-void EnemyScr_Event200F(Actor *actor, s32 has_target, f32 dist, f32 cos_angle, f32 dy, f32 dt) {
+void EnemyScr_AIUpdate(Actor *actor, s32 has_target, f32 dist, f32 cos_angle, f32 dy, f32 dt) {
     s32 h;
     u16 dist_u16;
     s32 dy_u16;
 
-    h = Script_SendEvent(*actor->script, 0x200F, actor);
+    h = Script_SendEvent(*actor->script, SCRIPT_EVENT_ENEMY_AI_UPDATE, actor);
     dist_u16 = (dist < 30000.0f) ? (u16)(u32)dist : 30000;
     dy_u16 = (dy < 30000.0f) ? (u16)(u32)dy : 30000;
     Script_SetArgU8(*actor->script, h, 0, has_target);
@@ -572,20 +573,20 @@ void EnemyScr_Event200F(Actor *actor, s32 has_target, f32 dist, f32 cos_angle, f
     }
 }
 
-void EnemyScr_Event200E(Actor *actor, s32 part) {
-    s32 h = Script_SendEvent(*actor->script, 0x200E, actor);
+void EnemyScr_PartBroken(Actor *actor, s32 part) {
+    s32 h = Script_SendEvent(*actor->script, SCRIPT_EVENT_ENEMY_PART_BROKEN, actor);
 
     Script_SetArgU8(*actor->script, h, 0, part);
     while ((s8)(s32)(s8)Script_RunEvent(*actor->script, h)) {
     }
 }
 
-void EnemyScr_Event200DGetStats(
+void EnemyScr_GetStatScale(
         Actor *actor, f32 *out_a, f32 *out_b, f32 *out_physical, f32 *out_magic) {
     s32 id;
     u32 pct_a, pct_b, physical_pct, magic_pct;
 
-    id = Script_SendEvent(H(actor), 0x200D, actor);
+    id = Script_SendEvent(H(actor), SCRIPT_EVENT_ENEMY_STAT_SCALE, actor);
     Script_SetArgU8(H(actor), id, 0, 100);
     Script_SetArgU8(H(actor), id, 1, 100);
     Script_SetArgU8(H(actor), id, 2, 100);
@@ -614,10 +615,10 @@ void EnemyScr_Event200DGetStats(
     }
 }
 
-void EnemyScr_Event200COnHit(Actor *actor, s32 attacker_type, s32 hp_percent) {
+void EnemyScr_OnHit(Actor *actor, s32 attacker_type, s32 hp_percent) {
     s32 id;
 
-    id = Script_SendEvent(H(actor), 0x200C, actor);
+    id = Script_SendEvent(H(actor), SCRIPT_EVENT_ENEMY_HIT_TAKEN, actor);
     Script_SetArgU8(H(actor), id, 0, attacker_type);
     Script_SetArgU8(H(actor), id, 1, hp_percent);
     while ((s8)Script_RunEvent(H(actor), id) != 0) {
@@ -627,8 +628,8 @@ void EnemyScr_Event200COnHit(Actor *actor, s32 attacker_type, s32 hp_percent) {
     Enemy_CountHitTaken(actor);
 }
 
-void EnemyScr_Event200B(Actor *actor, s32 target_type) {
-    s32 h = Script_SendEvent(*actor->script, 0x200B, actor);
+void EnemyScr_HitLanded(Actor *actor, s32 target_type) {
+    s32 h = Script_SendEvent(*actor->script, SCRIPT_EVENT_ENEMY_HIT_LANDED, actor);
 
     Script_SetArgU8(*actor->script, h, 0, target_type);
     while ((s8)(s32)(s8)Script_RunEvent(*actor->script, h)) {
@@ -637,10 +638,10 @@ void EnemyScr_Event200B(Actor *actor, s32 target_type) {
     Enemy_CountHitLanded(actor);
 }
 
-u8 EnemyScr_Event2009Move(Actor *actor, s32 motion) {
+u8 EnemyScr_Move(Actor *actor, s32 motion) {
     s32 id;
 
-    id = Script_SendEvent(H(actor), 0x2009, actor);
+    id = Script_SendEvent(H(actor), SCRIPT_EVENT_ENEMY_MOVE, actor);
     Script_SetArgU8(H(actor), id, 0, 0);
     Script_SetArgS16(H(actor), id, 1, motion);
     while ((s8)Script_RunEvent(H(actor), id) != 0) {
@@ -649,10 +650,10 @@ u8 EnemyScr_Event2009Move(Actor *actor, s32 motion) {
     return Script_GetResultU8(H(actor), id, 0);
 }
 
-u8 EnemyScr_Event2005Turn(Actor *actor, s32 motion) {
+u8 EnemyScr_Turn(Actor *actor, s32 motion) {
     s32 id;
 
-    id = Script_SendEvent(H(actor), 0x2005, actor);
+    id = Script_SendEvent(H(actor), SCRIPT_EVENT_ENEMY_TURN, actor);
     Script_SetArgU8(H(actor), id, 0, 0);
     Script_SetArgS16(H(actor), id, 1, motion);
     while ((s8)Script_RunEvent(H(actor), id) != 0) {
@@ -661,10 +662,10 @@ u8 EnemyScr_Event2005Turn(Actor *actor, s32 motion) {
     return Script_GetResultU8(H(actor), id, 0);
 }
 
-u8 EnemyScr_Event2004Attack(Actor *actor, u8 motion, s32 part) {
+u8 EnemyScr_Attack(Actor *actor, u8 motion, s32 part) {
     s32 id;
 
-    id = Script_SendEvent(H(actor), 0x2004, actor);
+    id = Script_SendEvent(H(actor), SCRIPT_EVENT_ENEMY_ATTACK, actor);
     Script_SetArgU8(H(actor), id, 0, 0);
     Script_SetArgS16(H(actor), id, 1, part);
     Script_SetArgU8(H(actor), id, 2, (u8)part);
@@ -674,10 +675,10 @@ u8 EnemyScr_Event2004Attack(Actor *actor, u8 motion, s32 part) {
     return Script_GetResultU8(H(actor), id, 0);
 }
 
-u8 EnemyScr_Event2003React(Actor *actor, s32 motion) {
+u8 EnemyScr_React(Actor *actor, s32 motion) {
     s32 id;
 
-    id = Script_SendEvent(H(actor), 0x2003, actor);
+    id = Script_SendEvent(H(actor), SCRIPT_EVENT_ENEMY_REACT, actor);
     Script_SetArgU8(H(actor), id, 0, 0);
     Script_SetArgS16(H(actor), id, 1, motion);
     while ((s8)Script_RunEvent(H(actor), id) != 0) {
@@ -686,8 +687,8 @@ u8 EnemyScr_Event2003React(Actor *actor, s32 motion) {
     return Script_GetResultU8(H(actor), id, 0);
 }
 
-u32 EnemyScr_Event2002(Actor *actor) {
-    s32 h = Script_SendEvent(*actor->script, 0x2002, actor);
+u32 EnemyScr_MotionEnd(Actor *actor) {
+    s32 h = Script_SendEvent(*actor->script, SCRIPT_EVENT_ENEMY_MOTION_END, actor);
 
     Script_SetArgU8(*actor->script, h, 0, 0);
     while ((s8)(s32)(s8)Script_RunEvent(*actor->script, h)) {
@@ -696,8 +697,8 @@ u32 EnemyScr_Event2002(Actor *actor) {
     return (u8)Script_GetResultU8(*actor->script, h, 0);
 }
 
-u8 EnemyScr_Event2001(Actor *actor, s32 target_type) {
-    s32 h = Script_SendEvent(*actor->script, 0x2001, actor);
+u8 EnemyScr_CanHit(Actor *actor, s32 target_type) {
+    s32 h = Script_SendEvent(*actor->script, SCRIPT_EVENT_ENEMY_CAN_HIT, actor);
 
     Script_SetArgU8(*actor->script, h, 0, target_type);
     while ((s8)(s32)(s8)Script_RunEvent(*actor->script, h)) {
@@ -707,7 +708,7 @@ u8 EnemyScr_Event2001(Actor *actor, s32 target_type) {
 }
 
 void EnemyScr_EventInit(Actor *actor) {
-    s32 h = Script_SendEvent(*actor->script, 0x7FFF, actor);
+    s32 h = Script_SendEvent(*actor->script, SCRIPT_EVENT_INIT, actor);
 
     while ((s8)(s32)(s8)Script_RunEvent(*actor->script, h)) {
     }
@@ -2134,13 +2135,13 @@ void EnemyCmd_ResetVectors(ScriptCmd *cmd) {
     Enemy_ResetVectors(script_cur_slot->owner, cmd->args[0].v.uc);
 }
 
-s8 *script_enemy_ptrs[0x10] = { (s8 *)script_enemy_vars };
+s8 *script_enemy_ptrs[16] = { (s8 *)script_enemy_vars };
 
-ScriptOpFn enemy_cmd_table[0x64] = { EnemyCmd_ResetVectors, EnemyCmd_Nop, EnemyCmd_Nop,
-    EnemyCmd_Nop, EnemyCmd_SetOverlayAlpha, EnemyCmd_ShowMessage, EnemyCmd_GetAreaOffset,
-    EnemyCmd_PlaySe, EnemyCmd_RestoreHpMp, EnemyCmd_SetSplatterKind, EnemyCmd_SelectMotionB,
-    EnemyCmd_SetMode, EnemyCmd_GetHpPercent, EnemyCmd_SetMovement, EnemyCmd_GetMotionSet,
-    EnemyCmd_AddHp, EnemyCmd_SetUnk0Bit1, EnemyCmd_GetType, EnemyCmd_Random, EnemyCmd_KillNoCause,
+ScriptOpFn enemy_cmd_table[] = { EnemyCmd_ResetVectors, EnemyCmd_Nop, EnemyCmd_Nop, EnemyCmd_Nop,
+    EnemyCmd_SetOverlayAlpha, EnemyCmd_ShowMessage, EnemyCmd_GetAreaOffset, EnemyCmd_PlaySe,
+    EnemyCmd_RestoreHpMp, EnemyCmd_SetSplatterKind, EnemyCmd_SelectMotionB, EnemyCmd_SetMode,
+    EnemyCmd_GetHpPercent, EnemyCmd_SetMovement, EnemyCmd_GetMotionSet, EnemyCmd_AddHp,
+    EnemyCmd_SetUnk0Bit1, EnemyCmd_GetType, EnemyCmd_Random, EnemyCmd_KillNoCause,
     EnemyCmd_SetUnk0Bit7, EnemyCmd_SetLookBlendRising, EnemyCmd_TestGameFlag, EnemyCmd_SetGameFlag,
     EnemyCmd_SetInvulnerable, EnemyCmd_RegisterFight, EnemyCmd_RegisterKill, EnemyCmd_RecordDefeat,
     EnemyCmd_SetTalkable, EnemyCmd_GetAreaSpawnId, EnemyCmd_SetCameraFocus, EnemyCmd_SetUnk1Bit3,

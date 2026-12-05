@@ -2,12 +2,12 @@
 #include "game/gfx.h"
 
 Vec default_light_bone_init = { 1.0f, 0.0f, 0.0f, 0.0f };
-Vec default_light_ambient[1] = { { 2.0f, 0.0f, 1.0f, 0.0f } };
+Vec default_light_ambient[] = { { 2.0f, 0.0f, 1.0f, 0.0f } };
 
-Vec default_light_dirs[0x4] = { 0.0f, -90.0f, 0.0f, 0.7f, 0.0f, 0.0f, 0.0f, 0.7f, 0.0f, 0.0f, 0.0f,
+Vec default_light_dirs[4] = { 0.0f, -90.0f, 0.0f, 0.7f, 0.0f, 0.0f, 0.0f, 0.7f, 0.0f, 0.0f, 0.0f,
     -1.0f, 0.0f, 0.0f, 0.0f, -1.0f };
 
-Vec default_light_colors[0x4] = { 128.0f, 128.0f, 128.0f, 128.0f, 1.0f, 1.0f, 1.0f, 128.0f, 0.0f,
+Vec default_light_colors[4] = { 128.0f, 128.0f, 128.0f, 128.0f, 1.0f, 1.0f, 1.0f, 128.0f, 0.0f,
     0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f };
 
 #define DEG(d) (PI * (d) / 180.0f)

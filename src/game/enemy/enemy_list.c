@@ -7,13 +7,14 @@
 #include "game/item.h"
 #include "game/entity.h"
 #include "game/player.h"
+#include "game/item_id.h"
 
-const f32 status_tint_colors[4][4] = { { 128.0f, 0.0f, 128.0f, 100.0f },
+const f32 status_tint_colors[][4] = { { 128.0f, 0.0f, 128.0f, 100.0f },
     { 0.0f, 0.0f, 0.0f, 100.0f }, { 128.0f, 128.0f, 128.0f, 100.0f },
     { 128.0f, 128.0f, 0.0f, 100.0f } };
 
-const f32 status_tint_fog[0x4] = { 0.3f, 0.4f, 0.3f, 0.3f };
-ActorProc actor_spawn_procs[0x100] = { Player_InitActor };
+const f32 status_tint_fog[] = { 0.3f, 0.4f, 0.3f, 0.3f };
+ActorProc actor_spawn_procs[256] = { Player_InitActor };
 Vec flash_color = { 128.0f, 128.0f, 128.0f, 1.0f };
 s32 enemy_data_loading = -1;
 f32 flash_level = 1.0f;
@@ -65,7 +66,7 @@ Actor *ActorList_Next(s32 *it) {
 
     i = *it;
     actor = 0;
-    while (i < 0x81) {
+    while (i < ACTOR_MAX) {
         handle = actor_list.handles[0x80 - i];
         i++;
         if (handle != 0 && (*handle)->spawned && (*handle)->active &&
@@ -85,7 +86,7 @@ Actor **ActorList_NextAllocated(void) {
     Actor ***slot;
 
     i = actor_list_cursor;
-    if (i >= 0x81) {
+    if (i >= ACTOR_MAX) {
         return NULL;
     }
 
@@ -100,7 +101,7 @@ body:
     slot++;
     i++;
 cond:
-    if (i < 0x81) {
+    if (i < ACTOR_MAX) {
         goto body;
     }
 
@@ -115,7 +116,7 @@ Actor **ActorList_FirstAllocated(void) {
     Actor ***slot;
 
     actor_list_cursor = 0;
-    for (i = 0, slot = actor_list.handles; i < 0x81; i++, slot++) {
+    for (i = 0, slot = actor_list.handles; i < ACTOR_MAX; i++, slot++) {
         if (*slot && (((**slot)->spawned) || (**slot)->awaiting_data)) {
             actor_list_cursor = i + 1;
 
@@ -130,7 +131,7 @@ Actor *ActorList_NextActive(void) {
     s32 i = actor_list_cursor;
     Actor ***slot;
 
-    if (!(i < 0x81)) {
+    if (!(i < ACTOR_MAX)) {
         return NULL;
     }
 
@@ -145,7 +146,7 @@ body:
     slot++;
     i++;
 cond:
-    if (!(i < 0x81)) {
+    if (!(i < ACTOR_MAX)) {
         return NULL;
     }
 
@@ -160,7 +161,7 @@ Actor *ActorList_FirstActive(void) {
     Actor ***slot;
 
     actor_list_cursor = 0;
-    for (i = 0, slot = actor_list.handles; i < 0x81; i++, slot++) {
+    for (i = 0, slot = actor_list.handles; i < ACTOR_MAX; i++, slot++) {
         if (*slot && ((**slot)->spawned) && (**slot)->active) {
             actor_list_cursor = i + 1;
 
@@ -231,7 +232,7 @@ void Enemy_DropItems(Actor *actor) {
     for (i = 0; i < 4; i++) {
         item_id = reward->drop_item[i];
         chance = reward->drop_chance[i];
-        if (item_id < 0x400 && chance != 0 && Inventory_CanObtain(item_id, 1) &&
+        if (item_id < ITEM_MAX && chance != 0 && Inventory_CanObtain(item_id, 1) &&
                 (u32)Rand_Next() % 100 < chance) {
             sceVu0CopyVector(&pos, &actor->body->pos);
             sceVu0CopyVector(&rot, &actor->body->rot);
@@ -308,7 +309,7 @@ void ActorList_TranslateAll(Vec *delta) {
     Vec *vec;
 
     slot = actor_list.handles;
-    for (i = 0; i < 0x81; i++) {
+    for (i = 0; i < ACTOR_MAX; i++) {
         handle = *slot;
         if (handle != NULL) {
             actor = *handle;
@@ -615,7 +616,7 @@ void Enemies_DrawAll(void) {
 
     i = 0;
     slot = actor_list.handles;
-    for (; i < 0x81; i++, slot++) {
+    for (; i < ACTOR_MAX; i++, slot++) {
         Actor **handle = *slot;
 
         if (handle != NULL) {
@@ -651,7 +652,7 @@ void Enemies_DrawAll(void) {
 void Enemies_RebindData(void) {
     s32 i;
 
-    for (i = 0; i < 0x81; i++) {
+    for (i = 0; i < ACTOR_MAX; i++) {
         Actor **handle = actor_list.handles[i];
 
         if (handle) {
@@ -811,8 +812,8 @@ static void Enemy_InitBody(Actor *actor) {
         memset(actor->detached_parts, 0, sizeof(actor->detached_parts));
         actor->detached_count = 0;
         actor->unk_5A1_5 = 0;
-        Script_InitContext(actor->script, actor->data_handle, actor->script_offset,
-                SCRIPT_SLOTS_ENEMY);
+        Script_InitContext(
+                actor->script, actor->data_handle, actor->script_offset, SCRIPT_SLOTS_ENEMY);
         Mdl_UpdateBoneMatrices(*body->inst, &mtx_identity, 0);
         Mdl_UpdateBoneMatrices(*body->inst, &mtx_identity, 1);
     }
@@ -928,7 +929,7 @@ void Enemy_LoadSfx(Actor *actor) {
 void Enemy_Spawn(Actor **handle) {
     Vec body_bone_pos;
     Vec base_bone_pos;
-    char path[0x100];
+    char path[256];
     Actor *actor;
     ActorBody *body;
     MdlFrame *frame;
@@ -1013,8 +1014,8 @@ void Enemy_Spawn(Actor **handle) {
     if (actor->id != 0) {
         EnemyScr_GetScriptPath(actor->id, path);
         actor->script = Pool_Alloc(enemy_pool, SCRIPT_MGR_SIZE(SCRIPT_SLOTS_ENEMY));
-        Script_InitContext(actor->script, actor->data_handle, actor->script_offset,
-                SCRIPT_SLOTS_ENEMY);
+        Script_InitContext(
+                actor->script, actor->data_handle, actor->script_offset, SCRIPT_SLOTS_ENEMY);
     }
 
     if (actor->id != 0) {
@@ -1095,7 +1096,7 @@ void EnemyData_Parse(Actor **handle, MdlRes **model) {
     actor->def_offset = def_offset;
     actor->motions_offset = motions_offset;
     actor->script_offset = script_offset;
-    for (k = 0; k < 0x100; k++) {
+    for (k = 0; k < 256; k++) {
         actor->bone_parts[k] = 0xFF;
         actor->bone_draw_parts[k] = 0xFF;
         actor->bone_hit_parts[k] = 0xFF;
@@ -1157,7 +1158,7 @@ MdlRes **EnemyData_LoadTextures(MemPoolBlock *data) {
 
 #pragma explicit_zero_data on
 
-s32 enemy_list_unused_a[2] = { 0, 0 };
-s32 enemy_list_unused_b[2] = { 0, 0 };
+s32 enemy_list_unused_a[] = { 0, 0 };
+s32 enemy_list_unused_b[] = { 0, 0 };
 
 #pragma explicit_zero_data reset

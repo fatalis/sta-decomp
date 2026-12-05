@@ -336,7 +336,7 @@ void Map_SpawnItems(MapObjArea *area, MapObjArea **handle) {
         }
     }
 
-    for (i = 0; i < 0x10; i++) {
+    for (i = 0; i < 16; i++) {
         thrown_id = MapState_GetObjectPos(area->id, i, &pos, &rot);
         if (thrown_id > 0 && Inventory_CanObtain((s16)thrown_id, 0) != 0) {
             ItemObj_SpawnThrown(handle, thrown_id, &pos, &rot, &offset);
