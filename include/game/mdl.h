@@ -7,6 +7,14 @@
 #include "game/core.h"
 #include "game/libvu0.h"
 
+/* The Texture a material slot holds. */
+#define MDL_TEXTURE(slot) ((Texture *)(uptr)(slot))
+
+/* An MdlInst holds two frames back to back after its header, each of bone_count + 1 bones. */
+#define MDL_FRAME_SIZE(n) ((n) * sizeof(MdlBone) + sizeof(MdlFrame))
+#define MDL_FRAME(inst, i) \
+    ((MdlFrame *)((sptr)(inst)->data + (i) * MDL_FRAME_SIZE((inst)->bone_count)))
+
 typedef struct Texture Texture;
 
 /* One mesh of a model: offsets into the model's file. */
@@ -99,9 +107,6 @@ typedef struct MdlMaterial {
     u32 texture; /* found on first use */
     u32 unk_3C;
 } MdlMaterial;
-
-/* The Texture a material slot holds. */
-#define MDL_TEXTURE(slot) ((Texture *)(uptr)(slot))
 
 typedef struct MdlRes {
     Vec center; /* Mdl_SetLayer depth-sorts the model at this point */
@@ -253,12 +258,6 @@ typedef struct MdlLights {
     Vec extra_col; /* a fifth colour with no direction; scaled and blended with col[] */
 } MdlLights;
 
-extern MdlLights default_lights;
-/* Mdl_BindMaterial draws with it instead of a model's material while
- * game_settings.use_override_material is set; Mdl_InitMaterial fills it with the defaults. */
-extern MdlMaterial mdl_override_material;
-extern Mtx mdl_mtx_identity;
-
 /* One of an instance's two frames: its lights and its bones, bone 0 the root, bone i + 1 the
  * instance's mesh first_mesh + i. Mdl_GetFrameData returns the current one. */
 typedef struct {
@@ -270,11 +269,6 @@ typedef struct {
     u8 pad_B4[0xC];
     MdlBone bones[1]; /* bone_count + 1 */
 } MdlFrame;
-
-/* An MdlInst holds two frames back to back after its header, each of bone_count + 1 bones. */
-#define MDL_FRAME_SIZE(n) ((n) * sizeof(MdlBone) + sizeof(MdlFrame))
-#define MDL_FRAME(inst, i) \
-    ((MdlFrame *)((sptr)(inst)->data + (i) * MDL_FRAME_SIZE((inst)->bone_count)))
 
 /* An instance of a model: its motion state and two frames (MdlFrame) of bone_count + 1 bones,
  * one built while the other is drawn. */
@@ -346,13 +340,19 @@ typedef union {
 typedef void (*MdlMotionEventFn)(MdlInst *inst, s32 motion, u8 bone, MdlMotionEvent *ev, f32 t,
         MdlMotionParam *params, u8 starting);
 
-s32 Mdl_InitPool(MdlPool *mp, MemPool *pool);
-MdlRes **Mdl_LoadChunk(MdlPool *mp, MemPoolBlock *file, StamChunk *chunk);
-void Mdl_Free(MdlPool *mp, MdlRes **handle);
+extern MdlLights default_lights;
+extern Mtx mdl_mtx_identity;
+/* Mdl_BindMaterial draws with it instead of a model's material while
+ * game_settings.use_override_material is set; Mdl_InitMaterial fills it with the defaults. */
+extern MdlMaterial mdl_override_material;
+
 MdlInst **Mdl_CreateInstance(MdlPool *mp, MdlRes **res_handle, s32 first_mesh, s32 count);
 void Mdl_DestroyInstance(MdlPool *mp, MdlInst **inst);
-f32 Mdl_GetMotionLength(MdlRes *res, u16 motion);
+void Mdl_Free(MdlPool *mp, MdlRes **handle);
 MdlFrame *Mdl_GetFrameData(MdlInst **handle);
+f32 Mdl_GetMotionLength(MdlRes *res, u16 motion);
+s32 Mdl_InitPool(MdlPool *mp, MemPool *pool);
+MdlRes **Mdl_LoadChunk(MdlPool *mp, MemPoolBlock *file, StamChunk *chunk);
 void Mdl_UploadLights(MdlFrame *frame, MdlLights *lights, Vec *center, Mtx *mtx, s32 point_lights,
         s32 glow_lights, s32 flags);
 void Mdl_UploadLightsCopy(MdlFrame *frame, MdlLights *lights, Vec *center, Mtx *mtx,

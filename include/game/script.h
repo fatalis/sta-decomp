@@ -3,7 +3,19 @@
 
 #include "common.h"
 
+#define OBJ_TRIG_EVENT_STEP 100 /* event id = entry + mask * OBJ_TRIG_EVENT_STEP */
+
+/* How many scripts a context can run at once: retail gives a map area 63 and an enemy 8. */
+#define SCRIPT_SLOTS_MAP 0x3F
+#define SCRIPT_SLOTS_ENEMY 8
+
+/* Room for count slots; ScriptMgr already carries slots[1]. */
+#define SCRIPT_MGR_SIZE(count) (sizeof(ScriptMgr) + ((count) - 1) * sizeof(ScriptSlot))
+
 typedef struct Actor Actor;
+
+struct Actor;
+
 typedef struct MemPoolBlock MemPoolBlock;
 
 /* Message the map, player and script code pass each other. */
@@ -111,8 +123,6 @@ typedef enum ObjTriggerMask {
     OBJ_TRIG_ITEM = 0x20 /* TRIGGER_ITEM: events 3200+ */
 } ObjTriggerMask;
 
-#define OBJ_TRIG_EVENT_STEP 100 /* event id = entry + mask * OBJ_TRIG_EVENT_STEP */
-
 typedef struct {
     s32 type;
     s32 a;
@@ -157,8 +167,6 @@ typedef struct {
     u16 stack_base;
     u16 stack_top;
 } ScriptFrame;
-
-struct Actor;
 
 /* A running event. */
 typedef struct {
@@ -205,157 +213,149 @@ typedef struct ScriptMgr {
     ScriptSlot slots[1];
 } ScriptMgr;
 
-/* How many scripts a context can run at once: retail gives a map area 63 and an enemy 8. */
-#define SCRIPT_SLOTS_MAP 0x3F
-#define SCRIPT_SLOTS_ENEMY 8
+/* A script command handler; the dispatchers index tables of them by opcode. */
+typedef void (*ScriptOpFn)(ScriptCmd *cmd);
 
-/* Room for count slots; ScriptMgr already carries slots[1]. */
-#define SCRIPT_MGR_SIZE(count) (sizeof(ScriptMgr) + ((count) - 1) * sizeof(ScriptSlot))
+extern s32 map_busy_count;
+extern ScriptOpFn map_cmd_table[100];
+extern u8 map_cmd_unused_byte;
+extern ScriptOpFn scr_cmd_table[100];
+extern ScriptMgr *script_cur_mgr;
+extern ScriptSlot *script_cur_slot;
+extern s8 *script_enemy_ptrs[16];
+extern s8 *script_map_ptrs[32];
+extern u8 trigger_item[4];
 
 s32 Event_CheckTalk(void);
+s32 Event_CheckTrigger(MapObjMsg *msg);
+void MapCmd_AccessWaterWarpColor(ScriptCmd *cmd);
 void MapCmd_AddItem(ScriptCmd *cmd);
+void MapCmd_AddPlayerStatus(ScriptCmd *cmd);
+void MapCmd_AdjustBusy(ScriptCmd *cmd);
 void MapCmd_ConvertIntFloat(ScriptCmd *cmd);
-void MapCmd_LerpLight(ScriptCmd *cmd);
+void MapCmd_DamagePlayer(ScriptCmd *cmd);
+void MapCmd_DropItem(ScriptCmd *cmd);
 void MapCmd_FadeTo(ScriptCmd *cmd);
 void MapCmd_GetBgColor(ScriptCmd *cmd);
+void MapCmd_GetBonePos(ScriptCmd *cmd);
+void MapCmd_GetButtonPressed(ScriptCmd *cmd);
 void MapCmd_GetDistToObject(ScriptCmd *cmd);
-void MapCmd_GetObjectLight(ScriptCmd *cmd);
-void MapCmd_GetItemCount(ScriptCmd *cmd);
 void MapCmd_GetEnemyPosition(ScriptCmd *cmd);
 void MapCmd_GetEnemyRotation(ScriptCmd *cmd);
 void MapCmd_GetEquip(ScriptCmd *cmd);
 void MapCmd_GetFlagByte(ScriptCmd *cmd);
-void MapCmd_GetNewGamePlus(ScriptCmd *cmd);
-void MapCmd_ShowMessage(ScriptCmd *cmd);
-void MapCmd_GetLight(ScriptCmd *cmd);
-void MapCmd_GetObjectPos(ScriptCmd *cmd);
-void MapCmd_GetObjectAnimLength(ScriptCmd *cmd);
-void MapCmd_GetBonePos(ScriptCmd *cmd);
-void MapCmd_ShowMapMessage(ScriptCmd *cmd);
-void MapCmd_GetLightDef(ScriptCmd *cmd);
 void MapCmd_GetFloorEntry(ScriptCmd *cmd);
 void MapCmd_GetFloorPart(ScriptCmd *cmd);
-void MapCmd_IsPlayerRunning(ScriptCmd *cmd);
+void MapCmd_GetFog(ScriptCmd *cmd);
+void MapCmd_GetGlow(s32 *cmd);
+void MapCmd_GetHp(ScriptCmd *cmd);
+void MapCmd_GetItemCount(ScriptCmd *cmd);
+void MapCmd_GetLight(ScriptCmd *cmd);
+void MapCmd_GetLightDef(ScriptCmd *cmd);
+void MapCmd_GetMaxHp(ScriptCmd *cmd);
+void MapCmd_GetNewGamePlus(ScriptCmd *cmd);
+void MapCmd_GetObjectAnimLength(ScriptCmd *cmd);
+void MapCmd_GetObjectLight(ScriptCmd *cmd);
+void MapCmd_GetObjectPos(ScriptCmd *cmd);
+void MapCmd_GetPlayerAreaId(ScriptCmd *cmd);
 void MapCmd_GetPlayerPos(ScriptCmd *cmd);
 void MapCmd_GetPlayerRotation(ScriptCmd *cmd);
 void MapCmd_GetPlayerYaw(ScriptCmd *cmd);
-void MapCmd_GetStatusLevel(ScriptCmd *cmd);
-void MapCmd_GetButtonPressed(ScriptCmd *cmd);
-void MapCmd_GetHp(ScriptCmd *cmd);
-void MapCmd_GetMaxHp(ScriptCmd *cmd);
 void MapCmd_GetSfxAlpha(ScriptCmd *cmd);
 void MapCmd_GetSfxScale(ScriptCmd *cmd);
-void MapCmd_SetSfxPos(ScriptCmd *cmd);
+void MapCmd_GetStatusLevel(ScriptCmd *cmd);
 void MapCmd_GetTimer(ScriptCmd *cmd);
-void MapCmd_GetPlayerAreaId(ScriptCmd *cmd);
-void MapCmd_AccessWaterWarpColor(ScriptCmd *cmd);
-void MapCmd_SetObjectIdleAnim(ScriptCmd *cmd);
 void MapCmd_IsBusy(ScriptCmd *cmd);
+void MapCmd_IsPlayerRunning(ScriptCmd *cmd);
+void MapCmd_LerpFog(ScriptCmd *cmd);
+void MapCmd_LerpLight(ScriptCmd *cmd);
 void MapCmd_LerpLightDef(ScriptCmd *cmd);
+void MapCmd_MoveObject(ScriptCmd *cmd);
 void MapCmd_NopA(ScriptCmd *cmd);
 void MapCmd_NopB(ScriptCmd *cmd);
 void MapCmd_NopC(ScriptCmd *cmd);
 void MapCmd_NotifyEnemies(ScriptCmd *cmd);
-void MapCmd_RunAction(ScriptCmd *cmd);
-void MapCmd_SetObjectAnimFrame(ScriptCmd *cmd);
-void MapCmd_PlaySeAtXYZ(ScriptCmd *cmd);
 void MapCmd_PlaySeAt(ScriptCmd *cmd);
-void MapCmd_PlaySeOnObjectB(ScriptCmd *cmd);
+void MapCmd_PlaySeAtXYZ(ScriptCmd *cmd);
 void MapCmd_PlaySeOnObject(ScriptCmd *cmd);
+void MapCmd_PlaySeOnObjectB(ScriptCmd *cmd);
+void MapCmd_PushPlayer(ScriptCmd *cmd);
 void MapCmd_QueryEnemies(ScriptCmd *cmd);
 void MapCmd_Random(ScriptCmd *cmd);
 void MapCmd_RemoveItem(ScriptCmd *cmd);
 void MapCmd_RequestEvent(ScriptCmd *cmd);
-void MapCmd_SetRespawn(ScriptCmd *cmd);
-void MapCmd_RotateObjectRel(ScriptCmd *cmd);
-void MapCmd_RotateObject(ScriptCmd *cmd);
-void MapCmd_SetLightDefB(ScriptCmd *cmd);
-void *Script_GetArgPtr(ScriptCmd *cmd, s32 i);
-void MapCmd_SetBgColor(ScriptCmd *cmd);
-void MapCmd_ShakeCamera(ScriptCmd *cmd);
-void MapCmd_SetObjectLight(ScriptCmd *cmd);
-void MapCmd_SpawnItem(ScriptCmd *cmd);
-void MapCmd_SetUnusedByte(ScriptCmd *cmd);
-void MapCmd_SetFlagByte(ScriptCmd *cmd);
-void MapCmd_Sqrt(ScriptCmd *cmd);
-void MapCmd_SetGlow(ScriptCmd *cmd);
-void MapCmd_DropItem(ScriptCmd *cmd);
-void MapCmd_SpawnSfx(ScriptCmd *cmd);
-void MapCmd_SetGroupOverride(ScriptCmd *cmd);
-void MapCmd_SetPartLight(ScriptCmd *cmd);
-void MapCmd_SetObjectAlpha(ScriptCmd *cmd);
-void MapCmd_TriggerObject(ScriptCmd *cmd);
+void MapCmd_RequestMapBgmBank(void);
 void MapCmd_ResetObject(ScriptCmd *cmd);
-void MapCmd_SetObjectFlag(ScriptCmd *cmd);
-void MapCmd_SetPartFlag(ScriptCmd *cmd);
-void MapCmd_SetObjectsAlpha(ScriptCmd *cmd);
 void MapCmd_RollStatusEffect(ScriptCmd *cmd);
+void MapCmd_RotateObject(ScriptCmd *cmd);
+void MapCmd_RotateObjectRel(ScriptCmd *cmd);
+void MapCmd_RunAction(ScriptCmd *cmd);
+void MapCmd_SetBgColor(ScriptCmd *cmd);
+void MapCmd_SetFlagByte(ScriptCmd *cmd);
+void MapCmd_SetFog(ScriptCmd *cmd);
+void MapCmd_SetGlow(ScriptCmd *cmd);
+void MapCmd_SetGroupOverride(ScriptCmd *cmd);
+void MapCmd_SetLightDef(ScriptCmd *cmd);
+void MapCmd_SetLightDefB(ScriptCmd *cmd);
+void MapCmd_SetObjectAlpha(ScriptCmd *cmd);
+void MapCmd_SetObjectAnimFrame(ScriptCmd *cmd);
+void MapCmd_SetObjectAnimLoop(ScriptCmd *cmd);
+void MapCmd_SetObjectFlag(ScriptCmd *cmd);
+void MapCmd_SetObjectIdleAnim(ScriptCmd *cmd);
+void MapCmd_SetObjectLight(ScriptCmd *cmd);
+void MapCmd_SetObjectPos(ScriptCmd *cmd);
+void MapCmd_SetObjectsAlpha(ScriptCmd *cmd);
+void MapCmd_SetPartFlag(ScriptCmd *cmd);
+void MapCmd_SetPartLight(ScriptCmd *cmd);
 void MapCmd_SetPlayerPos(ScriptCmd *cmd);
 void MapCmd_SetPlayerRotation(ScriptCmd *cmd);
-void MapCmd_AddPlayerStatus(ScriptCmd *cmd);
-void MapCmd_DamagePlayer(ScriptCmd *cmd);
+void MapCmd_SetRespawn(ScriptCmd *cmd);
 void MapCmd_SetSfxAlpha(ScriptCmd *cmd);
+void MapCmd_SetSfxPos(ScriptCmd *cmd);
 void MapCmd_SetSfxScale(ScriptCmd *cmd);
 void MapCmd_SetSfxTransform(ScriptCmd *cmd);
 void MapCmd_SetSfxVisible(ScriptCmd *cmd);
 void MapCmd_SetTexScroll(ScriptCmd *cmd);
-void MapCmd_SetObjectAnimLoop(ScriptCmd *cmd);
-void MapCmd_TestOrMoveItem(ScriptCmd *cmd);
-void MapCmd_GetFog(ScriptCmd *cmd);
-void MapCmd_LerpFog(ScriptCmd *cmd);
-void MapCmd_RequestMapBgmBank(void);
-void MapCmd_SetLightDef(ScriptCmd *cmd);
+void MapCmd_SetUnusedByte(ScriptCmd *cmd);
+void MapCmd_ShakeCamera(ScriptCmd *cmd);
+void MapCmd_ShowMapMessage(ScriptCmd *cmd);
+void MapCmd_ShowMessage(ScriptCmd *cmd);
+void MapCmd_SpawnItem(ScriptCmd *cmd);
+void MapCmd_SpawnSfx(ScriptCmd *cmd);
+void MapCmd_Sqrt(ScriptCmd *cmd);
 void MapCmd_StopSe(ScriptCmd *cmd);
-void MapCmd_SetObjectPos(ScriptCmd *cmd);
-void MapCmd_MoveObject(ScriptCmd *cmd);
+void MapCmd_TestOrMoveItem(ScriptCmd *cmd);
+void MapCmd_TriggerObject(ScriptCmd *cmd);
 void MapCmd_Vibrate(ScriptCmd *cmd);
-void MapCmd_AdjustBusy(ScriptCmd *cmd);
-void MapCmd_PushPlayer(ScriptCmd *cmd);
 void ScrCmd_GetArg0(ScriptCmd *cmd);
 void ScrCmd_GetVar(ScriptCmd *cmd);
+void ScrCmd_Nop(ScriptCmd *cmd);
 void ScrCmd_NopB(ScriptCmd *cmd);
 void ScrCmd_NopC(ScriptCmd *cmd);
 void ScrCmd_NopD(ScriptCmd *cmd);
 void ScrCmd_NopE(ScriptCmd *cmd);
-void ScrCmd_Nop(ScriptCmd *cmd);
 void ScrCmd_ResetAllSlots(ScriptCmd *cmd);
 void ScrCmd_SendEvent(ScriptCmd *cmd);
-s32 Script_FindLabel(ScriptMgr *mgr, u16 key);
-void Script_InitContext(ScriptMgr **mgr_ref, MemPoolBlock *file, s32 start, u32 count);
-void Script_ResetSlot(ScriptSlot *slot);
 s8 Script_Exec(ScriptMgr *mgr, ScriptSlot *slot);
-void Script_OpArith(ScriptMgr *mgr, ScriptSlot *slot);
-s32 Script_RunAll(ScriptMgr *mgr);
+void Script_FetchOperand(ScriptMgr *mgr, ScriptSlot *slot, u32 *operand, ScrVar *out);
+s32 Script_FindLabel(ScriptMgr *mgr, u16 key);
+void *Script_GetArgPtr(ScriptCmd *cmd, s32 i);
 f32 Script_GetResultF32(ScriptMgr *mgr, u8 slot, s32 idx_in);
 s8 Script_GetResultS8(ScriptMgr *mgr, u8 slot, s32 idx_in);
 s32 Script_GetResultU8(ScriptMgr *mgr, u8 slot, u8 idx);
-void Script_SetArgF32(ScriptMgr *mgr, u8 slot, s32 idx_in, f32 value);
-void Script_SetArgS8(ScriptMgr *mgr, u8 slot, s32 idx_in, s32 value_in);
-void Script_SetArgU8(ScriptMgr *mgr, u8 slot, s32 idx_in, u32 value_in);
-void Script_SetArgS16(ScriptMgr *mgr, u8 slot, s32 idx_in, s32 value_in);
-void Script_SetArgU16(ScriptMgr *mgr, u8 slot, s32 idx_in, u16 value);
-void Script_StoreStack(ScriptMgr *mgr, ScrVar *src, ScriptSlot *slot, s32 key, s32 off);
-void Script_StoreGlobal(ScriptMgr *mgr, ScrVar *src, s32 key, s32 off);
-void Script_StoreTable(ScrVar *src, s32 key, s32 off);
-void Script_FetchOperand(ScriptMgr *mgr, ScriptSlot *slot, u32 *operand, ScrVar *out);
+void Script_InitContext(ScriptMgr **mgr_ref, MemPoolBlock *file, s32 start, u32 count);
+void Script_OpArith(ScriptMgr *mgr, ScriptSlot *slot);
+void Script_ResetSlot(ScriptSlot *slot);
+s32 Script_RunAll(ScriptMgr *mgr);
 s32 Script_RunEvent(ScriptMgr *mgr, s32 idx);
-u32 Script_SendEventImpl(ScriptMgr *mgr, s32 event, void *owner);
 u32 Script_SendEvent(ScriptMgr *mgr, s32 event, void *owner);
-void MapCmd_GetGlow(s32 *cmd);
-void MapCmd_SetFog(ScriptCmd *cmd);
-s32 Event_CheckTrigger(MapObjMsg *msg);
-
-extern ScriptSlot *script_cur_slot;
-extern ScriptMgr *script_cur_mgr;
-extern u8 trigger_item[4];
-
-/* A script command handler; the dispatchers index tables of them by opcode. */
-typedef void (*ScriptOpFn)(ScriptCmd *cmd);
-
-extern ScriptOpFn map_cmd_table[100];
-extern ScriptOpFn scr_cmd_table[100];
-extern s8 *script_enemy_ptrs[16];
-extern s8 *script_map_ptrs[32];
-extern u8 map_cmd_unused_byte;
-extern s32 map_busy_count;
+u32 Script_SendEventImpl(ScriptMgr *mgr, s32 event, void *owner);
+void Script_SetArgF32(ScriptMgr *mgr, u8 slot, s32 idx_in, f32 value);
+void Script_SetArgS16(ScriptMgr *mgr, u8 slot, s32 idx_in, s32 value_in);
+void Script_SetArgS8(ScriptMgr *mgr, u8 slot, s32 idx_in, s32 value_in);
+void Script_SetArgU16(ScriptMgr *mgr, u8 slot, s32 idx_in, u16 value);
+void Script_SetArgU8(ScriptMgr *mgr, u8 slot, s32 idx_in, u32 value_in);
+void Script_StoreGlobal(ScriptMgr *mgr, ScrVar *src, s32 key, s32 off);
+void Script_StoreStack(ScriptMgr *mgr, ScrVar *src, ScriptSlot *slot, s32 key, s32 off);
+void Script_StoreTable(ScrVar *src, s32 key, s32 off);
 #endif

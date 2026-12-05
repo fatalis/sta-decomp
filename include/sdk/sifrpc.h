@@ -65,28 +65,28 @@ typedef struct sceSifQueueData {
     struct sceSifQueueData *next;
 } sceSifQueueData;
 
-unsigned int sceSifSetDma(sceSifDmaData *sdd, int len);
 unsigned int isceSifSetDma(sceSifDmaData *sdd, int len);
-int sceSifDmaStat(unsigned int id);
-void sceSifSetDChain(void);
-void sceSifStopDma(void);
-void sceSifWriteBackDCache(void *ptr, int size);
-unsigned int sceSifGetReg(unsigned int reg);
-unsigned int sceSifSetReg(int reg, int val);
-void sceSifInitRpc(int mode);
-void sceSifExitRpc(void);
-int sceSifGetOtherData(sceSifReceiveData *rd, void *src, void *dest, int size, int mode);
 int sceSifBindRpc(sceSifRpcClientData *cd, unsigned int request, int mode);
 int sceSifCallRpc(sceSifRpcClientData *cd, unsigned int rpc_number, unsigned int mode,
         void *sendbuf, int ssize, void *recvbuf, int rsize, sceSifEndFunc end_func,
         void *end_param);
 int sceSifCheckStatRpc(sceSifRpcClientData *cd);
-void sceSifSetRpcQueue(sceSifQueueData *qd, int key);
+int sceSifDmaStat(unsigned int id);
+void sceSifExecRequest(sceSifServeData *sd);
+void sceSifExitRpc(void);
+sceSifServeData *sceSifGetNextRequest(sceSifQueueData *qd);
+int sceSifGetOtherData(sceSifReceiveData *rd, void *src, void *dest, int size, int mode);
+unsigned int sceSifGetReg(unsigned int reg);
+void sceSifInitRpc(int mode);
 void sceSifRegisterRpc(sceSifServeData *sd, unsigned int request, sceSifRpcFunc func, void *buff,
         sceSifRpcFunc cfunc, void *cbuff, sceSifQueueData *qd);
 sceSifServeData *sceSifRemoveRpc(sceSifServeData *sd, sceSifQueueData *qd);
 sceSifQueueData *sceSifRemoveRpcQueue(sceSifQueueData *qd);
-sceSifServeData *sceSifGetNextRequest(sceSifQueueData *qd);
-void sceSifExecRequest(sceSifServeData *sd);
 void sceSifRpcLoop(sceSifQueueData *qd);
+void sceSifSetDChain(void);
+unsigned int sceSifSetDma(sceSifDmaData *sdd, int len);
+unsigned int sceSifSetReg(int reg, int val);
+void sceSifSetRpcQueue(sceSifQueueData *qd, int key);
+void sceSifStopDma(void);
+void sceSifWriteBackDCache(void *ptr, int size);
 #endif

@@ -5,6 +5,7 @@
 #include "game/model.h"
 #include "game/map_object.h"
 #include "game/item_id.h"
+#include "game/math.h"
 
 static void MapObj_RestoreState(MapObjArea *area, u32 i);
 void MapObj_SpawnContainedItem(

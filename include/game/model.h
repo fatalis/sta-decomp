@@ -2,7 +2,6 @@
 #define GAME_MODEL_H
 
 #include "common.h"
-
 #include "game/mdl.h"
 
 /* Mdl_ClipFrustum's near and far distances, and its result: the part [t0, t1] of the swept
@@ -42,55 +41,51 @@ typedef union {
     u32 w;
 } MdlDrawFlags;
 
-void Mdl_FlushLayer(void);
-void Mdl_Nop(void);
-void Mdl_ReleaseTexAnims(MdlRes **handle);
-void Mdl_StartMotion(MdlInst *inst, s16 motion, f32 speed, f32 blend_in, f32 blend_out);
-f32 Mtx_MaxAxisScale(Mtx *m);
-void Mdl_AnimateBones(MdlInst *inst, u16 motion, u8 start_in, u8 count_in, f32 t);
-void Mdl_AnimateIntoFrame(MdlInst *inst, u16 motion, s32 sel, f32 t);
-void Mdl_AnimateAll(MdlInst *inst, u16 motion, f32 t);
-void Mdl_BlendMotion(MdlInst *inst, u16 motion, s32 start, s32 count, f32 t, f32 weight);
-void Mdl_GetSectionPtrs(MdlRes *res, MdlSections *out);
-void Mdl_CopyOtherFrame(MdlInst **handle);
-void Mdl_SetTextures(MdlRes *res, MemPoolBlock *textures, s32 owned);
-s32 Mdl_SetLayerByDepth(void *pos, MdlDrawMode mode, s32 base);
-void Mdl_SetLayerSlot(MdlInst **handle, MdlDrawMode mode, s32 base, s32 slot);
-s32 Mdl_SetLayerFixed(MdlDrawMode mode, s32 base);
-void Mdl_DrawMeshes(MdlRes *res, MdlInst *inst, MdlFrame *frame, MdlDrawMode mode);
-void Mdl_DrawMeshesB(MdlRes *res, MdlInst *inst, MdlFrame *frame, MdlDrawMode mode);
-void Mdl_DrawMesh(
-        MdlRes *res, MdlInst *inst, MdlFrame *frame, s32 mesh, MdlDrawMode mode, u8 translucent);
-void Mdl_DrawBoneMesh(MdlRes *res, MdlInst *inst, MdlFrame *frame, s32 bone, MdlDrawMode mode);
-s32 Mdl_SetLayer(MdlInst **handle, MdlDrawMode mode, s32 base);
-void Mdl_DrawWithOverlay(MdlRes *res, MdlInst *inst, MdlFrame *frame, Vec *light);
-MdlRes **Mdl_Load(MdlPool *mp, MemPoolBlock *file);
-s32 Mdl_FindMotionTable(MdlRes *res);
-void Mdl_UpdateBoneMatrices(MdlInst *inst, Mtx *root, s32 sel);
-void Mdl_UpdateBoneMatricesCur(MdlInst *inst, Mtx *root);
-void Mdl_RunMotionEvents(MdlInst *inst, s32 motion, f32 t0, f32 t1, MdlMotionEventFn cb);
-
-extern s32 vu1_mesh_inside_addr;
-extern s32 tex_anim_tables_ready;
-extern u8 alpha_test_refs[4];
-/* GIF tags by draw flags (Gfx_InitGifTagTables fills them, the emitters point packets at them). */
-extern Qword mdl_giftags[1280][2];
-extern Qword mdl_light_tex_giftags[40][2];
-
-void Mdl_RegisterTexAnims(MdlRes **handle);
-
-extern MdlLights *mdl_cur_lights;
-extern s32 mdl_last_key_kinds;
-extern s32 mdl_layer_open;
-extern s32 mdl_layer;
-extern s32 mdl_layer_sorted;
-extern s32 mdl_layer_slot;
-
 /* Mdl_LoadAnimModels spills its pool parameter to a 16-byte aligned slot, which this type gives it. */
 typedef MdlPool MdlPoolArg[1] __attribute__((aligned(16)));
 
+extern u8 alpha_test_refs[4];
+extern MdlLights *mdl_cur_lights;
+/* GIF tags by draw flags (Gfx_InitGifTagTables fills them, the emitters point packets at them). */
+extern Qword mdl_giftags[1280][2];
+extern s32 mdl_last_key_kinds;
+extern s32 mdl_layer;
+extern s32 mdl_layer_open;
+extern s32 mdl_layer_slot;
+extern s32 mdl_layer_sorted;
+extern Qword mdl_light_tex_giftags[40][2];
+extern const s8 mdl_tani_tag[];
+extern s32 tex_anim_tables_ready;
+extern s32 vu1_mesh_inside_addr;
+
+void Mdl_AnimateAll(MdlInst *inst, u16 motion, f32 t);
+void Mdl_AnimateBones(MdlInst *inst, u16 motion, u8 start_in, u8 count_in, f32 t);
+void Mdl_AnimateIntoFrame(MdlInst *inst, u16 motion, s32 sel, f32 t);
+void Mdl_BlendMotion(MdlInst *inst, u16 motion, s32 start, s32 count, f32 t, f32 weight);
+void Mdl_CopyOtherFrame(MdlInst **handle);
+void Mdl_DrawBoneMesh(MdlRes *res, MdlInst *inst, MdlFrame *frame, s32 bone, MdlDrawMode mode);
+void Mdl_DrawMesh(
+        MdlRes *res, MdlInst *inst, MdlFrame *frame, s32 mesh, MdlDrawMode mode, u8 translucent);
+void Mdl_DrawMeshes(MdlRes *res, MdlInst *inst, MdlFrame *frame, MdlDrawMode mode);
+void Mdl_DrawMeshesB(MdlRes *res, MdlInst *inst, MdlFrame *frame, MdlDrawMode mode);
+void Mdl_DrawWithOverlay(MdlRes *res, MdlInst *inst, MdlFrame *frame, Vec *light);
+s32 Mdl_FindMotionTable(MdlRes *res);
+void Mdl_FlushLayer(void);
+void Mdl_GetSectionPtrs(MdlRes *res, MdlSections *out);
+MdlRes **Mdl_Load(MdlPool *mp, MemPoolBlock *file);
 void Mdl_LoadAnimModels(MdlPoolArg pool, MemPoolBlock *file, MdlRes ****out_models,
         u32 **out_counts, s32 **out_offsets);
-
-extern const s8 mdl_tani_tag[];
+void Mdl_Nop(void);
+void Mdl_RegisterTexAnims(MdlRes **handle);
+void Mdl_ReleaseTexAnims(MdlRes **handle);
+void Mdl_RunMotionEvents(MdlInst *inst, s32 motion, f32 t0, f32 t1, MdlMotionEventFn cb);
+s32 Mdl_SetLayer(MdlInst **handle, MdlDrawMode mode, s32 base);
+s32 Mdl_SetLayerByDepth(void *pos, MdlDrawMode mode, s32 base);
+s32 Mdl_SetLayerFixed(MdlDrawMode mode, s32 base);
+void Mdl_SetLayerSlot(MdlInst **handle, MdlDrawMode mode, s32 base, s32 slot);
+void Mdl_SetTextures(MdlRes *res, MemPoolBlock *textures, s32 owned);
+void Mdl_StartMotion(MdlInst *inst, s16 motion, f32 speed, f32 blend_in, f32 blend_out);
+void Mdl_UpdateBoneMatrices(MdlInst *inst, Mtx *root, s32 sel);
+void Mdl_UpdateBoneMatricesCur(MdlInst *inst, Mtx *root);
+f32 Mtx_MaxAxisScale(Mtx *m);
 #endif

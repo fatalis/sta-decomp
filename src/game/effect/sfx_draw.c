@@ -3,6 +3,7 @@
 #include "game/map_object.h"
 #include "game/model.h"
 #include "game/entity.h"
+#include "game/player.h"
 
 static inline void Fx_LinkSwapped(u16 left, u16 right) {
     fx_links[left].next = fx_links[right].next;

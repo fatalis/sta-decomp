@@ -104,32 +104,30 @@ typedef struct PadState {
     u8 open[2];
 } PadState;
 
+extern InputPort input_ports[2];
 extern PadState pad_state;
 
-s32 Pad_Read(PadPort *pad, s32 port, s32 slot);
-void Pad_StepRepeat(PadPort *pad);
-
-extern InputPort input_ports[2];
-
 void Input_Update(s32 port);
+void Pad_ClearRepeat(s32 port, s32 slot, u16 mask);
+s32 Pad_GetConnected(s32 port, s32 slot);
+u16 Pad_GetHeld(s32 port, s32 slot);
+u8 Pad_GetMode(s32 port, s32 slot);
+u16 Pad_GetPressed(s32 port, s32 slot);
+PadRecord *Pad_GetRecord(s32 port, s32 slot);
+u16 Pad_GetRepeated(s32 port, s32 slot);
+s32 Pad_GetReqState(s32 port, s32 slot);
+s32 Pad_GetState(s32 port, s32 slot);
 s32 Pad_Init(s32 mode);
 s32 Pad_PortOpen(s32 port, s32 slot);
-void Pad_UpdateAll(void);
-PadRecord *Pad_GetRecord(s32 port, s32 slot);
-s32 Pad_GetState(s32 port, s32 slot);
-s32 Pad_GetReqState(s32 port, s32 slot);
-s32 Pad_GetConnected(s32 port, s32 slot);
-u8 Pad_GetMode(s32 port, s32 slot);
-u16 Pad_GetHeld(s32 port, s32 slot);
-u16 Pad_GetPressed(s32 port, s32 slot);
-u16 Pad_GetRepeated(s32 port, s32 slot);
-void Pad_SetRepeat(s32 port, s32 slot, u16 mask, u16 delay, u16 interval);
-void Pad_ClearRepeat(s32 port, s32 slot, u16 mask);
-s32 Pad_RequestPressure(s32 port, s32 slot);
+s32 Pad_Read(PadPort *pad, s32 port, s32 slot);
 s32 Pad_RequestAnalog(s32 port, s32 slot, s32 lock);
 void Pad_RequestDigital(s32 port, s32 slot, s8 lock);
-void Pad_SetEnabled(s32 port, s32 slot, u8 on);
+s32 Pad_RequestPressure(s32 port, s32 slot);
 void Pad_SetActBuffer(s32 port, s32 slot, u8 *src);
+void Pad_SetEnabled(s32 port, s32 slot, u8 on);
+void Pad_SetRepeat(s32 port, s32 slot, u16 mask, u16 delay, u16 interval);
 void Pad_SetRumble(s32 port, s32 slot, u32 level_in);
 void Pad_SetRumbleSmall(s32 port, s32 slot, u16 level);
+void Pad_StepRepeat(PadPort *pad);
+void Pad_UpdateAll(void);
 #endif

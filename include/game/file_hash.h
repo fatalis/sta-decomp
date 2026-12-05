@@ -30,5 +30,4 @@
 #define FILE_SAVELOAD_MNU 0x0178F67D /* "saveload.mnu" */
 #define FILE_OPTION_MNU 0x9D2D9756 /* "option.mnu" */
 #define FILE_SHOP_MNU 0x90BD8B46 /* "shop.mnu" */
-
 #endif

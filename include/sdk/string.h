@@ -23,9 +23,9 @@ char *strcpy(char *dst, const char *src);
 size_t strlen(const char *s);
 #endif
 
+void bzero(void *b, size_t length);
+char *index(const char *s, int c);
 char *strchr(const char *s, int c);
 int strncmp(const char *s1, const char *s2, size_t n);
 char *strncpy(char *dst, const char *src, size_t n);
-void bzero(void *b, size_t length);
-char *index(const char *s, int c);
 #endif

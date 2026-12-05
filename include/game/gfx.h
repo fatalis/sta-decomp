@@ -2,9 +2,10 @@
 #define GAME_GFX_H
 
 #include "common.h"
+#include "game/gfx_types.h"
 #include "game/libvu0.h"
-#include "sdk/libgraph.h"
 #include "game/mdl.h"
+#include "sdk/libgraph.h"
 
 /* A record of a mesh's KAGG chain (MdlOverlay.kagg): the quadword count of the packet that
  * follows it, ScreenFx_DrawSprite's loop count + 1 (0 ends the chain), the byte offset of the
@@ -196,8 +197,6 @@ typedef struct {
     Mtx prev_view; /* the camera matrix of the frame before (ScreenFx_ProjectPoint) */
 } ScreenFx;
 
-extern ScreenFx screen_effects;
-
 /* The GS DIMX register, the dither matrix: sixteen 3-bit entries four bits apart, two a byte. */
 typedef union {
     u64 d;
@@ -208,8 +207,6 @@ typedef union {
         u8 : 1;
     } b[8];
 } GsDimx;
-
-extern GsDimx screen_dimx; /* ScreenFx_Init sets it, the screen effects send it */
 
 /* A DMA chain tag: its id and quadword count, its address and the quadword's upper half. In the
  * second quadword of a layer entry (GsPacket.cur) the upper half holds the layer chain's last tag
@@ -253,18 +250,6 @@ typedef struct {
     Qword *start; /* the frame's first free quadword, after the layer table */
 } GsPacket;
 
-extern GsPacket gs_pkt;
-/* The display's double buffer (Gfx_FlipBuffers swaps it each frame), and a copy of it set up for
-   drawing context 2. */
-extern sceGsDBuff gs_dbuff;
-extern sceGsDBuff gs_dbuff_ctxt2;
-extern Mtx frame_view_flip;
-extern Mtx frame_view; /* the view matrix */
-extern Mtx frame_view_clip;
-extern Mtx vu1_proj_view_screen;
-extern Mtx vu1_clip_screen;
-extern Mtx vu1_world_clip;
-
 /* The frame's matrices, in the order the VU1 uploads read them: GsPkt_UploadMatrices sends the
    four from vu1_world_screen or the four from world_screen with one tag. */
 typedef struct {
@@ -275,11 +260,6 @@ typedef struct {
     Mtx view_screen;
 } FrameMatrices;
 
-extern FrameMatrices frame_mtx;
-extern Mtx view_mtx;
-extern const s8 tex_prefix_txfn[];
-extern const s8 tex_magic_ttix[];
-
 /* A capsule drawn as wire rings (game_settings.debug_lines: colliders, weapon segments). */
 typedef struct {
     Vec pos; /* one end; w: the radius */
@@ -288,177 +268,188 @@ typedef struct {
     u32 col; /* RGBA */
 } DrawCapsule;
 
-void Draw_Rect(s32 left, s32 top, s32 right, s32 bottom, s32 col);
-void Draw_DebugCapsule(DrawCapsule *cap);
-void Fog_ApplyDefault(void);
-void Light_UpdateDefaultLights(void);
-
-extern Vec default_light_param;
+extern f32 cull_far;
+extern Vec default_light_ambient[];
 extern Vec default_light_bone;
+extern Vec default_light_colors[4];
+extern Vec default_light_dirs[4];
+extern Vec default_light_param;
+extern FrameMatrices frame_mtx;
+extern Mtx frame_view; /* the view matrix */
+extern Mtx frame_view_clip;
+extern Mtx frame_view_flip;
+extern u8 glow_fx_count;
+extern GlowPool glow_pool;
+extern Glow glows[256];
+extern s32 gs_alt_view;
+extern s32 gs_clear_color;
+/* The display's double buffer (Gfx_FlipBuffers swaps it each frame), and a copy of it set up for
+   drawing context 2. */
+extern sceGsDBuff gs_dbuff;
+extern sceGsDBuff gs_dbuff_ctxt2;
+extern s32 gs_dbuff_index;
+extern s32 gs_packet_sent;
+extern GsPacket gs_pkt;
+extern f32 guard_y, guard_yw, guard_x, guard_xw, frustum_y, frustum_yw, frustum_x, frustum_xw;
+extern u8 offscreen_active;
+extern u32 offscreen_fbp;
+extern u32 offscreen_h;
+extern u32 offscreen_tbp;
+extern u32 offscreen_w;
+extern u32 offscreen_zbp;
+extern GsDimx screen_dimx; /* ScreenFx_Init sets it, the screen effects send it */
+extern ScreenFx screen_effects;
+extern s32 tex_chunk_tag;
+extern const s8 tex_magic_ttix[];
+extern const s8 tex_prefix_txfn[];
+extern const s8 tex_prefix_txmi[];
+extern s32 tex_upload_flag;
+extern Mtx view_mtx;
+extern s32 vu1_billboard_addr;
+extern u8 vu1_billboard_entry[];
+extern Mtx vu1_clip_screen;
+extern u8 vu1_entry_2710[];
+extern u32 vu1_entry_2710_addr;
+extern u8 vu1_entry_3C70[];
+extern u32 vu1_entry_3C70_addr;
+extern u32 vu1_mesh_clip_addr;
+extern u8 vu1_mesh_clip_entry[];
+extern u32 vu1_mesh_light_tex_addr;
+/* Entry points of the VU1 microprogram Gfx_UploadVu1Program loads: byte addresses in VU1
+ * micro memory, defined by the linker (MSCAL takes them >> 3). */
+extern u8 vu1_mesh_light_tex_entry[];
+extern s32 vu1_mesh_noclip_addr;
+extern u8 vu1_mesh_noclip_entry[];
+extern u32 vu1_mesh_setup_addr;
+extern s32 vu1_prim_addr;
+extern u8 vu1_prim_entry[];
+extern u32 vu1_program[0xf40];
+extern Mtx vu1_proj_view_screen;
+extern u8 vu1_screen_model_entry[];
+extern f32 vu1_wave0_phase, vu1_wave1_phase;
+extern f32 vu1_wave0_pi, vu1_wave0_freq, vu1_wave0_amp, vu1_wave1_pi, vu1_wave1_freq, vu1_wave1_amp;
+extern Mtx vu1_world_clip;
 
-void Gfx_FlipBuffers(void);
+void Color_Double(f32 unused, u8 *c);
+void Color_Pulse(f32 t, u8 *c);
+void Color_PulseB(f32 t, u8 *c);
+void Display_BuildProjection(Mtx *matrix, f32 screen_scale, f32 near_plane, f32 far_plane);
+void Draw_DebugCapsule(DrawCapsule *cap);
+void Draw_Rect(s32 left, s32 top, s32 right, s32 bottom, s32 col);
+void Draw_Sprite(SpriteRect *rect);
+void Fog_ApplyDefault(void);
+void Fog_RangeToParams(Vec *dst, Vec *range);
+void Fog_SetReg(Vec *params, Vec *color);
 void Gfx_BeginFramePacket(void);
+void Gfx_EndScene(void);
+void Gfx_FlipBuffers(void);
+void Gfx_InitGifTagTables(void);
 void Gfx_Nop(void);
 void Gfx_ResetBlendState(void);
-void Gfx_SetCullFar(f32 far);
 void Gfx_SendPacket(void);
+void Gfx_SetCullFar(f32 far);
+s32 Gfx_SphereInFrustum(Vec *sphere);
+void Gfx_UploadVu1Program(sptr buf_in, sptr size_in);
 void GlowFx_Init(void);
+s32 GlowFx_SetParams(s32 slot, Vec *pos, Vec *color, f32 radius, f32 height);
 s32 GlowFx_Start(void);
 s32 GlowFx_Stop(f32 fade, s32 slot);
 s32 GlowFx_StopAll(void);
 void GlowFx_Update(f32 dt);
-s32 Glow_UploadList(s32 count, s32 *ids);
-void Glow_Release(s32 id);
-void Glow_GetParams(s32 id, Vec *pos, Vec *color, f32 *radius, f32 *height);
-void Glow_SetParams(s32 id, Vec *pos, Vec *color, f32 radius, f32 height);
-s32 GlowFx_SetParams(s32 slot, Vec *pos, Vec *color, f32 radius, f32 height);
+s32 Glow_Add(s32 kind, Vec *pos, Vec *color, f32 radius, f32 height);
 s32 Glow_FindNear(s64 kinds, s32 max, s32 *ids, Vec *pos, s32 unused);
+Glow *Glow_Get(int i);
+void Glow_GetParams(s32 id, Vec *pos, Vec *color, f32 *radius, f32 *height);
+void Glow_Init(void);
 void Glow_OffsetAll(Vec *offset);
+void Glow_Release(s32 id);
 void Glow_Reset(void);
-void GsPkt_BeginADDirect(void);
+void Glow_SetParams(s32 id, Vec *pos, Vec *color, f32 radius, f32 height);
+s32 Glow_UploadList(s32 count, s32 *ids);
+void GsPkt_AddRegData(u32 reg, u64 data);
+void *GsPkt_Alloc(s32 qwc);
+void *GsPkt_AllocDirect(s32 qwc);
 void GsPkt_BeginAD(void);
+void GsPkt_BeginADDirect(void);
 void GsPkt_BeginFrame(void);
 void GsPkt_CloseChain(void);
 void GsPkt_Commit(void);
 void GsPkt_DrawClearRect(void);
-void GsPkt_EndADDirect(void);
+void GsPkt_DrawFadeRect(s32 color);
 void GsPkt_EndAD(void);
-void GsPkt_PushLayer(s32 slot);
+void GsPkt_EndADDirect(void);
 void GsPkt_EndLayer(void);
 void GsPkt_Flush(void);
 s32 GsPkt_GetLayerCount(void);
 s32 GsPkt_GetUsedQw(void);
 void GsPkt_Nop(void);
+void GsPkt_PushLayer(s32 slot);
+void GsPkt_PushTag(DmaTag *pkt);
+void GsPkt_ResetFrame(void);
 void GsPkt_ResetLayer(void);
+void GsPkt_SetLayer(s32 layer, s32 slot);
 void GsPkt_SetLayerB(s32 layer, s32 slot);
 void GsPkt_SetLayerRange(s32 layer, s32 slot);
 void GsPkt_SetLayerTop(s32 layer);
-void GsPkt_SetLayer(s32 layer, s32 slot);
+void GsPkt_SetReg(s32 reg_in, u64 data);
+void GsPkt_UploadMatrices(void *src_in);
 void LightGroup_Clear(s32 group);
+Light *LightGroup_Get(s32 id);
 s32 Light_Add(s32 group, Vec *pos, Vec *color, Vec *range, f32 reach, f32 facing, f32 intensity,
         f32 exponent);
+void Light_BuildModelLights(MdlLights *out, Vec *dir0, Vec *dir1, Vec *dir2, Vec *dir3, Vec *col0,
+        Vec *col1, Vec *col2, Vec *col3, Vec *ambient, Vec *extra);
 void Light_Init(void);
+void Light_OffsetAll(Vec *offset);
 void Light_SetAmbient(Vec *range, Vec *color, f32 intensity);
+void Light_UpdateDefaultLights(void);
 void Light_UpdateFog(void *view, s32 mask);
 void PointLightGroup_Clear(s32 group);
+s32 PointLight_Add(s32 group, Vec *pos, f32 reach, f32 facing, f32 intensity, f32 exponent,
+        u8 alpha, u8 r, u8 g, u8 b, u16 radius, u8 angle_step);
 void PointLight_Init(void);
+void PointLight_OffsetAll(Vec *offset);
 void PointLight_Update(void *view);
 void ScreenFx_BeginOffscreen(s32 fbp, s32 width, s32 height);
 void ScreenFx_DrawAll(void);
+void ScreenFx_DrawCopy(s32 w, s32 h);
+void ScreenFx_DrawDistort(void);
 void ScreenFx_DrawFade(u8 level);
+void ScreenFx_DrawFlash(void);
+void ScreenFx_DrawLetterbox(void);
+void ScreenFx_DrawModelOverlay(MdlOverlay *ov);
+void ScreenFx_DrawSprite(MdlKagg *rec, u32 width, u32 height, MdlOverlay *overlay);
+ScreenFxEcho *ScreenFx_EnableMotionBlur(int on);
+ScreenFxEcho *ScreenFx_EnableMotionBlur2(int on);
+ScreenFxBlur *ScreenFx_EnableRadialBlur(int on);
+ScreenFxBlur *ScreenFx_EnableRadialBlur2(int on);
+void ScreenFx_EnableShift(s32 on);
+f32 *ScreenFx_EnableWaterWarp(s32 on);
+void ScreenFx_EndOffscreen(Vec *color);
+void ScreenFx_Init(void);
+void ScreenFx_InitRadialBlur(ScreenFxBlur *blur);
+void ScreenFx_SetEnabled(s32 on);
+void ScreenFx_SetFadeColor(Vec *color);
+void ScreenFx_SetFilterTarget(Vec *color, f32 duration);
+void ScreenFx_SetRadialBlur(u8 alpha, u8 r, u8 g, u8 b, u16 radius, u8 angle_step);
 void ScreenFx_TargetFrame(void);
 void ScreenFx_TargetOffscreen(void);
-void ScreenFx_InitRadialBlur(ScreenFxBlur *blur);
-void ScreenFx_Init(void);
-void ScreenFx_EnableShift(s32 on);
-void ScreenFx_SetEnabled(s32 on);
 void ScreenFx_Update(f32 dt);
 void TexAnim_DrawAll(void);
 void TexAnim_FreeAll(void);
-void Gfx_InitGifTagTables(void);
 void TexAnim_Init(void);
 void TexAnim_SetScroll(s32 id, s32 layer, f32 scroll_u, f32 scroll_v);
 void TexAnim_Tick(f32 dt);
 void Tex_BeginFrame(void);
 void Tex_FlushAll(void);
-void Vram_Reset(void);
-void Color_Double(f32 unused, u8 *c);
-void Color_Pulse(f32 t, u8 *c);
-void Color_PulseB(f32 t, u8 *c);
-void Fog_SetReg(Vec *params, Vec *color);
-s32 Glow_Add(s32 kind, Vec *pos, Vec *color, f32 radius, f32 height);
-void Fog_RangeToParams(Vec *dst, Vec *range);
-void Light_OffsetAll(Vec *offset);
-s32 PointLight_Add(s32 group, Vec *pos, f32 reach, f32 facing, f32 intensity, f32 exponent,
-        u8 alpha, u8 r, u8 g, u8 b, u16 radius, u8 angle_step);
-void PointLight_OffsetAll(Vec *offset);
-void ScreenFx_DrawCopy(s32 w, s32 h);
-void ScreenFx_DrawSprite(MdlKagg *rec, u32 width, u32 height, MdlOverlay *overlay);
-void ScreenFx_EndOffscreen(Vec *color);
-f32 *ScreenFx_EnableWaterWarp(s32 on);
-void ScreenFx_SetFadeColor(Vec *color);
-void ScreenFx_SetFilterTarget(Vec *color, f32 duration);
-void ScreenFx_SetRadialBlur(u8 alpha, u8 r, u8 g, u8 b, u16 radius, u8 angle_step);
-void WaterWarp_ResetGrid(s32 grid_in);
-
-extern Vec default_light_ambient[];
-extern Vec default_light_dirs[4];
-extern Vec default_light_colors[4];
-
-void ScreenFx_DrawModelOverlay(MdlOverlay *ov);
-void GsPkt_DrawFadeRect(s32 color);
-s32 Gfx_SphereInFrustum(Vec *sphere);
-void GsPkt_PushTag(DmaTag *pkt);
-void GsPkt_AddRegData(u32 reg, u64 data);
-void *GsPkt_AllocDirect(s32 qwc);
-void GsPkt_SetReg(s32 reg_in, u64 data);
-void *GsPkt_Alloc(s32 qwc);
-void GsPkt_UploadMatrices(void *src_in);
-void Gfx_UploadVu1Program(sptr buf_in, sptr size_in);
-
-extern u32 vu1_program[0xf40];
-
-void Draw_Sprite(SpriteRect *rect);
-f32 *WaterWarp_GetColor(void);
-void WaterWarp_Update(f32 dt);
-ScreenFxBlur *ScreenFx_EnableRadialBlur2(int on);
-ScreenFxBlur *ScreenFx_EnableRadialBlur(int on);
-ScreenFxEcho *ScreenFx_EnableMotionBlur2(int on);
-ScreenFxEcho *ScreenFx_EnableMotionBlur(int on);
-Light *LightGroup_Get(s32 id);
-void Glow_Init(void);
-void Gfx_EndScene(void);
-void Vram_Init(s32 base, s32 size);
-void Display_BuildProjection(Mtx *matrix, f32 screen_scale, f32 near_plane, f32 far_plane);
 void Vram_Clear(s32 y, s32 end);
-
-extern s32 vu1_prim_addr;
-
-void Light_BuildModelLights(MdlLights *out, Vec *dir0, Vec *dir1, Vec *dir2, Vec *dir3, Vec *col0,
-        Vec *col1, Vec *col2, Vec *col3, Vec *ambient, Vec *extra);
-void GsPkt_ResetFrame(void);
-void ScreenFx_DrawFlash(void);
-void ScreenFx_DrawLetterbox(void);
-void ScreenFx_DrawDistort(void);
-
-extern s32 gs_clear_color;
-extern s32 vu1_mesh_noclip_addr;
-extern u32 vu1_mesh_clip_addr;
-extern u32 offscreen_zbp;
-extern u32 offscreen_fbp;
-extern u32 offscreen_tbp;
-extern u8 offscreen_active;
-extern s32 vu1_billboard_addr;
-extern s32 tex_chunk_tag;
-extern f32 guard_y, guard_yw, guard_x, guard_xw, frustum_y, frustum_yw, frustum_x, frustum_xw;
-extern u32 vu1_entry_3C70_addr;
-extern u32 vu1_entry_2710_addr;
-extern u8 glow_fx_count;
-extern s32 gs_alt_view;
-extern f32 vu1_wave0_phase, vu1_wave1_phase;
-extern s32 gs_packet_sent;
-extern f32 cull_far;
-extern f32 vu1_wave0_pi, vu1_wave0_freq, vu1_wave0_amp, vu1_wave1_pi, vu1_wave1_freq, vu1_wave1_amp;
-/* Entry points of the VU1 microprogram Gfx_UploadVu1Program loads: byte addresses in VU1
- * micro memory, defined by the linker (MSCAL takes them >> 3). */
-extern u8 vu1_mesh_light_tex_entry[];
-extern u8 vu1_mesh_clip_entry[];
-extern u8 vu1_mesh_noclip_entry[];
-extern u8 vu1_entry_2710[];
-extern u8 vu1_billboard_entry[];
-extern u8 vu1_prim_entry[];
-extern u8 vu1_entry_3C70[];
-extern u8 vu1_screen_model_entry[];
-extern u32 vu1_mesh_setup_addr;
-extern u32 vu1_mesh_light_tex_addr;
-extern u32 offscreen_w;
-extern u32 offscreen_h;
-extern s32 gs_dbuff_index;
+void Vram_Init(s32 base, s32 size);
+void Vram_Reset(void);
+f32 *WaterWarp_GetColor(void);
+void WaterWarp_ResetGrid(s32 grid_in);
+void WaterWarp_Update(f32 dt);
 
 static inline s32 ScreenFx_DrawBufAddr(void) {
     return gs_dbuff_index ? 0 : 0x1180;
 }
-
-extern s32 tex_upload_flag;
-extern const s8 tex_prefix_txmi[];
 #endif

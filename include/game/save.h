@@ -2,10 +2,17 @@
 #define GAME_SAVE_H
 
 #include "common.h"
-#include "sdk/libmc.h"
-#include "sdk/libcdvd.h"
-#include "game/ui_types.h"
 #include "game/item_id.h"
+#include "game/ui_types.h"
+#include "sdk/libcdvd.h"
+#include "sdk/libmc.h"
+
+/* PlayerData.equip, by slot (help.txm's slot names, MSG_SLOT_NAMES + slot). */
+/* An area id (player_area_id, PlayerSummary.location). Area id / 10 is its region, 1 to 15: the
+   dbmap.txm entry that names it (DbMap_GetLocationName) and the se/mNNNs.mse sound bank. */
+#define AREA_START \
+    10 /* where a new game starts: the first area of region 1, the forest-floor shrine */
+#define LOCATION_NONE 0xFF /* the location of a save built from nothing (Save_BuildGame) */
 
 /* What SaveSys_GetFileStates reports for each file on the card (0 none, 1 present,
    2 damaged): four files ahead of the eight save slots (sys[3] is checked with them). */
@@ -36,13 +43,6 @@ typedef struct PlayerSummary {
     u8 new_game_plus;
     u8 location; /* the area id: the slot shows DbMap_GetLocationName(location / 10) */
 } PlayerSummary;
-
-/* PlayerData.equip, by slot (help.txm's slot names, MSG_SLOT_NAMES + slot). */
-/* An area id (player_area_id, PlayerSummary.location). Area id / 10 is its region, 1 to 15: the
-   dbmap.txm entry that names it (DbMap_GetLocationName) and the se/mNNNs.mse sound bank. */
-#define AREA_START \
-    10 /* where a new game starts: the first area of region 1, the forest-floor shrine */
-#define LOCATION_NONE 0xFF /* the location of a save built from nothing (Save_BuildGame) */
 
 typedef enum EquipSlot {
     EQUIP_WEAPON_R = 0,
@@ -104,20 +104,6 @@ typedef struct SaveChunk {
     u32 unk_18;
     u32 unk_1C; /* the data starts this far (rounded up to 16) after the header */
 } SaveChunk;
-
-static inline void SaveChunk_Init(
-        SaveChunk *chunk, const s8 *tag, u32 size, u32 copy_size, u32 data_size) {
-    chunk->tag = CHUNK_TAG(tag);
-    chunk->size = size;
-    chunk->unk_8 = 0x43;
-    chunk->unk_8_8 = 0;
-    chunk->unk_C = 1;
-    chunk->unk_E = 0;
-    chunk->copy_size = copy_size;
-    chunk->data_size = data_size;
-    chunk->unk_18 = 0;
-    chunk->unk_1C = 0;
-}
 
 /* The merchant's record of one item id. */
 typedef struct StockEntry {
@@ -203,21 +189,6 @@ typedef struct {
     u8 pad_3C8[0x38];
 } SaveCard;
 
-extern SaveCard save_cards[2];
-extern SaveData save_image;
-extern SaveData *save_data;
-
-static inline StockEntry *Inventory_GetSlotInline(s16 item_id) {
-    if (0 > item_id || item_id >= ITEM_MAX) {
-        return NULL;
-    }
-
-    return &save_data->stock[item_id];
-}
-
-extern SaveMapData *save_map;
-extern BestiaryEntry *save_bestiary;
-
 /* The option image (0xF0 bytes, Save_BuildOptions; the memory card holds one): a chain of
  * chunks like SaveData's. */
 typedef struct SaveOptions {
@@ -228,95 +199,119 @@ typedef struct SaveOptions {
     SaveChunk end_chunk; /* "END_" */
 } SaveOptions;
 
-extern SaveOptions option_image;
 extern SaveOptions card_options[2];
-extern SaveOptions *option_data;
 extern GameOptions *game_options;
-extern const s8 save_tag_end[];
-
-s32 Bestiary_WasFought(s16 creature_id);
-s32 Bestiary_WasKilled(s16 creature_id);
-void Bestiary_MarkFought(s16 creature_id);
-void Bestiary_MarkKilled(s16 creature_id);
-void Inventory_AddItem(s16 item_id, u8 count);
-s32 MapState_CountItem(s16 item_id);
-u16 MapState_GetKills(s32 map_id);
-u16 MapState_GetBestKills(s32 map_id);
-void MapState_IncCounter(s32 map_id, s16 spawn_id);
-void MapState_AddKill(s32 map_id);
-s32 MapState_IsVisited(s32 map_id);
-void MapState_ClearItems(s32 map_id);
-void MapState_SetBit(s32 map_id, s16 bit);
-void MapState_SetObjectPos(s32 map_id, s32 item_idx, s16 item_id, Vec *pos, Vec *rot);
-void MapState_SetVisited(s32 map_id);
-s32 MapState_TestBit(s32 map_id, s16 bit);
-s32 SaveSys_GetCardKind(s32 port);
-s32 SaveSys_GetCurFreeClusters(void);
-s32 SaveSys_GetPort(void);
-s32 SaveSys_GetFreeClusters(int port);
-s32 SaveSys_GetCurCardKind(void);
-s32 SaveSys_SetPort(s32 port);
-void SaveSys_StepLoad(s32 result);
-void SaveSys_StepSave(s32 result);
-s32 SaveSys_Update(void);
-void Save_ApplyLoaded(void);
-s32 Save_GetNewGamePlus(void);
-u8 Save_GetLocation(void);
-void Save_BuildGame(SaveData *save);
-void Save_InitNewGamePlus(void);
-s32 MapState_GetWord(s32 map_id, s16 word);
-void Save_InitOptions(void);
-void Save_StoreGame(void);
-void Save_WriteOptions(void);
-u32 MapState_GetCounter(s32 map_id, s16 spawn_id);
-s32 MapState_GetField(u32 map_id, u16 field);
-void MapState_SetField(s32 map_id, u16 field, u8 value);
-int SaveSys_GetRequest(s32 *out_status);
-s32 SaveSys_GetFileStates(CardFiles *files);
-s32 SaveSys_Init(s32 port, s32 slot, sceMcIconSys *icon_sys, s8 *icon_file, s32 icon_size);
-s32 SaveSys_StartFormat(s32 unused0);
-s32 SaveSys_StartWriteFile(s32 file_no, void *buf, s32 size);
-s32 SaveSys_StartScan(sceMcTblGetDir **out_dir, s32 *out_count);
-s32 SaveSys_StartReadFile(s32 file_no, void *buf, s32 size);
-void SaveSys_StepFormat(s32 result);
-void SaveSys_StepPollCards(s32 result);
-void SaveSys_StepScan(s32 result);
-void SaveSys_StepUnformat(s32 result);
-void Save_BuildOptions(SaveOptions *opts);
-SaveData *Save_GetData(void);
-void Save_ParseGameImage(SaveChunk *chunk);
-void Save_ParseOptions(SaveChunk *chunk);
-void Save_StartNewGame(s32 unused0);
-
-extern const s8 save_tag_options[];
-extern const s8 save_tag_system[];
-
-s16 MapState_GetObjectPos(s32 map_id, u32 item_idx, Vec *pos, Vec *rot);
-s32 Save_TestItemBit(s16 item_id);
-void Save_SetItemBit(s32 item_id_in);
-void MapState_SetWord(s32 map_id, s16 word, u32 value);
-s32 Inventory_GetDeposit(s16 item_id);
-s32 Inventory_GetStock(s16 item_id);
-
+extern s32 load_files_found;
+extern SaveOptions *option_data;
+extern SaveOptions option_image;
+extern BestiaryEntry *save_bestiary;
+extern SaveCard save_cards[2];
+extern SaveData *save_data;
 extern u8 save_dir_probe[896];
+extern s32 save_file_no;
+extern s32 save_files_found;
+extern s8 *save_icon_file;
+extern s32 save_icon_size;
 extern u8 save_icon_sys[976];
-extern const s8 save_tag_player[];
-extern const s8 save_tag_map[];
+extern SaveData save_image;
+extern void *save_io_buf;
+extern s32 save_io_size;
+extern SaveMapData *save_map;
+extern s32 save_mc_slot;
+extern s32 save_poll_port;
+extern s32 save_port;
+extern s32 save_request;
+extern s32 save_retries;
+extern s32 save_step;
+extern s32 save_sys_ready;
+extern const s8 save_tag_end[];
 extern const s8 save_tag_enemy[];
 extern const s8 save_tag_item[];
+extern const s8 save_tag_map[];
+extern const s8 save_tag_options[];
+extern const s8 save_tag_player[];
 extern const s8 save_tag_stock[];
-extern s32 save_sys_ready;
-extern s32 save_io_size;
-extern void *save_io_buf;
-extern s32 save_retries;
-extern s32 load_files_found;
-extern s32 save_files_found;
-extern s32 save_icon_size;
-extern s8 *save_icon_file;
-extern s32 save_file_no;
-extern s32 save_step;
-extern s32 save_mc_slot;
-extern s32 save_port;
-extern s32 save_poll_port;
-extern s32 save_request;
+extern const s8 save_tag_system[];
+
+void Bestiary_MarkFought(s16 creature_id);
+void Bestiary_MarkKilled(s16 creature_id);
+s32 Bestiary_WasFought(s16 creature_id);
+s32 Bestiary_WasKilled(s16 creature_id);
+void Inventory_AddItem(s16 item_id, u8 count);
+s32 Inventory_GetDeposit(s16 item_id);
+s32 Inventory_GetStock(s16 item_id);
+void MapState_AddKill(s32 map_id);
+void MapState_ClearItems(s32 map_id);
+s32 MapState_CountItem(s16 item_id);
+u16 MapState_GetBestKills(s32 map_id);
+u32 MapState_GetCounter(s32 map_id, s16 spawn_id);
+s32 MapState_GetField(u32 map_id, u16 field);
+u16 MapState_GetKills(s32 map_id);
+s16 MapState_GetObjectPos(s32 map_id, u32 item_idx, Vec *pos, Vec *rot);
+s32 MapState_GetWord(s32 map_id, s16 word);
+void MapState_IncCounter(s32 map_id, s16 spawn_id);
+s32 MapState_IsVisited(s32 map_id);
+void MapState_SetBit(s32 map_id, s16 bit);
+void MapState_SetField(s32 map_id, u16 field, u8 value);
+void MapState_SetObjectPos(s32 map_id, s32 item_idx, s16 item_id, Vec *pos, Vec *rot);
+void MapState_SetVisited(s32 map_id);
+void MapState_SetWord(s32 map_id, s16 word, u32 value);
+s32 MapState_TestBit(s32 map_id, s16 bit);
+s32 SaveSys_GetCardKind(s32 port);
+s32 SaveSys_GetCurCardKind(void);
+s32 SaveSys_GetCurFreeClusters(void);
+s32 SaveSys_GetFileStates(CardFiles *files);
+s32 SaveSys_GetFreeClusters(int port);
+s32 SaveSys_GetPort(void);
+int SaveSys_GetRequest(s32 *out_status);
+s32 SaveSys_Init(s32 port, s32 slot, sceMcIconSys *icon_sys, s8 *icon_file, s32 icon_size);
+s32 SaveSys_SetPort(s32 port);
+s32 SaveSys_StartFormat(s32 unused0);
+s32 SaveSys_StartReadFile(s32 file_no, void *buf, s32 size);
+s32 SaveSys_StartScan(sceMcTblGetDir **out_dir, s32 *out_count);
+s32 SaveSys_StartWriteFile(s32 file_no, void *buf, s32 size);
+void SaveSys_StepFormat(s32 result);
+void SaveSys_StepLoad(s32 result);
+void SaveSys_StepPollCards(s32 result);
+void SaveSys_StepSave(s32 result);
+void SaveSys_StepScan(s32 result);
+void SaveSys_StepUnformat(s32 result);
+s32 SaveSys_Update(void);
+void Save_ApplyLoaded(void);
+void Save_BuildGame(SaveData *save);
+void Save_BuildOptions(SaveOptions *opts);
+SaveData *Save_GetData(void);
+u8 Save_GetLocation(void);
+s32 Save_GetNewGamePlus(void);
+void Save_InitNewGamePlus(void);
+void Save_InitOptions(void);
+void Save_ParseGameImage(SaveChunk *chunk);
+void Save_ParseOptions(SaveChunk *chunk);
+void Save_SetItemBit(s32 item_id_in);
+void Save_StartNewGame(s32 unused0);
+void Save_StoreGame(void);
+s32 Save_TestItemBit(s16 item_id);
+void Save_WriteOptions(void);
+
+static inline void SaveChunk_Init(
+        SaveChunk *chunk, const s8 *tag, u32 size, u32 copy_size, u32 data_size) {
+    chunk->tag = CHUNK_TAG(tag);
+    chunk->size = size;
+    chunk->unk_8 = 0x43;
+    chunk->unk_8_8 = 0;
+    chunk->unk_C = 1;
+    chunk->unk_E = 0;
+    chunk->copy_size = copy_size;
+    chunk->data_size = data_size;
+    chunk->unk_18 = 0;
+    chunk->unk_1C = 0;
+}
+
+static inline StockEntry *Inventory_GetSlotInline(s16 item_id) {
+    if (0 > item_id || item_id >= ITEM_MAX) {
+        return NULL;
+    }
+
+    return &save_data->stock[item_id];
+}
 #endif

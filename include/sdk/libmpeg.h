@@ -31,28 +31,28 @@ typedef struct {
 
 typedef int (*sceMpegCallback)(sceMpeg *mp, void *cbdata, void *anyData);
 
-void sceMpegInit(void);
+void sceMpegAddBs(sceMpeg *mp, int data, int size);
+sceMpegCallback sceMpegAddCallback(sceMpeg *mp, int type, sceMpegCallback callback, void *anyData);
+int sceMpegAddStrCallback(sceMpeg *mp, int type, int ch, sceMpegCallback callback, void *anyData);
+int sceMpegClearRefBuff(sceMpeg *mp);
 int sceMpegCreate(sceMpeg *mp, void *work_area, int work_area_size);
 int sceMpegDelete(sceMpeg *mp);
-void sceMpegAddBs(sceMpeg *mp, int data, int size);
+int sceMpegDemuxPss(sceMpeg *mp, void *pss, int pss_size);
+int sceMpegDemuxPssRing(sceMpeg *mp, void *pss, int pss_size, void *ring, int ring_size);
+int *sceMpegDispCenterOffX(sceMpeg *mp);
+int *sceMpegDispCenterOffY(sceMpeg *mp);
+int sceMpegDispHeight(sceMpeg *mp);
+int sceMpegDispWidth(sceMpeg *mp);
+void sceMpegGetDecodeMode(sceMpeg *mp, int *ni, int *np, int *nb);
 int sceMpegGetPicture(sceMpeg *mp, void *rgb32, int mbcount);
 int sceMpegGetPictureRAW8(sceMpeg *mp, void *raw8, int mbcount, int a3);
 int sceMpegGetPictureRAW8xy(sceMpeg *mp, void *raw8, int mbw, int mbh);
-void sceMpegSetDecodeMode(sceMpeg *mp, int ni, int np, int nb);
-void sceMpegGetDecodeMode(sceMpeg *mp, int *ni, int *np, int *nb);
+void sceMpegInit(void);
 int sceMpegIsEnd(sceMpeg *mp);
 int sceMpegIsRefBuffEmpty(sceMpeg *mp);
 void sceMpegReset(sceMpeg *mp);
-int sceMpegClearRefBuff(sceMpeg *mp);
-sceMpegCallback sceMpegAddCallback(sceMpeg *mp, int type, sceMpegCallback callback, void *anyData);
-int sceMpegAddStrCallback(sceMpeg *mp, int type, int ch, sceMpegCallback callback, void *anyData);
-void sceMpegSetDefaultPtsGap(sceMpeg *mp, long long gap);
 void sceMpegResetDefaultPtsGap(sceMpeg *mp);
+void sceMpegSetDecodeMode(sceMpeg *mp, int ni, int np, int nb);
+void sceMpegSetDefaultPtsGap(sceMpeg *mp, long long gap);
 void sceMpegSetImageBuff(sceMpeg *mp, int buff);
-int sceMpegDispWidth(sceMpeg *mp);
-int sceMpegDispHeight(sceMpeg *mp);
-int *sceMpegDispCenterOffX(sceMpeg *mp);
-int *sceMpegDispCenterOffY(sceMpeg *mp);
-int sceMpegDemuxPss(sceMpeg *mp, void *pss, int pss_size);
-int sceMpegDemuxPssRing(sceMpeg *mp, void *pss, int pss_size, void *ring, int ring_size);
 #endif

@@ -1,15 +1,14 @@
 #ifndef GAME_PLAYER_H
 #define GAME_PLAYER_H
 
-#include "common.h"
-
 #include "actor.h"
-#include "game/save.h"
+#include "common.h"
 #include "game/fx.h"
-
-typedef struct Obj3D Obj3D;
+#include "game/save.h"
 
 #define STAT_MAX 999 /* player stat, damage and weight cap */
+
+typedef struct Obj3D Obj3D;
 
 /* Frames between the status-effect sounds, by level (Player_UpdateStatusSounds). */
 typedef union {
@@ -37,60 +36,182 @@ typedef union {
     } s;
 } AttackHit;
 
+/* The equipment menu's state (Equip_Draw, Equip_Update). */
+typedef struct EquipMenuState {
+    s32 cursor; /* the selected equipment slot */
+    s32 slot_change;
+    s32 next_slot;
+    f32 input_delay;
+    union {
+        u32 flags; /* cleared together when the menu opens */
+        struct {
+            u8 unk_10_0 : 1;
+            u8 accept_input : 1; /* Equip_Update runs while it is set */
+            u8 show_stats : 1; /* the stat ring instead of the stat bars */
+            u8 list_open : 1; /* the item list is shown */
+        };
+    };
+    u8 pad_14[0xC];
+} EquipMenuState;
+
+extern PlayerData *cur_player_data;
+extern EquipMenuState equip_menu;
+extern f32 equip_menu_fade;
+extern f32 equip_menu_frame_offset;
+extern f32 equip_menu_frame_timer;
+extern s32 equip_menu_item_count;
+extern f32 *equip_menu_item_pos;
+extern s32 *equip_menu_items;
+extern f32 equip_menu_list_fade;
+extern s32 equip_menu_place_mode;
+extern s32 equip_menu_slot;
+extern s32 equip_menu_slot_pos;
+extern f32 equip_menu_slots_fade;
+extern Actor *player_actor;
+extern PlayerData player_data_storage;
+extern Obj3D *player_held_item;
+extern s32 player_held_item_frames;
+extern s32 player_held_item_step;
+extern MdlLights player_lights;
+extern u32 status_durations[2][8];
+extern StatusSeInterval status_se_intervals;
+
+u8 Attack_GetCollFlags(FxHitRule *rule);
+FxHitRule *Attack_GetHitRules(FxParticle *o);
+void Attack_HandleSfxEvent(
+        FxParticle *o, s32 id, FxEvent *e, Mtx *m, Actor *target, CollHit *hit, s32 part);
+void Attack_PlaySe(
+        MdlInst *inst, u8 bone, MdlMotionEvent *ev, MdlMotionParam *params, s32 starting);
+s32 Attack_Ricochet(FxParticle *o, CollHit *hit);
+s32 Attack_SpawnHitEffect(FxParticle *o, Actor *target, s32 part, AttackHit *hit, s32 mode);
+s8 *Attack_SpawnSfx(MdlInst *inst, MdlRes **list, s32 motion, f32 t, u8 bone, MdlMotionEvent *ev,
+        MdlMotionParam *params, s32 starting);
+s32 Attack_TraceProjectile(FxParticle *o, f32 unused1);
+void Attack_TriggerSfxEvent(FxParticle *o, s32 id);
+void Camera_SetLookAt(Vec *target, f32 speed);
 void Camera_StartShake(f32 amp_x, f32 amp_y, f32 decay, f32 frames);
+void Camera_Update(Mtx *view);
+s32 Equip_AddWear(s16 id, s32 wear);
+void Equip_Assign(s16 *slots, s32 slot, s16 id);
+void Equip_CalcStatBars(u16 *bonus, u16 *damage, u16 *bonus_diff, u16 *damage_diff, s32 item_id);
+void Equip_Draw(MenuEvent *ev);
 s32 Equip_GetMainDamageType(s32 item_id);
-void Equip_WearActiveWeapon(void);
-void Equip_WearArmor(s32 damage, u32 solvent, s32 material, s32 part);
-void Equip_WearWeaponOnHit(s32 wear, s32 material);
+InventoryEntry *Equip_GetSlotEntry(s32 slot);
+s32 Equip_GetSlotItem(s32 slot);
 s32 Equip_IsStatusImmune(s32 status);
 void Equip_MarkWornItems(s32 in_stock);
-void Equip_SetSlot(s32 slot, s16 item_id);
-void PlayerData_ClearStatus(s32 status);
-void PlayerData_TickBuffs(void);
-void PlayerData_TickStatus(void);
-void Player_AddHp(s32 amount);
-void Player_Destroy(void);
-f32 Player_ScaleByPitch(f32 value);
-void Player_DrawArms(Actor *actor);
-s32 Player_StepReceiveItem(void);
-s32 Player_StartGiveItem(s32 item_id, s32 count, Vec *pos, Vec *rot);
-s32 Player_StartReceiveItem(s32 item_id, Vec *pos, Vec *rot, s32 unused);
-s32 Player_Exists(void);
-s32 Player_GetOverweightStage(void);
-void Player_ReleaseHeldItem(void);
-void Player_SetupMagicGauge(ActorCtl *ctl, s32 reset);
-void PlayerData_InitNew(void);
-s32 Player_ApplyDamage(s32 damage, s32 flash, s32 vibrate, s32 hurt_se);
-s32 Player_GetAreaSlot(void);
-s32 Player_IsBusy(void);
-void Player_PlayReloadSe(void);
-s32 Player_PlayHitObjectSe(s32 attack_kind, s32 material);
-void Player_PlayFallSe(void);
-void Player_PlayLevelUpSe(s32 variant);
-void Player_PlayBowReleaseSe(void);
-void Player_PlayNullSe(void);
-void Player_PlayGunshotSe(void);
-s32 Player_PlayStatusSe(u32 status);
-void Player_PlayDrawBowSe(void);
-void Player_PlayRaiseGunSe(void);
-s32 Player_PlayMeleeSwingSe(s32 kind);
-void Player_SetupGauges(s32 reset);
-void Player_Respawn(void);
-s32 Player_RollStatusEffect(u32 *inflict);
-void Player_UpdateArmBones(Actor *actor);
-void Player_StorePosition(void);
-void Player_UpdateStatusDamage(void);
-void Player_UpdateEquipEffects(void);
-void Player_UpdateStatusSounds(void);
-s32 Stats_CalcWeight(void);
-void Equip_Draw(MenuEvent *ev);
-InventoryEntry *Equip_GetSlotEntry(s32 slot);
-InventoryEntry *Inventory_GetEntry(s16 item_id);
-StockEntry *Inventory_GetSlot(s16 item_id);
-s32 Equip_GetSlotItem(s32 slot);
 void Equip_Open(MenuEvent *ev);
 void Equip_Reset(MenuEvent *ev);
+void Equip_SetSlot(s32 slot, s16 item_id);
+void Equip_WearActiveWeapon(void);
+void Equip_WearArmor(s32 damage, u32 solvent, s32 material, s32 part);
+void Equip_WearRing(u32 concentration);
+void Equip_WearWeaponOnHit(s32 wear, s32 material);
+InventoryEntry *Inventory_GetEntry(s16 item_id);
+StockEntry *Inventory_GetSlot(s16 item_id);
+void PlayerData_ClearStatus(s32 status);
 PlayerData *PlayerData_Get(void);
+s32 PlayerData_GetCunes(void);
+InventoryEntry *PlayerData_GetEquipEntry(void);
+s32 PlayerData_GetStatusLevel(s32 status);
+void PlayerData_InitNew(void);
+void PlayerData_Load(PlayerData *src);
+void PlayerData_TickBuffs(void);
+void PlayerData_TickStatus(void);
+void Player_AddBaseStats(u16 *add);
+void Player_AddHp(s32 amount);
+void Player_AddStatus(s32 status, u32 level, s32 unused);
+s32 Player_ApplyDamage(s32 damage, s32 flash, s32 vibrate, s32 hurt_se);
+void Player_CalcAttack(Attack *attack, u32 *inflict, s32 attack_kind);
+void Player_CalcStats(u16 *stats, u16 *attack, s32 *weight, s32 *hp_max, s32 *mp_max, s32 slot,
+        s32 item_id, s32 from_stock);
+void Player_CalcStatsFor(u16 *stats, u32 *resist, u16 *attack, u32 *inflict, s16 *equip,
+        InventoryEntry *entries, u32 hands);
+u8 Player_CopyLightPos(Vec *v);
+void Player_CopyPosition(Vec *out);
+void Player_CopyRotation(Vec *v);
+void Player_CopyVec(Vec *v);
+void Player_Destroy(void);
+void Player_DrawArms(Actor *actor);
+s32 Player_Exists(void);
+void Player_FillAttackGauge(ActorCtl *ctl);
+void Player_FillMagicGauge(ActorCtl *ctl);
+s32 Player_GetAreaSlot(void);
+ActorBody *Player_GetBody(void);
+ActorCtl *Player_GetCtl(void);
+s32 Player_GetEquipEffect(s32 effect, u8 *out, s32 hand_only, s32 want_max);
+void Player_GetFootPos(Vec *out);
+void Player_GetForwardVector(Vec *v);
+void Player_GetHandMatrix(Mtx *out, Obj3D *obj, s32 flag, u32 frame);
+void Player_GetHeadPos(Vec *out);
+s16 Player_GetHp(void);
+MdlLights *Player_GetLights(void);
+s32 Player_GetOverweightStage(void);
+Vec *Player_GetPosition(void);
+void Player_GetPrevFootPos(Vec *out);
+void Player_GetPrevHeadPos(Vec *out);
+void Player_GetRightVector(f32 *v);
+Vec *Player_GetRotationPtr(void);
+s32 Player_GetWeaponSegment(CollSegment *out);
+s32 Player_GetWorstStatus(s8 *status, s8 *level);
+void Player_InitActor(Actor *actor, f32 dt);
+void Player_InitAttack(Attack *attack);
+u32 Player_IsActionLocked(void);
+s32 Player_IsAttacking(void);
+s32 Player_IsBusy(void);
+s32 Player_IsCasting(void);
+u8 Player_IsHitTarget(u16 *actor);
+u64 Player_IsRunning(void);
+void Player_LoadStartPos(MapObjArea *area);
+void Player_Nop(s8 *unused0, s32 unused1, s32 unused2, u8 unused3);
+void Player_OnHitEnemy(Actor *target, u32 damage, s32 part, u8 flag);
+void Player_PlayBowReleaseSe(void);
+void Player_PlayDrawBowSe(void);
+void Player_PlayFallSe(void);
+void Player_PlayGunshotSe(void);
+s32 Player_PlayHitEnemySe(s32 attack_kind, s32 material);
+s32 Player_PlayHitObjectSe(s32 attack_kind, s32 material);
+void Player_PlayHurtSe(s32 unused0);
+s32 Player_PlayLandingSe(s32 surface);
+void Player_PlayLevelUpSe(s32 variant);
+s32 Player_PlayMeleeSwingSe(s32 kind);
+void Player_PlayNullSe(void);
+void Player_PlayRaiseGunSe(void);
+void Player_PlayReloadSe(void);
+s32 Player_PlayStatusSe(u32 status);
+void Player_Push(Vec *impulse);
+void Player_RecalcStats(s32 hands);
+void Player_ReleaseHeldItem(void);
+void Player_Respawn(void);
+s32 Player_RollStatusEffect(u32 *inflict);
+f32 Player_ScaleByPitch(f32 value);
+void Player_SetNewGamePlus(s32 value);
+void Player_SetPosAndYaw(Vec *pos);
+void Player_SetStartPos(Vec *pos, Vec *rot);
+void Player_SetupAttackGauge(ActorCtl *ctl, s32 reset);
+void Player_SetupGauges(s32 reset);
+void Player_SetupMagicGauge(ActorCtl *ctl, s32 reset);
+s32 Player_StartGiveItem(s32 item_id, s32 count, Vec *pos, Vec *rot);
+s32 Player_StartReceiveItem(s32 item_id, Vec *pos, Vec *rot, s32 unused);
+s8 Player_StepGiveItem(void);
+s32 Player_StepReceiveItem(void);
+void Player_StorePosition(void);
+s32 Player_TakeMagicHit(Attack *attack);
+s32 Player_TakePhysicalHit(Attack *attack, Actor *by);
+s32 Player_TraceAttack(ActorPart *part, Attack *attack);
+void Player_UpdateArmBones(Actor *actor);
+void Player_UpdateEquipEffects(void);
+void Player_UpdateStatusDamage(void);
+void Player_UpdateStatusSounds(void);
+void Stats_AddWeighted(u16 *damage, u16 *stats);
+void Stats_CalcAttack(AttackDamage *out, u32 *inflict, u16 *stats, s16 *equip,
+        InventoryEntry *entries, s32 hand, s32 attack_kind);
+void Stats_CalcBase(u16 *stats, u32 *resist, s16 *equip, InventoryEntry *entries);
+void Stats_CalcHandsAttack(
+        u16 *attack, u32 *inflict, u16 *stats, s16 *equip, InventoryEntry *entries, u32 hands);
+u16 Stats_CalcMaxHp(u16 *stats);
+u16 Stats_CalcMaxMp(u16 *stats);
+s32 Stats_CalcWeight(void);
 
 static inline u32 Player_StatusLevelInline(s32 status) {
     PlayerData *pd = PlayerData_Get();
@@ -112,128 +233,15 @@ static inline s16 Equip_SlotItemInline(s32 slot) {
     return -1;
 }
 
-s32 PlayerData_GetCunes(void);
-void Player_CopyRotation(Vec *v);
-Vec *Player_GetRotationPtr(void);
-void Player_CopyPosition(Vec *out);
-ActorBody *Player_GetBody(void);
-void Player_GetForwardVector(Vec *v);
-void Player_CopyVec(Vec *v);
-void Player_GetRightVector(f32 *v);
-void Player_SetNewGamePlus(s32 value);
-void Stats_CalcBase(u16 *stats, u32 *resist, s16 *equip, InventoryEntry *entries);
-void Stats_CalcHandsAttack(
-        u16 *attack, u32 *inflict, u16 *stats, s16 *equip, InventoryEntry *entries, u32 hands);
-void Stats_AddWeighted(u16 *damage, u16 *stats);
-s32 Equip_AddWear(s16 id, s32 wear);
-void Player_RecalcStats(s32 hands);
-void Player_CalcStatsFor(u16 *stats, u32 *resist, u16 *attack, u32 *inflict, s16 *equip,
-        InventoryEntry *entries, u32 hands);
-void Player_CalcStats(u16 *stats, u16 *attack, s32 *weight, s32 *hp_max, s32 *mp_max, s32 slot,
-        s32 item_id, s32 from_stock);
-void Equip_CalcStatBars(u16 *bonus, u16 *damage, u16 *bonus_diff, u16 *damage_diff, s32 item_id);
-void Player_GetHandMatrix(Mtx *out, Obj3D *obj, s32 flag, u32 frame);
-u8 Player_IsHitTarget(u16 *actor);
-void Player_Nop(s8 *unused0, s32 unused1, s32 unused2, u8 unused3);
-s32 Player_TraceAttack(ActorPart *part, Attack *attack);
-void Player_InitAttack(Attack *attack);
-void Player_CalcAttack(Attack *attack, u32 *inflict, s32 attack_kind);
-void Stats_CalcAttack(AttackDamage *out, u32 *inflict, u16 *stats, s16 *equip,
-        InventoryEntry *entries, s32 hand, s32 attack_kind);
-s32 Player_GetWeaponSegment(CollSegment *out);
-s32 Player_TakeMagicHit(Attack *attack);
-s32 Player_TakePhysicalHit(Attack *attack, Actor *by);
-void Player_AddStatus(s32 status, u32 level, s32 unused);
-void Camera_SetLookAt(Vec *target, f32 speed);
-void Camera_Update(Mtx *view);
-void Player_Push(Vec *impulse);
-void Player_GetPrevFootPos(Vec *out);
-void Player_GetPrevHeadPos(Vec *out);
-void Player_GetFootPos(Vec *out);
-void Player_GetHeadPos(Vec *out);
-void Player_SetPosAndYaw(Vec *pos);
-void Player_SetStartPos(Vec *pos, Vec *rot);
-void Player_LoadStartPos(MapObjArea *area);
-s16 Player_GetHp(void);
-s32 Player_IsAttacking(void);
-s32 Player_IsCasting(void);
-u32 Player_IsActionLocked(void);
-MdlLights *Player_GetLights(void);
-ActorCtl *Player_GetCtl(void);
-void PlayerData_Load(PlayerData *src);
-u8 Player_CopyLightPos(Vec *v);
-void Player_InitActor(Actor *actor, f32 dt);
-void Player_PlayHurtSe(s32 unused0);
-s32 Player_PlayLandingSe(s32 surface);
-s32 Player_PlayHitEnemySe(s32 attack_kind, s32 material);
-s8 Player_StepGiveItem(void);
-void Player_AddBaseStats(u16 *add);
-void Equip_WearRing(u32 concentration);
-void Equip_Assign(s16 *slots, s32 slot, s16 id);
-s32 Player_GetEquipEffect(s32 effect, u8 *out, s32 hand_only, s32 want_max);
-s32 Player_GetWorstStatus(s8 *status, s8 *level);
-s32 PlayerData_GetStatusLevel(s32 status);
-void Player_FillMagicGauge(ActorCtl *ctl);
-void Player_FillAttackGauge(ActorCtl *ctl);
-u16 Stats_CalcMaxMp(u16 *stats);
-u16 Stats_CalcMaxHp(u16 *stats);
-InventoryEntry *PlayerData_GetEquipEntry(void);
+static inline ActorCtl *Player_GetCtlInline(void) {
+    if (player_actor == 0) {
+        return 0;
+    }
 
-extern PlayerData player_data_storage;
-extern MdlLights player_lights;
-extern PlayerData *cur_player_data;
-extern StatusSeInterval status_se_intervals;
-extern u32 status_durations[2][8];
+    if (player_actor->body == 0) {
+        return 0;
+    }
 
-u64 Player_IsRunning(void);
-void Player_SetupAttackGauge(ActorCtl *ctl, s32 reset);
-s32 Attack_TraceProjectile(FxParticle *o, f32 unused1);
-Vec *Player_GetPosition(void);
-void Attack_TriggerSfxEvent(FxParticle *o, s32 id);
-void Attack_HandleSfxEvent(
-        FxParticle *o, s32 id, FxEvent *e, Mtx *m, Actor *target, CollHit *hit, s32 part);
-s32 Attack_Ricochet(FxParticle *o, CollHit *hit);
-s32 Attack_SpawnHitEffect(FxParticle *o, Actor *target, s32 part, AttackHit *hit, s32 mode);
-FxHitRule *Attack_GetHitRules(FxParticle *o);
-u8 Attack_GetCollFlags(FxHitRule *rule);
-void Player_OnHitEnemy(Actor *target, u32 damage, s32 part, u8 flag);
-void Attack_PlaySe(
-        MdlInst *inst, u8 bone, MdlMotionEvent *ev, MdlMotionParam *params, s32 starting);
-s8 *Attack_SpawnSfx(MdlInst *inst, MdlRes **list, s32 motion, f32 t, u8 bone, MdlMotionEvent *ev,
-        MdlMotionParam *params, s32 starting);
-
-extern s32 equip_menu_place_mode;
-extern s32 equip_menu_slot_pos;
-extern s32 equip_menu_item_count;
-extern f32 equip_menu_frame_offset;
-extern f32 equip_menu_frame_timer;
-extern s32 equip_menu_slot;
-extern s32 *equip_menu_items;
-extern f32 *equip_menu_item_pos;
-extern f32 equip_menu_list_fade;
-extern f32 equip_menu_slots_fade;
-extern f32 equip_menu_fade;
-extern Obj3D *player_held_item;
-extern s32 player_held_item_step;
-extern s32 player_held_item_frames;
-
-/* The equipment menu's state (Equip_Draw, Equip_Update). */
-typedef struct EquipMenuState {
-    s32 cursor; /* the selected equipment slot */
-    s32 slot_change;
-    s32 next_slot;
-    f32 input_delay;
-    union {
-        u32 flags; /* cleared together when the menu opens */
-        struct {
-            u8 unk_10_0 : 1;
-            u8 accept_input : 1; /* Equip_Update runs while it is set */
-            u8 show_stats : 1; /* the stat ring instead of the stat bars */
-            u8 list_open : 1; /* the item list is shown */
-        };
-    };
-    u8 pad_14[0xC];
-} EquipMenuState;
-
-extern EquipMenuState equip_menu;
+    return &player_actor->body->ctl;
+}
 #endif

@@ -120,9 +120,6 @@ typedef struct {
     u16 *wide_buf;
 } GsTextState;
 
-extern sptr gs_text_heap;
-extern GsTextState *gs_text;
-
 /* The attributes the text escapes set (GsText_ParseEscape; the escape character is '#'):
  * #C colour, #c default colour, #B/#b bold, #I/#i italic, #R/#r ruby (small text above the
  * line that does not advance the pen). */
@@ -157,55 +154,6 @@ typedef struct {
     u16 escape_char;
     u8 pad82[0xE];
 } GsTextStyle;
-
-extern GsTextStyle *gs_text_style;
-
-void *GsText_Alloc(s32 size, s32 align);
-void GsText_Init(sptr heap, u8 auto_flush, u16 wide_len);
-void GsText_ResetState(void);
-void GsText_SetFont(GsFont *font);
-void GsText_SetQword(s32 idx, s64 tex0, s64 tex1);
-void GsText_SetPacketBuf(sptr buf, u32 bytes);
-s32 GsText_GetWorkSize(s32 wide_len);
-s32 GsText_GetPacketSize(s32 mode, s32 glyphs);
-void GsText_SetFlag(s32 on);
-void GsText_SetQueue(s32 base, s32 bytes);
-s32 GsText_GetCount(void);
-int GsText_GlyphSize(u16 glyph);
-s32 GsText_Begin(void);
-s32 GsText_End(void);
-void GsText_FlushPacket(void);
-void GsText_Kick(void);
-void GsText_WaitDma(void);
-s32 GsText_DrawString(f32 *pos, u16 *text);
-void GsText_Printf(const char *fmt, ...);
-void GsText_PrintfAt(f32 *pos, const char *fmt, ...);
-void GsText_Print(u8 *sjis);
-void GsText_PrintAt(f32 *pos, u8 *sjis);
-s32 GsText_Measure(u16 *text, f32 *width, f32 *height, s32 single_line);
-GsGlyph *GsText_FindGlyph(u16 code);
-s32 GsText_EmitGlyph(GsGlyph *glyph);
-s32 GsText_EmitQuad(GsTextPacket *packet);
-void GsText_EmitTag(GsTextVertex *vert);
-void GsText_SetVertex(GsTextPacket *packet, s32 index, f32 x, f32 y, f32 u, f32 v);
-u16 *GsText_ParseEscape(u16 *p, GsTextAttr *attr);
-u16 *GsText_ParseHex(u16 *p, u32 *out);
-GsTextAttr GsText_GetAttr(void);
-void GsText_SetAttr(GsTextAttr *attr);
-void GsText_SetColor(u32 color);
-void GsText_SetBold(s32 on);
-void GsText_SetItalic(s32 on);
-void GsText_SetRuby(s32 on);
-void GsText_SetEscapeChar(s16 c);
-void GsText_SetAlign(s32 align);
-void GsText_SetLineSpacing(f32 spacing);
-void GsText_SetItalicSlant(f32 slant);
-void GsText_SetPos(f32 *pos);
-void GsText_GetPos(f32 *pos);
-void GsText_SetScale(Vec2 *scale);
-void GsText_SetScaleUniform(f32 size);
-void GsText_SetRubyScale(Vec2 *scale);
-void GsText_SetClip(f32 left, f32 right, f32 top, f32 bottom);
 
 /* The credits file: this header, entry_count entries from 0x20, then the keys, texts, fonts
  * and font textures the entries and the resource table point to. */
@@ -336,93 +284,137 @@ typedef struct {
     u8 pad_7C[4];
 } CreditsState;
 
-extern CreditsState credits_state;
-extern u16 credits_empty_text[];
-
 typedef f32 (*CreditsEaseFunc)(CreditsKey *key, u32 time);
-
-extern CreditsEaseFunc credits_ease_funcs[6];
 
 typedef struct {
     s32 x0, y0, x1, y1;
 } Rect;
 
-void Gs_DrawSpriteDirect(Rect *rect, u32 *uv, CreditsNode *node);
+extern CreditsEaseFunc credits_ease_funcs[6];
+extern u16 credits_empty_text[];
+extern CreditsState credits_state;
+extern volatile f32 credits_step_30fps;
+extern volatile f32 credits_step_60fps;
+extern f32 credits_trail_spacing;
+extern GsTextState *gs_text;
+extern sptr gs_text_heap;
+extern const f32 gs_text_ruby_scale_default;
+extern GsTextStyle *gs_text_style;
+extern const f32 gs_text_subpixel_bias;
+extern const u16 sjis_table_81[31][189];
+extern u16 sjis_table_e0[11][189];
+
+sptr AlignUp(sptr value, u32 align);
+extern sptr AlignUpB(sptr value, s32 align);
+void CreditsCb_DrawImage(CreditsNode *);
+void CreditsCb_DrawText(CreditsNode *node);
+void CreditsCb_UpdateImage(CreditsNode *node);
+void CreditsCb_UpdateText(CreditsNode *node);
 void *Credits_Alloc(s32 size, s32 align);
-void Credits_InitTextNode(CreditsNode *);
-void Credits_InitImageNode(CreditsNode *);
+CreditsNode *Credits_AllocNode(CreditsEntry *a);
 s32 Credits_EvalAnim(u32 time, CreditsEntry *entry, CreditsVertex *v);
 void Credits_EvalColor(u32 time, CreditsKey *key, CreditsVertex *verts);
+void Credits_EvalRect(u32 time, CreditsKey *key, CreditsVertex *verts, u8 align);
+s32 Credits_GetWorkSize(CreditsFile *file);
+void Credits_InitImageNode(CreditsNode *);
+void Credits_InitTextNode(CreditsNode *);
 Color Credits_InterpColor(u32 time, CreditsKey *key);
 Float4 Credits_InterpRect(u32 time, CreditsKey *key);
+s32 Credits_Load(CreditsFile *file, sptr work);
 void Credits_Nop(void);
-extern sptr AlignUpB(sptr value, s32 align);
-sptr AlignUp(sptr value, u32 align);
-void CreditsCb_UpdateImage(CreditsNode *node);
-void CreditsCb_DrawImage(CreditsNode *);
-void CreditsCb_UpdateText(CreditsNode *node);
-void CreditsCb_DrawText(CreditsNode *node);
 s32 Credits_Run(void);
 void Credits_SetSpeed(u32 speed);
 void Credits_Setup(void);
 s32 Credits_Step(void);
+u32 *DmaTag_Set(u64 *p, u16 qwc, s32 id);
+f32 Ease_InCubic(CreditsKey *key, u32 time);
+f32 Ease_InQuad(CreditsKey *key, u32 time);
+f32 Ease_Linear(CreditsKey *key, u32 time);
+f32 Ease_OutCubic(CreditsKey *key, u32 time);
+f32 Ease_OutQuad(CreditsKey *key, u32 time);
+u32 *GifTag_Build(void *p, s32 nloop, s32 eop, s32 prim, s32 flg, s32 nreg, u64 regs);
+u64 *GifTag_SetReg(u64 *p, u64 addr, u64 data);
+void *GsText_Alloc(s32 size, s32 align);
+s32 GsText_Begin(void);
+s32 GsText_DrawString(f32 *pos, u16 *text);
+s32 GsText_EmitGlyph(GsGlyph *glyph);
+s32 GsText_EmitQuad(GsTextPacket *packet);
+void GsText_EmitTag(GsTextVertex *vert);
+s32 GsText_End(void);
+GsGlyph *GsText_FindGlyph(u16 code);
+void GsText_FlushPacket(void);
+GsTextAttr GsText_GetAttr(void);
+s32 GsText_GetCount(void);
+s32 GsText_GetPacketSize(s32 mode, s32 glyphs);
+void GsText_GetPos(f32 *pos);
+s32 GsText_GetWorkSize(s32 wide_len);
+int GsText_GlyphSize(u16 glyph);
+void GsText_Init(sptr heap, u8 auto_flush, u16 wide_len);
+void GsText_Kick(void);
+s32 GsText_Measure(u16 *text, f32 *width, f32 *height, s32 single_line);
+u16 *GsText_ParseEscape(u16 *p, GsTextAttr *attr);
+u16 *GsText_ParseHex(u16 *p, u32 *out);
+void GsText_Print(u8 *sjis);
+void GsText_PrintAt(f32 *pos, u8 *sjis);
+void GsText_Printf(const char *fmt, ...);
+void GsText_PrintfAt(f32 *pos, const char *fmt, ...);
+void GsText_ResetState(void);
+void GsText_SetAlign(s32 align);
+void GsText_SetAttr(GsTextAttr *attr);
+void GsText_SetBold(s32 on);
+void GsText_SetClip(f32 left, f32 right, f32 top, f32 bottom);
+void GsText_SetColor(u32 color);
+void GsText_SetEscapeChar(s16 c);
+void GsText_SetFlag(s32 on);
+void GsText_SetFont(GsFont *font);
+void GsText_SetItalic(s32 on);
+void GsText_SetItalicSlant(f32 slant);
+void GsText_SetLineSpacing(f32 spacing);
+void GsText_SetPacketBuf(sptr buf, u32 bytes);
+void GsText_SetPos(f32 *pos);
+void GsText_SetQueue(s32 base, s32 bytes);
+void GsText_SetQword(s32 idx, s64 tex0, s64 tex1);
+void GsText_SetRuby(s32 on);
+void GsText_SetRubyScale(Vec2 *scale);
+void GsText_SetScale(Vec2 *scale);
+void GsText_SetScaleUniform(f32 size);
+void GsText_SetVertex(GsTextPacket *packet, s32 index, f32 x, f32 y, f32 u, f32 v);
+void GsText_WaitDma(void);
+void Gs_DrawSpriteDirect(Rect *rect, u32 *uv, CreditsNode *node);
 void Gs_UploadTim(void *image_data, u64 *tex0, u64 *tex1);
 s32 HexDigit(u16 c);
 s32 Mc_GetCardStatus(s32 port, s32 slot);
+s32 Mc_GetError(void);
 s32 Mc_GetFreeClusters(s32 port, s32 slot);
 s32 Mc_GetInfoStatus(s32 result);
 s32 Mc_GetResult(void);
-s32 Mc_GetError(void);
 s32 Mc_Init(void);
+s32 Mc_PollGetInfo(s32 port, s32 slot, s32 *type, s32 *free, s32 *format, u32 step);
 void Mc_SetErrorStatus(s32 result);
+s32 Mc_StartFormat(u32 port, u32 slot);
+s32 Mc_StartGetDir(
+        u32 port, u32 slot, char *name, s32 mode, s32 max_entries, sceMcTblGetDir *table);
+s32 Mc_StartGetInfo(u32 port, u32 slot);
+s32 Mc_StartMkdir(u32 port, u32 slot, char *name);
 s32 Mc_StartReadChecked(u32 port, u32 slot, char *name, void *buf, s32 size);
+s32 Mc_StartWrite(s32 port_in, s32 slot_in, char *name, void *data, u32 size);
+s32 Mc_StartWriteChecked(s32 port_in, s32 slot_in, char *name, void *data, u32 size);
 s32 Mc_StepChdir(void);
-s32 Mc_StepGetInfo(void);
 s32 Mc_StepCopyFile(void);
 s32 Mc_StepFindFile(void);
 s32 Mc_StepFormat(void);
 s32 Mc_StepGetDir(void);
-s32 Mc_PollGetInfo(s32 port, s32 slot, s32 *type, s32 *free, s32 *format, u32 step);
+s32 Mc_StepGetInfo(void);
 s32 Mc_StepMkdir(void);
-s32 Mc_StepReadChecked(void);
 s32 Mc_StepRead(void);
+s32 Mc_StepReadChecked(void);
 s32 Mc_StepWrite(void);
+s32 Mc_StepWriteChecked(void);
 s32 Mc_Update(void);
 u8 *Sjis_DecodeChar(u16 *c, u8 *s);
+s32 Sjis_ToWide(u16 *dst, s32 dst_len, const u8 *src, s32 src_len);
+u32 *Vec4i_Set(u32 *p, u32 x, u32 y, u32 z, u32 w);
 void Vu0_CopyQword(void *, void *);
 void Vu0_LoadMatrixVf1(Mtx *);
 void Vu0_ProjectToScreen(void *, Vec *);
-CreditsNode *Credits_AllocNode(CreditsEntry *a);
-void Credits_EvalRect(u32 time, CreditsKey *key, CreditsVertex *verts, u8 align);
-s32 Credits_GetWorkSize(CreditsFile *file);
-s32 Credits_Load(CreditsFile *file, sptr work);
-f32 Ease_OutCubic(CreditsKey *key, u32 time);
-f32 Ease_OutQuad(CreditsKey *key, u32 time);
-f32 Ease_Linear(CreditsKey *key, u32 time);
-f32 Ease_InQuad(CreditsKey *key, u32 time);
-f32 Ease_InCubic(CreditsKey *key, u32 time);
-
-extern const u16 sjis_table_81[31][189];
-extern u16 sjis_table_e0[11][189];
-
-u32 *GifTag_Build(void *p, s32 nloop, s32 eop, s32 prim, s32 flg, s32 nreg, u64 regs);
-u32 *DmaTag_Set(u64 *p, u16 qwc, s32 id);
-u64 *GifTag_SetReg(u64 *p, u64 addr, u64 data);
-s32 Mc_StartMkdir(u32 port, u32 slot, char *name);
-s32 Mc_StartFormat(u32 port, u32 slot);
-s32 Mc_StartGetInfo(u32 port, u32 slot);
-s32 Mc_StartGetDir(
-        u32 port, u32 slot, char *name, s32 mode, s32 max_entries, sceMcTblGetDir *table);
-s32 Mc_StartWriteChecked(s32 port_in, s32 slot_in, char *name, void *data, u32 size);
-s32 Mc_StartWrite(s32 port_in, s32 slot_in, char *name, void *data, u32 size);
-s32 Sjis_ToWide(u16 *dst, s32 dst_len, const u8 *src, s32 src_len);
-u32 *Vec4i_Set(u32 *p, u32 x, u32 y, u32 z, u32 w);
-
-extern f32 credits_trail_spacing;
-extern volatile f32 credits_step_60fps;
-extern volatile f32 credits_step_30fps;
-extern const f32 gs_text_subpixel_bias;
-extern const f32 gs_text_ruby_scale_default;
-
-s32 Mc_StepWriteChecked(void);
 #endif

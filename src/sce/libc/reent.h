@@ -3,12 +3,13 @@
 
 #include <stdio.h>
 
+struct _reent;
+struct stat;
+
 struct __sbuf {
     unsigned char *base;
     int size;
 };
-
-struct _reent;
 
 /* The chain of stream record blocks
  * the reentrancy record heads. */
@@ -88,14 +89,11 @@ struct _reent {
 extern struct _reent *_impure_ptr;
 
 int _close_r(struct _reent *ptr, int fd);
-long _read_r(struct _reent *ptr, int fd, void *buf, int cnt);
-long _write_r(struct _reent *ptr, int fd, const void *buf, int cnt);
-long _lseek_r(struct _reent *ptr, int fd, long pos, int whence);
-
-struct stat;
-
 int _fstat_r(struct _reent *ptr, int fd, struct stat *pstat);
-void *_sbrk_r(struct _reent *ptr, int incr);
-int _kill_r(struct _reent *ptr, int pid, int sig);
 int _getpid_r(struct _reent *ptr);
+int _kill_r(struct _reent *ptr, int pid, int sig);
+long _lseek_r(struct _reent *ptr, int fd, long pos, int whence);
+long _read_r(struct _reent *ptr, int fd, void *buf, int cnt);
+void *_sbrk_r(struct _reent *ptr, int incr);
+long _write_r(struct _reent *ptr, int fd, const void *buf, int cnt);
 #endif /* SCE_LIBC_REENT_H */

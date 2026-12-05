@@ -32,15 +32,15 @@ typedef struct {
     char arg[80];
 } sceSifCmdResetData;
 
-void sceSifInitCmd(void);
-void sceSifExitCmd(void);
-int sceSifGetSreg(int reg);
-int sceSifSetSreg(int reg, int val);
-void *sceSifGetDataTable(void);
-sceSifCmdData *sceSifSetCmdBuffer(sceSifCmdData *db, int size);
-sceSifCmdData *sceSifSetSysCmdBuffer(sceSifCmdData *db, int size);
+unsigned int isceSifSendCmd(int cid, void *pkt, int pktsize, void *src, void *dest, int size);
 void sceSifAddCmdHandler(int cid, void (*func)(), void *data);
+void sceSifExitCmd(void);
+void *sceSifGetDataTable(void);
+int sceSifGetSreg(int reg);
+void sceSifInitCmd(void);
 void sceSifRemoveCmdHandler(int cid);
 unsigned int sceSifSendCmd(int cid, void *pkt, int pktsize, void *src, void *dest, int size);
-unsigned int isceSifSendCmd(int cid, void *pkt, int pktsize, void *src, void *dest, int size);
+sceSifCmdData *sceSifSetCmdBuffer(sceSifCmdData *db, int size);
+int sceSifSetSreg(int reg, int val);
+sceSifCmdData *sceSifSetSysCmdBuffer(sceSifCmdData *db, int size);
 #endif

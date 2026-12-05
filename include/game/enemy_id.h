@@ -14,5 +14,4 @@
 #define ENEMY_MI_GRUNDAMIS 0x35
 #define ENEMY_NEMESIS 0x43
 #define ENEMY_GARE_PARAFELM 0x6C
-
 #endif

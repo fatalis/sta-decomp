@@ -2,13 +2,15 @@
 #define GAME_CORE_H
 
 #include "common.h"
+#include "sdk/libcdvd.h"
+#include "sdk/libgraph.h"
 #include "sdk/libipu.h"
 #include "sdk/libmpeg.h"
-#include "sdk/libgraph.h"
-#include "sdk/libcdvd.h"
 
 typedef struct MdlPool MdlPool;
 typedef struct MenuEvent MenuEvent;
+
+struct MenuEvent;
 
 /* PoolList.kind: how the list words hold the elements. */
 typedef enum PoolListKind {
@@ -84,8 +86,6 @@ typedef struct {
     Qword *colour_regs[5][2];
     u8 pad_34[0x3C];
 } MovieFade;
-
-extern MovieFade movie_fade;
 
 /* A picture's time stamps and where its data sits in the video ring (the SDK's ezmpeg sample
    calls it TimeStamp); -1 / 0 while the slot is free. */
@@ -350,50 +350,6 @@ typedef struct {
     u16 unk_1C_10 : 6;
 } ResQueue;
 
-extern s32 _gp; /* the small data base the linker sets, for a thread's gpReg */
-extern u8 _end
-        []; /* the end of the program image the linker sets (Iop_Reboot measures the free memory above it) */
-extern u32 frame_counter; /* frames run since boot (Game_MainLoop, Loading_Loop) */
-extern ResQueue res_queue;
-extern ResIo res_io;
-extern s32 res_queue_started;
-extern ResTask res_tasks[8];
-
-extern void (*res_pollers[8])(s32);
-
-extern u8 load_buf[0x80000];
-extern s32 res_poller_count;
-
-s32 Lz_StreamStep(LzStream *stream, s32 steps);
-s32 Lz_StreamInit(LzStream *stream, u8 *dst, u8 *src);
-s32 Lz_GetPackedOffset(LzStream *stream);
-s32 Res_GetPackedOffset(ResTask *task);
-s32 Res_LzStep(ResTask *task, s32 steps);
-s32 Res_LzInit(ResTask *task, void *dst, void *src, s32 unused);
-s32 Res_WaitRead(ResTask *task);
-s32 Res_Close(ResTask *task);
-s32 Res_Read(ResTask *task, s32 size);
-s32 Res_Open(ResTask *task, const char *name);
-void Res_Init(void);
-void Task_Update(void);
-void Task_SetPollers(void (**pollers)(s32), s32 count);
-void Task_Init(ResTask *tasks, s32 stride, u32 count, ResIo *io);
-ResTask *Task_Request(const char *name, s16 priority, u8 *buf);
-void Res_Update(void);
-void Res_Free(ResTask *task);
-void Res_SetContinuous(ResTask *task, s32 value);
-void Res_Release(ResTask *task);
-void Res_Resume(ResTask *task);
-s32 Res_GetState(ResTask *task);
-ResTask *Res_StartRead(const char *name, s16 priority, void *buf);
-void Res_RegisterPoller(void (*poller)(s32));
-s32 Task_Cancel(ResTask *task);
-s32 Task_Free(ResTask *task);
-void Task_SetContinuous(ResTask *task, s32 value);
-void Task_Release(ResTask *task);
-void Task_Resume(ResTask *task);
-s32 Task_GetState(ResTask *task);
-
 /* The data block of a STAM chunk: the payload follows it after header_size bytes rounded up to
    16 (Stam_GetData). next is the offset of a second block (GEOM, HITG); count the payload's
    record count (Map_FindChunk), an id in some chunks. */
@@ -415,16 +371,6 @@ typedef struct {
     u16 child_count;
     StamBlock block;
 } StamChunk;
-
-static inline u8 *Stam_GetData(StamBlock *b) {
-    return (u8 *)((sptr)(b + 1) + ((b->header_size + 15) & ~15));
-}
-
-static inline u8 *Stam_GetChunkData(StamChunk *c) {
-    StamBlock *b = &c->block;
-
-    return Stam_GetData(b);
-}
 
 /* The SDK's struct ThreadParam (eekernel.h). */
 typedef struct {
@@ -539,89 +485,6 @@ typedef struct {
     u64 dispfb[2];
 } DispRegs;
 
-extern Mtx view_matrix;
-extern Mtx proj_view_screen;
-extern GameSettings game_settings;
-
-void Cd_Init(s32 mode, s32 force);
-void Dma_SprClear(void *dst, u32 size);
-void Dma_SprCopy(void *dst, const void *src, u32 qwc);
-void Dma_SprInit(void);
-s32 Frame_IncCounter(void);
-s32 Game_IsPaused(void);
-void Game_RequestExit(int out);
-void Game_RequestLoadedGame(void);
-void Game_RequestNewGame(void);
-s32 Game_SetBusy(s32 busy);
-s32 Game_TryRequestEvent(s32 mode);
-
-struct MenuEvent;
-
-void MapSheet_Draw(MenuEvent *ev);
-void MapSheet_Open(s32 sheet_id);
-void PlayTime_Pause(void);
-void PlayTime_Resume(void);
-s32 PlayTime_Tick(void);
-s32 Timer_GetTicks(void);
-
-extern volatile s32 timer_intr_count; /* timer 0 interrupts since the last Timer_Update */
-extern s32 timer_total_ticks;
-extern s32 timer_frame_flag;
-
-void Timer_Update(void);
-void text_start(void);
-void Dma_ClearBuffer(void);
-s32 File_GetSize(FileHandle *f);
-void File_GetEntry(FileHandle *f, ArcEntry **out);
-s32 File_Read(FileHandle *f, void *buf, u32 n, s32 mode);
-s32 File_WaitRead(FileHandle *f, s32 wait);
-void File_Close(FileHandle *f);
-FileHandle *Arc_FindByHash(s32 hash);
-void Arc_LoadFile(s32 hash, MemPool *pool, void *handle_out, u32 *size_out);
-void Arc_LoadFileTo(s32 hash, void *dst, s32 size);
-u16 GameFlag_GetHalf(s32 map_id, u8 bit);
-void GameFlag_GetWordWrap(u8 map_id, u8 bit, u16 unused);
-void GameFlag_SetBit(u8 map_id, u8 bit);
-s32 GameFlag_TestBit(u8 map_id, u8 bit);
-u64 Game_IsSplatterEnabled(void);
-void Game_InitSaveIcon(void);
-s32 Lz_DecompressB(u8 *out, u8 *hdr, s32 packed_size, u32 size);
-s32 Lz_Decompress(u8 *out, u8 *hdr, s32 packed_size, u32 size);
-void MapSheet_Update(MenuEvent *ev);
-void Mem_LayoutRegions(s32 *unused);
-
-extern MemRegions mem_regions;
-extern void *
-        mem_heap; /* the game heap Mem_Init allocates; Mem_LayoutRegions lays the regions out from it */
-
-s32 MovieFile_Read(MovieStrFile *f, void *buf, s32 size, u32 lsn);
-void Movie_SetParams(s8 r, s8 g, s8 b, s32 frames);
-s32 Movie_Start(const char *path, u8 *buf, s32 size, s32 (*cancel)(void), s32 volume, s16 omode,
-        s16 dx, s16 dy);
-void Arc_Mount(const char *arc_path, s32 mode, s32 entry_count);
-void Iop_LoadModulesFromArc(s32 hash);
-void Iop_Reboot(void);
-void Game_RequestTitle(void);
-void PlayTime_Reset(void);
-s32 Rand_Next(void);
-void PlayTime_CopyClock(sceCdCLOCK *out);
-void PlayTime_Load(sceCdCLOCK *total);
-void Pool_ListAppend(MemPoolBlock *list, void *elem);
-void Pool_ListRemove(MemPoolBlock *list, void *elem);
-s32 Pool_Compact(MemPool *pool);
-void Pool_InitList(MemPool *pool, MemPoolBlock *list);
-u32 Rand_Range(s32 max);
-void Timer_Init(void);
-
-extern MemPool game_pool;
-
-void Pool_PlanCompact(MemPool *pool, u32 limit);
-u32 Pool_GetBlockUsable(MemPool *pool);
-/* A handle is the block Pool_Alloc returns; its owner holds it as T ** (the block's first member
-   is the data pointer, which Pool_Compact and Pool_Realloc keep current). */
-void *Pool_Alloc(MemPool *pool, s32 size);
-void Pool_Free(MemPool *pool, void *handle);
-
 /* A slot of the image loader: the image file it streamed into the pool. */
 typedef struct {
     MemPoolBlock *image;
@@ -645,15 +508,191 @@ typedef struct {
     char name[256];
 } ImageLoadJob;
 
-void ImageLoader_Init(void);
-void ImageLoader_SetPool(MemPool *pool);
-ImageSlot *ImageLoader_Request(const char *name, s32 idx);
-s32 Pool_Realloc(MemPool *pool, void *handle, u32 size);
-void Pool_Init(MemPool *pool, void *area, s32 size, u32 block_count);
-s32 Game_GetBusy(void);
-u32 File_HashName(const char *s);
-StamChunk *Stam_FindChunk(StamChunk *chunk, s32 tag);
+extern u8 _end
+        []; /* the end of the program image the linker sets (Iop_Reboot measures the free memory above it) */
+extern s32 _gp; /* the small data base the linker sets, for a thread's gpReg */
+extern FileHandle *arc_file;
+extern s32 arc_mode;
+extern s32 arc_on_host;
+extern s32 cd_initialized;
+/* The fixed camera: its eye; Camera_UpdateView's fog record; the forward and up vectors
+   sceVu0CameraMatrix is given (fixed_camera_fwd / up Camera_UpdateView's, fwd2 / up2 those
+   of the three loops' copies of the same code). The vector pairs are the templates of local initialisers
+   (each is copied whole into a local before use), declared as objects because the unit's .data
+   order puts them after the named objects. */
+extern Vec fixed_camera_eye;
+extern Qword fixed_camera_fwd;
+extern Qword fixed_camera_fwd2;
+extern f32 fixed_camera_pitch;
+extern Qword fixed_camera_up;
+extern Qword fixed_camera_up2;
+extern u32 frame_counter; /* frames run since boot (Game_MainLoop, Loading_Loop) */
+extern s32 frame_inc_counter;
+extern MdlPool game_mdl_pool;
+extern sptr game_mdl_pool_ptr;
+extern s32 game_menu;
+extern MemPool game_pool;
+extern GameSettings game_settings;
+extern s32 host_read_busy;
+extern f32 letterbox_height;
+extern u8 load_buf[0x80000];
+extern u32 lz_bit_buf;
+extern u8 lz_bits_left;
+extern f32 map_sheet_alpha;
+extern s32 map_sheet_id;
+extern s32 mem_free_size;
+extern void *
+        mem_heap; /* the game heap Mem_Init allocates; Mem_LayoutRegions lays the regions out from it */
+/* game_main.c's objects that other units read, or that it uses above their definitions. */
+extern s32 mem_heap_size;
+extern MemRegions mem_regions;
+extern s32 movie_count_vblank;
+extern MovieFade movie_fade;
+extern s32 movie_frame_end;
+extern s32 movie_handler_error;
+extern s32 movie_odd_field;
+extern s32 movie_vblank_count;
+extern s32 movie_vblank_misses;
+extern s32 movie_with_audio;
+extern s32 new_game_arg;
+extern int play_time_paused;
+extern f32 proj_far;
+extern f32 proj_focal;
+extern f32 proj_near;
+extern Mtx proj_view_screen;
+extern u32 proj_z_max;
+extern u32 proj_z_min;
+extern s32 rand_state0;
+extern s32 rand_state1;
+extern ResIo res_io;
+extern s32 res_poller_count;
+
+extern void (*res_pollers[8])(s32);
+
+extern ResQueue res_queue;
+extern s32 res_queue_started;
+extern ResTask res_tasks[8];
+extern u8 script_map_vars_a[];
+extern u8 script_map_vars_b[];
+extern s32 start_area_id;
+extern s32 status_menu_blocked;
+extern s32 timer_frame_flag;
+extern s32 timer_handler_ids[2];
+extern volatile s32 timer_intr_count; /* timer 0 interrupts since the last Timer_Update */
+extern s32 timer_total_ticks;
+extern Mtx view_matrix;
+extern f32 vu1_depth_params[4];
+
+FileHandle *Arc_FindByHash(s32 hash);
+void Arc_LoadFile(s32 hash, MemPool *pool, void *handle_out, u32 *size_out);
+void Arc_LoadFileTo(s32 hash, void *dst, s32 size);
+void Arc_Mount(const char *arc_path, s32 mode, s32 entry_count);
+void Cd_Init(s32 mode, s32 force);
+void Dma_ClearBuffer(void);
+void Dma_SprClear(void *dst, u32 size);
+void Dma_SprCopy(void *dst, const void *src, u32 qwc);
+void Dma_SprInit(void);
+void File_Close(FileHandle *f);
 s32 File_GetBufSize(FileHandle *f);
+void File_GetEntry(FileHandle *f, ArcEntry **out);
+s32 File_GetSize(FileHandle *f);
+u32 File_HashName(const char *s);
+s32 File_Read(FileHandle *f, void *buf, u32 n, s32 mode);
+s32 File_WaitRead(FileHandle *f, s32 wait);
+s32 Frame_IncCounter(void);
+u16 GameFlag_GetHalf(s32 map_id, u8 bit);
+void GameFlag_GetWordWrap(u8 map_id, u8 bit, u16 unused);
+void GameFlag_SetBit(u8 map_id, u8 bit);
+s32 GameFlag_TestBit(u8 map_id, u8 bit);
+s32 Game_GetBusy(void);
+void Game_InitSaveIcon(void);
+s32 Game_IsPaused(void);
+u64 Game_IsSplatterEnabled(void);
+void Game_RequestExit(int out);
+void Game_RequestLoadedGame(void);
+void Game_RequestNewGame(void);
+void Game_RequestTitle(void);
+s32 Game_SetBusy(s32 busy);
+s32 Game_TryRequestEvent(s32 mode);
+void ImageLoader_Init(void);
+ImageSlot *ImageLoader_Request(const char *name, s32 idx);
+void ImageLoader_SetPool(MemPool *pool);
+void Iop_LoadModulesFromArc(s32 hash);
+void Iop_Reboot(void);
+s32 Lz_Decompress(u8 *out, u8 *hdr, s32 packed_size, u32 size);
+s32 Lz_DecompressB(u8 *out, u8 *hdr, s32 packed_size, u32 size);
+s32 Lz_GetPackedOffset(LzStream *stream);
+s32 Lz_StreamInit(LzStream *stream, u8 *dst, u8 *src);
+s32 Lz_StreamStep(LzStream *stream, s32 steps);
+void MapSheet_Draw(MenuEvent *ev);
+void MapSheet_Open(s32 sheet_id);
+void MapSheet_Update(MenuEvent *ev);
+void Mem_LayoutRegions(s32 *unused);
+s32 MovieFile_Read(MovieStrFile *f, void *buf, s32 size, u32 lsn);
+void Movie_SetParams(s8 r, s8 g, s8 b, s32 frames);
+s32 Movie_Start(const char *path, u8 *buf, s32 size, s32 (*cancel)(void), s32 volume, s16 omode,
+        s16 dx, s16 dy);
+void PlayTime_CopyClock(sceCdCLOCK *out);
+void PlayTime_Load(sceCdCLOCK *total);
+void PlayTime_Pause(void);
+void PlayTime_Reset(void);
+void PlayTime_Resume(void);
+s32 PlayTime_Tick(void);
+/* A handle is the block Pool_Alloc returns; its owner holds it as T ** (the block's first member
+   is the data pointer, which Pool_Compact and Pool_Realloc keep current). */
+void *Pool_Alloc(MemPool *pool, s32 size);
+s32 Pool_Compact(MemPool *pool);
+void Pool_Free(MemPool *pool, void *handle);
+u32 Pool_GetBlockUsable(MemPool *pool);
+void Pool_Init(MemPool *pool, void *area, s32 size, u32 block_count);
+void Pool_InitList(MemPool *pool, MemPoolBlock *list);
+void Pool_ListAppend(MemPoolBlock *list, void *elem);
+void Pool_ListRemove(MemPoolBlock *list, void *elem);
+void Pool_PlanCompact(MemPool *pool, u32 limit);
+s32 Pool_Realloc(MemPool *pool, void *handle, u32 size);
+s32 Rand_Next(void);
+u32 Rand_Range(s32 max);
+s32 Res_Close(ResTask *task);
+void Res_Free(ResTask *task);
+s32 Res_GetPackedOffset(ResTask *task);
+s32 Res_GetState(ResTask *task);
+void Res_Init(void);
+s32 Res_LzInit(ResTask *task, void *dst, void *src, s32 unused);
+s32 Res_LzStep(ResTask *task, s32 steps);
+s32 Res_Open(ResTask *task, const char *name);
+s32 Res_Read(ResTask *task, s32 size);
+void Res_RegisterPoller(void (*poller)(s32));
+void Res_Release(ResTask *task);
+void Res_Resume(ResTask *task);
+void Res_SetContinuous(ResTask *task, s32 value);
+ResTask *Res_StartRead(const char *name, s16 priority, void *buf);
+void Res_Update(void);
+s32 Res_WaitRead(ResTask *task);
+StamChunk *Stam_FindChunk(StamChunk *chunk, s32 tag);
+s32 Task_Cancel(ResTask *task);
+s32 Task_Free(ResTask *task);
+s32 Task_GetState(ResTask *task);
+void Task_Init(ResTask *tasks, s32 stride, u32 count, ResIo *io);
+void Task_Release(ResTask *task);
+ResTask *Task_Request(const char *name, s16 priority, u8 *buf);
+void Task_Resume(ResTask *task);
+void Task_SetContinuous(ResTask *task, s32 value);
+void Task_SetPollers(void (**pollers)(s32), s32 count);
+void Task_Update(void);
+s32 Timer_GetTicks(void);
+void Timer_Init(void);
+void Timer_Update(void);
+void text_start(void);
+
+static inline u8 *Stam_GetData(StamBlock *b) {
+    return (u8 *)((sptr)(b + 1) + ((b->header_size + 15) & ~15));
+}
+
+static inline u8 *Stam_GetChunkData(StamChunk *c) {
+    StamBlock *b = &c->block;
+
+    return Stam_GetData(b);
+}
 
 static inline void File_GetSizeByName(const char *name, s32 *out_size) {
     FileHandle *file;
@@ -664,55 +703,4 @@ static inline void File_GetSizeByName(const char *name, s32 *out_size) {
         File_Close(file);
     }
 }
-
-extern MdlPool game_mdl_pool;
-/* game_main.c's objects that other units read, or that it uses above their definitions. */
-extern s32 mem_heap_size;
-extern sptr game_mdl_pool_ptr;
-extern f32 proj_focal;
-extern f32 proj_near;
-extern f32 proj_far;
-extern u32 proj_z_min;
-extern u32 proj_z_max;
-extern s32 game_menu;
-extern f32 fixed_camera_pitch;
-extern s32 start_area_id;
-extern s32 new_game_arg;
-extern f32 letterbox_height;
-extern s32 status_menu_blocked;
-extern s32 mem_free_size;
-/* The fixed camera: its eye; Camera_UpdateView's fog record; the forward and up vectors
-   sceVu0CameraMatrix is given (fixed_camera_fwd / up Camera_UpdateView's, fwd2 / up2 those
-   of the three loops' copies of the same code). The vector pairs are the templates of local initialisers
-   (each is copied whole into a local before use), declared as objects because the unit's .data
-   order puts them after the named objects. */
-extern Vec fixed_camera_eye;
-extern f32 vu1_depth_params[4];
-extern Qword fixed_camera_fwd;
-extern Qword fixed_camera_up;
-extern Qword fixed_camera_fwd2;
-extern Qword fixed_camera_up2;
-extern s32 cd_initialized;
-extern FileHandle *arc_file;
-extern s32 arc_on_host;
-extern s32 host_read_busy;
-extern s32 arc_mode;
-extern s32 frame_inc_counter;
-extern u8 lz_bits_left;
-extern u32 lz_bit_buf;
-extern f32 map_sheet_alpha;
-extern s32 map_sheet_id;
-extern u8 script_map_vars_b[];
-extern u8 script_map_vars_a[];
-extern s32 movie_count_vblank;
-extern s32 movie_vblank_count;
-extern s32 movie_frame_end;
-extern s32 movie_odd_field;
-extern s32 movie_handler_error;
-extern s32 movie_vblank_misses;
-extern s32 movie_with_audio;
-extern int play_time_paused;
-extern s32 rand_state0;
-extern s32 rand_state1;
-extern s32 timer_handler_ids[2];
 #endif

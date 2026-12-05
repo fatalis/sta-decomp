@@ -4,6 +4,8 @@
 #include "common.h"
 #include "game/libvu0.h"
 
+#define GLOW_KIND_COUNT 8 /* GlowPool.lists: one list per Glow.kind */
+
 /* A glow that fades out over a time (GlowFx_Start / GlowFx_Stop): its Glow_Add handle and the
  * values GlowFx_Update scales down by the time left. */
 typedef struct {
@@ -42,8 +44,6 @@ typedef struct {
     s32 unk_5C;
 } Glow;
 
-#define GLOW_KIND_COUNT 8 /* GlowPool.lists: one list per Glow.kind */
-
 /* The glows of one kind (Glow.kind), by index into glows. */
 typedef struct {
     u16 n;
@@ -57,9 +57,4 @@ typedef struct {
     s32 free[256];
     GlowList lists[GLOW_KIND_COUNT];
 } GlowPool;
-
-extern GlowPool glow_pool;
-extern Glow glows[256];
-
-Glow *Glow_Get(int i);
 #endif

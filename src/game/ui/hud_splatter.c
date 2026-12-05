@@ -4,6 +4,7 @@
 #include "game/gfx.h"
 #include "sdk/string.h"
 #include "game/texture.h"
+#include "game/player.h"
 
 static inline ActorCtl *Hud_GetPlayerCtl(void) {
     if (player_actor == 0) {

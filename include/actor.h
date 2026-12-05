@@ -5,16 +5,16 @@
 #define ACTOR_H
 
 #include "common.h"
-#include "game/mdl.h"
-#include "game/combat.h"
-#include "game/ui.h"
-#include "game/script.h"
-#include "game/map_object_records.h"
 #include "game/collision_mesh.h"
+#include "game/combat.h"
+#include "game/map_object_records.h"
+#include "game/mdl.h"
+#include "game/script.h"
+#include "game/ui.h"
 
 struct ActorBody;
-struct ActorPart;
 struct ActorDef;
+struct ActorPart;
 struct Obj3D;
 struct PlayerData;
 
@@ -548,18 +548,4 @@ typedef struct Actor {
     u16 area_id;
     u8 pad_714[0x3C];
 } Actor;
-
-extern Actor *player_actor;
-
-static inline ActorCtl *Player_GetCtlInline(void) {
-    if (player_actor == 0) {
-        return 0;
-    }
-
-    if (player_actor->body == 0) {
-        return 0;
-    }
-
-    return &player_actor->body->ctl;
-}
 #endif

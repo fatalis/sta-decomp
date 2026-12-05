@@ -2,7 +2,6 @@
 #define GAME_EFFECT_H
 
 #include "common.h"
-
 #include "game/fx.h"
 
 /* A 16x16 light texture and the DMA packet that uploads and binds it (LightTex_InitPacket lays
@@ -48,125 +47,120 @@ typedef struct LightTexCache {
     LightTex textures[2][64];
 } LightTexCache;
 
+extern const f32 fx_seek_range[2];
 extern LightTexCache light_tex_cache;
+extern MdlPool sfx_mdl_pool;
+extern MemPool sfx_pool;
+extern Vec sfx_world_offset;
 
-void FxProc_PlaceAheadOfPlayer(FxParticle *part);
-void FxProc_PlaceAtBestTarget(FxParticle *part);
-void FxProc_PlaceAtEnemyOnGround(FxParticle *part);
-void FxProc_InitAttachRotated(FxParticle *part);
+void FxProc_AimAtEnemyById(FxParticle *part);
+void FxProc_AreaDamageWrap(FxParticle *part, f32 dt);
 void FxProc_AttachRotated(FxParticle *part, f32 dt);
 void FxProc_ChaseEnemy(FxParticle *part, f32 dt);
-void FxProc_DropToGround(FxParticle *part, f32 dt);
-void FxProc_FireAtTarget(FxParticle *part, f32 dt);
-void FxProc_UpdateBeam(FxParticle *part, f32 dt_in);
-void FxProc_InitAreaDamage(FxParticle *part);
 void FxProc_ClearState(FxParticle *part);
-void FxProc_InitChase(FxParticle *part);
-void FxProc_InitBeam(FxParticle *part);
-void FxProc_InitLight(FxParticle *part);
-void FxProc_InitSeekCone(FxParticle *part);
-void FxProc_InitHomeOnPlayer(FxParticle *part);
+void FxProc_DeflectOntoGround(FxParticle *part);
+void FxProc_DropToGround(FxParticle *part, f32 dt);
+void FxProc_FadeByDistance(FxParticle *part, f32 dt);
+void FxProc_FindGround(FxParticle *part);
+void FxProc_FireAtTarget(FxParticle *part, f32 dt);
+void FxProc_FollowGround(FxParticle *part, f32 dt);
+void FxProc_FollowPlayer(FxParticle *part, f32 dt);
+void FxProc_HomeOnEnemy(FxParticle *part, f32 dt);
 void FxProc_HomeOnPlayer(FxParticle *part, f32 dt);
+void FxProc_InitAreaDamage(FxParticle *part);
+void FxProc_InitAtNearestEnemy(FxParticle *part);
+void FxProc_InitAttachRotated(FxParticle *part);
+void FxProc_InitBeam(FxParticle *part);
+void FxProc_InitChase(FxParticle *part);
+void FxProc_InitFadeByDistance(FxParticle *part);
+void FxProc_InitHomeOnEnemy(FxParticle *part);
+void FxProc_InitHomeOnPlayer(FxParticle *part);
+void FxProc_InitLight(FxParticle *part);
+void FxProc_InitOnGround(FxParticle *part);
+void FxProc_InitSeekCone(FxParticle *part);
+void FxProc_InitTumble(FxParticle *part);
 void FxProc_NopA(FxParticle *part);
 void FxProc_NopB(FxParticle *part, f32 dt);
 void FxProc_NopC(FxParticle *part, f32 dt);
-void FxProc_Tumble(FxParticle *part, f32 dt);
-void FxProc_HomeOnEnemy(FxParticle *part, f32 dt);
-void FxProc_DeflectOntoGround(FxParticle *part);
-void FxProc_RandomWander(FxParticle *part);
-void FxProc_ReleaseChild(FxParticle *part);
-void FxProc_FadeByDistance(FxParticle *part, f32 dt);
+void FxProc_PlaceAheadOfPlayer(FxParticle *part);
 void FxProc_PlaceAroundPlayer(FxParticle *part);
-void FxProc_SeekEnemyInCone(FxParticle *part, f32 dt);
-void FxProc_InitAtNearestEnemy(FxParticle *part);
-void FxProc_InitFadeByDistance(FxParticle *part);
-void FxProc_InitOnGround(FxParticle *part);
-void FxProc_SpawnOnLanding(FxParticle *part, f32 dt);
-void FxProc_FollowGround(FxParticle *part, f32 dt);
-void FxProc_StopLight(FxParticle *part);
-void FxProc_InitHomeOnEnemy(FxParticle *part);
-void FxProc_UpdateLight(FxParticle *part, f32 dt);
-void LightTex_BeginFrame(void);
-void LightTex_ReleaseVram(void);
-void Fx_RandomInSphere(Vec *out, f32 radius, f32 exponent);
-void LightTex_ResetBound(void);
-s32 Fx_UpdateParticle(FxParticle *part, FxPrim *prim, f32 dt);
-void LightTex_InitAll(void);
-void Sfx_ClearAll(void);
-s32 Sfx_InitSystem(void *mem, s32 size, s32 file_hash);
-void Sfx_CompactPool(void);
-void Fx_CopyLastFramePrims(void);
-void Sfx_DrawAll(void);
-void Sfx_Free(FxInstance *inst);
-u16 Sfx_GetFreeSlots(void);
-s32 Sfx_IsLoaded(s32 id);
-u16 Fx_AllocParticle(u16 head, s32 sorted);
-void Fx_FreeParticle(u16 head, u16 id, s32 sorted);
-void Sfx_OffsetAll(Vec *offset);
-void Sfx_PlanCompactPool(void);
-void Sfx_SetDrawLayer(FxInstance *inst, int on);
-void Sfx_SortByDepth(u16 head);
-void Sfx_UpdateAll(f32 dt);
-void FxProc_AreaDamageWrap(FxParticle *part, f32 dt);
-void FxProc_AimAtEnemyById(FxParticle *part);
-void FxProc_FollowPlayer(FxParticle *part, f32 dt);
+void FxProc_PlaceAtBestTarget(FxParticle *part);
+void FxProc_PlaceAtEnemyOnGround(FxParticle *part);
 void FxProc_RandomJitter(FxParticle *part);
 void FxProc_RandomRingPos(FxParticle *part);
-void FxProc_InitTumble(FxParticle *part);
-void FxProc_FindGround(FxParticle *part);
-void FxProc_SplashDamage(FxParticle *part, f32 dt);
+void FxProc_RandomWander(FxParticle *part);
+void FxProc_ReleaseChild(FxParticle *part);
+void FxProc_SeekEnemyInCone(FxParticle *part, f32 dt);
 void FxProc_SpawnEffectDelayed(FxParticle *part, f32 dt);
-s32 LightTex_Bind(u32 params, MdlLights *lights, Vec *color_in);
+void FxProc_SpawnOnLanding(FxParticle *part, f32 dt);
+void FxProc_SplashDamage(FxParticle *part, f32 dt);
+void FxProc_StopLight(FxParticle *part);
+void FxProc_Tumble(FxParticle *part, f32 dt);
+void FxProc_UpdateBeam(FxParticle *part, f32 dt_in);
+void FxProc_UpdateLight(FxParticle *part, f32 dt);
+u16 Fx_AllocParticle(u16 head, s32 sorted);
+void Fx_CopyLastFramePrims(void);
+void Fx_EmitChildNodes(FxParticle *part, s32 node_idx, s32 depth, f32 dt);
+void Fx_EmitNodes(FxInstance *inst, s32 node_idx, f32 dt);
+void Fx_EvalCurve(f32 t, f32 *out, FxCurve *curve, FxMod *mods, f32 *keys, s32 loop, f32 len);
+void Fx_EvalCurveVec(f32 t, Vec *out, FxCurveVec *curve, FxMod *mods, f32 *keys, s32 loop, f32 len);
 void Fx_EvalEmitterCurves(FxSample *out, FxEmitter *emitter, f32 time);
 void Fx_EvalShapeCurves(FxShape *out, FxHeader *header, f32 t);
-void Fx_EvalCurveVec(f32 t, Vec *out, FxCurveVec *curve, FxMod *mods, f32 *keys, s32 loop, f32 len);
-void Fx_EvalCurve(f32 t, f32 *out, FxCurve *curve, FxMod *mods, f32 *keys, s32 loop, f32 len);
-u32 LightTex_HashKey(u32 hash, MdlLights *lights, Vec *tail_in);
+void Fx_FreeParticle(u16 head, u16 id, s32 sorted);
+void Fx_GetWorldMatrix(FxParticle *part, Mtx *out);
+void Fx_GetWorldVel(FxParticle *part, Vec *out);
+void Fx_RandomInSphere(Vec *out, f32 radius, f32 exponent);
 s32 Fx_SpawnBurst(FxParticle *parent, s32 n, FxInstance *inst, FxEmitter *emitter, FxSample *sample,
         FxNode *node, s32 node_idx);
 s32 Fx_SpawnParticle(s32 part_id, s32 node_idx, FxParticle *parent, FxInstance *inst,
         FxEmitter *emitter, FxNode *node, FxSample *sample);
-void Fx_EmitNodes(FxInstance *inst, s32 node_idx, f32 dt);
-void Fx_EmitChildNodes(FxParticle *part, s32 node_idx, s32 depth, f32 dt);
-s8 Sfx_BuildNodeTree(u8 *base, StamChunk *chunk, s8 node, FxNode *nodes);
-void LightTex_InitPacket(LightTex *tex);
+s32 Fx_UpdateParticle(FxParticle *part, FxPrim *prim, f32 dt);
+void LightTex_BeginFrame(void);
+s32 LightTex_Bind(u32 params, MdlLights *lights, Vec *color_in);
 void LightTex_Build(LightTex *tex, u32 *out, Vec *dirs, Vec *colors, Vec *color);
-Attack *Sfx_GetAttack(FxInstance *inst);
-f32 Sfx_GetAlpha(FxInstance *inst);
-f32 Sfx_GetScale(FxInstance *inst);
-void Sfx_SetOwner(void *ptr, Actor *actor);
-void Sfx_SetAlpha(FxInstance *inst, f32 alpha);
-void Sfx_SetScale(FxInstance *inst, f32 scale);
-s32 Sfx_Release(void *ptr);
-void Sfx_RequestStop(FxInstance *inst);
+u32 LightTex_HashKey(u32 hash, MdlLights *lights, Vec *tail_in);
+void LightTex_InitAll(void);
+void LightTex_InitPacket(LightTex *tex);
+void LightTex_ReleaseVram(void);
+void LightTex_ResetBound(void);
 void Sfx_AimMatrix(s8 *mtx, f32 max_yaw, f32 max_pitch);
-Actor *Sfx_GetOwner(FxInstance *inst);
-void Sfx_SetLine(FxInstance *inst, CollSegment *line);
-void Sfx_DrawMesh(FxInstance *inst, FxNode *node, FxEmitter *emitter, FxDraw *draw);
+s8 Sfx_BuildNodeTree(u8 *base, StamChunk *chunk, s8 node, FxNode *nodes);
+void Sfx_ClearAll(void);
+void Sfx_CompactPool(void);
+FxInstance *Sfx_Create(MemPoolBlock *file, s32 offset, MdlRes ***models, s32 disabled,
+        s32 on_camera, s32 flag6, u16 id);
+void Sfx_DrawAll(void);
 void Sfx_DrawBillboard(FxInstance *inst, FxNode *node, FxEmitter *emitter, FxDraw *draw);
-s32 Sfx_SetAttack(FxInstance *inst, Attack *attack);
-void Sfx_SetEnabled(FxInstance *inst, int on);
-void Sfx_ReleaseOwned(Actor *actor);
+void Sfx_DrawMesh(FxInstance *inst, FxNode *node, FxEmitter *emitter, FxDraw *draw);
+void Sfx_Free(FxInstance *inst);
+void Sfx_FreeStam(MdlRes ***models, u32 n);
+f32 Sfx_GetAlpha(FxInstance *inst);
+Attack *Sfx_GetAttack(FxInstance *inst);
+u16 Sfx_GetFreeSlots(void);
 void Sfx_GetMatrix(void *ptr, Mtx *dst);
-void Sfx_SetPosition(FxInstance *inst, Vec *pos);
+Actor *Sfx_GetOwner(FxInstance *inst);
+f32 Sfx_GetScale(FxInstance *inst);
+s32 Sfx_InitSystem(void *mem, s32 size, s32 file_hash);
+s32 Sfx_IsLoaded(s32 id);
+s32 Sfx_LoadStam(MemPoolBlock *file, MdlRes ***models, u32 n);
+void Sfx_OffsetAll(Vec *offset);
+void Sfx_PlanCompactPool(void);
+s32 Sfx_Release(void *ptr);
+void Sfx_ReleaseOwned(Actor *actor);
+void Sfx_RequestStop(FxInstance *inst);
+void Sfx_SetAlpha(FxInstance *inst, f32 alpha);
+s32 Sfx_SetAttack(FxInstance *inst, Attack *attack);
+void Sfx_SetDrawLayer(FxInstance *inst, int on);
+void Sfx_SetEnabled(FxInstance *inst, int on);
+void Sfx_SetLine(FxInstance *inst, CollSegment *line);
 void Sfx_SetMatrixOrAim(void *ptr, void *src);
+void Sfx_SetOwner(void *ptr, Actor *actor);
+void Sfx_SetPosition(FxInstance *inst, Vec *pos);
+void Sfx_SetScale(FxInstance *inst, f32 scale);
 void Sfx_SetTransform(FxInstance *inst, Mtx *src);
+void Sfx_SortByDepth(u16 head);
 FxInstance *Sfx_Spawn(s32 id, s32 disabled, s32 on_camera, s32 flag6);
 FxInstance *Sfx_SpawnFromStam(
         s32 id, MemPoolBlock *file, MdlRes ***models, s32 disabled, s32 on_camera, s32 flag6);
-
-extern MdlPool sfx_mdl_pool;
-
-s32 Sfx_LoadStam(MemPoolBlock *file, MdlRes ***models, u32 n);
-void Sfx_FreeStam(MdlRes ***models, u32 n);
-FxInstance *Sfx_Create(MemPoolBlock *file, s32 offset, MdlRes ***models, s32 disabled,
-        s32 on_camera, s32 flag6, u16 id);
-
-extern MemPool sfx_pool;
-
-void Fx_GetWorldMatrix(FxParticle *part, Mtx *out);
-void Fx_GetWorldVel(FxParticle *part, Vec *out);
-
-extern Vec sfx_world_offset;
-extern const f32 fx_seek_range[2];
+void Sfx_UpdateAll(f32 dt);
 #endif

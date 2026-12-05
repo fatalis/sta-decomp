@@ -2,8 +2,8 @@
 #define GAME_MAP_OBJECT_RECORDS_H
 
 #include "common.h"
-#include "game/mdl.h"
 #include "game/fx.h"
+#include "game/mdl.h"
 #include "game/sound_types.h"
 
 typedef struct Obj3D Obj3D;
