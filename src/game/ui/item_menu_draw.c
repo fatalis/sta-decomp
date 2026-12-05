@@ -536,7 +536,7 @@ static void ItemMenu_UpdateList(MenuEvent *ev) {
                 item_menu.state = 2;
                 item_menu_mode = 1;
                 memset(soul_pot_points, 0, sizeof(soul_pot_points));
-                if (item_menu_items[item_menu.cursor] == 0x50) {
+                if (item_menu_items[item_menu.cursor] == ITEM_SOUL_POT_50) {
                     soul_pot_left = 0x14;
                     soul_pot_total = 0x14;
                 } else {

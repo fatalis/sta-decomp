@@ -6,6 +6,8 @@
 #include "game/fx.h"
 #include "game/sound_types.h"
 
+typedef struct Obj3D Obj3D;
+
 /* One part of an area's map model (MapObjArea.parts, from the PAR chunk): its placement, the
    model mesh it draws (unk_18) and the collision mesh it is hit through (coll_mesh), -1 for none. */
 typedef struct {
@@ -61,7 +63,7 @@ typedef struct {
 
 /* The enemy spawned for a MapSpawn (MapObjArea.spawn_states, parallel to spawns). */
 typedef struct {
-    struct Actor **enemy;
+    Actor **enemy;
     s32 frame; /* Frame_IncCounter() when it was spawned */
 } MapSpawnState;
 
@@ -222,7 +224,7 @@ typedef struct {
 
 /* The item object made for a MapItem (MapObjArea.item_states, parallel to items). */
 typedef struct {
-    struct Obj3D *object;
+    Obj3D *object;
     s32 frame; /* Frame_IncCounter() when it was made */
 } MapItemState;
 
@@ -360,7 +362,7 @@ typedef struct MapObjArea {
     u32 enemies_active;
     MapPart *floor_part;
     MapObjEntry *floor_entry;
-    struct MdlRes **sfx_list[32]; /* its effects' models (Sfx_LoadStam) */
+    MdlRes **sfx_list[32]; /* its effects' models (Sfx_LoadStam) */
     MapPart *parts;
     MapObjEntry *entries;
     MapSpawn *spawns;
@@ -386,7 +388,7 @@ typedef struct MapObjArea {
     s32 *glows; /* Glow_Add's handle per ltp record */
     MapSfxSlot *sfx_slots;
     MapObjAnimationMap *animations;
-    struct Actor **enemies[16];
+    Actor **enemies[16];
     Flags8 flags;
     u8 pad_1D9[7];
 } MapObjArea;

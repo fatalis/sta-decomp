@@ -7,6 +7,8 @@
 #include "game/save.h"
 #include "game/fx.h"
 
+typedef struct Obj3D Obj3D;
+
 #define STAT_MAX 999 /* player stat, damage and weight cap */
 
 /* Frames between the status-effect sounds, by level (Player_UpdateStatusSounds). */
@@ -130,7 +132,7 @@ void Player_CalcStatsFor(u16 *stats, u32 *resist, u16 *attack, u32 *inflict, s16
 void Player_CalcStats(u16 *stats, u16 *attack, s32 *weight, s32 *hp_max, s32 *mp_max, s32 slot,
         s32 item_id, s32 from_stock);
 void Equip_CalcStatBars(u16 *bonus, u16 *damage, u16 *bonus_diff, u16 *damage_diff, s32 item_id);
-void Player_GetHandMatrix(Mtx *out, struct Obj3D *obj, s32 flag, u32 frame);
+void Player_GetHandMatrix(Mtx *out, Obj3D *obj, s32 flag, u32 frame);
 u8 Player_IsHitTarget(u16 *actor);
 void Player_Nop(s8 *unused0, s32 unused1, s32 unused2, u8 unused3);
 s32 Player_TraceAttack(ActorPart *part, Attack *attack);
@@ -151,7 +153,7 @@ void Player_GetFootPos(Vec *out);
 void Player_GetHeadPos(Vec *out);
 void Player_SetPosAndYaw(Vec *pos);
 void Player_SetStartPos(Vec *pos, Vec *rot);
-void Player_LoadStartPos(struct MapObjArea *area);
+void Player_LoadStartPos(MapObjArea *area);
 s16 Player_GetHp(void);
 s32 Player_IsAttacking(void);
 s32 Player_IsCasting(void);
@@ -211,7 +213,7 @@ extern f32 *equip_menu_item_pos;
 extern f32 equip_menu_list_fade;
 extern f32 equip_menu_slots_fade;
 extern f32 equip_menu_fade;
-extern struct Obj3D *player_held_item;
+extern Obj3D *player_held_item;
 extern s32 player_held_item_step;
 extern s32 player_held_item_frames;
 

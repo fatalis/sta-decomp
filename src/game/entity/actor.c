@@ -42,7 +42,7 @@ static inline void Actor_RotateAboutAxis(
              vec->z * (cos_a + one_minus_cos * (axis->z * axis->z));
 }
 
-void Actor_BuildLookMatrix(Actor *actor, Vec *mtx) {
+void Actor_BuildLookMatrix(Actor *actor, Mtx *mtx) {
     Vec fwd;
     Qword up;
     Vec look[4];
@@ -52,9 +52,9 @@ void Actor_BuildLookMatrix(Actor *actor, Vec *mtx) {
     f32 blend;
 
     up = world_up;
-    sceVu0SubVector(&look[2], &mtx[3], &Player_GetBody()->pos);
+    sceVu0SubVector(&look[2], &mtx->m[3], &Player_GetBody()->pos);
     sceVu0Normalize(&look[2], &look[2]);
-    sceVu0Normalize(&fwd, &mtx[2]);
+    sceVu0Normalize(&fwd, &mtx->m[2]);
     dot = sceVu0InnerProduct(&fwd, &look[2]);
     if (dot < 0.0f) {
         sceVu0ScaleVector(&reflect, &fwd, -2.0f * dot);
@@ -73,16 +73,16 @@ void Actor_BuildLookMatrix(Actor *actor, Vec *mtx) {
     sceVu0OuterProduct(&look[0], &up.v, &look[2]);
     sceVu0Normalize(&look[0], &look[0]);
     sceVu0OuterProduct(&look[1], &look[2], &look[0]);
-    sceVu0CopyVector(&look[3], &mtx[3]);
+    sceVu0CopyVector(&look[3], &mtx->m[3]);
     look[0].w = 0.0f;
     look[1].w = 0.0f;
     look[2].w = 0.0f;
-    sceVu0ScaleVector(&look[0], &look[0], sqrtf(sceVu0InnerProduct(&mtx[0], &mtx[0])));
-    sceVu0ScaleVector(&look[1], &look[1], sqrtf(sceVu0InnerProduct(&mtx[1], &mtx[1])));
-    sceVu0ScaleVector(&look[2], &look[2], sqrtf(sceVu0InnerProduct(&mtx[2], &mtx[2])));
+    sceVu0ScaleVector(&look[0], &look[0], sqrtf(sceVu0InnerProduct(&mtx->m[0], &mtx->m[0])));
+    sceVu0ScaleVector(&look[1], &look[1], sqrtf(sceVu0InnerProduct(&mtx->m[1], &mtx->m[1])));
+    sceVu0ScaleVector(&look[2], &look[2], sqrtf(sceVu0InnerProduct(&mtx->m[2], &mtx->m[2])));
     blend = Enemy_GetLookBlend(actor);
-    sceVu0CopyVector(&look[3], &mtx[3]);
-    Mtx_LerpScaled(mtx, mtx, look, 1.0f - blend);
+    sceVu0CopyVector(&look[3], &mtx->m[3]);
+    Mtx_LerpScaled(mtx->m, mtx->m, look, 1.0f - blend);
 }
 
 void Actor_UpdateBones(Actor *actor) {
@@ -163,7 +163,7 @@ void Actor_UpdateBones(Actor *actor) {
 
                 if (part_def->kind == ACTOR_PART_HEAD) {
                     if (ctl->def->move.unk_1D.b3) {
-                        Actor_BuildLookMatrix(actor, (Vec *)b);
+                        Actor_BuildLookMatrix(actor, &b->m);
                     }
 
                     sceVu0CopyVector(Enemy_GetHeadPosPtr(actor), &b->m.m[3]);
@@ -726,7 +726,7 @@ static inline u8 Combat_CanHit(Actor *attacker, Actor *target) {
 s32 Combat_TraceWeaponHit(
         Actor *attacker, ActorPart *weapon, Actor *target, CollSweepHit *out_hit) {
     CollSweepHit sweep;
-    Rec20 seg;
+    CollSegment seg;
     Vec target_pos;
     s32 best;
     s32 count;
@@ -767,7 +767,7 @@ s32 Combat_TraceWeaponHit(
         return -1;
     }
 
-    Coll_ClosestPointA((Vec *)&seg, &weapon->prev_attack_seg[0], &weapon->attack_seg[0]);
+    Coll_ClosestPointA(&seg.p, &weapon->prev_attack_seg[0], &weapon->attack_seg[0]);
     Enemy_CopyPosition(target, &target_pos);
     if (!Coll_CylinderVsSegment(&seg, &target_pos, target->def->radius, target->def->height)) {
         return -1;
@@ -1484,7 +1484,7 @@ void Actor_ResolveGround(Actor *actor, f32 unused1) {
 
     if (ctl->ground_hit.group_counts != 0) {
         if (ctl->ground_hit.contact[0].y < ctl->ground_ray.end.y - 1000.0f) {
-            sceVu0SubVector(&drop, (Vec *)&ctl->ground_hit, &ctl->pos);
+            sceVu0SubVector(&drop, &ctl->ground_hit.contact[0], &ctl->pos);
             drop.x = 0.0f;
             drop.z = 0.0f;
             drop.w = 0.0f;

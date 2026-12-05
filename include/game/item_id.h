@@ -106,6 +106,7 @@
 #define ITEM_BARE_HAND 0x3FF /* not in dbitem.txm: the model an empty hand spawns [guess] */
 
 /* Item id ranges (dbitem.txm order). */
+#define ITEM_ARMOUR_FIRST 0x64 /* first armour, ring or accessory */
 #define ITEM_CONSUMABLE_FIRST 0x3 /* Norma Dorado ashes .. */
 #define ITEM_CONSUMABLE_LAST 0xB /* .. unseal stone */
 #define ITEM_KEY_FIRST 0x1F /* key items: insect fang .. */

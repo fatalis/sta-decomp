@@ -57,7 +57,7 @@ s32 Proj_FindTarget(Vec *start, Vec *end, Actor *target, s32 *out_part, Vec *out
     if (best_idx != -1) {
         *out_part = best_idx;
         if (out_pos != 0) {
-            sceVu0CopyVector(out_pos, (Vec *)&best);
+            sceVu0CopyVector(out_pos, &best.a);
             out_pos->w = 1.0f;
         }
 

@@ -874,9 +874,9 @@ void Enemy_ExecMoveCmd(Actor *actor, s32 cmd) {
         break;
     case 3: {
         Vec v;
-        s8 *p = (s8 *)Player_GetPosition();
+        Vec *p = Player_GetPosition();
 
-        sceVu0SubVector(&v, (Vec *)p, Enemy_GetPositionPtr(actor));
+        sceVu0SubVector(&v, p, Enemy_GetPositionPtr(actor));
         v.y = 0.0f;
         actor->enemy.goal_rot.y = Vec_YawAngle(&v);
         break;
@@ -951,9 +951,9 @@ void Enemy_ExecMoveCmdInt(Actor *actor, s32 cmd) {
         break;
     case 3: {
         Vec v;
-        s8 *p = (s8 *)Player_GetPosition();
+        Vec *p = Player_GetPosition();
 
-        sceVu0SubVector(&v, (Vec *)p, Enemy_GetPositionPtr(actor));
+        sceVu0SubVector(&v, p, Enemy_GetPositionPtr(actor));
         v.y = 0.0f;
         actor->enemy.goal_rot.y = Vec_YawAngle(&v);
         break;
@@ -1362,7 +1362,7 @@ s32 Combat_ApplyDamage(Actor *target, s32 part, Attack *attack, u8 attacker_type
             }
 
             if ((u32)(s32)Rand_Range(0x63) < chance) {
-                splatter_pos = (Vec *)Enemy_GetBoneMatrix(target, part_idx);
+                splatter_pos = Enemy_GetBoneMatrix(target, part_idx);
                 Hud_AddSplatter(splatter_pos, Enemy_GetSplatterKind(target));
             }
         }

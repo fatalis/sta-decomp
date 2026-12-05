@@ -10,8 +10,7 @@
 #include "game/save.h"
 #include "game/entity.h"
 
-const char map_stm_path_fmt[] = { 0x6d, 0x61, 0x70, 0x2f, 0x6d, 0x25, 0x34, 0x2e, 0x30, 0x34, 0x64,
-    0x6d, 0x2e, 0x73, 0x74, 0x6d, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
+const char map_stm_path_fmt[32] = "map/m%4.04dm.stm";
 
 MapFog map_default_fog = {
     { 0.0f, 0.0f, 0.0f, 30000.0f },
@@ -21,10 +20,10 @@ MapFog map_default_fog = {
     0.1f,
 };
 
-struct MdlPool *map_mdl_pool;
+MdlPool *map_mdl_pool;
 s32 map_object_unused_b;
 s32 map_object_unused_a;
-struct MemPool *map_area_pool;
+MemPool *map_area_pool;
 s32 recenter_state;
 
 static void Map_OnAreaLoaded(MapObjArea *area, MapObjArea **handle) {
@@ -303,7 +302,7 @@ void Map_SetupLights(MapObjArea *area, s32 group) {
     }
 }
 
-void Map_SetPools(MemPool *pool, struct MdlPool *models) {
+void Map_SetPools(MemPool *pool, MdlPool *models) {
     map_area_pool = pool;
     map_mdl_pool = models;
 }

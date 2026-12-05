@@ -102,12 +102,12 @@ void Enemy_Kill(Actor *actor, s32 cause) {
     }
 }
 
-f32 *Enemy_GetBoneMatrix(Actor *actor, u8 idx) {
+Vec *Enemy_GetBoneMatrix(Actor *actor, u8 idx) {
     MdlInst *inst = *actor->body->inst;
     MdlFrame *cur = MDL_FRAME(inst, gs_dbuff_index);
     MdlFrame *other = MDL_FRAME(inst, !gs_dbuff_index);
 
-    return &other->bones[(cur->bones + 1)[actor->part_defs[idx]->bone].parent].m.m[3].x;
+    return &other->bones[(cur->bones + 1)[actor->part_defs[idx]->bone].parent].m.m[3];
 }
 
 void Enemy_HidePartWrap(Actor *actor, u8 idx) {

@@ -255,7 +255,7 @@ void Sfx_OffsetAll(Vec *offset) {
     sceVu0CopyVector(&sfx_world_offset, offset);
     for (i = 0; i < fx_particle_max; i++) {
         if (fx_particles[i].active && !fx_particles[i].local) {
-            sceVu0AddVector((Vec *)&fx_particles[i], (Vec *)&fx_particles[i], offset);
+            sceVu0AddVector(&fx_particles[i].pos, &fx_particles[i].pos, offset);
             sceVu0AddVector(&fx_particles[i].prev_pos, &fx_particles[i].prev_pos, offset);
             fx_prims[i][gs_dbuff_index].x += offset->x;
             fx_prims[i][gs_dbuff_index].y += offset->y;

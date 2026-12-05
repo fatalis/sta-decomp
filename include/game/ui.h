@@ -5,7 +5,7 @@
 #include "game/core.h"
 #include "game/texture.h"
 
-struct ActorCtl;
+typedef struct ActorCtl ActorCtl;
 
 void Hud_DrawQuad(s32 x0, s32 y0, s32 x1, s32 y1, u32 color, s32 blend, Texture *tex);
 
@@ -282,7 +282,7 @@ void Ui_DrawImage(UiElem *elem);
 void Menu_DrawItemImageRing(s8 *arg_in, f32 angle);
 void Menu_DrawFrame(f32 slide, s32 first, s32 last, s32 row);
 void Menu_DrawHpMpRing(f32 angle, s16 *hp_mp);
-void Menu_DrawWeightRing(f32 angle, struct ActorCtl *ctl);
+void Menu_DrawWeightRing(f32 angle, ActorCtl *ctl);
 void Menu_DrawStatRing(f32 angle, u16 *stats, u16 *damage, u16 *stats_diff, u16 *damage_diff);
 u32 Menu_PackStatValue(s32 id, u16 *stats, u16 *damage, u16 *stats_diff, u16 *damage_diff);
 void MenuProc_DrawStatValue(UiSpriteDraw *s, s32 id, u32 mode, u32 pair);
@@ -515,7 +515,7 @@ extern s32 save_clear_data;
 extern s32 text_glyph_count;
 extern s32 menu_cursors[2];
 extern f32 menu_enter_time;
-extern struct MemPool *menu_res_pool;
+extern MemPool *menu_res_pool;
 extern s32 menu_stack_depth;
 extern s32 menu_swing_mask;
 extern s64 menu_stick_dirs;

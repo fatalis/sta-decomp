@@ -622,7 +622,7 @@ void Map_UpdateBones(MapObjArea *area) {
 }
 
 void Map_UpdateArea(MapObjArea *area, f32 dt) {
-    struct ScriptMgr **script;
+    ScriptMgr **script;
 
     Mdl_UpdateBoneMatricesCur(*area->part_states->model, &mtx_identity);
     MapObj_UpdateAll(area, dt);

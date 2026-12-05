@@ -62,7 +62,7 @@ u8 player_light_level = 0x80;
 B2 hud_dark_alpha = { { 0x40, 0x60 } };
 s32 player_pickup_frames;
 f32 player_climb_dist;
-struct Actor *player_actor;
+Actor *player_actor;
 s32 hud_letterbox;
 f32 player_area_time;
 s32 player_area_slot;
@@ -300,7 +300,7 @@ void Player_DrawArms(Actor *actor) {
             continue;
         }
 
-        Seg_Init(&seg, (Vec *)part_def, &part_def->hit_axis, part_def->hit_pos.w);
+        Seg_Init(&seg, &part_def->hit_pos, &part_def->hit_axis, part_def->hit_pos.w);
         Sfx_SetLine(part->sfx, &seg);
         Sfx_SetTransform(part->sfx, &frame->bones[i + 1].m);
     }
@@ -2794,14 +2794,14 @@ void PlayerProc_Collide(Actor *actor) {
     memset(&ctl->ground_hit, 0, sizeof(ctl->ground_hit));
     for (i3 = 0, q3 = map_areas; i3 < 2; i3++, q3++) {
         if (*q3 != 0 && **q3 != 0) {
-            MapColl_CapsuleCastAll(**q3, &ctl->ground_hit, (Vec *)&ctl->ground_ray.start, 4, 0);
+            MapColl_CapsuleCastAll(**q3, &ctl->ground_hit, &ctl->ground_ray.start, 4, 0);
         }
     }
 
     for (i4 = 0, q4 = map_areas; i4 < 2; i4++, q4++) {
         if (*q4 != 0 && (n4 = **q4) != 0) {
             for (j4 = 0; j4 < n4->entry_count; j4++) {
-                MapColl_CapsuleCast(n4, &ctl->ground_hit, (Vec *)&ctl->ground_ray.start, j4, 4, 0);
+                MapColl_CapsuleCast(n4, &ctl->ground_hit, &ctl->ground_ray.start, j4, 4, 0);
             }
         }
     }
@@ -3706,7 +3706,7 @@ s32 Player_TraceAttack(ActorPart *part, Attack *attack) {
     MapObjArea ***area_it;
     MapObjArea ***area_it2;
 
-    Coll_ClosestPointB((Vec *)&ray, &part->prev_attack_seg[0], &part->attack_seg[0]);
+    Coll_ClosestPointB(&ray.p, &part->prev_attack_seg[0], &part->attack_seg[0]);
     for (i = 0, area_it = map_areas; i < 2; i++, area_it++) {
         if (*area_it != 0) {
             area = **area_it;
@@ -3761,7 +3761,7 @@ s32 Player_GetWeaponSegment(CollSegment *out) {
     Vec end;
     ActorCtl *ctl;
     Obj3D *obj;
-    s8 *caps;
+    Obj3DCaps *caps;
     f32 *radius_ptr;
     f32 radius;
     f32 max_pitch;
@@ -3785,8 +3785,8 @@ s32 Player_GetWeaponSegment(CollSegment *out) {
     if (obj != NULL && obj->mdl != NULL) {
         caps = obj->caps;
         if (caps != NULL) {
-            sceVu0CopyVector(&start, (Vec *)caps);
-            sceVu0CopyVector(&end, (Vec *)(caps + 0x10));
+            sceVu0CopyVector(&start, &caps->capsule.p);
+            sceVu0CopyVector(&end, &caps->capsule.d);
             Seg_Init(&seg, &end, &start, start.w);
             radius_ptr = &seg.d.w;
             radius = *radius_ptr;

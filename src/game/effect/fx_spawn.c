@@ -88,7 +88,7 @@ static inline f32 Fx_DegToRadB(f32 x) {
             }                                                                                  \
             OUT->w = 1.0f;                                                                     \
         }                                                                                      \
-        sceVu0AddVector((Vec *)part, (Vec *)part, OUT);                                        \
+        sceVu0AddVector(&part->pos, &part->pos, OUT);                                          \
     }
 
 s32 Fx_SpawnParticle(s32 part_id, s32 node_idx, FxParticle *parent, FxInstance *inst,
@@ -174,10 +174,10 @@ s32 Fx_SpawnParticle(s32 part_id, s32 node_idx, FxParticle *parent, FxInstance *
     part->parent = parent ? parent->id : 0xFFFF;
     part->sound = -1;
     if (part->local) {
-        sceVu0CopyVector((Vec *)part, (Vec *)sample);
+        sceVu0CopyVector(&part->pos, &sample->v[0]);
         if (parent == 0) {
             if (part->at_origin) {
-                sceVu0AddVector((Vec *)part, (Vec *)part, &vec_origin);
+                sceVu0AddVector(&part->pos, &part->pos, &vec_origin);
             } else {
                 SPAWN_IN_SHAPE((&offset), rand_x)
             }
@@ -189,16 +189,16 @@ s32 Fx_SpawnParticle(s32 part_id, s32 node_idx, FxParticle *parent, FxInstance *
         if (parent) {
             Fx_GetWorldMatrix(parent, &parent_mtx);
             sample->v[0].w = 1.0f;
-            sceVu0ApplyMatrix((Vec *)part, &parent_mtx, (Vec *)sample);
+            sceVu0ApplyMatrix(&part->pos, &parent_mtx, &sample->v[0]);
             Fx_GetWorldMatrix(parent, &part->m);
         } else {
-            sceVu0CopyVector((Vec *)part, (Vec *)sample);
+            sceVu0CopyVector(&part->pos, &sample->v[0]);
             if (!part->at_origin) {
                 SPAWN_IN_SHAPE((&offset2), x)
             }
 
             part->pos.w = 1.0f;
-            sceVu0ApplyMatrix((Vec *)part, (Mtx *)inst, (Vec *)part);
+            sceVu0ApplyMatrix(&part->pos, (Mtx *)inst, &part->pos);
             sceVu0CopyMatrix(&part->m, (Mtx *)inst);
         }
 
@@ -249,7 +249,7 @@ s32 Fx_SpawnParticle(s32 part_id, s32 node_idx, FxParticle *parent, FxInstance *
         Fx_GetWorldMatrix(part, &world_mtx);
         sceVu0CopyVector(&part->prev_pos, &world_mtx.m[3]);
     } else {
-        sceVu0CopyVector(&part->prev_pos, (Vec *)part);
+        sceVu0CopyVector(&part->prev_pos, &part->pos);
     }
 
     if (emitter->draw.type == 2) {

@@ -285,7 +285,7 @@ void Actor_UpdateCollision(Actor *actor, f32 dt, s32 skip) {
         Enemy_UpdateSfxTransform(actor);
     }
 
-    sceVu0CopyVector((Vec *)ctl->body, &ctl->pos);
+    sceVu0CopyVector(&ctl->body->pos, &ctl->pos);
     sceVu0CopyVector(&ctl->body->velocity, &ctl->velocity);
 }
 

@@ -19,7 +19,7 @@ void Item_GetStatBlock(ItemDefinition *out, s16 item_id, u8 durability) {
 
     items = Item_GetTable();
     memset(out, 0, sizeof(ItemDefinition));
-    if (item_id <= 0 || item_id >= 800) {
+    if (item_id <= 0 || item_id >= ITEM_LOW_SWORD) {
         out->weapon_ex.attack_scale[0] = out->weapon_ex.attack_scale[1] =
                 out->weapon_ex.attack_scale[2] = out->weapon_ex.attack_scale[3] = 1.0f;
     }

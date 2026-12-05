@@ -73,8 +73,8 @@ s32 MapObj_CheckFacing(MapObjArea *area, s32 idx) {
         local.z = u2f(node->reach);
         local.w = 1.0f;
         sceVu0ApplyMatrix(&local, &mtx, &local);
-        sceVu0CopyVector(&ray[0], (Vec *)ctl->body);
-        sceVu0AddVector(&ray[1], (Vec *)ctl->body, &local);
+        sceVu0CopyVector(&ray[0], &ctl->body->pos);
+        sceVu0AddVector(&ray[1], &ctl->body->pos, &local);
         memset(&hit, 0, sizeof(hit));
         if (MapColl_CapsuleCast(area, &hit, ray, idx, 6, 1)) {
             return 1;

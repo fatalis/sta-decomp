@@ -46,7 +46,7 @@ void Actor_BuildRotMatrix(Actor *actor, Mtx *out) {
         ctl = &actor->body->ctl;
         sceVu0RotMatrixX(out, &mtx_identity, WRAP(WRAP(ctl->body->rot.x)));
         sceVu0RotMatrixY(out, out, WRAP(WRAP(PI + ctl->body->rot.y)));
-        sceVu0CopyVector(&out->m[3], (Vec *)ctl->body);
+        sceVu0CopyVector(&out->m[3], &ctl->body->pos);
         out->m[3].w = 1.0f;
     } else {
         sceVu0CopyMatrix(out, &mtx_identity);

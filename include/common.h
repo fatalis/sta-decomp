@@ -201,7 +201,10 @@ typedef struct {
 
 typedef struct {
     u8 pad[0x30];
-    f32 v[4];
+    union {
+        f32 v[4];
+        Vec vec;
+    };
 } Rec40a;
 
 typedef struct {

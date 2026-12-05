@@ -124,7 +124,7 @@ s32 Fx_EndParticle(u16 id, FxParticle *part, FxPrim *prim) {
             Fx_GetWorldMatrix(part, &mtx);
             sceVu0CopyVector(&pos, &mtx.m[3]);
         } else {
-            sceVu0CopyVector(&pos, (Vec *)part);
+            sceVu0CopyVector(&pos, &part->pos);
         }
 
         SndCh_SetPositionStatic(part->sound, &pos);

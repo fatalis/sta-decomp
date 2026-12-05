@@ -9,6 +9,9 @@
 #include "game/combat.h"
 #include "game/collision.h"
 
+typedef struct Actor Actor;
+typedef struct Texture Texture;
+
 #define FX_INSTANCE_MAX 256 /* slots in sfx_instances */
 
 /* Effect ids the code names directly. The rest come from the item, enemy and map data. The
@@ -309,7 +312,7 @@ typedef struct {
     s8 next; /* node index */
     u8 pad_E[2];
     union { /* what its particles draw */
-        struct Texture *tex; /* a billboard's (Sfx_Create: Tex_Find) */
+        Texture *tex; /* a billboard's (Sfx_Create: Tex_Find) */
         MdlRes **model; /* a model emitter's, from the effect's model list */
     };
     u8 pad_14[0xC];
@@ -323,7 +326,7 @@ typedef struct FxInstance {
     Mtx m;
     u8 pad_40[0x110];
     CollSegment line; /* Sfx_SetLine: where particles start instead of shape, while b15 */
-    struct Actor **owner; /* an actor's list slot */
+    Actor **owner; /* an actor's list slot */
     f32 time;
     f32 unk_178;
     f32 alpha; /* multiplies its particles' alpha */
@@ -442,8 +445,7 @@ extern s32 sfx_chunk_tag;
 /* A particle's own state word (FxParticle.state), as its FxProc uses it. */
 typedef union {
     u32 w;
-    struct FxInstance
-            *child; /* an effect it started (FxProc_UpdateBeam; FxProc_ReleaseChild stops it) */
+    FxInstance *child; /* an effect it started (FxProc_UpdateBeam; FxProc_ReleaseChild stops it) */
     f32 timer; /* FxProc_AreaDamage: time since the last hit */
     struct {
         u16 target; /* the enemy's Enemy_GetAreaSpawnId, 0 none */
@@ -463,7 +465,10 @@ typedef struct {
     Vec pos;
     Vec vel;
     Vec accel; /* added to vel every frame */
-    f32 spin[4]; /* xyz the axis of angle, w its speed */
+    union {
+        f32 spin[4]; /* xyz the axis of angle, w its speed */
+        Vec spin_vec;
+    };
     Vec color; /* r, g, b, a: the draw record's colour */
     Vec param_vec;
     f32 params[4];
@@ -544,7 +549,7 @@ extern u8 fx_freeze;
 extern s32 fx_freeze_buf;
 extern s32 light_tex_tbp;
 extern s32 light_tex_calls;
-extern struct Texture *light_tex_vram;
+extern Texture *light_tex_vram;
 extern s32 sfx_range_cull;
 extern s32 sfx_tag_list;
 extern s32 sfx_tag_effect;

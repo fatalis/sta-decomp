@@ -36,7 +36,7 @@ typedef struct {
     s32 forced;
     s16 ready;
     s16 lz_started;
-    struct ResTask *task;
+    ResTask *task;
     MapObjArea **area;
     s32 size;
     s32 copied;
