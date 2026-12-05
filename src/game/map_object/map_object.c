@@ -144,8 +144,8 @@ static void Map_OnAreaLoaded(MapObjArea *area, MapObjArea **handle) {
     }
 
     if (area->scr_offset) {
-        area->script = Pool_Alloc(map_area_pool, 0x963C);
-        Script_InitContext(area->script, area->file, area->scr_offset, 0x3F);
+        area->script = Pool_Alloc(map_area_pool, SCRIPT_MGR_SIZE(SCRIPT_SLOTS_MAP));
+        Script_InitContext(area->script, area->file, area->scr_offset, SCRIPT_SLOTS_MAP);
         Script_SendEvent(*area->script, 0x7FFF, 0);
     }
 

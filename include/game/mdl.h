@@ -91,13 +91,15 @@ typedef struct MdlMaterial {
     };
     u64 texture_hash; /* -1 for none */
     u64 light_tex_name; /* "TXFN" and four digits, the light texture's parameters; -1 for none */
-    /* PORTING: the materials are records of the model file (res->materials is an offset into it),
-       0x40 bytes each, and Mdl_BindMaterial writes the texture it finds into texture in place. A
-       64-bit pointer does not fit either 4-byte slot: keep a handle there and the pointers in a
-       side table (Mdl_BindMaterial and Mdl_Free use them). */
-    struct Texture *texture; /* found on first use */
-    struct Texture *unk_3C;
+    /* The materials are records of the model file (res->materials is an offset into it), 0x40
+       bytes each, and Mdl_BindMaterial writes the texture it finds into texture in place: the
+       slots hold a Texture's address in 32 bits on every platform (MDL_TEXTURE). */
+    u32 texture; /* found on first use */
+    u32 unk_3C;
 } MdlMaterial;
+
+/* The Texture a material slot holds. */
+#define MDL_TEXTURE(slot) ((struct Texture *)(uptr)(slot))
 
 typedef struct MdlRes {
     Vec center; /* Mdl_SetLayer depth-sorts the model at this point */

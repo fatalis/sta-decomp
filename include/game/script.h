@@ -165,6 +165,13 @@ typedef struct ScriptMgr {
     ScriptSlot slots[1];
 } ScriptMgr;
 
+/* How many scripts a context can run at once: retail gives a map area 63 and an enemy 8. */
+#define SCRIPT_SLOTS_MAP 0x3F
+#define SCRIPT_SLOTS_ENEMY 8
+
+/* Room for count slots; ScriptMgr already carries slots[1]. */
+#define SCRIPT_MGR_SIZE(count) (sizeof(ScriptMgr) + ((count) - 1) * sizeof(ScriptSlot))
+
 s32 Event_CheckTalk(void);
 void MapCmd_AddItem(ScriptCmd *cmd);
 void MapCmd_ConvertIntFloat(ScriptCmd *cmd);

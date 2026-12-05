@@ -1780,21 +1780,21 @@ static void Mdl_BindMaterial(
         if (mat->texture_hash != (u64)-1) {
             if (mat->texture == 0) {
                 if (res->textures) {
-                    mat->texture = Tex_Find(mat->texture_hash, res->textures);
+                    mat->texture = (uptr)Tex_Find(mat->texture_hash, res->textures);
                 }
 
                 if (mat->texture == 0 && res->has_tex_dict) {
-                    mat->texture = Tex_Find(mat->texture_hash, res->file);
+                    mat->texture = (uptr)Tex_Find(mat->texture_hash, res->file);
                 }
 
                 if (mat->texture == 0) {
-                    mat->texture = Tex_FindByHash(mat->texture_hash);
+                    mat->texture = (uptr)Tex_FindByHash(mat->texture_hash);
                 }
             }
 
             if (mat->texture) {
-                Tex_Bind(mat->texture);
-                if (mat->texture->kind == 3) {
+                Tex_Bind(MDL_TEXTURE(mat->texture));
+                if (MDL_TEXTURE(mat->texture)->kind == 3) {
                     mat->texture = 0;
                 }
 
@@ -2030,11 +2030,11 @@ void Mdl_Free(MdlPool *mp, MdlRes **handle) {
 
         for (i = 0; i < (*handle)->material_count; i++, mat++) {
             if (mat->texture) {
-                Tex_Release(mat->texture);
+                Tex_Release(MDL_TEXTURE(mat->texture));
             }
 
             if (mat->unk_3C) {
-                Tex_Release(mat->unk_3C);
+                Tex_Release(MDL_TEXTURE(mat->unk_3C));
             }
         }
 

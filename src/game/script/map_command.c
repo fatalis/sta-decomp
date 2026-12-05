@@ -250,6 +250,7 @@ static s32 Event_IsPlayerFacing(Actor *actor, f32 *out_dist, f32 *out_facing) {
 
     return result;
 }
+#define MAP_OBJ_STATE_STRIDE sizeof(MapObjState)
 
 void MapCmd_SetUnusedByte(ScriptCmd *cmd) {
     map_cmd_unused_byte = cmd->args[0].v.uc;
@@ -842,7 +843,7 @@ void MapCmd_PlaySeOnObject(ScriptCmd *cmd) {
             node = MapObj_FindEntryIndex(cmd->args[3].v.uc, cmd->args[4].v.us);
             if (node >= 0) {
                 frame = Mdl_GetFrameData(
-                        ((MapObjState *)((s8 *)area->states + node * 0x80))->model);
+                        ((MapObjState *)((s8 *)area->states + node * MAP_OBJ_STATE_STRIDE))->model);
                 if (frame) {
                     out = Script_GetArgPtr(cmd, 2);
                     *out = Snd_PlaySeAtHandle(cmd->args[0].v.i, cmd->args[1].v.i, area_slot,
@@ -904,7 +905,7 @@ void MapCmd_PlaySeOnObjectB(ScriptCmd *cmd) {
         return;
     }
 
-    frame = Mdl_GetFrameData(((MapObjState *)((s8 *)area->states + node * 0x80))->model);
+    frame = Mdl_GetFrameData(((MapObjState *)((s8 *)area->states + node * MAP_OBJ_STATE_STRIDE))->model);
     if (frame == 0) {
         return;
     }

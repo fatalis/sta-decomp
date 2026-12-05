@@ -6,7 +6,7 @@
 /* Declared top down: CodeWarrior emits .bss in reverse. */
 FxInstance sfx_instances[0x100];
 MdlRes **sfx_system_models[0x40];
-u8 sfx_world_offset[0x10];
+Vec sfx_world_offset;
 s32 sfx_system_offsets[0x400];
 u32 fx_particle_max;
 
@@ -263,7 +263,7 @@ void Sfx_OffsetAll(Vec *offset) {
         }
     }
 
-    sceVu0CopyVector((Vec *)sfx_world_offset, offset);
+    sceVu0CopyVector(&sfx_world_offset, offset);
     for (i = 0; i < fx_particle_max; i++) {
         if (fx_particles[i].active && !fx_particles[i].local) {
             sceVu0AddVector((Vec *)&fx_particles[i], (Vec *)&fx_particles[i], offset);
