@@ -3,7 +3,7 @@
 #include "sdk/string.h"
 
 static inline void Enemy_RunMoveCmdInline(Actor *actor, s32 cmd) {
-    if (Enemy_GetUnk0Bit7(actor)) {
+    if (Enemy_GetAltEvents(actor)) {
         Enemy_ExecMoveCmd(actor, cmd);
     } else {
         Enemy_ExecMoveCmdInt(actor, cmd);
@@ -33,7 +33,7 @@ void Enemy_UpdateAI(Actor *actor, f32 dt) {
             Enemy_IsTargetingPlayer(actor), hit_angle, hit_threshold, hit_extent, hit_dist);
     actor->enemy.move_timer -= dt;
     if (actor->enemy.move_timer <= 0.0f) {
-        if (Enemy_GetUnk0Bit7(actor)) {
+        if (Enemy_GetAltEvents(actor)) {
             Enemy_ExecMoveCmd(actor, 0);
         } else {
             Enemy_ExecMoveCmdInt(actor, 0);
@@ -75,7 +75,7 @@ void Enemy_InitState(Actor *actor) {
     state->unk_0_1 = 0;
     state->unk_0_2 = 0;
     state->mode = 0;
-    state->unk_0_7 = 0;
+    state->alt_events = 0;
     state->invulnerable = 0;
     state->talkable = 0;
     state->camera_focus = 0;
@@ -114,11 +114,11 @@ void Enemy_InitState(Actor *actor) {
     state->frame_unhittable = 0;
     state->targeting_player = 0;
     state->out_of_range = 0;
-    state->unk_7_2 = 0;
-    state->unk_7_3 = 0;
-    state->unk_7_4 = 0;
-    state->unk_7_5 = 0;
-    state->unk_7_6 = 0;
+    state->innate_poison = 0;
+    state->innate_dark = 0;
+    state->innate_curse = 0;
+    state->innate_seal = 0;
+    state->anim_frozen = 0;
     state->flash = 0;
     state->alpha_target = 1.0f;
     state->alpha = 1.0f;

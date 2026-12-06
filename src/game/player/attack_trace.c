@@ -42,7 +42,7 @@ s32 Attack_TraceProjectile(FxParticle *o, f32 unused1) {
 
     node = &o->node;
     inst = &o->inst;
-    if (!Attack_EmitterInline(inst, node)->b1) {
+    if (!Attack_EmitterInline(inst, node)->attack) {
         return 0;
     }
 

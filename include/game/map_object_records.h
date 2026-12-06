@@ -47,8 +47,8 @@ typedef struct {
     u16 id; /* scripts address it by id % 100 */
     u8 grp_bit; /* the bit of MapObjArea.grp's masks that shows it; 0x20 and up: no mask */
     u8 pad_1D[0xD];
-    u8 b0 : 1;
-    u8 b1 : 1;
+    u8 disabled : 1; /* Sfx_Spawn's disabled: shown only through MapSfxSlot.manual_visibility */
+    u8 on_camera : 1;
     u8 b2 : 1;
     u8 pad_2B;
 } MapSfxEntry;
@@ -96,15 +96,16 @@ typedef struct {
     u8 pad_1C[4];
     u8 group;
     s8 light_index;
-    s8 fog_id; /* its MapFog (Map_FindFog) when flags.b5 is set */
+    s8 fog_id; /* its MapFog (Map_FindFog) when flags.has_fog is set */
     u8 pad_23;
     struct {
         u8 b0 : 1;
-        u8 b1 : 1;
+        u8 follow_head : 1; /* MapObj_Draw adds the player's head position to its translation */
         u8 mode : 2;
-        u8 b4 : 1;
-        u8 b5 : 1;
-        u8 b6 : 2;
+        u8 has_effect : 1; /* spawns MapObjNode.effect_id when the area's effects are made */
+        u8 has_fog : 1; /* fog_id is its MapFog */
+        u8 trigger_kind
+                : 2; /* 1: the use button (MapObj_Interact); 2: proximity (MapObj_UpdateAll's case 1) */
     } flags;
     Flags8 anim_flags; /* bit 0: animate even when not visible or drawn; bits 1-7 unknown */
     s16 area_link; /* as MapPart.area_link */
@@ -153,13 +154,15 @@ typedef struct {
     u32 light_index : 8; /* 0xFF: MapObjEntry.light_index */
     u32 visible : 1;
     u32 finished : 1;
-    u32 b21 : 1;
-    u32 b22 : 1;
+    u32 opened : 1; /* the type-3 container's open animation played and its item was spawned */
+    u32 triggered
+            : 1; /* its one-shot trigger animation (motion 11) has started; type 4 clears it when the actor leaves */
     u32 idle_anim : 1;
     u32 drawn : 1;
-    u32 b25 : 1;
+    u32 no_interact
+            : 1; /* skips the object in MapObj_Interact and MapObj_SearchFacingCorpse; the map script's SetObjectFlag sets it */
     u32 struck : 1;
-    u32 b27 : 1;
+    u32 searched : 1; /* the type-5 corpse's search animation played */
     u32 b28 : 1;
     u32 b29 : 1;
     u32 b30 : 1;
@@ -214,7 +217,7 @@ typedef struct {
     s32 item_id;
     u16 id; /* MapObj_DropItem's id */
     u8 pad_1E[2];
-    u8 b0 : 1; /* only placed while Save_GetNewGamePlus() is set */
+    u8 new_game_plus_only : 1; /* only placed while Save_GetNewGamePlus() is set */
     u8 own_transform : 1; /* the item keeps exactly this transform (Obj3D.opts.own_transform) */
     u8 b2 : 6;
     u8 pad_21;

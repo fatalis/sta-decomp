@@ -434,38 +434,38 @@ void Combat_RollStatusEffects(Actor *actor, Attack *attack, ActorStats *stats) {
 
     chance = attack->hit.inflict[0] - stats->status_resist[0];
     if ((s32)Rand_Range(0x63) < chance) {
-        Enemy_AddStatusFlags(actor, 1);
+        Enemy_AddStatusFlags(actor, ENEMY_STATUS_POISON);
     }
 
     chance = attack->hit.inflict[2] - stats->status_resist[1];
     if ((s32)Rand_Range(0x63) < chance) {
-        Enemy_AddStatusFlags(actor, 2);
+        Enemy_AddStatusFlags(actor, ENEMY_STATUS_DARK);
     }
 
     chance = attack->hit.inflict[3] - stats->status_resist[2];
     if ((s32)Rand_Range(0x63) < chance) {
-        Enemy_AddStatusFlags(actor, 4);
+        Enemy_AddStatusFlags(actor, ENEMY_STATUS_CURSE);
     }
 
     chance = attack->hit.inflict[5] - stats->status_resist[3];
     if ((s32)Rand_Range(0x63) < chance) {
-        Enemy_AddStatusFlags(actor, 8);
+        Enemy_AddStatusFlags(actor, ENEMY_STATUS_SEAL);
     }
 
-    if (stats->status_resist[0] < 0x64 && actor->enemy.unk_7_2) {
-        Enemy_AddStatusFlags(actor, 1);
+    if (stats->status_resist[0] < 0x64 && actor->enemy.innate_poison) {
+        Enemy_AddStatusFlags(actor, ENEMY_STATUS_POISON);
     }
 
-    if (stats->status_resist[1] < 0x64 && actor->enemy.unk_7_3) {
-        Enemy_AddStatusFlags(actor, 2);
+    if (stats->status_resist[1] < 0x64 && actor->enemy.innate_dark) {
+        Enemy_AddStatusFlags(actor, ENEMY_STATUS_DARK);
     }
 
-    if (stats->status_resist[2] < 0x64 && actor->enemy.unk_7_4) {
-        Enemy_AddStatusFlags(actor, 4);
+    if (stats->status_resist[2] < 0x64 && actor->enemy.innate_curse) {
+        Enemy_AddStatusFlags(actor, ENEMY_STATUS_CURSE);
     }
 
-    if (stats->status_resist[3] < 0x64 && actor->enemy.unk_7_5) {
-        Enemy_AddStatusFlags(actor, 8);
+    if (stats->status_resist[3] < 0x64 && actor->enemy.innate_seal) {
+        Enemy_AddStatusFlags(actor, ENEMY_STATUS_SEAL);
     }
 }
 
@@ -1320,7 +1320,7 @@ s32 Combat_ApplyDamage(Actor *target, s32 part, Attack *attack, u8 attacker_type
                 Enemy_TryStartTurnMotion(target);
                 Enemy_Kill(target, attacker_type);
             }
-        } else if (Enemy_GetPartFlagS(target, part_idx)) {
+        } else if (Enemy_IsPartFatal(target, part_idx)) {
             show_splatter = 0;
             Enemy_BreakPart(target, part_idx, 0);
             Enemy_TryStartAttackMotion(target, part_idx, attack_kind);

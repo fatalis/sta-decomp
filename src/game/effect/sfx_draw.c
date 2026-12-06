@@ -105,7 +105,7 @@ body: {
     part = &fx_particles[i];
     prim = prims + gs_dbuff_index;
     frame = Sfx_PrimFrameInline(prims);
-    if (frame && prims->inst && prim->inst && frame && prims->b10) {
+    if (frame && prims->inst && prim->inst && frame && prims->has_instance) {
         mode.w = draw->mode.w;
         if (mode.depth_sort) {
             sceVu0AddVector(&center, &(*(*prims->inst)->res)->center, &frame->bones[0].m.m[3]);
@@ -318,7 +318,7 @@ void Sfx_DrawBillboard(FxInstance *inst, FxNode *node, FxEmitter *emitter, FxDra
             *alpha_out = u2fScale(*alpha_out, fog_vis);
         }
 
-        raised = emitter->b7;
+        raised = emitter->raised;
         ofs = vu1_billboard_addr;
         prim = &prims[gs_dbuff_index];
         {

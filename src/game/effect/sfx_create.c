@@ -141,7 +141,7 @@ FxInstance *Sfx_Create(MemPoolBlock *file, s32 offset, MdlRes ***models, s32 dis
     inst->shape.x70 = header->values[4].v;
     inst->shape.x74 = *(f32 *)&header->flags;
     inst->shape.x70 = header->values[4].v;
-    header->b3 = 0;
+    header->front_layer = 0;
     inst->on_camera = inst->on_camera | header->on_camera;
     header = inst->header;
     for (k = 1; k < node_count; k++) {

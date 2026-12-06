@@ -285,15 +285,16 @@ void Map_SpawnSfx(MapObjArea *area) {
         entry = &area->sfx_entries[i];
         slot = &area->sfx_slots[i];
         if (Sfx_IsLoaded(entry->effect_id)) {
-            slot->effect = Sfx_Spawn(entry->effect_id, entry->b0, entry->b1, entry->b2);
+            slot->effect =
+                    Sfx_Spawn(entry->effect_id, entry->disabled, entry->on_camera, entry->b2);
             slot->loaded = 1;
         } else {
             slot->effect = Sfx_SpawnFromStam(entry->effect_id, (*area->res)->file, area->sfx_list,
-                    entry->b0, entry->b1, entry->b2);
+                    entry->disabled, entry->on_camera, entry->b2);
             slot->loaded = 0;
         }
 
-        if (entry->b0) {
+        if (entry->disabled) {
             slot->manual_visibility = 1;
         }
 
@@ -329,8 +330,8 @@ void Map_SpawnItems(MapObjArea *area, MapObjArea **handle) {
         item = &area->items[i];
         state = &area->item_states[i];
         item_id = (s16)item->item_id;
-        if ((!item->b0 || Save_GetNewGamePlus() != 0) && MapState_TestBit(area->id, i) == 0 &&
-                Inventory_CanObtain((s16)item_id, 0) != 0) {
+        if ((!item->new_game_plus_only || Save_GetNewGamePlus() != 0) &&
+                MapState_TestBit(area->id, i) == 0 && Inventory_CanObtain((s16)item_id, 0) != 0) {
             state->frame = Frame_IncCounter();
             state->object = ItemObj_SpawnFromSource(handle, item, i, &offset);
         }

@@ -68,17 +68,17 @@ void MapObj_UpdateAll(MapObjArea *area, f32 dt) {
         case 1:
             auto_entry = &area->entries[i];
             auto_state = &area->states[i];
-            if (auto_state->b22) {
+            if (auto_state->triggered) {
                 break;
             }
 
-            if (auto_entry->flags.b6 == 2) {
+            if (auto_entry->flags.trigger_kind == 2) {
                 frame = Mdl_GetFrameData(auto_state->model);
                 Player_GetFootPos(&player_pos);
                 if (Vec_DistB(&player_pos, &frame->bones[1].m.m[3]) <=
                         (f32)auto_entry->trigger_distance) {
                     MapObj_SetAnimFrame(area, i, 0xB, 0, 0.0f, 1.0f);
-                    auto_state->b22 = 1;
+                    auto_state->triggered = 1;
                     MapState_SetField(area->id, i, 1);
                     break;
                 }
@@ -90,7 +90,7 @@ void MapObj_UpdateAll(MapObjArea *area, f32 dt) {
             MapObj_UpdateStatus(area, i, dt, 0.0f);
             break;
         case 3:
-            if (!area->states[i].b21) {
+            if (!area->states[i].opened) {
                 MapObj_UpdateIdleAnim(area, dt, i, 0.0f);
             }
 
@@ -99,7 +99,7 @@ void MapObj_UpdateAll(MapObjArea *area, f32 dt) {
             MapObj_UpdateNearTrigger(area, i, dt, 0.0f);
             break;
         case 5:
-            if (!area->states[i].b27) {
+            if (!area->states[i].searched) {
                 MapObj_UpdateIdleAnim(area, dt, i, 0.0f);
             }
 
@@ -173,7 +173,7 @@ void MapObj_UpdateAll(MapObjArea *area, f32 dt) {
             state->unk_70.w = node->collision_sphere.w * state->max_scale;
         }
 
-        if (!area->flags.f.b4 && entry->flags.b4 && (effect_id = node->effect_id) != 0) {
+        if (!area->flags.f.b4 && entry->flags.has_effect && (effect_id = node->effect_id) != 0) {
             if (Sfx_IsLoaded(effect_id)) {
                 state->sfx = Sfx_Spawn(node->effect_id, 0, 0, 0);
             } else {
@@ -233,7 +233,7 @@ static void MapObj_RestoreState(MapObjArea *area, u32 i) {
     case 1:
         if (saved & 1) {
             MapObj_SetAnimFrame(area, i, 0xB, 1, 0.0f, 1.0f);
-            state->b22 = 1;
+            state->triggered = 1;
         }
 
         break;
@@ -270,7 +270,7 @@ static void MapObj_RestoreState(MapObjArea *area, u32 i) {
     case 3:
         if (saved & 1) {
             MapObj_SetAnimFrame(area, i, 0xA, 1, 0.0f, 1.0f);
-            state->b21 = 1;
+            state->opened = 1;
             if (!(saved & 2)) {
                 MapObj_SpawnContainedItem(area, i, entry->item_id, entry, 1);
             }
@@ -278,12 +278,12 @@ static void MapObj_RestoreState(MapObjArea *area, u32 i) {
 
         break;
     case 4:
-        state->b22 = 0;
+        state->triggered = 0;
         break;
     case 5:
         if (saved & 1) {
             MapObj_SetAnimFrame(area, i, 0xA, 1, 0.0f, 1.0f);
-            state->b27 = 1;
+            state->searched = 1;
         }
 
         break;

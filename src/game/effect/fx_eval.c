@@ -10,8 +10,8 @@ void Fx_EvalEmitterCurves(FxSample *out, FxEmitter *emitter, f32 time) {
 
     mods = emitter->mods;
     keys = (f32 *)&mods[emitter->mod_count];
-    keys = emitter->b1 ? keys + 0x10 : keys;
-    keys = emitter->b2 ? keys + 0x28 : keys;
+    keys = emitter->attack ? keys + 0x10 : keys;
+    keys = emitter->events ? keys + 0x28 : keys;
     loop = (0.0f < emitter->life.v) ^ 1;
     len = 0.033333335f * (u32)emitter->period;
     if (emitter->curveMask & 1) {

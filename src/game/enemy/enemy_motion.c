@@ -19,7 +19,7 @@ void Enemy_PlayMotion(
     u32 idx;
 
     scale = 1.0f;
-    if ((u8)Enemy_GetStatus(actor) & 4) {
+    if ((u8)Enemy_GetStatus(actor) & ENEMY_STATUS_CURSE) {
         scale = 0.75f;
     }
 
@@ -289,7 +289,7 @@ void Enemy_UpdateMotion(Actor *actor, f32 dt) {
             Enemy_SetEndMotion(actor, 0);
             Enemy_SetUnk1Bit3IfIdle(actor, 0);
             Enemy_SetUnk1Bit4IfIdle(actor, 0);
-        } else if (Enemy_GetUnk1Bit4(actor) && !actor->enemy.unk_0_7) {
+        } else if (Enemy_GetUnk1Bit4(actor) && !actor->enemy.alt_events) {
             Enemy_SetEndMotion(actor, 0);
             Enemy_SetUnk1Bit3IfIdle(actor, 0);
             Enemy_SetUnk1Bit4IfIdle(actor, 0);
@@ -320,7 +320,7 @@ void Enemy_UpdateMotion(Actor *actor, f32 dt) {
             if ((u8)Enemy_GetAirState(actor) == 1) {
                 Enemy_SetMotion(actor, (actor->enemy.motion_set << 5) + 0x1D, 5, 0, 1);
                 Enemy_SetInMotion(actor, 1);
-            } else if (!actor->enemy.unk_0_7) {
+            } else if (!actor->enemy.alt_events) {
                 if (!Enemy_IsDead(actor) && !(u8)EnemyScr_MotionEnd(actor)) {
                     rem = 0.0f;
                 }
@@ -332,7 +332,7 @@ void Enemy_UpdateMotion(Actor *actor, f32 dt) {
         }
     }
 
-    if (!actor->enemy.unk_0_7 && !(rem <= 0.0f) && Enemy_IsDead(actor)) {
+    if (!actor->enemy.alt_events && !(rem <= 0.0f) && Enemy_IsDead(actor)) {
         Enemy_SetNoActorCollision(actor, 1);
         Enemy_SetDying(actor, 1);
     }

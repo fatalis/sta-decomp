@@ -27,14 +27,14 @@ void MapObj_UpdateNearTrigger(MapObjArea *area, s32 index, f32 dt, f32 unused) {
     radius = u2f(node->reach);
     /* The f32 cast preserves the retail multiply operand order in MWCC. */
     if (MapObj_IsActorNear(&frame->bones[1].m.m[3], node->unk_13.f.b3, radius * (f32)scale)) {
-        if (!state->b22) {
-            state->b22 = 1;
+        if (!state->triggered) {
+            state->triggered = 1;
             MapObj_SetAnimFrame(area, index, 0xB, 0, 0.0f, 1.0f);
 
             return;
         }
     } else {
-        state->b22 = 0;
+        state->triggered = 0;
     }
 
     if (node->flags.f.b0 && entry->flags.mode == 1 && state->anim_done) {

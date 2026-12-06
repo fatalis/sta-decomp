@@ -30,7 +30,7 @@ s32 MapObj_UseItem(s16 item_id) {
             if (area != NULL) {
                 for (i = 0; i < area->entry_count; i++) {
                     entry = &area->entries[i];
-                    if (area->states[i].b25 == 0 && MapObj_CheckFacing(area, i) != 0) {
+                    if (area->states[i].no_interact == 0 && MapObj_CheckFacing(area, i) != 0) {
                         obj_id = entry->id % 100;
                         area_id = area->id;
                         if (obj_id == 0) {
@@ -80,14 +80,15 @@ s32 MapObj_Interact(void) {
                     entry = &area->entries[i];
                     state = &area->states[i];
                     node = &area->nodes[entry->node_index];
-                    if (state->b25 == 0 && MapObj_CheckFacing(area, i) != 0) {
-                        if (node->type == 1 && entry->flags.b6 == 1 && !state->b22) {
+                    if (state->no_interact == 0 && MapObj_CheckFacing(area, i) != 0) {
+                        if (node->type == 1 && entry->flags.trigger_kind == 1 &&
+                                !state->triggered) {
                             MapObj_SetAnimFrame(area, i, 11, 0, 0.0f, 1.0f);
-                            state->b22 = 1;
+                            state->triggered = 1;
                             MapState_SetField(area->id, i, 1);
-                        } else if (node->type == 3 && !state->b21) {
+                        } else if (node->type == 3 && !state->opened) {
                             MapObj_SetAnimFrame(area, i, 10, 0, 0.0f, 1.0f);
-                            state->b21 = 1;
+                            state->opened = 1;
                             MapState_SetField(area->id, i, 1);
                             MapObj_SpawnContainedItem(area, i, entry->item_id, entry, 1);
                         }
@@ -145,7 +146,7 @@ Obj3D *MapObj_SearchFacingCorpse(void) {
                 continue;
             }
 
-            if (state->b25) {
+            if (state->no_interact) {
                 continue;
             }
 
@@ -153,9 +154,9 @@ Obj3D *MapObj_SearchFacingCorpse(void) {
                 continue;
             }
 
-            if (!state->b27) {
+            if (!state->searched) {
                 MapObj_SetAnimFrame(area, i, 10, 0, 0.0f, 1.0f);
-                state->b27 = 1;
+                state->searched = 1;
                 MapState_SetField(area->id, i, 1);
             }
 

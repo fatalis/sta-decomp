@@ -116,8 +116,8 @@ void Attack_TriggerSfxEvent(FxParticle *o, s32 id) {
     FxEvent *ev;
     s32 i;
 
-    if (Attack_ParticleEmitterInline(o)->b2) {
-        ev = (FxEvent *)((Attack_ParticleEmitterInline(o)->b1 ? 4 : 0) * 16 +
+    if (Attack_ParticleEmitterInline(o)->events) {
+        ev = (FxEvent *)((Attack_ParticleEmitterInline(o)->attack ? 4 : 0) * 16 +
                          (Attack_ParticleEmitterInline(o)->x6 * 12 +
                                  (Attack_ParticleEmitterInline(o)->x5 * 4 +
                                          (sptr)((u8 *)(sptr)(Attack_ParticleEmitterInline(o)

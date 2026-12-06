@@ -270,7 +270,7 @@ s32 Fx_SpawnParticle(s32 part_id, s32 node_idx, FxParticle *parent, FxInstance *
             prim->g = part->color.y;
             prim->b = part->color.z;
             prim->a = part->color.w * inst->header->values[4].v;
-            prim->b10 = 1;
+            prim->has_instance = 1;
             prim->c0 = 1;
             prim->inst = model_inst;
             prim->prim_lo &= ~0x20;
@@ -292,7 +292,7 @@ s32 Fx_SpawnParticle(s32 part_id, s32 node_idx, FxParticle *parent, FxInstance *
         }
     }
 
-    if (emitter->b2) {
+    if (emitter->events) {
         Attack_TriggerSfxEvent(part, 2);
     }
 

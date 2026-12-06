@@ -368,19 +368,19 @@ void Enemy_AddStatusFlags(Actor *actor, u8 flags) {
         actor->enemy.revealed = 1;
     }
 
-    if ((u8)flags & 1) {
+    if ((u8)flags & ENEMY_STATUS_POISON) {
         actor->enemy.status_tint = 0;
     }
 
-    if ((u8)flags & 2) {
+    if ((u8)flags & ENEMY_STATUS_DARK) {
         actor->enemy.status_tint = 1;
     }
 
-    if ((u8)flags & 4) {
+    if ((u8)flags & ENEMY_STATUS_CURSE) {
         actor->enemy.status_tint = 2;
     }
 
-    if ((u8)flags & 8) {
+    if ((u8)flags & ENEMY_STATUS_SEAL) {
         actor->enemy.status_tint = 3;
     }
 }
@@ -600,12 +600,12 @@ s32 Enemy_IsInvulnerable(Actor *actor) {
     return actor->enemy.invulnerable;
 }
 
-void Enemy_SetUnk0Bit7(Actor *actor, u8 value) {
-    actor->enemy.unk_0_7 = value;
+void Enemy_SetAltEvents(Actor *actor, u8 value) {
+    actor->enemy.alt_events = value;
 }
 
-u64 Enemy_GetUnk0Bit7(Actor *actor) {
-    return actor->enemy.unk_0_7;
+u64 Enemy_GetAltEvents(Actor *actor) {
+    return actor->enemy.alt_events;
 }
 
 void Enemy_SetAttackActive(Actor *actor, s32 value) {

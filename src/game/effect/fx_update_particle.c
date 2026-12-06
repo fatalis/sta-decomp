@@ -127,8 +127,8 @@ s32 Fx_UpdateParticle(FxParticle *part, FxPrim *prim, f32 dt) {
 
     mods = emitter->mods;
     keys = (f32 *)&mods[emitter->mod_count];
-    keys = emitter->b1 ? keys + 0x10 : keys;
-    keys = emitter->b2 ? keys + 0x28 : keys;
+    keys = emitter->attack ? keys + 0x10 : keys;
+    keys = emitter->events ? keys + 0x28 : keys;
     age = part->time;
     loop = !(0.0f < emitter->life.v);
     period = u2f(emitter->period);
@@ -247,10 +247,10 @@ s32 Fx_UpdateParticle(FxParticle *part, FxPrim *prim, f32 dt) {
         ang = TWO_PI - part->angle;
         if ((s32)(0.31830987f * ang) % 2) {
             prim->angle = -CosTable_Lookup(ang);
-            prim->b12 = 0;
+            prim->even_half_turn = 0;
         } else {
             prim->angle = CosTable_Lookup(ang);
-            prim->b12 = 1;
+            prim->even_half_turn = 1;
         }
     }
 
@@ -276,7 +276,7 @@ s32 Fx_UpdateParticle(FxParticle *part, FxPrim *prim, f32 dt) {
         }
     }
 
-    hit = emitter->b1 ? Attack_TraceProjectile(part, dt) : 0;
+    hit = emitter->attack ? Attack_TraceProjectile(part, dt) : 0;
     if (part->local) {
         Fx_GetWorldMatrix(part, &world_mtx3);
         sceVu0CopyVector(&part->prev_pos, &world_mtx3.m[3]);

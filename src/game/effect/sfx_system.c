@@ -188,7 +188,7 @@ u16 Fx_AllocParticle(u16 head, s32 sorted) {
 }
 
 void Sfx_SetDrawLayer(FxInstance *inst, s32 on) {
-    inst->header->b3 = on;
+    inst->header->front_layer = on;
 }
 
 u16 Sfx_GetFreeSlots(void) {

@@ -470,7 +470,7 @@ void Enemy_Draw(Actor *actor) {
     }
 
     Enemy_SetVisible(actor, 1, 0);
-    actor->unk_5A1_6 = 1;
+    actor->drawn = 1;
     if (layer0_pass) {
         Mdl_SetLayer(inst, actor->def->draw_mode, 0);
         Mdl_UploadLightsCopy(frame, NULL, &res->center, &frame->bones[1].base, 0, 2);
@@ -599,8 +599,8 @@ void Enemy_Draw(Actor *actor) {
     game_settings.no_frustum_cull = saved_flag;
 }
 
-static inline void Actor_SetUnk5A1Bit6Inline(Actor *actor, s32 value) {
-    actor->unk_5A1_6 = value;
+static inline void Actor_SetDrawnInline(Actor *actor, s32 value) {
+    actor->drawn = value;
 }
 
 void Enemies_DrawAll(void) {
@@ -624,8 +624,8 @@ void Enemies_DrawAll(void) {
 
             if (actor != NULL && actor->id != 0) {
                 Enemy_SetVisible(actor, 0, 0);
-                Actor_SetUnk5A1Bit6Inline(actor, 0);
-                if (!actor->unk_5A1_5) {
+                Actor_SetDrawnInline(actor, 0);
+                if (!actor->busy) {
                     MapObjArea **area_ref = actor->area;
                     MapObjArea *area;
 
@@ -751,12 +751,12 @@ void Enemy_Respawn(Actor *actor) {
 
     if (actor != NULL) {
         if (!(actor->spawned)) {
-            actor->unk_5A1_4 = 1;
+            actor->respawn_pending = 1;
 
             return;
         }
 
-        actor->unk_5A1_4 = 0;
+        actor->respawn_pending = 0;
         actor->active = 1;
         area_ref = actor->area;
         if (area_ref != NULL) {
@@ -811,7 +811,7 @@ static void Enemy_InitBody(Actor *actor) {
 
         memset(actor->detached_parts, 0, sizeof(actor->detached_parts));
         actor->detached_count = 0;
-        actor->unk_5A1_5 = 0;
+        actor->busy = 0;
         Script_InitContext(
                 actor->script, actor->data_handle, actor->script_offset, SCRIPT_SLOTS_ENEMY);
         Mdl_UpdateBoneMatrices(*body->inst, &mtx_identity, 0);

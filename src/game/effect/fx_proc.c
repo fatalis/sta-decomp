@@ -394,8 +394,8 @@ void FxProc_FireAtTarget(FxParticle *part, f32 dt) {
     emitter = part->inst->emitters[part->node];
     mods = emitter->mods;
     keys = (u8 *)((s32 *)&mods[emitter->mod_count] + emitter->x5) + emitter->x6 * 12;
-    keys = emitter->b1 ? keys + 0x40 : keys;
-    keys = emitter->b2 ? keys + 0xA0 : keys;
+    keys = emitter->attack ? keys + 0x40 : keys;
+    keys = emitter->events ? keys + 0xA0 : keys;
     from.x = 0.0f;
     from.y = emitter->scale.v[1];
     from.w = 1.0f;
