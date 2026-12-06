@@ -55,7 +55,7 @@ void Sfx_DrawAll(void) {
     for (i = 0, inst = sfx_instances; i < FX_INSTANCE_MAX; i++, inst++) {
         if (inst->h0 && !inst->h4) {
             GsPkt_CloseChain();
-            if (inst->header->b3) {
+            if (inst->header->front_layer) {
                 GsPkt_SetLayer(5, 0);
             } else {
                 GsPkt_SetLayerB(5, 0);
@@ -99,7 +99,7 @@ s32 Fx_EndParticle(u16 id, FxParticle *part, FxPrim *prim) {
     emitter = part->inst->emitters[part->node];
     prim->b11 = 0;
     if (emitter->draw.type == 2) {
-        fx_prims[id][0].b10 = 0;
+        fx_prims[id][0].has_instance = 0;
         fx_model_count--;
     }
 

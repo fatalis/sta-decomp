@@ -207,7 +207,7 @@ void Actor_UpdateFog(Actor *actor, MapObjArea *area, MapPart *part, MapObjEntry 
             }
         } else if (part != NULL && part->flags.f.b5) {
             fog_id = part->fog_id;
-        } else if (entry != NULL && entry->flags.b5) {
+        } else if (entry != NULL && entry->flags.has_fog) {
             fog_id = entry->fog_id;
         }
 
@@ -1053,7 +1053,7 @@ void Combat_UpdateProjectile(f32 t, MdlInst *inst, s32 motion, u8 bone, MdlMotio
         return;
     }
 
-    if ((Enemy_GetStatus(actor) & 8) && sfx_id >= 100 && sfx_id <= 0x102) {
+    if ((Enemy_GetStatus(actor) & ENEMY_STATUS_SEAL) && sfx_id >= 100 && sfx_id <= 0x102) {
         return;
     }
 
@@ -1354,7 +1354,7 @@ void Actor_ResolveWallCollision(Actor *actor, f32 unused1) {
     Vec push = { 0 };
 
     sceVu0CopyVector(&actor->enemy.wall_push, &push);
-    if (actor->def->move.unk_1C_5 && !Enemy_GetNoWallCollision(actor)) {
+    if (actor->def->move.wall_collision && !Enemy_GetNoWallCollision(actor)) {
         if (!Enemy_GetNoObjectCollision(actor)) {
             flags |= 2;
         }
@@ -1430,7 +1430,7 @@ void Actor_ResolveGround(Actor *actor, f32 unused1) {
 
     flags = 1;
     ctl = &actor->body->ctl;
-    if (!actor->def->move.unk_1C_4) {
+    if (!actor->def->move.ground_collision) {
         return;
     }
 

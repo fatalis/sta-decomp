@@ -48,6 +48,15 @@ typedef enum EnemyGroundHeightMode {
     ENEMY_GROUND_HEIGHT_AREA = 4 /* area offset y only */
 } EnemyGroundHeightMode;
 
+/* EnemyState.status: the status effects on the actor, in the order Combat_RollStatusEffects
+   applies them (attack inflict bytes in item order, docs/GAME.md). */
+typedef enum EnemyStatus {
+    ENEMY_STATUS_POISON = 1, /* loses HP every 30 frames (Enemy_UpdateTimers) */
+    ENEMY_STATUS_DARK = 2, /* halves the sight weight (EnemyScr_GetSightWeights) */
+    ENEMY_STATUS_CURSE = 4, /* motions play at 3/4 speed (Enemy_PlayMotion) */
+    ENEMY_STATUS_SEAL = 8 /* suppresses effect ids 100-0x102 (Combat_UpdateProjectile) */
+} EnemyStatus;
+
 extern ActorList actor_list;
 extern s32 actor_list_cursor;
 extern s8 enemy_ai_disabled;
@@ -143,10 +152,10 @@ void EnemyCmd_SetTalkable(ScriptCmd *cmd);
 void EnemyCmd_SetTargetKind(ScriptCmd *cmd);
 void EnemyCmd_SetUnk0Bit1(ScriptCmd *cmd);
 void EnemyCmd_SetUnk0Bit2(ScriptCmd *cmd);
-void EnemyCmd_SetUnk0Bit7(ScriptCmd *cmd);
+void EnemyCmd_SetAltEvents(ScriptCmd *cmd);
 void EnemyCmd_SetUnk1Bit3(ScriptCmd *cmd);
 void EnemyCmd_SetUnk1Bit4(ScriptCmd *cmd);
-void EnemyCmd_SetUnk5A1Bit5(ScriptCmd *cmd);
+void EnemyCmd_SetBusy(ScriptCmd *cmd);
 void EnemyCmd_ShowMessage(ScriptCmd *cmd);
 void EnemyCmd_StartDying(ScriptCmd *cmd);
 void EnemyCmd_StartFadeIn(ScriptCmd *cmd);
@@ -250,7 +259,7 @@ u64 Enemy_GetNoObjectCollision(Actor *actor);
 u64 Enemy_GetNoWallCollision(Actor *actor);
 void Enemy_GetParamAngles(Actor *actor, f32 *out_a, f32 *out_cos);
 ActorPart *Enemy_GetPart(Actor *actor, u8 idx);
-u32 Enemy_GetPartFlagS(Actor *actor, u8 idx);
+u32 Enemy_IsPartFatal(Actor *actor, u8 idx);
 u16 Enemy_GetPartMaxValue(Actor *actor, u8 part);
 s16 Enemy_GetPartMotionBase(Actor *actor, u8 idx);
 ActorPartDef *Enemy_GetPartValue(Actor *actor, u8 idx);
@@ -269,7 +278,7 @@ f32 Enemy_GetStatusPulse(Actor *actor);
 u64 Enemy_GetStatusTint(Actor *actor);
 u8 Enemy_GetTargetKind(Actor *actor);
 f32 Enemy_GetTurnRateRad(Actor *actor);
-u64 Enemy_GetUnk0Bit7(Actor *actor);
+u64 Enemy_GetAltEvents(Actor *actor);
 u64 Enemy_GetUnk1Bit3(Actor *actor);
 u64 Enemy_GetUnk1Bit4(Actor *actor);
 f32 Enemy_GetYawToPlayer(Actor *actor);
@@ -361,10 +370,10 @@ void Enemy_SetTargetKind(Actor *actor, u8 value);
 void Enemy_SetTargetingPlayer(Actor *actor, s32 value);
 void Enemy_SetUnk0Bit1(Actor *actor, u8 value);
 void Enemy_SetUnk0Bit2(Actor *actor, u8 value);
-void Enemy_SetUnk0Bit7(Actor *actor, u8 value);
+void Enemy_SetAltEvents(Actor *actor, u8 value);
 void Enemy_SetUnk1Bit3IfIdle(Actor *actor, s32 value);
 void Enemy_SetUnk1Bit4IfIdle(Actor *actor, s32 value);
-void Enemy_SetUnk5A1Bit5(Actor *actor, u8 value);
+void Enemy_SetBusy(Actor *actor, u8 value);
 void Enemy_ShowPart(Actor *actor, u8 idx);
 void Enemy_Spawn(Actor **handle);
 s32 Enemy_StartIdleMotion(Actor *actor);

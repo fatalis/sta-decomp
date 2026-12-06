@@ -1942,7 +1942,7 @@ void MapCmd_SetObjectFlag(ScriptCmd *cmd) {
     if (area != NULL) {
         state = &area->states[node];
         if (state != NULL) {
-            state->b25 = value;
+            state->no_interact = value;
         }
     }
 }

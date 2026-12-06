@@ -49,7 +49,7 @@ s32 Attack_SpawnHitEffect(FxParticle *o, Actor *target, s32 part, AttackHit *hit
         rules[i] = 0;
         if (kinds & actor_mask) {
             result = 1;
-            if (rule->unk_D_3 == 0) {
+            if (rule->all_modes == 0) {
                 if (mode == 2) {
                     rules[i] = rule;
                     any_hit = result;
@@ -78,7 +78,7 @@ s32 Attack_SpawnHitEffect(FxParticle *o, Actor *target, s32 part, AttackHit *hit
                 emitter2 = (FxEmitter *)*(s8 **)((u8 *)o + 0x90);
                 emitter2 =
                         *(FxEmitter **)((u8 *)emitter2 + (*(u16 *)((u8 *)o + 0x94) << 2) + 0x210);
-                ev2 = (FxEvent *)((emitter2->b1 ? 4 : 0) * 16 +
+                ev2 = (FxEvent *)((emitter2->attack ? 4 : 0) * 16 +
                                   (emitter2->x6 * 12 +
                                           (emitter2->x5 * 4 +
                                                   ((sptr)((u8 *)(sptr)(emitter2->mod_count * 20) +
@@ -116,7 +116,7 @@ s32 Attack_SpawnHitEffect(FxParticle *o, Actor *target, s32 part, AttackHit *hit
         }
 
         emitter = ((FxEmitter **)(*(s8 **)((sptr)o + 0x90) + 0x210))[*(u16 *)((sptr)o + 0x94)];
-        offset = emitter->b1 ? 4 : 0;
+        offset = emitter->attack ? 4 : 0;
         offset <<= 4;
         offset +=
                 emitter->x6 * 12 +
@@ -153,7 +153,7 @@ static inline FxHitRule *Attack_HitRulesInline(FxEmitter *emitter) {
 }
 
 static inline FxEvent *Attack_EventsInline(FxEmitter *emitter) {
-    return (FxEvent *)((emitter->b1 ? 4 : 0) * 16 +
+    return (FxEvent *)((emitter->attack ? 4 : 0) * 16 +
                        (emitter->x6 * 12 +
                                (emitter->x5 * 4 + (uptr)((u8 *)(sptr)(emitter->mod_count * 20) +
                                                           (sptr)emitter))) +
@@ -172,7 +172,7 @@ static inline void Attack_RunRuleEvents(
      * place): that is what loads f7 first and builds the 4 after the entry
      * load. The single-expression getE() gives the in-loop order instead. */
     emitter = Attack_EmitterInline(inst, node);
-    offset = emitter->b1 ? 4 : 0;
+    offset = emitter->attack ? 4 : 0;
     offset <<= 4;
     offset += emitter->x6 * 12 +
               (emitter->x5 * 4 + (uptr)((u8 *)(sptr)(emitter->mod_count * 20) + (sptr)emitter));

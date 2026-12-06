@@ -62,7 +62,7 @@ typedef enum ScriptEvent {
     SCRIPT_EVENT_ENEMY_MOVE_CMD = 0x2013, /* Enemy_ExecMoveCmdInt: the move command */
     SCRIPT_EVENT_ENEMY_TALK = 0x2014, /* the examine trigger: may the actor be talked to */
     SCRIPT_EVENT_ENEMY_NOTIFY = 0x2015, /* MapCmd_NotifyEnemies and the proximity trigger */
-    SCRIPT_EVENT_ENEMY_MOTION_END_ALT = 0x2016, /* Enemy_UpdateMotion while unk_0_7 is set */
+    SCRIPT_EVENT_ENEMY_MOTION_END_ALT = 0x2016, /* Enemy_UpdateMotion while alt_events is set */
     SCRIPT_EVENT_ENEMY_DEATH = 0x2017, /* Enemy_Kill: the cause of death */
     SCRIPT_EVENT_ENEMY_CAMERA_FOCUS = 0x2018, /* the actor became the camera's focus */
     SCRIPT_EVENT_ENEMY_MESSAGE = 0x2019, /* EnemyScr_SendMessage and EnemyScr_BroadcastMessage */
@@ -70,7 +70,7 @@ typedef enum ScriptEvent {
     SCRIPT_EVENT_ENEMY_ALWAYS_ACTIVE = 0x2021, /* nonzero skips Enemy_CheckOutOfRange */
     SCRIPT_EVENT_ENEMY_DEATH_END = 0x2022, /* the death fade ended, the actor is removed */
     SCRIPT_EVENT_ENEMY_GROUND_HEIGHT = 0x2023, /* the height mode, max step and dy of a move */
-    SCRIPT_EVENT_ENEMY_MOVE_CMD_ALT = 0x2024, /* Enemy_ExecMoveCmd, the unk_0_7 variant */
+    SCRIPT_EVENT_ENEMY_MOVE_CMD_ALT = 0x2024, /* Enemy_ExecMoveCmd, the alt_events variant */
     SCRIPT_EVENT_ENEMY_ACTION_BIAS = 0x2025, /* Combat_ChooseAction: the per-action bias */
     SCRIPT_EVENT_ENEMY_TARGETING = 0x2026, /* Enemy_UpdateAI: the hit-angle targeting */
     SCRIPT_EVENT_MAP_LEAVE = 0x7FFD,

@@ -97,7 +97,7 @@ void Enemy_UpdateTimers(Actor *actor, f32 dt) {
         }
 
         actor->enemy.status_pulse = time;
-        if (actor->enemy.status & 1) {
+        if (actor->enemy.status & ENEMY_STATUS_POISON) {
             time = actor->enemy.poison_timer + dt;
             ticks = 0;
             if (time >= 3.0f) {

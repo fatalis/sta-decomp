@@ -544,7 +544,7 @@ void EnemyScr_GetSightWeights(Actor *actor, f32 *out_sight, f32 *out_active, f32
         *out_near = near_pct / 100.0f;
     }
 
-    if (((u8)Enemy_GetStatus(actor) & 2) && out_sight) {
+    if (((u8)Enemy_GetStatus(actor) & ENEMY_STATUS_DARK) && out_sight) {
         *out_sight /= 2.0f;
     }
 }
@@ -1351,8 +1351,8 @@ void EnemyCmd_SelectMotion(ScriptCmd *cmd) {
     Enemy_SelectMotion(script_cur_slot->owner, (s32)cmd->args[0].v.uc, (s64)cmd->args[1].v.s, 2);
 }
 
-void EnemyCmd_SetUnk5A1Bit5(ScriptCmd *cmd) {
-    Enemy_SetUnk5A1Bit5(script_cur_slot->owner, cmd->args[0].v.uc);
+void EnemyCmd_SetBusy(ScriptCmd *cmd) {
+    Enemy_SetBusy(script_cur_slot->owner, cmd->args[0].v.uc);
 }
 
 void EnemyCmd_SetIgnorePlayer(ScriptCmd *cmd) {
@@ -1648,7 +1648,7 @@ void EnemyCmd_ChooseAttack(ScriptCmd *cmd) {
         }
     }
 
-    if (Enemy_GetUnk0Bit7(actor) != 0) {
+    if (Enemy_GetAltEvents(actor) != 0) {
         return;
     }
 
@@ -1953,8 +1953,8 @@ void EnemyCmd_SetLookBlendRising(ScriptCmd *cmd) {
     Enemy_SetLookBlendRising(script_cur_slot->owner, cmd->args[0].v.uc);
 }
 
-void EnemyCmd_SetUnk0Bit7(ScriptCmd *cmd) {
-    Enemy_SetUnk0Bit7(script_cur_slot->owner, cmd->args[0].v.uc);
+void EnemyCmd_SetAltEvents(ScriptCmd *cmd) {
+    Enemy_SetAltEvents(script_cur_slot->owner, cmd->args[0].v.uc);
 }
 
 void EnemyCmd_KillNoCause(ScriptCmd *cmd) {
@@ -2142,7 +2142,7 @@ ScriptOpFn enemy_cmd_table[] = { EnemyCmd_ResetVectors, EnemyCmd_Nop, EnemyCmd_N
     EnemyCmd_RestoreHpMp, EnemyCmd_SetSplatterKind, EnemyCmd_SelectMotionB, EnemyCmd_SetMode,
     EnemyCmd_GetHpPercent, EnemyCmd_SetMovement, EnemyCmd_GetMotionSet, EnemyCmd_AddHp,
     EnemyCmd_SetUnk0Bit1, EnemyCmd_GetType, EnemyCmd_Random, EnemyCmd_KillNoCause,
-    EnemyCmd_SetUnk0Bit7, EnemyCmd_SetLookBlendRising, EnemyCmd_TestGameFlag, EnemyCmd_SetGameFlag,
+    EnemyCmd_SetAltEvents, EnemyCmd_SetLookBlendRising, EnemyCmd_TestGameFlag, EnemyCmd_SetGameFlag,
     EnemyCmd_SetInvulnerable, EnemyCmd_RegisterFight, EnemyCmd_RegisterKill, EnemyCmd_RecordDefeat,
     EnemyCmd_SetTalkable, EnemyCmd_GetAreaSpawnId, EnemyCmd_SetCameraFocus, EnemyCmd_SetUnk1Bit3,
     EnemyCmd_SetInMotion, EnemyCmd_HealPercent, EnemyCmd_SetMotionSet, EnemyCmd_BreakPart,
@@ -2155,11 +2155,10 @@ ScriptOpFn enemy_cmd_table[] = { EnemyCmd_ResetVectors, EnemyCmd_Nop, EnemyCmd_N
     EnemyCmd_KillWithCause, EnemyCmd_SendMessage, EnemyCmd_Reposition, EnemyCmd_InitPart,
     EnemyCmd_HidePart, EnemyCmd_UpdatePartStat, EnemyCmd_GetHomePos, EnemyCmd_SetActionFlags,
     EnemyCmd_ChooseActionByMode, EnemyCmd_GetSpawnGroup, EnemyCmd_StartFadeIn,
-    EnemyCmd_SetIgnorePlayer, EnemyCmd_SetUnk5A1Bit5, EnemyCmd_SelectMotion,
-    EnemyCmd_IsPlayerRunning, EnemyCmd_GetFloorType, EnemyCmd_SetCameraTarget,
-    EnemyCmd_SetTargetKind, EnemyCmd_SetAlphaTarget, EnemyCmd_SetAiStopsOnDeath,
-    EnemyCmd_SetForceVisible, EnemyCmd_GetNewGamePlus, EnemyCmd_TestItemBit, EnemyCmd_EndMotion,
+    EnemyCmd_SetIgnorePlayer, EnemyCmd_SetBusy, EnemyCmd_SelectMotion, EnemyCmd_IsPlayerRunning,
+    EnemyCmd_GetFloorType, EnemyCmd_SetCameraTarget, EnemyCmd_SetTargetKind,
+    EnemyCmd_SetAlphaTarget, EnemyCmd_SetAiStopsOnDeath, EnemyCmd_SetForceVisible,
+    EnemyCmd_GetNewGamePlus, EnemyCmd_TestItemBit, EnemyCmd_EndMotion, EnemyCmd_Nop, EnemyCmd_Nop,
     EnemyCmd_Nop, EnemyCmd_Nop, EnemyCmd_Nop, EnemyCmd_Nop, EnemyCmd_Nop, EnemyCmd_Nop,
     EnemyCmd_Nop, EnemyCmd_Nop, EnemyCmd_Nop, EnemyCmd_Nop, EnemyCmd_Nop, EnemyCmd_Nop,
-    EnemyCmd_Nop, EnemyCmd_Nop, EnemyCmd_Nop, EnemyCmd_Nop, EnemyCmd_Nop, EnemyCmd_Nop,
-    EnemyCmd_Nop };
+    EnemyCmd_Nop, EnemyCmd_Nop, EnemyCmd_Nop, EnemyCmd_Nop, EnemyCmd_Nop };

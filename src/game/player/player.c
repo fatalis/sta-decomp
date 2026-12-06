@@ -254,7 +254,7 @@ void Player_DrawArms(Actor *actor) {
     inst = actor->body->inst;
     res = *(*inst)->res;
     frame = Mdl_GetFrameData(inst);
-    actor->unk_5A1_6 = 1;
+    actor->drawn = 1;
     if (!(*inst)->visible) {
         return;
     }
@@ -1946,18 +1946,18 @@ static void Player_HandleMeleeInput(Actor *actor, PlayerInput *input) {
         if ((u8)dir == 0) {
             ctl->attack_input = dir;
             ctl->attack_held = 0;
-            ctl->unk_3D6_4 = 0;
+            ctl->attack_input_guard = 0;
 
             return;
         }
 
-        if (ctl->unk_3D6_4 == 0 && (u8)dir != ctl->attack_input) {
+        if (ctl->attack_input_guard == 0 && (u8)dir != ctl->attack_input) {
             ctl->attack_input = dir;
             ctl->attack_held = 0;
         } else {
             ctl->attack_input = dir;
             ctl->attack_held = 1;
-            ctl->unk_3D6_4 = 0;
+            ctl->attack_input_guard = 0;
         }
 
         if (ctl->attack_held == 0) {
@@ -2940,7 +2940,7 @@ void PlayerProc_Animate(Actor *actor, f32 dt) {
     if (ctl->hand_switch && ctl->arm_state == 0) {
         ctl->status->flags.f.b0 ^= 1;
         ctl->hand_switch = 0;
-        ctl->unk_3D6_4 = 1;
+        ctl->attack_input_guard = 1;
         ctl->aim_timer = 0;
         ctl->attack_input = 0;
         ctl->attack_kind = 0;

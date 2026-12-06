@@ -123,7 +123,8 @@ typedef struct ActorCtl {
     u8 reloading : 1;
     u8 hit_event : 1;
     u8 hand_switch : 1;
-    u8 unk_3D6_4 : 1;
+    u8 attack_input_guard
+            : 1; /* set after a hand switch: the next attack press is not taken (Player_HandleMeleeInput) */
     u8 bounced : 1;
     u8 attack_held : 1;
     u8 motion_loop : 1;
@@ -284,8 +285,8 @@ typedef struct ActorMoveParams {
     f32 ground_height_offset; /* added to the base ground Y (Actor_UpdatePhysics) */
     u8 unk_1C_0 : 2;
     u8 unk_1C_2 : 2;
-    u8 unk_1C_4 : 1;
-    u8 unk_1C_5 : 1;
+    u8 ground_collision : 1; /* Actor_ResolveGround returns early unless set */
+    u8 wall_collision : 1; /* Actor_ResolveWallCollision pushes out of walls while set */
     u8 unk_1C_6 : 2;
     Bits8 unk_1D;
     u8 pad_1E[2];
@@ -359,7 +360,8 @@ typedef struct {
     u32 unk_2D_0 : 1;
     u32 switches_motion_set : 1;
     u32 scatters : 1;
-    u32 unk_2D_3 : 1;
+    u32 fatal_when_broken
+            : 1; /* the actor dies when this part's HP reaches 0 (Combat_ApplyDamage) */
     u32 own_draw_mode : 1;
     u32 hittable : 1;
     u32 sfx_id : 10; /* the part's effect (Enemy_LoadSfx); 0 for none */
@@ -383,7 +385,8 @@ typedef struct EnemyState {
             u8 unk_0_2 : 1;
             u8 mode : 3;
             u8 attack_active : 1;
-            u8 unk_0_7 : 1;
+            u8 alt_events
+                    : 1; /* the ALT script events: Enemy_ExecMoveCmd's move command and EnemyScr_MotionEndAlt's motion end, and the script decides when death starts */
             u8 invulnerable : 1;
             u8 talkable : 1;
             u8 camera_focus : 1;
@@ -427,11 +430,13 @@ typedef struct EnemyState {
             u8 unk_6_7 : 1;
             u8 unk_7_0 : 1;
             u8 unk_7_1 : 1;
-            u8 unk_7_2 : 1;
-            u8 unk_7_3 : 1;
-            u8 unk_7_4 : 1;
-            u8 unk_7_5 : 1;
-            u8 unk_7_6 : 1;
+            u8 innate_poison
+                    : 1; /* Combat_RollStatusEffects applies poison on every hit while the actor's poison resistance is below 100 */
+            u8 innate_dark : 1; /* as innate_poison, for dark */
+            u8 innate_curse : 1; /* as innate_poison, for curse */
+            u8 innate_seal : 1; /* as innate_poison, for seal */
+            u8 anim_frozen
+                    : 1; /* Actor_Animate passes dt 0, so the animation holds; Enemy_InitState clears it */
             u8 flash : 1;
         };
     };
@@ -538,9 +543,11 @@ typedef struct Actor {
     u16 active : 1;
     u16 data_slot : 8; /* its EnemyDataTable entry + 1 (EnemyMgr_RequestData) */
     u16 own_ids : 1;
-    u16 unk_5A1_4 : 1;
-    u16 unk_5A1_5 : 1;
-    u16 unk_5A1_6 : 1;
+    u16 respawn_pending
+            : 1; /* Enemy_Respawn only raises it when the actor is not spawned yet; the next spawn clears it */
+    u16 busy : 1; /* Enemy_IsBusy, and Enemies_DrawAll skips it; set by its script command */
+    u16 drawn
+            : 1; /* drawn in the current pass: Enemy_Draw and Player_Draw raise it, Enemies_DrawAll clears it */
     u16 unk_5A1_7 : 1;
     u8 pad_5A2[0xE];
     EnemyState enemy;

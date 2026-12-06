@@ -1,8 +1,8 @@
 #include "actor.h"
 #include "game/enemy.h"
 
-u32 Enemy_GetPartFlagS(Actor *actor, u8 idx) {
-    return actor->part_defs[idx]->unk_2D_3;
+u32 Enemy_IsPartFatal(Actor *actor, u8 idx) {
+    return actor->part_defs[idx]->fatal_when_broken;
 }
 
 s32 Enemy_GetSpawnGroup(Actor *actor) {

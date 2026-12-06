@@ -32,7 +32,7 @@ void Actor_Animate(Actor *actor, f32 dt) {
         return;
     }
 
-    if (actor->enemy.unk_7_6) {
+    if (actor->enemy.anim_frozen) {
         dt = 0.0f;
     }
 

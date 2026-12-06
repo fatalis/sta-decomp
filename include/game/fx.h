@@ -100,7 +100,8 @@ typedef struct {
             u8 loop : 1;
             u8 aim : 1;
             u8 on_camera : 1;
-            u8 b3 : 1;
+            u8 front_layer
+                    : 1; /* drawn in layer 5's fixed front slot, with the first-person item model (Sfx_SetDrawLayer) */
             u8 b4 : 4;
         };
         u8 flags;
@@ -172,13 +173,16 @@ typedef struct {
         u8 x7;
         struct {
             u8 loop : 1;
-            u8 b1 : 1;
-            u8 b2 : 1;
+            u8 attack
+                    : 1; /* its particles trace hits, and it has eight hit rules instead of four (the event offset skips the four extra) */
+            u8 events
+                    : 1; /* raises its events (Attack_TriggerSfxEvent): four FxEvents follow the hit rules */
             u8 face_motion : 1;
             u8 local : 1;
             u8 die_with_parent : 1;
             u8 at_origin : 1;
-            u8 b7 : 1;
+            u8 raised
+                    : 1; /* billboards drawn raised: the billboard's VU1 constant vector gets z = 200 */
         };
     };
     u16 proc; /* FxTable index */
@@ -237,13 +241,13 @@ typedef struct FxHitRule {
             u8 kind_5 : 1;
             u8 kind_6 : 1;
             u8 kind_7 : 1;
-            u8 unk_D_3 : 1; /* Attack_SpawnHitEffect: applies whatever its mode */
+            u8 all_modes : 1; /* Attack_SpawnHitEffect: applies whatever its mode */
             u8 unk_D_4 : 4;
         };
     };
 } FxHitRule;
 
-/* An emitter's event, four after its hit rules (eight while FxEmitter.b1, the first four
+/* An emitter's event, four after its hit rules (eight while FxEmitter.attack, the first four
  * skipped): raised by id (Attack_TriggerSfxEvent, Attack_Ricochet, Attack_SpawnHitEffect), it
  * plays its sounds at the particle and does one of FxEventKind. */
 typedef enum FxEventKind {
@@ -288,9 +292,10 @@ typedef struct {
         u16 prim : 11; /* GS PRIM: primitive, shading, texture, fog, blending, uv */
         struct {
             u16 prim_lo : 10; /* Fx_SpawnParticle clears the fog bit of a model's */
-            u16 b10 : 1;
+            u16 has_instance : 1; /* Fx_SpawnParticle/Fx_EndParticle: the model instance exists */
             u16 b11 : 1;
-            u16 b12 : 1; /* Fx_UpdateParticle: angle is in an odd half turn */
+            u16 even_half_turn
+                    : 1; /* Fx_UpdateParticle: angle is in an even half turn, so the cosine is not negated (VU1 upload) */
             u16 b13 : 1;
             u16 b14 : 2;
         };

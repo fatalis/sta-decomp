@@ -46,14 +46,14 @@ s32 Enemy_IsBusy(Actor *actor) {
     u8 busy = 0;
 
     busy |= actor->body->ctl.base->dead;
-    busy |= actor->unk_5A1_5;
+    busy |= actor->busy;
     busy |= actor->enemy.frame_unhittable;
 
     return busy;
 }
 
-void Enemy_SetUnk5A1Bit5(Actor *actor, u8 value) {
-    actor->unk_5A1_5 = value;
+void Enemy_SetBusy(Actor *actor, u8 value) {
+    actor->busy = value;
 }
 
 void Enemy_SetLookBlendRising(Actor *actor, u8 value) {

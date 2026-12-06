@@ -76,7 +76,7 @@ void MapObj_DrawAll(MapObjArea *area, s32 (*filter)(MdlInst **, MdlDrawMode), u3
         state->drawn = 1;
         res = *model->res;
         frame = Mdl_GetFrameData(handle);
-        if (entry->flags.b1) {
+        if (entry->flags.follow_head) {
             Map_BuildNodeMatrix(&mtx, (MapTransform *)entry);
             Player_GetHeadPos(&player_pos);
             sceVu0AddVector(&mtx.m[3], &mtx.m[3], &player_pos);
@@ -85,7 +85,7 @@ void MapObj_DrawAll(MapObjArea *area, s32 (*filter)(MdlInst **, MdlDrawMode), u3
         }
 
         fog = NULL;
-        if (entry->flags.b5) {
+        if (entry->flags.has_fog) {
             fog = Map_FindFog(area, entry->fog_id);
         }
 
