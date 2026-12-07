@@ -22,6 +22,20 @@
 #define PAD_CIRCLE 0x2000
 #define PAD_CROSS 0x4000
 #define PAD_SQUARE 0x8000
+/* The d-pad's four direction bits (Input_Init's auto-repeat mask). */
+#define PAD_DPAD (PAD_UP | PAD_RIGHT | PAD_DOWN | PAD_LEFT)
+
+/* PadPort.mode, what the pad answers after Pad_RequestDigital, Pad_RequestAnalog and
+   Pad_RequestPressure (-1 before it answers). Pad_GetConnected returns it; Input_Update asks a
+   digital pad for analog mode, an analog pad for pressure mode, and reads the one in mode 2. */
+typedef enum PadMode {
+    PAD_MODE_DIGITAL = 0,
+    PAD_MODE_ANALOG = 1,
+    PAD_MODE_PRESSURE = 2
+} PadMode;
+
+/* scePadGetState (libpad): the pad is ready to read only while its state is STABLE. */
+#define PAD_STATE_STABLE 6
 
 typedef struct {
     u16 buttons;

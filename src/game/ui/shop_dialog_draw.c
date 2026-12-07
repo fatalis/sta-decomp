@@ -26,7 +26,7 @@ void ShopDialog_DrawBackground(MenuEvent *ev) {
     if (shop_screen.flags.f.b2) {
         shop_screen.alpha = 0;
         shop_screen.delay = 10.0f;
-        shop_deal.mode = 0;
+        shop_deal.mode = SHOP_PAGE_NONE;
         ev->dialog = 2;
     }
 
@@ -152,7 +152,7 @@ void ShopDialog_DrawSell(MenuEvent *ev) {
     ShopDialog_DrawText(320.0f, 160.0f, 1.1f, DbItem_GetName(shop_deal.item), 1, &col);
     id = shop_deal.item;
     items = Item_GetTable();
-    if (Inventory_GetSlot((s16)id)->state == 2) {
+    if (Inventory_GetSlot((s16)id)->state == STOCK_STATE_2) {
         price = 5;
     } else if ((s32)Inventory_GetEntry(id)->durability <= 0) {
         price = 1;
@@ -190,7 +190,7 @@ void ShopDialog_DrawBuy(MenuEvent *ev) {
     ShopDialog_DrawText(300.0f, 230.0f, 1.0f, buf, 0, &col);
     id = shop_deal.item;
     items = Item_GetTable();
-    if (Inventory_GetSlot((s16)id)->state == 2) {
+    if (Inventory_GetSlot((s16)id)->state == STOCK_STATE_2) {
         price = 5;
     } else {
         price = items[id].price;

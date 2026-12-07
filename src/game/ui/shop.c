@@ -281,7 +281,7 @@ void Shop_ConfirmSell(MenuEvent *ev) {
     if (ev->buttons & PAD_CIRCLE) {
         item = shop_deal.item;
         items = Item_GetTable();
-        if (Inventory_GetSlot(item)->state == 2) {
+        if (Inventory_GetSlot(item)->state == STOCK_STATE_2) {
             price = 5;
         } else if (Inventory_GetEntry(item)->durability <= 0) {
             price = 1;
@@ -372,7 +372,7 @@ void Shop_BuyQuantity(MenuEvent *ev) {
 
         item = (u16)shop_deal.item;
         items = Item_GetTable();
-        if (Inventory_GetSlot(item)->state == 2) {
+        if (Inventory_GetSlot(item)->state == STOCK_STATE_2) {
             price = 5;
         } else {
             price = items[item].price;

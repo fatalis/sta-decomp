@@ -594,6 +594,19 @@ typedef struct {
     Flags8 flags;
 } ItemMenuState;
 
+/* ShopScreen.page, ShopMenu.page, ShopDeal.mode and pending: the shop's screen, named from the
+   title it draws, and the deal it runs. The page is copied to mode once a deal is chosen; mode
+   picks the Shop_Update handler. */
+typedef enum ShopPage {
+    SHOP_PAGE_NONE = 0, /* the empty screen; as a mode, the list (Shop_UpdateList) */
+    SHOP_PAGE_BUY = 1, /* BUY: Shop_BuyQuantity */
+    SHOP_PAGE_SELL = 2, /* SELL: Shop_ConfirmSell */
+    SHOP_PAGE_PUT = 3, /* PUT: Shop_DepositQuantity */
+    SHOP_PAGE_DRAW = 4, /* DRAW: Shop_WithdrawQuantity */
+    SHOP_PAGE_HEALING = 5, /* HEALING: Shop_ConfirmHeal */
+    SHOP_PAGE_REPAIR = 6 /* REPAIR: Shop_ConfirmRepair */
+} ShopPage;
+
 /* The deal the shop is making: the item (Shop_Update's id), the count chosen (1..99), the
    shop's mode (Shop_Update's) and pending, the mode copied there once the deal is confirmed
    for Shop_ApplyTransaction to carry out. */
@@ -601,8 +614,8 @@ typedef struct {
     u16 item;
     s16 count;
     u8 pad_4[4];
-    s32 pending;
-    s32 mode;
+    s32 pending; /* ShopPage; SHOP_PAGE_NONE when none */
+    s32 mode; /* ShopPage */
 } ShopDeal;
 
 /* The shop screen: the page shown (Shop_UpdateList's mode; the HUD and the storage screen set
