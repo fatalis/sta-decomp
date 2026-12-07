@@ -155,6 +155,14 @@ typedef enum SeId {
     SE_NONE = 0x270F /* in no bank: plays nothing */
 } SeId;
 
+/* Snd_SetOutputMode's mode: the sound page's output row cycles it, and the option screen shows
+   it by name (option_output_names). */
+typedef enum SndOutputMode {
+    SND_OUTPUT_MONO = 0, /* "MONO"; centres every pan (sound_types.h, sound_emitter.c) */
+    SND_OUTPUT_STEREO = 1, /* "STEREO"; the save default (save_build.c) */
+    SND_OUTPUT_DOLBY = 2 /* "Dolby ProLogic II" */
+} SndOutputMode;
+
 typedef void *(*SndDrvRpcHandler)(u32 fno, void *data, s32 size, s32 *reply_size);
 
 extern sptr bgm_dma_alloc;

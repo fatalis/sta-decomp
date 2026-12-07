@@ -21,6 +21,16 @@ Vec player_climb_normal;
 Vec player_climb_point;
 Vec player_light_dir;
 
+/* Player_StartMeleeMotion's motion: the swing of attack direction 1-4, the recoil, idle. */
+typedef enum PlayerMeleeMotion {
+    PLAYER_MELEE_MOTION_IDLE = 0, /* idle */
+    PLAYER_MELEE_MOTION_SWING_1 = 1, /* the swing of attack direction 1 */
+    PLAYER_MELEE_MOTION_SWING_2 = 2, /* the swing of attack direction 2 */
+    PLAYER_MELEE_MOTION_SWING_3 = 3, /* the swing of attack direction 3 */
+    PLAYER_MELEE_MOTION_SWING_4 = 4, /* the swing of attack direction 4 */
+    PLAYER_MELEE_MOTION_RECOIL = 5 /* the recoil after hitting a wall (arm_state 8) */
+} PlayerMeleeMotion;
+
 /* Not in item.h: its callers disagree on the id's type (s16 in two units, s32 elsewhere). */
 void Inventory_ChangeCount(s32 id, s32 n, s32 durability);
 static void Player_UpdateHandObjects(Actor *actor);
@@ -473,8 +483,8 @@ void Player_UpdateArea(Actor *actor) {
         player_light_level = Lerpf(u2f(player_light_level), u2f(area->sys->light_level), blend);
         player_area_time += 1.0f;
         if (collider != 0) {
-            if (collider->unk_22 != -1) {
-                lights = &area->lights[collider->unk_22];
+            if (collider->light_index_override != -1) {
+                lights = &area->lights[collider->light_index_override];
             } else if (collider->light_index != -1) {
                 lights = &area->lights[collider->light_index];
             } else {
@@ -510,7 +520,7 @@ static inline void Player_SplashInline(ActorCtl *ctl, CollHit *hit, Mtx *mtx) {
             sceVu0RotMatrixY(mtx, &mtx_identity, WRAP(ctl->body->rot.y));
             sceVu0CopyVector(&mtx->m[3], &hit->contact[0]);
             Sfx_SetTransform(sfx, (Mtx *)mtx);
-            Player_PlayLandingSe(0x10);
+            Player_PlayLandingSe(SURFACE_WATER);
         }
     }
 }
@@ -2120,7 +2130,7 @@ void Player_UpdateHeadBob(Actor *actor) {
     ctl->bob = Option_GetMoveEffect() ? ctl->bob_pos : 0.0f;
     if (!(ctl->bob_pos <= 1.5f)) {
         if (!ctl->step_se_played) {
-            Player_PlayFootstepSe(ctl->in_water ? 0x10 : ctl->surface, ctl->running);
+            Player_PlayFootstepSe(ctl->in_water ? SURFACE_WATER : ctl->surface, ctl->running);
         }
 
         ctl->step_se_played = 1;
@@ -3427,20 +3437,20 @@ static void Player_StartMeleeMotion(u8 motion) {
 
         motion_id = ctl->weapon_type * 100;
         switch (motion) {
-        case 0:
+        case PLAYER_MELEE_MOTION_IDLE:
             ctl->motion_row = 0;
             ctl->attack_kind = 0;
             motion_id = 0;
             ctl->arm_state = 0;
             flags = 2;
             break;
-        case 1:
+        case PLAYER_MELEE_MOTION_SWING_1:
             ctl->motion_row = 1;
             ctl->attack_kind = 3;
             ctl->arm_state = 4;
             speed -= weight * per_weight;
             break;
-        case 2:
+        case PLAYER_MELEE_MOTION_SWING_2:
             ctl->motion_row = 1;
             if (ctl->status->flags.b & 1) {
                 ctl->attack_kind = 2;
@@ -3451,13 +3461,13 @@ static void Player_StartMeleeMotion(u8 motion) {
             ctl->arm_state = 4;
             speed -= weight * per_weight;
             break;
-        case 3:
+        case PLAYER_MELEE_MOTION_SWING_3:
             ctl->motion_row = 1;
             ctl->attack_kind = 1;
             ctl->arm_state = 4;
             speed -= weight * per_weight;
             break;
-        case 4:
+        case PLAYER_MELEE_MOTION_SWING_4:
             ctl->motion_row = 1;
             if (ctl->status->flags.b & 1) {
                 ctl->attack_kind = 4;
@@ -3468,7 +3478,7 @@ static void Player_StartMeleeMotion(u8 motion) {
             ctl->arm_state = 4;
             speed -= weight * per_weight;
             break;
-        case 5:
+        case PLAYER_MELEE_MOTION_RECOIL:
             ctl->arm_state = 8;
             flags = 4;
             frame = ctl->inst->frame;

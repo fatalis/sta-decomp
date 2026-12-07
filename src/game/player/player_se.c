@@ -258,14 +258,14 @@ s8 Player_StepGiveItem(void) {
     }
 
     switch (player_held_item_step) {
-    case 1:
+    case PLAYER_HELD_ITEM_SETTLE:
         if (!player_held_item->state.f.loading && player_held_item->state.f.loaded) {
             player_held_item_step++;
         }
 
         player_held_item_frames = 0;
         break;
-    case 2:
+    case PLAYER_HELD_ITEM_TO_HAND:
         Player_GetHandMatrix(&mtx, player_held_item, 0, frame_counter);
         Mtx_Lerp((Mtx *)player_held_item, (Mtx *)player_held_item, &mtx,
                 1.0f - (f32)player_held_item_frames / 15.0f);
@@ -277,7 +277,7 @@ s8 Player_StepGiveItem(void) {
         }
 
         break;
-    case 3:
+    case PLAYER_HELD_ITEM_FINISH:
         ItemObj_GetScale(player_held_item, &scale);
         Mtx_Compose(&mtx, &player_held_item_pos, &player_held_item_rot, &scale);
         Mtx_Lerp((Mtx *)player_held_item, (Mtx *)player_held_item, &mtx,
@@ -341,14 +341,14 @@ s32 Player_StepReceiveItem(void) {
     }
 
     switch (player_held_item_step) {
-    case 1:
+    case PLAYER_HELD_ITEM_SETTLE:
         if (!player_held_item->state.f.loading && player_held_item->state.f.loaded) {
             player_held_item_step++;
         }
 
         player_held_item_frames = 0;
         break;
-    case 2:
+    case PLAYER_HELD_ITEM_TO_HAND:
         if (player_held_item_frames < 0xF) {
             player_held_item_frames++;
         }
@@ -363,7 +363,7 @@ s32 Player_StepReceiveItem(void) {
         }
 
         break;
-    case 3:
+    case PLAYER_HELD_ITEM_FINISH:
         Player_GetHandMatrix(&hand_mtx, player_held_item, 1, frame_counter);
         Mtx_Lerp((Mtx *)player_held_item, (Mtx *)player_held_item, &hand_mtx,
                 1.0f - (f32)player_held_item_frames / 15.0f);

@@ -25,7 +25,7 @@ s32 Enemy_GetSpawnGroup(Actor *actor) {
             spawn_b = &(*area)->spawns[spawn_idx];
         }
 
-        return spawn_b->unk_2F;
+        return spawn_b->spawn_group;
     }
 
     return 0;

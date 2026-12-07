@@ -97,7 +97,7 @@ s8 *Attack_SpawnSfx(MdlInst *inst, MdlRes **list, s32 motion, f32 t, u8 bone, Md
                 attack.flags = type->flags;
                 attack.magic = 1;
                 Sfx_SetAttack((void *)obj, &attack);
-                Sfx_AimMatrix(obj, type->unk_8, type->unk_C);
+                Sfx_AimMatrix(obj, type->aim_max_yaw, type->aim_max_pitch);
             }
         }
     }

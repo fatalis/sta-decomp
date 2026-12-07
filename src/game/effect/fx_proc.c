@@ -890,7 +890,7 @@ void FxProc_InitAtNearestEnemy(FxParticle *part) {
     }
 
     if (scaled != 0) {
-        size = (f32)(u32)actor->def->unk_4 * part->params[0];
+        size = (f32)(u32)actor->def->effect_scale * part->params[0];
         part->scale.x = part->scale.y = part->scale.z = size;
         part->scale.w = 1.0f;
         part->work.x = size;

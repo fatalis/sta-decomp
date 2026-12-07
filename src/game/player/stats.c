@@ -33,6 +33,7 @@ void Stats_CalcAttack(AttackDamage *out, u32 *inflict, u16 *stats, s16 *equip,
     inflict[0] += stats_equip_blocks[hand].weapon.inflict[0];
     inflict[1] += stats_equip_blocks[hand].weapon.inflict[1];
     inflict[2] += stats_equip_blocks[hand].weapon.inflict[2];
+    /* The weapon's inflict slots 3 and 4 land swapped; Stats_CalcHandsAttack does the same. */
     inflict[3] += stats_equip_blocks[hand].weapon.inflict[4];
     inflict[4] += stats_equip_blocks[hand].weapon.inflict[3];
     inflict[5] += stats_equip_blocks[hand].weapon.inflict[5];

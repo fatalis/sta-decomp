@@ -1318,7 +1318,7 @@ static void Mdl_UploadBone(
     mode_qw.w[3] = (game_settings.unk_41_3 ? 0 : 4) | (game_settings.force_clip ? 8 : 0);
     pkt[0].q = tag.q;
     pkt[1].q = mode_qw.q;
-    vec = &frame->bones[bone].unk_100;
+    vec = &frame->bones[bone].default_light;
     sceVu0CopyVector(vec, &default_light_bone);
     tag.q = 0;
     tag.w[0] = 0x30000001;
@@ -1398,10 +1398,10 @@ static void Mdl_UploadMeshBones(
             bone_count | (game_settings.unk_41_3 ? 0 : 4) | (game_settings.force_clip ? 8 : 0);
     ((u128 *)pkt)[0] = tag.q;
     ((u128 *)pkt)[1] = mode_qw.q;
-    sceVu0CopyVector(&(frame->bones + 1)[geom->bone].unk_100, &default_light_bone);
+    sceVu0CopyVector(&(frame->bones + 1)[geom->bone].default_light, &default_light_bone);
     tag.q = 0;
     tag.w[0] = 0x30000001;
-    tag.w[1] = (uptr) & (frame->bones + 1)[geom->bone].unk_100 + frame->dma_offset;
+    tag.w[1] = (uptr) & (frame->bones + 1)[geom->bone].default_light + frame->dma_offset;
     tag.w[3] = 0x6C010029;
     ((u128 *)pkt)[2] = tag.q;
     tag.q = 0;
@@ -2195,7 +2195,7 @@ static s32 Mdl_Relocate(StamChunk *chunk, MdlRes *res) {
         block2 = (StamBlock *)((u8 *)block + block->next);
         data2 = Stam_GetData(block2);
         mdl_reloc.hitgs[mdl_reloc.hitg].hitg_offset = data - mdl_reloc.base;
-        mdl_reloc.hitgs[mdl_reloc.hitg].unk_4 = data2 - mdl_reloc.base;
+        mdl_reloc.hitgs[mdl_reloc.hitg].verts_offset = data2 - mdl_reloc.base;
         hitg = (u16 *)data;
         for (k = 0; k < 8; k++) {
             if (*hitg == 0) {

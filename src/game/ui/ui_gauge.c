@@ -705,8 +705,8 @@ static void MenuProc_DrawItemStats(UiSpriteDraw *s, s32 elem_id, u32 mode, s32 i
                 strcpy(menu_text_buf, ("---"));
             } else if (Item_GetCategory(k) == 1) {
                 switch (Item_GetTable()[id].type) {
-                case 5:
-                case 6:
+                case ARMOUR_BRACELET:
+                case ARMOUR_AMULET:
                     strcpy(menu_text_buf, ("---"));
                 }
             }
@@ -772,8 +772,8 @@ s32 Item_GetMaxDurability(s32 id) {
 
     if (item->category == 1) {
         switch (item->type) {
-        case 5:
-        case 6:
+        case ARMOUR_BRACELET:
+        case ARMOUR_AMULET:
             max = 0;
             break;
         default:
@@ -986,21 +986,21 @@ static void MenuProc_DrawSlotCursor(UiSpriteDraw *s, s32 elem_id, u32 mode, u32 
 
         frame = 0;
         switch (slot) {
-        case 0:
-        case 1:
-        case 2:
-        case 3:
-        case 4:
-        case 5:
+        case EQUIP_WEAPON_R:
+        case EQUIP_WEAPON_L:
+        case EQUIP_HEAD:
+        case EQUIP_BODY:
+        case EQUIP_ARMS:
+        case EQUIP_LEGS:
             menu_cursor_target_x -= 4.0f;
             menu_cursor_target_y -= 4.0f;
             menu_cursor2_target_x -= 4.0f;
             menu_cursor2_target_y -= 4.0f;
             break;
-        case 6:
-        case 7:
-        case 8:
-        case 9:
+        case EQUIP_RING:
+        case EQUIP_BRACELET:
+        case EQUIP_AMULET:
+        case EQUIP_SHORTCUT:
             frame = 1;
             break;
         }

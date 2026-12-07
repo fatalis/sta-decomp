@@ -1219,10 +1219,10 @@ void Combat_ChooseActionByMode(
     *out_c = 0;
     *out_d = 0;
     switch (mode) {
-    case 0:
+    case COMBAT_CHOOSE_SCORED:
         Combat_ChooseAction(actor, mode, out_motion, out_variant, out_c, out_d);
         break;
-    case 1:
+    case COMBAT_CHOOSE_HOME:
         Combat_ChooseHomeAction(actor, mode, out_motion, out_variant, out_c, out_d);
         break;
     }

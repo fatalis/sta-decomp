@@ -102,7 +102,7 @@ typedef struct SaveChunk {
     u32 copy_size; /* what the parser copies into the image: the data and 0x10 more */
     u32 data_size;
     u32 unk_18;
-    u32 unk_1C; /* the data starts this far (rounded up to 16) after the header */
+    u32 data_pad; /* the data starts this far (rounded up to 16) after the header */
 } SaveChunk;
 
 /* The merchant's record of one item id. */
@@ -304,7 +304,7 @@ static inline void SaveChunk_Init(
     chunk->copy_size = copy_size;
     chunk->data_size = data_size;
     chunk->unk_18 = 0;
-    chunk->unk_1C = 0;
+    chunk->data_pad = 0;
 }
 
 static inline StockEntry *Inventory_GetSlotInline(s16 item_id) {

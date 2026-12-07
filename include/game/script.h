@@ -98,6 +98,35 @@ typedef enum ScrRequest {
     SCR_REQ_DEMO_END = 0xF
 } ScrRequest;
 
+/* MapCmd_GetButtonPressed's args[0]: which pad button; each case masks input_ports[0].pressed
+   with the PAD_ constant of its name. */
+typedef enum ScrButton {
+    SCR_BUTTON_UP = 0,
+    SCR_BUTTON_DOWN = 1,
+    SCR_BUTTON_LEFT = 2,
+    SCR_BUTTON_RIGHT = 3,
+    SCR_BUTTON_TRIANGLE = 4,
+    SCR_BUTTON_CROSS = 5,
+    SCR_BUTTON_SQUARE = 6,
+    SCR_BUTTON_CIRCLE = 7,
+    SCR_BUTTON_L1 = 8,
+    SCR_BUTTON_R1 = 9,
+    SCR_BUTTON_L2 = 10,
+    SCR_BUTTON_R2 = 11
+} ScrButton;
+
+/* MapCmd_AdjustBusy's args[0]: move map_busy_count down or up within the limits args[1] picks. */
+typedef enum ScrBusyMode {
+    SCR_BUSY_DOWN = 0,
+    SCR_BUSY_UP = 1
+} ScrBusyMode;
+
+/* MapCmd_SetSfxPos's args[2]: where the sfx matrix's translation comes from. */
+typedef enum ScrSfxPosMode {
+    SCR_SFX_POS_FROM_ARGS = 1, /* the translation at args 3-5 */
+    SCR_SFX_POS_FROM_NODE = 2 /* the node's matrix (MapObj_GetBoneMatrix) */
+} ScrSfxPosMode;
+
 /* MapObjMsg.type: what happened to a map object, which Event_CheckTrigger turns into an event for
    its script. Named after the code that sends each one. */
 typedef enum MapTrigger {

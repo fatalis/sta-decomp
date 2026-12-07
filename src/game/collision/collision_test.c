@@ -100,7 +100,7 @@ void Coll_QueryMapCells(CollHit *hit, MdlInst *inst, CollSegment *ray, u8 mask, 
 
             group_data = (CollMeshGroups *)(file + group->hitg_offset);
             strip = (CollMeshStrip *)(file + group->hitg_offsets[layer]);
-            verts = file + group->unk_4;
+            verts = file + group->verts_offset;
             /* The cast keeps retail's second computation of the sphere's address below. */
             sceVu0CopyVector(&group_center, &((CollMeshGroups *)group_data)->spheres[layer]);
             group_center.w = 1.0f;

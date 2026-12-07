@@ -83,7 +83,7 @@ void Option_Draw(MenuEvent *ev) {
 
     UiAnim_UpdateAll();
     switch (option_menu.page) {
-    case 0:
+    case OPTION_PAGE_MAIN:
         Ui_DrawScrollFrame(0, 1, 3, option_rows.sound_row);
         Ui_DrawScrollFrame(0, 1, 3, option_rows.screen_row);
         Ui_DrawScrollFrame(0, 1, 2, option_rows.controller_row);
@@ -96,7 +96,7 @@ void Option_Draw(MenuEvent *ev) {
         }
 
         break;
-    case 1: {
+    case OPTION_PAGE_SOUND: {
         u32 i;
         UiList *list;
         UiSpriteGroup *groups;
@@ -124,7 +124,7 @@ void Option_Draw(MenuEvent *ev) {
 
         break;
     }
-    case 2: {
+    case OPTION_PAGE_SCREEN: {
         u32 i;
         UiList *list;
         UiSpriteGroup *groups;
@@ -152,7 +152,7 @@ void Option_Draw(MenuEvent *ev) {
 
         break;
     }
-    case 3: {
+    case OPTION_PAGE_CONTROLLER: {
         u32 i;
         UiList *list;
         UiSpriteGroup *groups;
@@ -180,7 +180,7 @@ void Option_Draw(MenuEvent *ev) {
 
         break;
     }
-    case 5:
+    case OPTION_PAGE_CLOSING:
         Ui_DrawScrollFrame(0, 1, 3, option_rows.sound_row);
         Ui_DrawScrollFrame(0, 1, 3, option_rows.screen_row);
         Ui_DrawScrollFrame(0, 1, 2, option_rows.controller_row);
@@ -264,7 +264,7 @@ void Option_Update(MenuEvent *ev) {
     Option_HandleEvent(ev);
     if (ev->event == MENU_EV_IDLE) {
         switch (option_menu.page) {
-        case 0:
+        case OPTION_PAGE_MAIN:
             if (option_first_setup != 0) {
                 ev->help = 4;
             } else {
@@ -273,22 +273,22 @@ void Option_Update(MenuEvent *ev) {
 
             Option_UpdateMainMenu(ev);
             break;
-        case 1:
+        case OPTION_PAGE_SOUND:
             ev->help = 1;
             Option_UpdateSoundPage(ev);
             break;
-        case 2:
+        case OPTION_PAGE_SCREEN:
             ev->help = 2;
             Option_UpdateScreenPage(ev);
             break;
-        case 3:
+        case OPTION_PAGE_CONTROLLER:
             ev->help = 3;
             Option_UpdateControllerPage(ev);
             break;
-        case 4:
+        case OPTION_PAGE_QUIT:
             Option_UpdateQuitDialog(ev);
             break;
-        case 5:
+        case OPTION_PAGE_CLOSING:
             if (!(option_menu.time <= 12.0f)) {
                 if (option_menu.flags.f.b1) {
                     ev->flags.f.exit_to_title = 1;
@@ -591,14 +591,14 @@ static void Option_UpdateSoundPage(MenuEvent *ev) {
 
             option_edit.output_mode = option_edit.output_mode % 3u;
             switch (option_edit.output_mode) {
-            case 0:
-                Snd_SetOutputMode(0);
+            case SND_OUTPUT_MONO:
+                Snd_SetOutputMode(SND_OUTPUT_MONO);
                 break;
-            case 1:
-                Snd_SetOutputMode(1);
+            case SND_OUTPUT_STEREO:
+                Snd_SetOutputMode(SND_OUTPUT_STEREO);
                 break;
-            case 2:
-                Snd_SetOutputMode(2);
+            case SND_OUTPUT_DOLBY:
+                Snd_SetOutputMode(SND_OUTPUT_DOLBY);
                 break;
             }
 
@@ -701,7 +701,7 @@ static void Option_UpdateMainMenu(MenuEvent *ev) {
     UiAnimList list;
 
     option_dialog.on_ready = 0;
-    option_dialog.msg = 0x2B;
+    option_dialog.msg = MSG_QUIT_GAME;
     option_dialog.prompt = 3;
     option_dialog.scale = 1.0f;
     option_dialog.on_draw = 0;

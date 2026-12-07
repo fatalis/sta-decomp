@@ -160,7 +160,7 @@ s32 Event_CheckTrigger(MapObjMsg *msg) {
         s32 item_id = trigger_item[0];
 
         if ((item_id >= ITEM_KEY_FIRST && item_id <= ITEM_KEY_LAST) ||
-                (msg->a == 99 && item_id == 1)) {
+                (msg->a == 99 && item_id == ITEM_CUNES)) {
             if (Event_SendObjEvent(msg->b, msg->a, OBJ_TRIG_ITEM) != -1) {
                 result = 1;
             }
@@ -345,40 +345,40 @@ void MapCmd_GetButtonPressed(ScriptCmd *cmd) {
 
     if (button < 12) {
         switch (button) {
-        case 0:
+        case SCR_BUTTON_UP:
             *out = input_ports[0].pressed & PAD_UP;
             break;
-        case 1:
+        case SCR_BUTTON_DOWN:
             *out = input_ports[0].pressed & PAD_DOWN;
             break;
-        case 2:
+        case SCR_BUTTON_LEFT:
             *out = input_ports[0].pressed & PAD_LEFT;
             break;
-        case 3:
+        case SCR_BUTTON_RIGHT:
             *out = input_ports[0].pressed & PAD_RIGHT;
             break;
-        case 4:
+        case SCR_BUTTON_TRIANGLE:
             *out = input_ports[0].pressed & PAD_TRIANGLE;
             break;
-        case 5:
+        case SCR_BUTTON_CROSS:
             *out = input_ports[0].pressed & PAD_CROSS;
             break;
-        case 6:
+        case SCR_BUTTON_SQUARE:
             *out = input_ports[0].pressed & PAD_SQUARE;
             break;
-        case 7:
+        case SCR_BUTTON_CIRCLE:
             *out = input_ports[0].pressed & PAD_CIRCLE;
             break;
-        case 8:
+        case SCR_BUTTON_L1:
             *out = input_ports[0].pressed & PAD_L1;
             break;
-        case 9:
+        case SCR_BUTTON_R1:
             *out = input_ports[0].pressed & PAD_R1;
             break;
-        case 10:
+        case SCR_BUTTON_L2:
             *out = input_ports[0].pressed & PAD_L2;
             break;
-        case 11:
+        case SCR_BUTTON_R2:
             *out = input_ports[0].pressed & PAD_R2;
             break;
         }
@@ -1067,7 +1067,7 @@ void MapCmd_AdjustBusy(ScriptCmd *cmd) {
     switch (kind) {
     case 0:
         switch (mode) {
-        case 0:
+        case SCR_BUSY_DOWN:
             if (map_busy_count <= 0) {
                 *out = 0;
             } else {
@@ -1076,7 +1076,7 @@ void MapCmd_AdjustBusy(ScriptCmd *cmd) {
             }
 
             break;
-        case 1:
+        case SCR_BUSY_UP:
             if (map_busy_count >= 0xFF) {
                 *out = 0;
             } else {
@@ -1090,7 +1090,7 @@ void MapCmd_AdjustBusy(ScriptCmd *cmd) {
         break;
     case 1:
         switch (mode) {
-        case 0:
+        case SCR_BUSY_DOWN:
             if (map_busy_count <= 0) {
                 *out = 0;
             } else {
@@ -1099,7 +1099,7 @@ void MapCmd_AdjustBusy(ScriptCmd *cmd) {
             }
 
             break;
-        case 1:
+        case SCR_BUSY_UP:
             if (map_busy_count != 0) {
                 *out = 0;
             } else {
@@ -1113,9 +1113,9 @@ void MapCmd_AdjustBusy(ScriptCmd *cmd) {
         break;
     case 2:
         switch (mode) {
-        case 0:
+        case SCR_BUSY_DOWN:
             break;
-        case 1:
+        case SCR_BUSY_UP:
             if (map_busy_count >= 0xFF) {
                 *out = 0;
             } else {
@@ -2136,12 +2136,12 @@ void MapCmd_SetSfxPos(ScriptCmd *cmd) {
     node = cmd->args[7].v.i;
     MapObj_GetSfxMatrix(area_id, sfx_id, &mtx);
     switch (mode) {
-    case 1:
+    case SCR_SFX_POS_FROM_ARGS:
         mtx.m[3].x = *in_x;
         mtx.m[3].y = *in_y;
         mtx.m[3].z = *in_z;
         break;
-    case 2:
+    case SCR_SFX_POS_FROM_NODE:
         MapObj_GetBoneMatrix(area_id, node_area, node, &mtx);
         break;
     }

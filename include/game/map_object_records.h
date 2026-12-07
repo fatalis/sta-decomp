@@ -20,7 +20,7 @@ typedef struct {
     s16 area_link; /* entry of MapObjArea.sys's area table to load when stood on, or -1 */
     u8 group; /* becomes MapObjArea.group when stood on */
     s8 light_index;
-    s8 unk_22;
+    s8 light_index_override; /* Player_UpdateArea prefers it over light_index; -1 none */
     u8 pad_23;
     u8 only_in_area;
     s8 fog_id; /* its MapFog (Map_FindFog) when flags b5 is set */
@@ -172,7 +172,7 @@ typedef struct {
     f32 timer;
     f32 max_scale;
     u8 pad_64[0xC];
-    Vec unk_70;
+    Vec collision_sphere; /* node->collision_sphere transformed to world space */
 } MapObjState;
 
 typedef struct {
@@ -198,7 +198,7 @@ typedef struct {
     u8 max_count;
     s8 light_index;
     u8 pad_2E;
-    u8 unk_2F;
+    u8 spawn_group;
     struct {
         u8 mode : 2;
         u8 b2 : 1;
@@ -283,11 +283,11 @@ typedef struct {
     u8 bg_color[4]; /* r, g, b, a: the screen clear colour the player's area fades to */
     u16 cull_far; /* Gfx_SetCullFar's distance, also the effects' range; Map_FindChunk makes 0 3000 */
     u8 flags; /* bit 0: Map_Draw draws the opaque parts */
-    u8 unk_BD;
+    u8 out_of_range_horizontal;
     u16 light_pitch; /* degrees Player_UpdateArea rotates the player light direction by around X */
     u16 light_yaw; /* the same around Y */
     u8 light_level; /* percent Player_UpdateArea lerps player_light_level to */
-    u8 unk_C3;
+    u8 out_of_range_vertical;
     u8 enemy_limit; /* Map_UpdateEnemySpawns spawns no counted enemy beyond it */
 } MapSys;
 
