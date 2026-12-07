@@ -252,7 +252,7 @@ typedef struct {
     u8 bgm_level; /* 0..0x40 */
     u8 se_level; /* 0..0x40 */
     u8 unk_6;
-    u8 control_type; /* 0..5, the key map */
+    u8 control_type; /* ControlType: the key map */
     u8 move_effect; /* on/off */
     u8 unk_9;
     u8 pad_A[6];
@@ -438,6 +438,18 @@ typedef enum OptionPage {
     OPTION_PAGE_QUIT = 4, /* the quit dialog (Option_UpdateQuitDialog) */
     OPTION_PAGE_CLOSING = 5 /* fades out: exits to the title or pops (Option_Update) */
 } OptionPage;
+
+/* GameOptions.control_type: the key map (Player_MapControls); option_control_type_names gives
+   the retail names. Types 1 and 2 fire with R3, the others with R1 (Player_HandleGunInput). */
+typedef enum ControlType {
+    CONTROL_TYPE_1 = 0, /* タイプ1 */
+    CONTROL_TYPE_2 = 1, /* タイプ2 */
+    CONTROL_TYPE_3 = 2, /* タイプ3 */
+    CONTROL_TYPE_3_REVERSE = 3, /* タイプ3・リバース */
+    CONTROL_TYPE_4 = 4, /* タイプ4 */
+    CONTROL_TYPE_4_REVERSE = 5, /* タイプ4・リバース */
+    CONTROL_TYPE_COUNT = 6
+} ControlType;
 
 /* The option screen's state (Option_HandleEvent / Option_UpdateMainMenu): the main menu's cursor,
    the page shown (OptionPage), the frames since the page changed, and flags. */

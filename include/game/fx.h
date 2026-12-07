@@ -252,9 +252,16 @@ typedef struct FxHitRule {
  * plays its sounds at the particle and does one of FxEventKind. */
 typedef enum FxEventKind {
     FX_EVENT_NONE = 0,
-    FX_EVENT_SPAWN_EFFECT = 1, /* args[0] effect, args[1] 0 at the matrix / 1 aimed */
+    FX_EVENT_SPAWN_EFFECT = 1, /* args[0] effect, args[1] FxEventPlace */
     FX_EVENT_HIT = 2 /* args[0] enemy type whose attack the hit uses */
 } FxEventKind;
+
+/* FX_EVENT_SPAWN_EFFECT's args[1]: how the spawned effect is placed (Attack_HandleSfxEvent; any
+   other value is reported as an abnormal sfxevent parameter). */
+typedef enum FxEventPlace {
+    FX_EVENT_PLACE_MATRIX = 0, /* at the particle's matrix */
+    FX_EVENT_PLACE_YAW = 1 /* at its position, turned only about Y toward its forward axis */
+} FxEventPlace;
 
 typedef struct FxEvent {
     u16 id;
@@ -534,29 +541,30 @@ static inline FxEmitter *Attack_EmitterInline(FxInstance **inst, u16 *node) {
     return (*inst)->emitters[*node];
 }
 
+/* Attack_ActorMaskInline's mask: the actors an FxHitRule hits, one bit per flag. */
+#define FX_HIT_PLAYER 0x1 /* FxHitRule.player */
+#define FX_HIT_ENEMY_1 0x2 /* FxHitRule.enemy_1 */
+#define FX_HIT_ENEMY_2 0x4 /* FxHitRule.enemy_2 */
+#define FX_HIT_ENEMY_3 0x8 /* FxHitRule.enemy_3 */
+
 static inline u8 Attack_ActorMaskInline(FxHitRule *rule) {
     u8 mask = 0;
 
     if (rule->flags == 0) {
         return 0;
     }
-
     if (rule->player) {
-        mask |= 1;
+        mask |= FX_HIT_PLAYER;
     }
-
     if (rule->enemy_1) {
-        mask |= 2;
+        mask |= FX_HIT_ENEMY_1;
     }
-
     if (rule->enemy_2) {
-        mask |= 4;
+        mask |= FX_HIT_ENEMY_2;
     }
-
     if (rule->enemy_3) {
-        mask |= 8;
+        mask |= FX_HIT_ENEMY_3;
     }
-
     return mask;
 }
 #endif

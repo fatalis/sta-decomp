@@ -9,25 +9,24 @@ InventoryEntry *PlayerData_GetEquipEntry(void) {
     PlayerData *pd = PlayerData_Get();
     s16 item_id;
 
-    if (pd->flags.b & 1) {
+    if (pd->flags.f.left_hand) {
         item_id = pd->equip[EQUIP_WEAPON_L];
     } else {
         item_id = pd->equip[EQUIP_WEAPON_R];
     }
-
     if (item_id >= 0 && item_id < ITEM_MAX) {
         return &pd->inventory[item_id];
     }
-
     return NULL;
 }
 
+/* The spawn word of a motion event's effect: Sfx_Spawn's flags. */
 typedef union {
     u16 h;
     struct {
-        u8 b0 : 1;
-        u8 b1 : 1;
-        u8 b2 : 1;
+        u8 disabled : 1;
+        u8 on_camera : 1;
+        u8 flag6 : 1;
     } f;
 } SpawnFlags;
 
@@ -67,14 +66,13 @@ s8 *Attack_SpawnSfx(MdlInst *inst, MdlRes **list, s32 motion, f32 t, u8 bone, Md
     if (id == 0) {
         return 0;
     }
-
     if (Sfx_IsLoaded(id)) {
-        obj = (s8 *)Sfx_Spawn(id, spawn_flags.f.b0, spawn_flags.f.b1, spawn_flags.f.b2);
+        obj = (s8 *)Sfx_Spawn(
+                id, spawn_flags.f.disabled, spawn_flags.f.on_camera, spawn_flags.f.flag6);
     } else {
-        obj = (s8 *)Sfx_SpawnFromStam(id, (*inst->res)->file, (MdlRes ***)list, spawn_flags.f.b0,
-                spawn_flags.f.b1, spawn_flags.f.b2);
+        obj = (s8 *)Sfx_SpawnFromStam(id, (*inst->res)->file, (MdlRes ***)list,
+                spawn_flags.f.disabled, spawn_flags.f.on_camera, spawn_flags.f.flag6);
     }
-
     if (obj != 0) {
         pos.x = xform[0];
         pos.y = xform[1];
@@ -101,7 +99,6 @@ s8 *Attack_SpawnSfx(MdlInst *inst, MdlRes **list, s32 motion, f32 t, u8 bone, Md
             }
         }
     }
-
     return obj;
 }
 

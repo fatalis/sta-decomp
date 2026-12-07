@@ -58,6 +58,19 @@ typedef enum EquipSlot {
     EQUIP_SLOT_COUNT = 10
 } EquipSlot;
 
+/* PlayerData.stats and ActorCtl.stats, by stat: the retail names (docs/GAME.md, whose formulas fix
+   the order). */
+typedef enum StatId {
+    STAT_STAMINA = 0, /* HP x4 */
+    STAT_VITALITY = 1, /* HP x2; the attack gauge's count */
+    STAT_STRENGTH = 2, /* HP x2; Break */
+    STAT_DEXTERITY = 3, /* HP x2; Pierce; the attack gauge's speed */
+    STAT_MAGIC = 4, /* MP x4 */
+    STAT_CONCENTRATION = 5, /* MP x2; Spirit; the magic gauge's speed, the ring's wear */
+    STAT_MENTALITY = 6, /* MP x2; Solvent */
+    STAT_MIND = 7 /* MP x2; the magic gauge's count */
+} StatId;
+
 /* PlayerData.status and immunity, by status effect (docs/GAME.md). Item data (resist and inflict
    bytes, cure bits) lists the first six in another order: poison, paralyze, dark, curse, gravity,
    seal. */
@@ -72,6 +85,15 @@ typedef enum StatusId {
     STATUS_OVERWEIGHT = 7 /* shown and sounded like a status (Player_PlayStatusSe) */
 } StatusId;
 
+/* PlayerData.flags. */
+typedef union {
+    u8 b;
+    struct {
+        u8 left_hand : 1; /* the active hand: 1 EQUIP_WEAPON_L, 0 EQUIP_WEAPON_R */
+        u8 unk_1 : 7;
+    } f;
+} PlayerDataFlags;
+
 /* The player's runtime data (PlayerData_Get, 0x10A0 bytes): what the save keeps of the
  * player. */
 typedef struct PlayerData {
@@ -84,7 +106,7 @@ typedef struct PlayerData {
     s32 immunity[8]; /* frames of immunity after a cure or expiry */
     u16 buffs[8]; /* counted down by PlayerData_TickBuffs */
     s16 equip[EQUIP_SLOT_COUNT]; /* weapon R, weapon L, head, body, arms, legs, ring, ... */
-    Flags8 flags; /* bit 0: the active hand */
+    PlayerDataFlags flags;
     u8 pad_95[0x3];
     sceCdCLOCK play_time; /* PlayTime_Load / PlayTime_CopyClock */
     InventoryEntry inventory[ITEM_MAX]; /* indexed by item id */
@@ -311,7 +333,6 @@ static inline StockEntry *Inventory_GetSlotInline(s16 item_id) {
     if (0 > item_id || item_id >= ITEM_MAX) {
         return NULL;
     }
-
     return &save_data->stock[item_id];
 }
 #endif

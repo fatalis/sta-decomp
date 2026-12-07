@@ -34,15 +34,13 @@ s32 Attack_SpawnHitEffect(FxParticle *o, Actor *target, s32 part, AttackHit *hit
     any_hit = 0;
     actor_mask = 0;
     if (target->id == 0) {
-        actor_mask |= 1;
+        actor_mask |= FX_HIT_PLAYER;
     } else {
-        actor_mask |= 6;
+        actor_mask |= FX_HIT_ENEMY_1 | FX_HIT_ENEMY_2;
     }
-
     if (target->def->move.unk_1D.b2) {
-        actor_mask |= 8;
+        actor_mask |= FX_HIT_ENEMY_3;
     }
-
     rules = matched;
     for (i = 0; i < 4; i++, rule++) {
         kinds = Attack_ActorMaskInline(rule);
@@ -60,11 +58,9 @@ s32 Attack_SpawnHitEffect(FxParticle *o, Actor *target, s32 part, AttackHit *hit
             }
         }
     }
-
     if (!any_hit) {
         return result;
     }
-
     {
         s32 k2;
         FxEvent *ev2;
@@ -104,7 +100,6 @@ s32 Attack_SpawnHitEffect(FxParticle *o, Actor *target, s32 part, AttackHit *hit
                 if (chosen->chance == 0.0f) {
                     break;
                 }
-
                 /* One || expression: its short-circuit branch is what goes
                  * straight to the loop exit, and the second compare keeps
                  * its local `bc1t .+2`. Two statements (res = a; if (res)
@@ -114,7 +109,6 @@ s32 Attack_SpawnHitEffect(FxParticle *o, Actor *target, s32 part, AttackHit *hit
                 break;
             }
         }
-
         emitter = ((FxEmitter **)(*(s8 **)((sptr)o + 0x90) + 0x210))[*(u16 *)((sptr)o + 0x94)];
         offset = emitter->attack ? 4 : 0;
         offset <<= 4;
@@ -131,7 +125,6 @@ s32 Attack_SpawnHitEffect(FxParticle *o, Actor *target, s32 part, AttackHit *hit
             }
         }
     }
-
     return result;
 }
 
@@ -141,7 +134,6 @@ static inline FxEmitter *Attack_EmitterInlineB(FxInstance **inst, u16 *node) {
     FxEmitter *emitter = (FxEmitter *)*inst;
 
     emitter = *(FxEmitter **)((u8 *)emitter + (*node << 2) + 0x210);
-
     return emitter;
 }
 
@@ -212,40 +204,31 @@ s32 Attack_Ricochet(FxParticle *o, CollHit *hit) {
         if (rule->flags == 0) {
             continue;
         }
-
         kinds = 0;
         if (rule->kind_1) {
             kinds |= 2;
         }
-
         if (rule->kind_2) {
             kinds |= 4;
         }
-
         if (rule->kind_3) {
             kinds |= 8;
         }
-
         if (rule->kind_4) {
             kinds |= 0x10;
         }
-
         if (rule->kind_5) {
             kinds |= 0x20;
         }
-
         if (rule->kind_6) {
             kinds |= 0x40;
         }
-
         if (rule->kind_7) {
             kinds |= 0x80;
         }
-
         if (!((1 << hit->vertex->kind) & kinds)) {
             continue;
         }
-
         ev = Attack_EventsInline(Attack_EmitterInlineB(inst, node));
         for (j = 0; j < 4; j++, ev++) {
             if (ev->rule == i) {
@@ -255,19 +238,16 @@ s32 Attack_Ricochet(FxParticle *o, CollHit *hit) {
                 Attack_HandleSfxEvent(o, 4, ev, &mtx, 0, hit, 0);
             }
         }
-
         if (rule->chance != 0.0f) {
             if (!(rule->chance < 100.0f)) {
                 stopped = 1;
             } else if (!(rule->chance <= 100.0f * (RAND16_UNIT * (f32)(u32)(u16)Rand_Next()))) {
                 stopped = 1;
             }
-
             if (stopped) {
                 break;
             }
         }
-
         if (0.0f < rule->bounce) {
             bounce = 0.01f * rule->bounce;
             sceVu0ScaleVector(&push, &hit->contact[1], hit->contact[1].w * (1.0f + bounce));
@@ -285,13 +265,11 @@ s32 Attack_Ricochet(FxParticle *o, CollHit *hit) {
             sceVu0ScaleVector(&o->vel, &reflected, speed * bounce);
         }
     }
-
     if (stopped) {
         Attack_RunRuleEvents(o, hit, inst, node, 5, i);
     } else {
         Attack_RunRuleEvents(o, hit, inst, node, 6, i);
     }
-
     return stopped;
 }
 
@@ -318,11 +296,9 @@ void Attack_HandleSfxEvent(
                 } else {
                     sceVu0CopyVector(&pos, &o->pos);
                 }
-
                 o->sound = Snd_PlaySeAttached(e->se[i].id, e->se[i].volume, &o->prev_pos);
             }
         }
-
         switch (e->kind) {
         case FX_EVENT_NONE:
             break;
@@ -333,10 +309,10 @@ void Attack_HandleSfxEvent(
                 sfx = Sfx_Spawn(sfx_id, 0, 0, 0);
                 if (sfx != 0) {
                     switch (mode) {
-                    case 0:
+                    case FX_EVENT_PLACE_MATRIX:
                         Sfx_SetMatrixOrAim(sfx, m);
                         break;
-                    case 1:
+                    case FX_EVENT_PLACE_YAW:
                         Mtx_RotateToward(&aimed, m->m[2].x, m->m[2].z);
                         sceVu0CopyVector(&aimed.m[3], &m->m[3]);
                         Sfx_SetMatrixOrAim(sfx, &aimed);
@@ -345,21 +321,17 @@ void Attack_HandleSfxEvent(
                         sprintf(msg, "abnormal sfxevent-parameter. in SFX(%d)\n", sfx_id);
                         break;
                     }
-
                     if (o->inst->has_attack) {
                         Sfx_SetAttack(sfx, Sfx_GetAttack(o->inst));
                     }
-
                     Sfx_SetOwner(sfx, Sfx_GetOwner(o->inst));
                 }
             }
-
             break;
         case FX_EVENT_HIT:
             Attack_ApplyHit(o, e, target, hit, part, 0);
             break;
         }
-
         if (e->kind != FX_EVENT_HIT && 0 < e->args[3]) {
             Attack_ApplyHit(o, e, target, hit, part, 3);
         }
@@ -385,7 +357,6 @@ static void Attack_ApplyHit(
         local_attack.flags = type->flags;
         local_attack.magic = 1;
     }
-
     if (target != 0) {
         Combat_ProcessHitWrap(Sfx_GetOwner(inst), attack, target, part);
     } else if (hit != 0) {

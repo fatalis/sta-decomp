@@ -9,6 +9,10 @@
 #define STAT_MAX 999 /* player stat, damage and weight cap */
 #define SURFACE_WATER 0x10 /* ActorCtl.surface's water pseudo-value (landing and footstep SEs) */
 
+/* Player_RecalcStats' and Stats_CalcHandsAttack's hands: whose weapon attack values count. */
+#define STATS_HAND_RIGHT 0x1 /* equip[EQUIP_WEAPON_R] */
+#define STATS_HAND_LEFT 0x2 /* equip[EQUIP_WEAPON_L] */
+
 typedef struct Obj3D Obj3D;
 
 /* Frames between the status-effect sounds, by level (Player_UpdateStatusSounds). */
@@ -17,10 +21,29 @@ typedef union {
     u32 w[2];
 } StatusSeInterval;
 
+/* PlayerInput.axis: what each amount asks for. Player_MapControls fills them by the control type:
+ * the left stick, D-pad and shoulder pressures for moving and turning, the right stick for the
+ * attack directions (or the look, in types 3 and 4; "reverse" swaps up and down). */
+typedef enum PlayerAxis {
+    PLAYER_AXIS_TURN_RIGHT = 0, /* rot.y up */
+    PLAYER_AXIS_TURN_LEFT = 1,
+    PLAYER_AXIS_FORWARD = 2,
+    PLAYER_AXIS_BACK = 3,
+    PLAYER_AXIS_STRAFE_LEFT = 4, /* along body m[0] */
+    PLAYER_AXIS_STRAFE_RIGHT = 5,
+    PLAYER_AXIS_LOOK_UP = 6,
+    PLAYER_AXIS_LOOK_DOWN = 7,
+    PLAYER_AXIS_ATTACK_RIGHT = 8, /* the melee attack directions (Player_HandleMeleeInput) */
+    PLAYER_AXIS_ATTACK_LEFT = 9,
+    PLAYER_AXIS_ATTACK_UP = 10,
+    PLAYER_AXIS_ATTACK_DOWN = 11,
+    PLAYER_AXIS_COUNT = 12
+} PlayerAxis;
+
 /* The player's controls for one frame: Player_MapControls maps the pad to twelve amounts from 0
  * to 1 by the control type (Option_GetControlType), and copies the pad's button words. */
 typedef struct PlayerInput {
-    f32 axis[12];
+    f32 axis[PLAYER_AXIS_COUNT];
     u32 pressed; /* InputPort.pressed */
     u32 held; /* InputPort.buttons */
 } PlayerInput;
@@ -229,7 +252,6 @@ static inline u32 Player_StatusLevelInline(s32 status) {
     if (pd->immunity[status] == 0 && pd->status[status] != 0) {
         return pd->status[status] >> 24;
     }
-
     return 0;
 }
 
@@ -239,7 +261,6 @@ static inline s16 Equip_SlotItemInline(s32 slot) {
     if (slot >= 0 && slot < EQUIP_SLOT_COUNT) {
         return pd->equip[slot];
     }
-
     return -1;
 }
 
@@ -247,11 +268,9 @@ static inline ActorCtl *Player_GetCtlInline(void) {
     if (player_actor == 0) {
         return 0;
     }
-
     if (player_actor->body == 0) {
         return 0;
     }
-
     return &player_actor->body->ctl;
 }
 #endif
