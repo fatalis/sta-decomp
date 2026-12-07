@@ -205,7 +205,7 @@ void Actor_UpdateFog(Actor *actor, MapObjArea *area, MapPart *part, MapObjEntry 
             } else if (entry != NULL) {
                 fog_id = entry->fog_id;
             }
-        } else if (part != NULL && part->flags.f.b5) {
+        } else if (part != NULL && part->flags.f.has_fog) {
             fog_id = part->fog_id;
         } else if (entry != NULL && entry->flags.has_fog) {
             fog_id = entry->fog_id;

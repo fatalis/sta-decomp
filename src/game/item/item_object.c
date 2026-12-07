@@ -552,7 +552,7 @@ static s32 ItemObj_TestVisible(MapObjArea **area_ref, s16 bit) {
 
     mask = 0;
     player_mask = 0;
-    if (area_ref == 0 || (area = *area_ref) == 0 || !area->flags.f.b0) {
+    if (area_ref == 0 || (area = *area_ref) == 0 || !area->flags.f.active) {
         return 0;
     }
 
@@ -1104,7 +1104,7 @@ void ItemObj_SaveState(void) {
 
     maps = map_areas;
     for (bank = 0; bank < 2; bank++) {
-        if (maps[bank] != NULL && (map = *maps[bank]) != NULL && (map->flags.b & 1)) {
+        if (maps[bank] != NULL && (map = *maps[bank]) != NULL && (map->flags.f.active)) {
             MapState_ClearItems(map->id);
             for (index = 0; index < item_spawn_lists.count[bank]; index++) {
                 Obj3D *item = item_spawn_lists.list[bank][index];

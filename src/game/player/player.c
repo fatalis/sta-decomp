@@ -452,7 +452,7 @@ void Player_UpdateArea(Actor *actor) {
         }
 
         if (link != 0) {
-            Map_LoadArea(*h, link, collider->flags.f.b3);
+            Map_LoadArea(*h, link, collider->flags.f.install_area);
         }
     } else if (ctl->base->floor_entry != 0) {
         floor_area = ctl->base->area;

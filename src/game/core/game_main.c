@@ -428,7 +428,7 @@ static void Frame_RenderGame(void) {
 
 static inline s32 Game_IsAreaActiveInline(MapObjArea **area_ref) {
     if (area_ref != NULL) {
-        return ((*area_ref)->flags.b & 1) != 0;
+        return ((*area_ref)->flags.f.active) != 0;
     } else {
         return 0;
     }
@@ -1113,7 +1113,6 @@ f32 credits_step_60fps = 16.666666f;
 f32 credits_step_30fps = 33.333332f;
 /* Retail keeps it in .sdata, above the small-data threshold: credits_node.c reads it gp-relative. */
 f32 credits_trail_spacing[28] __attribute__((section(".sdata"))) = { 0.79999995f };
-
 s32 mem_heap_size = 0x1900000;
 /* Retail places this word on a 16-byte boundary; CodeWarrior ignores the alignment of a
    pointer variable, so it is held as an integer. */
