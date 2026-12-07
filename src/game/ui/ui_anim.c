@@ -6,13 +6,6 @@
 #include "sdk/math.h"
 #include "sdk/eekernel.h"
 
-/* Members of ui_anims as symbols (config/linker_syms.txt): retail addresses each from its own. */
-extern f32 ui_anims_target[];
-extern Float2 *ui_anims_keys[];
-extern s32 ui_anims_count[];
-extern f32 ui_anims_pos[];
-extern f32 ui_anims_delta[];
-
 static void UiAnim_Bind(UiAnimDraw *draw, UiAnimList *list);
 static void UiAnim_Draw(UiAnimDraw *draw);
 static void UiProc_DrawIcon(UiSpriteDraw *s, s32 unused, u32 mode, s32 show_arrows);
@@ -618,39 +611,31 @@ static void Ui_DrawScrollBar(f32 *track, s32 first, s32 last, s32 row) {
     Ui_DrawSpriteRotated(tex, bottom, groups[13].sprites[2].uv.v, &col, 0.0f, 0);
 }
 
-/* PORTING: retail reaches ui_anims' members through linker symbols (config/linker_syms.txt) indexed
-   i * 19, the entry's size in words, and the flags at a fixed 0x48. A host whose UiAnim has wider
-   fields must address them as ordinary struct members. */
 static void UiAnim_Step(s32 i) {
-    f32 *cur;
-    f32 *dst;
     f32 dist;
     f32 step;
     UiAnimFlags *flags;
-    s32 word = i * 19;
 
-    cur = &ui_anims_pos[word];
-    dst = &ui_anims_target[word];
-    dist = fabsf(*dst - *cur);
-    ui_anims_delta[word] = 0.25f * (*dst - *cur);
-    flags = (UiAnimFlags *)((u8 *)&((s32 *)ui_anims)[word] + 0x48);
+    dist = fabsf(ui_anims[i].target - ui_anims[i].list.pos);
+    ui_anims[i].delta = 0.25f * (ui_anims[i].target - ui_anims[i].list.pos);
+    flags = &ui_anims[i].flags;
     switch (flags->state) {
     case 0:
-        if (!(dist <= ui_anims_key_count[word] / 2.0f) && !flags->direct) {
-            if (ui_anims_delta[word] < 0.0f) {
-                *dst = (f32)ui_anims_count[word] +
-                       ui_anims_keys[word][ui_anims_key_count[word] - 1].a - 1.0f;
+        if (!(dist <= ui_anims[i].draw.key_count / 2.0f) && !flags->direct) {
+            if (ui_anims[i].delta < 0.0f) {
+                ui_anims[i].target = (f32)ui_anims[i].list.count +
+                        ui_anims[i].draw.keys[ui_anims[i].draw.key_count - 1].t - 1.0f;
             } else {
-                ui_anims_target[word] = ui_anims_target[word] = ui_anims_keys[word][0].a;
+                ui_anims[i].target = ui_anims[i].target = ui_anims[i].draw.keys[0].t;
             }
 
             flags->state = 1;
         } else if (!(dist <= 0.01f)) {
-            step = ui_anims_delta[word];
+            step = ui_anims[i].delta;
             if (dist <= step) {
-                *cur = *dst;
+                ui_anims[i].list.pos = ui_anims[i].target;
             } else if (!(dist <= 0.0f)) {
-                *cur += step;
+                ui_anims[i].list.pos += step;
             }
         } else {
             flags->direct = 0;
@@ -659,21 +644,20 @@ static void UiAnim_Step(s32 i) {
         break;
     case 1:
         if (!(dist <= 0.01f)) {
-            step = ui_anims_delta[word];
+            step = ui_anims[i].delta;
             if (dist <= step) {
-                *cur = *dst;
+                ui_anims[i].list.pos = ui_anims[i].target;
             } else if (!(dist <= 0.0f)) {
-                *cur += step;
+                ui_anims[i].list.pos += step;
             }
         } else {
-            if (!(*cur <= 0.0f)) {
-                *cur = ui_anims_keys[word][0].a;
-                *dst = 0.0f;
+            if (!(ui_anims[i].list.pos <= 0.0f)) {
+                ui_anims[i].list.pos = ui_anims[i].draw.keys[0].t;
+                ui_anims[i].target = 0.0f;
             } else {
-                s32 *count = &ui_anims_count[word];
-
-                *cur = (f32)*count + ui_anims_keys[word][ui_anims_key_count[word] - 1].a - 1.0f;
-                *dst = (f32)*count - 1.0f;
+                ui_anims[i].list.pos = (f32)ui_anims[i].list.count +
+                        ui_anims[i].draw.keys[ui_anims[i].draw.key_count - 1].t - 1.0f;
+                ui_anims[i].target = (f32)ui_anims[i].list.count - 1.0f;
             }
 
             flags->state = 2;
@@ -682,11 +666,11 @@ static void UiAnim_Step(s32 i) {
         break;
     case 2:
         if (!(dist <= 1.0f)) {
-            step = ui_anims_delta[word];
+            step = ui_anims[i].delta;
             if (dist <= step) {
-                *cur = *dst;
+                ui_anims[i].list.pos = ui_anims[i].target;
             } else {
-                *cur += step;
+                ui_anims[i].list.pos += step;
             }
         } else {
             flags->state = 0;
@@ -696,11 +680,11 @@ static void UiAnim_Step(s32 i) {
         break;
     case 3:
         if (!(dist <= 1.0f)) {
-            step = ui_anims_delta[word];
+            step = ui_anims[i].delta;
             if (dist <= step) {
-                *cur = *dst;
+                ui_anims[i].list.pos = ui_anims[i].target;
             } else if (!(dist <= 0.0f)) {
-                *cur += step;
+                ui_anims[i].list.pos += step;
             }
         } else {
             flags->state = 0;

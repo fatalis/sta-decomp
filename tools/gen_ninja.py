@@ -59,7 +59,7 @@ def main() -> None:
              f"  command = tools/compile_c.sh $in $out\n"
              "  description = CC $in\n")
     n.append("rule ld\n"
-             f"  command = {LD} -T build/sta.ld -Map build/sta.map -o $out $in $syms\n"
+             f"  command = {LD} -T build/sta.ld -Map build/sta.map -o $out $in\n"
              "  description = LD $out\n")
     n.append("rule rom\n"
              "  command = .venv/bin/python tools/check.py rom $in $out\n"
@@ -76,11 +76,7 @@ def main() -> None:
         # change to a source compiled ahead of the unit in its run
         dep = " | tools/compile_c.sh tools/mwfix.py config/game_cflags.txt " + hdrs + primers(s)
         n.append(f"build {o}: cc {s}" + dep)
-    # the addresses the code uses that no unit defines, given to ld as an
-    # implicit linker script
-    syms = "config/linker_syms.txt"
-    n.append(f"build build/sta.elf: ld {' '.join(objs)} | build/sta.ld {syms}\n"
-             f"  syms = {syms}")
+    n.append(f"build build/sta.elf: ld {' '.join(objs)} | build/sta.ld")
     n.append("build build/sta.rom: rom build/sta.elf")
     n.append("build build/sta.ok: check build/sta.rom")
     n.append("rule regen\n"

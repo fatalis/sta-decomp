@@ -21,8 +21,6 @@ int _mbtowc_r(struct _reent *r, int *pwc, const char *s, int n, int *state);
 void *_memalign_r(struct _reent *reent_ptr, unsigned int alignment, unsigned int bytes);
 long _strtol_r(struct _reent *rptr, const char *nptr, char **endptr, int base);
 int abs(int i);
-/* abs by address: CodeWarrior inlines a call spelled abs, the game calls the function */
-int abs_call(int i);
 int atoi(const char *str);
 div_t div(int numer, int denom);
 void exit(int code);

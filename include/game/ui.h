@@ -362,7 +362,6 @@ extern s32 title_save_check_port;
 extern s32 title_save_check_step;
 extern s32 ui_alpha;
 extern UiAnim ui_anims[24];
-extern s32 ui_anims_key_count[];
 extern s32 ui_area_image_id;
 extern f32 ui_arrow_alpha;
 extern s32 ui_badge_count;

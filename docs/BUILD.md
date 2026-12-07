@@ -62,11 +62,9 @@ and image upload helpers). They are `src/game/ee/`.
 - `config/sta.jp.ld.in` fixes only `.text`'s load address (0x100000); `.data`, `.sdata`,
   `.sbss` and `.bss` each start 0x80-aligned after the previous one, `_gp` is
   `ADDR(.sdata) + 0x7FF0` and `_fbss` is `ADDR(.sbss)`.
-- ld also reads `config/linker_syms.txt` as an implicit linker script. It holds the few addresses
-  the code uses that no object defines: crt0's link constants, the load address, libc's `abs`
-  under its address name, the VU1 microprogram's entry points, and names for words inside
-  `tex_slots` and `ui_anims` (relative to them), which retail addresses through symbols of their
-  own.
+- The script also defines the few addresses the code uses that no object defines: crt0's link
+  constants and the load address. The VU1 microprogram's entry points are absolute symbols of
+  `src/game/gfx/vu1_program.s`.
 
 ## Notes
 

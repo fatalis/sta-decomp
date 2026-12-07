@@ -212,7 +212,7 @@ void Hud_DrawOverlay(void) {
     if (i != 0) {
         flash = i;
         if (flash > 12) {
-            alpha = (f32)(abs_call(flash - 15) * 96) / 3.0f;
+            alpha = (f32)(abs(flash - 15) * 96) / 3.0f;
         } else {
             alpha = (f32)(flash * 96) / 12.0f;
         }
@@ -2172,7 +2172,7 @@ static void Player_UpdateWalk(Actor *actor, PlayerInput *input) {
             step += 1;
         }
 
-        switch (abs_call(step)) {
+        switch (abs(step)) {
         case 0:
             input->axis[3] = 0.0f;
             input->axis[2] = 0.0f;
@@ -2204,7 +2204,7 @@ static void Player_UpdateWalk(Actor *actor, PlayerInput *input) {
         }
 
         scale = step >= 0 ? 1.0f : -1.0f;
-        switch (abs_call(step)) {
+        switch (abs(step)) {
         case 0:
             input->axis[4] = 0.0f;
             input->axis[5] = 0.0f;

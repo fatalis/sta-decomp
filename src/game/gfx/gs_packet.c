@@ -710,7 +710,7 @@ void Gfx_UploadVu1Program(sptr buf_in, sptr size_in) {
     gs_pkt.unk_64 = ((size >> 5) - 0x1982) >> 1;
     gs_pkt.wp = 0;
     gs_pkt.tag = 0;
-    /* PORTING: the vu1_*_entry symbols are absolute (config/linker_syms.txt): their addresses are
+    /* PORTING: the vu1_*_entry symbols are absolute (vu1_program.s): their addresses are
        VU1 micro-memory offsets, not data. A host must define them as such. */
     gs_pkt.bufs[0] = (GsLayer *)EE_UNCACHED(buf + 0x19820);
     gs_pkt.bufs[1] = (GsLayer *)EE_UNCACHED(buf + 0x33040 + gs_pkt.unk_64 * 32);

@@ -193,7 +193,6 @@ src/sce/libc/stdio/wsetup.c
 src/game/core/pool.c
 src/game/core/save_icon.c
 src/game/core/memory.c
-src/game/data/text_credits_sdata.c
 src/game/core/game_main.c
 src/game/sound/sound.c
 src/game/sound/sound_bank.c
@@ -394,7 +393,7 @@ src/game/ee/credits.c
 src/game/ee/credits_init_text_node.c
 src/game/ee/credits_node.c
 src/game/ee/ease.c
-src/game/gfx/vu1_program.c
+src/game/gfx/vu1_program.s
 src/game/ee/gs_draw.c
 src/game/ee/sjis_decode_char.c
 src/game/ee/sjis.c
