@@ -96,9 +96,9 @@ void ItemMdl_Update(void) {
     }
 
     switch ((u8)Res_GetState(item_mdl_load.task)) {
-    case 0:
+    case RES_TASK_FREE:
         break;
-    case 5:
+    case RES_TASK_CHUNK_READY:
         chunk = item_mdl_load.size - item_mdl_load.copied;
         chunk = (chunk > 0x80000) ? 0x80000 : chunk;
         quads = (s32)chunk >> 4;
@@ -113,8 +113,8 @@ void ItemMdl_Update(void) {
         item_mdl_load.copied += chunk;
         Res_Resume(item_mdl_load.task);
         break;
-    case 3:
-    case 6:
+    case RES_TASK_CLOSED:
+    case RES_TASK_READ_DONE:
         if (item_mdl_load.loaded != 0) {
             break;
         }
@@ -139,9 +139,9 @@ void ItemMdl_Update(void) {
         item_mdl_load.loaded = 1;
         ItemMdl_ClearLoad();
         break;
-    case 1:
-    case 2:
-    case 4:
+    case RES_TASK_READING:
+    case RES_TASK_WAITING:
+    case RES_TASK_READING_B:
         game_settings.loading = 3;
         break;
     }

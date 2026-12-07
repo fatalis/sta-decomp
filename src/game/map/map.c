@@ -56,9 +56,9 @@ static void Map_StreamUpdate(void) {
         Res_SetContinuous(map_stream.task, 0);
     } else if (map_stream.id != -1) {
         switch ((u8)Res_GetState(map_stream.task)) {
-        case 0:
+        case RES_TASK_FREE:
             break;
-        case 5:
+        case RES_TASK_CHUNK_READY:
             chunk = map_stream.size - map_stream.copied;
             chunk = umin(chunk, 0x80000);
             qwords = chunk >> 4;
@@ -74,8 +74,8 @@ static void Map_StreamUpdate(void) {
             map_stream.copied += chunk;
             Res_Resume(map_stream.task);
             break;
-        case 3:
-        case 6:
+        case RES_TASK_CLOSED:
+        case RES_TASK_READ_DONE:
             if (map_stream.ready == 0) {
                 data = (*map_stream.area)->file->addr;
                 if (map_stream.lz_started == 0) {
@@ -97,9 +97,9 @@ static void Map_StreamUpdate(void) {
             }
 
             break;
-        case 1:
-        case 2:
-        case 4:
+        case RES_TASK_READING:
+        case RES_TASK_WAITING:
+        case RES_TASK_READING_B:
             game_settings.loading = 1;
             break;
         }
@@ -151,7 +151,8 @@ void Map_StreamStart(void) {
     u8 *data;
 
     if (map_stream.id != -1) {
-        if ((u8)Map_StreamGetStateInline() != 3 && (u8)Map_StreamGetStateInline() != 6) {
+        if ((u8)Map_StreamGetStateInline() != RES_TASK_CLOSED &&
+                (u8)Map_StreamGetStateInline() != RES_TASK_READ_DONE) {
             while (!map_stream.ready) {
                 Res_Update();
             }
