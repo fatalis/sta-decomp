@@ -15,6 +15,54 @@ typedef enum ItemCategory {
     ITEM_CATEGORY_WEAPON = 2 /* weapon */
 } ItemCategory;
 
+/* ItemDefinition.use.use_type of a consumable: what Player_UseItem does with it (the item table,
+   FILE_ITEM_TABLE, gives each value to the items named). */
+typedef enum ItemUseType {
+    ITEM_USE_MONEY = 0, /* the cunes alone */
+    ITEM_USE_SOUL = 1, /* the soul pots alone */
+    ITEM_USE_REPAIR = 2, /* restores the equipment's durability (the Norma Dorado ashes) */
+    ITEM_USE_RESTORE = 3, /* HP, MP and the use_flags cures (potions, antidote, statues) */
+    ITEM_USE_BUFF = 4, /* the use_flags and buff_flags buffs */
+    ITEM_USE_AMMO = 5, /* arrows, bolts, cartridges: counted in rounds */
+    ITEM_USE_KEY_FIRST = 6 /* 6-20: one per key item, which MapObj_UseItem handles */
+} ItemUseType;
+
+/* ItemType_GetRangedKind's result: how a weapon type attacks. */
+typedef enum WeaponRangedKind {
+    WEAPON_RANGED_NONE = 0, /* melee, or no weapon */
+    WEAPON_RANGED_GUN = 1, /* fires rounds from its magazine */
+    WEAPON_RANGED_BOW = 2 /* bow, crossbow */
+} WeaponRangedKind;
+
+/* ItemDefinition.use.use_flags: whether the item can be used, the statuses it cures (item status
+   order) and the first buff (PlayerData.buffs, by AttackDamageType). */
+typedef union {
+    u8 b;
+    struct {
+        u8 usable : 1;
+        u8 cure_poison : 1;
+        u8 cure_paralyze : 1;
+        u8 cure_dark : 1;
+        u8 cure_curse : 1;
+        u8 cure_gravity : 1;
+        u8 cure_seal : 1;
+        u8 buff_slash : 1;
+    } f;
+} ItemUseFlags;
+
+/* ItemDefinition.use.buff_flags: the other five buffs (PlayerData.buffs, by AttackDamageType). */
+typedef union {
+    u8 b;
+    struct {
+        u8 buff_break : 1;
+        u8 buff_pierce : 1;
+        u8 buff_element : 1;
+        u8 buff_solvent : 1;
+        u8 buff_spirit : 1;
+        u8 unk_5 : 3;
+    } f;
+} ItemBuffFlags;
+
 /* One entry of the item table (Item_GetTable), indexed by item id. Category 0 items use `use`,
  * equipment (categories 1 and 2) the effect ids and `armour` or `weapon`. */
 typedef struct ItemDefinition {
@@ -33,10 +81,10 @@ typedef struct ItemDefinition {
         struct {
             u16 restore_hp; /* 9999 = full */
             u16 restore_mp;
-            Flags8 use_flags; /* bit 0 usable, bits 1-6 cure (item status order), bit 7 buff 0 */
-            Flags8 buff_flags; /* bits 0-4 buffs 1-5 */
+            ItemUseFlags use_flags;
+            ItemBuffFlags buff_flags;
             u8 unk_28;
-            u8 use_type;
+            u8 use_type; /* ItemUseType */
             u8 rounds_per_unit;
             u8 max_count;
         } use;
@@ -201,7 +249,6 @@ static inline ItemDefinition *Item_GetDataInline(s16 item_id) {
     if (item_defs != NULL && item_id > 0 && item_id < ITEM_MAX) {
         return &item_defs[item_id];
     }
-
     return NULL;
 }
 
@@ -219,13 +266,12 @@ static inline s32 ItemType_GetRangedKindInline(s32 type) {
     case WEAPON_MACHINE_GUN:
     case WEAPON_RIFLE:
     case WEAPON_PANZERFAUST:
-        return 1;
+        return WEAPON_RANGED_GUN;
     case WEAPON_BOW:
     case WEAPON_CROSSBOW:
-        return 2;
+        return WEAPON_RANGED_BOW;
     }
-
-    return 0;
+    return WEAPON_RANGED_NONE;
 }
 
 static inline s32 ItemType_IsTwoHandedInline(u16 type) {
@@ -244,7 +290,6 @@ static inline s32 ItemType_IsTwoHandedInline(u16 type) {
     case WEAPON_CROSSBOW:
         return 1;
     }
-
     return 0;
 }
 #endif

@@ -45,15 +45,12 @@ static inline char *DbItem_GetTextInline(s32 item) {
     if (item == 0) {
         return 0;
     }
-
     if (item == -1) {
         return 0;
     }
-
     if (table == NULL) {
         return 0;
     }
-
     return DbTable_GetText(table, item);
 }
 
@@ -78,7 +75,6 @@ void ItemMenu_Draw(MenuEvent *ev) {
     } else {
         item_menu_angle = Approachf(item_menu_angle, -2.99f, 3.5f);
     }
-
     if (!(item_menu_angle <= -2.89f)) {
         UiAnim_UpdateAll();
         item_menu_draw_flag = 0;
@@ -87,11 +83,9 @@ void ItemMenu_Draw(MenuEvent *ev) {
         if (item_menu_count <= 0) {
             item_shown = -1;
         }
-
         ItemMenu_DrawRing(angle, item_shown);
         Menu_DrawFrame(-angle, 1, item_menu_count - 1, item_menu.cursor);
     }
-
     rect = item_menu_dim_rect[0];
     uv = item_menu_dim_uv[0];
     if (item_menu_mode == 1) {
@@ -101,7 +95,6 @@ void ItemMenu_Draw(MenuEvent *ev) {
         soul_pot_x = soul_pot_x - (soul_pot_x + 300.0f) / 4.0f;
         item_menu_dim_alpha = item_menu_dim_alpha - item_menu_dim_alpha / 4.0f;
     }
-
     dim_color.w = 0;
     dim_color.b[3] = item_menu_dim_alpha;
     Ui_DrawSpriteRotated(0, rect.f, uv.f, &dim_color, 0.0f, 0);
@@ -127,7 +120,6 @@ static void ItemMenu_DrawSoulPot(MenuEvent *ev, f32 x) {
         Ui_DrawList(&gauge_elem, &gauge_groups[gauge_list->elems[i].group],
                 (UiDrawProc *)ItemMenuProc_DrawSoulPot, (s32)(0));
     }
-
     value_list = MenuLayout_Get(LAYOUT_RES)->lists[11];
     value_groups = MenuLayout_GetGroups(LAYOUT_RES);
     player = PlayerData_Get();
@@ -151,15 +143,12 @@ static void ItemMenuProc_DrawSoulPot(UiSpriteDraw *spr, s32 elem_id, u32 mode) {
         xform.x = spr->x;
         xform.y = spr->y;
         Ui_DrawSprite(spr->tex, spr->rect.f, spr->uv.v, &spr->color, &xform, mode);
-
         return;
     }
-
     if (item_menu.flags.f.b0 && soul_pot_cursor + 300 == mode) {
         Ui_DrawSideArrows(
                 spr->left - 6.0f, spr->top, 171.0f + spr->left, spr->top, 0.0f, 0.0f, 128.0f);
     }
-
     if (mode == 500) {
         sprintf(item_menu_text_buf, ("+%d"), soul_pot_left);
         *(u32 *)&color = 0x80808080;
@@ -200,10 +189,9 @@ static void ItemMenu_DrawRing(f32 angle, s32 item) {
 }
 
 static inline s32 ItemMenu_IsAmmoInline(ItemDefinition *def) {
-    if (def->category == 0 && def->use.use_type == 5) {
+    if (def->category == ITEM_CATEGORY_CONSUMABLE && def->use.use_type == ITEM_USE_AMMO) {
         return 1;
     }
-
     return 0;
 }
 
@@ -223,12 +211,9 @@ static void ItemMenuProc_DrawInfo(UiSpriteDraw *spr, s32 elem_id, u32 mode, s32 
             spr->color.b[1] = 0x40;
             spr->color.b[2] = 0x40;
         }
-
         Ui_DrawSprite(spr->tex, spr->rect.f, spr->uv.v, &spr->color, &xform, mode);
-
         return;
     }
-
     switch (mode) {
     case 300:
         if (item > 0) {
@@ -244,7 +229,6 @@ static void ItemMenuProc_DrawInfo(UiSpriteDraw *spr, s32 elem_id, u32 mode, s32 
                 Text_Draw(spr->left, spr->top, item_menu_text_buf, 2, count_color, 0.9f);
             }
         }
-
         break;
     case 10001:
         item_menu_window.x = spr->left;
@@ -262,7 +246,6 @@ static void ItemMenuProc_DrawInfo(UiSpriteDraw *spr, s32 elem_id, u32 mode, s32 
             sprintf(item_menu_text_buf, ("%3.1f"), def->weight / 10.0f);
             Text_Draw(spr->left, spr->top, item_menu_text_buf, 0, weight_color, 0.9f);
         }
-
         break;
     case 500:
         sprite = &MenuLayout_GetGroups(LAYOUT_RES)[10].sprites[17];
@@ -293,7 +276,6 @@ void ItemMenu_Update(MenuEvent *ev) {
         item_menu_place_mode = 2;
         UiAnim_SetTarget(UI_ANIM_ITEM_MENU, 1, item_menu.cursor);
     }
-
     Ui_LoadItemImage(item_menu_items[item_menu.cursor]);
     if (item_menu.flags.f.b0) {
         switch (item_menu_mode) {
@@ -305,7 +287,6 @@ void ItemMenu_Update(MenuEvent *ev) {
             break;
         }
     }
-
     if (!item_menu.flags.f.b0) {
         item_menu.delay -= 1.0f;
         if (item_menu.delay < 0.0f) {
@@ -320,14 +301,10 @@ void ItemMenu_Update(MenuEvent *ev) {
                 item_menu_mode = 1;
                 break;
             }
-
             item_menu.state = -1;
-
             return;
         }
-
         item_menu.flags.f.b0 = 0;
-
         return;
     }
 }
@@ -338,15 +315,12 @@ char *DbItem_GetText(s32 item) {
     if (!item) {
         return NULL;
     }
-
     if (item == -1) {
         return NULL;
     }
-
     if (table) {
         return DbTable_GetText(table, item);
     }
-
     return NULL;
 }
 
@@ -356,15 +330,12 @@ char *DbItem_GetName(s32 item) {
     if (!item) {
         return NULL;
     }
-
     if (item == -1) {
         return NULL;
     }
-
     if (table) {
         return DbTable_GetName(table, item);
     }
-
     return NULL;
 }
 
@@ -416,7 +387,6 @@ static void ItemMenu_UpdateSoulPot(MenuEvent *ev) {
                 soul_pot_points[7]++;
                 break;
             }
-
             soul_pot_left--;
             Snd_PlaySe(SE_MENU_CHANGE, ev->se_volume);
         }
@@ -430,7 +400,6 @@ static void ItemMenu_UpdateSoulPot(MenuEvent *ev) {
                     soul_pot_left = left + 1;
                     Snd_PlaySe(SE_MENU_CHANGE, ev->se_volume);
                 }
-
                 break;
             case 1:
                 if (soul_pot_points[1] > 0) {
@@ -438,7 +407,6 @@ static void ItemMenu_UpdateSoulPot(MenuEvent *ev) {
                     soul_pot_left = left + 1;
                     Snd_PlaySe(SE_MENU_CHANGE, ev->se_volume);
                 }
-
                 break;
             case 2:
                 if (soul_pot_points[2] > 0) {
@@ -446,7 +414,6 @@ static void ItemMenu_UpdateSoulPot(MenuEvent *ev) {
                     soul_pot_left = left + 1;
                     Snd_PlaySe(SE_MENU_CHANGE, ev->se_volume);
                 }
-
                 break;
             case 3:
                 if (soul_pot_points[3] > 0) {
@@ -454,7 +421,6 @@ static void ItemMenu_UpdateSoulPot(MenuEvent *ev) {
                     soul_pot_left = left + 1;
                     Snd_PlaySe(SE_MENU_CHANGE, ev->se_volume);
                 }
-
                 break;
             case 4:
                 if (soul_pot_points[4] > 0) {
@@ -462,7 +428,6 @@ static void ItemMenu_UpdateSoulPot(MenuEvent *ev) {
                     soul_pot_left = left + 1;
                     Snd_PlaySe(SE_MENU_CHANGE, ev->se_volume);
                 }
-
                 break;
             case 5:
                 if (soul_pot_points[5] > 0) {
@@ -470,7 +435,6 @@ static void ItemMenu_UpdateSoulPot(MenuEvent *ev) {
                     soul_pot_left = left + 1;
                     Snd_PlaySe(SE_MENU_CHANGE, ev->se_volume);
                 }
-
                 break;
             case 6:
                 if (soul_pot_points[6] > 0) {
@@ -478,7 +442,6 @@ static void ItemMenu_UpdateSoulPot(MenuEvent *ev) {
                     soul_pot_left = left + 1;
                     Snd_PlaySe(SE_MENU_CHANGE, ev->se_volume);
                 }
-
                 break;
             case 7:
                 if (soul_pot_points[7] > 0) {
@@ -486,7 +449,6 @@ static void ItemMenu_UpdateSoulPot(MenuEvent *ev) {
                     soul_pot_left = left + 1;
                     Snd_PlaySe(SE_MENU_CHANGE, ev->se_volume);
                 }
-
                 break;
             }
         }
@@ -494,7 +456,7 @@ static void ItemMenu_UpdateSoulPot(MenuEvent *ev) {
         if (soul_pot_left == 0) {
             Player_AddBaseStats(soul_pot_points);
             memset(soul_pot_points, 0, sizeof(soul_pot_points));
-            Player_RecalcStats(3);
+            Player_RecalcStats(STATS_HAND_RIGHT | STATS_HAND_LEFT);
             Player_SetupGauges(1);
             item_menu.delay = 15.0f;
             item_menu.flags.f.b0 = 0;
@@ -509,7 +471,6 @@ static void ItemMenu_UpdateSoulPot(MenuEvent *ev) {
         item_menu_mode = 0;
         Snd_PlaySe(SE_MENU_DECIDE, ev->se_volume);
     }
-
     ev->buttons = 0;
 }
 
@@ -520,7 +481,6 @@ static void ItemMenu_UpdateList(MenuEvent *ev) {
     if (ev->event != MENU_EV_IDLE) {
         return;
     }
-
     if (ev->buttons & PAD_UP) {
         cursor--;
     } else if (ev->buttons & PAD_DOWN) {
@@ -553,7 +513,6 @@ static void ItemMenu_UpdateList(MenuEvent *ev) {
                 SndEmit_SetEnabled(1);
                 SndCh_ResumePaused();
             }
-
             Snd_PlaySe(SE_MENU_SELECT, ev->se_volume);
         }
     } else if (ev->buttons & PAD_CROSS) {
@@ -562,10 +521,8 @@ static void ItemMenu_UpdateList(MenuEvent *ev) {
         ev->buttons = 0;
         ev->event = MENU_EV_LEAVE;
         UiAnim_SetVisible(UI_ANIM_ITEM_MENU, 0, 0);
-
         return;
     }
-
     if (cursor < 0) {
         if (item_menu_count > 0) {
             cursor = item_menu_count - 1;
@@ -573,16 +530,13 @@ static void ItemMenu_UpdateList(MenuEvent *ev) {
             cursor = 0;
         }
     }
-
     if (cursor >= item_menu_count) {
         cursor = 0;
     }
-
     if (UiAnim_SetTarget(UI_ANIM_ITEM_MENU, 0, item_menu.cursor) != 0) {
         if (item_menu.cursor != cursor) {
             Snd_PlaySe(SE_MENU_CURSOR, ev->se_volume);
         }
-
         item_menu.cursor = cursor;
         item_menu_place_mode = 0;
     }
@@ -591,10 +545,9 @@ static void ItemMenu_UpdateList(MenuEvent *ev) {
 static inline s32 ItemMenu_IsAmmoIdInline(s32 item) {
     ItemDefinition *def = &Item_GetTable()[item];
 
-    if (def->category == 0 && def->use.use_type == 5) {
+    if (def->category == ITEM_CATEGORY_CONSUMABLE && def->use.use_type == ITEM_USE_AMMO) {
         return 1;
     }
-
     return 0;
 }
 
@@ -622,10 +575,9 @@ s32 ItemMenu_IsAmmo(s32 item) {
     ItemDefinition *items = Item_GetTable();
     ItemDefinition *def = &items[item];
 
-    if (def->category == 0 && def->use.use_type == 5) {
+    if (def->category == ITEM_CATEGORY_CONSUMABLE && def->use.use_type == ITEM_USE_AMMO) {
         return 1;
     }
-
     return 0;
 }
 
@@ -647,7 +599,6 @@ static void ItemMenuProc_Place(s32 row, UiAnimDraw *draw, UiAnimList *list) {
             item_menu_item_pos[row] = -5.0f;
             draw->t = -5.0f;
         }
-
         break;
     }
 }

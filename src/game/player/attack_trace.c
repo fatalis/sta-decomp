@@ -45,7 +45,6 @@ s32 Attack_TraceProjectile(FxParticle *o, f32 unused1) {
     if (!Attack_EmitterInline(inst, node)->attack) {
         return 0;
     }
-
     ret = 0;
     if (o->local) {
         Fx_GetWorldMatrix(o, &mtx);
@@ -53,7 +52,6 @@ s32 Attack_TraceProjectile(FxParticle *o, f32 unused1) {
     } else {
         sceVu0CopyVector(&pos, &o->pos);
     }
-
     emitter = Attack_EmitterInline(inst, node);
     Seg_Init(&ray, &o->prev_pos, &pos,
             (&emitter->mods[emitter->mod_count].x4 + emitter->x5)[1 + emitter->x6 * 3]);
@@ -65,7 +63,6 @@ s32 Attack_TraceProjectile(FxParticle *o, f32 unused1) {
             capsule_mask |= Attack_GetCollFlags(c);
         }
     }
-
     capsule_found = Map_RaycastCapsule(&o->prev_pos, &pos, capsule_mask, 0, &capsule_hit);
     ray_mask = 0;
     for (i2 = 0; i2 < 4; i2++) {
@@ -75,7 +72,6 @@ s32 Attack_TraceProjectile(FxParticle *o, f32 unused1) {
             ray_mask |= Attack_GetCollFlags(c);
         }
     }
-
     ray_found = Map_RaycastNearest(&ray, ray_mask, 0, &ray_hit);
     if (ray_found && capsule_found) {
         nearest = Vec_Distance(&ray_hit.contact[0], &o->prev_pos);
@@ -88,32 +84,26 @@ s32 Attack_TraceProjectile(FxParticle *o, f32 unused1) {
     } else {
         map_hit.group_counts = 0;
     }
-
     nearest = 5.0f;
     part = -1;
     actor_mask = Attack_GetActorMask((void *)o);
     best_actor = 0;
     for (actor = ActorList_FirstActive(); actor; actor = ActorList_NextActive()) {
-        if (Attack_IsPlayer((void *)actor) && !(actor_mask & 1)) {
+        if (Attack_IsPlayer((void *)actor) && !(actor_mask & FX_HIT_PLAYER)) {
             continue;
         }
-
-        if (Attack_IsEnemy1Class((void *)actor) && !(actor_mask & 2)) {
+        if (Attack_IsEnemy1Class((void *)actor) && !(actor_mask & FX_HIT_ENEMY_1)) {
             continue;
         }
-
-        if (Attack_IsEnemy3Class(actor) && !(actor_mask & 8)) {
+        if (Attack_IsEnemy3Class(actor) && !(actor_mask & FX_HIT_ENEMY_3)) {
             continue;
         }
-
         if (!Actor_CanTarget(o->inst, actor)) {
             continue;
         }
-
         if (Enemy_IsBusy(actor)) {
             continue;
         }
-
         Enemy_CopyPosition(actor, &actor_pos);
         sceVu0CopyVector(&bound.p, &actor_pos);
         bound.p.y -= u2f(actor->def->height);
@@ -134,7 +124,6 @@ s32 Attack_TraceProjectile(FxParticle *o, f32 unused1) {
             }
         }
     }
-
     if (part != -1) {
         if (map_hit.group_counts && map_hit.contact[0].w < nearest) {
             if (Attack_Ricochet(o, &map_hit)) {
@@ -150,7 +139,6 @@ s32 Attack_TraceProjectile(FxParticle *o, f32 unused1) {
             ret = 1;
         }
     }
-
     return ret;
 }
 
@@ -171,31 +159,25 @@ static s32 Attack_FindHitPart(FxParticle *o, Actor *actor, CollSegment *ray, Att
         if (!part_def->hittable) {
             continue;
         }
-
         if (actor->id != 0 && part_def->kind == ACTOR_PART_PLAYER) {
             continue;
         }
-
         if (actor->id != 0 && part_def->kind == ACTOR_PART_BODY) {
             continue;
         }
-
         if (!Actor_IsPartIntact(o->inst, actor, (ActorPart *)part_seg, part_def)) {
             continue;
         }
-
         Seg_ClosestPoints((void *)(&hit), (void *)(ray), (void *)(part_seg));
         if (hit.s.hit == 0) {
             continue;
         }
-
         if (hit.s.a.w < nearest) {
             part = i;
             nearest = hit.s.a.w;
             *out = hit;
         }
     }
-
     return part;
 }
 
@@ -228,7 +210,6 @@ static u8 Attack_GetActorMask(FxParticle *o) {
     for (i = 0; i < 4; i++) {
         mask |= Attack_ActorMaskInline(&rules[i]);
     }
-
     return mask;
 }
 
@@ -238,31 +219,24 @@ u8 Attack_GetCollFlags(FxHitRule *rule) {
     if (rule->kind_1) {
         mask |= 2;
     }
-
     if (rule->kind_2) {
         mask |= 4;
     }
-
     if (rule->kind_3) {
         mask |= 8;
     }
-
     if (rule->kind_4) {
         mask |= 0x10;
     }
-
     if (rule->kind_5) {
         mask |= 0x20;
     }
-
     if (rule->kind_6) {
         mask |= 0x40;
     }
-
     if (rule->kind_7) {
         mask |= 0x80;
     }
-
     return mask;
 }
 

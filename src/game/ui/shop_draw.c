@@ -34,15 +34,12 @@ void Shop_Draw(MenuEvent *ev) {
     } else {
         shop_status_angle = Approachf(shop_status_angle, -2.99f, 3.5f);
     }
-
     if (!shop_list.flags.f.b2) {
         UiAnim_UpdateAll();
     }
-
     if (!(shop_status_angle <= -2.99f)) {
         Shop_DrawStatus(ev, shop_status_angle);
     }
-
     Ui_FlushSprites();
     Text_DrawGlyphs(0);
     if (shop_deal.mode) {
@@ -79,7 +76,6 @@ static inline s32 Shop_PageSourceInline(s32 page) {
         source = -1;
         break;
     }
-
     return source;
 }
 
@@ -87,11 +83,9 @@ static inline s32 Shop_LabelSlotInline(s32 category) {
     if (category == 1) {
         return 1;
     }
-
     if (category == 9) {
         return 100;
     }
-
     return category;
 }
 
@@ -125,7 +119,6 @@ static void Shop_DrawStatus(MenuEvent *ev, f32 angle) {
     if (shop_item_count <= 0) {
         item = -1;
     }
-
     if (ev->menu == MENU_SHOP) {
         if (shop_list.flags.f.b2) {
             speed = 3.5f;
@@ -144,7 +137,6 @@ static void Shop_DrawStatus(MenuEvent *ev, f32 angle) {
         shop_info_angle = Approachf(shop_info_angle, away, speed);
         shop_stats_angle = Approachf(shop_stats_angle, -2.99f, 3.5f);
     }
-
     ShopMenu_DrawItemInfoRing(item, page, shop_info_angle);
     Menu_DrawItemDesc(shop_list.flags.f.b2, item);
     ShopMenu_DrawCategoryRing(shop_category, page, -shop_stats_angle / 2.0f);
@@ -159,7 +151,6 @@ static void Shop_DrawStatus(MenuEvent *ev, f32 angle) {
         if (Player_Exists()) {
             Player_CalcStats(stats.v, damage.v, &weight, &hp_max, &mp_max, -1, -1, 0);
         }
-
         if (shop_item_count <= 0) {
             Player_CalcStats(
                     stats_diff.v, damage_diff.v, &weight, &new_hp_max, &new_mp_max, -1, -1, 0);
@@ -167,12 +158,10 @@ static void Shop_DrawStatus(MenuEvent *ev, f32 angle) {
             Player_CalcStats(stats_diff.v, damage_diff.v, &weight, &new_hp_max, &new_mp_max,
                     shop_category, item, Shop_PageSourceInline(page) != 2);
         }
-
         for (i = 0; i < 8; i++) {
             stats_diff.v[7 - i] -= stats.v[7 - i];
             damage_diff.v[7 - i] -= damage.v[7 - i];
         }
-
         if (item == (s16)Equip_GetSlotItem(shop_category)) {
             Menu_SetHpMpDiff(0, 0);
             Menu_DrawStatRing(angle, (u16 *)&stats, (u16 *)&damage, NULL, NULL);
@@ -182,20 +171,17 @@ static void Shop_DrawStatus(MenuEvent *ev, f32 angle) {
                     angle, (u16 *)&stats, (u16 *)&damage, (u16 *)&stats_diff, (u16 *)&damage_diff);
         }
     }
-
     Menu_DrawHpMpRing(angle, (s16 *)player_b);
     Menu_DrawWeightRing(angle, ctl);
     if (shop_list.state == 1) {
         shop_label_delay = 10.0f;
     }
-
     if (shop_label_delay > 0.0f) {
         shop_label_delay -= 1.0f;
         shop_label_slide = Approachf(shop_label_slide, away, speed);
     } else {
         shop_label_slide = Approachf(shop_label_slide, -0.02f, speed);
     }
-
     Menu_DrawFrame(angle + shop_label_slide, 1, shop_item_count, shop_list.cursor);
     Menu_DrawSlotLabel(angle + shop_label_slide, Shop_LabelSlotInline(shop_category));
 }
@@ -209,16 +195,13 @@ void Shop_Update(MenuEvent *ev) {
     if (shop_item_count <= 0) {
         item = -1;
     }
-
     shop_list.state = 0;
     Shop_LoadIcons(page);
     Ui_LoadItemImage(item);
     if (shop_screen.delay > 0.0f) {
         shop_screen.delay -= 1.0f;
-
         return;
     }
-
     switch (shop_deal.mode) {
     case 0:
         Shop_UpdateList(ev);
@@ -271,7 +254,6 @@ static inline s32 Shop_NextCategoryInline(s32 page) {
         category = -1;
         break;
     }
-
     return category;
 }
 
@@ -331,7 +313,6 @@ static void Shop_UpdateList(MenuEvent *ev) {
     } else {
         UiProc_SetMarkedKeys((s16)Equip_GetSlotItem(category), -2);
     }
-
     if (shop_screen.flags.f.b2) {
         Shop_ApplyTransaction();
         Shop_BuildList(shop_category, Shop_PageSourceInline(page));
@@ -340,23 +321,19 @@ static void Shop_UpdateList(MenuEvent *ev) {
             Shop_ShowListCountInline(shop_item_count);
             shop_list.flags.f.b5 = 0;
         }
-
         Inventory_Recount();
-        Player_RecalcStats(3);
+        Player_RecalcStats(STATS_HAND_RIGHT | STATS_HAND_LEFT);
         Player_SetupGauges(1);
         shop_screen.flags.f.b2 = 0;
     }
-
     if (shop_screen.flags.f.b3) {
         Shop_BuildList(shop_category, Shop_PageSourceInline(page));
         shop_screen.flags.f.b3 = 0;
         shop_list.delay = 10.0f;
     }
-
     if (!(shop_list.cursor < shop_item_count)) {
         shop_list.cursor = shop_item_count - 1;
     }
-
     cursor = shop_list.cursor;
     item = shop_items[cursor];
     if (shop_item_count <= 0) {
@@ -364,7 +341,6 @@ static void Shop_UpdateList(MenuEvent *ev) {
         shop_list.cursor = 0;
         item = -1;
     }
-
     if (ev->event == MENU_EV_ENTER) {
         shop_list.cursor = 0;
         shop_list.flags.f.b3 = 0;
@@ -380,23 +356,19 @@ static void Shop_UpdateList(MenuEvent *ev) {
                     *p = 1;
                 }
             }
-
             shop_list.flags.f.b6 = 1;
             UiProc_SetBadgeTable(shop_new_marks, 0);
         } else {
             UiProc_SetBadgeTable(NULL, 0);
         }
-
         shop_tab = 0;
         shop_category = 6;
         Shop_BuildList(6, Shop_PageSourceInline(page));
         Shop_ShowListInline();
     }
-
     if (ev->event != MENU_EV_IDLE) {
         return;
     }
-
     buttons = ev->buttons;
     if (buttons & PAD_UP) {
         cursor--;
@@ -406,14 +378,12 @@ static void Shop_UpdateList(MenuEvent *ev) {
                 cursor = 0;
             }
         }
-
         ev->buttons = 0;
     } else if (buttons & PAD_DOWN) {
         cursor++;
         if (!(cursor < shop_item_count)) {
             cursor = 0;
         }
-
         ev->buttons = 0;
     } else if (buttons & (PAD_LEFT | PAD_L1)) {
         UiAnim_SetVisible(shop_category, 0, 1);
@@ -427,7 +397,6 @@ static void Shop_UpdateList(MenuEvent *ev) {
         Shop_ShowListInline();
         Snd_PlaySe(SE_MENU_CURSOR, ev->se_volume);
         ev->buttons = 0;
-
         return;
     } else if (buttons & (PAD_RIGHT | PAD_R1)) {
         UiAnim_SetVisible(shop_category, 0, 1);
@@ -441,14 +410,12 @@ static void Shop_UpdateList(MenuEvent *ev) {
         Shop_ShowListInline();
         Snd_PlaySe(SE_MENU_CURSOR, ev->se_volume);
         ev->buttons = 0;
-
         return;
     } else if (buttons & PAD_TRIANGLE) {
         UiAnim_SetVisible(shop_category, shop_list.flags.f.b2, 1);
         if (shop_list.flags.f.b2) {
             Shop_ShowListInline();
         }
-
         shop_place_mode = 2;
         shop_list.flags.f.b2 = !shop_list.flags.f.b2;
         shop_list.delay = 15.0f;
@@ -476,7 +443,6 @@ static void Shop_UpdateList(MenuEvent *ev) {
                     }
                 }
             }
-
             if (full) {
                 Snd_PlaySe(SE_MENU_DECIDE, ev->se_volume);
             } else {
@@ -488,7 +454,6 @@ static void Shop_UpdateList(MenuEvent *ev) {
                 shop_count_before = shop_item_count;
                 Snd_PlaySe(SE_MENU_SELECT, ev->se_volume);
             }
-
             ev->buttons = 0;
         }
     } else if (buttons & PAD_CROSS) {
@@ -498,7 +463,6 @@ static void Shop_UpdateList(MenuEvent *ev) {
             if (shop_list.flags.f.b2) {
                 Shop_ShowListInline();
             }
-
             shop_place_mode = 2;
             shop_list.flags.f.b2 = !shop_list.flags.f.b2;
             shop_list.delay = 15.0f;
@@ -513,7 +477,6 @@ static void Shop_UpdateList(MenuEvent *ev) {
             } else {
                 ev->menu_arg = shop_category;
             }
-
             UiProc_SetBadgeTable(NULL, 0);
             UiProc_SetRedTable(0, 0);
             ev->buttons = 0;
@@ -522,12 +485,10 @@ static void Shop_UpdateList(MenuEvent *ev) {
             ev->buttons = 0;
         }
     }
-
     if (UiAnim_SetTarget(shop_category, 0, shop_list.cursor) != 0 || shop_list.flags.f.b2) {
         if (shop_list.cursor != cursor) {
             Snd_PlaySe(SE_MENU_CURSOR, ev->se_volume);
         }
-
         shop_list.cursor = cursor;
         shop_place_mode = 0;
         shop_list.flags.f.b4 = 0;
@@ -550,26 +511,21 @@ static void Shop_BuildList(s32 category, s32 source) {
             if (Inventory_GetSlot(ItemSort_GetItem(i))->state == 0) {
                 continue;
             }
-
             if ((s32)Inventory_GetSlot(ItemSort_GetItem(i))->stock <= 0) {
                 continue;
             }
-
             break;
         case 1:
             if ((s32)Inventory_GetSlot(ItemSort_GetItem(i))->deposit <= 0) {
                 continue;
             }
-
             break;
         case 2:
             if ((s32)entry[2] <= 0) {
                 continue;
             }
-
             break;
         }
-
         def = &items[ItemSort_GetItem(i)];
         if (category >= 2 || def->category == 2) {
             if (category < 2 || category >= 9 ||
@@ -594,7 +550,6 @@ void Shop_ClearNewMarksIfShown(void) {
             }
         }
     }
-
     shop_list.flags.f.b6 = 0;
 }
 
@@ -628,11 +583,9 @@ static void Shop_LoadIcons(u32 page) {
         count = 7;
         break;
     }
-
     for (i = 0; i < count; i++) {
         Ui_LoadItemImageSmall((s16)Equip_GetSlotItem(i), i);
     }
-
     for (; count < 10; count++) {
         Ui_LoadItemImageSmall(-1, count);
     }
@@ -652,7 +605,6 @@ static void ShopProc_Place(s32 row, UiAnimDraw *draw, UiAnimList *list) {
         } else {
             draw->t = shop_item_pos[row] = -5.0f;
         }
-
         break;
     }
 }
