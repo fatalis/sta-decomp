@@ -150,7 +150,7 @@ typedef struct MdlPool {
  * Mdl_Relocate fills from the chunks. */
 typedef struct {
     s32 hitg_offset;
-    s32 unk_4;
+    s32 verts_offset;
     s32 hbbx_offset;
     s32 unk_C;
     s32 hitg_offsets[8];
@@ -239,7 +239,7 @@ typedef struct {
     Mtx detached_parent;
     Mtx base;
     Mtx blend_pose; /* Mdl_Animate blends from this pose while the instance's frame < 0 */
-    Vec unk_100;
+    Vec default_light; /* default_light_bone, uploaded with the mesh */
     f32 morph_weights[8]; /* the base shape's weight, then one per morph target */
     u8 index; /* its own number, 0xFF for the root */
     u8 parent; /* 0 is the root */

@@ -43,6 +43,3 @@ src/game/ee/sjis_decode_char.c -fno-gcse -fno-rerun-cse-after-loop
 # to fall between the text and draw stores.
 src/game/ee/credits_init_text_node.c -fstrict-aliasing
 src/game/ee/mc.c -G 0
-# data files whose objects do not sit where the default small-data threshold (8)
-# puts them
-src/game/data/text_credits_sdata.c -O4,p -sdatathreshold 32767

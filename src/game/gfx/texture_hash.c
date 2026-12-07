@@ -51,13 +51,6 @@ static inline s32 Tex_TableOffset(s32 *data) {
     return -1;
 }
 
-/* Texture.next of each texture, as an array of its own: Tex_Lookup only matches through a
-   second symbol. */
-/* tex_slots[i].next as an s16 array indexed i * 24 (config/linker_syms.txt). */
-extern s16 tex_slots_next[];
-
-#define TEX_SLOT_NEXT(idx) (*(PLATFORM_PS2 ? &tex_slots_next[(idx) * 24] : &tex_slots[idx].next))
-
 static inline void Tex_LinkUsed(s16 idx) {
     s16 head;
 
@@ -65,31 +58,29 @@ static inline void Tex_LinkUsed(s16 idx) {
     head = tex_mgr.used_head;
     if (head == -1) {
         tex_mgr.used_head = idx;
-        TEX_SLOT_NEXT(idx) = idx;
+        tex_slots[idx].next = idx;
         tex_slots[idx].prev = idx;
     } else {
-        TEX_SLOT_NEXT(idx) = head;
+        tex_slots[idx].next = head;
         tex_slots[idx].prev = tex_slots[head].prev;
-        tex_slots[TEX_SLOT_NEXT(idx)].prev = idx;
-        TEX_SLOT_NEXT(tex_slots[idx].prev) = idx;
+        tex_slots[tex_slots[idx].next].prev = idx;
+        tex_slots[tex_slots[idx].prev].next = idx;
         tex_mgr.used_head = idx;
     }
 }
 
 static inline Texture *Tex_TakeFree(s16 idx) {
-    s16 *next;
     Texture *tex;
 
     tex = &tex_slots[idx];
     tex_mgr.free_count--;
-    next = &TEX_SLOT_NEXT(idx);
-    if (idx == *next) {
+    if (idx == tex_slots[idx].next) {
         tex_mgr.free_head = -1;
     } else {
-        tex_slots[*next].prev = tex_slots[idx].prev;
-        TEX_SLOT_NEXT(tex_slots[idx].prev) = *next;
+        tex_slots[tex_slots[idx].next].prev = tex_slots[idx].prev;
+        tex_slots[tex_slots[idx].prev].next = tex_slots[idx].next;
         if (tex_mgr.free_head == idx) {
-            tex_mgr.free_head = *next;
+            tex_mgr.free_head = tex_slots[idx].next;
         }
     }
 

@@ -453,7 +453,7 @@ s32 Coll_RayVsModel(
 
             strip_counts = (u16 *)(file + group->hitg_offset);
             strip_box = (CollBounds *)(file + group->hbbx_offsets[layer]);
-            verts = (u8 *)(file + group->unk_4);
+            verts = (u8 *)(file + group->verts_offset);
             strip = (CollMeshStrip *)(file + group->hitg_offsets[layer]);
             group_box = (CollBounds *)(file + group->hbbx_offset);
             if (area && !Coll_BoxOverlap(&start, &end, &(group_box + 1)[layer], &mtx)) {

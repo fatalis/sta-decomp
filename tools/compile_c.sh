@@ -28,8 +28,9 @@
 # overrides the CodeWarrior build (a directory under tools/cc/) for every
 # unit, GAME_CFLAGS the flags.
 #
-# "-str readonly" (literals in .rodata, as retail has them) goes to every
-# CodeWarrior unit.
+# "-str readonly" (literals in .rodata, as retail has them) and
+# "-opt nointrinsics" (retail calls libc's abs where -O4 would inline it) go
+# to every CodeWarrior unit.
 #
 # mwccps2 carries state from one source file to the next of a run (the
 # argument registers of the soft-double helper calls it generated),
@@ -128,12 +129,12 @@ case "${SRC}" in
                 NAMES="${NAMES}$(basename "${P%.c}") "; PSRCS="${PSRCS} ${P}"
             done
             MWCIncludes="${ROOT}/include" "${WIBO}" "${MWCC_DIR}/mwccps2.exe" -c -nostdinc \
-                ${GAME_CFLAGS:-${UNIT_CFLAGS:--O4,p}} -str readonly ${INCS} -o "${PDIR}/" ${PSRCS} "${SRC}"
+                ${GAME_CFLAGS:-${UNIT_CFLAGS:--O4,p}} -opt nointrinsics -str readonly ${INCS} -o "${PDIR}/" ${PSRCS} "${SRC}"
             mv -f "${PDIR}/$(basename "${SRC%.c}").o" "${OUT}"
             rm -rf "${PDIR}"
         else
             MWCIncludes="${ROOT}/include" "${WIBO}" "${MWCC_DIR}/mwccps2.exe" -c -nostdinc \
-                ${GAME_CFLAGS:-${UNIT_CFLAGS:--O4,p}} -str readonly ${INCS} -o "${OUT}" "${SRC}"
+                ${GAME_CFLAGS:-${UNIT_CFLAGS:--O4,p}} -opt nointrinsics -str readonly ${INCS} -o "${OUT}" "${SRC}"
         fi
         # tools/mwfix.py retypes the .mwcats section, which ld 2.10 cannot read
         python3 "${ROOT}/tools/mwfix.py" "${OUT}"

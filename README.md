@@ -44,7 +44,6 @@ src/game/<subsystem>/   the game, one directory per subsystem: core (boot, main 
                         tasks), gfx, model, math, collision, entity, enemy, player, item,
                         map, map_object, script, effect, sound, input, save, ui; ee holds
                         the three modules built with ee-gcc
-src/game/data/          the one data-only unit left (data with no single code owner)
 src/sce/<library>/      Sony's SDK libraries and newlib's libc, libm and libgcc
 include/game/           one header per game subsystem: its types, data and prototypes
 include/                types.h, common.h (shared game types) and the records several
@@ -101,9 +100,8 @@ categories, with one example each (the reasons are in
   cast where the plain read compiles differently; `aligned(16)` where retail copies an object
   with quadword moves or keeps it in a 16-byte stack slot (`aligned(8)` for doubleword copies
   in the ee-gcc modules); a `section(".bss")` attribute on an object whose owner has no other
-  object there.
-- Members of a few objects addressed through symbols of their own (`config/linker_syms.txt`),
-  where retail addresses each from its own constant.
+  object there, and `section(".sdata")` on one larger than the small-data threshold that retail
+  keeps in `.sdata`.
 - Each of these, and each file-local prototype or `extern`, carries a one-line comment saying
   why.
 - Game code holds no inline asm except VU0 macros in headers (the policy is in

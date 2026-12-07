@@ -10,8 +10,9 @@ Each section or row says how far to trust it:
 - **[web]**: from guides, blogs or wikis, not checked against the code.
 - **[guess]**: an inference. Check it before relying on it.
 
-A name that disagrees with a [code] row is a rename candidate; see
-"Names that look wrong". Nothing has been renamed on the strength of this file.
+A name that disagrees with a [code] row is a rename candidate; the changelog in
+docs/FUNCTION_NAMES.md records every applied rename. Nothing has been renamed on
+the strength of this file.
 
 ## The game
 
@@ -166,7 +167,7 @@ is "is two-handed".
 
 ### Special effects (`0x22`/`0x23` ids, `0x24`/`0x25` values)
 
-`Player_GetStat(id, ...)` looks these up over the equipped items. Names are from
+`Player_GetEquipEffect(id, ...)` looks these up over the equipped items. Names are from
 the 特殊 line of the item descriptions, matched on the disc tables.
 
 | id | effect | | id | effect |
@@ -336,44 +337,6 @@ byte, over the base name). `menu/dbchar.sta` hashes to 0x03FE2DD1, entry 13.
 
 The names in the hash calls tell you what a function loads. Hash a candidate file name and compare
 before naming a function after a guess.
-
-## Names that look wrong
-
-Rename candidates, with the evidence. Not applied. Rows not marked [guess] were
-read from the function bodies.
-
-| current name | what it does | evidence |
-| --- | --- | --- |
-| `Player_AddExp_0_001CEAA0` | adds to HP and starts death at 0 | writes `+4` capped by max HP (`+0`); there is no exp in the game |
-| `Player_UpdateMp_1_001CDF80` | damage over time | Poison HP loss, Curse MP loss, overweight |
-| `Player_UpdateRegen` | equipment effects per frame | effect ids 8-12 and 1-6 |
-| `Player_GetStat_2_001CD450` | looks up an equipped special effect | effect ids above |
-| `Player_GetLevelInfo_0_001CD980` | status effect to display | status index and level; out 7 = overweight |
-| `Player_GetWeight_1_001CDEC0` | overweight stage 0-2 | compares weight and limit |
-| `PlayerData_ResetCounters_0_001CEBA0` | ticks the buff timers | decrements `+0x70[6]` |
-| `PlayerData_GetGold_0_001CBA30` | Cunes held | item 1's count |
-| `PlayerData_GetStatusTimer_0_001CE200` | status level | returns `>> 24`, 0 while immune |
-| `Stats_CalcMaxHp_0_001D10B0`, `Stats_CalcMaxMp_0_001D1110` | **swapped** | `CalcMaxHp` reads stats 4-7, `CalcMaxMp` reads 0-3 |
-| `Player_OnEnemyKilled_1_001CB980` | adds eight stat gains | also called by the Soul Pot menu |
-| `Stats_CalcAttack`/`Defense` `b[6]` | status values | item order, hence the 3/4 swap |
-| `ItemType_GetCategory_0_001D1CB0` | is two-handed | the type switch above |
-| `ItemType_IsWeapon_0_001D1D50` | ranged kind: 1 gun, 2 bow | types 7-19 |
-| `ItemType_IsShield_0_001D1DA0` | is bow or crossbow | types 9 and 19; no shields exist |
-| `ItemType_IsGun_0_001D1DD0` | is full-automatic | types 15 and 16 |
-| `ItemType_IsMagic_0_001D1E00` | is sniper rifle (scope) | type 12 |
-| `Equip_FindSlot_0_001CD2D0` | is immune to a status | resist byte >= 100 |
-| `Equip_GetDurability_1_001CCC10` | adds wear, returns broken | changes durability |
-| `Equip_DamageWeapon_0_001CC450` | wears the ring | slot 6, item `0x3F` |
-| `Equip_DamageAmmo_0_001CC5E0` | wears the active weapon by 1 | [guess] called when firing |
-| `Shop_SelectItem_0_001A03C0` | repair item confirm | message 164, not enough HP |
-| `Shop_BuyQuantity_0_001A0850` | withdraw quantity | message 162 |
-| `Shop_SellQuantity_0_001A0B00` | deposit quantity | message 161 |
-| `Shop_Repair_0_001A0DB0` | sell confirm | message 165 |
-| `Shop_Heal_0_001A1000` | buy quantity | messages 160 and 163 |
-| `Player_TakeHit_1_001C7DC0` | [guess] magic or projectile hit | special effect 18 |
-| `Player_TakeHitB_1_001C8070` | [guess] melee hit | special effect 17 |
-
-`D_00222A54[0] & 1` gates the overweight penalty: [guess] a debug or cheat flag.
 
 ## Where to look things up
 

@@ -11,7 +11,7 @@ void Save_ParseOptions(SaveChunk *chunk) {
     while (1) {
         size = &chunk->copy_size;
         data = (u8 *)(size + 4);
-        data += (chunk->unk_1C + 15) & ~15;
+        data += (chunk->data_pad + 15) & ~15;
         if (chunk->tag == (save_tag_end[0] | (*end1 << 8) | (*end2 << 16) | (*end3 << 24))) {
             return;
         }
@@ -72,7 +72,7 @@ void Save_ParseGameImage(SaveChunk *chunk) {
     while (1) {
         size = &chunk->copy_size;
         data = (u8 *)(size + 4);
-        data += (chunk->unk_1C + 15) & ~15;
+        data += (chunk->data_pad + 15) & ~15;
         if (chunk->tag == (save_tag_end[0] | (*end1 << 8) | (*end2 << 16) | (*end3 << 24))) {
             return;
         }

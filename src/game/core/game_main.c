@@ -1106,6 +1106,14 @@ s32 Game_TryRequestEvent(s32 mode) {
     return 1;
 }
 
+/* Text and credits constants that retail keeps at the head of this unit's .sdata. */
+f32 gs_text_ruby_scale_default = 0.3333333f;
+f32 gs_text_subpixel_bias = 0.062499996f;
+f32 credits_step_60fps = 16.666666f;
+f32 credits_step_30fps = 33.333332f;
+/* Retail keeps it in .sdata, above the small-data threshold: credits_node.c reads it gp-relative. */
+f32 credits_trail_spacing[28] __attribute__((section(".sdata"))) = { 0.79999995f };
+
 s32 mem_heap_size = 0x1900000;
 /* Retail places this word on a 16-byte boundary; CodeWarrior ignores the alignment of a
    pointer variable, so it is held as an integer. */

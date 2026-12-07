@@ -144,6 +144,13 @@ typedef enum WeaponType {
     WEAPON_CROSSBOW = 19
 } WeaponType;
 
+/* ItemDefinition + 0x20 of an armour (category 1): its type (docs/GAME.md); the weapon side of
+   the same offset is WeaponType. Bracelets and amulets: no durability (Item_GetMaxDurability). */
+typedef enum ArmourType {
+    ARMOUR_BRACELET = 5, /* the 500-539 item ids */
+    ARMOUR_AMULET = 6 /* the 600-629 ids */
+} ArmourType;
+
 /* An equipment special effect, the ids at ItemDefinition + 0x22 and 0x23 that Player_GetEquipEffect
    looks up over the equipped items (docs/GAME.md; the "special" line of the item descriptions). 1-6 put
    a status on the wearer, in item order. */

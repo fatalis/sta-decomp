@@ -207,8 +207,8 @@ static void ShopProc_DrawItemInfo(UiSpriteDraw *spr, s32 pane, u32 mode, s32 arg
                 } else if (Item_GetCategory(item) == 1) {
                     def = &Item_GetTable()[(s16)item];
                     switch (def->type) {
-                    case 5:
-                    case 6:
+                    case ARMOUR_BRACELET:
+                    case ARMOUR_AMULET:
                         strcpy(buf, "---");
                         break;
                     default:
@@ -236,8 +236,8 @@ static void ShopProc_DrawItemInfo(UiSpriteDraw *spr, s32 pane, u32 mode, s32 arg
                 if (def->category == 1) {
                     durability = def->max_durability;
                     switch (def->type) {
-                    case 5:
-                    case 6:
+                    case ARMOUR_BRACELET:
+                    case ARMOUR_AMULET:
                         durability = 0;
                         break;
                     }
@@ -419,8 +419,8 @@ static void ShopProc_DrawItemStats(UiSpriteDraw *spr, s32 elem_id, u32 mode, s32
                 ItemDefinition *def = &Item_GetTable()[item];
 
                 switch (def->type) {
-                case 5:
-                case 6:
+                case ARMOUR_BRACELET:
+                case ARMOUR_AMULET:
                     strcpy(shop_text_buf, "---");
                     break;
                 }
@@ -439,8 +439,8 @@ static void ShopProc_DrawItemStats(UiSpriteDraw *spr, s32 elem_id, u32 mode, s32
                 if (def->category == 1) {
                     def = &Item_GetTable()[item];
                     switch (def->type) {
-                    case 5:
-                    case 6:
+                    case ARMOUR_BRACELET:
+                    case ARMOUR_AMULET:
                         max_durability = 0;
                         break;
                     default:

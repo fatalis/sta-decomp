@@ -7,6 +7,7 @@
 #include "game/save.h"
 
 #define STAT_MAX 999 /* player stat, damage and weight cap */
+#define SURFACE_WATER 0x10 /* ActorCtl.surface's water pseudo-value (landing and footstep SEs) */
 
 typedef struct Obj3D Obj3D;
 
@@ -53,6 +54,15 @@ typedef struct EquipMenuState {
     };
     u8 pad_14[0xC];
 } EquipMenuState;
+
+/* player_held_item_step: the phase of the give and receive hand animations (Player_StepGiveItem,
+   Player_StepReceiveItem). */
+typedef enum PlayerHeldItemStep {
+    PLAYER_HELD_ITEM_SETTLE = 1, /* waits for the item object to finish loading */
+    PLAYER_HELD_ITEM_TO_HAND = 2, /* moves it toward the hand */
+    PLAYER_HELD_ITEM_FINISH =
+            3 /* give: to the target pose; receive: back to the hand; then frees it */
+} PlayerHeldItemStep;
 
 extern PlayerData *cur_player_data;
 extern EquipMenuState equip_menu;

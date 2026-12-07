@@ -149,25 +149,25 @@ void Script_StoreStack(ScriptMgr *mgr, ScrVar *src, ScriptSlot *slot, s32 key, s
 
     dst = (ScrVal *)(off + (slot->stack_base + (sptr)slot) + SCRIPT_SLOT_STACK_OFF);
     switch (type) {
-    case 0:
+    case SCR_VAR_S8:
         dst->c = src->v.c;
         break;
-    case 1:
+    case SCR_VAR_U8:
         dst->uc = src->v.uc;
         break;
-    case 2:
+    case SCR_VAR_S16:
         dst->s = src->v.s;
         break;
-    case 3:
+    case SCR_VAR_U16:
         dst->us = src->v.us;
         break;
-    case 4:
+    case SCR_VAR_S32:
         dst->i = src->v.i;
         break;
-    case 5:
+    case SCR_VAR_U32:
         dst->u = src->v.u;
         break;
-    case 6:
+    case SCR_VAR_F32:
         dst->f = src->v.f;
         break;
     }
@@ -178,25 +178,25 @@ void Script_StoreGlobal(ScriptMgr *mgr, ScrVar *src, s32 key, s32 off) {
     ScrVal *dst = (ScrVal *)&globals[off];
 
     switch ((u16)((key & 0xFFFF00) >> 8)) {
-    case 0:
+    case SCR_VAR_S8:
         dst->c = src->v.c;
         break;
-    case 1:
+    case SCR_VAR_U8:
         dst->uc = src->v.uc;
         break;
-    case 2:
+    case SCR_VAR_S16:
         dst->s = src->v.s;
         break;
-    case 3:
+    case SCR_VAR_U16:
         dst->us = src->v.us;
         break;
-    case 4:
+    case SCR_VAR_S32:
         dst->i = src->v.i;
         break;
-    case 5:
+    case SCR_VAR_U32:
         dst->u = src->v.u;
         break;
-    case 6:
+    case SCR_VAR_F32:
         dst->f = src->v.f;
         break;
     }
@@ -230,25 +230,25 @@ void Script_StoreTable(ScrVar *src, s32 key, s32 off) {
     }
 
     switch (type) {
-    case 0:
+    case SCR_VAR_S8:
         dst->c = src->v.c;
         break;
-    case 1:
+    case SCR_VAR_U8:
         dst->uc = src->v.uc;
         break;
-    case 2:
+    case SCR_VAR_S16:
         dst->s = src->v.s;
         break;
-    case 3:
+    case SCR_VAR_U16:
         dst->us = src->v.us;
         break;
-    case 4:
+    case SCR_VAR_S32:
         dst->i = src->v.i;
         break;
-    case 5:
+    case SCR_VAR_U32:
         dst->u = src->v.u;
         break;
-    case 6:
+    case SCR_VAR_F32:
         dst->f = src->v.f;
         break;
     }
@@ -267,25 +267,25 @@ void Script_LoadStack(ScriptMgr *mgr, ScrVar *out, ScriptSlot *slot, s32 key, s3
 
     src = (ScrVal *)(off + (slot->stack_base + (sptr)slot) + SCRIPT_SLOT_STACK_OFF);
     switch (type) {
-    case 0:
+    case SCR_VAR_S8:
         out->v.i = src->c;
         break;
-    case 1:
+    case SCR_VAR_U8:
         out->v.i = src->uc;
         break;
-    case 2:
+    case SCR_VAR_S16:
         out->v.i = src->s;
         break;
-    case 3:
+    case SCR_VAR_U16:
         out->v.i = src->us;
         break;
-    case 4:
+    case SCR_VAR_S32:
         out->v.i = src->i;
         break;
-    case 5:
+    case SCR_VAR_U32:
         out->v.u = src->u;
         break;
-    case 6:
+    case SCR_VAR_F32:
         out->v.f = src->f;
         break;
     }
@@ -301,25 +301,25 @@ void Script_LoadGlobal(ScriptMgr *mgr, ScrVar *out, s32 key, s32 off) {
     src = (ScrVal *)&globals[off];
     type = (key & 0xFFFF00) >> 8;
     switch (type) {
-    case 0:
+    case SCR_VAR_S8:
         out->v.i = src->c;
         break;
-    case 1:
+    case SCR_VAR_U8:
         out->v.i = src->uc;
         break;
-    case 2:
+    case SCR_VAR_S16:
         out->v.i = src->s;
         break;
-    case 3:
+    case SCR_VAR_U16:
         out->v.i = src->us;
         break;
-    case 4:
+    case SCR_VAR_S32:
         out->v.i = src->i;
         break;
-    case 5:
+    case SCR_VAR_U32:
         out->v.u = src->u;
         break;
-    case 6:
+    case SCR_VAR_F32:
         out->v.f = src->f;
         break;
     }
@@ -355,25 +355,25 @@ void Script_LoadTable(ScrVar *out, s32 key, s32 off) {
     }
 
     switch (type) {
-    case 0:
+    case SCR_VAR_S8:
         out->v.i = src->c;
         break;
-    case 1:
+    case SCR_VAR_U8:
         out->v.i = src->uc;
         break;
-    case 2:
+    case SCR_VAR_S16:
         out->v.i = src->s;
         break;
-    case 3:
+    case SCR_VAR_U16:
         out->v.i = src->us;
         break;
-    case 4:
+    case SCR_VAR_S32:
         out->v.i = src->i;
         break;
-    case 5:
+    case SCR_VAR_U32:
         out->v.u = src->u;
         break;
-    case 6:
+    case SCR_VAR_F32:
         out->v.f = src->f;
         break;
     }

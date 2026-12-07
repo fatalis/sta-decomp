@@ -33,6 +33,14 @@ void Actors_UpdateAll(f32 dt);
 s32 Combat_ApplyDamage(Actor *target, s32 part, Attack *attack, u8 attacker_type, s32 *out);
 s32 Combat_CalcDamage(AttackDamage *hit, u16 *resist, s32 magic);
 f32 Combat_CalcHitAngle(Actor *actor, f32 *out_threshold, f32 *out_extent, f32 *out_dist);
+
+/* Combat_ChooseActionByMode's mode: which action chooser it runs; the script command
+   EnemyCmd_ChooseActionByMode passes it. */
+typedef enum CombatChooseMode {
+    COMBAT_CHOOSE_SCORED = 0, /* Combat_ChooseAction: the scored choice against the player */
+    COMBAT_CHOOSE_HOME = 1 /* Combat_ChooseHomeAction: by the distance from home */
+} CombatChooseMode;
+
 void Combat_ChooseActionByMode(
         Actor *actor, u8 mode, u8 *out_motion, u8 *out_variant, u8 *out_c, u8 *out_d);
 void Combat_ChooseHomeAction(

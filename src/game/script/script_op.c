@@ -162,7 +162,7 @@ void Script_OpCompare(ScriptMgr *mgr, ScriptSlot *slot) {
         slot->pcp++;
         Script_FetchOperand(mgr, slot, slot->pcp, &rhs);
         slot->pcp += 2;
-        if (lhs.type == 6 || rhs.type == 6) {
+        if (lhs.type == SCR_VAR_F32 || rhs.type == SCR_VAR_F32) {
             lhs_f = lhs.v.f;
             rhs_f = rhs.v.f;
             switch (op) {

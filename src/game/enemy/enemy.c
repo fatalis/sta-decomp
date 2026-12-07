@@ -121,7 +121,7 @@ void Enemy_GetParamAngles(Actor *actor, f32 *out_a, f32 *out_cos) {
     ActorSenses *senses = &actor->def->senses;
 
     if (out_a) {
-        *out_a = u2f(senses->unk_10);
+        *out_a = u2f(senses->facing_range);
     }
 
     if (out_cos) {

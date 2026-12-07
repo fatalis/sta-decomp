@@ -51,8 +51,9 @@ cannot read).
   object of 16 bytes or more is 16-aligned.
 - **Section hints.** Where an object's owner unit has no other object in that section, or an
   object lies where the compiler would not put it, the definition carries
-  `__attribute__((section(".bss")))` or the unit sits in `config/game_cflags.txt` with another
-  `-sdatathreshold`. These are the only section attributes left.
+  `__attribute__((section(".bss")))`, or `__attribute__((section(".sdata")))` for an object above
+  the threshold that retail keeps in `.sdata` (`credits_trail_spacing`). These are the only
+  section attributes left.
 
 ## Code generation facts behind kept spellings
 

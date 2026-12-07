@@ -268,7 +268,7 @@ s32 Credits_EvalAnim(u32 time, CreditsEntry *entry, CreditsVertex *v) {
             return 0;
         }
 
-        if (key->unk_8 == 1) {
+        if (key->hidden == 1) {
             return 0;
         }
 

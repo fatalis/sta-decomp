@@ -316,7 +316,7 @@ extern u32 vu1_mesh_clip_addr;
 extern u8 vu1_mesh_clip_entry[];
 extern u32 vu1_mesh_light_tex_addr;
 /* Entry points of the VU1 microprogram Gfx_UploadVu1Program loads: byte addresses in VU1
- * micro memory, defined by the linker (MSCAL takes them >> 3). */
+ * micro memory, absolute symbols of vu1_program.s (MSCAL takes them >> 3). */
 extern u8 vu1_mesh_light_tex_entry[];
 extern s32 vu1_mesh_noclip_addr;
 extern u8 vu1_mesh_noclip_entry[];

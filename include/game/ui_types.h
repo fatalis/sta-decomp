@@ -117,6 +117,7 @@ typedef enum MessageId {
     MSG_EQUIP_HELP = 0x14, /* + slot */
     MSG_DATABOOK_HELP = 0x1E, /* + tab: maps, creatures, equipment */
     MSG_OPTION_HELP = 0x28, /* + cursor: sound, screen, controls, quit to the title */
+    MSG_QUIT_GAME = 0x2B, /* "quit the game and return to the title" (the quit dialog) */
     MSG_OPTION_SETUP = 0x2C, /* "set up your play environment" */
     MSG_CONFIRM_TITLE = 0x2D, /* "return to the title screen?" */
     MSG_SAVE_CLEAR_DATA = 0x2E,
@@ -428,12 +429,21 @@ typedef struct {
     u8 rgba[4];
 } HudSplat;
 
-/* The option screen's state (Option_HandleEvent / Option_UpdateMainMenu): the main menu's cursor, the page
-   shown (0 the main menu, 1 sound, 2 screen, 3 controller, 4 the quit dialog, 5 closing), the
-   frames since the page changed, and flags. */
+/* OptionMenu.page: the page shown; Option_UpdateMainMenu opens them from the main list. */
+typedef enum OptionPage {
+    OPTION_PAGE_MAIN = 0, /* the main list; MSG_OPTION_HELP + cursor */
+    OPTION_PAGE_SOUND = 1, /* the sound rows; MSG_SOUND_HELP + row */
+    OPTION_PAGE_SCREEN = 2, /* the screen rows; MSG_SCREEN_HELP + row */
+    OPTION_PAGE_CONTROLLER = 3, /* the controller rows; MSG_CONTROLLER_HELP + row */
+    OPTION_PAGE_QUIT = 4, /* the quit dialog (Option_UpdateQuitDialog) */
+    OPTION_PAGE_CLOSING = 5 /* fades out: exits to the title or pops (Option_Update) */
+} OptionPage;
+
+/* The option screen's state (Option_HandleEvent / Option_UpdateMainMenu): the main menu's cursor,
+   the page shown (OptionPage), the frames since the page changed, and flags. */
 typedef struct {
     s32 cursor;
-    s32 page;
+    s32 page; /* OptionPage */
     f32 time;
     Flags8 flags;
 } OptionMenu;

@@ -167,10 +167,11 @@ void MapObj_UpdateAll(MapObjArea *area, f32 dt) {
 
         frame = Mdl_GetFrameData(handle);
         if (!state->finished && state->visible && !state->status && node->flags.f.b6) {
-            sceVu0CopyVector(&state->unk_70, &node->collision_sphere);
-            state->unk_70.w = 1.0f;
-            sceVu0ApplyMatrix(&state->unk_70, &frame->bones[1].m, &state->unk_70);
-            state->unk_70.w = node->collision_sphere.w * state->max_scale;
+            sceVu0CopyVector(&state->collision_sphere, &node->collision_sphere);
+            state->collision_sphere.w = 1.0f;
+            sceVu0ApplyMatrix(
+                    &state->collision_sphere, &frame->bones[1].m, &state->collision_sphere);
+            state->collision_sphere.w = node->collision_sphere.w * state->max_scale;
         }
 
         if (!area->flags.f.b4 && entry->flags.has_effect && (effect_id = node->effect_id) != 0) {

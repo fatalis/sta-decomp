@@ -173,7 +173,7 @@ typedef struct CreditsFile {
 typedef struct {
     u32 time;
     u32 unk_4;
-    u8 unk_8; /* 1: the entry is not drawn until the next key */
+    u8 hidden; /* 1: the entry is not drawn until the next key */
     u8 ease;
     u8 pad_A[6];
     union {

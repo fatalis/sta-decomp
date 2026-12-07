@@ -245,8 +245,8 @@ typedef struct ActorPart {
 typedef struct EnemyType {
     u32 unk_0;
     u32 flags; /* copied to Attack.flags */
-    f32 unk_8; /* Sfx_AimMatrix's two angles */
-    f32 unk_C;
+    f32 aim_max_yaw; /* Sfx_AimMatrix's yaw and pitch limits */
+    f32 aim_max_pitch;
     AttackDamage hit;
 } EnemyType;
 
@@ -268,7 +268,7 @@ typedef struct ActorSenses {
     u16 unk_6;
     u16 active_range; /* while the player attacks, casts or runs */
     u8 unk_A[6];
-    u16 unk_10; /* Enemy_GetParamAngles' first value */
+    u16 facing_range; /* Enemy_GetParamAngles' first value */
     u16 unk_12; /* degrees: Enemy_GetParamAngles returns its cosine */
     u16 near_range; /* always noticed within it */
     u8 unk_16[0xA];
@@ -314,7 +314,7 @@ typedef struct {
 typedef struct ActorDef {
     u16 max_hp;
     u8 unk_2[2];
-    u16 unk_4;
+    u16 effect_scale; /* FxProc_InitAtNearestEnemy scales the effect size by it */
     u8 hp_variance; /* Enemy_GetHpVariance */
     u8 unk_7[3];
     u16 radius;

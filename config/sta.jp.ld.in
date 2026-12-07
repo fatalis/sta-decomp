@@ -10,6 +10,17 @@
  * every unit's .data and then every unit's .rodata in one range, so both go
  * into .data here. */
 ENTRY(_start)
+
+/* crt0's link constants: the main thread's stack top and size, and the heap
+ * size (-1: up to the stack). */
+_stack = 0x01F00000;
+_stack_size = 0x00100000;
+_heap_size = 0xFFFFFFFF;
+
+/* The start of .text, crt0's unnamed pre-entry pad: game code and a game
+ * .rodata word use the address (text_start). */
+text_start = 0x00100000;
+
 SECTIONS
 {
     .text    0x00100000 : {

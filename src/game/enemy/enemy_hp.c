@@ -149,7 +149,7 @@ s32 Enemy_CheckOutOfRange(Actor *actor) {
     if ((actor->enemy.spawn_frames) == 3) {
         range = 1000.0f;
         if (actor->area && *actor->area) {
-            range = 100.0f * u2f((*actor->area)->sys->unk_C3);
+            range = 100.0f * u2f((*actor->area)->sys->out_of_range_vertical);
         }
 
         Player_GetFootPos(&player_pos);
@@ -162,7 +162,7 @@ s32 Enemy_CheckOutOfRange(Actor *actor) {
         }
         range = 4000.0f;
         if (actor->area && *actor->area) {
-            range = 100.0f * u2f((*actor->area)->sys->unk_BD);
+            range = 100.0f * u2f((*actor->area)->sys->out_of_range_horizontal);
         }
 
         Player_GetForwardVector(&ahead);

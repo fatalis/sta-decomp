@@ -5,7 +5,7 @@
 # so the run starts at the same address.
 # STA: SDK 2.5's _start first clears every register, HI/LO (both pipelines),
 # SA and the FPU, pads the .bss clear loop, and moves registers with `or`.
-# _stack, _stack_size and _heap_size are the link's (config/linker_syms.txt).
+# _stack, _stack_size and _heap_size are the link's (config/sta.jp.ld.in).
 #
 # The module's .bss (0x144): the argument block _start hands main, argc then
 # argv's sixteen pointers and the 256 bytes they point into.

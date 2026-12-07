@@ -331,7 +331,7 @@ s32 MapColl_RayCast(
         return 0;
     }
 
-    if (!Coll_SphereVsSphere(ray, &state->unk_70)) {
+    if (!Coll_SphereVsSphere(ray, &state->collision_sphere)) {
         return 0;
     }
 
@@ -433,7 +433,7 @@ s32 MapColl_CapsuleCast(
         return 0;
     }
 
-    if (!Coll_SegmentVsSphere(endpoints, endpoints + 1, &state->unk_70, 0.0f)) {
+    if (!Coll_SegmentVsSphere(endpoints, endpoints + 1, &state->collision_sphere, 0.0f)) {
         return 0;
     }
 
@@ -521,8 +521,8 @@ s32 MapColl_SphereCast(
         return 0;
     }
 
-    radii = state->unk_70.w + sphere->w;
-    if (!(Vec_DistSq(sphere, &state->unk_70) <= radii * radii)) {
+    radii = state->collision_sphere.w + sphere->w;
+    if (!(Vec_DistSq(sphere, &state->collision_sphere) <= radii * radii)) {
         return 0;
     }
 
