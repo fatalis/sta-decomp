@@ -789,7 +789,7 @@ s32 Combat_TraceWeaponHit(
         }
 
         part = Enemy_GetPart(target, i);
-        if (part->part_flags.b & 1) {
+        if (part->part_flags.f.broken) {
             continue;
         }
 
@@ -1260,7 +1260,7 @@ void Actor_ProcessHitEvents(Actor *actor) {
         case COLL_VERTEX_FLOOR:
             Enemy_SetFloorType(actor, vertex->type);
             break;
-        case 3:
+        case COLL_VERTEX_3:
             break;
         }
     }
