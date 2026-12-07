@@ -44,7 +44,7 @@ void Shop_Draw(MenuEvent *ev) {
     }
 
     Ui_FlushSprites();
-    Text_DrawGlyphs(0);
+    Text_DrawGlyphs(TEXT_GLYPHS_PLAIN);
     if (shop_deal.mode) {
         ShopDialog_DrawBackground(ev);
     }
@@ -54,25 +54,25 @@ static inline s32 Shop_PageSourceInline(s32 page) {
     s32 source;
 
     switch (page) {
-    case 0:
+    case SHOP_PAGE_NONE:
         source = 0;
         break;
-    case 1:
+    case SHOP_PAGE_BUY:
         source = 0;
         break;
-    case 2:
+    case SHOP_PAGE_SELL:
         source = 2;
         break;
-    case 3:
+    case SHOP_PAGE_PUT:
         source = 2;
         break;
-    case 4:
+    case SHOP_PAGE_DRAW:
         source = 1;
         break;
-    case 5:
+    case SHOP_PAGE_HEALING:
         source = 2;
         break;
-    case 6:
+    case SHOP_PAGE_REPAIR:
         source = 2;
         break;
     default:
@@ -248,25 +248,25 @@ static inline s32 Shop_NextCategoryInline(s32 page) {
     s32 category;
 
     switch (page) {
-    case 1:
+    case SHOP_PAGE_BUY:
         category = ItemSort_GetEntry(1, &shop_tab);
         break;
-    case 2:
+    case SHOP_PAGE_SELL:
         category = ItemSort_GetEntry(2, &shop_tab);
         break;
-    case 3:
+    case SHOP_PAGE_PUT:
         category = ItemSort_GetEntry(3, &shop_tab);
         break;
-    case 4:
+    case SHOP_PAGE_DRAW:
         category = ItemSort_GetEntry(4, &shop_tab);
         break;
-    case 5:
+    case SHOP_PAGE_HEALING:
         category = ItemSort_GetEntry(5, &shop_tab);
         break;
-    case 6:
+    case SHOP_PAGE_REPAIR:
         category = ItemSort_GetEntry(6, &shop_tab);
         break;
-    case 0:
+    case SHOP_PAGE_NONE:
     default:
         category = -1;
         break;
@@ -326,7 +326,7 @@ static void Shop_UpdateList(MenuEvent *ev) {
 
     page = shop_screen.page;
     category = shop_category;
-    if (page == 1) {
+    if (page == SHOP_PAGE_BUY) {
         UiProc_SetMarkedKeys(-2, -2);
     } else {
         UiProc_SetMarkedKeys((s16)Equip_GetSlotItem(category), -2);
@@ -571,10 +571,10 @@ static void Shop_BuildList(s32 category, s32 source) {
         }
 
         def = &items[ItemSort_GetItem(i)];
-        if (category >= 2 || def->category == 2) {
+        if (category >= 2 || def->category == ITEM_CATEGORY_WEAPON) {
             if (category < 2 || category >= 9 ||
-                    (def->category == 1 && def->type == category - 2)) {
-                if (category != 9 || def->category == 0) {
+                    (def->category == ITEM_CATEGORY_ARMOUR && def->type == category - 2)) {
+                if (category != 9 || def->category == ITEM_CATEGORY_CONSUMABLE) {
                     shop_items[shop_item_count] = ItemSort_GetItem(i);
                     shop_item_count++;
                 }
@@ -615,16 +615,16 @@ static void Shop_LoadIcons(u32 page) {
     s32 i;
 
     switch (page) {
-    case 1:
-    case 3:
-    case 4:
+    case SHOP_PAGE_BUY:
+    case SHOP_PAGE_PUT:
+    case SHOP_PAGE_DRAW:
         count = 10;
         break;
-    case 2:
-    case 5:
+    case SHOP_PAGE_SELL:
+    case SHOP_PAGE_HEALING:
         count = 9;
         break;
-    case 6:
+    case SHOP_PAGE_REPAIR:
         count = 7;
         break;
     }
